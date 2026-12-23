@@ -337,7 +337,8 @@ class DownloadedInputs(unittest.TestCase):
 
 
 class EiaFileRefusal(unittest.TestCase):
-    """What `src_eia` says when it refuses the bulk file of the EIA: the missing families first, the count after, and the file is refused either way."""
+    """What `intl_file` says when it refuses a copy of the bulk file of the EIA: the missing families first, the count after, and the file is refused
+    either way. (No job calls the function since 22 December 2026, when the EIA's site began to refuse the update jobs: `src_eia` asks nothing.)"""
 
     NEED = sorted(I.eia_expected())
 
@@ -346,18 +347,19 @@ class EiaFileRefusal(unittest.TestCase):
         return out + ['{"series_id":"INTL.1-%d-USA-QBTU.A","name":"pad"}' % k for k in range(padding)]
 
     def refuse(self, lines, previous):
-        """Run `src_eia` on a zip holding `lines` as INTL.txt, with `previous` records recorded: -> the message of the refusal, and what it installed."""
+        """Run `intl_file` on a zip holding `lines` as INTL.txt, with `previous` records recorded: -> the message of the refusal, and what it installed."""
         import update_annual as UA
         with tempfile.TemporaryDirectory() as tmp:
-            def fake_download(url, dest, **kw):
-                with zipfile.ZipFile(dest, "w") as zf:
-                    zf.writestr("INTL.txt", "\n".join(lines) + "\n")
-                return os.path.getsize(dest)
+            def no_download(*a, **kw):
+                raise AssertionError("a download was started: the checks of the file ask nothing")
+            copy = os.path.join(tmp, "copy.zip")
+            with zipfile.ZipFile(copy, "w") as zf:
+                zf.writestr("INTL.txt", "\n".join(lines) + "\n")
             installed = []
-            with mock.patch.object(UA, "RAW", tmp), mock.patch.object(UA.fetch, "download", fake_download), \
-                    mock.patch.object(UA.status, "get", return_value={"records": previous}), mock.patch.object(UA, "install", lambda *a: installed.append(a)):
+            with mock.patch.object(UA, "RAW", tmp), mock.patch.object(UA.fetch, "download", no_download), \
+                    mock.patch.object(UA, "install", lambda *a: installed.append(a)):
                 with self.assertRaises(ValueError) as e:
-                    UA.src_eia({})
+                    UA.intl_file(copy, {"records": previous})
         self.assertEqual(installed, [], "the file is refused: nothing is installed over the previous files")
         return str(e.exception)
 
@@ -405,6 +407,445 @@ class SourceTimeLimit(unittest.TestCase):
         self.assertEqual(calls[0][:2], ("fail", "usda-psd"))
         self.assertIn("time limit", calls[0][2])
         self.assertEqual(calls[1], ("ok", "eia-intl"))
+
+
+class EiaSiteIsNotAsked(unittest.TestCase):
+    """Since 22 December 2026 the EIA's site refuses the update jobs: the monthly job asks it nothing for `eia-intl` and records why, and no job
+    that a workflow starts holds an address of that site."""
+
+    HOST = "www.eia.gov"
+
+    @staticmethod
+    def refuse_any_request(UA, stack):
+        def refused(*a, **kw):
+            raise AssertionError("a request was started")
+        for name in ("download", "get_text", "get_json", "head"):
+            stack.enter_context(mock.patch.object(UA.fetch, name, refused))
+        stack.enter_context(mock.patch.object(UA, "install", refused))
+
+    def test_the_reader_of_the_international_series_asks_nothing_and_says_why(self):
+        import contextlib
+        import update_annual as UA
+        with contextlib.ExitStack() as stack:
+            self.refuse_any_request(UA, stack)
+            with self.assertRaises(RuntimeError) as e:
+                UA.src_eia({})
+        self.assertEqual(str(e.exception), UA.EIA_NOT_READ)
+
+    def test_the_job_records_one_failure_with_that_text_and_no_success(self):
+        import contextlib
+        import io
+        import update_annual as UA
+        calls, out = [], io.StringIO()
+        with contextlib.ExitStack() as stack:
+            self.refuse_any_request(UA, stack)
+            stack.enter_context(mock.patch.dict(UA.SOURCES, {"eia-intl": UA.src_eia}, clear=True))
+            stack.enter_context(mock.patch.object(UA.status, "record_failure", lambda s, e, previous=None: calls.append(("fail", s, str(e)))))
+            stack.enter_context(mock.patch.object(UA.status, "record_success", lambda s, **k: calls.append(("ok", s))))
+            stack.enter_context(mock.patch.object(UA.status, "begin", lambda s: None))
+            stack.enter_context(mock.patch.object(UA, "process", lambda c: calls.append(("process",))))
+            stack.enter_context(mock.patch.object(sys, "argv", ["update_annual.py", "--no-process"]))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            stack.enter_context(contextlib.redirect_stderr(out))
+            UA.main()
+        self.assertEqual(calls, [("fail", "eia-intl", UA.EIA_NOT_READ)])
+        self.assertIn("  FAILED, previous files kept: " + UA.EIA_NOT_READ, out.getvalue().splitlines())
+        self.assertNotIn("Traceback", out.getvalue())
+        self.assertEqual(out.getvalue().splitlines()[-1], "changed: nothing", "the source starts no rebuild")
+        self.assertIs(UA.SOURCES["eia-intl"], UA.src_eia)
+        self.assertIn("eia-intl", UA.SOURCE_MIN)
+
+    def test_the_text_recorded_fits_the_status_file_and_holds_no_address(self):
+        import update_annual as UA
+        text = UA.EIA_NOT_READ
+        self.assertLessEqual(len(text), status.ERROR_CHARS)
+        self.assertIn("22 December 2026", text)
+        for part in ("http", "www.", "?", "=", "/"):
+            self.assertNotIn(part, text)
+        self.assertIsNone(re.search(r"[A-Za-z0-9]{24,}", text))
+        source = _text("pipeline", "annual", "update_annual.py")
+        for gone in (self.HOST, "INTL_URL", "opendata/bulk"):
+            self.assertNotIn(gone, source)
+
+    def test_no_document_says_that_the_monthly_job_still_downloads_the_file(self):
+        """The job asks nothing for the EIA's international file: no text says that it downloads the file, that a page follows a newer one, or that
+        every source is downloaded again when the kept downloads are missing."""
+        def folded(text):
+            return " ".join(text.split())
+        workflow = _text(".github", "workflows", "update-annual.yml")
+        header = folded(" ".join(ln.lstrip("#") for ln in workflow[:workflow.index("\nname:")].splitlines()))
+        self.assertIn("raw/eia", header)
+        methodology, guide = folded(_text("METHODOLOGY.md")), folded(_text("docs", "UPDATING.md"))
+        documents = {"METHODOLOGY.md": methodology, "docs/UPDATING.md": guide, "README.md": folded(_text("README.md")),
+                     "DATA_SOURCES.md": folded(_text("DATA_SOURCES.md")), "update-annual.yml": header}
+        for name, text in documents.items():
+            for gone in ("downloads EIA's file and", "downloads the EIA's file and", "follows EIA's newest file", "follow the new EIA International file",
+                         "every source is downloaded in full"):
+                self.assertNotIn(gone, text, name)
+        self.assertIn("The monthly job (`.github/workflows/update-annual.yml`) no longer downloads EIA's file (the EIA's site refuses the update jobs since "
+                      "22 December 2026)", methodology)
+        self.assertIn("which builds the block again from the last file read", methodology)
+        self.assertIn("(the types and rank blocks stay at the last EIA International file read, for which the job no longer asks: the EIA's site refuses the "
+                      "update jobs since 22 December 2026; the pairs and ports blocks follow the tracked caches as they stand)", guide)
+        self.assertIn("every source that is still read is downloaded in full; the EIA's international file is not asked for and is then missing.", header)
+
+    def test_the_restore_step_says_that_only_the_sources_still_read_are_downloaded_again(self):
+        """With no kept downloads the monthly job downloads again the sources it still reads, and the EIA's international file is not one of them:
+        the two lines that restore_raw.py prints then, and its docstring, say so."""
+        import contextlib
+        import io
+        import restore_raw as RR
+        import update_annual as UA
+        with contextlib.ExitStack() as stack:  # what the sentences rest on: nothing is asked for this source
+            self.refuse_any_request(UA, stack)
+            with self.assertRaises(RuntimeError):
+                UA.src_eia({})
+
+        def no_process(*a, **kw):
+            raise AssertionError("a process was started")
+
+        def printed(gh):
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/name"}), mock.patch.object(RR.shutil, "which", lambda name: "/usr/bin/gh"), \
+                    mock.patch.object(RR.RP, "gh", gh), mock.patch.object(RR.subprocess, "run", no_process), contextlib.redirect_stdout(out):
+                RR.main()
+            return out.getvalue().splitlines()
+
+        def no_network(*a):
+            raise RuntimeError("no network")
+
+        again = "every annual source that is still read will be downloaded in full"
+        self.assertEqual(printed(lambda *a: mock.Mock(stdout='{"artifacts": []}')), ["restore: no usable artifact (none yet, or expired): " + again])
+        self.assertEqual(printed(no_network), ["restore: not restored (RuntimeError: no network); " + again])
+        self.assertIn("update_annual.py then downloads in full every source it still reads, as on a fresh clone; the EIA's international file is not "
+                      "asked for and is then missing.", " ".join(RR.__doc__.split()))
+        source = " ".join(_text("pipeline", "annual", "restore_raw.py").split())
+        for gone in ("every annual source will be downloaded in full", "downloads every source in full"):
+            self.assertNotIn(gone, source)
+
+    def test_the_documents_say_where_a_rebuild_from_a_fresh_clone_stops(self):
+        """No program writes raw/eia/INTL.txt any more, and build_commodities.py opens it before it writes anything: bootstrap.sh, which stops at
+        the first step that fails, does not pass its step of the commodity pages where the file is absent. README.md and docs/UPDATING.md say so
+        where they say what the script does from a fresh clone."""
+        import ast
+        import inspect
+        # nobody downloads the file: the job's reader asks nothing (the tests above) and the function that installed a copy of it is called nowhere
+        named = []
+        for name, text in self.pipeline_files():
+            if "INTL.zip" in text:
+                named.append(name)
+            for node in ast.walk(ast.parse(text)):
+                if isinstance(node, ast.Call):
+                    self.assertNotEqual(getattr(node.func, "id", None) or getattr(node.func, "attr", None), "intl_file",
+                                        f"{name} calls the function that installs the EIA's international file")
+        self.assertEqual(named, ["pipeline/annual/update_annual.py"])
+        self.assertIn("def intl_file(", _text("pipeline", "annual", "update_annual.py"))
+        # the builder of the commodity pages has no other way to its EIA series, and has written nothing when it opens the file
+        commodities = os.path.join(ROOT, "pipeline", "commodities")
+        if commodities not in sys.path:
+            sys.path.append(commodities)
+        import build_commodities as B
+        with tempfile.TemporaryDirectory() as empty, mock.patch.object(B, "RAW", empty):
+            with self.assertRaises(FileNotFoundError) as e:
+                B.Eia()
+        self.assertTrue(str(e.exception.filename).endswith(os.path.join("eia", "INTL.txt")))
+        main = inspect.getsource(B.main)
+        self.assertIn("Eia()", main)
+        for writes in ("dump(", ".write(", '"w"', "write_"):
+            self.assertNotIn(writes, main[:main.index("Eia()")])
+        # the script stops at a step that fails; the builder is the command of one step, and other steps follow it
+        script = _text("pipeline", "bootstrap.sh")
+        self.assertRegex(script, r"(?m)^set -e")
+        self.assertNotIn("INTL", script)
+        steps = re.findall(r'(?m)^step "([^"]+)" "\$PY" (pipeline/\S+\.py)', script)
+        at = [i for i, (label, path) in enumerate(steps) if path == "pipeline/commodities/build_commodities.py"]
+        self.assertEqual(len(at), 1)
+        self.assertGreater(len(steps), at[0] + 1)
+        limit = ("But since 22 December 2026 no program downloads the EIA's international file (`raw/eia/INTL.txt`), which `build_commodities.py` "
+                 f"reads: where the file is not there, as on a fresh clone, the script stops at the step \"{steps[at[0]][0]}\", and the committed "
+                 "commodity pages stay as they are")
+        self.assertIn("From a fresh clone, `bash pipeline/bootstrap.sh` does everything below in order (`--dry-run` prints the steps). " + limit + ". ",
+                      " ".join(_text("README.md").split()))
+        self.assertIn("rebuilds every builder in order and runs the checks (`--dry-run` prints the steps; `--with-baci` also downloads BACI). " + limit
+                      + "; the steps that follow it in the script are then not run. ", " ".join(_text("docs", "UPDATING.md").split()))
+
+    def test_the_guide_says_that_one_run_without_the_kept_downloads_loses_the_eias_file_for_the_runs_that_follow(self):
+        """The job no longer downloads the EIA's international file, uploads what raw/ holds and restores the newest artifact: after one run that
+        found no kept downloads, the artifacts that follow hold no raw/eia, until every one uploaded after the last that holds it is deleted
+        and a run restores that one, which a run started by hand does in time and the next run of the schedule may not.
+        docs/UPDATING.md says so, and how to recover, where it says what the kept downloads give."""
+        import contextlib
+        import inspect
+        import io
+        import restore_raw as RR
+        import update_annual as UA
+        # the upload step takes the three folders, passes over one that is not there, and keeps an artifact as long as the restore accepts one
+        workflow = _text(".github", "workflows", "update-annual.yml")
+        upload = workflow[workflow.index("- name: Keep the downloads for the next run"):workflow.index("\n  deploy:")]
+        self.assertIn("uses: actions/upload-artifact@", upload)
+        self.assertIn(f"name: {RR.NAME}\n", upload)
+        self.assertEqual(re.findall(r"(?m)^\s+(raw/\S+)$", upload), ["raw/" + folder for folder in RR.FOLDERS])
+        self.assertIn("if-no-files-found: ignore", upload)
+        self.assertEqual(re.findall(r"retention-days: (\d+)", upload), [str(RR.MAX_AGE_DAYS)])
+        # a builder that failed is started again at the next run, whatever the sources did
+        self.assertIn('pending("build-commodities")', inspect.getsource(UA.process))
+        # the job has a name, runs once a month by its schedule, and can be started by hand
+        (title,) = re.findall(r"(?m)^name: (.+)$", workflow)
+        ((minute, hour, monthday),) = re.findall(r'(?m)^on:\n  schedule:\n    - cron: "(\d+) (\d+) (\d+) \* \*"\n  workflow_dispatch:$', workflow)
+
+        def scheduled(year, month):
+            return datetime(year, month, int(monthday), int(hour), int(minute), tzinfo=timezone.utc)
+
+        now, kept = datetime.now(timezone.utc), {}  # kept: the artifacts that GitHub lists, {id: (time of upload, {member: text})}
+
+        def made(days):
+            return (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        def listed(*a):
+            return mock.Mock(stdout=json.dumps({"artifacts": [{"id": i, "name": RR.NAME, "expired": False, "created_at": kept[i][0]} for i in kept]}))
+
+        def no_network(*a):
+            raise RuntimeError("no network")
+
+        def sent(command, stdout=None, **kw):
+            with zipfile.ZipFile(stdout, "w") as z:
+                for member, text in kept[int(re.search(r"/artifacts/(\d+)/zip$", command[-1]).group(1))][1].items():
+                    z.writestr(member, text)
+
+        def run(name, gh=listed, at=None):
+            """The start of one run of the job in a folder raw/ of its own: the restore step, then the reader of the EIA's file, which asks
+            nothing and writes nothing. Returns that folder and the lines that the restore step printed. `at`: the time of the run, when
+            it is not now."""
+            raw, out = os.path.join(tmp, name, "raw"), io.StringIO()
+            with contextlib.ExitStack() as stack:
+                if at is not None:
+                    stack.enter_context(mock.patch.object(RR, "datetime", mock.Mock(now=lambda tz: at.astimezone(tz))))
+                stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/name"}))
+                stack.enter_context(mock.patch.object(RR.shutil, "which", lambda program: "/usr/bin/gh"))
+                stack.enter_context(mock.patch.object(RR.RP, "gh", gh))
+                stack.enter_context(mock.patch.object(RR.subprocess, "run", sent))
+                stack.enter_context(mock.patch.object(RR, "RAW", raw))
+                stack.enter_context(mock.patch.object(UA, "RAW", raw))
+                self.refuse_any_request(UA, stack)
+                with contextlib.redirect_stdout(out):
+                    RR.main()
+                before = sorted(os.listdir(raw)) if os.path.isdir(raw) else []
+                with self.assertRaises(RuntimeError):
+                    UA.src_eia({})
+                self.assertEqual(sorted(os.listdir(raw)) if os.path.isdir(raw) else [], before)
+            return raw, out.getvalue().splitlines()
+
+        def upload_of(raw, i, days):
+            """What the upload step keeps of raw/: the folders of its list that are there."""
+            members = {}
+            for folder in RR.FOLDERS:
+                for dirpath, _, files in os.walk(os.path.join(raw, folder)):
+                    for f in sorted(files):
+                        path = os.path.join(dirpath, f)
+                        members[os.path.relpath(path, raw).replace(os.sep, "/")] = open(path).read()
+            kept[i] = (made(days), members)
+            return sorted({member.split("/")[0] for member in members})
+
+        def file(raw):
+            return os.path.exists(os.path.join(raw, "eia", "INTL.txt"))
+
+        shown = "restore: {'usda': <files>, 'eia': <files>, 'usgs': <files>} from artifact <id> made <time>"
+        with tempfile.TemporaryDirectory() as tmp:
+            kept[1] = (made(61), {"usda/psd_alldata_csv.zip": "u", "eia/INTL.zip": "z", "eia/INTL.txt": "t", "usgs/a.csv": "g"})
+            # a run that restores the downloads keeps the file for the next one
+            raw, lines = run("restored")
+            self.assertEqual(lines, [f"restore: {{'usda': 1, 'eia': 2, 'usgs': 1}} from artifact 1 made {kept[1][0]}"])
+            self.assertRegex(lines[0], "^" + re.escape(shown).replace("<files>", r"\d+").replace("<id>", r"\d+").replace("<time>", r"\S+") + "$")
+            self.assertTrue(file(raw))
+            self.assertEqual(upload_of(raw, 2, 31), ["eia", "usda", "usgs"])
+            # one run whose restore failed: the sources still read are downloaded (two files stand for them here), the EIA's file is not
+            raw, lines = run("not restored", gh=no_network)
+            self.assertEqual(lines, ["restore: not restored (RuntimeError: no network); every annual source that is still read will be downloaded in full"])
+            self.assertFalse(os.path.exists(raw))
+            for folder in ("usda", "usgs"):
+                os.makedirs(os.path.join(raw, folder))
+                open(os.path.join(raw, folder, "downloaded"), "w").write(folder)
+            self.assertEqual(upload_of(raw, 3, 3), ["usda", "usgs"])
+            # every later run restores the newest artifact, which lacks the file too
+            for i in (4, 5):
+                raw, lines = run(f"after {i}")
+                self.assertEqual(lines, [f"restore: {{'usda': 1, 'usgs': 1}} from artifact {i - 1} made {kept[i - 1][0]}"])
+                self.assertNotIn("'eia'", lines[0])
+                self.assertFalse(file(raw))
+                self.assertEqual(upload_of(raw, i, 6 - i), ["usda", "usgs"])
+            # the recovery: EVERY artifact uploaded after the last one that holds the file is deleted, and the next run restores that one
+            del kept[5], kept[4]
+            self.assertFalse(file(run("one artifact left")[0]))
+            del kept[3]
+            raw, lines = run("recovered")
+            self.assertEqual(lines, [f"restore: {{'usda': 1, 'eia': 2, 'usgs': 1}} from artifact 2 made {kept[2][0]}"])
+            self.assertTrue(file(raw))
+            # but only while that artifact is still kept
+            for i, days in ((1, RR.MAX_AGE_DAYS + 31), (2, RR.MAX_AGE_DAYS + 1)):
+                kept[i] = (made(days), kept[i][1])
+            raw, lines = run("too late")
+            self.assertEqual(lines, ["restore: no usable artifact (none yet, or expired): every annual source that is still read will be downloaded in full"])
+            self.assertFalse(file(raw))
+            # so the run that restores it is started by hand: the next run of the schedule can come after that artifact has expired.
+            # The run of March uploads the file, those of April and May run without it, and their two artifacts are deleted on 20 May
+            holding, stamp = kept[1][1], "%Y-%m-%dT%H:%M:%SZ"
+            self.assertEqual(sorted({member.split("/")[0] for member in holding}), ["eia", "usda", "usgs"])
+            uploaded = scheduled(2027, 3) + timedelta(minutes=23)
+            deleted = datetime(2027, 5, 20, 12, 0, tzinfo=timezone.utc)
+            self.assertLess(scheduled(2027, 5), deleted)
+            kept.clear()
+            kept[1] = (uploaded.strftime(stamp), holding)
+            expiry = uploaded + timedelta(days=RR.MAX_AGE_DAYS)
+            self.assertTrue(deleted < expiry < scheduled(2027, 6), "the artifact expires between the deletion and the next run of the schedule")
+            raw, lines = run("the next run of the schedule", at=scheduled(2027, 6))
+            self.assertEqual(lines, ["restore: no usable artifact (none yet, or expired): every annual source that is still read will be downloaded in full"])
+            self.assertFalse(file(raw))
+            raw, lines = run("started by hand", at=deleted)
+            self.assertEqual(lines, [f"restore: {{'usda': 1, 'eia': 2, 'usgs': 1}} from artifact 1 made {kept[1][0]}"])
+            self.assertTrue(file(raw))
+            # and the artifact that this run uploads holds the file for the run of the schedule
+            self.assertEqual(upload_of(raw, 2, 0), ["eia", "usda", "usgs"])
+            kept[2] = ((deleted + timedelta(minutes=23)).strftime(stamp), kept[2][1])
+            raw, lines = run("the run of the schedule after it", at=scheduled(2027, 6))
+            self.assertEqual(lines, [f"restore: {{'usda': 1, 'eia': 2, 'usgs': 1}} from artifact 2 made {kept[2][0]}"])
+            self.assertTrue(file(raw))
+            # "can come after", not "comes after": deleted after the one run of April, the artifact of March is still there in May
+            del kept[2]
+            self.assertTrue(file(run("the run of May", at=scheduled(2027, 5))[0]))
+        self.assertIn("The next run tries again. It does not bring the EIA's international file back once such a run has uploaded its downloads: the "
+                      "job no longer downloads that file (the EIA's site refuses the update jobs since 22 December 2026), so the artifact holds no "
+                      "`raw/eia`, every later run restores the newest artifact, which lacks the file too, and `build-commodities` keeps failing. To "
+                      f"recover while an older artifact still holds `raw/eia` (an artifact expires {RR.MAX_AGE_DAYS} days after its upload), delete "
+                      f"every `{RR.NAME}` artifact uploaded after the last one that holds it, then start \"{title}\" by hand (Actions tab, \"Run "
+                      "workflow\") before that older artifact expires: that run restores it. Do not wait for the run of the "
+                      f"{monthday}th, which can come after the expiry. The restore step "
+                      f"of a run prints the folders it took and the artifact they came from (`{shown}`): an artifact for which that line names no "
+                      "`'eia'` lacks the file. ",
+                      " ".join(_text("docs", "UPDATING.md").split()))
+
+    def pipeline_files(self):
+        for dirpath, dirs, files in os.walk(os.path.join(ROOT, "pipeline")):
+            dirs[:] = [d for d in dirs if d not in ("tests", "__pycache__")]
+            for name in files:
+                if name.endswith(".py"):
+                    path = os.path.join(dirpath, name)
+                    yield os.path.relpath(path, ROOT).replace(os.sep, "/"), open(path, encoding="utf-8").read()
+
+    def job_files(self):
+        base = os.path.join(ROOT, ".github")
+        for dirpath, _, files in os.walk(base):
+            for name in files:
+                if dirpath == os.path.join(base, "workflows") and name.endswith(".yml") or os.path.join(base, "actions") in dirpath:
+                    path = os.path.join(dirpath, name)
+                    yield os.path.relpath(path, ROOT).replace(os.sep, "/"), open(path, encoding="utf-8").read()
+
+    def test_no_scheduled_job_asks_the_eias_site(self):
+        import watch_releases as W
+        jobs = dict(self.job_files())
+        self.assertGreaterEqual(len(jobs), 9, "the seven workflows and the files of the finish action")
+        # (a) the scripts that the jobs start
+        started = sorted({m for text in jobs.values() for ln in text.splitlines() if not ln.lstrip().startswith("#")
+                          for m in re.findall(r"python (pipeline/\S+\.py)", ln)})
+        self.assertIn("pipeline/prices/fetch_prices.py", started)
+        self.assertIn("pipeline/annual/update_annual.py", started)
+        self.assertIn("pipeline/common/watch_releases.py", started)
+        self.assertGreaterEqual(len(started), 14)
+        holding = [p for p in started if self.HOST in _text(*p.split("/"))]
+        self.assertEqual(holding, ["pipeline/common/watch_releases.py"], "a script that a job starts holds an address of the EIA's site")
+        # (b) the programs that can make a request: they import the shared downloader, or start curl
+        can_ask = re.compile(r"(?m)^\s*(?:from common import [^\n]*\bfetch\b|from common\.fetch import|import fetch\b|from fetch import)")
+        files = dict(self.pipeline_files())
+        askers = {p for p, text in files.items() if can_ask.search(text) or '"curl"' in text or "'curl'" in text}
+        self.assertGreater(len(askers), 12)
+        for known in ("pipeline/common/eia_api.py", "pipeline/prices/fetch_prices.py", "pipeline/annual/update_annual.py", "pipeline/common/watch_releases.py",
+                      "pipeline/freight/read_eia_security.py"):
+            self.assertIn(known, askers)
+        self.assertEqual(sorted(p for p in askers if self.HOST in files[p]),
+                         ["pipeline/common/watch_releases.py", "pipeline/freight/read_eia_security.py"],
+                         "the table of the hosts that are not asked, and a script that is run by hand")
+        for p in ("pipeline/common/eia_api.py", "pipeline/prices/fetch_prices.py", "pipeline/prices/build_prices.py", "pipeline/annual/update_annual.py"):
+            self.assertNotIn(self.HOST, files[p], f"{p} names the EIA's site: it says \"the EIA's site\"")
+        self.assertEqual(files["pipeline/common/watch_releases.py"].count(self.HOST), 1, "once: the key of NOT_ASKED")
+        # (c) the live reading of the supplement is started by its own script only, and no job names that script
+        self.assertEqual(sorted(p for p, text in files.items() if "read_live(" in text), ["pipeline/freight/read_eia_security.py"])
+        self.assertFalse([p for p, text in jobs.items() if "read_eia_security" in text])
+        # (d) the watcher's list
+        on_the_site = [e for e in json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json"))) if self.HOST in e["url"]]
+        self.assertEqual(sorted(e["id"] for e in on_the_site), ["eia-chokepoints", "eia-steo-security"])
+        for e in on_the_site:
+            self.assertIn(re.match(r"https://([^/]+)/", e["url"]).group(1), W.NOT_ASKED, e["id"])
+        self.assertEqual(list(W.NOT_ASKED), [self.HOST])
+        # (e) no line of a workflow that is not a comment holds an address of the EIA
+        for p, text in jobs.items():
+            self.assertFalse([ln for ln in text.splitlines() if "eia.gov" in ln and not ln.lstrip().startswith("#")], p)
+
+
+class WeeklyJobReceivesTheKey(unittest.TestCase):
+    """The key of the EIA's interface is a repository secret that one step receives: the step that reads the prices."""
+
+    def workflows(self):
+        folder = os.path.join(ROOT, ".github", "workflows")
+        return {name: _text(".github", "workflows", name) for name in sorted(os.listdir(folder))}
+
+    def test_the_secret_is_named_once_in_the_env_of_the_step_that_reads_the_prices(self):
+        found = []
+        for dirpath, _, files in os.walk(os.path.join(ROOT, ".github")):
+            for name in files:
+                text = open(os.path.join(dirpath, name), encoding="utf-8").read()
+                found += [(os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, "/"), ln.strip()) for ln in text.splitlines() if "secrets." in ln]
+        self.assertEqual(found, [(".github/workflows/update-prices.yml", "EIA_API_KEY: ${{ secrets.EIA_API_KEY }}")])
+        lines = _text(".github", "workflows", "update-prices.yml").splitlines()
+        at = next(i for i, ln in enumerate(lines) if "secrets." in ln)
+        self.assertEqual(lines[at], "          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}")
+        self.assertEqual(lines[at - 1], "        env:", "the env of a step, not of the job or of the workflow")
+        self.assertEqual(lines[at + 1], "        run: python pipeline/prices/fetch_prices.py")
+        start = max(i for i in range(at) if lines[i].startswith("      - "))
+        self.assertEqual(lines[start:start + 2], ["      - name: Fetch prices and rebuild data/prices", "        id: update"])
+        # the steps of the workflow, each as its lines: one holds the name of the variable, and it is the step whose id is `update`
+        steps = re.split(r"(?m)^      - ", "\n".join(lines).split("\n    steps:\n", 1)[1])[1:]
+        self.assertEqual([re.search(r"(?m)^        id: (\w+)", step).group(1) for step in steps if "EIA_API_KEY" in step], ["update"], "no other step receives it")
+
+    def test_no_run_line_names_the_key_and_no_workflow_or_job_has_an_env_with_a_secret(self):
+        for name, text in self.workflows().items():
+            lines = text.splitlines()
+            for i, ln in enumerate(lines):
+                if ln.lstrip().startswith("#"):
+                    continue
+                if re.match(r"^\s*(?:- )?run:", ln):
+                    block = [ln]
+                    indent = len(ln) - len(ln.lstrip())
+                    for nxt in lines[i + 1:]:
+                        if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                            break
+                        block.append(nxt)
+                    self.assertNotIn("EIA_API_KEY", "\n".join(block), f"{name}: a run line names the key")
+                # an env at the level of the workflow (no indent) or of a job (four spaces): none holds a secret
+                if re.match(r"^(?:|    )env:", ln):
+                    indent = len(ln) - len(ln.lstrip())
+                    for nxt in lines[i + 1:]:
+                        if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                            break
+                        self.assertNotIn("secrets.", nxt, f"{name}: an env of the workflow or of a job holds a secret")
+        action = _text(".github", "actions", "finish-data-update", "action.yml")
+        self.assertNotIn("EIA_API_KEY", action)
+        self.assertNotIn("secrets.", action)
+
+    def test_no_workflow_job_or_schedule_was_added(self):
+        workflows = self.workflows()
+        self.assertEqual(list(workflows), ["check-staleness.yml", "ci.yml", "deploy.yml", "update-annual.yml", "update-portwatch.yml", "update-prices.yml",
+                                           "watch-releases.yml"])
+        jobs = {}
+        for name, text in workflows.items():
+            block = text.split("\njobs:\n", 1)[1]
+            jobs[name] = re.findall(r"(?m)^  ([\w-]+):\s*$", block)
+        self.assertEqual(jobs, {"check-staleness.yml": ["check"], "ci.yml": ["checks"], "deploy.yml": ["checks", "build", "deploy", "report"],
+                                "update-annual.yml": ["update", "deploy"], "update-portwatch.yml": ["update", "deploy"],
+                                "update-prices.yml": ["update", "deploy"], "watch-releases.yml": ["watch"]})
+        crons = sorted(m for text in workflows.values() for m in re.findall(r'(?m)^\s+- cron: "([^"]+)"', text))
+        self.assertEqual(len(crons), 6)
+        self.assertEqual(sorted(re.findall(r'cron: "([^"]+)"', workflows["update-prices.yml"])), ["43 21 * * 3", "43 9 * * 4"])
+        steps, _ = workflow_steps(workflows["update-prices.yml"])
+        self.assertEqual([s.get("id") for s in steps if s.get("id")], ["start", "update", "season", "changes", "finish"])
 
 
 class Vintage(unittest.TestCase):
@@ -480,6 +921,47 @@ class ReleaseWatcher(unittest.TestCase):
         broken = W.check(entries[:1], get_text=lambda u: "<p>a new layout</p>")
         self.assertEqual(list(broken["errors"]), ["page"])
 
+    def test_the_pages_of_a_site_that_refuses_the_jobs_are_not_asked(self):
+        import fetch
+        import watch_releases as W
+        asked = []
+
+        def get_text(url, **kw):
+            self.assertNotIn("eia.gov", url, "a page of the EIA's site was asked")
+            asked.append(url)
+            return "<p>Updated Friday, 23 October 2026</p>"
+
+        def head(url, **kw):
+            self.assertNotIn("eia.gov", url, "a page of the EIA's site was asked")
+            asked.append(url)
+            return {"Last-Modified": "Wed, 10 Jun 2026 09:19:49 GMT"}
+
+        with mock.patch.object(fetch, "get_text", get_text), mock.patch.object(fetch, "head", head), \
+                mock.patch.object(W.fetch, "get_text", get_text), mock.patch.object(W.fetch, "head", head):
+            out = W.check()
+        self.assertEqual(sorted(out), ["changed", "errors", "not_asked", "same"])
+        reason = "the site refuses the update jobs' client since 22 December 2026: look at the page by hand"
+        self.assertEqual(out["not_asked"], {"eia-chokepoints": reason, "eia-steo-security": reason})
+        self.assertEqual(W.NOT_ASKED, {"www.eia.gov": reason})
+        for key in ("changed", "same", "errors"):
+            self.assertFalse([i for i in out[key] if i.startswith("eia-")], key)
+        # the other pages are asked, one request each, and each has its result (the list is read here: its ids and its recorded values move)
+        others = [e for e in json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json"))) if "eia.gov" not in e["url"]]
+        self.assertEqual(sorted(asked), sorted(e["url"] for e in others))
+        self.assertEqual(sorted(list(out["changed"]) + list(out["same"]) + list(out["errors"])), sorted(e["id"] for e in others))
+        self.assertEqual(len(others), 2, "the header of watch-releases.yml says that the watch is of the two others")
+        # a caller that gives its own reader still has an EIA page compared (the tests of the readers do)
+        entries = [e for e in json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json"))) if e["id"] == "eia-chokepoints"]
+        given = W.check(entries, get_text=lambda u: "<strong>Last Updated:</strong> February 27, 2027")
+        self.assertEqual((given["changed"]["eia-chokepoints"]["now"], given["not_asked"]), ("February 27, 2027", {}))
+        same = W.check(entries, get_text=lambda u: "<strong>Last Updated:</strong> " + entries[0]["known"])
+        self.assertEqual((same["same"], same["not_asked"]), (["eia-chokepoints"], {}))
+        # the first step of the supplement's entry says how the page is read now
+        todo = next(e for e in json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json"))) if e["id"] == "eia-steo-security")["todo"][0]
+        self.assertIn("Save the new page from a browser", todo)
+        self.assertIn(".venv/bin/python -I pipeline/freight/read_eia_security.py --from-file <path> --read <YYYY-MM>", todo)
+        self.assertIn('"not_asked": {id: reason}', W.__doc__)
+
     def test_the_watch_list_is_complete(self):
         entries = json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json")))
         registry = {s["id"] for s in json.load(open(os.path.join(ROOT, "data", "sources.json")))}
@@ -508,6 +990,11 @@ class Downloader(unittest.TestCase):
                     text = open(os.path.join(dirpath, f), encoding="utf-8").read()
                     for bad in ("urllib.request", "urlopen(", "requests.get(", "requests.Session("):
                         self.assertNotIn(bad, text, f"{f} downloads without common/fetch.py")
+                # common/eia_api.py is the one program that starts curl: the edge of api.eia.gov refused the client name of common/fetch.py and
+                # accepted curl, which names itself (test_eia_api.py checks what it sends, and that nothing runs unless a job switched it on)
+                if f.endswith(".py") and os.path.join(dirpath, f) != os.path.join(ROOT, "pipeline", "common", "eia_api.py"):
+                    text = open(os.path.join(dirpath, f), encoding="utf-8").read()
+                    self.assertFalse('"curl"' in text or "'curl'" in text, f"{f} starts curl: only common/eia_api.py does")
 
 
 class RawArtifact(unittest.TestCase):

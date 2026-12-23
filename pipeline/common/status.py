@@ -44,7 +44,7 @@ DIR = os.path.join(ROOT, "data", "_status")
 UPDATES = os.path.join(DIR, "updates.json")
 LOG = os.path.join(DIR, "log.jsonl")
 LOG_KEEP = 500
-ERROR_CHARS = 300  # the length of an error as it is kept: long enough for the twelve file codes of a refusal of every EIA file
+ERROR_CHARS = 300  # the length of an error as it is kept: of refused EIA series, the reason whole, then the series codes that fit
 JOURNAL = os.environ.get("STATUS_JOURNAL") or os.path.join(tempfile.gettempdir(), "data-update-begun.jsonl")
 # weekly sources: three runs in a row. Every run counts, one dropped as a whole apart (see record_failure): the prices job runs
 # twice a week (the Wednesday evening run and its Thursday morning second try), so its sources alert at the third run, about

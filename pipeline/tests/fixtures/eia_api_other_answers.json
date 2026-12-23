@@ -1,0 +1,42 @@
+{
+ "missing_key": {
+  "route": null,
+  "status": null,
+  "body": "{\n  \"error\": {\n    \"code\": \"API_KEY_MISSING\",\n    \"message\": \"No api_key was supplied.  Please register for one at https://www.eia.gov/opendata/register.php\"\n  }\n}"
+ },
+ "invalid_key": {
+  "route": null,
+  "status": null,
+  "body": "{\n  \"error\": {\n    \"code\": \"API_KEY_INVALID\",\n    \"message\": \"An invalid api_key was supplied. Get one at https://api.eia.gov:443\"\n  }\n}"
+ },
+ "wrong_frequency": {
+  "route": "v2/petroleum/pri/spt/data",
+  "status": 400,
+  "body": "{\"error\":\"Invalid frequency 'hourly' provided. The only valid frequencies are 'monthly', 'weekly', 'annual', and 'daily'.\",\"code\":400}"
+ },
+ "server_fault": {
+  "route": "v2/international/facet/productId",
+  "status": 500,
+  "body": "\"Something unexpected happened.\""
+ },
+ "total_zero": {
+  "route": "v2/petroleum/pri/spt/data",
+  "status": 200,
+  "body": "{\"response\":{\"total\":\"0\",\"dateFormat\":\"YYYY-MM-DD\",\"frequency\":\"daily\",\"data\":[]},\"request\":{\"command\":\"\\/v2\\/petroleum\\/pri\\/spt\\/data\\/\",\"params\":{\"frequency\":\"daily\",\"data\":[\"value\"],\"facets\":{\"series\":[\"ZZZZ\"]},\"offset\":\"0\",\"length\":\"5\"}},\"apiVersion\":\"2.1.14\",\"ExcelAddInVersion\":\"2.1.0\"}"
+ },
+ "start_beyond_total": {
+  "route": "v2/petroleum/pri/spt/data",
+  "status": 200,
+  "body": "{\"warnings\":[{\"warning\":\"incomplete return\",\"description\":\"The API can only return 5000 rows in JSON format.  Please consider constraining your request with facet, start, or end, or using offset to paginate results.\"}],\"response\":{\"total\":\"10043\",\"dateFormat\":\"YYYY-MM-DD\",\"frequency\":\"daily\",\"data\":[]},\"request\":{\"command\":\"\\/v2\\/petroleum\\/pri\\/spt\\/data\\/\",\"params\":{\"frequency\":\"daily\",\"data\":[\"value\"],\"facets\":{\"series\":[\"RBRTE\"]},\"sort\":[{\"column\":\"period\",\"direction\":\"asc\"}],\"offset\":\"20000\",\"length\":\"5\"}},\"apiVersion\":\"2.1.14\",\"ExcelAddInVersion\":\"2.1.0\"}"
+ },
+ "ten_rows": {
+  "route": "v2/petroleum/pri/spt/data",
+  "status": 200,
+  "body": "{\"warnings\":[{\"warning\":\"incomplete return\",\"description\":\"The API can only return 5000 rows in JSON format.  Please consider constraining your request with facet, start, or end, or using offset to paginate results.\"}],\"response\":{\"total\":\"10043\",\"dateFormat\":\"YYYY-MM-DD\",\"frequency\":\"daily\",\"data\":[{\"period\":\"2026-12-15\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"83.33\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-14\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"84.28\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-11\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"84.37\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-10\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"90.83\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-09\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"95.7\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-08\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"101.36\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-07\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"95.19\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-04\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"96.89\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-03\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"99.52\",\"units\":\"$\\/BBL\"},{\"period\":\"2026-12-02\",\"duoarea\":\"ZEU\",\"area-name\":\"NA\",\"product\":\"EPCBRENT\",\"product-name\":\"UK Brent Crude Oil\",\"process\":\"PF4\",\"process-name\":\"Spot Price FOB\",\"series\":\"RBRTE\",\"series-description\":\"Europe Brent Spot Price FOB (Dollars per Barrel)\",\"value\":\"101.81\",\"units\":\"$\\/BBL\"}]},\"request\":{\"command\":\"\\/v2\\/petroleum\\/pri\\/spt\\/data\\/\",\"params\":{\"frequency\":\"daily\",\"data\":[\"value\"],\"facets\":{\"series\":[\"RBRTE\"]},\"sort\":[{\"column\":\"period\",\"direction\":\"desc\"}],\"offset\":\"0\",\"length\":\"10\"}},\"apiVersion\":\"2.1.14\",\"ExcelAddInVersion\":\"2.1.0\"}"
+ },
+ "access_denied": {
+  "route": "v2",
+  "status": 403,
+  "body": "<HTML><HEAD>\n<TITLE>Access Denied</TITLE>\n</HEAD><BODY>\n<H1>Access Denied</H1>"
+ }
+}

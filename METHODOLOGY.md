@@ -1754,7 +1754,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   pages (`limitsSrc`), each linked at its own address and followed by the date the page carries ("published", "updated") or, for a page
   that carries none, the month it was read ("read November 2026"); the figures of an alternative's note are listed the same way under
   its box (`src`). The EIA's chokepoints page is dated by the date it gives for itself (`pageUpdated` of its registry entry, which the
-  monthly release watcher also reads), the 2014 Today in Energy article by its publication date, a Wikipedia article by the month it was
+  monthly release watcher compared with the page until the EIA's site refused the update jobs' client, on 22 December 2026), the 2014 Today in Energy article by its publication date, a Wikipedia article by the month it was
   read. A sentence that no page read supports is not published: the sentences of this block that the EIA's page does not hold (the
   Omani traffic separation scheme, the Suez draft and lightering, the width of Bab el-Mandeb, the daylight rule of the Bosporus) were
   removed or re-sourced to the page that does hold them, and an instruction addressed to the visitor is never a limit. A depth that a
@@ -2173,7 +2173,15 @@ totals of the series by year are the same for every country: they are in one fil
   keep the first eight of these series, saying where they come from: see "Decisions of the owner" in PROGRESS.md); the quotations and the
   addresses are in the registry entry `eia-spot` (terms to be confirmed). The four series of US Gulf Coast gasoline and ultra-low sulphur diesel and of Los Angeles
   reformulated RBOB gasoline and CARB diesel were first read on 2 December 2026, are read by the weekly job like the other eight, and carry the same credit and the
-  same reservation: a choice made without the owner, listed in PROGRESS.md. The registry entry counts, file by file, the files whose "Contents" sheet gives a source.
+  same reservation: a choice made without the owner, listed in PROGRESS.md. The registry entry counts, file by file, the files whose "Contents" sheet gave a source.
+  How the twelve series are made now: the days up to 15 December 2026 come from the EIA's files, last downloaded on 17 December 2026; the days after it come from
+  the EIA's programmatic interface, and at each reading the interface's values replace those of the last 35 days of the series (at the first readings these
+  reach back before 15 December 2026). A day that the interface carries and the files did not, before that window, is not added (between their first and last
+  days the twelve series lack from 21 to 1,777 such days each, as the interface was read on 22 December 2026; those of 2026 are 3 July and 7 September, for Henry Hub and
+  WTI), and a correction older than 35 days is not picked up. The reverse limit holds as well: the interface has lacked a few days that the EIA's files
+  carried (up to nine a series, the latest 13 October 2025), so a later day can be missing in the same way. Every figure that the site or its feed gives
+  from these series beyond the EIA's own values (a change in per cent, an average, an index to 100, a converted unit, the volatility, a seasonal pattern,
+  a spread, the place of the last value in its 52-week range) is computed by the atlas and is not a figure of the EIA.
 - Freight (the "Freight" family of the price drawer and the board): the atlas shows no freight rate: for none
   of the sources it has read has it established that the rates may be republished (see "Freight rates that are not stored" below). Three indicators are shown, each taken
   from its publisher and each labelled for what it is (`pipeline/prices/freight_indicators.py`):
@@ -2460,7 +2468,9 @@ totals of the series by year are the same for every country: they are in one fil
   workbook whose index sheet does not cover the same months as the price sheet or is no longer 2010 = 100.
   `pipeline/tests/test_prices_raw.py` proves every series of `data/prices/index.json` against its raw
   file when the workbooks are on disk (column found by its header text, unit, first and last value,
-  number of observations and every value), and the data validator checks that each index averages 100
+  number of observations and every value; of the twelve EIA daily series, whose workbooks are no
+  longer downloaded, only the unit and the days and values before 10 November 2026), and the data
+  validator checks that each index averages 100
   over 2010.
 - **What a price measures.** The basis note and the dates of the basis changes of every Pink Sheet
   series are read by the builder (`pipeline/prices/basis.py`) from the workbook's own "Description"
@@ -2468,7 +2478,8 @@ totals of the series by year are the same for every country: they are in one fil
   "beginning", "prior to" or "<month> backwards" in the text. The drawer draws a thin line at each
   change and lists them, with what they replace, under "What the price measures". The months the
   source itself marks as estimates (the last two months of Japanese LNG, the estimated months of
-  South African coal) are tinted. EIA series carry the description EIA writes in the file. A basis
+  South African coal) are tinted. EIA series carry the description the EIA gives with the rows of
+  the series. A basis
   note holds nothing but the source's words: the atlas's earlier remarks on Brent before the
   mid-1980s and on Japanese LNG indexation were removed because no page of the source supports them.
   The breaks of a series are in date order and each one replaces what the previous one introduced.
@@ -3474,8 +3485,9 @@ by product, in thousand barrels a day (kb/d), as EIA's International Energy Data
 every series of the table has a value). It sits in its own file, `data/commodities/products/refined-products.json`, which the page reads when it opens
 and no other page asks for; the block is built by `pipeline/commodities/oil_products.py`, which `build_commodities.py` calls, and which also runs alone
 (`.venv/bin/python -I pipeline/commodities/oil_products.py`) with neither `raw/` nor the network: run alone without `raw/`, it keeps the block
-already written. The monthly job (`.github/workflows/update-annual.yml`) downloads EIA's file and, when one of its sources changed or the last run of the step failed, runs
-`build_commodities.py`, which builds the block again from that file: the table follows EIA's newest file, and its year is the latest in which every series of the table has a value.
+already written. The monthly job (`.github/workflows/update-annual.yml`) no longer downloads EIA's file (the EIA's site refuses the update jobs since 22 December 2026):
+when another of its sources changed or the last run of the step failed, it runs `build_commodities.py`, which builds the block again from the last file read;
+its year is the latest in which every series of the table has a value.
 
 - **The series.** One EIA series for each column: motor gasoline (62-2), gas oil and diesel (65-2), fuel oil (66-2), LPG (67-2), other products
   (68-2) and the total, "petroleum and other liquids" consumption (5-2). The column "Jet fuel and kerosene" is the sum of two EIA series, jet fuel (63-2)

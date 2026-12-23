@@ -11,10 +11,15 @@
 # "last updated" texts of the listing read so far all fall on a Monday, so the Wednesday 21:43 run is expected to read what was published two days before,
 # and the Thursday run, as a rule, to find the listing unchanged and ask for nothing more. A host that is down, a file that is not what was expected or that holds less than before keeps the caches and the
 # four pace files as they were and is a failure of `usda-fgis` only (docs/UPDATING.md, "US export inspections").
+# The EIA daily series are read through the EIA's programmatic interface (pipeline/common/eia_api.py), with the key of the
+# repository secret EIA_API_KEY: only the step "Fetch prices and rebuild data/prices" receives it, and it is written in no
+# file and no log. A missing or refused key is a failure of `eia-spot` only, recorded with its reason, and the run stays
+# green (docs/UPDATING.md, "The EIA interface and its key").
 # Why Wednesday: EIA publishes its spot-price files once a week, on Wednesday, with data to the Tuesday before.
 # Pages read on 23 Nov 2026: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=D and
 # https://www.eia.gov/dnav/ng/hist/rngwhhdD.htm ("Release Date: 11/18/2026, Next Release Date: 11/25/2026", both
-# Wednesdays), and the "Contents" sheet of the eight .xls files (same dates, latest data 11/17/2026). A Tuesday run
+# Wednesdays), and the "Contents" sheet of the eight .xls files that the job downloaded then (same dates, latest data
+# 11/17/2026). A Tuesday run
 # fetched the previous week's file and left the prices up to 14 days old. 21:43 UTC is after the release (the file
 # of 18 Nov is stamped 11:17 AM, no time zone given); the Thursday run catches a late release (EIA moves its
 # petroleum releases after federal holidays: see the notice on https://www.eia.gov/petroleum/prices/) and, in the
@@ -76,6 +81,8 @@ jobs:
         # a hung source must not hit the job timeout (that would fail the run and e-mail the owner):
         # the step is stopped, recorded as failed by the next step, and the job still finishes green
         timeout-minutes: 25
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: python pipeline/prices/fetch_prices.py
       - name: Read the season sources (US export inspections)
         id: season

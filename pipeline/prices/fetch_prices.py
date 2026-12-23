@@ -7,7 +7,8 @@ Sources (each recorded separately in data/_status/updates.json)
   wb-pink   World Bank Pink Sheet, monthly xlsx. The current link is scraped from
             https://www.worldbank.org/en/research/commodity-markets ("CMO-Historical-Data-Monthly.xlsx");
             the last known URL in raw/DOWNLOAD_REPORT.md is the fallback.
-  eia-spot  EIA daily spot prices, 12 xls files (the ones build_prices.py reads).
+  eia-spot  EIA daily spot prices, 12 series read through the EIA's programmatic interface (common/eia_api.py), in
+            two requests: the recent days only, written to raw/eia-spot (build_prices.py adds them to the served series).
   bls       BLS producer price index for deep-sea freight, public API version 1 without a key, cached in
             pipeline/cache/bls (freight_indicators.fetch_bls: the current window every week, the history once).
   dallasfed Dallas Fed index of global real economic activity, igrea.xlsx -> raw/dallasfed.
@@ -25,8 +26,10 @@ Sources (each recorded separately in data/_status/updates.json)
 Validation before a downloaded file replaces the previous one in raw/:
   Pink Sheet: opens, has the "Monthly Prices", "Monthly Indices" and "Description" sheets, EVERY column the
   builder maps is there (matched without the asterisks and spaces of the header) and every description row it
-  reads can be found; latest month is not older than the previous run's. EIA: opens, has "Data 1", latest day is
-  not older than before.
+  reads can be found; latest month is not older than the previous run's. EIA (the window of recent days of each
+  series): it has rows, all in the unit of the builder's table and under one description; no day stands twice and each
+  value is a number or empty; its latest day is not older than before; and it is the served series (at least half of
+  the served days of the window have a value, at least half of those the served value).
 Then build_prices.py is run; if it fails data/prices is restored from a backup.
 After the build, a series whose last observation did not advance as fast as its cadence allows (build_prices.
 check_freshness) is recorded as a failure of its source in data/_status/updates.json, whatever the download
@@ -38,6 +41,7 @@ status of its source (state "closed": {series: last period}, and the note of tha
 Always exits 0: a failure is recorded in the status file and the previous good files are kept.
 """
 import json
+import math
 import os
 import re
 import shutil
@@ -45,12 +49,14 @@ import subprocess
 import sys
 import tempfile
 import traceback
+from datetime import date, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
 
 from common import fetch, status  # noqa: E402
+from common import eia_api  # noqa: E402
 import freight_indicators as FI  # noqa: E402
 
 FX_IMPORT_ERROR = None
@@ -63,7 +69,14 @@ PINK_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
 PINK_NAME = "CMO-Historical-Data-Monthly.xlsx"
 PINK_LAST_KNOWN = ("https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/"
                    "related/CMO-Historical-Data-Monthly.xlsx")
-EIA_BASE = {"pet": "https://www.eia.gov/dnav/pet/hist_xls/", "ng": "https://www.eia.gov/dnav/ng/hist_xls/"}
+# The routes of the EIA's programmatic interface that hold the daily spot series, and the unit each route gives for a unit of the builder's table
+EIA_ROUTES = {"pet": "v2/petroleum/pri/spt/data", "ng": "v2/natural-gas/pri/fut/data"}
+EIA_UNITS = {"USD/bbl": "$/BBL", "USD/gal": "$/GAL", "USD/MMBtu": "$/MMBTU"}
+# How many days before the last served day a reading starts: the values of those days are read again, so that a correction the EIA made
+# within them is picked up. The atlas's own choice, not a figure of the EIA.
+EIA_OVERLAP_DAYS = 35
+MSG_OTHER_SERIES = "rows do not match the served series"
+EPOCH = date(1970, 1, 1)
 RAW_WB = os.path.join(ROOT, "raw", "worldbank")
 RAW_EIA = os.path.join(ROOT, "raw", "eia-spot")
 DATA_PRICES = os.path.join(ROOT, "data", "prices")
@@ -126,21 +139,6 @@ def check_pink(path):
     return months[-1].replace("M", "-"), len(months)
 
 
-def check_eia(path):
-    """Return (latest 'YYYY-MM-DD', observations) or raise ValueError."""
-    import xlrd
-
-    try:
-        sh = xlrd.open_workbook(path).sheet_by_name("Data 1")
-    except Exception as e:  # noqa: BLE001
-        raise ValueError(f"xls does not open ({e.__class__.__name__})")
-    days = [xlrd.xldate.xldate_as_datetime(r[0], 0).date() for r in (sh.row_values(i) for i in range(3, sh.nrows))
-            if isinstance(r[0], float) and r[1] not in ("", None)]
-    if len(days) < 1000:
-        raise ValueError(f"only {len(days)} observations")
-    return str(max(days)), len(days)
-
-
 def install(tmp, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     os.replace(tmp, dest)
@@ -168,36 +166,144 @@ def fetch_pink(stage):
     return None, last_err
 
 
-def fetch_eia(stage):
+def served_series(sid):
+    """The served document of a daily series (data/prices/<sid>.json), or None when it is missing or cannot be read."""
+    try:
+        with open(os.path.join(DATA_PRICES, sid + ".json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        return doc if doc["d"] and len(doc["d"]) == len(doc["v"]) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def eia_requests(ends):
+    """The requests of a run: [(route, params, {file code: its own start})], one for the petroleum series and one for Henry Hub. `ends` is
+    {file code: last served day}. The interface's series id is the file code without its final "d"; a code's own start is its last served
+    day minus EIA_OVERLAP_DAYS, and the start asked is the earliest of the group. A code that is not in `ends` is not asked."""
     from build_prices import EIA
+
+    out = []
+    for kind in ("pet", "ng"):
+        codes = [c for c in EIA if c in ends and c.startswith("RNG") == (kind == "ng")]
+        if not codes:
+            continue
+        starts = {c: str(date.fromisoformat(ends[c]) - timedelta(days=EIA_OVERLAP_DAYS)) for c in codes}
+        params = {"frequency": "daily", "data": "value", "facets": {"series": [c[:-1] for c in codes]}, "start": min(starts.values()),
+                  "sort": [("series", "asc"), ("period", "asc")]}
+        out.append((EIA_ROUTES[kind], params, starts))
+    return out
+
+
+def check_window(rows, units, start, served, previous):
+    """(description, [[period, value]], latest day) of the rows the interface gave for ONE series, or ValueError. `units`: the unit the
+    interface must give; `start`: the series' own start, the rows before it are dropped; `served`: its served document; `previous`: the
+    latest day of the last run. The values stay as the interface gave them (a text, or None for a day without a figure)."""
+    if not rows:
+        raise ValueError("no row for this series")
+    got = sorted({str(r.get("units")) for r in rows})
+    if got != [units]:
+        raise ValueError(f"unit {', '.join(got)}, expected {units}")
+    names = {r.get("series-description") for r in rows}
+    if len(names) != 1 or not isinstance(next(iter(names)), str) or not next(iter(names)).strip():
+        raise ValueError("no single description of the series")
+    window = {}
+    for r in rows:
+        period, value = r.get("period"), r.get("value")
+        try:
+            if str(date.fromisoformat(period)) != period:
+                raise ValueError
+        except (TypeError, ValueError):
+            raise ValueError(f"period {period!r} is not a day") from None
+        if period in window:
+            raise ValueError(f"day {period} twice")
+        try:
+            number = None if value is None else float(value)
+            if isinstance(value, bool) or (number is not None and not math.isfinite(number)):
+                raise ValueError
+        except (TypeError, ValueError):
+            raise ValueError(f"value {value!r} of {period} is not a number") from None
+        if period >= start:
+            window[period] = value
+    valued = {p: round(float(v), 3) for p, v in window.items() if v is not None}
+    if not valued:
+        raise ValueError(f"no value from {start} on")
+    latest = max(valued)
+    for older in (str(EPOCH + timedelta(days=served["d"][-1])), previous):
+        if older and latest < older:
+            raise ValueError(f"latest day {latest} older than previous {older}")
+    there = {str(EPOCH + timedelta(days=d)): v for d, v in zip(served["d"], served["v"]) if str(EPOCH + timedelta(days=d)) >= start}
+    found = [p for p in there if p in valued]
+    same = [p for p in found if valued[p] == there[p]]
+    if 2 * len(found) < len(there) or 2 * len(same) < len(found):
+        raise ValueError(f"{MSG_OTHER_SERIES}: {len(found)} of {len(there)} served days found, {len(same)} with the served value")
+    return next(iter(names)), [[p, window[p]] for p in sorted(window)], latest
+
+
+def fetch_eia(stage):
+    """The twelve daily series, read through the EIA's programmatic interface in two requests: (info, error text or None, number of series
+    updated). For each series that passes check_window, the window of recent days is written to raw/eia-spot/<file code>.json, where the
+    builder adds it to the served series. A series with no served file is not asked; after a key error or a refusal of the host no further
+    request is made in the run."""
+    from build_prices import EIA, merge_daily
 
     prev = status.get("eia-spot").get("state", {}).get("last", {})
     last, total, errors, updated = dict(prev), 0, [], 0
+    served = {code: served_series(EIA[code][0]) for code in EIA}
     for code in EIA:
-        base = EIA_BASE["ng"] if code.startswith("RNG") else EIA_BASE["pet"]
-        tmp = os.path.join(stage, code + ".xls")
-        try:
-            fetch.download(base + code + ".xls", tmp, kind="xls", min_bytes=20_000)
-            latest, n = check_eia(tmp)
-            if code in prev and latest < prev[code]:
-                raise ValueError(f"latest day {latest} older than previous {prev[code]}")
-        except (fetch.FetchError, ValueError) as e:
-            errors.append((code, str(e)))
-            print("  EIA", code, "failed:", e)
-            continue
-        install(tmp, os.path.join(RAW_EIA, code + ".xls"))
-        last[code], total, updated = latest, total + n, updated + 1
-        print("  EIA", code, latest, n)
+        if served[code] is None:
+            errors.append((code, "no served series to extend"))
+            print("  EIA", code, "failed: no served series to extend")
+    ends = {code: str(EPOCH + timedelta(days=doc["d"][-1])) for code, doc in served.items() if doc is not None}
+    stop = None  # the text of a key error or of a refusal of the host: nothing more is asked in this run
+    for route, params, starts in eia_requests(ends):
+        got, why = [], stop
+        if stop is None:
+            try:
+                got = eia_api.rows(route, params)
+                if any(not isinstance(r, dict) or str(r.get("series")) + "d" not in starts for r in got):
+                    raise ValueError("the answer holds rows of a series that was not asked")
+            except (eia_api.EiaKeyError, eia_api.EiaRefused) as e:
+                why = stop = str(e)
+            except (fetch.FetchError, ValueError) as e:
+                why = str(e)
+        for code in starts:
+            tmp = os.path.join(stage, code + ".json")
+            try:
+                if why:
+                    raise ValueError(why)
+                description, rows, latest = check_window([r for r in got if r["series"] + "d" == code], EIA_UNITS[EIA[code][3]], starts[code],
+                                                         served[code], prev.get(code))
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump({"series": code[:-1], "description": description, "units": EIA_UNITS[EIA[code][3]], "route": route,
+                               "start": starts[code], "rows": rows}, f, separators=(",", ":"))
+                n = len(merge_daily(served[code], rows, starts[code])[0])
+            except ValueError as e:
+                errors.append((code, str(e)))
+                print("  EIA", code, "failed:", e)
+                continue
+            install(tmp, os.path.join(RAW_EIA, code + ".json"))
+            last[code], total, updated = latest, total + n, updated + 1
+            print("  EIA", code, latest, n)
+    errors.sort(key=lambda refused: list(EIA).index(refused[0]))  # in the order of the builder's table, whichever request refused them
     info = {"records": total or None, "data_to": min(last.values()) if len(last) == len(EIA) else None,
             "state": {"last": last}}
     return info, (refusal_text(errors, len(EIA)) if errors else None), updated
 
 
 def refusal_text(refused, total):
-    """The error recorded for `eia-spot` when files are refused: "<n> of <total> files refused: <codes, comma separated> (<the first
-    reason>)", cut only after the codes (the status file keeps ERROR_CHARS characters). `refused` is [(file code, reason)]."""
-    head = f"{len(refused)} of {total} files refused: " + ", ".join(code for code, _ in refused)
-    return head + f" ({refused[0][1]})"[:max(0, ERROR_CHARS - len(head))]
+    """The error recorded for `eia-spot` when series are refused: "<n> of <total> series refused (<the first reason>): <file codes, comma
+    separated>", never longer than ERROR_CHARS (what the status file keeps). The reason is kept whole and the codes are what is cut, from
+    the end and at a comma: a code is whole or absent. A reason that would not fit by itself is cut, and no code follows it.
+    `refused` is [(file code, reason)]."""
+    text = f"{len(refused)} of {total} series refused ({refused[0][1]})"
+    if len(text) > ERROR_CHARS:
+        return text[:ERROR_CHARS]
+    sep = ": "
+    for code, _ in refused:
+        if len(text) + len(sep) + len(code) > ERROR_CHARS:
+            break
+        text, sep = text + sep + code, ", "
+    return text
 
 
 def header_value(reply, name):
@@ -346,7 +452,7 @@ def rebuild():
         pink = os.path.join(RAW_WB, PINK_NAME)
         cmd = [sys.executable, os.path.join(ROOT, "pipeline", "prices", "build_prices.py"), pink, RAW_EIA]
         try:
-            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900, env=eia_api.child_env())
             print(r.stdout[-1500:])
             if r.returncode != 0:
                 raise RuntimeError("build_prices failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
@@ -435,9 +541,9 @@ def main():
         state, note = closed_state("eia-spot", closed)
         status.record_success("eia-spot", records=eia["records"], data_to=eia["data_to"], state={**eia["state"], **state}, note="updated" + note)
     elif eia is not None and eia_updated and not build_err:
-        status.record_failure("eia-spot", eia_err or stale.get("eia-spot"))  # partial: some files updated, some failed
+        status.record_failure("eia-spot", eia_err or stale.get("eia-spot"))  # partial: some series updated, some failed
     else:
-        status.record_failure("eia-spot", build_err or eia_err or stale.get("eia-spot") or "no EIA file updated")
+        status.record_failure("eia-spot", build_err or eia_err or stale.get("eia-spot") or "no EIA series updated")
     for src in FREIGHT_SOURCES:
         info, err, _ = freight[src]
         if info and not build_err and not stale.get(src):
@@ -461,6 +567,7 @@ def main():
 
 
 if __name__ == "__main__":
+    eia_api.live()  # the one place where requests to the EIA's interface are switched on: a job runs this script
     try:
         main()
     except Exception:  # noqa: BLE001  never fail the workflow

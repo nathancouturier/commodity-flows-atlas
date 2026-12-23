@@ -4,6 +4,9 @@ prices) and the EIA daily spot prices; the Freight family (BLS, Dallas Fed, New 
 price of metallurgical coal from its tracked cache (extract_metcoal.py --price).
 
     python pipeline/prices/build_prices.py <pinksheet_monthly.xlsx> <eia_spot_dir> [<pinksheet_annual.xlsx>]
+        (<eia_spot_dir>, raw/eia-spot: one file <file code>.json for each EIA daily series, the window of recent days that the weekly job
+        read through the EIA's programmatic interface. The history of these twelve series is the served file data/prices/<id>.json itself:
+        the window adds the days after it and replaces the values of the days it covers. With no window a series keeps its file.)
     python pipeline/prices/build_prices.py --only [<series id> ...]     (add or refresh the named series; nothing else is read or written)
     python pipeline/prices/build_prices.py --dp-only                     (refresh `dp` in the two index files from the series files)
 
@@ -16,7 +19,7 @@ Outputs
 
 What the builder adds to the bare numbers, all of it read from the source files
   basis, breaks   what a Pink Sheet series measures and the dates its basis changed, read from the workbook's
-                  "Description" sheet (basis.py); EIA series carry the description EIA writes in the file
+                  "Description" sheet (basis.py); EIA series carry the description the EIA gives with the rows of the series
   annual          calendar years whose twelve monthly values are identical. That is what is observed: the source may
                   publish one price a year there, or a price that did not move (gold reads 35.00 in 1960 to 1967); only the
                   iron ore row of the Description sheet says "annual contract prices" and has its own series
@@ -234,7 +237,8 @@ INDEX_SERIES = {
     "Precious Metals": ("idx-precious-m", "World Bank precious metals price index"),
 }
 
-# EIA daily spot files -> (series id, commodity id, name, unit)
+# EIA daily spot series: file code -> (series id, commodity id, name, unit). The file code is the EIA's series id with a final "d";
+# raw/eia-spot/<file code>.json is the window of recent days that the weekly job wrote for it (fetch_prices.py)
 EIA = {
     "RBRTEd": ("brent-d", "crude-oil", "Brent crude, daily spot (FOB)", "USD/bbl"),
     "RWTCd": ("wti-d", "crude-oil", "WTI crude, daily spot (Cushing)", "USD/bbl"),
@@ -715,30 +719,57 @@ def _contract_series(old, row1, note):
     return doc, meta
 
 
-def eia_series(dirpath, only=None):
-    """[(doc, meta)] of the EIA files of a folder; `only`, a collection of series ids, limits it to those files (no other file is opened)."""
-    import xlrd
+def merge_daily(served, rows, start):
+    """A served daily series with a window of the EIA's interface added: (days, values, added, revised, kept). `served` is the served document
+    (`d` in days since 1970-01-01, `v`); `rows` the window's [period, value], the value a text or None; `start` the window's own start, 'YYYY-MM-DD'.
+    The days before `start` are the served ones, untouched, whatever the rows say. From `start` on: the served days and the rows that carry a
+    value; where both have the day, the row's value, rounded as the builder rounds; a served day that the window lacks is kept; a row
+    without a value is skipped. `added` and `revised` are the days the window brought or changed, `kept` the served days it lacks."""
+    first = (date.fromisoformat(start) - EPOCH).days
+    window = {}
+    for period, value in rows:
+        day = (date.fromisoformat(period) - EPOCH).days
+        if value is None or value == "" or day < first:
+            continue
+        window[day] = round(float(value), 3)
+    out = dict(zip(served["d"], served["v"]))
+    added = sorted(day for day in window if day not in out)
+    revised = sorted(day for day in window if day in out and out[day] != window[day])
+    kept = sorted(day for day in out if day >= first and day not in window)
+    out.update(window)
+    days = sorted(out)
+    return days, [out[day] for day in days], added, revised, kept
 
+
+def eia_series(dirpath, only=None):
+    """[(doc, meta)] of the EIA daily series: for each, the served file of OUT with the window of `dirpath` added (merge_daily); `only`, a
+    collection of series ids, limits it to those series (no file of another series is opened). A series with no window, with no served file,
+    or whose window ends before the served series does is not produced: it keeps its file and its entry."""
     out = []
     for fname, (sid, k, name, unit) in EIA.items():
         if only is not None and sid not in only:
             continue
-        p = os.path.join(dirpath, fname + ".xls")
+        p = os.path.join(dirpath, fname + ".json")
         if not os.path.exists(p):
             print("  missing file:", p)
             continue
-        wb = xlrd.open_workbook(p)
-        sh = wb.sheet_by_name("Data 1")
-        d, v = [], []
-        for i in range(3, sh.nrows):
-            x, y = sh.row_values(i)[:2]
-            if not isinstance(x, float) or y in ("", None):
-                continue
-            day = xlrd.xldate.xldate_as_datetime(x, 0).date()
-            d.append((day - EPOCH).days)
-            v.append(round(float(y), 3))
-        desc = sh.row_values(2)[1] if sh.ncols > 1 else ""
-        key = sh.row_values(1)[1] if sh.ncols > 1 else ""
+        served_path = os.path.join(OUT, f"{sid}.json")
+        if not os.path.exists(served_path):
+            print("  no served series to extend:", served_path)
+            continue
+        with open(p, encoding="utf-8") as f:
+            window = json.load(f)
+        with open(served_path, encoding="utf-8") as f:
+            served = json.load(f)
+        valued = [period for period, value in window["rows"] if value not in (None, "")]
+        served_end = str(EPOCH + timedelta(days=served["d"][-1]))
+        if not valued or max(valued) < served_end:
+            print(f"  window not applied: {p} ends {max(valued) if valued else 'without a value'}, before the served series ({served_end})")
+            continue
+        d, v, added, revised, kept = merge_daily(served, window["rows"], window["start"])
+        if added or revised or kept:
+            print(f"  {sid}: {len(added)} days added, {len(revised)} values revised, {len(kept)} served days kept that the window lacks")
+        desc, key = window.get("description") or "", window.get("series") or ""
         doc = {"id": sid, "freq": "D", "d": d, "v": v}
         meta = meta_of(sid, k, name, unit, "D", "eia-spot", str(EPOCH + timedelta(days=d[0])), str(EPOCH + timedelta(days=d[-1])),
                        basis=f"EIA series {key}: {desc}" if desc else "")
@@ -1430,7 +1461,8 @@ def main():
     annual_path = sys.argv[3] if len(sys.argv) > 3 else ANNUAL_XLSX
     produced = []
     # either input may be missing (e.g. a fresh CI checkout where one download failed): the series of the missing
-    # source keep their previous file and check_freshness() says when they stop advancing
+    # source keep their previous file and check_freshness() says when they stop advancing. The EIA folder holds windows of
+    # recent days, not histories: a daily series whose window is not there keeps its file as well (eia_series)
     if os.path.exists(pink_path):
         p = Pink(pink_path)
         problems = p.check()

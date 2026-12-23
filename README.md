@@ -55,7 +55,10 @@ Node 22 is used by the workflows. The site reads `data/` through the symlink `we
 To rebuild data, set up Python (3.12 in the workflows, 3.11 or later required) with the exact versions the workflows
 use: `pip install -r pipeline/requirements-lock.txt` (`requirements.txt` names the direct dependencies). The raw
 downloads go in `raw/`, which is not tracked. From a fresh clone, `bash pipeline/bootstrap.sh` does everything below in
-order (`--dry-run` prints the steps). The usual order, from the repository root, is:
+order (`--dry-run` prints the steps). But since 22 December 2026 no program downloads the EIA's international file
+(`raw/eia/INTL.txt`), which `build_commodities.py` reads: where the file is not there, as on a fresh clone, the script
+stops at the step "commodity pages", and the committed commodity pages stay as they are. The usual order, from the
+repository root, is:
 
 1. `python pipeline/prices/fetch_prices.py` (prices, and the ECB's monthly exchange rates) and `python pipeline/freight/fetch_portwatch.py` (chokepoint traffic);
 2. `python pipeline/annual/update_annual.py` downloads the yearly sources, then rebuilds what depends on
@@ -110,14 +113,17 @@ Three scheduled GitHub Actions workflows refresh the data. Each can also be star
 
 | Workflow | Schedule (UTC) | Sources |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43 and Thursdays 09:43 (EIA publishes on Wednesday) | World Bank Pink Sheet (monthly file, checked weekly), the 12 EIA daily spot-price files, the monthly means of the European Central Bank's euro reference rates (read once a month when the month comes on time; after a run that comes before the first rate of the new month, whose download fails or whose file the script refuses, the next run asks again), and the Freight family: the US deep-sea freight producer price index from the BLS public API (no key; history cached in `pipeline/cache/bls`), the Dallas Fed index of global real economic activity and the New York Fed Global Supply Chain Pressure Index, and, in a step of its own, the weekly export grain inspections of the USDA Federal Grain Inspection Service (the listing page at each run, a year's file only when its "last updated" text changed; `docs/UPDATING.md`, "US export inspections") |
+| `update-prices.yml` | Wednesdays 21:43 and Thursdays 09:43 (EIA publishes on Wednesday) | World Bank Pink Sheet (monthly file, checked weekly), the 12 EIA daily spot series, read through the EIA's programmatic interface, the monthly means of the European Central Bank's euro reference rates (read once a month when the month comes on time; after a run that comes before the first rate of the new month, whose download fails or whose file the script refuses, the next run asks again), and the Freight family: the US deep-sea freight producer price index from the BLS public API (no key; history cached in `pipeline/cache/bls`), the Dallas Fed index of global real economic activity and the New York Fed Global Supply Chain Pressure Index, and, in a step of its own, the weekly export grain inspections of the USDA Federal Grain Inspection Service (the listing page at each run, a year's file only when its "last updated" text changed; `docs/UPDATING.md`, "US export inspections") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch daily chokepoint transits: only the days after the last one stored, the whole table once a month. The daily table is a working file kept between runs as a workflow artifact, not in git; only the atlas's weekly averages and comparisons are published (NOTICE.md). A second step of the same job reads the recent weeks of the daily port table for the ports of the infrastructure layer (a longer stretch of a quarter of the ports each week) and publishes only weekly sums, `data/freight/port-traffic/`; no daily row is kept (`docs/UPDATING.md`, "Port traffic") |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS Mineral Commodity Summaries, EIA INTL, FAOSTAT and WNA (at most every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version (the refresh itself is done by hand, see above), then a step of its own, "Read the monthly customs statistics" (`pipeline/trade/update_monthly_trade.py`, `docs/UPDATING.md`, "Latest months of trade"), which reads Eurostat's Comext answers again and the US Census Bureau's monthly files (a few files at a time) and rebuilds `data/freight/lanes-monthly`, then the dependent rebuilds (`build_commodities` and `build_profiles` when any annual source changed). UN Comtrade's monthly figures for India are read by hand and by no workflow |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS Mineral Commodity Summaries, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (at most every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version (the refresh itself is done by hand, see above), then a step of its own, "Read the monthly customs statistics" (`pipeline/trade/update_monthly_trade.py`, `docs/UPDATING.md`, "Latest months of trade"), which reads Eurostat's Comext answers again and the US Census Bureau's monthly files (a few files at a time) and rebuilds `data/freight/lanes-monthly`, then the dependent rebuilds (`build_commodities` and `build_profiles` when any annual source changed). UN Comtrade's monthly figures for India are read by hand and by no workflow |
 | `check-staleness.yml`, `watch-releases.yml` | Mondays 13:37; the 3rd, 14:41 | issues "Data stale: <source>" for a source that stopped updating without failing, or for the reserves lists read by hand more than 396 days ago, and "New release available: <id>" for the yearly pages read by hand (`pipeline/common/release_watch.json`) |
 
 **Robustness.** Downloads (`pipeline/common/fetch.py`) use retries with exponential backoff and jitter,
 timeouts, a pause between requests to one host, resumable large files, atomic writes, and reject an HTML
 page where a CSV/XLSX/ZIP is expected; they identify themselves plainly (`data-update-script/1.0 (python-requests)`).
+The EIA's programmatic interface is read by another program (`pipeline/common/eia_api.py`), with curl under its own name and the
+owner's key, under the EIA's API Terms of Service Agreement: two requests a run (`docs/UPDATING.md`, "The EIA interface and its
+key", has the rest).
 Every source is checked before it replaces the previous file (it opens, has the expected sheet, columns, commodities
 and series, the record count has not collapsed, the latest date has not moved backwards), and has its own time limit.
 On any failure the previous good files stay in place and the run still finishes green. After the scripts,
@@ -144,7 +150,9 @@ in the normal course), how the schedules stay enabled and the steps done by hand
 [`docs/UPDATING.md`](docs/UPDATING.md).
 
 Run a script locally from the repository root, for example `python pipeline/prices/fetch_prices.py`
-(`pip install -r pipeline/requirements-lock.txt`). See `DATA_SOURCES.md` for every source.
+(`pip install -r pipeline/requirements-lock.txt`). The EIA daily prices need the variable `EIA_API_KEY`
+(`docs/UPDATING.md`, "The EIA interface and its key"); without it, as from a fresh clone with `bash pipeline/bootstrap.sh`,
+they keep the committed files and `eia-spot` is recorded as failed. See `DATA_SOURCES.md` for every source.
 
 After any change to `data/sources.json`, regenerate the table of `DATA_SOURCES.md` with
 `python pipeline/common/sources_table.py` (`--check` exits 1 when the file is out of date). The check is not part of

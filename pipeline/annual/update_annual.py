@@ -13,7 +13,8 @@ Sources (each independent; one failure never stops the others; all recorded in d
   usda-psd   USDA PSD bulk zip (monthly)                    -> raw/usda/
   usgs-mcs   USGS Mineral Commodity Summaries data release  -> raw/usgs/   (newest release found with the
              ScienceBase search API, title "Mineral Commodity Summaries <year> Data Release")
-  eia-intl   EIA bulk INTL.zip                              -> raw/eia/
+  eia-intl   EIA bulk INTL.zip: not read since 22 December 2026 (the EIA's site refuses the update jobs); the source is
+             recorded as failed with that reason at each run, and raw/eia/ keeps the last file read
   baci       CEPII BACI HS92. The newest BACI_HS92_V<yyyymm>.zip is looked up on the CEPII item/listing page
              and downloaded (2.4 GB, resumable) ONLY when newer than the version recorded in the status file;
              it is then reduced with trade/extract_baci.py into pipeline/cache/baci_flows.csv.gz, and with
@@ -68,7 +69,9 @@ CACHE = os.path.join(ROOT, "pipeline", "cache")
 PY = sys.executable
 
 PSD_URL = "https://apps.fas.usda.gov/psdonline/downloads/psd_alldata_csv.zip"
-INTL_URL = "https://www.eia.gov/opendata/bulk/INTL.zip"
+# what is recorded for `eia-intl` at each run: the job asks the EIA nothing for it (src_eia)
+EIA_NOT_READ = ("not read: the EIA's site refuses the update jobs since 22 December 2026; the international series wait for a reader "
+                "through the EIA's programmatic interface")
 SB_SEARCH = "https://www.sciencebase.gov/catalog/items"
 SB_ITEM = "https://www.sciencebase.gov/catalog/item/"
 BACI_BASE = "https://www.cepii.fr/DATA_DOWNLOAD/baci/data/"
@@ -271,10 +274,19 @@ def src_usgs(opts):
 
 
 def src_eia(opts):
-    prev = status.get("eia-intl")
+    """The EIA's international series: no request is made. Until 22 December 2026 this function downloaded the EIA's bulk file INTL.zip
+    through the shared downloader and handed it to the checks of intl_file(); since that day the EIA's site refuses the update jobs, and a
+    refusal is not worked around. raw/eia/ keeps the last file read and the pages built from it stay as they are. The run records the
+    source as failed with EIA_NOT_READ and goes on with the next source. A reader through the EIA's programmatic interface is to take the
+    place of this function."""
+    raise RuntimeError(EIA_NOT_READ)
+
+
+def intl_file(z, prev):
+    """The checks and the installation of a copy of the EIA's bulk file (`z`: the path of a copy of INTL.zip; `prev`: the status entry of
+    `eia-intl`). No job calls this function: the EIA's site refuses the update jobs since 22 December 2026 (src_eia). The checks are kept
+    for the reader that follows."""
     with tempfile.TemporaryDirectory() as tmp:
-        z = os.path.join(tmp, "INTL.zip")
-        fetch.download(INTL_URL, z, kind="zip", min_bytes=1_000_000)
         digest = sha256(z)
         if digest == prev.get("state", {}).get("sha256") and on_disk(os.path.join(RAW, "eia", "INTL.zip"), digest) \
                 and os.path.exists(os.path.join(RAW, "eia", "INTL.txt")):

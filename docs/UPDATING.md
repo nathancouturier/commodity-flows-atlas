@@ -8,9 +8,9 @@ one GitHub issue.
 
 | Workflow | When (UTC) | What |
 |---|---|---|
-| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve files), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
+| `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve series, read through the EIA's programmatic interface), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL, FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
 | `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
@@ -408,17 +408,23 @@ the file keeps the figures either way. The ILZSG's and ICSG's tables, Bulletins 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each
 was read at: the EIA World Oil Transit Chokepoints page, the EIA Global Energy Security Data page (new with each
 Short-Term Energy Outlook), the GIIGNL annual report, the WNA uranium table. When the
-monthly watcher sees a new date or file, its issue lists the steps; set `known` to the new value once the figures are
-updated, and the issue closes. Not watched, because there is no fixed page to watch: the Panama Canal Authority's
+monthly watcher sees a new date or file of the GIIGNL report or of the WNA table, its issue lists the steps; set `known` to the
+new value once the figures are updated, and the issue closes. The two EIA pages are no longer asked (the EIA's site refuses the
+update jobs' client since 22 December 2026): nobody is told when they change, a maintainer opens them in a browser, and an issue
+"New release available" still open for one of the two ids is closed by hand. The old `.xls` files of `raw/eia-spot` are no longer
+read by the job either (the EIA's daily prices are read through its programmatic interface: "The EIA interface and its key", below);
+a machine that holds them can keep them to check the history (`pipeline/tests/test_prices_raw.py`). Not watched, because there is no fixed page to watch: the Panama Canal Authority's
 fiscal-year results (a new press release each year, after the fiscal year ends on 30 September) and the Baltic
 Exchange route changes (circulars). Look for them each autumn.
 
 The quarterly oil and LNG flows through the passages (the total oil of the Strait of Hormuz, Suez Canal and SUMED pipeline, Bab el-Mandeb, Cape of
 Good Hope, Strait of Malacca, Danish Straits, Turkish Straits (Dardanelles) and Panama Canal, and the LNG of seven of them) are the EIA's own tables, Tables 2 to 10 of its
-Global Energy Security Data, and nothing is scheduled for them: the monthly watcher says when the next supplement is out (see above). After a
-release run `.venv/bin/python -I pipeline/freight/read_eia_security.py` by hand: it asks for the robots file of
-`www.eia.gov` first, requests the page only if its path is allowed (through the shared downloader, so with its pause and its plain
-identification), parses Tables 2 to 10 (each found by its caption, not by its number; Table 1 is not read: it holds the strategic oil inventories), checks the whole of every table and keeps in `pipeline/cache/eia_steo_security.json` only the cells
+Global Energy Security Data, and nothing is scheduled for them: the monthly watcher no longer asks the EIA's two pages (the EIA's site refuses the
+update jobs' client since 22 December 2026), so nobody is told when the next supplement is out: open the page in a browser after each Short-Term
+Energy Outlook. After a release, save the page from a browser and run `.venv/bin/python -I pipeline/freight/read_eia_security.py --from-file PAGE.html --read YYYY-MM`
+by hand (without `--from-file` the script asks for the robots file of `www.eia.gov` first and requests the page only if its path is allowed, through
+the shared downloader, so with its pause and its plain identification: the EIA's site refuses that client since 22 December 2026, and the refusal is
+not worked around): it parses Tables 2 to 10 (each found by its caption, not by its number; Table 1 is not read: it holds the strategic oil inventories), checks the whole of every table and keeps in `pipeline/cache/eia_steo_security.json` only the cells
 the build uses (the rows of `pipeline/freight/chokepoints.json` written as a table, a row and a quarter, and the cells the sentences of the two
 events below quote: `EVENT_CELLS` in the script), and writes it only if every check passes; otherwise it prints the reason and the old file
 stays (`--from-file PAGE.html --read YYYY-MM` reads a saved copy and requests nothing). The checks include that every table has the six quarters of Table 2
@@ -459,8 +465,9 @@ a standard vessel that gives the speed or the fuel for one leg only, or whose `b
 The physical limits and the alternatives of the chokepoint pages (`limits` and `alternatives` in `pipeline/freight/chokepoints.json`) are
 read by hand each January with the Baltic figures, page by page: the pages named by `limitsSrc` and `src` (the month of a Wikipedia
 article is its `read`), the passage of each page that holds the sentence (`pipeline/tests/fixtures/chokepoint_limits_quotations.json`),
-and again whenever the EIA's chokepoints page changes. The release watcher already reads that page (`pipeline/common/release_watch.json`,
-id `eia-chokepoints`): when it opens an issue, `known` there and `pageUpdated` of the registry entry move together, and so do the `updated`
+and again whenever the EIA's chokepoints page changes. The release watcher no longer asks that page (`pipeline/common/release_watch.json`,
+id `eia-chokepoints`; the EIA's site refuses the update jobs' client since 22 December 2026): a maintainer opens it in a browser, and when its
+date has changed, `known` there and `pageUpdated` of the registry entry still move together, and so do the `updated`
 dates of the pages in `chokepoints.json` (a test requires all three to agree). No encyclopaedia page is watched: a Last-Modified watch of
 a Wikipedia article would open an issue every week.
 
@@ -577,14 +584,15 @@ at another date would have to carry its own.
 
 ### Adding a price series without rebuilding the others (the add-only mode)
 
-`pipeline/prices/build_prices.py` run in full rebuilds every price series from `raw/`. The copy of `raw/` on a machine can be older than what the weekly job has
+`pipeline/prices/build_prices.py` run in full rebuilds every price series from `raw/`, the twelve EIA daily series apart: their history is the served file in
+`data/prices`, to which the window of recent days in `raw/eia-spot` is added, and a lost or damaged file of theirs is restored from git, never rebuilt. The copy of `raw/` on a machine can be older than what the weekly job has
 published (the Pink Sheet kept there is the one that was downloaded last on that machine, and the job downloads a newer one every week), so a full local run would write
 older values over published ones. A series that is added by hand, or read again from a file kept by hand, is therefore built with the add-only mode, which builds the
 series that are named from their own inputs and touches nothing else:
 
     .venv/bin/python -I pipeline/prices/build_prices.py --only <series id> [<series id> ...]
 
-- **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file>.xls` of those ids;
+- **What it reads**, per source of the ids named (`ONLY_READERS` in the builder, one line a source): `eia-spot`, the files `raw/eia-spot/<file code>.json` of those ids (the window of recent days that the weekly job wrote, added to the served series);
   `usgs-mcs`, the rows of those ids in the newest `raw/usgs/MCS<year>_Commodities_Data.csv`; `bls`, the cache `pipeline/cache/bls/`; `imf-pcps`, the cache
   `pipeline/cache/imf/pcps.json`; `eia-coal`, the cache `pipeline/cache/metcoal_price.json`; `wb-pink`, the monthly workbook `raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, for
   the series of its sheets "Monthly Prices" and "Monthly Indices" (not the real prices, which come from the annual workbook). Nothing else is opened: not the input of any series
@@ -612,10 +620,11 @@ series that are named from their own inputs and touches nothing else:
 command and where its inputs are kept, and the merge runs the commands again, in order, on the files of the branch it merges into, then `--only` with no id. When several
 series are added in one change the order is that of the changes: the four IMF series (`--only imf-uranium-m imf-cobalt-m imf-palladium-m imf-molybdenum-m`, from the tracked cache),
 the USGS steel index (`--only usgs-steel-mill-ppi-a`, from the newest `raw/usgs/MCS<year>_Commodities_Data.csv`), the metallurgical coal export unit value (`--only eia-metcoal-export-a`,
-from the tracked cache), the four EIA daily series (`--only usgc-gasoline-d la-rbob-d usgc-ulsd-d la-carb-d`, from their four files in `raw/eia-spot`, which the weekly job
-downloads: a tree that has not had that run takes the files saved when the series were built), the World Bank's Thai 25% rice (`--only rice-thai25-m`, from
+from the tracked cache), the World Bank's Thai 25% rice (`--only rice-thai25-m`, from
 `raw/worldbank/CMO-Historical-Data-Monthly.xlsx`, which must reach the month the index holds, else the call refuses and writes nothing: the weekly job rebuilds the series itself with
-the same reader), then `--only` with no id, which writes `kind` and `at` again and changes nothing else.
+the same reader), then `--only` with no id, which writes `kind` and `at` again and changes nothing else. The four EIA daily series that were added between them
+(`usgc-gasoline-d`, `la-rbob-d`, `usgc-ulsd-d`, `la-carb-d`) are not run again at a merge: their files are in the tree and the weekly job extends them. `--only <id>` of an
+EIA daily series applies a window that a machine holds in `raw/eia-spot`, and refuses when there is none or when it is older than the served series.
 After it, `.venv/bin/python -I pipeline/prices/units.py` (a series that has another unit is listed by id in a group table of that script, which refuses an id that is not in the
 index, is hidden or has another unit than its group; it is run by hand, is never part of a workflow, and `--check` says whether `data/price-tools/units.json` is current), then
 `build_coverage.py` with `--raise-floor`, `sources_table.py` and `notice_lists.py --check`, and `build_commodities.py` where a page note or the text of a registry entry that it
@@ -800,8 +809,9 @@ files do not have. From the repository root, with `raw/` on disk:
 The four blocks of the two coal pages ("Coal exports by type", "Thermal and metallurgical coal by pair", "Coal exported by port", "Production by rank") are one file,
 `data/commodities/coal/blocks.json`, written by `build_commodities.py` from the EIA International file in `raw/` and from three tracked caches: `pipeline/cache/metcoal_*`
 (the subsection above), `pipeline/cache/aus_req_coal.json` and the customs year of the thermal coal flows. The file names the years it was built from (`inputs`). The
-annual job rewrites it, in its commodity build, whenever it has downloaded a newer source (the types and rank blocks follow the new EIA International file, the pairs and
-ports blocks the tracked caches as they stand); no scheduled job reads the Department's workbook or renews the `metcoal_*` caches, and no staleness entry watches them.
+annual job rewrites it, in its commodity build, whenever it has downloaded a newer source (the types and rank blocks stay at the last EIA International file read, for
+which the job no longer asks: the EIA's site refuses the update jobs since 22 December 2026; the pairs and ports blocks follow the tracked caches as they stand);
+no scheduled job reads the Department's workbook or renews the `metcoal_*` caches, and no staleness entry watches them.
 From the repository root:
 
 1. **The Department's workbook.** Download the historical data workbook of the newer edition of the Resources and Energy Quarterly in a browser (the site refuses
@@ -1177,7 +1187,7 @@ the data file are put back as they were), and the record of `ecb-fx` is written 
 runs in a row (the Wednesday run, the Thursday run and the next Wednesday's: each run counts, one whose update was dropped as a whole apart, so about seven days after the first) "Data update failing: ecb-fx" opens (the weekly threshold). Before the first run on GitHub the status file has no entry for `ecb-fx`: the staleness
 check says nothing about it and the About window has no row for it until it has a record.
 
-**The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA files and the three freight sources, rebuilds `data/prices`, checks the late series and
+**The rates come last, and the data file heals.** `main()` fetches the Pink Sheet, the EIA daily series and the three freight sources, rebuilds `data/prices`, checks the late series and
 records those sources first; only then does it read the rates, and `ecb-fx` is the last record before the job ends. A step stopped by its time limit (or a runner lost) while the rates
 are read therefore leaves every other source recorded as it was; the finish action records `ecb-fx` alone as failed (`status.py interrupted` leaves a source recorded since the start
 as it is). A step stopped earlier, in the freight fetch, leaves the cache and the data file of the rates as they were, and the finish action records every source not yet recorded,
@@ -1766,13 +1776,81 @@ The downloader (`pipeline/common/fetch.py`) identifies itself plainly, with the 
 (`data-update-script/1.0 (python-requests)`): no browser name, no project or personal name, no address. Every update
 script downloads through it. If a site refuses it, it is not worked around: the source fails, the issue opens, and
 its update becomes a step done by hand (download the file in a browser into `raw/`, then run the script, which uses a
-complete file already on disk where it can).
+complete file already on disk where it can). One source is read by another program: the EIA's programmatic interface, which
+`pipeline/common/eia_api.py` reads with curl under curl's own name (next section); a refusal of curl is not worked around either.
+
+## The EIA interface and its key
+
+On 22 December 2026 the EIA's site (`www.eia.gov`) began to answer 403 to the update jobs' client. The edge of the EIA's
+programmatic interface (`api.eia.gov`) refused that client name too, and accepts curl. The twelve EIA daily spot series are now
+read through the interface, by `pipeline/common/eia_api.py`, the one program of the repository that starts curl; the weekly job
+(`pipeline/prices/fetch_prices.py`) is the one job that switches it on.
+
+**What the reader does.** It calls curl, which names itself: the atlas sends no client name of its own, never another program's or
+a browser's, and no other client name is ever tried. The key travels in one header that curl is given on its standard input: it is
+never in an address, a command line, a file or a log. The reader waits 6 seconds between the end of a request and the start of the
+next, asks once more, 30 seconds later, after a server fault or no answer, and never asks again after a refusal.
+
+**How much it asks.** The weekly job makes two requests a run: one for the eleven petroleum series, one for Henry Hub (a window of
+35 days is far under the 5,000 rows of a page), at most one more for each after a server fault or no answer; two runs a week. The
+monthly job and the release watcher ask the interface nothing, and no job asks `www.eia.gov`. The 6 seconds, the time limits (120
+seconds for an answer, 150 for the curl process), the one retry and the 35 days are the atlas's own choices and not limits that
+the EIA publishes: no page or answer read gives a figure.
+
+**Why it is that careful.** The EIA's API Terms of Service Agreement (https://www.eia.gov/opendata/terms-of-service.php), read by
+the owner in a browser on 22 December 2026, says "If the EIA reasonably believes that you have attempted to exceed or circumvent
+these limits, your ability to use the API may be temporarily or permanently blocked." The agreement also asks that the EIA be
+named as the source, that its names not be used to suggest that it endorses or approves anything, that its logo not be used, and
+that no changed content be presented as the EIA's; its sentences are quoted in the registry entry `eia-spot`. The agreement binds
+whoever uses the interface, here the owner,
+who registered the key, so nobody else's key is ever put in the secret. The EIA can change the agreement: whoever renews the key
+or changes the reader reads it again and gives the new day in the registry. That day is typed in `data/sources.json` (the `licence`
+of `eia-spot`; `DATA_SOURCES.md` is then written again by `.venv/bin/python -I pipeline/common/sources_table.py`), in this section,
+in the EIA row of `NOTICE.md`, in `pipeline/tests/fixtures/eia_api_terms_quotations.json` (`read` and `about`; `digest` and the
+quotations too when the text has changed) and in the two tests that hold these texts to it, `pipeline/tests/test_eia_api_terms.py`
+and `web/scripts/licence.test.mjs`: `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_eia_api_terms.py"` and
+`node --test web/scripts/licence.test.mjs` say what was missed.
+
+**The secret `EIA_API_KEY`.** The owner creates the key on the registration page that the interface's own answer names
+(`https://www.eia.gov/opendata/register.php`) and stores it as the repository's Actions secret `EIA_API_KEY`; of the jobs, only the
+step "Fetch prices and rebuild data/prices" of `update-prices.yml` receives it. Nobody else needs it, and it is never pasted in an
+issue, a commit or a command.
+
+**What each failure text means.** Each is recorded for `eia-spot` in `data/_status/updates.json`, after "<n> of 12 series refused",
+and printed in the log of the step; the run stays green.
+
+- `API_KEY_MISSING: ...`: the interface received no key. The secret is not set, is empty, or the step no longer passes it:
+  create or restore the secret. The run asks nothing more after this answer.
+- `API_KEY_INVALID: ...`: the interface refused the key of the secret. The owner registers a new key and replaces the secret.
+- "HTTP 403 for api.eia.gov/... (Access Denied page)": the edge of the interface refused curl from the machine of the job. The
+  run asks nothing more, the series keep the days they have, and nothing works around the refusal (below).
+- "curl is not installed": the machine of the job has no curl. The series keep the days they have until the machine has it.
+- "rows do not match the served series": the rows that came under the name of a series are not that series (fewer than half of
+  the served days of the window were found, or fewer than half of those carry the served value). That series alone is refused
+  and keeps its file; compare its id in the table `EIA` of `pipeline/prices/build_prices.py` with what the interface gives.
+
+**Seeing what would be asked, without asking.** `.venv/bin/python -I pipeline/common/eia_api.py --dry-run v2/natural-gas/pri/fut/data
+frequency=daily data=value facets.series=RNGWHHD start=2026-11-10` prints the address and the text that curl would be given (with
+`EIA_API_KEY` set, the header as `header = "X-Api-Key: <EIA_API_KEY>"`; without it, a line saying that no key header would be sent),
+and sends nothing.
+
+**A run by hand** needs the variable `EIA_API_KEY` in the environment of that one process, and no command with a key is ever
+written down. Without the variable (a fresh clone, `bash pipeline/bootstrap.sh`) the EIA daily prices keep the committed files
+and `eia-spot` is recorded as failed.
+
+**How the use of curl was settled.** Asked on 22 December 2026 whether the reader may call curl under its own name, the owner left
+the choice to what is best for the project, and curl was kept (PROGRESS.md, "Decisions of the owner"). If the interface's edge
+ever refuses curl, the job records the failure and nothing works around it; the use of curl is withdrawn at the first objection
+of the EIA.
 
 ## Rebuilding everything from a fresh clone
 
 `raw/` (the downloads) is not in git. `bash pipeline/bootstrap.sh` creates the Python environment, installs the
 exact versions, downloads the scheduled sources, rebuilds every builder in order and runs the checks
-(`--dry-run` prints the steps; `--with-baci` also downloads BACI). Versions: Python 3.12 in the workflows (3.11 or
+(`--dry-run` prints the steps; `--with-baci` also downloads BACI). But since 22 December 2026 no program downloads
+the EIA's international file (`raw/eia/INTL.txt`), which `build_commodities.py` reads: where the file is not there,
+as on a fresh clone, the script stops at the step "commodity pages", and the committed commodity pages stay as they
+are; the steps that follow it in the script are then not run. Versions: Python 3.12 in the workflows (3.11 or
 later works; 3.13 is used locally), Node 22. Python packages: `pipeline/requirements-lock.txt` (exact versions;
 `requirements.txt` names the direct dependencies); the actions are pinned to commit SHAs. Dependabot's monthly
 pull requests are configured but switched off (`open-pull-requests-limit: 0` in `.github/dependabot.yml`: each pull
@@ -1806,6 +1884,16 @@ job runs monthly). What that gives, step by step:
   that downloads counts as changed, and a source that fails leaves its builder without input. The builder that reads
   it (`build-commodities`) then fails, its previous outputs are restored, so the site keeps the previous commodity
   pages, and "Data update failing: build-commodities" opens at once. The next run tries again.
+  It does not bring the EIA's international file back once such a run has uploaded its downloads: the job no longer
+  downloads that file (the EIA's site refuses the update jobs since 22 December 2026), so the artifact holds no
+  `raw/eia`, every later run restores the newest artifact, which lacks the file too, and `build-commodities` keeps
+  failing. To recover while an older artifact still holds `raw/eia` (an artifact expires 90 days after its upload),
+  delete every `raw-annual` artifact uploaded after the last one that holds it, then start "Update annual sources" by
+  hand (Actions tab, "Run workflow") before that older artifact expires: that run restores it. Do not wait for the
+  run of the 15th, which can come after the expiry.
+  The restore step of a run prints the folders it took and the artifact they came from (`restore: {'usda': <files>,
+  'eia': <files>, 'usgs': <files>} from artifact <id> made <time>`): an artifact for which that line names no `'eia'`
+  lacks the file.
 
 ## Only confirmed by a real run on GitHub
 
@@ -1823,10 +1911,16 @@ downloader from GitHub's machines, and how long its requests take), the upload a
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
 downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
-weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). The weekly season step is confirmed only by a real run as well: the listing page and the file of a year, asked for from GitHub's runners (a host may turn them away; see "US export inspections"), the time a year's file takes, and whether the host rewrites the current year's file every week as its listing says. In the log of the first weekly prices run after the release, step "Read the season sources (US export inspections)": the line `GET https://fgisonline.ams.usda.gov/ExportGrainReport/ -> ok ...`, then a line `usda-fgis: unchanged ...` or `usda-fgis: updated ...` and `done`; and in `data/_status/updates.json` an entry `usda-fgis` with `consecutive_failures` 0 and `data_to` the latest Thursday. Also only confirmed by a real run: the first weekly
-prices run after the release that adds them downloads the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
-from GitHub's runners for the first time, so that the weekly job reads twelve files; they were downloaded once, from a development machine, on 2 December 2026. A file of the twelve
-that is refused is a failure of the source `eia-spot` like any other file of it, and its error names every file refused ("4 of 12 files refused: <the file codes, comma separated> (<the first reason>)";
-the status file keeps 300 characters of an error, enough for the twelve codes). No run reads the IMF: the four IMF series stand at the month of the last answer read into the cache and
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). The weekly season step is confirmed only by a real run as well: the listing page and the file of a year, asked for from GitHub's runners (a host may turn them away; see "US export inspections"), the time a year's file takes, and whether the host rewrites the current year's file every week as its listing says. In the log of the first weekly prices run after the release, step "Read the season sources (US export inspections)": the line `GET https://fgisonline.ams.usda.gov/ExportGrainReport/ -> ok ...`, then a line `usda-fgis: unchanged ...` or `usda-fgis: updated ...` and `done`; and in `data/_status/updates.json` an entry `usda-fgis` with `consecutive_failures` 0 and `data_to` the latest Thursday. Also only confirmed by a real run, in its time: the first weekly
+prices run after the release that added them downloaded the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
+from GitHub's runners for the first time, so that the weekly job read twelve of them; they had been downloaded once, from a development machine, on 2 December 2026. The twelve series
+are now read through the EIA's programmatic interface ("The EIA interface and its key"): a series that is refused is a failure of the source `eia-spot`, and its error is
+"<n> of 12 series refused (<the first reason>): <the file codes, comma separated>", of which the status file keeps 300 characters, the reason whole and the codes cut at a comma.
+The first weekly prices run after the release that brings that reader is confirmed only by a real run as well: that the secret `EIA_API_KEY` exists and holds a key the EIA accepts,
+that the interface's edge answers GitHub's runners when they call curl (it was seen from a development machine only), that curl is on the runner (if not, the error says so),
+the HTTP status of a key error, and any limit on the requests. In the log of that run, step "Fetch prices and rebuild data/prices": the line
+`EIA api.eia.gov/v2/petroleum/pri/spt/data offset 0: HTTP 200, <rows> rows of <total>`, then eleven lines `EIA <file code> <latest day> <observations>`,
+then the line `EIA api.eia.gov/v2/natural-gas/pri/fut/data offset 0: HTTP 200, <rows> rows of <total>` and the line `EIA RNGWHHDd <latest day> <observations>`;
+and in `data/_status/updates.json` the entry `eia-spot` with `consecutive_failures` 0. No run reads the IMF: the four IMF series stand at the month of the last answer read into the cache and
 are marked late by the page from the 15th of the second month after it (see "IMF Primary Commodity Prices"). The BLS series of steel mill products (WPU1017) was asked for once, on
 2 December 2026, and the service refused the request for the quota of its address; it is not read by any job, and the weekly job reads the one BLS series of the freight indicators.

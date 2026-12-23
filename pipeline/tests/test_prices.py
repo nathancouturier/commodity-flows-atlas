@@ -1853,28 +1853,29 @@ class OnlyMode(unittest.TestCase):
         self.assertNotIn("usgs-fixture-b", [m["id"] for m in self.index()])
 
     def test_the_readers_open_no_file_of_a_series_that_was_not_named(self):
-        # EIA: one file of the table
+        # EIA: one window of the table (the files of the folder are the windows of recent days that the weekly job writes)
         saved = P.EIA_DIR
         for stem in P.EIA:
-            open(os.path.join(P.EIA_DIR, stem + ".xls"), "wb").close()
-        import xlrd
-
+            with open(os.path.join(P.EIA_DIR, stem + ".json"), "w", encoding="utf-8") as fh:
+                fh.write("{}")
         last = list(P.EIA.values())[-1][0]  # not the first file of the table: an unlimited reader would open another one first
         seen = []
+        real = builtins.open
 
-        def stop(path):
-            seen.append(os.path.basename(path))
-            raise RuntimeError("stop")
+        def stop(path, *a, **kw):
+            if isinstance(path, str) and os.path.dirname(path) == P.EIA_DIR:
+                seen.append(os.path.basename(path))
+                raise RuntimeError("stop")
+            return real(path, *a, **kw)
 
-        real = xlrd.open_workbook
-        xlrd.open_workbook = stop
+        builtins.open = stop
         try:
             with self.assertRaises(RuntimeError):
                 P.only_eia({last})
         finally:
-            xlrd.open_workbook = real
+            builtins.open = real
             P.EIA_DIR = saved
-        self.assertEqual(seen, [next(s for s, v in P.EIA.items() if v[0] == last) + ".xls"])
+        self.assertEqual(seen, [next(s for s, v in P.EIA.items() if v[0] == last) + ".json"])
         # the freight reader: only the BLS cache, filtered to the ids
         fake = lambda cache_dir=None, series=None, sid=None, meta_of=None: [({"id": "a"}, {"id": "a"}), ({"id": "b"}, {"id": "b"})]
         saved_fi = P.FI.bls_series
@@ -2167,28 +2168,45 @@ class EiaDailyProductPrices(unittest.TestCase):
         with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
             return " ".join(f.read().split())  # one line: the documents wrap their sentences
 
-    def test_the_files_the_weekly_job_downloads_are_the_keys_of_the_table_and_it_has_no_other_list(self):
+    def test_the_series_the_weekly_job_asks_for_are_the_keys_of_the_table_and_it_has_no_other_list(self):
         import fetch_prices as F
+        from unittest import mock
 
         ids = {v[0] for v in P.EIA.values()}
         for sid in self.ADDED_DAILY:
             self.assertIn(sid, ids)
             self.assertIn(sid, P.ADDED, "listed after the original benchmark of the commodity")
-        asked, saved = [], F.fetch.download
+        asked = []
 
-        def refuse(url, dest, **kw):
+        def no_row(url):  # no request is made by this test: the runner of the client answers "no row" to whatever is asked
             asked.append(url)
-            raise F.fetch.FetchError("refused here: no request is made by this test")
+            return 200, json.dumps({"response": {"total": "0", "dateFormat": "YYYY-MM-DD", "frequency": "daily", "data": []}})
 
-        F.fetch.download = refuse
-        try:
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+            for obj, name, value in ((F, "RAW_EIA", os.path.join(tmp, "raw")), (F.eia_api, "RUNNER", no_row), (F.eia_api, "_last_end", None),
+                                     (F.eia_api.time, "sleep", lambda seconds: None), (F.status, "get", lambda source: {})):
+                stack.enter_context(mock.patch.object(obj, name, value))
+            stage = os.path.join(tmp, "stage")
+            os.mkdir(stage)
             with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn):
-                F.fetch_eia(tempfile.gettempdir())
-        finally:
-            F.fetch.download = saved
-        self.assertEqual(sorted(u.rsplit("/", 1)[1] for u in asked), sorted(stem + ".xls" for stem in P.EIA), "one request for each key of the table, and none other")
-        self.assertTrue(all(u.startswith(F.EIA_BASE["pet"]) for u in asked if "RNG" not in u))
-        self.assertIn(f"{len(P.EIA)} xls files", F.__doc__.split("eia-spot", 1)[1].split("\n", 1)[0], "the docstring counts the files of the table")
+                info, err, updated = F.fetch_eia(stage)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "raw")), "no window is written for a series that gave no row")
+        self.assertEqual((updated, len(asked)), (0, 2), "two requests serve every key of the table")
+        self.assertIn("series refused (no row for this series)", err)
+        petroleum, henry_hub = asked
+        self.assertTrue(petroleum.startswith("https://api.eia.gov/v2/petroleum/pri/spt/data?"), petroleum)
+        self.assertEqual(re.findall(r"facets\[series\]\[\]=([^&]+)", petroleum), [stem[:-1] for stem in P.EIA if not stem.startswith("RNG")],
+                         "one series for each key of the table, in its order, without the final d of the key")
+        self.assertTrue(henry_hub.startswith("https://api.eia.gov/v2/natural-gas/pri/fut/data?"), henry_hub)
+        self.assertEqual(re.findall(r"facets\[series\]\[\]=([^&]+)", henry_hub), ["RNGWHHD"])
+        self.assertEqual([stem for stem in P.EIA if stem.startswith("RNG")], ["RNGWHHDd"])
+        self.assertTrue(all(stem.endswith("d") for stem in P.EIA))
+        self.assertFalse([u for u in asked if "www." in u])
+        with open(F.__file__, encoding="utf-8") as fh:
+            source = fh.read()
+        self.assertNotIn("hist_xls", source)
+        self.assertNotIn("www.eia.gov/dnav", source)
+        self.assertIn(f"{len(P.EIA)} series", F.__doc__.split("eia-spot", 1)[1].split("\n", 1)[0], "the docstring counts the series of the table")
 
     def test_the_new_series_are_daily_quotes_of_the_eia_with_the_files_own_description(self):
         for sid in self.ADDED_DAILY:
@@ -2237,15 +2255,30 @@ class EiaDailyProductPrices(unittest.TestCase):
     def test_the_registry_counts_its_files_in_words_and_names_the_new_series(self):
         with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
             entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
-        found = re.search(r'Of the (\w+) spot files the atlas downloads \(sheet "Contents"\), (\w+) give "Source: U\.S\. Energy Information Administration" and (\w+) leave the source cell empty\.',
-                          entry["licence"])
-        self.assertTrue(found, "the sentence on the Contents sheets")
+        found = re.search(r'Of the (\w+) spot files the atlas downloaded until 17 December 2026 \(sheet "Contents"\), (\w+) gave "Source: U\.S\. Energy Information Administration" '
+                          r"and (\w+) left the source cell empty\.", entry["licence"])
+        self.assertTrue(found, "the sentence on the Contents sheets of the files that were downloaded")
         words = [NUMBER_WORDS.index(w) for w in found.groups()]
         self.assertEqual(words[0], len(P.EIA))
         self.assertEqual(words[1] + words[2], words[0], "every file either gives a source or leaves the cell empty")  # the counts themselves: test_prices_raw.py, from the files
         self.assertTrue(entry["licence"].rstrip().endswith("(terms to be confirmed)"))
         for words_of_use in ("US Gulf Coast gasoline", "ultra-low sulphur diesel", "Los Angeles reformulated gasoline and CARB diesel"):
             self.assertIn(words_of_use, entry["use"])
+
+    def test_the_registry_says_how_the_daily_series_are_read_now_and_holds_nothing_that_could_be_a_key(self):
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
+        self.assertIn("whose price rows, read on 22 December 2026, give for each price its series, its description, its date and its unit, and have no field for a source.",
+                      entry["licence"])
+        self.assertIn("api.eia.gov", entry["access"])
+        self.assertIn("15 December 2026", entry["access"], "the last day read from the files that were downloaded")
+        self.assertNotIn("checked", entry["access"], "the files are no longer asked for")
+        self.assertIn("two requests a run", entry["access"])
+        self.assertIn("EIA_API_KEY", entry["key"])
+        self.assertNotRegex(entry["key"], r"(?i)\bfree\b")
+        for field in ("key", "access"):
+            self.assertIsNone(re.search(r"[A-Za-z0-9]{24,}", entry[field]), f"{field}: a run of letters and digits that could be a key")
+        self.assertEqual(list(entry), ["id", "name", "publisher", "url", "licence", "update", "access", "use", "key"])
 
     def test_the_los_angeles_port_lists_no_series_and_no_gulf_coast_series_has_a_place(self):
         # the EIA's "Los Angeles" is delivery in any port city in southern California: no port is named as the place of the two series

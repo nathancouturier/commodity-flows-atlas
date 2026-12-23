@@ -4,7 +4,8 @@ The 16 monthly indices once held the columns of the wrong sheet and nothing noti
 same cells the same way. This proof does not reuse the builder's readers. For each series it finds the column of the
 raw file by the TEXT of its header (the sheet "Monthly Indices" spreads a header over four rows, so a column is named
 by what is written above it, never counted), checks the unit the file states, and compares the first value, the last
-value, the number of observations and every value in between.
+value, the number of observations and every value in between. Of the twelve EIA daily series, whose files are no longer
+downloaded, it compares only the unit and the days and values before 10 November 2026 (`EiaDaily` says why).
 
 It runs on the real downloads in raw/ (not tracked in git) and is skipped, saying so, when they are not on disk.
 
@@ -432,8 +433,8 @@ def index_table_annual(rows):
 @unittest.skipUnless(all(os.path.exists(os.path.join(EIA_DIR, f + ".xls")) for f, _, _ in EIA_FILES.values()), "raw/ is not tracked in git: the EIA spot files are not all on this machine")
 class EiaDaily(unittest.TestCase):
     def test_the_registry_counts_the_source_cells_of_the_contents_sheets(self):
-        """The licence text of `eia-spot` says how many of the spot files give a source in their "Contents" sheet and how many leave the cell empty:
-        both counts, and the number of files, are read here from the files themselves."""
+        """The licence text of `eia-spot` says how many of the spot files that the atlas downloaded gave a source in their "Contents" sheet and how
+        many left the cell empty: both counts, and the number of files, are read here from the files themselves."""
         import xlrd
 
         words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"]
@@ -449,15 +450,24 @@ class EiaDaily(unittest.TestCase):
                 given += 1
         with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
             entry = next(e for e in json.load(f) if e["id"] == "eia-spot")
-        sentence = (f'Of the {words[len(EIA_FILES)]} spot files the atlas downloads (sheet "Contents"), {words[given]} give "Source: U.S. Energy Information Administration" '
-                    f"and {words[empty]} leave the source cell empty.")
+        sentence = (f'Of the {words[len(EIA_FILES)]} spot files the atlas downloaded until 17 December 2026 (sheet "Contents"), {words[given]} gave '
+                    f'"Source: U.S. Energy Information Administration" and {words[empty]} left the source cell empty.')
         self.assertIn(sentence, entry["licence"])
 
     def test_every_daily_series_is_its_file(self):
         import xlrd
 
+        sys.path.insert(0, os.path.join(ROOT, "pipeline", "prices"))
+        import fetch_prices
+
         idx = {m["id"]: m for m in jload("index.json")}
         epoch = date(1970, 1, 1)
+        last_read_from_the_files = date(2026, 12, 15)
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            access = next(e for e in json.load(f) if e["id"] == "eia-spot")["access"]
+        self.assertIn("15 December 2026", access, "the registry gives the last day read from the files")
+        untouched = (last_read_from_the_files - timedelta(days=fetch_prices.EIA_OVERLAP_DAYS) - epoch).days  # 10 November 2026
+        self.assertEqual(str(epoch + timedelta(days=untouched)), "2026-11-10")
         for sid, (fname, unit_text, unit) in EIA_FILES.items():
             with self.subTest(sid):
                 sh = xlrd.open_workbook(os.path.join(EIA_DIR, fname + ".xls")).sheet_by_name("Data 1")
@@ -470,17 +480,23 @@ class EiaDaily(unittest.TestCase):
                         pts.append(((xlrd.xldate.xldate_as_datetime(x, 0).date() - epoch).days, round(float(y), 3)))
                 doc = jload(sid + ".json")
                 self.assertEqual(len(doc["d"]), len(doc["v"]), "one value for each day of the series file")
-                # The weekly job writes the series file from the file the EIA served that day; the raw file of this machine may be of another day. Up
-                # to the last day of the older of the two, the two hold the same days and the same values (a value revised inside that part, a day
-                # that one has and the other lacks, a different first day all fail); the newer one only adds later days.
+                # The series file was written from the files the EIA served until 15 December 2026, the last day read from them; since then the
+                # weekly job adds to it, and corrects in it, the days of a window read through the EIA's programmatic interface. No window starts
+                # before `untouched`: a served series never ends earlier than 15 December 2026, and a window starts EIA_OVERLAP_DAYS before the
+                # last served day. So BEFORE that day, and up to the last day of the older of the two, the raw file of this machine and the
+                # series hold the same days and the same values (a value revised in that part, a day that one has and the other lacks, a
+                # different first day all fail). From that day on nothing is compared: the interface may have revised a value or added a day.
                 mine, theirs = dict(pts), dict(zip(doc["d"], doc["v"]))
-                older_end = min(pts[-1][0], doc["d"][-1])
+                older_end = min(pts[-1][0], doc["d"][-1], untouched - 1)
                 self.assertEqual({d: v for d, v in mine.items() if d <= older_end}, {d: v for d, v in theirs.items() if d <= older_end},
-                                 "the days and the values up to the last day of the older of the two")
-                later = len([d for d in mine if d > older_end]) or -len([d for d in theirs if d > older_end])
-                if later:
-                    sys.stderr.write(f"\n{sid}: the raw file holds {later} later days than the data\n" if later > 0
-                                     else f"\n{sid}: the data hold {-later} later days than the raw file\n")
+                                 "the days and the values before the first day a window can hold, up to the last day of the older of the two")
+                last_common = min(pts[-1][0], doc["d"][-1])
+                differ = len([d for d in set(mine) | set(theirs) if untouched <= d <= last_common and mine.get(d) != theirs.get(d)])
+                later = len([d for d in mine if d > last_common]) or -len([d for d in theirs if d > last_common])
+                if later or differ:
+                    sys.stderr.write((f"\n{sid}: the raw file holds {later} later days than the data" if later > 0
+                                      else f"\n{sid}: the data hold {-later} later days than the raw file")
+                                     + f"; {differ} days differ from {epoch + timedelta(days=untouched)} on, where a window may have changed them\n")
                 self.assertEqual(idx[sid]["start"], str(epoch + timedelta(days=doc["d"][0])))
                 self.assertEqual(idx[sid]["end"], str(epoch + timedelta(days=doc["d"][-1])))
                 self.assertEqual(idx[sid]["stats"]["last"]["v"], doc["v"][-1])
