@@ -132,61 +132,73 @@
   "refused": []
  },
  "passages": {
-  "to": "2026-12-13",
+  "to": "2026-12-20",
   "moves": [
-   {
-    "id": "bosphorus",
-    "name": "Turkish Straits",
-    "to": "2026-12-13",
-    "week": 49.57,
-    "prior28": 44.14,
-    "prior365": 72.43,
-    "gap28": 12.3,
-    "gap365": -31.6
-   },
    {
     "id": "tsugaru",
     "name": "Tsugaru Strait",
-    "to": "2026-12-13",
-    "week": 32.71,
-    "prior28": 33.89,
-    "prior365": 46.59,
-    "gap28": -3.5,
-    "gap365": -29.8
+    "to": "2026-12-20",
+    "week": 29.43,
+    "prior28": 31.61,
+    "prior365": 46.56,
+    "gap28": -6.9,
+    "gap365": -36.8
    },
    {
-    "id": "luzon",
-    "name": "Luzon Strait",
-    "to": "2026-12-13",
-    "week": 104.29,
-    "prior28": 100.71,
-    "prior365": 80.39,
-    "gap28": 3.6,
-    "gap365": 29.7
+    "id": "balabac",
+    "name": "Balabac Strait",
+    "to": "2026-12-20",
+    "week": 14.0,
+    "prior28": 12.93,
+    "prior365": 10.6,
+    "gap28": 8.3,
+    "gap365": 32.1
    },
    {
-    "id": "bab-el-mandeb",
-    "name": "Bab el-Mandeb",
-    "to": "2026-12-13",
-    "week": 26.29,
-    "prior28": 27.0,
-    "prior365": 32.35,
-    "gap28": -2.6,
-    "gap365": -18.7
+    "id": "mona",
+    "name": "Mona Passage",
+    "to": "2026-12-20",
+    "week": 8.29,
+    "prior28": 11.57,
+    "prior365": 11.5,
+    "gap28": -28.3,
+    "gap365": -27.9
    },
    {
-    "id": "cape-good-hope",
-    "name": "Cape of Good Hope",
-    "to": "2026-12-13",
-    "week": 72.29,
-    "prior28": 71.04,
-    "prior365": 88.33,
-    "gap28": 1.8,
-    "gap365": -18.2
+    "id": "ombai",
+    "name": "Ombai Strait",
+    "to": "2026-12-20",
+    "week": 6.71,
+    "prior28": 8.43,
+    "prior365": 9.32,
+    "gap28": -20.4,
+    "gap365": -28.0
+   },
+   {
+    "id": "bosphorus",
+    "name": "Turkish Straits",
+    "to": "2026-12-20",
+    "week": 51.86,
+    "prior28": 44.39,
+    "prior365": 71.62,
+    "gap28": 16.8,
+    "gap365": -27.6
    }
   ]
  },
  "sources": [
+  {
+   "id": "portwatch",
+   "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
+   "data_to": "2026-12-20",
+   "t": "2026-12-23T23:50:55Z"
+  },
+  {
+   "id": "portwatch-port-traffic",
+   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
+   "data_to": "2026-12-18",
+   "t": "2026-12-23T23:57:52Z"
+  },
   {
    "id": "eia-spot",
    "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
@@ -269,7 +281,7 @@
  "seen": {
   "weekly": "2026-12-22",
   "monthly": "2026-11",
-  "passages": "2026-12-13",
+  "passages": "2026-12-20",
   "sources": {
    "baci": "None||V202601|None|None",
    "bls": "2026-11||None|None|None",
@@ -282,8 +294,8 @@
    "faostat-wna": "None||None|None|None",
    "fred": "None||None|None|None",
    "nyfed": "2026-11||None|None|None",
-   "portwatch": "2026-12-13||None|None|None",
-   "portwatch-port-traffic": "2026-12-11||None|None|None",
+   "portwatch": "2026-12-20||None|None|None",
+   "portwatch-port-traffic": "2026-12-18||None|None|None",
    "usda-fgis": "2026-12-17||None|None|None",
    "usda-psd": "2027|cf152aaf2f58|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
@@ -294,10 +306,25 @@
   {
    "id": "2026-12-23-sources",
    "kind": "sources",
-   "t": "2026-12-23T22:30:42Z",
+   "t": "2026-12-23T23:57:53Z",
    "title": "Sources that published new data",
    "lines": [
+    "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 20 Dec 2026, checked on 23 Dec 2026",
+    "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 18 Dec 2026, checked on 23 Dec 2026",
     "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 22 Dec 2026, checked on 23 Dec 2026"
+   ]
+  },
+  {
+   "id": "2026-12-23-passages",
+   "kind": "passages",
+   "t": "2026-12-23T23:57:53Z",
+   "title": "Chokepoint traffic to 20 Dec 2026",
+   "lines": [
+    "Tsugaru Strait: 29.4 vessels a day in the last week, −7% on the 4 weeks before and −37% on the 365 days before (IMF PortWatch, to 20 Dec 2026)",
+    "Balabac Strait: 14.0 vessels a day in the last week, +8% on the 4 weeks before and +32% on the 365 days before (IMF PortWatch, to 20 Dec 2026)",
+    "Mona Passage: 8.3 vessels a day in the last week, −28% on the 4 weeks before and −28% on the 365 days before (IMF PortWatch, to 20 Dec 2026)",
+    "Ombai Strait: 6.7 vessels a day in the last week, −20% on the 4 weeks before and −28% on the 365 days before (IMF PortWatch, to 20 Dec 2026)",
+    "Turkish Straits: 51.9 vessels a day in the last week, +17% on the 4 weeks before and −28% on the 365 days before (IMF PortWatch, to 20 Dec 2026)"
    ]
   },
   {
@@ -558,5 +585,5 @@
    ]
   }
  ],
- "generated": "2026-12-23T22:30:42Z"
+ "generated": "2026-12-23T23:57:53Z"
 }
