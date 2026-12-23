@@ -33,7 +33,7 @@ GUARD = ("guard-data.mjs exit 1: freight/lanes-monthly/crude-oil.json: 1 lane se
 CEILING = ("validate-freight.mjs exit 1: freight/lanes-monthly/crude-oil.json: 251000 bytes is over the ceiling of 250000 bytes for a monthly file; "
            "the new reading is set aside")
 FINISH = "update discarded: data validation failed: data/freight/lanes-monthly/crude-oil.json: u is \"t\", not the unit of the group"
-EXCEPTION = "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/atlas/atlas/pipeline/cache/monthly_comext.csv.gz'"
+EXCEPTION = "FileNotFoundError: [Errno 2] No such file or directory: '/" "home/runner/work/atlas/atlas/pipeline/cache/monthly_comext.csv.gz'"
 HOST = "HTTP 404 for www.example.org/data/files/table.csv"
 SHAPES = {"guard": GUARD, "validator ceiling": CEILING, "finish action": FINISH, "exception": EXCEPTION, "host and path": HOST}
 

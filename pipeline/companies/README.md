@@ -71,7 +71,7 @@ One company, one identity: where a company stands under several commodities or s
 - A company's own annual report, production report or results release: `company-reports`, with the document's
   address in `url` (infrastructure assets also cite this id with their own page).
 - Annual reports filed with the US Securities and Exchange Commission (10-K, 20-F, 40-F): `sec-edgar`. sec.gov asks
-  automated clients to declare a contact address. The owner agreed (24 November 2026) that one of his is sent to the SEC
+  automated clients to declare a contact address. The owner agreed (24 November 2026) that a contact address of the owner's is sent to the SEC
   and to nobody else; it is held outside the repository, in the environment variable `SEC_CONTACT_EMAIL` that only the
   owner sets, and no address is written in any file of the repository. A filing is read only with
   `.venv/bin/python -I pipeline/companies/sec_get.py <url> ...`, the one program that talks to sec.gov: two hosts

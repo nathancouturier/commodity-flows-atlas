@@ -470,8 +470,10 @@ the Baltic's service pages are their `read`; the ship manager's page its `update
 17 September 2014 and the Panama Canal Authority's release of 14 June 2021 their own dates), and the passage of each page that holds a statement with a figure
 (`pipeline/tests/fixtures/vessel_statements_quotations.json`). A statement that says how the Atlas rules treat a class stands for `NO_PANAMA`
 and `NO_SUEZ` in `pipeline/freight/routing.py`: when a list changes, the texts of the classes change with it (`test_vessel_classes.py` compares
-them). A statement that a page no longer holds is removed, never kept for the look of it. The comparison of each quotation with its saved page is made by
-the test only on a machine that holds the saved pages (GitHub's machines do not: the test skips it there), so the January reading is also the check that the
+them). A statement that a page no longer holds is removed, never kept for the look of it. A statement is written in the atlas's own words:
+`test_vessel_classes.py` fails when it shares a run of more than five words with its passage (the rule, for this and the other restated texts, and the
+pages that may be repeated are in `pipeline/tests/shared_text_runs.py`). The comparison of each quotation with its saved page is made by
+the test only on a machine where SAVED_PAGES names the folders that hold the saved pages (GitHub's machines have none: the test skips it there), so the January reading is also the check that the
 quotations are on the pages.
 
 ### Official notices of the passage pages (by hand)
@@ -625,7 +627,7 @@ Four monthly series of the IMF (uranium `PURAN`, cobalt `PCOBA`, palladium `PPAL
 service fetched on 1 December 2026. No script of the repository makes a request to the IMF's data service or to any host of imf.org, and no workflow reads these series (IMF PortWatch, a different service of the IMF, has its own weekly job: see "Port traffic" below): the IMF's terms of use "prohibit bulk
 download of information by automated technology without explicit permission" and list "Copying or downloading IMF Content in any systematic way" among the uses that need
 written permission, no page read says what the two words mean, and the owner has not said whether a scheduled monthly request is acceptable. A scheduled job is not built
-until he does (the choice is listed in `PROGRESS.md`).
+until the owner does (the choice is listed in `PROGRESS.md`).
 
 1. **Ask once.** One request for the four codes, made by a person, from three months before the last month of the cache (`pipeline/cache/imf/pcps.json`: its `obs` hold each
    code's months), so that the months the IMF revises come with it:
@@ -855,7 +857,7 @@ cache (`test_crude_sources.py` and `test_reserves.py` fail when they differ). Fr
    constants at the head of the reader (`KINDS`) only for what the page now says, and run the reader again. Read the lines of rows moved and check them against the page.
 5. **Rebuild.** `.venv/bin/python -I pipeline/commodities/build_commodities.py`, then `build_profiles.py`, `build_coverage.py` and
    `build_coverage.py --raise-floor` of the same folder (each twice: the second run changes no byte). Edit by hand the two entries of
-   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. The
+   `data/sources.json` and of `pipeline/freight/sources_crude_oil.json` (the two files hold the same objects). The `url` holds the revision id. `access` names the day the pages were read and how they were obtained ("as fetched on <day> (one request, after the site's robots file)"): write the new day; for pages saved by hand in a browser (step 1), say that instead, and change with it the words that `test_reserves.py` expects (`test_the_access_of_the_two_entries_says_how_the_pages_were_read_and_not_that_a_person_saved_them`), in both entries of both files. The
    `licence` is typed by hand from its first word to its last: read all of it against the saved page, and edit the revision id, the dates, the quoted
    words, the number of the article's reference ("reference 10" for oil, "reference 6" for gas: the reference that the column's heading cites) and
    the sentences on the publisher's own terms (what was requested and what no page read gives). The `name` holds the edition or the column's year.
@@ -1557,7 +1559,7 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
 
 Global Energy Monitor publishes the Global Gas Infrastructure Tracker in releases; the atlas reads the workbook of its LNG terminals, one row per unit, into the four capacity tables of
 the LNG page and the "capacity" lines of the country pages. Nothing is scheduled and nothing is fetched by a script: the project page
-(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form himself; no script and no tool fills it**.
+(`https://globalenergymonitor.org/projects/global-gas-infrastructure-tracker`) gives the workbook behind a download form, and **the owner opens it and fills the form in person; no script and no tool fills it**.
 `pipeline/common/release_watch.json` holds no entry for Global Energy Monitor (the site refuses scripts), so no watcher tells anyone that a release is out, and the page says "Oct 2026"
 until the workbook of a newer release is downloaded and the steps below are done. The workbook's licence is CC BY 4.0 (the sentence of its About sheet): the atlas's tables are adapted material and say so.
 
@@ -1568,7 +1570,7 @@ until the workbook of a newer release is downloaded and the steps below are done
 - **What it refuses.** It prints "refused, nothing written" and writes nothing when the About sheet no longer holds the licence sentence (Creative Commons Attribution 4.0 International) or the
   recommended citation, or no longer gives the file creation date; when either sentence names a release other than `EXPECTED_RELEASE` of `gem_lng.py`; when a column of the extract is not in the
   header row or holds a value of the wrong kind (text where a number is). A country of a unit that a table counts and that is neither in the atlas's list, nor in `ALIAS`, nor in `OUTSIDE` of
-  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. A newer release is therefore a decision made on
+  `gem_lng.py` is not refused by the reader but stops `build_commodities.py`, with the name, so that no country is lost silently. So does a `FIDStatus` other than FID, Pre-FID or an empty cell on a unit of a construction table, with the value, because the table's note has no words for it. A newer release is therefore a decision made on
   purpose: read the new About sheet and the licence page again before changing `EXPECTED_RELEASE`.
 - **After.** Rebuild the pages and the files that read the extract, in this order:
   `.venv/bin/python -I pipeline/commodities/build_commodities.py`, `.venv/bin/python -I pipeline/commodities/build_profiles.py`, `.venv/bin/python -I pipeline/commodities/build_coverage.py`
@@ -1586,10 +1588,17 @@ until the workbook of a newer release is downloaded and the steps below are done
   - `METHODOLOGY.md`, sections 10 ("LNG capacity by country") and 11 ("LNG terminals of Global Energy Monitor: the tracked extract"): the release, the file's date, the day it was downloaded, the world
     totals of the four tables, the numbers of countries and the numbers of units that give no capacity figure. These are counted from the extract by hand: read them against
     `data/commodities/lng.json` after the rebuild.
-  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them; it reads `EXPECTED_RELEASE` for the tracked extract and needs no change.
+  - `pipeline/tests/test_gem_lng.py` builds its own small workbooks and types the release in them, and reads `EXPECTED_RELEASE` for the tracked extract. Some of its tests of the tracked extract and of the
+    served files also type what the October 2026 release and the atlas's layer of LNG terminals hold, and fail when they hold something else: in exactly one table, a construction table, more than one country without a row because of units with no figure,
+    each with one unit; in exactly one table, a construction table, a single country without a row, whose only unit has a capacity that the Mtpa column gives as 0; no such country in an operating table; at most three Pre-FID units in a
+    table; the Pre-FID units on the lines of Indonesia (Abadi LNG Terminal) and Viet Nam (Son My LNG Terminal, after the count of its one unit with no figure); at least one row that is a floor in the
+    operating regasification table; and at least one damaged or suspended asset of the layer in a country with an operating row. Read them against the rebuilt files and change those that no longer hold.
+  - `web/scripts/country-capacity.test.mjs` types that Qatar and the United States each have a liquefaction line in operation and one under construction, and that Ras Laffan LNG is damaged on Qatar's
+    operating line: change it when the rebuilt profiles no longer say so. `web/scripts/ranked-floor.test.mjs` needs at least one row that is a floor, and at least one row with a note that is not one.
 - **Written by the builders, not by hand:** `pipeline/cache/gem_lng_units.csv.gz` and `gem_lng_meta.json` (the reader), `data/commodities/lng.json`, `pipeline/commodities/QA.md`, the "capacity" lines of
   `data/countries/profiles/*.json`, and `DATA_SOURCES.md`.
-- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`), and `node --test web/scripts/licence.test.mjs`.
+- **The tests.** `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_gem_lng.py"` (and `test_gas_sources.py`, `test_lng_reference.py`, `test_profiles.py`), and
+  `node --test web/scripts/licence.test.mjs web/scripts/country-capacity.test.mjs web/scripts/ranked-floor.test.mjs`.
 
 ## Releasing
 

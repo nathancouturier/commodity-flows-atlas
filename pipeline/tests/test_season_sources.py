@@ -22,8 +22,10 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import sources_table  # noqa: E402
+import saved_pages  # noqa: E402
 
 SEASON_IDS = ["usda-fgis"]
 ENDING = "(terms to be confirmed)"
@@ -96,7 +98,7 @@ def problems_of_text(text):
 
 
 class Fixture(unittest.TestCase):
-    def test_the_fixture_gives_the_address_the_day_and_the_saved_path_of_each_page(self):
+    def test_the_fixture_gives_the_address_the_day_and_the_saved_copy_of_each_page(self):
         self.assertEqual(AMS["address"], "https://www.ams.usda.gov/about-ams/privacy")
         self.assertEqual(AMS["read"], "2026-12-01")
         self.assertEqual(len(AMS["sentences"]), 2)
@@ -109,8 +111,9 @@ class Fixture(unittest.TestCase):
     def test_the_fixture_is_what_the_saved_pages_say(self):
         found = False
         for page in (AMS, LISTING):
-            path = page["saved"] if os.path.isabs(page["saved"]) else os.path.join(ROOT, page["saved"])
-            if not os.path.exists(path):
+            # a path under raw/ is in the tree; a bare file name is a copy saved outside the repository (saved_pages.py)
+            path = os.path.join(ROOT, page["saved"]) if page["saved"].startswith("raw/") else saved_pages.find(page["saved"])
+            if not path or not os.path.exists(path):
                 continue
             found = True
             with open(path, encoding="utf-8", errors="replace") as fh:
@@ -120,7 +123,7 @@ class Fixture(unittest.TestCase):
             for c in page.get("carriers", []):
                 self.assertIn(c, text)
         if not found:
-            self.skipTest("no saved page is on this machine: " + ", ".join(p["saved"] for p in (AMS, LISTING)))
+            self.skipTest("no saved page is on this machine: " + saved_pages.message(AMS["saved"]) + "; or " + LISTING["saved"] + " in the tree")
 
 
 class Registry(unittest.TestCase):

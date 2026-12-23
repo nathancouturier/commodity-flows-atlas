@@ -38,11 +38,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 for sub in ("trade", "freight", "commodities"):
     sys.path.insert(0, os.path.join(ROOT, "pipeline", sub))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "tests"))
 
 import build_commodities as B  # noqa: E402
 import clean as C  # noqa: E402
 import extract_metcoal as X  # noqa: E402
 import metcoal  # noqa: E402
+import saved_pages  # noqa: E402
 from common import constants as CN  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -721,9 +723,8 @@ class ExportPrice(unittest.TestCase):
 
     def test_the_quotations_are_the_saved_pages_when_those_are_on_the_machine(self):
         t, q = self.quoted["pages"]["table12"], self.quoted["pages"]["quarterly_coal_report"]
-        if not (os.path.exists(t["saved"]) and os.path.exists(q["saved"])):
-            self.skipTest("the two saved EIA pages are not on this machine")
-        with open(q["saved"], encoding="utf-8", errors="replace") as f:
+        table, report = saved_pages.require(self, t["saved"], q["saved"])
+        with open(report, encoding="utf-8", errors="replace") as f:
             page_html = f.read()
         html = " ".join(H.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page_html, flags=re.S)).split())
         html = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", html)).split())
@@ -732,7 +733,7 @@ class ExportPrice(unittest.TestCase):
         self.assertIn("12. Average Price of U.S. Metallurgical Coal Exports", html)
         for bad in ("divided by", "unit value"):
             self.assertNotIn(bad, html, "the page the atlas read does not define the price: the quotation file says so")
-        out = subprocess.run(["pdftotext", "-layout", t["saved"], "-"], capture_output=True, text=True)
+        out = subprocess.run(["pdftotext", "-layout", table, "-"], capture_output=True, text=True)
         if out.returncode != 0:
             self.skipTest("pdftotext is not available")
         text = " ".join(out.stdout.split())

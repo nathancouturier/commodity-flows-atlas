@@ -62,7 +62,8 @@ export interface Ranked {
   /** world total in the same unit, if known (from the same source) */
   world?: number;
   /** `name`: the source's entity of a past year when it is not the usual one (tableAt: "EU-25") */
-  rows: { c: Iso3; v: number; n?: string; est?: boolean; conv?: boolean; name?: string; usd?: number; uv?: number; s?: string }[];
+  /** `floor`: the row's figure is a sum that leaves something out, so it is a lower bound (the row is printed with "≥") */
+  rows: { c: Iso3; v: number; n?: string; est?: boolean; conv?: boolean; floor?: boolean; name?: string; usd?: number; uv?: number; s?: string }[];
   /** the total the shares are of, when it is not the world's ("China's declared imports", "Australia's exports"); absent: the world */
   shareOf?: string;
   /** the sources of a table whose rows come from different ones (each row names its own in `s`); the table's `s` is the first */

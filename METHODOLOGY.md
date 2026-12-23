@@ -1579,8 +1579,11 @@ apply nothing else to the two canals (the draught rule of `vessel_rules.py` is f
 when it costs no more than `CAPE_MAX_EXTRA_DAYS` more days), so no text says that the Atlas compares a ship with a canal's limit: where a text puts a ship's size beside a
 limit, both figures are the pages' and the source lines are theirs. Every
 statement that rests on a page has the passage it rests on quoted, word for word, in
-`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. The comparison of each
-quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on GitHub's machines it is skipped:
+`pipeline/tests/fixtures/vessel_statements_quotations.json`, and a test holds each figure of the statement to its quotation. A statement is in the
+atlas's own words: tests hold it to runs of five words at most with its passage, and with the saved page where the machine has it, and every other
+text of the vessel file to such runs with the passages of the fixture, whatever the page; only the EIA's pages, which are public domain, may be
+repeated. The comparison of each quotation with its saved page runs only on the machine that holds the saved pages (they are not in the repository), so on
+GitHub's machines it is skipped:
 there the test holds the figures to the quotations and the Baltic's quotations to the route definitions, and the quotations are compared with the pages by
 hand, at the January reading of the pages (`docs/UPDATING.md`).
 
@@ -1764,8 +1767,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. The passage of the page
   that each sentence of a `limits` text or of an alternative's note rests on is kept word for word, with its page, in
   `pipeline/tests/fixtures/chokepoint_limits_quotations.json`, and a test holds each figure of the text to its quotation. A sentence that
-  rests on a Wikipedia article restates the article's fact in the atlas's own words (the article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
-  it shares no run of more than five words with its passage, nor with the saved article where the article is on the machine; the sentences of the EIA's
+  rests on a page restates the page's fact in the atlas's own words (a Wikipedia article is under CC BY-SA 4.0: see `NOTICE.md`): a test holds that
+  it shares no run of more than five words with its passage, nor with the saved page where the page is on the machine; the sentences of the EIA's
   pages, which are public domain, may stay as the page words them. The pages are read by hand each January with the Baltic figures (`docs/UPDATING.md`); no
   encyclopaedia page is watched.
 - **Incremental update of the traffic**: the weekly job keeps the daily table as a working file,
@@ -1851,7 +1854,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     PortWatch; no ship name or number, no position or track, no time finer than a day and no signal is read, stored or shown, and
     no daily row is kept in the repository, in a cache or as a workflow artifact: the published weekly files are the only state the
     weekly step reads back.
-  - **Pace** (the owner's decision of 25 November 2026, in his words, translated: "behave like a human, download little by little,
+  - **Pace** (the owner's decision of 25 November 2026, in the owner's words, translated: "behave like a human, download little by little,
     move slowly on the page, one request at a time, and we will mention them"). The script asks one request at a time, with a pause
     of 8 to 14 seconds before the next (the chokepoint script's figures, read from its code; the seconds are the script's reading of
     "slowly", not the owner's figure), and waits out a quota answer of the service for the delay it names. The weekly run of the job
@@ -2065,7 +2068,7 @@ totals of the series by year are the same for every country: they are in one fil
   The page prints two key figures. **"Largest export, all goods"** is the first heading of the basket
   below (four-digit HS, every chapter), with its share of the country's merchandise exports.
   **"Largest raw-material export"** is the largest of the export lines, among the atlas's commodities
-  only. Production, consumption and reserves are ordered by share of the world total. Exports that
+  only. Production, consumption and reserves are ordered by share of the world total. Stocks and capacity are too, except that the LNG capacity lines of one kind stand together, the operating one before the one under construction, at the place of the operating line's share. Exports that
   customs data do not record are not estimated: the caveat the engine writes for that origin is shown
   under the exports (Iranian crude oil, for example), and the basket and both key figures say that
   their totals and shares leave those exports out.
@@ -3425,14 +3428,14 @@ the note of each table says "data adapted".
   words, "operating" and "construction"), the column `CapacityinMtpa` of the unit rows, by country. That column is GEM's own conversion into
   Mtpa of a capacity it publishes in another unit (bcm a year, million cubic feet a day); the atlas takes it as given. A unit of another
   status (proposed, shelved, cancelled, idled, mothballed, retired) is never counted, and the tables show no start year: GEM's start years
-  are its latest plans, not dates.
+  are its latest plans, not dates. "Construction" does not say that a final investment decision has been taken: the note of a construction table counts the units that make its rows by GEM's `FIDStatus` (FID, Pre-FID, which is a decision not yet taken, or no information), and that note and the note of the country's row name the Pre-FID ones, or give their total when there are more than three.
 - **A capacity, not output or exports.** The tables are nameplate capacity; the notes of the page say so, and the page's note on production
   says that liquefaction output is not in the loaded sources. There is no utilisation (output over capacity): the page holds no production table, and the nameplate
   of October 2026 and the customs tonnes of a past year do not share a year or a basis.
-- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row says
-  "at least" and how many units give no figure, and the note of the table gives the total, counted from the extract (1 operating liquefaction
-  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). A unit
-  whose capacity is 0 enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
+- **Units that give no figure.** A unit with no capacity figure in the workbook adds nothing, and a country that has some is a floor: its row carries ≥
+  on the page and, in its mouse-over, "at least" and how many units give no figure (the CSV note column and the country-page line say it in words), and the note of the table gives the total, counted from the extract (1 operating liquefaction
+  unit, 11 operating and 5 under construction regasification units, none under construction for liquefaction, in this release). The note also names the countries that are left with no row, either because the units they have give no figure or because the capacity of one is above 0 in the workbook's own unit and 0 in the Mtpa column. A unit
+  whose capacity is 0 in that column enters no table. The workbook's name for a place that is not in the atlas's list of countries (Gibraltar: 0.1 Mtpa of
   operating regasification) is not added and is not an error: the note of the table says how much capacity it leaves out. A name that is
   neither in the list, nor in the table of four aliases (Antigua and Barbuda, Dominican Republic, Republic of the Congo, Türkiye), nor in the
   list of places left out stops the build, so that a country is never lost silently.
@@ -3445,7 +3448,7 @@ the note of each table says "data adapted".
   LNG terminals (`data/infrastructure/lng.geojson`) records some assets as `damaged` or `suspended` with a date; for every such asset of a country
   whose GEM capacity is counted as operating, of the same kind (a liquefaction table reads the export assets, a regasification table the import
   assets), the note says "{country}: {asset} is {status} in the atlas's own layer ({date}), and the country's figure counts the units that GEM lists as
-  operating, which the atlas does not match to the layer's assets". The statuses and dates are read from the layer at build time. The atlas never
+  operating, which the atlas does not match to the layer's assets". The same sentence is the note of that country's operating row, and so of its line on the country page. The statuses and dates are read from the layer at build time. The atlas never
   matches a GEM unit to an asset: the sentence names the country and the layer's asset, says only that the country's figure counts the units GEM
   lists as operating, and does not say in its own voice that any unit, or any unit of that asset, operates.
 - **Files.** `pipeline/infrastructure/gem_lng.py` reads the workbook and writes the tracked extract (`pipeline/cache/gem_lng_units.csv.gz`,
@@ -3453,7 +3456,7 @@ the note of each table says "data adapted".
   so a build on GitHub, which has no `raw/`, gives the same tables. The title and the year of the tables ("Oct 2026") are read from the meta
   file. The country profiles take the four tables as lines "Liquefaction capacity (operating)", "Regasification capacity (construction)" and so on
   in their "capacity" section (the share of the world total and the rank among the countries of the table); the series by year of
-  the pages draws none for them (a table of one release has no past year).
+  the pages draws none for them (a table of one release has no past year). There the two lines of one kind (liquefaction or regasification) stand together, the operating one first, at the place that the operating line's share gives them.
 - **The share of customs tonnage.** The head sentence of the customs caveat of the LNG page now says what share the customs world total is of the
   industry total of the same year: customs tonnage divided by the GIIGNL world-trade figure of that year, both of which the page already cites
   (an Atlas calc, to the whole percent: 91% of the 406 Mt of 2024 in this release). It is written only when a GIIGNL row of the year exists in
@@ -4020,7 +4023,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   and the citation name the brand there). The title, the description and the label of the phone's sheet ("Commodities, freight,
   route finder, map layers") are a choice made without the owner, listed in PROGRESS.md. Nothing is stored in the browser: the owner
   decided that nothing about the Controls and the Legend is kept between visits, and the atlas holds to that for everything else (a
-  choice made without him, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
+  choice made without the owner, listed in PROGRESS.md). `web/scripts/no-storage.test.mjs` fails on a storage, a cookie, a cache, a service
   worker or `window.name` in any file of `web/src`, and its list of exceptions is empty. After a new deploy an open tab may ask for a script chunk that no longer exists; it
   then reloads once, by asking the page's own navigation entry whether the page is itself the result of a reload
   (`web/src/lib/reloadGuard.ts`). A page that is gets no automatic reload, so a chunk that stays missing cannot loop; the part
@@ -4546,7 +4549,7 @@ page as it was.
 A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
 the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
 scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
-forms. Its measure is given to him with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
+forms. Its measure is given to the owner with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
 inside `<noscript>`.
 
 *Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
@@ -4625,7 +4628,7 @@ publisher's own terms page with its address and the date it was read. A test app
 wording, "read 25 November 2026" or "read on 25 November 2026"), and fails when the registry and the list disagree, so that the list is not
 kept by habit. `portwatch`, `portwatch-ports` and `portwatch-port-traffic` (IMF
 PortWatch): the owner decided how the atlas reads PortWatch, not that its figures may be printed on pages that a search engine copies;
-they stay in the app and leave the list only by his answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
+they stay in the app and leave the list only by the owner's answer. This is a choice made without the owner, listed in PROGRESS.md. What it costs
 is counted from the data by `web/scripts/page-facts.test.mjs`, which prints, by source, the figures the pages leave out; no count is
 written here.
 
