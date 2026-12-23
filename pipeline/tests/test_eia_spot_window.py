@@ -127,9 +127,10 @@ class WindowAddedToTheServedSeries(Windows):
         self.serve({sid: cut(doc, "2026-12-01") for sid, doc in SERVED.items()})
 
         def write():
+            metas = []
             for doc, meta in P.eia_series(self.raw):
-                with open(os.path.join(self.out, doc["id"] + ".json"), "w") as fh:  # the compact form in which the builder writes a series
-                    json.dump(doc, fh, separators=(",", ":"))
+                self.assertTrue(P.write(doc, meta, metas), doc["id"])  # the builder's own writer, into the folder that stands in for data/prices
+            self.assertEqual(len(metas), 12)
             out = {}
             for name in sorted(os.listdir(self.out)):
                 with open(os.path.join(self.out, name), "rb") as fh:
@@ -302,6 +303,32 @@ class TheDocumentsSayWhatIsDoneNow(unittest.TestCase):
         for failure in (eia_api.MSG_KEY_MISSING.split(":")[0], eia_api.MSG_KEY_INVALID.split(":")[0], eia_api.ACCESS_DENIED_NOTE.strip(), eia_api.MSG_NO_CURL,
                         F.MSG_OTHER_SERIES):
             self.assertIn(failure, section)
+        # the other texts that a run can record, in the words of the code, each with what the section says of it
+        import inspect
+        self.assertIn('"no served series to extend"', section)
+        self.assertIn('errors.append((code, "no served series to extend"))', inspect.getsource(F.fetch_eia))
+        self.assertIn("A new EIA daily series therefore cannot be added by a line of that table alone.", section)
+        unusable = f"{eia_api.KEY_VARIABLE} is not usable: unexpected characters"
+        self.assertIn(f'"{unusable}"', section)
+        self.assertIn("(a space, a double quotation mark, a backslash, a control character such as a line break, or a character outside ASCII)", section)
+        for value in ("a b", 'a"b', "a\\b", "ab\n", "a\u00e9b"):
+            with self.assertRaises(eia_api.EiaKeyError) as e:
+                eia_api.usable_key(value)
+            self.assertEqual(str(e.exception), unusable, repr(value))
+        self.assertEqual(eia_api.usable_key("a'b#c"), "a'b#c", "the other visible characters of ASCII may stand in the line")
+        self.assertIn(f'"HTTP 5xx for {eia_api.HOST}/... after 2 attempts" (the status in full, 500 to 599)', section)
+        self.assertIn(f'"no answer from {eia_api.HOST}/... (<reason>) after 2 attempts" (the reason is "curl exit <code>", "process limit" or "no status")', section)
+        self.assertIn(f"twice, {eia_api.RETRY_WAIT} seconds apart", section)
+        source = inspect.getsource(eia_api.get) + inspect.getsource(eia_api.curl_run)
+        for text in ('f"no answer from {where} ({body}) after 2 attempts"', 'f"HTTP {status} for {where} after 2 attempts"', 'f"curl exit {done.returncode}"',
+                     'return 0, "process limit"', '"no status"'):
+            self.assertIn(text, source)
+        # what the section tells a maintainer to rely on, in its words
+        for said in ("names a series whose file in `data/prices` is missing or cannot be used (not JSON, no days, or not one value for each day)",
+                     "The reader asks nothing for it and writes no window for it, and without a window the builder skips it",
+                     "Nothing is asked; the owner stores the key again",
+                     "the other request is still made, and the next run asks again"):
+            self.assertIn(said, section)
         self.assertEqual((eia_api.MSG_KEY_MISSING.split(":")[0], eia_api.MSG_KEY_INVALID.split(":")[0]), ("API_KEY_MISSING", "API_KEY_INVALID"))
         limits = next(q["quotation"] for q in fixture("eia_api_terms_quotations.json")["quotations"] if q["key"] == "limits")
         self.assertIn(f'"{limits}"', section)

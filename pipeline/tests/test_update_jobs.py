@@ -467,6 +467,26 @@ class EiaSiteIsNotAsked(unittest.TestCase):
         for gone in (self.HOST, "INTL_URL", "opendata/bulk"):
             self.assertNotIn(gone, source)
 
+    def test_the_guide_says_that_a_dropped_monthly_run_keeps_its_issue_open_while_the_series_are_not_read(self):
+        import update_annual as UA
+        self.assertIs(UA.SOURCES["eia-intl"], UA.src_eia)
+        self.assertTrue(UA.EIA_NOT_READ.startswith("not read: "), "when a reader of the series exists, the sentence of the guide goes with this text")
+        row = next(ln for ln in _text("docs", "UPDATING.md").splitlines() if ln.startswith("| the data checks refuse the result"))
+        self.assertIn("While no reader of the EIA's international series exists, `eia-intl` cannot succeed (the monthly job records it as not read at "
+                      "each run): after a monthly run that was dropped as a whole and recorded (refused by the data checks, or not pushed), `eia-intl` stays "
+                      "counted in `discards`, so this issue, once open (the sources dropped by a refusal open it, those of a run that was not pushed do "
+                      "not), stays open until a reader exists or it is closed by hand, and while it is open a later refusal opens no new one (its text is "
+                      "rewritten). Closed by hand after a recorded refusal of the monthly job opened it, before that job has run again, it is "
+                      "opened again by the next run of another job |", row)
+        action = _text(".github", "actions", "finish-data-update", "action.yml")  # the rules of the alert step that the sentence rests on
+        for rule in ("if (!dIssue) await github.rest.issues.create({ ...context.repo, title: dTitle, body, labels: [label] });",
+                     "else if (validation && dIssue.body !== body) await github.rest.issues.update({ ...context.repo, issue_number: dIssue.number, body });",
+                     "} else if (dIssue && !notCommitted && !Object.values(doc.sources || {}).some((s) => Number(s.discards || 0) > 0 || "
+                     "String(s.last_error || '').startsWith('update discarded'))) {"):
+            self.assertIn(rule, action)
+        self.assertIn('status.py discard "$s" "update not pushed: $reason"', _text(".github", "actions", "finish-data-update", "push.sh"))
+        self.assertIn("that is once each such source has succeeded again", row)
+
     def test_no_document_says_that_the_monthly_job_still_downloads_the_file(self):
         """The job asks nothing for the EIA's international file: no text says that it downloads the file, that a page follows a newer one, or that
         every source is downloaded again when the kept downloads are missing."""
@@ -961,6 +981,13 @@ class ReleaseWatcher(unittest.TestCase):
         self.assertIn("Save the new page from a browser", todo)
         self.assertIn(".venv/bin/python -I pipeline/freight/read_eia_security.py --from-file <path> --read <YYYY-MM>", todo)
         self.assertIn('"not_asked": {id: reason}', W.__doc__)
+        # the two summary rows of the workflows (the README, the guide) say it too: without it they would say that an issue opens for these pages
+        said = "the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand"
+        self.assertEqual(len(out["not_asked"]), 2, "the rows say two")
+        for doc, start in (("README.md", "| `check-staleness.yml`, `watch-releases.yml` |"), ("docs/UPDATING.md", "| `watch-releases.yml` |")):
+            rows = [ln for ln in _text(*doc.split("/")).splitlines() if ln.startswith(start)]
+            self.assertEqual(len(rows), 1, doc)
+            self.assertIn(said, rows[0], doc)
 
     def test_the_watch_list_is_complete(self):
         entries = json.load(open(os.path.join(ROOT, "pipeline", "common", "release_watch.json")))
@@ -1117,6 +1144,51 @@ class WorkflowSignals(unittest.TestCase):
         self.assertIn("failed: ${{ steps.verdict.outputs.failed }}", self.read("workflows", "ci.yml"))
         for name in ("update-prices", "update-portwatch", "update-annual"):
             self.assertIn("issues: write   # the issue \"Site not republished", self.read("workflows", name + ".yml"), name)
+
+    def test_a_deployment_in_progress_is_never_cancelled(self):
+        wf = self.read("workflows", "deploy.yml")
+        self.assertEqual(wf.count("\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n"), 1)
+        self.assertEqual(wf.count("cancel-in-progress"), 1, "one setting, at the level of the workflow")
+        for name in ("update-prices", "update-portwatch", "update-annual"):
+            caller = self.read("workflows", name + ".yml")
+            self.assertEqual(caller.count("    uses: ./.github/workflows/deploy.yml\n"), 1, name)  # a data update publishes through it
+            self.assertNotIn("group: pages", caller, name)  # ... and adds no group of its own to the publication
+        guide = " ".join(_text("docs", "UPDATING.md").split())
+        self.assertIn("The publication has its own group, `pages` (`deploy.yml`): one deployment at a time, and a deployment in progress is never "
+                      "cancelled.", guide)
+        self.assertIn("waits for the deployment in progress; its own checks then run, and it publishes the commit that they ran on, which holds the "
+                      "other's.", guide)
+        self.assertIn("GitHub keeps one waiting deployment too: a third one takes its place, and the replaced one shows as cancelled.", guide)
+
+    def test_a_deployment_builds_the_commit_that_its_checks_ran_on(self):
+        """A data update passes a branch, and each checkout of a branch takes its tip of that moment. A push that arrives during the checks of a
+        data update's deployment now waits (the deployment is not cancelled): were the build to check the branch out again, it would publish
+        that push before any check had run on it. So the checks note the commit that they checked out and the build takes that one."""
+        ci, wf = self.read("workflows", "ci.yml"), self.read("workflows", "deploy.yml")
+        steps, _ = workflow_steps(ci, job="checks")
+        self.assertTrue(steps[0]["uses"].startswith("actions/checkout@"), steps[0])
+        self.assertEqual(ci.count("actions/checkout@"), 1, "no second checkout moves the tree after the commit is noted")
+        self.assertEqual(ci.count("          ref: ${{ inputs.ref }}\n"), 1, "the checks take what the caller asks for")
+        self.assertEqual({k: steps[1].get(k) for k in ("name", "id", "run", "continue-on-error", "if")},
+                         {"name": "Note the commit that is checked", "id": "commit", "run": 'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"',
+                          "continue-on-error": None, "if": None}, "the first step after the checkout, before anything is installed")
+        self.assertEqual(ci.count("      commit: ${{ steps.commit.outputs.sha }}\n    steps:\n"), 1, "an output of the job")
+        self.assertEqual(ci.count("      commit:\n        description: \"The commit that the checks ran on (the deploy workflow builds that commit)\"\n"
+                                  "        value: ${{ jobs.checks.outputs.commit }}\n"), 1, "an output of the called workflow")
+        build = wf[wf.index("\n  build:\n"):wf.index("\n  deploy:\n")]
+        self.assertIn("    needs: checks\n    if: needs.checks.outputs.ok == 'true'\n", build)
+        self.assertEqual(build.count("actions/checkout@"), 1)
+        self.assertEqual(build.count("ref: "), 1)
+        # the ref asked for stands behind it only for a run whose checks noted nothing, which then builds as it did before
+        self.assertIn("          ref: ${{ needs.checks.outputs.commit || inputs.ref }}\n", build)
+        self.assertEqual(wf.count("needs.checks.outputs.commit"), 1)
+        guide = " ".join(_text("docs", "UPDATING.md").split())
+        self.assertIn("The build never takes a commit that the checks did not run on: `ci.yml` notes the commit that it checked out (its output "
+                      "`commit`) and the build job of `deploy.yml` checks out that commit, not the tip that `main` has reached since.", guide)
+        self.assertIn('So a build or a deployment job that is run again alone ("Re-run failed jobs") publishes the commit that the checks of that run '
+                      'noted, also where `main` has moved on since: start "Deploy site" by hand instead (Actions tab, "Run workflow"), which checks '
+                      'and publishes the tip.', guide)
+        self.assertIn("\n  workflow_dispatch:\n", wf, "the workflow can be started by hand")
 
     def test_the_discard_reverts_path_by_path_and_a_push_that_failed_is_recorded(self):
         action = self.read("actions", "finish-data-update", "action.yml")

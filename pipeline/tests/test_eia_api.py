@@ -220,6 +220,15 @@ class TheKey(Client):
         self.assertNotIn(MARKER, str(e.exception))
         self.assertNotIn(MARKER, self.everything_printed())
         self.assertGreater(len(self.lines()), len(cases))
+        # a text that repeats the key ACROSS the cut of the error text: the key is taken out before the cut, so not one letter of it stays
+        for lead in (eia_api.ERROR_TEXT_CHARS - 1, eia_api.ERROR_TEXT_CHARS - 8, eia_api.ERROR_TEXT_CHARS - len(MARKER) + 1):
+            self.again()
+            self.curl(status=400, body=json.dumps({"error": "x" * lead + MARKER + " and more", "code": 400}))
+            with self.assertRaises(eia_api.EiaRefused) as e:
+                eia_api.get(SPOT, window(["RBRTE"], "2026-11-10"))
+            kept = ("x" * lead + "<key> and more")[:eia_api.ERROR_TEXT_CHARS]
+            self.assertEqual(str(e.exception), "HTTP 400 for api.eia.gov/v2/petroleum/pri/spt/data: " + kept)
+            self.assertNotIn("x" + MARKER[0], str(e.exception) + self.everything_printed(), lead)
         # the one function every message passes through: the value is replaced, and a text is cut
         self.assertEqual(eia_api.clean(f"refused: {MARKER}!"), "refused: <key>!")
         self.assertEqual(len(eia_api.clean("x" * 1000)), 200)
@@ -238,6 +247,17 @@ class TheKey(Client):
                 self.assertNotIn("X-Api-Key", config)
         self.assertNotIn("header", eia_api.curl_config(self.ADDRESS, "out", ""))
         self.assertIn('header = "X-Api-Key: abc"', eia_api.curl_config(self.ADDRESS, "out", "abc").splitlines())
+
+    def test_without_the_variable_or_with_an_empty_one_no_text_is_changed(self):
+        """The filter that every message passes through replaces the key only where there is one: an empty value, which a job
+        gets where the secret is not set, stands between any two characters of a text."""
+        for value in (None, ""):
+            with self.subTest(value=value):
+                os.environ.pop("EIA_API_KEY", None)
+                if value is not None:
+                    os.environ["EIA_API_KEY"] = value
+                self.assertEqual(eia_api.clean("HTTP 500 for api.eia.gov/v2/petroleum/pri/spt/data", None), "HTTP 500 for api.eia.gov/v2/petroleum/pri/spt/data")
+                self.assertEqual(eia_api.clean("no key in this text"), "no key in this text")
 
     def test_a_value_that_would_change_the_config_is_refused_before_any_process_and_is_not_repeated(self):
         self.no_process()

@@ -342,6 +342,23 @@ class TwelveSeriesInTwoRequests(Job):
         self.assertIsNone(info["data_to"], "the latest day of two series is not known")
         self.assertEqual(self.lines("RWTCd"), ["  EIA RWTCd failed: no served series to extend"])
 
+    def test_a_served_file_that_cannot_be_used_is_no_served_series(self):
+        """What the guide lists under that failure text: a file that is missing, is not JSON, holds no day, or has not one value for each day."""
+        path = os.path.join(self.prices, "brent-d.json")
+        with open(path, encoding="utf-8") as fh:
+            good = json.load(fh)
+        self.assertEqual(F.served_series("brent-d"), good)
+        for text in ("not json", "[]", json.dumps({"id": "brent-d"}), json.dumps({**good, "d": [], "v": []}),
+                     json.dumps({**good, "v": good["v"][:-1]})):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            self.assertIsNone(F.served_series("brent-d"), text[:40])
+        os.remove(path)
+        self.assertIsNone(F.served_series("brent-d"))
+        with open(os.path.join(ROOT, "docs", "UPDATING.md"), encoding="utf-8") as fh:
+            self.assertIn("names a series whose file in `data/prices` is missing or cannot be used (not JSON, no days, or not one value for each day)",
+                          " ".join(fh.read().split()))
+
 
 class RefusedSeries(Job):
     def test_a_server_fault_on_the_petroleum_route_refuses_its_eleven_series_and_henry_hub_is_read(self):
@@ -439,6 +456,90 @@ class RefusedSeries(Job):
         self.assertIn(F.MSG_OTHER_SERIES, err)
         self.assertEqual(F.MSG_OTHER_SERIES, "rows do not match the served series")
         self.assertNotIn("RWTCd.json", self.windows())
+
+    def test_a_correction_of_more_than_half_of_the_served_days_is_refused_in_the_same_words_at_every_run(self):
+        """What the guide says under that failure text: the rule cannot tell a large correction by the EIA from the rows of another series; the served
+        file does not move, so the next run compares the same days and refuses again; a correction of half of the days or fewer is taken."""
+        served = os.path.join(self.prices, "brent-d.json")
+        with open(served, "rb") as fh:
+            before = fh.read()
+        start = str(date.fromisoformat(day(SERVED["brent-d"]["d"][-1])) - timedelta(days=F.EIA_OVERLAP_DAYS))
+        was = {r["period"]: r["value"] for r in fixture("eia_api_spot_window.json")["response"]["data"] if r["series"] == "RBRTE"}
+        there = [day(d) for d in SERVED["brent-d"]["d"] if day(d) >= start]
+        found = [p for p in there if was.get(p) is not None]
+        self.assertGreater(len(found), 20)
+
+        def corrected(days):
+            return lambda rows: [{**r, "value": f"{float(r['value']) + 0.01:.2f}"} if r["series"] == "RBRTE" and r["period"] in days else r for r in rows]
+
+        many = set(found[:len(found) // 2 + 1])
+        self.spot_with(corrected(many))
+        texts = []
+        for run in (1, 2):
+            self.again()
+            info, err, updated = self.read()
+            texts.append(err)
+            self.assertEqual(updated, 11, run)
+            self.assertNotIn("RBRTEd.json", self.windows(), run)
+            with mock.patch.object(P, "OUT", self.prices):  # the builder on what the run left, as the job runs it next
+                metas = []
+                for doc, meta in P.eia_series(self.raw):
+                    P.write(doc, meta, metas)
+            self.assertEqual(len(metas), 11, run)
+            self.assertNotIn("brent-d", [m["id"] for m in metas], run)
+            with open(served, "rb") as fh:
+                self.assertEqual(fh.read(), before, "the served file does not move")
+        self.assertEqual(texts, [f"1 of 12 series refused ({F.MSG_OTHER_SERIES}: {len(found)} of {len(there)} served days found, "
+                                 f"{len(found) - len(many)} with the served value): RBRTEd"] * 2)
+        few = set(found[:len(found) // 2])
+        self.spot_with(corrected(few))
+        self.again()
+        info, err, updated = self.read()
+        self.assertEqual((err, updated), (None, 12))
+        with open(os.path.join(self.raw, "RBRTEd.json"), encoding="utf-8") as fh:
+            window = dict(json.load(fh)["rows"])
+        self.assertEqual({p for p in window if window[p] != was[p]}, few, "the corrected days are in the window that the builder adds")
+        with open(os.path.join(ROOT, "docs", "UPDATING.md"), encoding="utf-8") as fh:
+            guide = " ".join(fh.read().split())
+        self.assertIn("A correction by the EIA of more than half of the served days of the window gives the same text, and gives it again at every run: the "
+                      "served file does not move, so the same days are compared again, and nothing in the code accepts such a correction.", guide)
+        self.assertIn("A maintainer then compares the rows of the interface with the served file (no program of the repository saves or prints the rows of a "
+                      "refused series) and decides what the file must hold: the series is taken again at the first run whose rows pass both of these "
+                      "counts and the reader's other checks.", guide)
+
+    def test_a_field_of_a_row_that_repeats_the_key_does_not_bring_it_into_the_recorded_text_or_the_log(self):
+        """The reasons of check_window quote fields of a row (a unit, a day, a value). What is recorded goes into the public status file and
+        what is printed into the log of the job: the key is taken out of both, as out of every message of the client."""
+        def with_field(field, value):
+            def change(rows):
+                last = max(i for i, r in enumerate(rows) if r["series"] == "RBRTE")
+                return [{**r, field: value} if i == last else r for i, r in enumerate(rows)]
+            return change
+
+        unit = next(r["units"] for r in fixture("eia_api_spot_window.json")["response"]["data"] if r["series"] == "RBRTE")
+        with mock.patch.dict(os.environ, {eia_api.KEY_VARIABLE: MARKER}):
+            for field, value, reason in (("units", f"{unit} {MARKER}", f"unit {unit}, {unit} <key>, expected {unit}"),
+                                         ("period", f"2026-12-{MARKER}", "period '2026-12-<key>' is not a day"),
+                                         ("value", MARKER, "value '<key>' of ")):
+                self.spot_with(with_field(field, value))
+                self.again()
+                info, err, updated = self.read()
+                self.assertEqual(updated, 11, field)
+                self.assertTrue(err.startswith(f"1 of 12 series refused ({reason}"), (field, err))
+                self.assertTrue(err.endswith(": RBRTEd"), (field, err))
+                self.assertNotIn(MARKER, err, field)
+                self.assertIn(f"  EIA RBRTEd failed: {reason}", self.out.getvalue(), field)
+            # the description of the rows is a free text too: it goes into the window file, and from there into data/prices as the basis
+            self.spot_with(lambda rows: [{**r, "series-description": f"{r['series-description']} {MARKER}"} if r["series"] == "RBRTE" else r
+                                         for r in rows])
+            self.again()
+            info, err, updated = self.read()
+            self.assertEqual((err, updated), (None, 12))
+            with open(os.path.join(self.raw, "RBRTEd.json"), encoding="utf-8") as fh:
+                window = fh.read()
+            self.assertIn(" <key>", window)
+            self.assertNotIn(MARKER, window)
+            self.assertNotIn(MARKER, self.out.getvalue())
 
     def test_a_series_that_lost_most_of_its_days_is_not_the_served_series(self):
         self.spot_with(lambda rows: [r for r in rows if not (r["series"] == "RBRTE" and "2026-11-12" < r["period"] < "2026-12-14")])

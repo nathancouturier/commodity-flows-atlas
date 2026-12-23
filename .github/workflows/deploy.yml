@@ -1,6 +1,7 @@
 # Builds the web app and deploys it to GitHub Pages on every push to main (and when called by the update workflows).
 # The checks of ci.yml (type check, unit suites, data validators, build and size budget) run first; nothing is
-# published unless they all pass. On a push, a failed check, build or deployment fails the run and GitHub e-mails the
+# published unless they all pass, and what is built and published is the commit that they ran on (a newer tip of the
+# branch waits for its own run). On a push, a failed check, build or deployment fails the run and GitHub e-mails the
 # person who pushed (its default for a failed workflow). Called by a data update (soft: true), none of them fails the
 # run: the new data is on main but the site is not republished, and the job "report" opens (or updates) one issue
 # "Site not republished: a check failed" with the names of the failed steps and the run's address. Any later run that
@@ -31,9 +32,13 @@ permissions:
   pages: write
   id-token: write
 
+# One deployment at a time, and a deployment in progress is never cancelled: the next one (another push, or the call of an
+# update workflow) waits for it; its own checks then run, and it publishes the commit that they ran on, which holds the
+# other's. GitHub keeps one waiting run per group: a third one takes its place and the replaced run shows as cancelled
+# (docs/UPDATING.md, "One writer at a time").
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   checks:
@@ -52,9 +57,11 @@ jobs:
       ok: ${{ steps.verdict.outputs.ok }}
       failed: ${{ steps.verdict.outputs.failed }}
     steps:
+      # the commit that the checks ran on, not the tip that the branch has reached since: a push that arrived meanwhile
+      # waits for its own run and its own checks (the ref asked for stands behind it for a run whose checks noted none)
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.checks.outputs.commit || inputs.ref }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
