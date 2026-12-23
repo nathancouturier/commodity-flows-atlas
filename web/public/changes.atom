@@ -5,9 +5,27 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-12-22T09:51:09Z</updated>
+  <updated>2026-12-23T22:30:42Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-23-sources</id>
+    <updated>2026-12-23T22:30:42Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 22 Dec 2026, checked on 23 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Price moves, week to 22 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-23-prices</id>
+    <updated>2026-12-23T22:30:42Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Ultra-low sulphur CARB diesel, Los Angeles, daily spot: +24.3% in the week to 22 Dec 2026 (3.23 to 4.01 USD/gal; EIA, source: Refinitiv)
+Propane, Mont Belvieu, daily spot: +20.9% in the week to 22 Dec 2026 (0.94 to 1.13 USD/gal; EIA, source: Refinitiv)
+Henry Hub natural gas, daily spot: −17.9% in the week to 22 Dec 2026 (3.29 to 2.70 USD/MMBtu; EIA, source: Refinitiv)
+Brent crude, daily spot (FOB): +11.7% in the week to 22 Dec 2026 (83.33 to 93.05 USD/bbl; EIA, source: Refinitiv)
+WTI crude, daily spot (Cushing): +11.5% in the week to 22 Dec 2026 (77.73 to 86.64 USD/bbl; EIA, source: Refinitiv)</content>
+  </entry>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-22-sources</id>

@@ -1,66 +1,66 @@
 {
  "weekly": {
-  "to": "2026-12-15",
+  "to": "2026-12-22",
   "moves": [
-   {
-    "id": "brent-d",
-    "name": "Brent crude, daily spot (FOB)",
-    "k": "crude-oil",
-    "unit": "USD/bbl",
-    "s": "eia-spot",
-    "from": "2026-12-08",
-    "to": "2026-12-15",
-    "v0": 101.36,
-    "v1": 83.33,
-    "pct": -17.8
-   },
-   {
-    "id": "la-rbob-d",
-    "name": "Reformulated RBOB gasoline, Los Angeles, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
-    "s": "eia-spot",
-    "from": "2026-12-08",
-    "to": "2026-12-15",
-    "v0": 2.969,
-    "v1": 2.65,
-    "pct": -10.7
-   },
    {
     "id": "la-carb-d",
     "name": "Ultra-low sulphur CARB diesel, Los Angeles, daily spot",
     "k": "refined-products",
     "unit": "USD/gal",
     "s": "eia-spot",
-    "from": "2026-12-08",
-    "to": "2026-12-15",
-    "v0": 3.522,
-    "v1": 3.228,
-    "pct": -8.3
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "v0": 3.228,
+    "v1": 4.013,
+    "pct": 24.3
    },
    {
-    "id": "usgc-jet-d",
-    "name": "Jet fuel (kerosene), US Gulf Coast, daily spot",
-    "k": "refined-products",
+    "id": "propane-mb-d",
+    "name": "Propane, Mont Belvieu, daily spot",
+    "k": "lpg",
     "unit": "USD/gal",
     "s": "eia-spot",
-    "from": "2026-12-08",
-    "to": "2026-12-15",
-    "v0": 2.958,
-    "v1": 2.712,
-    "pct": -8.3
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "v0": 0.935,
+    "v1": 1.13,
+    "pct": 20.9
    },
    {
-    "id": "nyh-heatingoil-d",
-    "name": "No. 2 heating oil, New York Harbor, daily spot",
-    "k": "refined-products",
-    "unit": "USD/gal",
+    "id": "hh-d",
+    "name": "Henry Hub natural gas, daily spot",
+    "k": "natural-gas",
+    "unit": "USD/MMBtu",
     "s": "eia-spot",
-    "from": "2026-12-08",
-    "to": "2026-12-15",
-    "v0": 3.309,
-    "v1": 3.051,
-    "pct": -7.8
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "v0": 3.29,
+    "v1": 2.7,
+    "pct": -17.9
+   },
+   {
+    "id": "brent-d",
+    "name": "Brent crude, daily spot (FOB)",
+    "k": "crude-oil",
+    "unit": "USD/bbl",
+    "s": "eia-spot",
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "v0": 83.33,
+    "v1": 93.05,
+    "pct": 11.7
+   },
+   {
+    "id": "wti-d",
+    "name": "WTI crude, daily spot (Cushing)",
+    "k": "crude-oil",
+    "unit": "USD/bbl",
+    "s": "eia-spot",
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "v0": 77.73,
+    "v1": 86.64,
+    "pct": 11.5
    }
   ],
   "refused": []
@@ -188,13 +188,13 @@
  },
  "sources": [
   {
-   "id": "usda-psd",
-   "name": "USDA Production, Supply and Distribution (PSD)",
-   "data_to": "2027",
-   "t": "2026-12-22T09:31:45Z"
+   "id": "eia-spot",
+   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
+   "data_to": "2026-12-22",
+   "t": "2026-12-23T22:30:41Z"
   }
  ],
- "sourcesOn": "2026-12-22",
+ "sourcesOn": "2026-12-23",
  "jobs": [
   {
    "id": "update-prices",
@@ -267,7 +267,7 @@
   }
  ],
  "seen": {
-  "weekly": "2026-12-15",
+  "weekly": "2026-12-22",
   "monthly": "2026-11",
   "passages": "2026-12-13",
   "sources": {
@@ -278,7 +278,7 @@
    "dallasfed": "2026-11||None|None|None",
    "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
-   "eia-spot": "2026-12-15||None|None|None",
+   "eia-spot": "2026-12-22||None|None|None",
    "faostat-wna": "None||None|None|None",
    "fred": "None||None|None|None",
    "nyfed": "2026-11||None|None|None",
@@ -291,6 +291,28 @@
   }
  },
  "entries": [
+  {
+   "id": "2026-12-23-sources",
+   "kind": "sources",
+   "t": "2026-12-23T22:30:42Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source): data to 22 Dec 2026, checked on 23 Dec 2026"
+   ]
+  },
+  {
+   "id": "2026-12-23-prices",
+   "kind": "prices",
+   "t": "2026-12-23T22:30:42Z",
+   "title": "Price moves, week to 22 Dec 2026",
+   "lines": [
+    "Ultra-low sulphur CARB diesel, Los Angeles, daily spot: +24.3% in the week to 22 Dec 2026 (3.23 to 4.01 USD/gal; EIA, source: Refinitiv)",
+    "Propane, Mont Belvieu, daily spot: +20.9% in the week to 22 Dec 2026 (0.94 to 1.13 USD/gal; EIA, source: Refinitiv)",
+    "Henry Hub natural gas, daily spot: −17.9% in the week to 22 Dec 2026 (3.29 to 2.70 USD/MMBtu; EIA, source: Refinitiv)",
+    "Brent crude, daily spot (FOB): +11.7% in the week to 22 Dec 2026 (83.33 to 93.05 USD/bbl; EIA, source: Refinitiv)",
+    "WTI crude, daily spot (Cushing): +11.5% in the week to 22 Dec 2026 (77.73 to 86.64 USD/bbl; EIA, source: Refinitiv)"
+   ]
+  },
   {
    "id": "2026-12-22-sources",
    "kind": "sources",
@@ -536,5 +558,5 @@
    ]
   }
  ],
- "generated": "2026-12-22T09:51:09Z"
+ "generated": "2026-12-23T22:30:42Z"
 }
