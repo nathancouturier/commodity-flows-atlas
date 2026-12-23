@@ -4,6 +4,37 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 21 (2026-12-23)
+
+### Changed
+- EIA daily spot prices (twelve series, among them Brent, WTI and Henry Hub): the weekly prices job asks the EIA's
+  programmatic interface (api.eia.gov, version 2) for them, two requests a run, with a key registered with the EIA,
+  instead of downloading twelve spreadsheet files from the EIA's web site, which has refused the update jobs since 22
+  December 2026. The history on the site is kept; at each run the last 35 days are read again and the interface's values
+  of those days are merged into it.
+- Update jobs: a daily spot series that cannot be read, or that fails its checks, keeps the days it has; the run records
+  how many series were refused and why, and still ends green.
+- About > Sources: the licence text of the EIA's daily spot prices says how the series are read, quotes the EIA's API
+  Terms of Service Agreement and says that what the atlas computes from them is its own arithmetic, not a figure of the
+  EIA.
+- The documents describe the new reader: the update guide and the README say what it asks, under which agreement the
+  interface is read and that it is read with curl, under curl's own name, not through the atlas's downloader; the update
+  guide also says where the key lives and what to do on a failure; NOTICE.md says what the agreement asks of the atlas;
+  the methodology says how the daily series are now made.
+- Publication: a deployment in progress is no longer cancelled by the next one, which waits for it; and what is built
+  and published is the commit that the checks of the run ran on, not a newer one that has reached the branch meanwhile.
+  The issue “Site not republished: a check failed” now says to start the deployment by hand, not to re-run the failed
+  jobs.
+
+### Corrected
+- README and update guide: they say that a rebuild of the data from a fresh clone stops at the commodity pages, since no
+  program downloads the EIA's international file any more.
+
+### Removed
+- No scheduled job asks the EIA's web site any more. The release watcher no longer asks for its pages on the oil transit
+  chokepoints and on energy security (they are looked at by hand), and the monthly job no longer asks for the file of
+  the international series: the pages keep the last file read, whose newest series date is 19 November 2026.
+
 ## Release 20 (2026-12-23)
 
 ### Added
