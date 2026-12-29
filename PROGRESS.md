@@ -78,6 +78,14 @@ Marked "To check" on the site or left out, because no page that opens settles it
   gives them; the calculator offers one speed for the class.
 - The Capesize at 13 knots in ballast and at 11 knots: the figures are the owner's reading of the Baltic's page.
 
+**Published on 29 December 2026 at 12:05 UTC** (commit `518edee`; GitHub's checks and deployment green in 26 minutes).
+Before the push the TypeScript check, 1,525 web tests (1,524 pass and 1 skipped), the validators, the build, the size
+budget, the validator of the static pages and the whole unit suite (4,807 tests) ended with no failure, and so did the
+provenance, Guide and assistive technology scripts on a served copy. On the public site the opening view, iron ore, Hormuz,
+C3 with its calculator and the About window were opened at 1440 x 900 and at 412 x 915: they show release 22, and the data
+files compared are those of the checked build, byte for byte. The list of released route and lane ids is renewed from the
+published commit.
+
 ## Twenty-first release (23 December 2026): what changed
 
 A release of the update jobs: it changes how they read one publisher, the U.S. Energy Information Administration (EIA),
