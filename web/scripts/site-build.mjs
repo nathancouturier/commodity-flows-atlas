@@ -27,6 +27,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { INTRO } from '../src/lib/intro.ts';
+import { AUTHOR } from '../src/lib/links.ts';
 import { buildOverview, OVERVIEW, overviewIssue } from '../src/lib/laneOverview.ts';
 
 /** The variant that shows the block while the app starts. Off: the owner has not accepted a sentence on the first screen. */
@@ -115,7 +116,13 @@ export function readTokens(css, names) {
   return out;
 }
 
-/** The block: name, sentences, notice and, from a non-empty list of `{ heading, items: [{ name, href }] }`, the runs of links. */
+/** The line that names the author with the two addresses (lib/links.ts): the root page read without scripts and every static page end on it. */
+export function builtBy() {
+  const links = AUTHOR.links.map((l) => `<a href="${escAttr(l.href)}">${esc(l.name)}</a>`).join(' · ');
+  return `<p class="by">Built by ${esc(AUTHOR.name)}: ${links}</p>`;
+}
+
+/** The block: name, sentences, notice, the author and, from a non-empty list of `{ heading, items: [{ name, href }] }`, the runs of links. */
 export function introBlock({ name, intro, notice, links }) {
   const groups = (Array.isArray(links) ? links : []).filter((g) => g && Array.isArray(g.items) && g.items.length);
   const nav = groups.length
@@ -123,7 +130,7 @@ export function introBlock({ name, intro, notice, links }) {
         .map((g) => `<h2>${esc(g.heading)}</h2><ul>${g.items.map((i) => `<li><a href="${escAttr(i.href)}">${esc(i.name)}</a></li>`).join(' ')}</ul>`)
         .join('')}</nav>`
     : '';
-  return `<div id="intro"><h1>${esc(name)}</h1><p>${esc(intro)}</p><p>${esc(notice)}</p>${nav}</div>`;
+  return `<div id="intro"><h1>${esc(name)}</h1><p>${esc(intro)}</p><p>${esc(notice)}</p>${builtBy()}${nav}</div>`;
 }
 
 /** The rules both forms share: a column of at most 44 rem, 24 px gutters (16 px on a phone), the links inline and wrapping. */

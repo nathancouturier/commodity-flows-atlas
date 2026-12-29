@@ -1569,6 +1569,35 @@ html,
   white-space: nowrap;
 }
 
+/* the author, under the last dropdown of the Controls panel */
+.panel-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 8px 0 0;
+  color: var(--ink-1);
+  font-size: var(--fs-sm);
+}
+.panel-by a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.panel-by a:hover {
+  color: var(--ink-0);
+}
+/* the panel is narrow: the name and the two links stay on one line without the arrows */
+.panel-by a span {
+  display: none;
+}
+@media (pointer: coarse) {
+  .panel-by a {
+    padding: 9px 0;
+  }
+}
+
 /* ================================================================ compact layout: more room for the map */
 
 /* dropdown stack: tight rows, no dead space between them */

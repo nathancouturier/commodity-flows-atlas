@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { BUDGET } from './check-size.mjs';
 import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
-import { applyIntro, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
+import { applyIntro, builtBy, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
 import { CLAUSE_TAKEN, clausesOf, dataLine, HELD_BACK, hashFor, namesHeldSource, NOT_REPRINTED, pageTitle, printable, reprint, routeTitle, withoutPointer } from '../src/lib/pageFacts.ts';
 import { checkedText, fmtEventDate } from '../src/lib/eventText.ts';
 import { licenceShort } from '../src/lib/licence.ts';
@@ -307,6 +307,15 @@ test('every figure carries a data-fact path that exists in the data, and its clo
     assert.match(html, /<a href="[^"]*NOTICE\.md">Sources and licences: NOTICE\.md<\/a>/, where);
   }
   assert.ok(n > 100, 'figures were checked');
+});
+
+test('every page and every list names the author once, in its footer, with the two addresses', () => {
+  const line = builtBy();
+  for (const p of [...built.pages, ...built.lists]) {
+    const html = pageHtml(p);
+    assert.equal(html.split(line).length, 2, `${p.path}: the line of the author, once`);
+    assert.ok(html.indexOf(line) > html.indexOf('<footer>') && html.indexOf(line) < html.indexOf('</footer>'), `${p.path}: in the footer`);
+  }
 });
 
 test('every page that prints a figure or a sourced text ends with one line of credits; a passage names every publisher of the pages its summary rests on, with the licence short name', () => {

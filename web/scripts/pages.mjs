@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, u
 import path from 'node:path';
 import { DOC } from '../src/lib/links.ts';
 import { commodityFacts, countriesList, countryFacts, countryWhy, dataLine, eventFacts, eventsList, EVENT_PROSE_HOSTS, firstSentence, namesHeldSource, pageTitle, passageFacts, passageWhy, proseCredit, routeFacts, routesList, routeTitle, sourceReason, uniqueSlugs, vesselFacts } from '../src/lib/pageFacts.ts';
-import { canonicalOf, readTokens, siteName } from './site-build.mjs';
+import { builtBy, canonicalOf, readTokens, siteName } from './site-build.mjs';
 
 /**
  * Why a page or a figure is missing. `rule` and `host` are what the licence rule and the event-host rule leave out on purpose; the others are losses (a
@@ -251,9 +251,15 @@ function headLines(ctx, { up, url, title, name, meta }) {
   ];
 }
 
-/** The footer of a page or a list: the closing line of credits, when there is one, and the link to the notice. */
+/** The footer of a page or a list: the closing line of credits, when there is one, the link to the notice and the author with the two addresses. */
 function footerLines(ctx, data) {
-  return ['<footer>', ...(data ? [`<p class="data">${esc(data)}</p>`] : []), `<p><a href="${esc(`${DOC}NOTICE.md`)}">Sources and licences: NOTICE.md</a> · ${esc(ctx.name)}</p>`, '</footer>'];
+  return [
+    '<footer>',
+    ...(data ? [`<p class="data">${esc(data)}</p>`] : []),
+    `<p><a href="${esc(`${DOC}NOTICE.md`)}">Sources and licences: NOTICE.md</a> · ${esc(ctx.name)}</p>`,
+    builtBy(),
+    '</footer>',
+  ];
 }
 
 const finish = (lines) => lines.filter((l) => l !== '').join('\n').concat('\n');

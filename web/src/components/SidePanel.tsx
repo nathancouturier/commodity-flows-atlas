@@ -31,6 +31,7 @@ import { FAMILY_COLOR, FAMILY_LABEL } from '../lib/format';
 import { INK } from '../lib/palette';
 import { LANE_GROUPS, SEGMENT_COLOR, SEGMENT_LABEL, loadRoutes, openVesselClass, routeMatches, segmentOf, vesselClassList, vesselName, finderCommodity } from '../lib/freight';
 import '../styles/freight-now.css';
+import { BuiltBy } from './BuiltBy';
 import { RouteFinderSlot } from './RouteFinder';
 import { LayerSwitches, InfraTypeChips } from './LayerSwitches';
 import { flyToWorld } from '../map/controller';
@@ -134,6 +135,7 @@ export function SidePanel() {
           </div>
         )}
         <ColourBySection current={current} />
+        <BuiltBy class="panel-by" />
       </div>
     </aside>
   );

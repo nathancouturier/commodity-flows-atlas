@@ -446,6 +446,15 @@
   font-size: var(--fs-sm);
 }
 
+/* the author, at the end of the footer's line; on a line of its own where the window is narrow */
+.about-by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 0 auto;
+  color: var(--ink-1);
+}
+
 /* phones: the window fills the screen and the tables become stacked cards */
 @media (max-width: 640px) {
   .about {
@@ -470,6 +479,10 @@
   .about-foot {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  .about-by {
+    width: 100%;
   }
 
   .guide-row {
@@ -539,6 +552,7 @@
 
   /* footer links and the source names are tap targets: about 34 px high instead of 15 to 18 */
   .about-foot a,
+  .about-by > span,
   .about-table a {
     display: inline-block;
     padding: 8px 0;

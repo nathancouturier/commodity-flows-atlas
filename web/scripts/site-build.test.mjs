@@ -25,6 +25,7 @@ import {
   siteName,
 } from './site-build.mjs';
 import { INTRO } from '../src/lib/intro.ts';
+import { AUTHOR } from '../src/lib/links.ts';
 import { contrast } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -177,7 +178,7 @@ test('the plugin builds only, writes the overview of the lanes (lane-overview.te
   const text = read('./site-build.mjs');
   assert.ok(!/appendFile|unlink|rmSync|rmdir|rename/.test(text), 'it deletes and moves nothing');
   assert.equal((text.match(/writeFileSync\(/g) ?? []).length, 2, 'it writes two files: the overview of the lanes and the page for a missing address');
-  assert.ok(!/from '(?!node:|\.\.\/src\/lib\/(?:intro|laneOverview)\.ts)/.test(text), 'no import but node: modules, intro.ts and laneOverview.ts');
+  assert.ok(!/from '(?!node:|\.\.\/src\/lib\/(?:intro|laneOverview|links)\.ts)/.test(text), 'no import but node: modules, intro.ts, laneOverview.ts and links.ts');
   assert.ok(!/https?:\/\//.test(text), 'no address');
 });
 
@@ -240,7 +241,9 @@ test('the page for a missing address says what is true of the atlas and tells th
     .replace(/<head>[\s\S]*?<\/head>/, ' ')
     .replace(/<[^>]+>/g, '\n');
   const lines = visible.split('\n').map((l) => l.trim()).filter(Boolean);
-  assert.deepEqual(lines, ['This page is not on the map', 'This address does not match any page of Commodity Flows Atlas.', 'Commodity Flows Atlas: the map'], 'the heading, one sentence of fact and the name of the link');
+  // the line of the author is judged by author.test.mjs
+  assert.deepEqual(lines.slice(0, 3), ['This page is not on the map', 'This address does not match any page of Commodity Flows Atlas.', 'Commodity Flows Atlas: the map'], 'the heading, one sentence of fact and the name of the link');
+  assert.deepEqual(lines.slice(3), [`Built by ${AUTHOR.name}:`, 'LinkedIn', '·', 'GitHub'], 'then the author');
   // the helper that lists the imperatives comes with another item: when this tree has it, the page is read against it
   const rules = path.join(here, 'text-rules.mjs');
   if (fs.existsSync(rules)) {

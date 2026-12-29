@@ -14,6 +14,7 @@ import { aboutTab, closeAbout, type AboutTab } from './AboutHost';
 import { CloseIcon, Skeleton, shortSource } from './ui';
 import { WhatChanged } from './WhatChanged';
 import { Calendar, FamilySummary } from './AboutFresh';
+import { BuiltBy } from './BuiltBy';
 import { ReportLink } from './ReportLink';
 import { QualityTabView } from './Coverage';
 import { DOC, REPO } from '../lib/links';
@@ -736,6 +737,7 @@ export default function AboutDialog() {
           </ReportLink>
           <Ext href={`${DOC}METHODOLOGY.md`}>Methodology</Ext>
           <Ext href={REPO}>Source code</Ext>
+          <BuiltBy class="about-by" />
         </footer>
       </div>
     </dialog>

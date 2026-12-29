@@ -4559,6 +4559,8 @@ program that reads the document as it is served, the build writes into it, at th
   cannot differ, and a test reads the window's source for it;
 - the sentence the page already carried for a visitor without scripts (that the page needs JavaScript to draw the map), read from the
   page and not typed again;
+- the line that names the author, with two addresses (`AUTHOR` in `web/src/lib/links.ts`): the About window, the Controls panel, the
+  footer of every static page and the page for a missing address print the same line, and `web/scripts/author.test.mjs` compares them;
 - a run of links for each list of pages that the build is given (the pages of the site that are made at build time). It holds none
   until the build is given a list.
 
@@ -4704,8 +4706,8 @@ of what the app prints for the same page, with the functions the app uses, and l
 **What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
 names a passage, first; its figures as a list of tiles (a label, the value, the line `publisher · year` and the note the app prints under the figure),
 each with the path in the data it was read from, so that a test can find it again; the pages it relates to, as links where the page exists and as
-names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a closing line that names the publisher and
-the licence short name of every source of its figures. The rule that decides which figures are printed is the one of "Which figures a static page
+names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a footer: a closing line that names the publisher and
+the licence short name of every source of its figures, the link to the notice and the author of the atlas. The rule that decides which figures are printed is the one of "Which figures a static page
 prints", by reference: the page never prints a figure that rule leaves out. A page holds no script (but a block of structured data that names the page
 and its place under the site and claims no licence, author or date), no font file and no image, and one stylesheet whose colours are read from
 `tokens.css`; the titles take a system serif stack.

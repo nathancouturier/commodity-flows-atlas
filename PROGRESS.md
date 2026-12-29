@@ -30,8 +30,8 @@ The owner asked for nine blocks of corrections, committed in this order, one com
 | Block | Subject | State |
 |---|---|---|
 | 1 | Hormuz: a count of ships seen on AIS is not the whole traffic | done |
-| 2 | The author's name | next |
-| 3 | Map: routes of the selected commodity, a lighter opening view | |
+| 2 | The author's name | done |
+| 3 | Map: routes of the selected commodity, a lighter opening view | next |
 | 4 | Price chart: a taller plot | |
 | 5 | Owners of the mines, refineries and fields, each with a year | |
 | 6 | Voyage calculator: the four Baltic speeds, a commission field | |
