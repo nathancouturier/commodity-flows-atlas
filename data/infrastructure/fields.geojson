@@ -12,6 +12,9 @@
     ],
     "c": "SAU",
     "operator": "Saudi Aramco",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 3800,
      "u": "kb/d",
@@ -46,6 +49,9 @@
     ],
     "c": "SAU",
     "operator": "Saudi Aramco",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1200,
      "u": "kb/d",
@@ -78,6 +84,9 @@
     ],
     "c": "IRQ",
     "operator": "Rumaila Operating Organization (owner: Basra Oil Company)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 1421,
      "u": "kb/d",
@@ -111,6 +120,11 @@
     ],
     "c": "IRQ",
     "operator": "Iraq National Oil Company (owner)",
+    "owner": {
+     "read": "2026-11",
+     "s": "wikipedia",
+     "url": "https://en.wikipedia.org/wiki/West_Qurna_field"
+    },
     "output": {
      "v": 470,
      "u": "kb/d",
@@ -120,7 +134,7 @@
     },
     "status": "not-stated",
     "coord": "site",
-    "note": "Super-giant in southern Iraq feeding Basrah exports (Hormuz transit). The output figure is for West Qurna-2: Lukoil, the majority stakeholder, has left amid US sanctions and Basrah Oil Company runs the field through interim operators (The National). Operator, owner and location: Wikipedia, West Qurna field.",
+    "note": "Super-giant in southern Iraq feeding Basrah exports (Hormuz transit). The output figure is for West Qurna-2: Lukoil, the majority stakeholder, has left amid US sanctions and Basrah Oil Company runs the field through interim operators (The National). Location: Wikipedia, West Qurna field.",
     "s": "trade-press",
     "read": "2026-11",
     "url": "https://www.thenationalnews.com/business/energy/2026/02/10/iraq-tightens-control-over-west-qurna-2-oilfield-as-sanctions-force-lukoil-retreat"
@@ -144,6 +158,9 @@
     ],
     "c": "KWT",
     "operator": "Kuwait Oil Company",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1200,
      "u": "kb/d",
@@ -176,6 +193,9 @@
     ],
     "c": "ARE",
     "operator": "ADNOC",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 500,
      "u": "kb/d",
@@ -208,6 +228,9 @@
     ],
     "c": "KAZ",
     "operator": "Tengizchevroil",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 932,
      "u": "kb/d",
@@ -240,6 +263,9 @@
     ],
     "c": "KAZ",
     "operator": "North Caspian Operating Company",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 400,
      "u": "kb/d",
@@ -273,6 +299,9 @@
     ],
     "c": "NOR",
     "operator": "Equinor (operator)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 700,
      "u": "kb/d",
@@ -308,6 +337,11 @@
     ],
     "c": "GUY",
     "operator": "ExxonMobil Guyana (45%), Chevron (30%), CNOOC (25%)",
+    "owner": {
+     "read": "2026-11",
+     "s": "wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Petroleum_industry_in_Guyana"
+    },
     "capacity": {
      "v": 1100,
      "u": "kb/d",
@@ -317,7 +351,7 @@
     "opened": 2019,
     "status": "not-stated",
     "coord": "approx",
-    "note": "Fastest-growing new supply source. Wikipedia (Petroleum industry in Guyana) gives Guyana's output of about 660 kb/d by 2024 (national figure); the capacity figure is the national installed capacity stated by ExxonMobil. Operator shares, opening year and location: Wikipedia, Petroleum industry in Guyana.",
+    "note": "Fastest-growing new supply source. Wikipedia (Petroleum industry in Guyana) gives Guyana's output of about 660 kb/d by 2024 (national figure); the capacity figure is the national installed capacity stated by ExxonMobil. Opening year and location: Wikipedia, Petroleum industry in Guyana.",
     "s": "operator-reports",
     "read": "2026-11",
     "url": "https://corporate.exxonmobil.com/news/news-releases/2026/1116-exxonmobil-starts-production-at-uaru"
@@ -341,6 +375,9 @@
     ],
     "c": "BRA",
     "operator": "Petrobras",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 605.6,
      "u": "kb/d",
@@ -375,6 +412,9 @@
     ],
     "c": "BRA",
     "operator": "Petrobras",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 794,
      "u": "kb/d",
@@ -409,6 +449,9 @@
     ],
     "c": "RUS",
     "operator": "Samotlorneftegaz (Rosneft)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 333,
      "u": "kb/d",
@@ -443,6 +486,9 @@
     ],
     "c": "RUS",
     "operator": "Vankorneft (Rosneft)",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 2009,
     "status": "not-stated",
     "coord": "site",
@@ -470,6 +516,9 @@
     ],
     "c": "CHN",
     "operator": "PetroChina (Daqing Oilfield Co.)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 600,
      "u": "kb/d",
@@ -507,6 +556,9 @@
      "IRN"
     ],
     "operator": "QatarEnergy (Qatar); NIOC/POGC (Iran)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 191.3,
      "u": "bcm/y",
@@ -542,6 +594,9 @@
     ],
     "c": "RUS",
     "operator": "Gazprom dobycha Urengoy",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 260,
      "u": "bcm/y",
@@ -575,6 +630,9 @@
     ],
     "c": "RUS",
     "operator": "Gazprom",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 115,
      "u": "bcm/y",
@@ -613,6 +671,9 @@
     ],
     "c": "NOR",
     "operator": "Equinor (operator)",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 1995,
     "status": "operating",
     "statusAsOf": "2026-11",
@@ -642,6 +703,9 @@
     ],
     "c": "EGY",
     "operator": "Eni",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 27.9,
      "u": "bcm/y",
@@ -677,6 +741,9 @@
     ],
     "c": "DZA",
     "operator": "Sonatrach",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 350,
      "u": "kb/d",
@@ -709,6 +776,9 @@
     ],
     "c": "DZA",
     "operator": "Sonatrach",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 100,
      "u": "bcm/y",
@@ -742,6 +812,9 @@
     ],
     "c": "USA",
     "operator": "Many operators (a basin, not a single asset)",
+    "owner": {
+     "y": 2024
+    },
     "output": {
      "v": 6187,
      "u": "kb/d",
@@ -775,6 +848,9 @@
     ],
     "c": "USA",
     "operator": "Many operators (a basin, not a single asset)",
+    "owner": {
+     "y": 2024
+    },
     "output": {
      "v": 370.1,
      "u": "bcm/y",
@@ -809,6 +885,9 @@
     ],
     "c": "USA",
     "operator": "Many operators (a basin, not a single asset)",
+    "owner": {
+     "y": 2024
+    },
     "output": {
      "v": 158.6,
      "u": "bcm/y",
@@ -844,6 +923,11 @@
     ],
     "c": "ARG",
     "operator": "YPF (largest operator)",
+    "owner": {
+     "read": "2026-11",
+     "s": "wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Vaca_Muerta"
+    },
     "output": {
      "v": 39.3,
      "u": "bcm/y",
@@ -855,7 +939,7 @@
     "opened": 2011,
     "status": "not-stated",
     "coord": "approx",
-    "note": "Argentina's shale play; fastest-growing Latin American supply after pre-salt and Guyana. The EIA gives Vaca Muerta 58% of the country's oil (738 kb/d in September 2024) without a field figure in barrels. Operator, opening year and location: Wikipedia, Vaca Muerta.",
+    "note": "Argentina's shale play; fastest-growing Latin American supply after pre-salt and Guyana. The EIA gives Vaca Muerta 58% of the country's oil (738 kb/d in September 2024) without a field figure in barrels. Opening year and location: Wikipedia, Vaca Muerta.",
     "s": "eia-todayinenergy",
     "read": "2026-11",
     "url": "https://www.eia.gov/todayinenergy/detail.php?id=63924"
@@ -879,6 +963,9 @@
     ],
     "c": "VEN",
     "operator": "PDVSA and partners",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "not-stated",
     "coord": "approx",
     "note": "Extra-heavy crude belt; the source gives a resource estimate of 1.3 trillion barrels in place, no production figure.",
@@ -905,6 +992,9 @@
     ],
     "c": "IRN",
     "operator": "National Iranian South Oil Company (NISOC), for NIOC",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 800,
      "u": "kb/d",
@@ -938,7 +1028,13 @@
      "crude-oil"
     ],
     "c": "CAN",
-    "operator": "Syncrude, Suncor Energy, Canadian Natural Resources, TotalEnergies, Imperial Oil, Petro-Canada, Devon, Husky, Statoil, Nexen (infobox)",
+    "operator": "Mines: Suncor Energy (with Syncrude and Fort Hills), Canadian Natural Resources, Imperial Oil. In situ: Cenovus Energy, Suncor Energy, Canadian Natural Resources, ConocoPhillips, CNOOC and others",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "alberta-energy-regulator",
+     "url": "https://static.aer.ca/prd/documents/sts/ST39.pdf"
+    },
     "output": {
      "v": 3100,
      "u": "kb/d",
@@ -949,7 +1045,7 @@
     "opened": 1967,
     "status": "not-stated",
     "coord": "approx",
-    "note": "Alberta bitumen mines and in situ projects, a region rather than a single asset. Production began in 1967 with the Great Canadian Oil Sands plant. Position is the point of the infobox, not a site.",
+    "note": "Alberta bitumen mines and in situ projects, a region rather than a single asset. Production began in 1967 with the Great Canadian Oil Sands plant. Position is the point of the infobox, not a site. In situ operators: Alberta Energy Regulator, report ST53 (https://static.aer.ca/prd/documents/sts/ST53/ST53_Current.xls), read December 2026.",
     "s": "wikipedia",
     "read": "2026-11",
     "url": "https://en.wikipedia.org/wiki/Athabasca_oil_sands"
@@ -973,6 +1069,9 @@
     ],
     "c": "MEX",
     "operator": "Pemex",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 589,
      "u": "kb/d",
@@ -1007,6 +1106,9 @@
     ],
     "c": "SAU",
     "operator": "Saudi Aramco",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1500,
      "u": "kb/d",
@@ -1047,6 +1149,9 @@
     ],
     "c": "SAU",
     "operator": "Saudi Aramco",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1000,
      "u": "kb/d",
@@ -1078,7 +1183,13 @@
      "crude-oil"
     ],
     "c": "RUS",
-    "operator": "Samotlorneftegaz (infobox), with Rosneft and Gazprom Neft",
+    "operator": "Rosneft (northern part) and Gazprom Neft (southern part)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "trade-press",
+     "url": "https://www.finmarket.ru/news/6592503"
+    },
     "output": {
      "v": 500,
      "u": "kb/d",
@@ -1112,7 +1223,10 @@
      "crude-oil"
     ],
     "c": "LBY",
-    "operator": "Akakus Oil Operations (infobox)",
+    "operator": "Akakus Oil Operations",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 300,
      "u": "kb/d",
@@ -1146,6 +1260,9 @@
     ],
     "c": "KAZ",
     "operator": "Karachaganak Petroleum Operating (Shell and Eni, 29.25% each; Chevron 18%, Lukoil 13.5%, KazMunayGas)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 200,
      "u": "kb/d",
@@ -1178,6 +1295,9 @@
     ],
     "c": "TKM",
     "operator": "Turkmengaz",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 2013,
     "status": "not-stated",
     "coord": "site",
@@ -1205,6 +1325,9 @@
     ],
     "c": "AZE",
     "operator": "BP, for the AIOC consortium (SOCAR 35.30%, BP 30.37%, MOL 9.57%, INPEX 9.31%, ExxonMobil 6.79%, TPAO 5.73%, ONGC Videsh 2.92%)",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 330,
      "u": "kb/d",
@@ -1241,6 +1364,9 @@
     ],
     "c": "USA",
     "operator": "Many operators (a basin, not a single asset)",
+    "owner": {
+     "y": 2024
+    },
     "output": {
      "v": 1313,
      "u": "kb/d",
@@ -1274,6 +1400,9 @@
     ],
     "c": "IRN",
     "operator": "National Iranian Oil Company; Pars Oil and Gas Company runs the South Pars projects",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 20.7,
      "u": "bcm/y",

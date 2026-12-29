@@ -4,6 +4,10 @@
 .infra-status-note { margin: 6px 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-1); overflow-wrap: anywhere; }
 .infra-approx { margin: 0 0 6px; font-size: var(--fs-xs); color: var(--ink-2); }
 .infra-empty { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-2); }
+/* under the owners: since when and the page that names them; what could not be confirmed stands on a line of its own */
+.infra-owner { margin: 4px 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
+.infra-owner a { color: inherit; }
+.infra-check { color: var(--alert-ink); }
 .infra-limits-note { margin: 6px 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
 .infra-maxclass { margin-top: 10px; display: grid; gap: 6px; }
 .infra-maxclass-seg, .infra-maxclass-row { display: grid; gap: 3px; }

@@ -10,7 +10,7 @@ import type { Company, CompanyFig, CompanySanction, InfraType, ShippingCompanies
 import { commodityMeta, countryName, loadOptional, sourceLabel } from '../lib/data';
 import { fmt } from '../lib/format';
 import { operatorMatcher } from '../lib/companyAssets';
-import { monthYear } from '../lib/infra';
+import { monthYear, yearText } from '../lib/infra';
 import { companyFilter, select } from '../lib/store';
 import { loadInfra, type InfraFeature } from '../map/modules/infrastructure';
 import { Section, SourcesLine, shortSource } from './ui';
@@ -160,15 +160,20 @@ function FigLine({ f, url }: { f: CompanyFig; url?: string }) {
   );
 }
 
-/** The parent, with a link to the page that states its share when that is not the row's own page. */
+/**
+ * The parent with its year (the entry's, or the year the page was read: "read 2026"; none where the text gives its own
+ * date), and a link to the page that states its share when that is not the row's own page.
+ */
 function Parent({ c }: { c: Company }) {
-  if (!c.parentUrl || c.parentUrl === c.url) return <>parent: {c.parent}</>;
+  const year = /\b(19|20)\d\d\b/.test(c.parent ?? '') ? '' : `, ${yearText(c, c.read)}`;
+  if (!c.parentUrl || c.parentUrl === c.url) return <>parent: {c.parent}{year}</>;
   return (
     <>
       parent:{' '}
       <a href={c.parentUrl} target="_blank" rel="noopener" style={LINK}>
         {c.parent} ↗
       </a>
+      {year}
     </>
   );
 }
@@ -285,7 +290,7 @@ const SEGMENT_WORD: Record<string, string> = {
  * Companies headquartered in a country, each once with every commodity it is listed for: the most commodities first, then
  * producers, processors, traders, then the shipping companies with their segments ("Shipping: tankers"). Read from the
  * companies files themselves, so the page follows them without a profile rebuild; the commodity-specific figure and the
- * fleet are left out.
+ * fleet are left out, and the year with them unless the entry names a parent (the year stands beside the parent).
  */
 export function companiesOf(map: CompanyMap, iso: string, shipping?: ShippingCompanies | null): Company[] {
   const found = new Map<string, { c: Company; rank: number; order: number }>();
@@ -296,8 +301,8 @@ export function companiesOf(map: CompanyMap, iso: string, shipping?: ShippingCom
         if (co.hq !== iso) return;
         let e = found.get(co.name);
         if (!e) {
-          const { fig: _fig, y: _y, ...rest } = co;
-          e = { c: { ...rest, k: [] }, rank, order: order++ };
+          const { fig: _fig, y, ...rest } = co;
+          e = { c: { ...rest, ...(co.parent ? { y } : {}), k: [] }, rank, order: order++ };
           found.set(co.name, e);
         }
         const ks = e.c.k as string[];
@@ -310,8 +315,8 @@ export function companiesOf(map: CompanyMap, iso: string, shipping?: ShippingCom
       if (co.hq !== iso) return;
       let e = found.get(co.name);
       if (!e) {
-        const { fig: _fig, y: _y, classes: _classes, ...rest } = co;
-        e = { c: { ...rest, k: [] }, rank: 3, order: order++ };
+        const { fig: _fig, y, classes: _classes, ...rest } = co;
+        e = { c: { ...rest, ...(co.parent ? { y } : {}), k: [] }, rank: 3, order: order++ };
         found.set(co.name, e);
       }
       const word = SEGMENT_WORD[seg] ?? seg;

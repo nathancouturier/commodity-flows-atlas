@@ -9,7 +9,7 @@ import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, Por
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, GROUP_LABEL, SOURCED_BASES, chokepointName } from '../../lib/freight';
-import { loadPortSplit } from '../../lib/infra';
+import { loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
@@ -533,6 +533,12 @@ export function OperatorsBlock({ p }: { p: CountryProfile }) {
   if (!ops.length) return null;
   const names = new Map((all ?? []).map((f) => [`${f.p.type}:${f.p.id}`, f.p.name]));
   const srcs = new Map((all ?? []).map((f) => [`${f.p.type}:${f.p.id}`, f.p.s]));
+  // the year of the owners: once after the name when its assets share it, else after each asset
+  const years = new Map((all ?? []).map((f) => [`${f.p.type}:${f.p.id}`, ownerYear(f.p)]));
+  const yearOf = (o: { assets: string[] }) => {
+    const ys = [...new Set(o.assets.flatMap((a) => years.get(a) ?? []))];
+    return ys.length === 1 ? ys[0] : null;
+  };
   const assets = new Set(ops.flatMap((o) => o.assets)).size;
   return (
     <FoldSection title="Operators of the assets listed" aside={<span class="muted num">{assets} asset{assets === 1 ? '' : 's'}</span>}>
@@ -542,7 +548,10 @@ export function OperatorsBlock({ p }: { p: CountryProfile }) {
           first={6}
           render={(o) => (
             <div class="cp-op" key={o.name}>
-              <span>{o.name}</span>
+              <span>
+                {o.name}
+                {yearOf(o) && <span class="muted"> · {yearOf(o)}</span>}
+              </span>
               <span class="muted cp-op-assets">
                 {o.assets.map((a, i) => (
                   <span key={a}>
@@ -550,6 +559,7 @@ export function OperatorsBlock({ p }: { p: CountryProfile }) {
                     <button class="link-btn" onClick={() => select({ kind: 'infra', id: a.slice(a.indexOf(':') + 1), layer: a.split(':')[0] as InfraType })}>
                       {names.get(a) ?? a.slice(a.indexOf(':') + 1)}
                     </button>
+                    {!yearOf(o) && years.has(a) && ` (${years.get(a)})`}
                   </span>
                 ))}
               </span>

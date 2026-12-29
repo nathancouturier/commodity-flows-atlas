@@ -595,6 +595,16 @@
   "use": "Position of Johan Sverdrup and the producing status of Johan Sverdrup and Troll"
  },
  {
+  "id": "alberta-energy-regulator",
+  "name": "Alberta Energy Regulator, statistical reports ST39 and ST53",
+  "publisher": "Alberta Energy Regulator (AER)",
+  "url": "https://www.aer.ca/copyright-and-disclaimer",
+  "licence": "\"the information may be reproduced, in whole or in part and by any means, without charge or further permission from the AER\" for personal and public non-commercial (educational) use, with care for accuracy, the AER named as the source, and nothing presented as an official version or as endorsed by the AER; reproduction for commercial redistribution needs its written permission (terms read in December 2026)",
+  "update": "monthly",
+  "access": "The two reports read by hand; the asset page links the one that names the operators of the mines, its note the other",
+  "use": "Names of the operators of the oil sands mines and in situ projects of Athabasca; no figure is taken"
+ },
+ {
   "id": "faostat-rfb",
   "name": "FAOSTAT Fertilizers by Product (RFB)",
   "publisher": "Food and Agriculture Organization of the United Nations",

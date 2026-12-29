@@ -16,6 +16,9 @@
  *    is allowed;
  *  - `note`, `statusNote`, `capacity.n` and `output.n` hold no working-note phrase ("via search", "stripped",
  *    "latest on page", "could not be re-read");
+ *  - `operator` and `owner` go together: the owners stand with the year their page states them for (`y`), or with the
+ *    month the page was read (`read`) when it states none; `s` and `url` name that page when it is not the feature's own,
+ *    `since` is a date and `check` a short text; the operator text holds neither the year nor "infobox";
  *  - `coord` is required; a pipeline has `cs`, starting with its country `c`; a feature sits in the file of its type;
  *    a unit fits the type (a refinery in kb/d, an LNG terminal in Mtpa, ...); a status "not-stated" has no `statusAsOf`;
  *    `capacity.planned`, when present, is `true` and belongs to a capacity;
@@ -74,6 +77,9 @@ const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const isYear = (x, max) => isNum(x) && Number.isInteger(x) && x >= MIN_YEAR && x <= max;
 const READ = /^\d{4}-(0[1-9]|1[0-2])$/;
 const AS_OF = /^\d{4}(-(0[1-9]|1[0-2]))?$/;
+const OWNER_KEYS = ['y', 'read', 'since', 's', 'url', 'check'];
+/** What an operator text may not hold: its year (it goes in `owner`) and a word of Wikipedia's editors. */
+const OWNER_WORDS = /\binfobox\b|\bas (?:stated (?:in|for)|of) (?:19|20)\d\d\b/i;
 
 // ---------------------------------------------------------------- country polygons (for the "point in its country" check)
 
@@ -245,6 +251,31 @@ export async function validateInfra(root, errors, warnings, opts = {}) {
       else if (p.status === 'not-stated' && p.statusAsOf !== undefined) shape(`${at}: status "not-stated" has no date: remove "statusAsOf"`);
       if (p.statusAsOf !== undefined && !(typeof p.statusAsOf === 'string' && AS_OF.test(p.statusAsOf))) shape(`${at}: "statusAsOf" must be "YYYY" or "YYYY-MM"`);
       if (p.statusNote !== undefined && typeof p.statusNote !== 'string') shape(`${at}: "statusNote" must be text`);
+
+      // the owners and their year
+      if (p.operator !== undefined && (typeof p.operator !== 'string' || !p.operator.trim())) shape(`${at}: "operator" must be a text`);
+      else if (OWNER_WORDS.test(p.operator ?? '')) shape(`${at}: the operator holds "${p.operator.match(OWNER_WORDS)[0]}": the year goes in "owner", the rest is not for a reader`);
+      if ((p.operator === undefined) !== (p.owner === undefined)) shape(`${at}: "operator" and "owner" go together: the owners need the year of the page that names them`);
+      else if (p.owner !== undefined) {
+        const o = p.owner;
+        if (!o || typeof o !== 'object' || Array.isArray(o)) shape(`${at}: "owner" must be an object`);
+        else {
+          for (const key of Object.keys(o)) if (!OWNER_KEYS.includes(key)) shape(`${at}: owner.${key} is not one of ${OWNER_KEYS.join(', ')}`);
+          if (o.y === undefined && o.read === undefined) shape(`${at}: owner needs "y" (the year the page states the owners for) or "read" (the month it was read)`);
+          if (o.y !== undefined && !isYear(o.y, maxYear)) shape(`${at}: owner.y must be a year between ${MIN_YEAR} and ${maxYear}`);
+          if (o.read !== undefined && !(typeof o.read === 'string' && READ.test(o.read))) shape(`${at}: owner.read must be "YYYY-MM"`);
+          if (o.since !== undefined && !(typeof o.since === 'string' && AS_OF.test(o.since))) shape(`${at}: owner.since must be "YYYY" or "YYYY-MM"`);
+          if ((o.s === undefined) !== (o.url === undefined)) shape(`${at}: owner.s and owner.url go together`);
+          else if (o.url !== undefined) {
+            if (typeof o.url !== 'string' || !/^https?:\/\//.test(o.url)) shape(`${at}: owner.url (the page that names the owners) is not an address`);
+            else if (o.url === p.url) shape(`${at}: owner.url is the feature's own page: leave "s" and "url" out`);
+            if (sources.size && !sources.has(o.s)) hard(`${at}: unknown source "${o.s}" of the owners`);
+            if (o.read === undefined) shape(`${at}: owner.url needs "read", the month the page was read`);
+          }
+          if (o.check !== undefined && (typeof o.check !== 'string' || !o.check.trim())) shape(`${at}: owner.check must say what is to be checked`);
+          else if (WORKING_NOTE.test(o.check ?? '')) shape(`${at}: owner.check holds a working phrase`);
+        }
+      }
 
       // figures
       if (p.opened !== undefined && !isYear(p.opened, maxYear)) shape(`${at}: "opened" must be a year between ${MIN_YEAR} and ${maxYear}`);

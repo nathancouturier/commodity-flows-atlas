@@ -12,6 +12,9 @@
     ],
     "c": "CHN",
     "operator": "Jiangxi Copper",
+    "owner": {
+     "y": 2024
+    },
     "capacity": {
      "v": 1100,
      "u": "kt/y",
@@ -46,6 +49,9 @@
     ],
     "c": "CHN",
     "operator": "Jinchuan Group",
+    "owner": {
+     "y": 2024
+    },
     "capacity": {
      "v": 700,
      "u": "kt/y",
@@ -79,6 +85,9 @@
     ],
     "c": "CHN",
     "operator": "Daye Nonferrous Metals",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 930,
      "u": "kt/y",
@@ -111,6 +120,9 @@
     ],
     "c": "CHL",
     "operator": "Codelco",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 855,
      "u": "kt/y",
@@ -144,6 +156,9 @@
     ],
     "c": "COD",
     "operator": "Ivanhoe Mines",
+    "owner": {
+     "y": 2026
+    },
     "opened": 2025,
     "status": "operating",
     "statusAsOf": "2026-01",
@@ -172,6 +187,9 @@
     ],
     "c": "IDN",
     "operator": "PT Freeport Indonesia",
+    "owner": {
+     "y": 2026
+    },
     "capacity": {
      "v": 1700,
      "u": "kt/y",
@@ -207,6 +225,12 @@
     ],
     "c": "IDN",
     "operator": "PT Smelting (Freeport / Mitsubishi Materials)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-11",
+     "s": "trade-press",
+     "url": "https://katadata.co.id/info/6ac74db7bb391/dua-smelter-freeport-kembali-beroperasi-hilirisasi-tembaga-kembali-didorong"
+    },
     "capacity": {
      "v": 350,
      "u": "kt/y",
@@ -216,7 +240,7 @@
     "status": "operating",
     "statusAsOf": "2026-10",
     "statusNote": "Halted on 8 August 2026 for furnace repairs; reported operating again on 8 October 2026 (Katadata).",
-    "note": "Gresik smelter and refinery of Freeport and Mitsubishi Materials. Operator and status: Katadata (trade press), https://katadata.co.id/info/6ac74db7bb391/dua-smelter-freeport-kembali-beroperasi-hilirisasi-tembaga-kembali-didorong, read November 2026.",
+    "note": "Gresik smelter and refinery of Freeport and Mitsubishi Materials. Status: Katadata (trade press), read November 2026.",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2023/myb3-2023-indonesia.pdf",
@@ -241,6 +265,9 @@
     ],
     "c": "DEU",
     "operator": "Aurubis",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 500,
      "u": "kt/y",
@@ -249,7 +276,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Europe's largest primary copper smelter site (Hamburg-Veddel). Operator, opening year, status and this text: Wikipedia, \"Aurubis\" (CC BY-SA 4.0).",
+    "note": "Europe's largest primary copper smelter site (Hamburg-Veddel). Opening year, status and this text: Wikipedia, \"Aurubis\" (CC BY-SA 4.0).",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-germany.pdf",
@@ -274,6 +301,9 @@
     ],
     "c": "POL",
     "operator": "KGHM Polska Miedz",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 540,
      "u": "kt/y",
@@ -282,7 +312,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "KGHM owns the Głogów, Legnica and Cedynia smelters; the group produced 656 kt of copper in 2017 (Wikipedia). Operator, opening year, status and this text: Wikipedia, \"KGHM Polska Miedź\" (CC BY-SA 4.0).",
+    "note": "KGHM owns the Głogów, Legnica and Cedynia smelters; the group produced 656 kt of copper in 2017 (Wikipedia). Opening year, status and this text: Wikipedia, \"KGHM Polska Miedź\" (CC BY-SA 4.0).",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-poland.pdf",
@@ -307,6 +337,9 @@
     ],
     "c": "SWE",
     "operator": "Boliden",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 240,
      "u": "kt/y",
@@ -316,7 +349,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Boliden's biggest and oldest smelter (copper, also lead and zinc). Operator, status and this text: Wikipedia, \"Boliden AB\" (CC BY-SA 4.0).",
+    "note": "Boliden's biggest and oldest smelter (copper, also lead and zinc). Status and this text: Wikipedia, \"Boliden AB\" (CC BY-SA 4.0).",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-sweden.pdf",
@@ -341,6 +374,9 @@
     ],
     "c": "BHR",
     "operator": "Aluminium Bahrain B.S.C.",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1600,
      "u": "kt/y",
@@ -376,6 +412,9 @@
     ],
     "c": "ARE",
     "operator": "Emirates Global Aluminium",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1000,
      "u": "kt/y",
@@ -408,6 +447,9 @@
     ],
     "c": "ARE",
     "operator": "Emirates Global Aluminium",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1300,
      "u": "kt/y",
@@ -439,6 +481,9 @@
     ],
     "c": "AUS",
     "operator": "Boyne Smelters Ltd (Rio Tinto 73.5%)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 545,
      "u": "kt/y",
@@ -472,6 +517,9 @@
     ],
     "c": "RUS",
     "operator": "Rusal",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 939,
      "u": "kt/y",
@@ -506,6 +554,9 @@
     ],
     "c": "RUS",
     "operator": "Rusal",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 959,
      "u": "kt/y",
@@ -541,6 +592,9 @@
     ],
     "c": "CHN",
     "operator": "China Hongqiao Group Ltd. (Shandong Weiqiao Aluminum and Power Co. Ltd.)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 6500,
      "u": "kt/y",
@@ -574,6 +628,9 @@
     ],
     "c": "IDN",
     "operator": "PT Indonesia Morowali Industrial Park",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 2015,
     "status": "operating",
     "statusAsOf": "2026-11",
@@ -602,6 +659,9 @@
     ],
     "c": "MYS",
     "operator": "Lynas Rare Earths",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 11,
      "u": "kt/y",
@@ -636,6 +696,9 @@
     ],
     "c": "CHN",
     "operator": "Tongling Nonferrous Metals Group Holding Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 1600,
      "u": "kt/y",
@@ -668,6 +731,9 @@
     ],
     "c": "IND",
     "operator": "Hindalco Industries Ltd. (Aditya Birla Group)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 500,
      "u": "kt/y",
@@ -700,6 +766,9 @@
     ],
     "c": "KAZ",
     "operator": "Balkhashtsvetmet PA (Kazakhmys Smelting LLP)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 220,
      "u": "kt/y",
@@ -733,6 +802,9 @@
     ],
     "c": "CHL",
     "operator": "Corporación Nacional del Cobre (Codelco, Government 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 400,
      "u": "kt/y",
@@ -765,6 +837,9 @@
     ],
     "c": "PER",
     "operator": "Southern Copper Corp. (Grupo México 88.9%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 360,
      "u": "kt/y",
@@ -796,7 +871,10 @@
      "copper"
     ],
     "c": "SRB",
-    "operator": "Serbia Zijin Copper DOO (Zijin Mining Co. 63%, Government 37%, as stated in 2019)",
+    "operator": "Serbia Zijin Copper DOO (Zijin Mining Co. 63%, Government 37%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 80,
      "u": "kt/y",
@@ -829,6 +907,9 @@
     ],
     "c": "IND",
     "operator": "Vedanta Aluminium Ltd. (Vedanta Ltd., 100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 1750,
      "u": "kt/y",
@@ -862,6 +943,9 @@
     ],
     "c": "IND",
     "operator": "Hindalco Industries Ltd. (Aditya Birla Group)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 720,
      "u": "kt/y",
@@ -894,6 +978,9 @@
     ],
     "c": "IND",
     "operator": "National Aluminium Co. Ltd. (Government, 51.28%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 460,
      "u": "kt/y",
@@ -926,6 +1013,9 @@
     ],
     "c": "IDN",
     "operator": "PT Indonesia Asahan Aluminium (PT Inalum, MIND ID 100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 360,
      "u": "kt/y",
@@ -958,6 +1048,9 @@
     ],
     "c": "SAU",
     "operator": "Ma'aden Aluminium Co. (Saudi Arabian Mining Co. 74.9%, Alcoa Saudi Smelting Inversiones 25.1%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 1010,
      "u": "kt/y",
@@ -990,6 +1083,9 @@
     ],
     "c": "CAN",
     "operator": "Rio Tinto 40%, Aluminium Austria Metall Québec 20%, Norsk Hydro 20%, Marubeni 13.33%, Société générale de financement du Québec 6.67%",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 602,
      "u": "kt/y",
@@ -1022,6 +1118,9 @@
     ],
     "c": "CAN",
     "operator": "Rio Tinto Group",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 420,
      "u": "kt/y",
@@ -1054,6 +1153,9 @@
     ],
     "c": "BRA",
     "operator": "Albras Alumínio Brasileiro S.A. (Norsk Hydro ASA 51%, Nippon Amazon Aluminio Co. 49%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 460,
      "u": "kt/y",
@@ -1086,6 +1188,9 @@
     ],
     "c": "RUS",
     "operator": "Sayanogorskiy AZ (United Co. RUSAL)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 550,
      "u": "kt/y",
@@ -1119,6 +1224,9 @@
     ],
     "c": "AUS",
     "operator": "Tomago Aluminium Co. Pty. Ltd. (Pacific Aluminium (Rio Tinto) 51.55%, Gove Aluminium Finance 36.05%, Hydro Aluminium 12.40%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 590,
      "u": "kt/y",
@@ -1150,7 +1258,13 @@
      "nickel"
     ],
     "c": "IDN",
-    "operator": "PT Vale Indonesia Tbk (Vale Canada 44.3%, MIND ID 20%, Sumitomo Metal Mining 15%, others 20.7%)",
+    "operator": "PT Vale Indonesia Tbk (MIND ID 34.00%, Vale Canada 33.88%, Sumitomo Metal Mining 11.48%, public 20.64%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.valeindonesia.com/indonesia/shares-information.html"
+    },
     "capacity": {
      "v": 80,
      "u": "kt/y",
@@ -1185,6 +1299,9 @@
     ],
     "c": "IND",
     "operator": "Hindustan Zinc Ltd. (Vedanta Ltd. 64.9%, Government 29.6%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 558,
      "u": "kt/y",
@@ -1218,6 +1335,9 @@
     ],
     "c": "CAN",
     "operator": "Teck Resources Ltd.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 295,
      "u": "kt/y",
@@ -1250,6 +1370,9 @@
     ],
     "c": "AUS",
     "operator": "Nyrstar Corp. (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 235,
      "u": "kt/y",
@@ -1285,6 +1408,9 @@
     ],
     "c": "MEX",
     "operator": "Metalúrgica Met-Mex Peñoles, S.A. de C.V. (Industrias Peñoles, 100%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 3350,
      "u": "t/y",
@@ -1318,6 +1444,9 @@
     ],
     "c": "IDN",
     "operator": "PT Timah Tbk (MIND ID 65%, public 35%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 68,
      "u": "kt/y",
@@ -1349,7 +1478,10 @@
      "aluminium"
     ],
     "c": "NOR",
-    "operator": "Hydro Aluminium AS (Norsk Hydro ASA, 70%, as stated in 2019)",
+    "operator": "Hydro Aluminium AS (Norsk Hydro ASA, 70%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 1032,
      "u": "kt/y",
@@ -1384,6 +1516,9 @@
     ],
     "c": "KAZ",
     "operator": "Kazzinc LLP (Glencore plc 69.70%, Tau-Ken Samruk NMC JSC 29.82%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 140,
      "u": "kt/y",
@@ -1417,6 +1552,9 @@
     ],
     "c": "KAZ",
     "operator": "Kazzinc LLP (Glencore plc 69.70%, Tau-Ken Samruk NMC JSC 29.82%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 120,
      "u": "kt/y",

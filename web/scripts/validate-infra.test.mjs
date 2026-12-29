@@ -23,6 +23,7 @@ const mine = () => ({
   c: 'PER',
   k: ['copper'],
   operator: 'Test Co',
+  owner: { y: 2025 },
   opened: 2006,
   capacity: { v: 453.6, u: 'kt/y', y: 2024, n: 'copper in concentrate', orig: '1 billion lb Cu/y' },
   output: { v: 480, u: 'kt/y', y: 2025, what: 'production', n: 'FY2025' },
@@ -121,10 +122,33 @@ const breaks = {
   'working phrase in output.n': [(p) => (p.output.n = 'figures were stripped'), /output\.n holds a working phrase/],
   'planned on an output': [(p) => (p.output.planned = true), /"planned" is only/],
   'planned that is not true': [(p) => (p.capacity.planned = 'yes'), /"planned" is only/],
+  'an operator without its year': [(p) => delete p.owner, /"operator" and "owner" go together/],
+  'a year without an operator': [(p) => delete p.operator, /"operator" and "owner" go together/],
+  'owners with neither a year nor a month': [(p) => (p.owner = { since: '2024' }), /owner needs "y"/],
+  'the year of the owners as text': [(p) => (p.owner.y = '2025'), /owner\.y must be a year/],
+  'the month of the owners': [(p) => (p.owner = { read: '2026' }), /owner\.read must be/],
+  'since in words': [(p) => (p.owner.since = 'July 2024'), /owner\.since must be/],
+  'a page of the owners without its source': [(p) => (p.owner = { y: 2025, read: '2026-12', url: 'https://example.org/owners' }), /owner\.s and owner\.url go together/],
+  'a page of the owners without its month': [(p) => (p.owner = { y: 2025, s: 'wikipedia', url: 'https://example.org/owners' }), /owner\.url needs "read"/],
+  'an unknown source of the owners': [(p) => (p.owner = { read: '2026-12', s: 'nobody', url: 'https://example.org/owners' }), /unknown source "nobody" of the owners/],
+  "the feature's own page named again": [(p) => (p.owner = { read: '2026-12', s: p.s, url: p.url }), /the feature's own page/],
+  'an unknown key of the owners': [(p) => (p.owner.n = 'x'), /owner\.n is not one of/],
+  'an empty mark': [(p) => (p.owner.check = ' '), /owner\.check must say/],
+  'infobox in the operator': [(p) => (p.operator = 'Test Co (infobox)'), /the operator holds "infobox"/],
+  'the year in the operator': [(p) => (p.operator = 'Test Co (100%, as stated in 2019)'), /the operator holds "as stated in 2019"/],
+  'the year in the operator, other words': [(p) => (p.operator = 'Test Co (45%) as of 2020'), /the operator holds "as of 2020"/],
 };
 for (const [name, [edit, re]] of Object.entries(breaks)) {
   const r = await run((fs) => edit(fs[0].properties));
   assert.ok(r.errors.some((e) => re.test(e)), `${name}: expected an error matching ${re}, got ${JSON.stringify(r.errors)}`);
+}
+
+// the owners of another page, with the month, a date and a mark; an asset whose page names no operator has neither
+{
+  const r = await run((fs) => (fs[0].properties.owner = { read: '2026-12', since: '2024-07', s: 'wikipedia', url: 'https://example.org/owners', check: 'the share of the State' }));
+  assert.deepEqual(r.errors, [], r.all);
+  const none = await run((fs) => { delete fs[0].properties.operator; delete fs[0].properties.owner; });
+  assert.deepEqual(none.errors, [], none.all);
 }
 
 // unknown source: always an error; a type and an id identify one asset

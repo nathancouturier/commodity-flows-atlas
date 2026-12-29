@@ -2142,8 +2142,8 @@ totals of the series by year are the same for every country: they are in one fil
   chapters".
 - **Companies** are listed under the country of their headquarters, with every commodity they are
   listed for. The operators of the infrastructure assets in the country are listed apart, as the
-  operator field of each asset reads (it can name several owners with their shares), with the assets
-  that carry it; the field is not split into companies or counted as such.
+  operator field of each asset reads (it can name several owners with their shares), with their year and
+  the assets that carry it; the field is not split into companies or counted as such.
 - **EU.** USDA PSD gives one row for the European Union. It is an entry of the site's country list,
   "European Union (27)", region Europe, with no polygon of its own: its page lists the member states,
   each member's page links to it, and the search finds it.
@@ -3857,7 +3857,10 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   whatever their year: a count of March 2026 stands among counts of the end of 2025, and each row shows its year.
 - **Ownership and sanctions.** Ownership is the page's statement: state-owned, state-controlled and listed,
   listed, private or cooperative. A parent's share is the share a page states (the entry's Wikipedia article, or
-  the page linked for it), with its date when the page dates it. A sanction mark names the authority and the month
+  the page linked for it), with its date when the page dates it. The year stands beside every owner, of an asset or
+  of a company: the year for which the page states it, or "read 2026" when the page gives none. An asset's page
+  also says since when, when a page does, and links the page that names the owners when it is not the page of its
+  figures. What could not be confirmed is marked "To check" there. A sanction mark names the authority and the month
   of the designation in the notice or list read ("OFAC designation of October 2020", which may not be the first)
   and links the authority's own notice or list (US Treasury OFAC, the UK sanctions list on GOV.UK); a lifted
   sanction is removed.
@@ -3868,6 +3871,10 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   "Group"…). A former owner does not count: a name preceded in the same clause by "sold by", "ex-", "formerly",
   "previously" or "bought (from)" ("Aster…; sold by Shell in April 2025" is not a Shell asset), nor a name that
   begins another listed company's ("Gazprom" in "Gazprom Neft"). The operator field is not otherwise split.
+- **One owner for one mine.** Where the text of a company's entry names a mine, a smelter, a refinery or a field of the
+  site lists, the operator field of that site must name the company or its parent, and a share the entry gives must be
+  one of the site's shares; an entry that calls the site a former one must not find itself among its owners. The data
+  check compares the two lists at each change and refuses a difference (`web/scripts/validate-owners.mjs`).
 - **Country pages and search.** A country page lists the companies headquartered there, the shipping companies with
   their segment. The search finds a company by its name and opens the commodity page of its first commodity, or the
   vessel class page of its first class, with the companies unfolded on its row.

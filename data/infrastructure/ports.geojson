@@ -14,6 +14,9 @@
     "locode": "AUPHE",
     "portwatch": "port955",
     "operator": "Pilbara Ports Authority",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 580.4,
      "u": "Mt/y",
@@ -78,6 +81,9 @@
     "locode": "AUDAM",
     "portwatch": "port276",
     "operator": "Pilbara Ports Authority",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 140,
      "u": "Mt/y",
@@ -112,6 +118,9 @@
     "locode": "BRTUB",
     "portwatch": "port1328",
     "operator": "Vale",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 103.9,
      "u": "Mt/y",
@@ -148,6 +157,9 @@
     "locode": "CASEI",
     "portwatch": "port1181",
     "operator": "Port of Sept-Iles",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Exports IOC/ArcelorMittal Labrador Trough concentrate and pellets; second to Vancouver by tonnage in Canada.",
@@ -177,6 +189,9 @@
     "locode": "NONVK",
     "portwatch": "port796",
     "operator": "Port of Narvik",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 16,
      "u": "Mt/y",
@@ -211,6 +226,9 @@
     "locode": "AUNTL",
     "portwatch": "port816",
     "operator": "Port of Newcastle",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 149,
      "u": "Mt/y",
@@ -257,6 +275,9 @@
     "locode": "AUHPT",
     "portwatch": "port458",
     "operator": "North Queensland Bulk Ports / Dalrymple Bay Infrastructure",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 97,
      "u": "Mt/y",
@@ -297,6 +318,9 @@
     "locode": "AUGLT",
     "portwatch": "port398",
     "operator": "Gladstone Ports Corporation",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 117.4,
      "u": "Mt/y",
@@ -340,6 +364,9 @@
     "portwatch": "port1099",
     "portwatchNote": "The series is that of PortWatch's port \"Richards Bay\"; this asset is the Richards Bay coal terminal. No page read says whether PortWatch's port is the terminal or the whole port.",
     "operator": "RBCT",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 57.66,
      "u": "Mt/y",
@@ -379,6 +406,9 @@
     "c": "RUS",
     "locode": "RUVYP",
     "operator": "Vostochny Port JSC",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Russia's main Pacific coal export port (Trans-Siberian); the Kozmino oil terminal (ESPO) is nearby.",
@@ -409,6 +439,9 @@
     "locode": "CNTAO",
     "portwatch": "port1069",
     "operator": "Qingdao Port Group",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 657.5,
      "u": "Mt/y",
@@ -445,6 +478,9 @@
     "locode": "CNRZH",
     "portwatch": "port1105",
     "operator": "Rizhao Port",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 570.6,
      "u": "Mt/y",
@@ -480,6 +516,9 @@
     "c": "CHN",
     "locode": "CNCFD",
     "operator": "Tangshan Port Group",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 768.9,
      "u": "Mt/y",
@@ -515,6 +554,9 @@
     "c": "CHN",
     "locode": "CNNGB",
     "operator": "Ningbo Zhoushan Port",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 1261.3,
      "u": "Mt/y",
@@ -557,6 +599,9 @@
     ],
     "portwatch": "port1114",
     "operator": "Port of Rotterdam Authority",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 428.4,
      "u": "Mt/y",
@@ -607,6 +652,9 @@
     "locode": "SARTA",
     "portwatch": "port1091",
     "operator": "Saudi Aramco",
+    "owner": {
+     "y": 2026
+    },
     "status": "operating",
     "statusAsOf": "2026-06",
     "statusNote": "Loadings halted for almost four months by the closure of the Strait of Hormuz; Aramco resumed loading on 26 June 2026.",
@@ -637,6 +685,9 @@
     "locode": "IQBOT",
     "portwatch": "port2479",
     "operator": "Basra Oil Company",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3300,
      "u": "kb/d",
@@ -678,6 +729,9 @@
     "locode": "AEFJR",
     "portwatch": "port362",
     "operator": "Port of Fujairah / Fujairah Oil Terminal",
+    "owner": {
+     "y": 2021
+    },
     "status": "not-stated",
     "note": "Terminal that bypasses the Strait of Hormuz, fed by the ADCOP pipeline. One of the largest bunker fuel ports in the world, with a growing crude oil trading and storage role (Asharq Al-Awsat).",
     "coord": "approx",
@@ -715,6 +769,9 @@
     "locode": "SGSIN",
     "portwatch": "port1201",
     "operator": "Maritime and Port Authority of Singapore",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 614.3,
      "u": "Mt/y",
@@ -761,6 +818,9 @@
     "locode": "USCRP",
     "portwatch": "port264",
     "operator": "Port of Corpus Christi Authority",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 203.4,
      "u": "Mt/y",
@@ -798,6 +858,9 @@
     "locode": "USHOU",
     "portwatch": "port481",
     "operator": "Port Houston",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 54.5,
      "u": "Mt/y",
@@ -837,6 +900,9 @@
     "locode": "BRSSZ",
     "portwatch": "port1160",
     "operator": "Santos Port Authority",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 186.4,
      "u": "Mt/y",
@@ -877,6 +943,9 @@
     "locode": "BRPNG",
     "portwatch": "port885",
     "operator": "Portos do Parana",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 73.5,
      "u": "Mt/y",
@@ -914,6 +983,9 @@
     "c": "USA",
     "locode": "USMSY",
     "operator": "Port of South Louisiana",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 307.9,
      "u": "Mt/y",
@@ -954,6 +1026,9 @@
     "locode": "CAVAN",
     "portwatch": "port1350",
     "operator": "Vancouver Fraser Port Authority",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 170.4,
      "u": "Mt/y",
@@ -998,6 +1073,9 @@
     "locode": "UAODS",
     "portwatch": "port843",
     "operator": "Ukrainian Sea Ports Authority",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "not-stated",
     "note": "Grain terminals in the north of the port; stated annual traffic capacity of 40 Mt, of which 15 Mt dry bulk (undated).",
     "coord": "approx",
@@ -1027,6 +1105,9 @@
     "locode": "UAILK",
     "portwatch": "port489",
     "operator": "Ukrainian Sea Ports Authority",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "not-stated",
     "note": "Black Sea grain export corridor port. The point is the city of Chornomorsk.",
     "coord": "approx",
@@ -1056,6 +1137,9 @@
     "locode": "ROCND",
     "portwatch": "port260",
     "operator": "Constanta Port Administration",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 5,
      "u": "Mt/y",
@@ -1092,6 +1176,9 @@
     "locode": "RUNVS",
     "portwatch": "port833",
     "operator": "Novorossiysk Sea Port; Sheskharis oil terminal run by Transneft",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "damaged",
     "statusAsOf": "2025-11",
     "statusNote": "A Ukrainian drone and missile attack in November 2025 set fire to oil export infrastructure and halted oil exports; the later situation is not stated.",
@@ -1143,6 +1230,9 @@
     "locode": "GHTEM",
     "portwatch": "port1282",
     "operator": "Ghana Ports and Harbours Authority",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Primarily ships cocoa beans and handles 80% of Ghana's trade (Wikipedia).",
@@ -1172,6 +1262,9 @@
     "locode": "MYPKG",
     "portwatch": "port960",
     "operator": "Klang Port Authority",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Palm oil and latex have historically been key exports.",
@@ -1202,6 +1295,9 @@
     "portwatch": "port506",
     "portwatchNote": "The series is that of PortWatch's port \"Itaqui\". No page read says whether it includes Vale's Ponta da Madeira terminal, which sits next to the public port this asset describes.",
     "operator": "Maranhao Port Administration",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Grain silo storage of 12 kt vertical plus 8 kt horizontal; also handles aluminium, pig iron and copper cargo. Vale's Ponta da Madeira terminal sits next to it (Wikipedia, Ponta da Madeira).",
@@ -1243,6 +1339,9 @@
     "portwatch": "port1108",
     "portwatchNote": "The series is that of PortWatch's port \"Rosario\"; this asset is the Up-River complex, which its note says is far larger than the municipal port. No page read says which of the two PortWatch's port covers.",
     "operator": "Rosario Port",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Argentina's leading grain export hub since 1960. Wikipedia cites 2.9 Mt of traffic in 2003 for the municipal port only; the Up-River complex is far larger.",
@@ -1272,6 +1371,9 @@
     "locode": "MAJFL",
     "portwatch": "port319",
     "operator": "OCP Group",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "OCP phosphate fertiliser processing complex and export port.",
@@ -1301,6 +1403,9 @@
     "locode": "IDBLW",
     "portwatch": "port139",
     "operator": "Pelindo",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "North Sumatra port tied to palm oil plantations; container capacity of 1.2 million TEU/y in 2013.",
@@ -1330,6 +1435,9 @@
     "locode": "MYPGU",
     "portwatch": "port523",
     "operator": "Johor Port",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Oil palm storage and distribution at Johor Port and Tanjung Langsat.",
@@ -3066,7 +3174,7 @@
      "u": "Mt/y",
      "y": 2024,
      "what": "throughput",
-     "n": "total cargo, FY2023-24 (infobox)"
+     "n": "total cargo, FY2023-24"
     },
     "status": "not-stated",
     "note": "Position from the IMF PortWatch ports database, which codes the port INIXY; the code here is the trade engine's (INKDL).",
@@ -3645,7 +3753,7 @@
      "u": "Mt/y",
      "y": 2023,
      "what": "throughput",
-     "n": "total cargo (infobox)"
+     "n": "total cargo"
     },
     "status": "not-stated",
     "note": "Position and UN/LOCODE from the IMF PortWatch ports database.",

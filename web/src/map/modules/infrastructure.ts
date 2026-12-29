@@ -20,7 +20,7 @@ import { commodities, commodityMeta, countryName, loadOptional, sourceLabel, sou
 import { escapeHtml as esc, fmt } from '../../lib/format';
 import { ACCENT_FILL, ON_NAVY, PIPELINE_COLOR, PIPELINE_DASH, STATUS_COLOR, UI, statusDecoration } from '../../lib/palette';
 import { figuresOf } from '../../lib/capacity';
-import { OUTPUT_LABEL, figureText, isOperating, monthYear, sourceText, stateAt, statusClassOf, statusText, yearText, type Figure, type StatusClass } from '../../lib/infra';
+import { OUTPUT_LABEL, figureText, isOperating, monthYear, ownerText, sourceText, stateAt, statusClassOf, statusText, yearText, type Figure, type StatusClass } from '../../lib/infra';
 import { INFRA_META, infraSvg } from '../../components/ui';
 import { ASSET_ORDER, ICON_LAYER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint, raiseSeaLines } from '../labelRules';
 import { orderNames, raiseAboveAssetNames } from '../labels';
@@ -135,7 +135,7 @@ export function infraTooltip(f: InfraFeature): string {
     `<div><b>${esc(p.name)}</b></div>` +
     `<div class="muted">${esc(INFRA_META[p.type]?.label ?? p.type)} · ${esc(countryName(p.c))}${statusLine ? ` · ${esc(statusLine)}` : ''}</div>` +
     (p.coord === 'approx' ? '<div class="muted">Approximate location</div>' : '') +
-    (p.operator ? `<div class="muted">${esc(p.operator)}</div>` : '') +
+    (p.operator ? `<div class="muted">${esc(ownerText(p))}</div>` : '') +
     (figs.capacity ? figureLine('Capacity', figs.capacity, p.read) : '') +
     (figs.output ? figureLine(OUTPUT_LABEL[figs.output.kind as keyof typeof OUTPUT_LABEL], figs.output, p.read) : '') +
     `<div class="src-line">${source}</div>`

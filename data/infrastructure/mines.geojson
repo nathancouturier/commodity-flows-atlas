@@ -11,7 +11,13 @@
      "iron-ore"
     ],
     "c": "AUS",
-    "operator": "BHP (85%), Mitsui Iron 10%, Itochu 5%",
+    "operator": "BHP (85%), Mitsui-ITOCHU Iron 10% (Mitsui & Co. 70%, ITOCHU 30%) and ITOCHU (5%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.annualreports.com/HostedData/AnnualReports/PDF/NYSE_BHP_2025.pdf"
+    },
     "capacity": {
      "v": 75,
      "u": "Mt/y",
@@ -45,6 +51,9 @@
     ],
     "c": "AUS",
     "operator": "BHP",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 62.6,
      "u": "Mt/y",
@@ -79,6 +88,9 @@
     ],
     "c": "AUS",
     "operator": "BHP",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 151.8,
      "u": "Mt/y",
@@ -108,13 +120,16 @@
    "type": "Feature",
    "properties": {
     "id": "yandicoogina",
-    "name": "Yandicoogina (Yandi)",
+    "name": "Yandicoogina",
     "type": "mine",
     "k": [
      "iron-ore"
     ],
     "c": "AUS",
     "operator": "Rio Tinto",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 52,
      "u": "Mt/y",
@@ -148,6 +163,9 @@
     ],
     "c": "AUS",
     "operator": "Rio Tinto",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Rio Tinto Pilbara hub (Channar, Eastern Range, Paraburdoo and Western Range, opened 2024). The point is the town; the mine site is nearby.",
@@ -175,6 +193,9 @@
     ],
     "c": "AUS",
     "operator": "Fortescue (69%) / Formosa Steel",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 9.0,
      "u": "Mt/y",
@@ -209,6 +230,9 @@
     ],
     "c": "AUS",
     "operator": "Hancock Prospecting 70%, Marubeni 15%, POSCO 12.5%, China Steel 2.5%",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 60,
      "u": "Mt/y",
@@ -242,6 +266,9 @@
     ],
     "c": "BRA",
     "operator": "Vale",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 84.1,
      "u": "Mt/y",
@@ -276,6 +303,9 @@
     ],
     "c": "BRA",
     "operator": "Vale",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 86.0,
      "u": "Mt/y",
@@ -310,6 +340,9 @@
     ],
     "c": "GIN",
     "operator": "Rio Tinto / Winning Consortium (SMB-Winning) / Baowu / Guinea state",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 120,
      "u": "Mt/y",
@@ -345,6 +378,9 @@
     ],
     "c": "SWE",
     "operator": "LKAB (Swedish state)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 50,
      "u": "Mt/y",
@@ -362,7 +398,7 @@
     "opened": 1898,
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "World's largest underground iron ore mine; ore exported via Narvik (Norway) and Luleå. Operator, opening year, status and this text: Wikipedia, \"Kiruna mine\" (CC BY-SA 4.0).",
+    "note": "World's largest underground iron ore mine; ore exported via Narvik (Norway) and Luleå. Opening year, status and this text: Wikipedia, \"Kiruna mine\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-sweden.pdf",
@@ -387,6 +423,9 @@
     ],
     "c": "SWE",
     "operator": "LKAB (Swedish state)",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "LKAB's second Norrbotten mine; pellets/fines via Luleå. No capacity of its own: the USGS gives one figure for LKAB's mines at Kiruna, Leveaniemi and Malmberget together, shown on the Kiruna page.",
@@ -414,6 +453,9 @@
     ],
     "c": "ZAF",
     "operator": "Kumba Iron Ore (Anglo American)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 38,
      "u": "Mt/y",
@@ -431,7 +473,7 @@
     "opened": 1947,
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Feeds Saldanha Bay via the 861 km Sishen-Saldanha line. Operator, opening year, status and this text: Wikipedia, \"Sishen mine\" (CC BY-SA 4.0).",
+    "note": "Feeds Saldanha Bay via the 861 km Sishen-Saldanha line. Opening year, status and this text: Wikipedia, \"Sishen mine\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2022/myb3-2022-south-africa.pdf",
@@ -456,6 +498,9 @@
     ],
     "c": "CAN",
     "operator": "Iron Ore Company of Canada (Rio Tinto 58.7%, Mitsubishi 26.2%, LIORC 15.1%)",
+    "owner": {
+     "y": 2013
+    },
     "capacity": {
      "v": 55,
      "u": "Mt/y",
@@ -489,6 +534,9 @@
     ],
     "c": "USA",
     "operator": "Peabody",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 59.0,
      "u": "Mt/y",
@@ -523,7 +571,14 @@
      "thermal-coal"
     ],
     "c": "USA",
-    "operator": "Core Natural Resources (Arch)",
+    "operator": "Core Natural Resources (100%, formerly Arch Resources)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2025-01",
+     "s": "operator-reports",
+     "url": "https://corenaturalresources.com/wp-content/uploads/2026/11/CNR-2026-Corporate-Value-Report.pdf"
+    },
     "output": {
      "v": 60.5,
      "u": "Mt/y",
@@ -559,6 +614,9 @@
     ],
     "c": "CHN",
     "operator": "China Shenhua Energy",
+    "owner": {
+     "y": 2020
+    },
     "output": {
      "v": 29.7,
      "u": "Mt/y",
@@ -593,6 +651,9 @@
     ],
     "c": "CHN",
     "operator": "China Shenhua Energy",
+    "owner": {
+     "y": 2020
+    },
     "output": {
      "v": 24.8,
      "u": "Mt/y",
@@ -627,6 +688,9 @@
     ],
     "c": "IDN",
     "operator": "Adaro Indonesia (AlamTri Resources, formerly Adaro Energy)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 40,
      "u": "Mt/y",
@@ -659,6 +723,9 @@
     ],
     "c": "COL",
     "operator": "Glencore",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 16.8,
      "u": "Mt/y",
@@ -695,6 +762,9 @@
     ],
     "c": "AUS",
     "operator": "BHP Mitsubishi Alliance (BMA)",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 12.5,
      "u": "Mt/y",
@@ -730,6 +800,9 @@
     ],
     "c": "AUS",
     "operator": "BHP Mitsubishi Alliance (BMA)",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 9.68,
      "u": "Mt/y",
@@ -765,6 +838,9 @@
     ],
     "c": "AUS",
     "operator": "BHP Mitsubishi Alliance (BMA)",
+    "owner": {
+     "y": 2026
+    },
     "capacity": {
      "v": 10,
      "u": "Mt/y",
@@ -805,6 +881,9 @@
     ],
     "c": "RUS",
     "operator": "Elgaugol (A-Property, which bought Mechel's 51% stake in April 2020)",
+    "owner": {
+     "y": 2020
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Eastern Siberia (Yakutia) coking coal. Mechel closed the sale of the Elga coal complex to A-Property on 22 April 2020 (Interfax). Wikipedia gives the Ulak-Elga railway 30 Mt/y by 2023 and a mine capacity of 9 Mt/y, which is not shown because it is hard to reconcile with the railway.",
@@ -833,6 +912,9 @@
     ],
     "c": "ZAF",
     "operator": "Exxaro",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 18.8,
      "u": "Mt/y",
@@ -867,6 +949,9 @@
     ],
     "c": "MNG",
     "operator": "Erdenes Mongol / Mongolian Mining Corp (Ukhaa Khudag)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 31,
      "u": "Mt/y",
@@ -877,7 +962,7 @@
     "opened": 1966,
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Mongolian coking coal trucked and railed to China (Gashuunsukhait/Ceke). Operator, opening year, status and this text: Wikipedia, \"Tavan Tolgoi mine\" (CC BY-SA 4.0).",
+    "note": "Mongolian coking coal trucked and railed to China (Gashuunsukhait/Ceke). Opening year, status and this text: Wikipedia, \"Tavan Tolgoi mine\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2023/myb3-2023-mongolia.pdf",
@@ -902,6 +987,9 @@
     ],
     "c": "CHL",
     "operator": "BHP 57.5% / Rio Tinto 30% / JECO",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 1261,
      "u": "kt/y",
@@ -937,6 +1025,9 @@
     ],
     "c": "CHL",
     "operator": "Anglo American 44% / Glencore 44% / Mitsui 12%",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 404.1,
      "u": "kt/y",
@@ -972,6 +1063,9 @@
     ],
     "c": "IDN",
     "operator": "PT Freeport Indonesia (MIND ID 51.23% / Freeport-McMoRan 48.77%)",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 460.4,
      "u": "kt/y",
@@ -1008,6 +1102,9 @@
     ],
     "c": "COD",
     "operator": "Ivanhoe Mines / Zijin",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 388.8,
      "u": "kt/y",
@@ -1042,7 +1139,13 @@
      "copper"
     ],
     "c": "PER",
-    "operator": "Freeport-McMoRan 53.5% / Sumitomo Metal Mining 21% / Buenaventura (as stated for 2015)",
+    "operator": "Sociedad Minera Cerro Verde (Freeport-McMoRan 55.66%, Sumitomo Metal Mining 21%, Buenaventura 19.58%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.cerroverde.pe/pdf/resultados-trimestrales/2026/Estados-Financieros-2Q-2026.pdf"
+    },
     "capacity": {
      "v": 450,
      "u": "kt/y",
@@ -1085,6 +1188,9 @@
     ],
     "c": "PER",
     "operator": "BHP 33.75% / Glencore 33.75% / Teck 22.5% / Mitsubishi 10%",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 385.5,
      "u": "kt/y",
@@ -1121,6 +1227,9 @@
     ],
     "c": "CHL",
     "operator": "Codelco",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 1819,
     "status": "operating",
     "statusAsOf": "2026-11",
@@ -1149,6 +1258,9 @@
     ],
     "c": "CHL",
     "operator": "Codelco",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 289,
      "u": "kt/y",
@@ -1184,6 +1296,9 @@
     ],
     "c": "CHL",
     "operator": "Antofagasta Minerals",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 295.4,
      "u": "kt/y",
@@ -1219,6 +1334,9 @@
     ],
     "c": "PER",
     "operator": "Anglo American (majority; Mitsubishi minority)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 300,
      "u": "kt/y",
@@ -1261,6 +1379,9 @@
     ],
     "c": "COD",
     "operator": "CMOC 80% / Gecamines 20%",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 450,
      "u": "kt/y",
@@ -1302,6 +1423,12 @@
     ],
     "c": "ZMB",
     "operator": "First Quantum Minerals 80% / ZCCM-IH 20%",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf"
+    },
     "capacity": {
      "v": 53,
      "u": "Mt/y",
@@ -1336,6 +1463,9 @@
     ],
     "c": "MNG",
     "operator": "Oyu Tolgoi LLC (Rio Tinto 66%, Erdenes Oyu Tolgoi 34%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 450,
      "u": "kt/y",
@@ -1377,6 +1507,9 @@
     ],
     "c": "PAN",
     "operator": "First Quantum Minerals",
+    "owner": {
+     "y": 2026
+    },
     "status": "suspended",
     "statusAsOf": "2023",
     "statusNote": "Ordered shut in late 2023; stockpile processing has been running since May 2026 while talks with the government continue (Mining.com, 29 July 2026).",
@@ -1405,6 +1538,9 @@
     ],
     "c": "USA",
     "operator": "Freeport-McMoRan 72% / Sumitomo 28%",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 313.1,
      "u": "kt/y",
@@ -1441,6 +1577,9 @@
     ],
     "c": "USA",
     "operator": "Rio Tinto (Kennecott)",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 1906,
     "status": "operating",
     "statusAsOf": "2026-11",
@@ -1471,6 +1610,9 @@
     ],
     "c": "RUS",
     "operator": "Nornickel",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 199,
      "u": "kt/y",
@@ -1505,6 +1647,9 @@
     ],
     "c": "AUS",
     "operator": "Talison Lithium (Tianqi Lithium Energy Australia 51%, a venture of Tianqi 51% and IGO 49%; Albemarle 49%)",
+    "owner": {
+     "y": 2026
+    },
     "capacity": {
      "v": 1950,
      "u": "kt/y",
@@ -1545,6 +1690,9 @@
     ],
     "c": "AUS",
     "operator": "Pilbara Minerals (PLS)",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 879.5,
      "u": "kt/y",
@@ -1580,6 +1728,9 @@
     ],
     "c": "CHL",
     "operator": "SQM and Albemarle (SQM's operations folded into Codelco-SQM Nova Andino Litio JV, Dec 2025)",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Brine extraction by SQM and Albemarle.",
@@ -1608,6 +1759,9 @@
     ],
     "c": "COD",
     "operator": "Glencore (100%)",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 27.3,
      "u": "kt/y",
@@ -1644,6 +1798,9 @@
     ],
     "c": "COD",
     "operator": "Kamoto Copper Company (Glencore/Katanga Mining 75%, Gécamines 25%)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 23.9,
      "u": "kt/y",
@@ -1679,6 +1836,9 @@
     ],
     "c": "AUS",
     "operator": "Rio Tinto",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 34.5,
      "u": "Mt/y",
@@ -1714,6 +1874,9 @@
     ],
     "c": "UZB",
     "operator": "Navoi Mining and Metallurgical Company",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 61,
      "u": "t/y",
@@ -1748,7 +1911,10 @@
      "gold"
     ],
     "c": "COD",
-    "operator": "Barrick (45%), AngloGold Ashanti (45%), SOKIMO (10%) as of 2020",
+    "operator": "Barrick (45%), AngloGold Ashanti (45%), SOKIMO (10%)",
+    "owner": {
+     "y": 2020
+    },
     "capacity": {
      "v": 7.2,
      "u": "Mt/y",
@@ -1789,6 +1955,9 @@
     ],
     "c": "DOM",
     "operator": "Pueblo Viejo Dominicana (Barrick 60%, Newmont 40%)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 18.1,
      "u": "t/y",
@@ -1826,6 +1995,9 @@
     ],
     "c": "AUS",
     "operator": "Newmont (100%)",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 23.2,
      "u": "t/y",
@@ -1862,6 +2034,9 @@
     ],
     "c": "USA",
     "operator": "Barrick (61.5%) and Newmont (38.5%) JV",
+    "owner": {
+     "read": "2026-11"
+    },
     "output": {
      "v": 29.9,
      "u": "t/y",
@@ -1897,6 +2072,9 @@
     ],
     "c": "CAN",
     "operator": "Cameco (57.4%), Orano Canada (42.6%)",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 7350,
      "u": "tU/y",
@@ -1933,6 +2111,9 @@
     ],
     "c": "CAN",
     "operator": "Cameco (70%), Orano Canada (30%)",
+    "owner": {
+     "y": 2026
+    },
     "capacity": {
      "v": 7190,
      "u": "tU/y",
@@ -1976,6 +2157,9 @@
     ],
     "c": "NAM",
     "operator": "Swakop Uranium (CGN / China-Africa Development Fund ~90%, Epangelo 10%)",
+    "owner": {
+     "y": 2024
+    },
     "capacity": {
      "v": 5800,
      "u": "tU/y",
@@ -2013,6 +2197,9 @@
     ],
     "c": "AUS",
     "operator": "BHP",
+    "owner": {
+     "y": 2026
+    },
     "output": {
      "v": 221.3,
      "u": "kt/y",
@@ -2048,6 +2235,9 @@
     ],
     "c": "CAN",
     "operator": "Nutrien",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 6.5,
      "u": "Mt/y",
@@ -2058,7 +2248,7 @@
     "opened": 1970,
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Expanded significantly in 2017; one of Nutrien's six Saskatchewan potash mines. Operator, opening year, status and this text: Wikipedia, \"Rocanville mine\" (CC BY-SA 4.0).",
+    "note": "Expanded significantly in 2017; one of Nutrien's six Saskatchewan potash mines. Opening year, status and this text: Wikipedia, \"Rocanville mine\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2022/myb3-2022-canada.pdf",
@@ -2083,6 +2273,9 @@
     ],
     "c": "BLR",
     "operator": "JSC Belaruskali (state-owned)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 7.7,
      "u": "Mt/y",
@@ -2092,7 +2285,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "About 20% of global potash supply as of 2019, mostly exported to China; under US, EU, UK and Canadian sanctions. Operator, status and this text: Wikipedia, \"Belaruskali\" (CC BY-SA 4.0).",
+    "note": "About 20% of global potash supply as of 2019, mostly exported to China; under US, EU, UK and Canadian sanctions. Status and this text: Wikipedia, \"Belaruskali\" (CC BY-SA 4.0).",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-belarus.pdf",
@@ -2117,6 +2310,11 @@
     ],
     "c": "RUS",
     "operator": "PJSC Uralkali (Uralchem 81.47%)",
+    "owner": {
+     "read": "2026-11",
+     "s": "wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Uralkali"
+    },
     "capacity": {
      "v": 8,
      "u": "Mt/y",
@@ -2133,7 +2331,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "Five mines and seven mills across Berezniki and Solikamsk. Operator, opening year, status and this text: Wikipedia, \"Uralkali\" (CC BY-SA 4.0).",
+    "note": "Five mines and seven mills across Berezniki and Solikamsk. Opening year, status and this text: Wikipedia, \"Uralkali\" (CC BY-SA 4.0).",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2022/myb3-2022-russia.pdf",
@@ -2158,6 +2356,9 @@
     ],
     "c": "MAR",
     "operator": "OCP Group",
+    "owner": {
+     "read": "2026-11"
+    },
     "status": "not-stated",
     "note": "Phosphate rock is shipped via Jorf Lasfar. The point is the city.",
     "coord": "approx",
@@ -2210,6 +2411,9 @@
     ],
     "c": "AUS",
     "operator": "Groote Eylandt Mining Company (majority South32)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 5,
      "u": "Mt/y",
@@ -2242,6 +2446,9 @@
     ],
     "c": "USA",
     "operator": "MP Materials",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 50.7,
      "u": "kt/y",
@@ -2287,7 +2494,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "The mines north of the town accounted for 45% of global rare-earth output as of 2005 (Wikipedia). Operator, opening year, status and this text: Wikipedia, \"Bayan Obo Mining District\" (CC BY-SA 4.0).",
+    "note": "The mines north of the town accounted for 45% of global rare-earth output as of 2005 (Wikipedia). Opening year, status and this text: Wikipedia, \"Bayan Obo Mining District\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2023/myb3-2023-china.pdf",
@@ -2312,6 +2519,9 @@
     ],
     "c": "AUS",
     "operator": "Lynas Rare Earths",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 2011,
     "status": "operating",
     "statusAsOf": "2026-11",
@@ -2342,6 +2552,9 @@
     ],
     "c": "USA",
     "operator": "Teck Resources (with NANA)",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 463,
      "u": "kt/y",
@@ -2377,6 +2590,9 @@
     ],
     "c": "PER",
     "operator": "Minsur",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 30,
      "u": "kt/y",
@@ -2386,7 +2602,7 @@
     },
     "status": "operating",
     "statusAsOf": "2026-11",
-    "note": "About 12% of world tin in 2014 (Moody's, via Wikipedia); the concentrator was expanding from 2,700 to 2,900 t/day in 2014. Operator, opening year, status and this text: Wikipedia, \"San Rafael mine\" (CC BY-SA 4.0).",
+    "note": "About 12% of world tin in 2014 (Moody's, via Wikipedia); the concentrator was expanding from 2,700 to 2,900 t/day in 2014. Opening year, status and this text: Wikipedia, \"San Rafael mine\" (CC BY-SA 4.0).",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-peru.pdf",
@@ -2411,6 +2627,9 @@
     ],
     "c": "AUS",
     "operator": "Rio Tinto (50%) and Hancock Prospecting (50%)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 30,
      "u": "Mt/y",
@@ -2444,6 +2663,9 @@
     ],
     "c": "ZAF",
     "operator": "Valterra Platinum (formerly Anglo American Platinum)",
+    "owner": {
+     "y": 2025
+    },
     "status": "operating",
     "statusAsOf": "2026-11",
     "note": "Largest open-pit PGM mine. The point is from OpenStreetMap; the previous point was the town of Mokopane.",
@@ -2471,6 +2693,9 @@
     ],
     "c": "AUS",
     "operator": "Fortescue Metals Group Ltd. (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 55,
      "u": "Mt/y",
@@ -2504,6 +2729,9 @@
     ],
     "c": "AUS",
     "operator": "Robe River Iron Associates (Rio Tinto 53%, Mitsui & Co. 33%, Nippon Steel 14%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 34.6,
      "u": "Mt/y",
@@ -2537,6 +2765,9 @@
     ],
     "c": "AUS",
     "operator": "Robe River Iron Associates (Rio Tinto 53%, Mitsui & Co. 33%, Nippon Steel 14%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 25.5,
      "u": "Mt/y",
@@ -2570,6 +2801,9 @@
     ],
     "c": "IRN",
     "operator": "Gol Gohar Iron Ore Co., Gohar Pouyesh Gaam Mining & Industrial Co., Gohar Zamin Iron Ore Co., MIDHCO and Mahan Industries & Mines Technology Development Co. (Gol Gohar 1 to 5)",
+    "owner": {
+     "y": 2023
+    },
     "output": {
      "v": 37.8,
      "u": "Mt/y",
@@ -2605,6 +2839,9 @@
     ],
     "c": "UKR",
     "operator": "ChAO Inhulets GOK (Metinvest B.V.)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 35,
      "u": "Mt/y",
@@ -2638,6 +2875,9 @@
     ],
     "c": "UKR",
     "operator": "Poltavskiy GOK (Ferrexpo plc)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 30,
      "u": "Mt/y",
@@ -2671,6 +2911,9 @@
     ],
     "c": "CAN",
     "operator": "ArcelorMittal Inc. (85%) and POSCO-China Steel Consortium (15%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 24,
      "u": "Mt/y",
@@ -2704,6 +2947,9 @@
     ],
     "c": "CAN",
     "operator": "Quebec Iron Ore Inc. (Champion Iron Ltd. 63.2%, Ressources Quebec 36.8%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 20,
      "u": "Mt/y",
@@ -2737,6 +2983,9 @@
     ],
     "c": "BRA",
     "operator": "Anglo American plc (100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 26.5,
      "u": "Mt/y",
@@ -2770,6 +3019,9 @@
     ],
     "c": "AUS",
     "operator": "Rio Tinto Iron Ore",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 28,
      "u": "Mt/y",
@@ -2802,6 +3054,9 @@
     ],
     "c": "RUS",
     "operator": "Lebedinsky GOK",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 38,
      "u": "Mt/y",
@@ -2834,6 +3089,9 @@
     ],
     "c": "IDN",
     "operator": "PT Kaltim Prima Coal Co. (PT Bumi Resources Tbk 51%, Tata Power 30%, China Investment Corp. 19%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 62,
      "u": "Mt/y",
@@ -2867,6 +3125,9 @@
     ],
     "c": "IDN",
     "operator": "PT Borneo Indobara (PT Golden Energy Mines Tbk 98.1%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 40,
      "u": "Mt/y",
@@ -2899,7 +3160,13 @@
      "thermal-coal"
     ],
     "c": "IDN",
-    "operator": "White Energy Co. Ltd. (51%) and PT Bayan Resources Tbk (49%)",
+    "operator": "PT Bayan Resources Tbk (90%) and minority holders",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.bayan.com.sg/cfind/source/files/financial-statement/lkfs-pt-bayan-resources-tbk-0926.pdf"
+    },
     "capacity": {
      "v": 40,
      "u": "Mt/y",
@@ -2933,6 +3200,9 @@
     ],
     "c": "IDN",
     "operator": "PT Kideco Jaya Agung (PT Indika Energy Tbk 91%, Samtan Co. Ltd. 9%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 35,
      "u": "Mt/y",
@@ -2966,6 +3236,9 @@
     ],
     "c": "AUS",
     "operator": "BHP Group Ltd. (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 15,
      "u": "Mt/y",
@@ -2999,7 +3272,12 @@
      "met-coal"
     ],
     "c": "AUS",
-    "operator": "Rio Tinto Ltd. (80%) and others (20%)",
+    "operator": "Yancoal (51%) and Glencore (49%)",
+    "owner": {
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.glencore.com.au/operations-and-projects/coal/current-operations/hunter-valley-operations"
+    },
     "capacity": {
      "v": 15,
      "u": "Mt/y",
@@ -3033,6 +3311,9 @@
     ],
     "c": "AUS",
     "operator": "Yancoal Australia Ltd. (Yankuang Energy Group 62.26%, others 37.74%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 18.4,
      "u": "Mt/y",
@@ -3065,7 +3346,13 @@
      "met-coal"
     ],
     "c": "AUS",
-    "operator": "BHP Mitsubishi Alliance (BHP Group 50%, Mitsubishi Corp. 50%)",
+    "operator": "Whitehaven Coal (70%), Nippon Steel (20%) and JFE Steel (10%)",
+    "owner": {
+     "read": "2026-12",
+     "since": "2025-03",
+     "s": "operator-reports",
+     "url": "https://whitehavencoal.com.au/our-business/our-assets/blackwater-mine/"
+    },
     "capacity": {
      "v": 14,
      "u": "Mt/y",
@@ -3098,7 +3385,13 @@
      "met-coal"
     ],
     "c": "CAN",
-    "operator": "Teck Resources Ltd.",
+    "operator": "Elk Valley Resources (Glencore 77%, Nippon Steel 20%, POSCO 3%)",
+    "owner": {
+     "read": "2026-12",
+     "since": "2024-07",
+     "s": "operator-reports",
+     "url": "https://www.glencore.ca/en/evr/who-we-are"
+    },
     "capacity": {
      "v": 9,
      "u": "Mt/y",
@@ -3131,7 +3424,13 @@
      "met-coal"
     ],
     "c": "CAN",
-    "operator": "Teck Resources Ltd. (95%), Nippon Steel & Sumitomo Metal (2.5%), POSCO Canada (2.5%)",
+    "operator": "Elk Valley Resources (Glencore 77%, Nippon Steel 20%, POSCO 3%)",
+    "owner": {
+     "read": "2026-12",
+     "since": "2024-07",
+     "s": "operator-reports",
+     "url": "https://www.glencore.ca/en/evr/who-we-are"
+    },
     "capacity": {
      "v": 9,
      "u": "Mt/y",
@@ -3165,7 +3464,15 @@
      "thermal-coal"
     ],
     "c": "MOZ",
-    "operator": "Vale Moçambique, Lda. (Vale S.A. 80.7%, Mitsui & Co. 14.25%, and others, as stated in 2019)",
+    "operator": "Vulcan (Jindal group)",
+    "owner": {
+     "y": 2022,
+     "read": "2026-12",
+     "since": "2022-04",
+     "s": "operator-reports",
+     "url": "https://vale.com/w/vale-concludes-sale-of-its-coal-assets",
+     "check": "whether the State of Mozambique holds 5% (a 2026 report of the EITI in Mozambique says so; Vulcan calls the mine company fully owned)"
+    },
     "capacity": {
      "v": 22,
      "u": "Mt/y",
@@ -3174,7 +3481,7 @@
      "orig": "22,000,000 metric tons"
     },
     "status": "not-stated",
-    "note": "Mine in Tete Province. The owners are those the 2019 report names. The point is from OpenStreetMap. Coal type: the report gives 4.0 Mt of metallurgical-grade and 4.7 Mt of thermal coal produced in 2019, so it is listed with both.",
+    "note": "Mine in Tete Province. The point is from OpenStreetMap. Coal type: the report gives 4.0 Mt of metallurgical-grade and 4.7 Mt of thermal coal produced in 2019, so it is listed with both.",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-mozambique.pdf",
@@ -3199,6 +3506,9 @@
     ],
     "c": "KAZ",
     "operator": "KAZ Minerals Ltd. (Nova Resources BV, 100%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 203,
      "u": "kt/y",
@@ -3232,6 +3542,9 @@
     ],
     "c": "KAZ",
     "operator": "KAZ Minerals Ltd. (Nova Resources BV, 100%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 102,
      "u": "kt/y",
@@ -3265,6 +3578,9 @@
     ],
     "c": "MEX",
     "operator": "Mexicana de Cananea, S.A. de C.V. (Grupo México, 90%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 340,
      "u": "kt/y",
@@ -3297,6 +3613,9 @@
     ],
     "c": "BRA",
     "operator": "Vale S.A. (100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 200,
      "u": "kt/y",
@@ -3328,7 +3647,13 @@
      "copper"
     ],
     "c": "PER",
-    "operator": "Minera Las Bambas S.A. (MMG Ltd. 62.5%, Guoxin International Investment Corp. 22.5%, and others, as stated in 2019)",
+    "operator": "Minera Las Bambas S.A. (MMG 62.5%, CNIC 22.5%, CITIC Metal 15%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.mmg.com/content/uploads/2026/09/e_2026-09-18_2026-Interim-Report.pdf"
+    },
     "capacity": {
      "v": 460,
      "u": "kt/y",
@@ -3336,7 +3661,7 @@
      "n": "copper, estimated annual capacity, basis not stated"
     },
     "status": "not-stated",
-    "note": "Mine in Cotabambas, Apurímac Region; the owners are those the 2019 report names. The point is from OpenStreetMap.",
+    "note": "Mine in Cotabambas, Apurímac Region. The point is from OpenStreetMap.",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-peru.pdf",
@@ -3361,6 +3686,9 @@
     ],
     "c": "PER",
     "operator": "Southern Copper Corp. (Grupo México 88.9%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 260,
      "u": "kt/y",
@@ -3393,6 +3721,9 @@
     ],
     "c": "PER",
     "operator": "Compañía Minera Antapaccay S.A. (Glencore plc, 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 220,
      "u": "kt/y",
@@ -3425,6 +3756,9 @@
     ],
     "c": "IDN",
     "operator": "PT Amman Mineral Nusa Tenggara (PT Amman Mineral Internasional 82.2%, PT Pukuafu Indah 17.8%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 150,
      "u": "kt/y",
@@ -3457,6 +3791,9 @@
     ],
     "c": "UZB",
     "operator": "Almalyk mining and metallurgical complex (Almalyk GMK)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 150,
      "u": "kt/y",
@@ -3490,6 +3827,9 @@
     ],
     "c": "MNG",
     "operator": "Erdenet Mining Corp. (Government, 100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 150,
      "u": "kt/y",
@@ -3522,6 +3862,9 @@
     ],
     "c": "CHN",
     "operator": "Jiangxi Copper Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 190,
      "u": "kt/y",
@@ -3557,6 +3900,9 @@
     ],
     "c": "AUS",
     "operator": "Glencore plc (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 190,
      "u": "kt/y",
@@ -3590,6 +3936,9 @@
     ],
     "c": "COD",
     "operator": "Sicomines (China Railway Group and Sinohydro Corp. 68%, Gécamines 20%, Société Immobilière du Congo 12%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 254,
      "u": "kt/y",
@@ -3624,6 +3973,9 @@
     ],
     "c": "COD",
     "operator": "Eurasian Resources Group (ERG, 100%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 120,
      "u": "kt/y",
@@ -3656,7 +4008,10 @@
      "copper"
     ],
     "c": "SRB",
-    "operator": "Serbia Zijin Copper DOO (Zijin Mining Co. 63%, Government 37%, as stated in 2019)",
+    "operator": "Serbia Zijin Copper DOO (Zijin Mining Co. 63%, Government 37%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 30,
      "u": "kt/y",
@@ -3688,7 +4043,10 @@
      "bauxite"
     ],
     "c": "GIN",
-    "operator": "Compagnie des Bauxites de Guinée (Government of Guinea 49%, Halco Mining 51%: Rio Tinto 23%, Alcoa 23%, Dadco 5%, as stated in 2019)",
+    "operator": "Compagnie des Bauxites de Guinée (Government of Guinea 49%, Halco Mining 51%: Rio Tinto 23%, Alcoa 23%, Dadco 5%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 50,
      "u": "Mt/y",
@@ -3729,7 +4087,13 @@
      "bauxite"
     ],
     "c": "GIN",
-    "operator": "Hongqiao Group Ltd. (100%, as stated in 2019)",
+    "operator": "Société Minière de Boké (SMB-Winning consortium: Winning 40.5%, UMS International 27%, China Hongqiao 22.5%, State of Guinea 10%)",
+    "owner": {
+     "y": 2023,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.itie-guinee.org/wp-content/uploads/2025/12/Rapport-ITIE-Guinee-2023.pdf"
+    },
     "capacity": {
      "v": 10,
      "u": "Mt/y",
@@ -3738,7 +4102,7 @@
      "orig": "10,000,000 metric tons"
     },
     "status": "not-stated",
-    "note": "Mine at Boké, 168 km north of Conakry; the owner is the one the 2019 report names. The point is the town of Boké (OpenStreetMap), not the mine itself.",
+    "note": "Mines at Boké, 168 km north of Conakry. The capacity is the line that the USGS gives to China Hongqiao; SMB's site says that it produced 55 Mt in 2024. The point is the town of Boké (OpenStreetMap), not the mines.",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-guinea.pdf",
@@ -3762,7 +4126,10 @@
      "bauxite"
     ],
     "c": "GIN",
-    "operator": "Compagnie des Bauxites de Kindia S.A. (United Company RUSAL plc, 100%, as stated in 2019)",
+    "operator": "Compagnie des Bauxites de Kindia S.A. (United Company RUSAL plc, 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 10,
      "u": "Mt/y",
@@ -3771,7 +4138,7 @@
      "orig": "10,000,000 metric tons"
     },
     "status": "not-stated",
-    "note": "Mine 20 km southwest of Kindia; the owner is the one the 2019 report names. The point is a nearby town, locality or area (OpenStreetMap), not the site itself.",
+    "note": "Mine 20 km southwest of Kindia. The point is a nearby town, locality or area (OpenStreetMap), not the site itself.",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-guinea.pdf",
@@ -3795,7 +4162,13 @@
      "bauxite"
     ],
     "c": "BRA",
-    "operator": "Mineração Rio do Norte S.A. (Vale S.A. 40%, BHP Billiton plc 14.8%, Rio Tinto Alcan Inc. 12%, and others, as stated in 2019)",
+    "operator": "Mineração Rio do Norte (Glencore 45%, South32 33%, Rio Tinto 22%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "trade-press",
+     "url": "https://www.mining-technology.com/newsletters/norges-bank-rio-tinto-south32"
+    },
     "capacity": {
      "v": 18.1,
      "u": "Mt/y",
@@ -3828,7 +4201,10 @@
      "bauxite"
     ],
     "c": "BRA",
-    "operator": "Mineração Paragominas S.A. (Norsk Hydro ASA, 100%, as stated in 2019)",
+    "operator": "Mineração Paragominas S.A. (Norsk Hydro ASA, 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 11.4,
      "u": "Mt/y",
@@ -3862,6 +4238,9 @@
     ],
     "c": "AUS",
     "operator": "Worsley Alumina Pty. Ltd., manager (South32 Ltd. 86%, Japan Alumina Associates (Australia) 10%, Sojitz Alumina 4%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 19,
      "u": "Mt/y",
@@ -3895,6 +4274,9 @@
     ],
     "c": "IDN",
     "operator": "PT Cita Mineral Investindo Tbk (PT Harita Jayaraya 60.64%, Glencore International Investment 31.68%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 10,
      "u": "Mt/y",
@@ -3928,6 +4310,9 @@
     ],
     "c": "IDN",
     "operator": "PT Weda Bay Nickel (Tsingshan Holding Group 51.3%, Eramet Group 38.7%, PT Antam Tbk 10%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 70,
      "u": "kt/y",
@@ -3960,7 +4345,13 @@
      "cobalt"
     ],
     "c": "IDN",
-    "operator": "PT Vale Indonesia Tbk (Vale Canada 44.3%, MIND ID 20%, Sumitomo Metal Mining 15%, others 20.7%)",
+    "operator": "PT Vale Indonesia Tbk (MIND ID 34.00%, Vale Canada 33.88%, Sumitomo Metal Mining 11.48%, public 20.64%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.valeindonesia.com/indonesia/shares-information.html"
+    },
     "capacity": {
      "v": 72,
      "u": "kt/y",
@@ -3993,6 +4384,9 @@
     ],
     "c": "PHL",
     "operator": "Taganito Mining Corp. (Nickel Asia Corp. 65%, Pacific Metals Co. 33.5%, Sojitz Corp. 1.5%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 74.1,
      "u": "kt/y",
@@ -4026,6 +4420,9 @@
     ],
     "c": "PHL",
     "operator": "Rio Tuba Nickel Mining Corp. (Nickel Asia Corp. 60%, Pacific Metals Co. 36%, Sojitz Corp. 4%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 36,
      "u": "kt/y",
@@ -4061,6 +4458,9 @@
     ],
     "c": "CAN",
     "operator": "Vale Newfoundland & Labrador Ltd. (Vale S.A.)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 80,
      "u": "kt/y",
@@ -4094,6 +4494,9 @@
     ],
     "c": "CAN",
     "operator": "Vale Canada Ltd. (Vale S.A.)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 85,
      "u": "kt/y",
@@ -4127,6 +4530,9 @@
     ],
     "c": "CUB",
     "operator": "Moa Nickel S.A. (Government 50%, Sherritt International Corp. 50%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 35,
      "u": "kt/y",
@@ -4160,6 +4566,9 @@
     ],
     "c": "AUS",
     "operator": "Murrin Murrin Pty. Ltd. (Glencore plc, 100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 40,
      "u": "kt/y",
@@ -4195,6 +4604,9 @@
     ],
     "c": "CHN",
     "operator": "Jinchuan Group Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 90,
      "u": "kt/y",
@@ -4228,6 +4640,9 @@
     ],
     "c": "IND",
     "operator": "Hindustan Zinc Ltd. (Vedanta Ltd. 64.9%, Government 29.6%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 640,
      "u": "kt/y",
@@ -4261,6 +4676,9 @@
     ],
     "c": "AUS",
     "operator": "McArthur River Mining Pty. Ltd. (Glencore plc, 100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 280,
      "u": "kt/y",
@@ -4293,6 +4711,9 @@
     ],
     "c": "AUS",
     "operator": "MMG Ltd. (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 180,
      "u": "kt/y",
@@ -4327,6 +4748,9 @@
     ],
     "c": "AUS",
     "operator": "South32 Ltd. (100%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 265,
      "u": "kt/y",
@@ -4360,6 +4784,9 @@
     ],
     "c": "CHN",
     "operator": "Yunnan Chihong Zinc and Germanium Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 300,
      "u": "kt/y",
@@ -4395,6 +4822,9 @@
     ],
     "c": "MEX",
     "operator": "Minera Peñasquito S.A. de C.V. (Newmont Corp., 100%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 1000,
      "u": "t/y",
@@ -4428,6 +4858,9 @@
     ],
     "c": "MEX",
     "operator": "Fresnillo plc (Industrias Peñoles 75%)",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 1100,
      "u": "t/y",
@@ -4461,6 +4894,9 @@
     ],
     "c": "CHN",
     "operator": "Yunnan Tin Industry Group Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 80,
      "u": "kt/y",
@@ -4493,6 +4929,9 @@
     ],
     "c": "IDN",
     "operator": "PT Timah Tbk (MIND ID 65%, public 35%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 50,
      "u": "kt/y",
@@ -4525,6 +4964,9 @@
     ],
     "c": "AUS",
     "operator": "Metals X Ltd. (50%), L'sea Resources International Holdings and YT Parksong Australia Holdings (50%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 4,
      "u": "kt/y",
@@ -4558,6 +5000,9 @@
     ],
     "c": "BRA",
     "operator": "Mineração Taboca S.A. (Minsur S.A., 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 6,
      "u": "kt/y",
@@ -4591,6 +5036,9 @@
     ],
     "c": "CAN",
     "operator": "The Mosaic Co.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 5.3,
      "u": "Mt/y",
@@ -4624,6 +5072,9 @@
     ],
     "c": "CAN",
     "operator": "Nutrien Ltd.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 4,
      "u": "Mt/y",
@@ -4657,6 +5108,9 @@
     ],
     "c": "CAN",
     "operator": "Nutrien Ltd.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 3.8,
      "u": "Mt/y",
@@ -4690,6 +5144,9 @@
     ],
     "c": "CAN",
     "operator": "Nutrien Ltd.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 3,
      "u": "Mt/y",
@@ -4723,6 +5180,9 @@
     ],
     "c": "CAN",
     "operator": "Nutrien Ltd.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 3,
      "u": "Mt/y",
@@ -4756,6 +5216,9 @@
     ],
     "c": "CAN",
     "operator": "The Mosaic Co.",
+    "owner": {
+     "y": 2022
+    },
     "capacity": {
      "v": 2.8,
      "u": "Mt/y",
@@ -4789,6 +5252,9 @@
     ],
     "c": "CHN",
     "operator": "Qinghai Salt Lake Industry Group Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 9.1,
      "u": "Mt/y",
@@ -4822,6 +5288,9 @@
     ],
     "c": "ISR",
     "operator": "Dead Sea Works (Israel Chemicals Ltd., 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 4,
      "u": "Mt/y",
@@ -4855,6 +5324,9 @@
     ],
     "c": "DEU",
     "operator": "K+S Kali GmbH (K+S Group, 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 6,
      "u": "Mt/y",
@@ -4888,6 +5360,9 @@
     ],
     "c": "SAU",
     "operator": "Ma'aden Phosphate Co. (Saudi Arabian Mining Co. 70%, Saudi Basic Industries Corp. 30%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 12,
      "u": "Mt/y",
@@ -4920,7 +5395,13 @@
      "phosphate"
     ],
     "c": "RUS",
-    "operator": "OAO Apatit",
+    "operator": "Apatit, JSC (PhosAgro 100%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://cdn.phosagro.com/upload/iblock/92d/j3831nr7hhuejv3w2m888g075kwfw3px.pdf"
+    },
     "capacity": {
      "v": 15,
      "u": "Mt/y",
@@ -4954,6 +5435,9 @@
     ],
     "c": "CHN",
     "operator": "Yunnan Tianning Mining Co. Ltd.",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 12,
      "u": "Mt/y",
@@ -4986,7 +5470,10 @@
      "phosphate"
     ],
     "c": "PER",
-    "operator": "Compañía Minera Miski Mayo S.R.L. (Mosaic Co. 75%, Mitsui & Co. 25%, as stated in 2019)",
+    "operator": "Compañía Minera Miski Mayo S.R.L. (Mosaic Co. 75%, Mitsui & Co. 25%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 4,
      "u": "Mt/y",
@@ -5020,6 +5507,9 @@
     ],
     "c": "JOR",
     "operator": "Jordan Phosphate Mines Co. p.l.c. (JPMC)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 9.5,
      "u": "Mt/y",
@@ -5052,7 +5542,13 @@
      "uranium"
     ],
     "c": "KAZ",
-    "operator": "JV Inkai LLP (Kazatomprom 60%)",
+    "operator": "JV Inkai LLP (Kazatomprom 60%, Cameco 40%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.kazatomprom.kz/storage/dc/kap_investor_handout_27112026.pdf"
+    },
     "output": {
      "v": 3215,
      "u": "tU/y",
@@ -5062,7 +5558,7 @@
     },
     "status": "operating",
     "statusAsOf": "2025",
-    "note": "ISR mine in Turkistan Region; the source lists the JV at 60% Kazatomprom. Kazakhstan is the first uranium producer in the atlas table. Coordinates: Wikipedia, Inkai Uranium Project.",
+    "note": "ISR mine in Turkistan Region. Kazakhstan is the first uranium producer in the atlas table. Coordinates: Wikipedia, Inkai Uranium Project.",
     "coord": "site",
     "s": "operator-reports",
     "url": "https://www.kazatomprom.kz/storage/6c/kap_ir_2025_encjwwsl.pdf",
@@ -5087,6 +5583,9 @@
     ],
     "c": "KAZ",
     "operator": "Karatau LLP (Kazatomprom 50%)",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 3622,
      "u": "tU/y",
@@ -5121,6 +5620,9 @@
     ],
     "c": "KAZ",
     "operator": "JV Akbastau JSC (Kazatomprom 50%)",
+    "owner": {
+     "y": 2025
+    },
     "output": {
      "v": 2227,
      "u": "tU/y",
@@ -5154,7 +5656,13 @@
      "uranium"
     ],
     "c": "KAZ",
-    "operator": "JV KATCO LLP (Kazatomprom 49%)",
+    "operator": "JV KATCO LLP (Orano 51%, Kazatomprom 49%)",
+    "owner": {
+     "y": 2025,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://cdn.orano.group/orano/docs/default-source/orano-doc/finance/publications-financieres-et-reglementees/2025/orano_-annual-activity-report-2025_mel.pdf"
+    },
     "output": {
      "v": 3714,
      "u": "tU/y",
@@ -5188,7 +5696,10 @@
      "uranium"
     ],
     "c": "NAM",
-    "operator": "Rössing Uranium Ltd. (China National Uranium Corp. 69%, Iranian Foreign Investment Co. 15%, and others, as stated in 2019)",
+    "operator": "Rössing Uranium Ltd. (China National Uranium Corp. 69%, Iranian Foreign Investment Co. 15%, and others)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 4070,
      "u": "tU/y",
@@ -5197,7 +5708,7 @@
      "orig": "4,800 t U3O8"
     },
     "status": "not-stated",
-    "note": "Open-pit mine 65 km northeast of Swakopmund; the owners are those the 2019 report names. The point is from OpenStreetMap.",
+    "note": "Open-pit mine 65 km northeast of Swakopmund. The point is from OpenStreetMap.",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-namibia.pdf",
@@ -5221,7 +5732,10 @@
      "uranium"
     ],
     "c": "NAM",
-    "operator": "Langer Heinrich Uranium (Pty) Ltd. (Paladin Energy Ltd. 75%, CNNC Overseas Uranium Holdings 25%, as stated in 2019)",
+    "operator": "Langer Heinrich Uranium (Pty) Ltd. (Paladin Energy Ltd. 75%, CNNC Overseas Uranium Holdings 25%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 1270,
      "u": "tU/y",
@@ -5230,7 +5744,7 @@
      "orig": "1,500 t U3O8"
     },
     "status": "not-stated",
-    "note": "Mine in the Namib Desert, 80 km east of Walvis Bay; the owners are those the 2019 report names. The point is from OpenStreetMap.",
+    "note": "Mine in the Namib Desert, 80 km east of Walvis Bay. The point is from OpenStreetMap.",
     "coord": "site",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-namibia.pdf",
@@ -5254,7 +5768,14 @@
      "uranium"
     ],
     "c": "NER",
-    "operator": "Société des Mines de l'Aïr (SOMAIR; Areva Group 63.4%, SOPAMIN 36.6%, as stated in 2019)",
+    "operator": "State of Niger (state company TSUMCO)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2025-06",
+     "s": "trade-press",
+     "url": "https://www.world-nuclear-news.org/articles/niger-awards-arlit-uranium-mining-permit-to-state-owned-company"
+    },
     "capacity": {
      "v": 3000,
      "u": "tU/y",
@@ -5263,7 +5784,7 @@
      "orig": "3,000 metric tons"
     },
     "status": "not-stated",
-    "note": "Open-pit mine 6 km northwest of Arlit, Agadez Region; the owners are those the 2019 report names. The point is a nearby town, locality or area (OpenStreetMap), not the site itself.",
+    "note": "Open-pit mine 6 km northwest of Arlit, Agadez Region. The point is a nearby town, locality or area (OpenStreetMap), not the site itself.",
     "coord": "approx",
     "s": "usgs-myb",
     "url": "https://pubs.usgs.gov/myb/vol3/2019/myb3-2019-niger.pdf",
@@ -5288,6 +5809,9 @@
     ],
     "c": "CHN",
     "operator": "Tianshan Uranium Co. Ltd. (China National Nuclear Corp.)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 800,
      "u": "tU/y",
@@ -5321,6 +5845,9 @@
     ],
     "c": "AUS",
     "operator": "Reed Industrial Minerals Pty. Ltd. (Mineral Resources Ltd. 50%, Jiangxi Ganfeng Lithium Co. 50%)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 600,
      "u": "kt/y",
@@ -5352,7 +5879,14 @@
      "lithium"
     ],
     "c": "AUS",
-    "operator": "MARBL Lithium Joint Venture (Albemarle Corp. 60%, Mineral Resources Ltd. 40%)",
+    "operator": "Albemarle (50%), Mineral Resources (35%) and POSCO Holdings (15%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2026-12",
+     "s": "operator-reports",
+     "url": "https://www.mineralresources.com.au/news/stories/minres-and-posco-holdings-complete-lithium-partnership/"
+    },
     "capacity": {
      "v": 3.5,
      "u": "Mt/y",
@@ -5379,13 +5913,20 @@
    "type": "Feature",
    "properties": {
     "id": "hombre-muerto",
-    "name": "Salar del Hombre Muerto (Livent)",
+    "name": "Salar del Hombre Muerto (Fénix)",
     "type": "mine",
     "k": [
      "lithium"
     ],
     "c": "ARG",
-    "operator": "Minera del Altiplano S.A. (Livent Corp., 100%, as stated in 2019)",
+    "operator": "Rio Tinto (100%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2025-03",
+     "s": "operator-reports",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf"
+    },
     "capacity": {
      "v": 23,
      "u": "kt/y",
@@ -5418,7 +5959,14 @@
      "lithium"
     ],
     "c": "ARG",
-    "operator": "Sales de Jujuy S.A. (Orocobre Ltd. 66.5%, Toyota Tsusho Corp. 25%, and others, as stated in 2019)",
+    "operator": "Sales de Jujuy (Rio Tinto 66.5%, Toyota Tsusho 25%, JEMSE 8.5%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2025-03",
+     "s": "trade-press",
+     "url": "https://www.panorama-minero.com/en/news/rio-tinto-secures-us-1-175-billion-for-argentina-lithium-project-as-rincon-begins-exports"
+    },
     "capacity": {
      "v": 17.5,
      "u": "kt/y",
@@ -5452,6 +6000,9 @@
     ],
     "c": "CHN",
     "operator": "Ningxia Non-Ferrous Metals Import and Export Corp. (operator) and Yichun Tantalum Co. (owner)",
+    "owner": {
+     "y": 2023
+    },
     "capacity": {
      "v": 30,
      "u": "kt/y",
@@ -5483,7 +6034,14 @@
      "manganese"
     ],
     "c": "ZAF",
-    "operator": "Tshipi e Ntle Manganese Mining (Pty) Ltd. (Jupiter Mines Ltd. 49.9% and others)",
+    "operator": "Tshipi é Ntle Manganese Mining (Exxaro Resources 50.1%, Jupiter Mines 49.9%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2026-02",
+     "s": "operator-reports",
+     "url": "https://www.jupitermines.com/cproot/1336/3/20260302-Exxaro-completes-acquisition-of-manganese-interests-owned-by-Ntsimbintle-Holdings.pdf"
+    },
     "capacity": {
      "v": 5,
      "u": "Mt/y",
@@ -5516,7 +6074,10 @@
      "manganese"
     ],
     "c": "GAB",
-    "operator": "Compagnie Minière de l'Ogooué S.A. (Comilog; Eramet Group 63.7% and others, as stated in 2019)",
+    "operator": "Compagnie Minière de l'Ogooué S.A. (Comilog; Eramet Group 63.7% and others)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 4.68,
      "u": "Mt/y",
@@ -5549,7 +6110,10 @@
      "manganese"
     ],
     "c": "GHA",
-    "operator": "Ghana Manganese Company Ltd. (Ningxia Tianyuan Manganese Industry Co. 90%, as stated in 2019)",
+    "operator": "Ghana Manganese Company Ltd. (Ningxia Tianyuan Manganese Industry Co. 90%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 5.5,
      "u": "Mt/y",
@@ -5583,7 +6147,13 @@
      "copper"
     ],
     "c": "AUS",
-    "operator": "Newcrest Mining Ltd. (100%, as stated in 2023)",
+    "operator": "Newmont (100%)",
+    "owner": {
+     "read": "2026-12",
+     "since": "2023-11",
+     "s": "operator-reports",
+     "url": "https://operations.newmont.com/australia/cadia/"
+    },
     "capacity": {
      "v": 18.6,
      "u": "t/y",
@@ -5616,7 +6186,14 @@
      "gold"
     ],
     "c": "CAN",
-    "operator": "Agnico Eagle Mines Ltd. (50%) and Yamana Gold Inc. (50%), as stated in 2022",
+    "operator": "Agnico Eagle Mines (100%)",
+    "owner": {
+     "y": 2023,
+     "read": "2026-12",
+     "since": "2023-03",
+     "s": "trade-press",
+     "url": "https://www.kitco.com/news/article/2023-03-31/agnico-eagle-completes-acquisition-yamanas-canadian-assets-now-owns-100"
+    },
     "capacity": {
      "v": 17,
      "u": "t/y",
@@ -5649,7 +6226,13 @@
      "gold"
     ],
     "c": "PER",
-    "operator": "Minera Yanacocha S.R.L. (Newmont Mining Corp. 51.35%, Compañía de Minas Buenaventura and others, as stated in 2019)",
+    "operator": "Newmont (100%)",
+    "owner": {
+     "read": "2026-12",
+     "since": "2022",
+     "s": "operator-reports",
+     "url": "https://operations.newmont.com/latin-america/yanacocha-peru/"
+    },
     "capacity": {
      "v": 8,
      "u": "t/y",
@@ -5682,7 +6265,10 @@
      "gold"
     ],
     "c": "GHA",
-    "operator": "Newmont Mining Corp. (90%) and Government (10%), as stated in 2019",
+    "operator": "Newmont Mining Corp. (90%) and Government (10%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 20,
      "u": "t/y",
@@ -5716,7 +6302,10 @@
      "cobalt"
     ],
     "c": "MDG",
-    "operator": "Ambatovy Minerals S.A. (Sumitomo Corp. 47.7%, Korea Resources Corp. 40.3%, Sherritt International Corp. 12%, as stated in 2019)",
+    "operator": "Ambatovy Minerals S.A. (Sumitomo Corp. 47.7%, Korea Resources Corp. 40.3%, Sherritt International Corp. 12%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 71,
      "u": "kt/y",
@@ -5751,6 +6340,9 @@
     ],
     "c": "PNG",
     "operator": "MCC Ramu NiCo Ltd. (85%), Nickel 28 Capital Corp. (8.56%), Government of Papua New Guinea and landowners (6.44%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 35,
      "u": "kt/y",
@@ -5783,6 +6375,9 @@
     ],
     "c": "DEU",
     "operator": "RWE Power AG (RWE Aktiengesellschaft, 100%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 105,
      "u": "Mt/y",
@@ -5816,6 +6411,9 @@
     ],
     "c": "COL",
     "operator": "Drummond Ltd. (Drummond Co. Inc. 80%, Itochu Corp. 20%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 33,
      "u": "Mt/y",
@@ -5848,7 +6446,10 @@
      "phosphate"
     ],
     "c": "EGY",
-    "operator": "Phosphate Misr Co. S.A.E. (National Investment Bank 50%, Egyptian Mineral Resources Co. 20%, Ganoub El Wadi Holding Co. 15%, Egyptian General Petroleum Corp. 15%, as stated in 2019)",
+    "operator": "Phosphate Misr Co. S.A.E. (National Investment Bank 50%, Egyptian Mineral Resources Co. 20%, Ganoub El Wadi Holding Co. 15%, Egyptian General Petroleum Corp. 15%)",
+    "owner": {
+     "y": 2019
+    },
     "capacity": {
      "v": 5,
      "u": "Mt/y",
@@ -5881,7 +6482,14 @@
      "rare-earths"
     ],
     "c": "RUS",
-    "operator": "OAO Apatit",
+    "operator": "Lovozersky GOK (Rosatom 100%)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2023-05",
+     "s": "trade-press",
+     "url": "https://www1.ru/news/2026/10/04/pod-zemlei-karnasurta-prolozili-eshhe-3-km-lovozerskii-gok-gotovit-rudnik-k-dobyce-2027-goda.html"
+    },
     "capacity": {
      "v": 2.7,
      "u": "kt/y",

@@ -93,6 +93,12 @@ export function yearSource(f: { y?: number | null }, source: string, read?: stri
   return f.y != null || !read || yearOfDate(read) == null ? `${yearText(f, read)} · ${source}` : `${source} · ${yearText(f, read)}`;
 }
 
+/** The year beside an owner: the year its page states it for, or the year the page was read ("read 2026"). */
+export const ownerYear = (p: Pick<InfraProps, 'owner' | 'read'>): string => yearText({ y: p.owner?.y ?? null }, p.owner?.read ?? p.read);
+
+/** The operator and the owners on one line, with their year: "LKAB (Swedish state) · 2019"; empty when no page names them. */
+export const ownerText = (p: Pick<InfraProps, 'operator' | 'owner' | 'read'>): string => (p.operator ? `${p.operator} · ${ownerYear(p)}` : '');
+
 /**
  * The source as a reader sees it. An id that stands for many publishers ("Trade press (see the page linked on each
  * asset)") is shown with the site of the page read: "Trade press · mining.com".

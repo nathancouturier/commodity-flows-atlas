@@ -35,7 +35,8 @@ link to this README: the page that was read is linked on each asset (its `url`).
 `usgs-myb` stands for the USGS Minerals Yearbook area reports: the capacities of its table "Structure of the mineral
 industry" are entered with `basis not stated` in `n`, because neither the heading nor the footnotes of any report read says
 whether a capacity is the facility's total or an owner's share. A feature's `s` and `url` name the page that carries its
-figures; what another page supplies (operator, status, a production figure) is named in `note` or in that figure's `n`.
+figures; what another page supplies (status, a production figure) is named in `note` or in that figure's `n`, and the page
+that supplies the owners in `owner`.
 
 ## Properties of a feature
 
@@ -44,7 +45,8 @@ figures; what another page supplies (operator, status, a production figure) is n
 | `id`, `name`, `type`, `c` | text | Never rename an id or delete a feature: routes, events and the trade engine refer to ids. `c` is the ISO3 code of the country. An asset is identified by its `type` and its `id` together (`type:id` is unique across the eight files; the page of an asset is `sel=infra:<id>:<type>`), so a refinery and a port may both be `ras-tanura`. |
 | `k` | list of commodity ids | The commodities the asset handles, the main one first. Only ids of `data/commodities/index.json`. |
 | `cs` | list of ISO3 | Pipelines: every country crossed, in order. |
-| `operator` | text | Operator and owners as the source states them. |
+| `operator` | text | Operator and owners as the source states them, without the year ("Elk Valley Resources (Glencore 77%, Nippon Steel 20%, POSCO 3%)"). Never "infobox" or "as stated in 2019". |
+| `owner` | `{y?, read?, since?, s?, url?, check?}` | Required with `operator`, and only with it. `y` is the year for which the page states the owners; when it gives none, `read` (`"YYYY-MM"`, the month the page was read) and the site prints "read 2026". `since` (`"YYYY"` or `"YYYY-MM"`) when a page says since when they hold the asset. `s`, `url` and `read` when the owners come from another page than the figures. `check` says in a few words what could not be confirmed; the asset page prints it after "To check". `web/scripts/validate-owners.mjs` refuses a company list and a site list that name different owners for one site. |
 | `opened` | number | Year of first operation. |
 | `capacity` | `{v, u, y?, n?, orig?, planned?}` | Nameplate or design capacity only: what the asset can do per year or per day. `y` is the year the statement refers to, left out when the source does not say (the site then prints the year the page was read: "Wikipedia · read 2026"). `planned: true` marks a planned or target capacity that the asset has not reached (a capacity "after ramp-up", "at full production", a target for a later year): the asset page says "Planned capacity" and the lists rank it with the planned and under-construction assets, not with operating ones. |
 | `output` | `{v, u, y, what, n?, orig?}` | A dated, measured figure. `what` is `production`, `exports` or `throughput` (port traffic, pipeline flow). `y` is required and is a number; a fiscal year takes the calendar year in which it ends, with the label in `n` ("FY2024-25"). |

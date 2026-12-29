@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { validateFreight } from './validate-freight.mjs';
 import { validatePorts } from './validate-ports.mjs';
 import { validateInfra, validateWpi, summariseWarnings } from './validate-infra.mjs';
+import { validateOwners } from './validate-owners.mjs';
 import { validateCoverage } from './validate-coverage.mjs';
 import { validateLabels } from './validate-labels.mjs';
 import { portTrafficProblems, portTrafficIndexProblems } from './port-traffic-rules.mjs';
@@ -1285,6 +1286,7 @@ validateLabels(root, errors);
 const infraWarnings = [];
 await validateInfra(root, errors, infraWarnings);
 validateWpi(root, errors, infraWarnings);
+validateOwners(root, errors);
 if (infraWarnings.length) console.warn(summariseWarnings(infraWarnings));
 if (errors.length) {
   console.error(errors.slice(0, 50).join('\n'));

@@ -1,13 +1,13 @@
 /** One infrastructure asset: mine, smelter, port, storage hub, field, refinery, LNG terminal or pipeline. */
 import { useEffect } from 'preact/hooks';
-import type { InfraType, PortLimits, PortMaxClass, Route } from '../../types';
+import type { InfraProps, InfraType, PortLimits, PortMaxClass, Route } from '../../types';
 import { countryName, sourceLabel, sources, commodityMeta } from '../../lib/data';
 import { fmt } from '../../lib/format';
 import { INK } from '../../lib/palette';
 import { GROUP_LABEL, loadRoutes } from '../../lib/freight';
 import { loadPriceIndex, openPrices, type PriceMeta } from '../../lib/prices';
 import { figuresOf } from '../../lib/capacity';
-import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortIndex, monthYear, sourceText, stateAt, yearSource, yearText, type Figure, type PortIndexRow } from '../../lib/infra';
+import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortIndex, monthYear, ownerYear, sourceText, stateAt, yearSource, yearText, type Figure, type PortIndexRow } from '../../lib/infra';
 import { flyToBounds, flyToLine } from '../../map/controller';
 import { infraColor, infraFamily, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { select, year } from '../../lib/store';
@@ -23,6 +23,30 @@ function laneName(id: string): string {
   const [o, d] = ends.split('-');
   const what = GROUP_LABEL[g] ?? commodityMeta(g)?.name ?? g;
   return `${what[0].toUpperCase()}${what.slice(1)}, ${countryName(o)} to ${countryName(d)}`;
+}
+
+/** Under the owners: since when, the page that names them when it is not the page of the asset's figures, and what could not be confirmed. */
+function OwnerSource({ o }: { o: InfraProps['owner'] }) {
+  if (!o) return null;
+  return (
+    <>
+      {(o.since || o.url) && (
+        <p class="infra-owner">
+          {o.since && `Since ${monthYear(o.since)}`}
+          {o.since && o.url && ' · '}
+          {o.url && (
+            <>
+              <a href={o.url} target="_blank" rel="noopener" title="Open the page read">
+                {sourceText(sourceLabel(o.s ?? ''), o.url)} ↗
+              </a>
+              {o.read && ` · read ${monthYear(o.read)}`}
+            </>
+          )}
+        </p>
+      )}
+      {o.check && <p class="infra-owner infra-check">To check: {o.check}</p>}
+    </>
+  );
 }
 
 const LIMIT_LABEL: [keyof PortLimits, string, string][] = [
@@ -242,7 +266,10 @@ export default function InfraView({ id, layer }: { id: string; layer?: InfraType
         </div>
         {p.operator && (
           <Section title="Operator / owners">
-            <p class="prose">{p.operator}</p>
+            <p class="prose">
+              {p.operator} <span class="muted">· {ownerYear(p)}</span>
+            </p>
+            <OwnerSource o={p.owner} />
           </Section>
         )}
         {p.k.length > 0 && (

@@ -18,6 +18,9 @@
      "DEU"
     ],
     "operator": "Transneft",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 1963,
     "status": "not-stated",
     "statusNote": "Russian oil to Poland and Germany ended in early 2023; the article says Russia would stop Kazakh crude to Germany from 1 May 2026 and does not say whether it did (Wikipedia)",
@@ -77,6 +80,9 @@
      "HUN"
     ],
     "operator": "Transneft / UkrTransNafta / MOL",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 1962,
     "status": "operating",
     "statusAsOf": "2026-05",
@@ -128,6 +134,9 @@
      "RUS"
     ],
     "operator": "Transneft",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1600,
      "u": "kb/d",
@@ -197,6 +206,9 @@
      "CHN"
     ],
     "operator": "Gazprom",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 38,
      "u": "bcm/y",
@@ -259,6 +271,9 @@
      "TUR"
     ],
     "operator": "Gazprom",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 31.5,
      "u": "bcm/y"
@@ -314,6 +329,9 @@
      "TUR"
     ],
     "operator": "Gazprom / BOTAS",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 16,
      "u": "bcm/y"
@@ -369,6 +387,9 @@
      "DEU"
     ],
     "operator": "Nord Stream AG (Gazprom)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 55,
      "u": "bcm/y"
@@ -427,6 +448,9 @@
      "DEU"
     ],
     "operator": "Gazprom / EuRoPol Gaz / Gazprom Transgaz Belarus",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 33,
      "u": "bcm/y"
@@ -496,6 +520,9 @@
      "RUS"
     ],
     "operator": "CPC-R / CPC-K",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1400,
      "u": "kb/d",
@@ -562,6 +589,9 @@
      "TUR"
     ],
     "operator": "BP",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1000,
      "u": "kb/d"
@@ -620,7 +650,13 @@
      "IRQ",
      "TUR"
     ],
-    "operator": "North Oil Company / BOTAS",
+    "operator": "North Oil Company (Iraqi section) and BOTAS (Turkish section)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "trade-press",
+     "url": "https://www.turkiyetoday.com/business/turkiye-iraq-sign-one-year-deal-to-lift-kirkuk-oil-flow-to-750000-bpd-3225136"
+    },
     "capacity": {
      "v": 1500,
      "u": "kb/d"
@@ -679,6 +715,9 @@
      "SAU"
     ],
     "operator": "Saudi Aramco",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 7000,
      "u": "kb/d",
@@ -732,6 +771,9 @@
      "ARE"
     ],
     "operator": "ADNOC",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1500,
      "u": "kb/d"
@@ -782,6 +824,9 @@
      "EGY"
     ],
     "operator": "Arab Petroleum Pipelines Co.",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 2500,
      "u": "kb/d"
@@ -833,6 +878,9 @@
      "USA"
     ],
     "operator": "South Bow",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 590,
      "u": "kb/d",
@@ -895,6 +943,9 @@
      "CAN"
     ],
     "operator": "Trans Mountain Corporation",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 890,
      "u": "kb/d"
@@ -954,6 +1005,9 @@
      "USA"
     ],
     "operator": "Colonial Pipeline Company",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 3000,
      "u": "kb/d"
@@ -1019,7 +1073,13 @@
      "KAZ",
      "CHN"
     ],
-    "operator": "CNPC / Turkmengaz / Uzbekneftegaz / KazTransGas",
+    "operator": "CNPC / Türkmengaz / Uzbekneftegas / QazaqGaz (formerly KazTransGas)",
+    "owner": {
+     "y": 2024,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://qazaqgaz.kz/storage/app/media/sustainability/en/QAZAQGAZ_EN.pdf"
+    },
     "capacity": {
      "v": 55,
      "u": "bcm/y"
@@ -1029,7 +1089,7 @@
     "statusAsOf": "2026-11",
     "statusNote": "More than half of Turkmen gas exports are delivered through it (Wikipedia)",
     "coord": "approx",
-    "note": "Lines A-C combined 55 bcm/y; Line D (to 85 bcm/y in total) is not complete.",
+    "note": "Lines A-C combined 55 bcm/y; Line D (to 85 bcm/y in total) is not complete. Partners: Wikipedia; the Kazakh section belongs to Asia Gas Pipeline LLP, half QazaqGaz and half a Chinese company (QazaqGaz, annual report 2024).",
     "product": "gas",
     "s": "wikipedia",
     "read": "2026-11",
@@ -1079,7 +1139,10 @@
      "MMR",
      "CHN"
     ],
-    "operator": "CNPC / South-East Asia Crude Oil Pipeline Co.",
+    "operator": "CNPC (50.9%, manager) and Myanma Oil and Gas Enterprise (MOGE)",
+    "owner": {
+     "read": "2026-12"
+    },
     "capacity": {
      "v": 240,
      "u": "kb/d"
@@ -1087,7 +1150,7 @@
     "opened": 2014,
     "status": "not-stated",
     "coord": "approx",
-    "note": "Kyaukphyu to Kunming; bypasses the Malacca Strait. Capacity as stated in the infobox (240 koilbbl/d).",
+    "note": "Kyaukphyu to Kunming; bypasses the Malacca Strait.",
     "product": "crude",
     "length_km": 771,
     "s": "wikipedia",
@@ -1130,7 +1193,11 @@
      "MMR",
      "CHN"
     ],
-    "operator": "CNPC / South-East Asia Gas Pipeline Co.",
+    "operator": "CNPC (50.9%, manager) and Myanma Oil and Gas Enterprise (MOGE)",
+    "owner": {
+     "read": "2026-12",
+     "check": "the other partners of the gas line: a 2017 report of a civil society group of Myanmar gives MOGE 7.36%, and names Daewoo, ONGC, GAIL and KOGAS"
+    },
     "capacity": {
      "v": 12,
      "u": "bcm/y",
@@ -1184,6 +1251,9 @@
      "TUR"
     ],
     "operator": "TANAP consortium (SOCAR-led)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 16,
      "u": "bcm/y"
@@ -1248,6 +1318,9 @@
      "ITA"
     ],
     "operator": "TAP AG",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 10,
      "u": "bcm/y"
@@ -1305,6 +1378,9 @@
      "GBR"
     ],
     "operator": "Gassco / Gassled",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 25.5,
      "u": "bcm/y"
@@ -1357,6 +1433,9 @@
      "DEU"
     ],
     "operator": "Gassco / Gassled",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 24,
      "u": "bcm/y"
@@ -1409,6 +1488,9 @@
      "ITA"
     ],
     "operator": "Sonatrach / ENI",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 30.2,
      "u": "bcm/y"
@@ -1472,6 +1554,9 @@
      "ESP"
     ],
     "operator": "Medgaz (Naturgy, Sonatrach)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 10.5,
      "u": "bcm/y"
@@ -1527,6 +1612,9 @@
      "ITA"
     ],
     "operator": "Eni / NOC",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 11,
      "u": "bcm/y"
@@ -1575,6 +1663,9 @@
      "POL"
     ],
     "operator": "Gaz-System / Energinet",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 10,
      "u": "bcm/y"
@@ -1638,6 +1729,9 @@
      "LBN"
     ],
     "operator": "Egyptian/Jordanian/Syrian operators (GASCO)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 10.3,
      "u": "bcm/y"
@@ -1693,6 +1787,9 @@
      "USA"
     ],
     "operator": "Enbridge",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 2500,
      "u": "kb/d",
@@ -1752,6 +1849,9 @@
      "IRN"
     ],
     "operator": "Iran (operator not stated)",
+    "owner": {
+     "read": "2026-11"
+    },
     "capacity": {
      "v": 1000,
      "u": "kb/d",

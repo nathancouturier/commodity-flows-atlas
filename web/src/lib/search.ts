@@ -22,6 +22,7 @@ import { flyToWorld, isSheetLayout, isTabletLayout } from '../map/controller';
 import { INFRA_META } from '../components/ui';
 import { companySlug, loadAllCompanies, type CompanyMap } from '../components/Companies';
 import { nameForms } from './companyAssets';
+import { ownerText } from './infra';
 
 export type Kind = 'commodity' | 'country' | 'route' | 'chokepoint' | 'vessel' | 'company' | 'infra' | 'port' | 'event' | 'price';
 
@@ -314,7 +315,7 @@ async function build(): Promise<Item[]> {
     const type = INFRA_META[p.type]?.label ?? p.type;
     out.push(
       make(
-        'infra', `${p.id}:${p.type}`, p.name, joinSub(type, countryName(p.c), p.operator),
+        'infra', `${p.id}:${p.type}`, p.name, joinSub(type, countryName(p.c), ownerText(p)),
         prepare([p.name, ...(akaOf.get(`${p.type}:${p.id}`) ?? [])], [p.id], [p.operator ?? '', countryName(p.c), type, ...(p.cs ?? []).map(countryName), ...p.k.map((k) => commodityMeta(k)?.name ?? k)], p.k.map((k) => commodityMeta(k)?.name ?? k)),
         p.name, () => select({ kind: 'infra', id: p.id, layer: p.type }),
       ),

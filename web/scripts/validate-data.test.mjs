@@ -18,6 +18,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-data-'));
 // the validator reads ../../data from its own folder: copy the scripts and the data side by side
 fs.mkdirSync(path.join(tmp, 'web', 'scripts'), { recursive: true });
 for (const f of fs.readdirSync(here)) if (f.endsWith('.mjs') && !f.endsWith('.test.mjs')) fs.copyFileSync(path.join(here, f), path.join(tmp, 'web', 'scripts', f));
+// the check of the owners reads the matcher of the company lists
+fs.mkdirSync(path.join(tmp, 'web', 'src', 'lib'), { recursive: true });
+fs.copyFileSync(path.join(here, '../src/lib/companyAssets.ts'), path.join(tmp, 'web', 'src', 'lib', 'companyAssets.ts'));
 fs.cpSync(path.resolve(here, '../../data'), path.join(tmp, 'data'), { recursive: true, dereference: true });
 const data = path.join(tmp, 'data');
 const run = () => spawnSync(process.execPath, [path.join(tmp, 'web', 'scripts', 'validate-data.mjs')], { encoding: 'utf8' });

@@ -13,6 +13,9 @@
     ],
     "c": "QAT",
     "operator": "QatarEnergy LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 77.0,
      "u": "Mtpa",
@@ -47,6 +50,9 @@
     ],
     "c": "USA",
     "operator": "Cheniere",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 30.0,
      "u": "Mtpa",
@@ -81,6 +87,9 @@
     ],
     "c": "USA",
     "operator": "Cheniere",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 21.0,
      "u": "Mtpa",
@@ -116,6 +125,9 @@
     ],
     "c": "USA",
     "operator": "Cameron LNG (Sempra, TotalEnergies, Mitsui, Japan LNG Investment)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 13.5,
      "u": "Mtpa",
@@ -150,6 +162,9 @@
     ],
     "c": "USA",
     "operator": "Freeport LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 16.5,
      "u": "Mtpa",
@@ -184,6 +199,9 @@
     ],
     "c": "USA",
     "operator": "Venture Global",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.2,
      "u": "Mtpa",
@@ -219,6 +237,9 @@
     ],
     "c": "USA",
     "operator": "Venture Global",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.3,
      "u": "Mtpa",
@@ -255,6 +276,9 @@
     ],
     "c": "USA",
     "operator": "Cove Point LNG, LP (Berkshire Hathaway Energy 75%, Brookfield Infrastructure Partners 25%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.3,
      "u": "Mtpa",
@@ -289,6 +313,9 @@
     ],
     "c": "USA",
     "operator": "QatarEnergy (70%) and ExxonMobil (30%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.2,
      "u": "Mtpa",
@@ -324,6 +351,9 @@
     ],
     "c": "AUS",
     "operator": "Chevron",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 15.6,
      "u": "Mtpa",
@@ -358,6 +388,9 @@
     ],
     "c": "AUS",
     "operator": "Chevron",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.0,
      "u": "Mtpa",
@@ -392,6 +425,9 @@
     ],
     "c": "AUS",
     "operator": "Woodside",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 14.3,
      "u": "Mtpa",
@@ -426,6 +462,9 @@
     ],
     "c": "AUS",
     "operator": "Woodside",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.9,
      "u": "Mtpa",
@@ -460,6 +499,9 @@
     ],
     "c": "AUS",
     "operator": "INPEX",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.4,
      "u": "Mtpa",
@@ -494,6 +536,9 @@
     ],
     "c": "AUS",
     "operator": "Shell",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.6,
      "u": "Mtpa",
@@ -528,6 +573,9 @@
     ],
     "c": "AUS",
     "operator": "Shell/CNOOC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.6,
      "u": "Mtpa",
@@ -562,6 +610,9 @@
     ],
     "c": "AUS",
     "operator": "Santos",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.8,
      "u": "Mtpa",
@@ -596,6 +647,9 @@
     ],
     "c": "AUS",
     "operator": "Australia Pacific LNG (ConocoPhillips 47.5%, Origin Energy 27.5%, Sinopec 25%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.0,
      "u": "Mtpa",
@@ -630,6 +684,9 @@
     ],
     "c": "PNG",
     "operator": "ExxonMobil PNG Ltd",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.3,
      "u": "Mtpa",
@@ -664,6 +721,9 @@
     ],
     "c": "MYS",
     "operator": "Petronas",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 29.4,
      "u": "Mtpa",
@@ -698,6 +758,9 @@
     ],
     "c": "IDN",
     "operator": "Pertamina",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.6,
      "u": "Mtpa",
@@ -733,6 +796,9 @@
     ],
     "c": "IDN",
     "operator": "BP Berau (BP 40.22%, MI Berau 16.30%, CNOOC Muturi 13.90%, ENEOS Explora Berau 12.23%, others)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.4,
      "u": "Mtpa",
@@ -767,6 +833,9 @@
     ],
     "c": "RUS",
     "operator": "Novatek",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 17.4,
      "u": "Mtpa",
@@ -801,6 +870,9 @@
     ],
     "c": "RUS",
     "operator": "Sakhalin Energy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.8,
      "u": "Mtpa",
@@ -835,6 +907,9 @@
     ],
     "c": "RUS",
     "operator": "Novatek",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.6,
      "u": "Mtpa",
@@ -878,6 +953,9 @@
     ],
     "c": "NGA",
     "operator": "NNPC Limited / Shell / TotalEnergies / Eni",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 22.2,
      "u": "Mtpa",
@@ -912,6 +990,9 @@
     ],
     "c": "NOR",
     "operator": "Equinor",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.2,
      "u": "Mtpa",
@@ -946,6 +1027,9 @@
     ],
     "c": "DZA",
     "operator": "Sonatrach",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 16.1,
      "u": "Mtpa",
@@ -979,6 +1063,9 @@
     ],
     "c": "EGY",
     "operator": "Egyptian LNG (Shell, Petronas, EGAS)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.2,
      "u": "Mtpa",
@@ -1013,6 +1100,9 @@
     ],
     "c": "OMN",
     "operator": "Oman LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.4,
      "u": "Mtpa",
@@ -1047,6 +1137,9 @@
     ],
     "c": "ARE",
     "operator": "ADNOC Gas",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.8,
      "u": "Mtpa",
@@ -1081,6 +1174,9 @@
     ],
     "c": "TTO",
     "operator": "Atlantic LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 14.8,
      "u": "Mtpa",
@@ -1115,6 +1211,9 @@
     ],
     "c": "AGO",
     "operator": "Angola LNG (Chevron-led)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.2,
      "u": "Mtpa",
@@ -1148,6 +1247,9 @@
     ],
     "c": "MOZ",
     "operator": "Eni",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.4,
      "u": "Mtpa",
@@ -1182,6 +1284,9 @@
     ],
     "c": "CAN",
     "operator": "LNG Canada (Shell 40%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 14.0,
      "u": "Mtpa",
@@ -1216,6 +1321,9 @@
     ],
     "c": "JPN",
     "operator": "JERA",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 22.9,
      "u": "Mtpa",
@@ -1250,6 +1358,9 @@
     ],
     "c": "JPN",
     "operator": "Tokyo Gas / JERA",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 29.3,
      "u": "Mtpa",
@@ -1283,6 +1394,9 @@
     ],
     "c": "JPN",
     "operator": "Tokyo Gas / JERA",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.0,
      "u": "Mtpa",
@@ -1316,6 +1430,9 @@
     ],
     "c": "KOR",
     "operator": "KOGAS",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 41.0,
      "u": "Mtpa",
@@ -1349,6 +1466,9 @@
     ],
     "c": "KOR",
     "operator": "KOGAS",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 54.9,
      "u": "Mtpa",
@@ -1383,6 +1503,9 @@
     ],
     "c": "KOR",
     "operator": "KOGAS",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 26.5,
      "u": "Mtpa",
@@ -1416,6 +1539,9 @@
     ],
     "c": "CHN",
     "operator": "Guangdong Dapeng LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.8,
      "u": "Mtpa",
@@ -1450,6 +1576,9 @@
     ],
     "c": "CHN",
     "operator": "Sinopec",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.8,
      "u": "Mtpa",
@@ -1483,6 +1612,9 @@
     ],
     "c": "CHN",
     "operator": "PetroChina",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.0,
      "u": "Mtpa",
@@ -1516,6 +1648,9 @@
     ],
     "c": "CHN",
     "operator": "Sinopec",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.0,
      "u": "Mtpa",
@@ -1550,6 +1685,9 @@
     ],
     "c": "CHN",
     "operator": "PetroChina",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.0,
      "u": "Mtpa",
@@ -1584,6 +1722,9 @@
     ],
     "c": "TWN",
     "operator": "CPC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 12.0,
      "u": "Mtpa",
@@ -1617,6 +1758,9 @@
     ],
     "c": "TWN",
     "operator": "CPC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.1,
      "u": "Mtpa",
@@ -1651,6 +1795,9 @@
     ],
     "c": "IND",
     "operator": "Petronet LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 17.5,
      "u": "Mtpa",
@@ -1685,6 +1832,9 @@
     ],
     "c": "IND",
     "operator": "Shell Energy India",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.2,
      "u": "Mtpa",
@@ -1718,6 +1868,9 @@
     ],
     "c": "NLD",
     "operator": "Gasunie / Vopak",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.9,
      "u": "Mtpa",
@@ -1752,6 +1905,9 @@
     ],
     "c": "BEL",
     "operator": "Fluxys LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.3,
      "u": "Mtpa",
@@ -1786,6 +1942,9 @@
     ],
     "c": "FRA",
     "operator": "Dunkerque LNG (Fluxys-led consortium with AXA IM and Credit Agricole Assurances 60.76%, Korean investors led by IPM Group 39.24%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.6,
      "u": "Mtpa",
@@ -1819,6 +1978,9 @@
     ],
     "c": "FRA",
     "operator": "Elengy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.0,
      "u": "Mtpa",
@@ -1852,6 +2014,9 @@
     ],
     "c": "FRA",
     "operator": "Elengy (Fosmax LNG)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.0,
      "u": "Mtpa",
@@ -1885,6 +2050,9 @@
     ],
     "c": "GBR",
     "operator": "Grain LNG (Centrica 50%, Energy Capital Partners and Bridgepoint 50%; bought from National Grid in December 2025)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 14.3,
      "u": "Mtpa",
@@ -1919,6 +2087,9 @@
     ],
     "c": "GBR",
     "operator": "South Hook LNG (QatarEnergy-led)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 15.6,
      "u": "Mtpa",
@@ -1953,6 +2124,9 @@
     ],
     "c": "ESP",
     "operator": "Enagas",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 12.6,
      "u": "Mtpa",
@@ -1986,6 +2160,9 @@
     ],
     "c": "PRT",
     "operator": "REN Atlantico",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.6,
      "u": "Mtpa",
@@ -2019,6 +2196,9 @@
     ],
     "c": "POL",
     "operator": "GAZ-SYSTEM",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.1,
      "u": "Mtpa",
@@ -2053,6 +2233,9 @@
     ],
     "c": "LTU",
     "operator": "KN Energies",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 2.9,
      "u": "Mtpa",
@@ -2087,6 +2270,9 @@
     ],
     "c": "DEU",
     "operator": "Deutsche Energy Terminal (DET)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.8,
      "u": "Mtpa",
@@ -2121,6 +2307,9 @@
     ],
     "c": "DEU",
     "operator": "Deutsche Energy Terminal (DET)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.8,
      "u": "Mtpa",
@@ -2155,6 +2344,9 @@
     ],
     "c": "TUR",
     "operator": "BOTAS",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.8,
      "u": "Mtpa",
@@ -2188,6 +2380,9 @@
     ],
     "c": "TUR",
     "operator": "EgeGaz",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.7,
      "u": "Mtpa",
@@ -2221,6 +2416,9 @@
     ],
     "c": "EGY",
     "operator": "EGAS",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 17.1,
      "u": "Mtpa",
@@ -2254,6 +2452,9 @@
     ],
     "c": "KWT",
     "operator": "KIPIC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 24.0,
      "u": "Mtpa",
@@ -2288,6 +2489,9 @@
     ],
     "c": "BRN",
     "operator": "Brunei LNG (Brunei Government 50%, Shell 25%, Mitsubishi 25%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.2,
      "u": "Mtpa",
@@ -2323,6 +2527,9 @@
     ],
     "c": "PER",
     "operator": "Peru LNG (operator: Hunt Oil)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.5,
      "u": "Mtpa",
@@ -2358,6 +2565,9 @@
     ],
     "c": "GNQ",
     "operator": "EG LNG (Marathon 60%, Sonagas 25%, Mitsui 8.5%, Marubeni 6.5%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.7,
      "u": "Mtpa",
@@ -2393,6 +2603,9 @@
     ],
     "c": "CMR",
     "operator": "Golar LNG (Golar LNG 89%, Keppel 10%, Black & Veatch 1%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 2.4,
      "u": "Mtpa",
@@ -2428,6 +2641,9 @@
     ],
     "c": "EGY",
     "operator": "Damietta LNG (ENI 50%, EGAS 40%, EGPC 10%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.0,
      "u": "Mtpa",
@@ -2463,6 +2679,9 @@
     ],
     "c": "DZA",
     "operator": "Sonatrach",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.5,
      "u": "Mtpa",
@@ -2498,6 +2717,9 @@
     ],
     "c": "USA",
     "operator": "Southern LNG (Kinder Morgan)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 2.5,
      "u": "Mtpa",
@@ -2533,6 +2755,9 @@
     ],
     "c": "AUS",
     "operator": "Santos (Barossa JV: Santos 62.5%, SK E&S 37.5%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.7,
      "u": "Mtpa",
@@ -2567,6 +2792,9 @@
     ],
     "c": "RUS",
     "operator": "CryoGAS Vysotsk (Novatek 51%, Gazprombank 49%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 0.9,
      "u": "Mtpa",
@@ -2603,6 +2831,9 @@
     ],
     "c": "RUS",
     "operator": "Gazprom (JV Portovaya: Invest RGK 50%, Status LLC 50%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 1.5,
      "u": "Mtpa",
@@ -2639,6 +2870,9 @@
     ],
     "c": "YEM",
     "operator": "Yemen LNG (TotalEnergies 39.6%, Hunt Oil 17.2%, others)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.2,
      "u": "Mtpa",
@@ -2675,6 +2909,9 @@
     ],
     "c": "MEX",
     "operator": "New Fortress Energy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 1.4,
      "u": "Mtpa",
@@ -2710,6 +2947,9 @@
     ],
     "c": "ITA",
     "operator": "Adriatic LNG (VTTI 70%, SNAM 30%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.7,
      "u": "Mtpa",
@@ -2745,6 +2985,9 @@
     ],
     "c": "THA",
     "operator": "PTT LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 11.5,
      "u": "Mtpa",
@@ -2779,6 +3022,9 @@
     ],
     "c": "PAK",
     "operator": "Terminal: Pakistan GasPort Consortium; FSRU owner BW",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.0,
      "u": "Mtpa",
@@ -2813,6 +3059,9 @@
     ],
     "c": "PAK",
     "operator": "Terminal: Engro; FSRU: Excelerate Energy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.8,
      "u": "Mtpa",
@@ -2847,6 +3096,9 @@
     ],
     "c": "SGP",
     "operator": "SLNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 9.0,
      "u": "Mtpa",
@@ -2881,6 +3133,9 @@
     ],
     "c": "MEX",
     "operator": "IEnova (Sempra)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.6,
      "u": "Mtpa",
@@ -2915,6 +3170,9 @@
     ],
     "c": "MEX",
     "operator": "Terminal de LNG de Altamira (Vopak 60%, Enagas 40%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.7,
      "u": "Mtpa",
@@ -2949,6 +3207,9 @@
     ],
     "c": "BRA",
     "operator": "Terminal: Petrobras; FSRU: Excelerate Energy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.0,
      "u": "Mtpa",
@@ -2983,6 +3244,9 @@
     ],
     "c": "BRA",
     "operator": "Terminal: Energos Infrastructure; charterer CELSE",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.6,
      "u": "Mtpa",
@@ -3017,6 +3281,9 @@
     ],
     "c": "IDN",
     "operator": "PT Nusantara Regas (Pertamina 60%, PGN 40%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.0,
      "u": "Mtpa",
@@ -3051,6 +3318,9 @@
     ],
     "c": "GRC",
     "operator": "Gastrade (GasLog, DEPA, DESFA, Elmina Copelouzou, Bulgartransgaz)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.0,
      "u": "Mtpa",
@@ -3085,6 +3355,9 @@
     ],
     "c": "HRV",
     "operator": "LNG Hrvatska (HEP 85%, Plinacro 15%); FSRU: Golar LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 4.5,
      "u": "Mtpa",
@@ -3120,6 +3393,9 @@
     ],
     "c": "PHL",
     "operator": "Terminal: FGEN LNG (First Gen 80%, Tokyo Gas 20%); FSRU owner BW LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.3,
      "u": "Mtpa",
@@ -3154,6 +3430,9 @@
     ],
     "c": "CAN",
     "operator": "Repsol (operator: Canaport LNG)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.4,
      "u": "Mtpa",
@@ -3188,6 +3467,9 @@
     ],
     "c": "ARG",
     "operator": "GNL Escobar (YPF and Enarsa, 50% each); FSRU: Excelerate Energy",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.1,
      "u": "Mtpa",
@@ -3222,6 +3504,9 @@
     ],
     "c": "CHL",
     "operator": "GNL Quintero (consortium led by EIG and Fluxys 80%, ENAP 20%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.8,
      "u": "Mtpa",
@@ -3256,6 +3541,9 @@
     ],
     "c": "CHN",
     "operator": "CNOOC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 7.0,
      "u": "Mtpa",
@@ -3290,6 +3578,9 @@
     ],
     "c": "CHN",
     "operator": "CNOOC",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 6.0,
      "u": "Mtpa",
@@ -3324,6 +3615,9 @@
     ],
     "c": "JPN",
     "operator": "JERA",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 13.2,
      "u": "Mtpa",
@@ -3358,6 +3652,9 @@
     ],
     "c": "JPN",
     "operator": "Chita LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 10.9,
      "u": "Mtpa",
@@ -3392,6 +3689,9 @@
     ],
     "c": "IND",
     "operator": "Petronet LNG",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.0,
      "u": "Mtpa",
@@ -3426,6 +3726,9 @@
     ],
     "c": "IND",
     "operator": "GSPC LNG Limited (Government of Gujarat entities 96%, Adani Group 4%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.0,
      "u": "Mtpa",
@@ -3460,6 +3763,9 @@
     ],
     "c": "ESP",
     "operator": "Enagas",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 8.7,
      "u": "Mtpa",
@@ -3494,6 +3800,9 @@
     ],
     "c": "IDN",
     "operator": "PT Donggi-Senoro LNG (Mitsubishi 45%, Pertamina 29%, KOGAS, others)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 2.0,
      "u": "Mtpa",
@@ -3528,6 +3837,9 @@
     ],
     "c": "ITA",
     "operator": "SET (owner and operator in the table)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 2.6,
      "u": "Mtpa",
@@ -3562,6 +3874,9 @@
     ],
     "c": "ITA",
     "operator": "OLT Offshore LNG Toscana (First State Investments 48.24%, SNAM 49.07%, Golar 2.69%)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 3.7,
      "u": "Mtpa",
@@ -3596,6 +3911,9 @@
     ],
     "c": "GRC",
     "operator": "DESFA S.A. (Snam, Enagas, Fluxys, Hellenic government)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 5.1,
      "u": "Mtpa",
@@ -3630,6 +3948,9 @@
     ],
     "c": "BRA",
     "operator": "Petrobras (terminal and owner)",
+    "owner": {
+     "y": 2025
+    },
     "capacity": {
      "v": 1.9,
      "u": "Mtpa",
@@ -3664,6 +3985,9 @@
     ],
     "c": "ARG",
     "operator": "Customer: YPF; FSRU and operator training: Excelerate Energy",
+    "owner": {
+     "read": "2026-11"
+    },
     "opened": 2008,
     "status": "not-stated",
     "coord": "approx",

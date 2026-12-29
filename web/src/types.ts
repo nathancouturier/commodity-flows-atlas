@@ -1483,6 +1483,21 @@ export interface InfraOutput extends InfraFigure {
   what: 'production' | 'exports' | 'throughput';
 }
 
+/** Where the `operator` text of an asset comes from, and the year it is true for (pipeline/infrastructure/README.md). */
+export interface InfraOwner {
+  /** the year the page states the owners for; left out when the page gives none (the site then prints "read 2026") */
+  y?: number;
+  /** "YYYY-MM": the month the page was read, when it is not the feature's `read` */
+  read?: string;
+  /** "YYYY" or "YYYY-MM": since when the present owners hold the asset, when a page says so */
+  since?: string;
+  /** source id and page, when the owners come from another page than the feature's figures */
+  s?: string;
+  url?: string;
+  /** what could not be confirmed: printed after "To check" */
+  check?: string;
+}
+
 export interface InfraProps {
   id: string;
   name: string;
@@ -1490,6 +1505,8 @@ export interface InfraProps {
   k: string[];
   c: Iso3;
   operator?: string;
+  /** the year, and where it differs the page, of `operator`: every asset with an operator has one */
+  owner?: InfraOwner;
   capacity?: InfraFigure;
   output?: InfraOutput;
   opened?: number;

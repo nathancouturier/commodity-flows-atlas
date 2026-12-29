@@ -3257,11 +3257,11 @@
     "hq": "FRA",
     "role": "producer",
     "own": "state",
-    "detail": "French state-majority nuclear fuel company; Canada and Kazakhstan; Niger's junta took operational control of its subsidiary Somaïr in December 2024",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Orano",
-    "y": 2024,
-    "read": "2026-11"
+    "detail": "French state-majority nuclear fuel company; mines in Canada (McArthur River and Cigar Lake, with Cameco) and Kazakhstan (Katco); its former subsidiary SOMAIR (Niger), of which it lost operational control in December 2024, was nationalised by Niger in June 2025",
+    "s": "company-reports",
+    "url": "https://cdn.orano.group/orano/docs/default-source/orano-doc/finance/publications-financieres-et-reglementees/2025/orano_-annual-activity-report-2025_mel.pdf",
+    "y": 2025,
+    "read": "2026-12"
    },
    {
     "name": "Uranium One",
