@@ -4,6 +4,55 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. What is open is in
 [`PROGRESS.md`](PROGRESS.md), which links to the full account of the releases up to the twenty-second.
 
+## Release 23 (2026-12-29)
+
+### Added
+- A new logo, the dividers: the tool that measures a distance on a chart, which also draws the A of Atlas. It stands in the top bar,
+  in the browser tab, on the home screen of a phone and on the picture of a shared link.
+- Six short animations. When the site opens, the logo draws itself and takes its place in the bar. The lanes are then drawn from port
+  to port, the largest first, and the freight routes come in after them. Only the passages under alert pulse, twice. When a lane is
+  chosen, a ship runs it once while the days at sea count up: a drawing, not a live position. The line of a price is drawn from left
+  to right. While a page loads, the logo repeats its movement. A click or a key ends each of them at once, and none plays on a device
+  that asks for less motion.
+- Ports: when no page names the port of a cargo, the lane, the route and the country page say "Port not known", where a port
+  chosen on the map was named before. The line still goes to a point of the coast, so that the distance can be read.
+- Exports of the United States: the lane loads at a port of the customs district that ships the most of the cargo to that
+  buyer, with its share; when no district has half of it, the page gives the two largest.
+- Trade between two mainland countries of the European Union: the part that goes by sea, from Eurostat's port statistics, for the
+  bulk cargoes and steel that these statistics count. Where they say nothing, the page reads "sea or land not known" and the map draws no ship.
+- Pages of the passages: the countries that export and import the cargo that crosses, and the largest lanes, with what has to cross apart from what may.
+- Companies: 14 shipbrokers, 15 charterers and 23 owners of dry bulk ships, each with the page and the year of its figures. A list of more than six
+  companies opens on six rows.
+- Search: French names of the commodities, countries and passages, with or without accents, and trade words such as bunkers, VLSFO, HSFO and
+  MGO. When the atlas has no page for a word (petcoke, cement, ethanol, methanol, woodchips), it says so and gives the nearest pages where there are some.
+  The lanes are in the search too.
+- Links: every static page of the site now carries the atlas's picture for the preview of a shared link.
+
+### Changed
+- Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
+  the countries stand over the lines and the icons while nothing is chosen.
+- Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
+  Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,251), Moroccan phosphoric acid from Jorf
+  Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
+- Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
+- Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
+  with one click, and each note on method is printed once. The pages of Hormuz and of crude oil open at less than half of their former length.
+- LNG: the ten largest exporters are ranked on GIIGNL's figures for 2025. The United States comes first with 109.1 million tonnes, 25.5% of the world
+  total, before Qatar and Australia. The customs figures stay under the ranking.
+- Search: results that match a word equally well stand in the order of their tonnage.
+- "West Africa" is now the coast from Dakar to Douala only: Morocco, Mauritania and the coast from Kribi to Angola have their own names in the routes.
+- Monthly update: when the new file of one source fails the checks, only that source keeps its previous figures. Until now, one refused file held back the new
+  figures of every source.
+
+### Corrected
+- Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.
+- Iron ore from Brazil to Uruguay comes down the river on barges: its sea lane is gone.
+- Country pages: the goods heading HS 8525 reads "Phones and transmission equipment", where it said "Transmission apparatus; television cameras".
+- Oldendorff's fleet: about 780 ships in 2026, where the page gave the figure of January 2019.
+- COFCO International stands under Switzerland, where it has its head office.
+- Lanes: each port now shows the page of the end that it stands for, loading or discharge.
+- On a phone, what the screen shows of the page of a commodity or of a passage no longer moves while the page loads.
+
 ## Release 22 (2026-12-29)
 
 ### Added

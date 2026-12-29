@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 29 December 2026, release 22_
+_Last updated: 29 December 2026, release 23_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/. One page: what is done, what is open, where to resume.
 What each release changed for a visitor is in [`CHANGELOG.md`](CHANGELOG.md).
@@ -13,7 +13,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 
 - The site: a map of the trade of 71 cargo groups by sea and overland, 2005 to 2024, with pages for commodities, countries, lanes,
   routes, passages, ports, companies and events, prices, a Route finder and a voyage calculator. Release 1 on 22 November 2026,
-  release 22 on 29 December 2026.
+  release 23 on 29 December 2026.
 - Three update jobs (sources, prices, ship counts), a freshness check and a watch on new editions run by themselves on GitHub, with
   checks before each publication ([`docs/UPDATING.md`](docs/UPDATING.md)).
 - The nine blocks of corrections that followed the audit of release 19:
@@ -60,7 +60,7 @@ questions of the full record.
 
 ## Where to resume
 
-1. Next, on the branch `claude/eager-johnson-tl8h4g`: release 23.
+1. Nothing is half done: start from `main`.
 2. A rebuild of the lanes needs `raw/usda`, `raw/eia` and `raw/usgs`: `python pipeline/annual/restore_raw.py` takes them from the last
    monthly job. Without them, the notes that compare a lane with the USDA's totals are lost.
 3. The next yearly file of CEPII is due in January 2027: "CEPII BACI (once a year, usually January)" in [`docs/UPDATING.md`](docs/UPDATING.md).
