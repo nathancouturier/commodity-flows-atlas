@@ -4,7 +4,7 @@ import { commodities, commodityMeta, countryName } from '../lib/data';
 import { FAMILY_LABEL } from '../lib/format';
 import { vesselClassList } from '../lib/freight';
 import { keyboardActivated, peekPageFocus } from '../lib/pageFocus';
-import { choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
+import { allRoutes, choroInfo, commodity, family, layers, lineCounts, lineStamp, metric, selection, vesselClasses, year } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
 import { OPENED_AFTER_MS, announced, describe, gather, isActKey, lastAct, moves, noteAct, render, settled, usable, type Plan, type ViewFacts } from '../lib/announce';
 
@@ -48,6 +48,7 @@ export function viewFacts(): ViewFacts {
     year: year.value,
     flows: lay.flows,
     routes: lay.routes,
+    allRoutes: allRoutes.value,
     chokepoints: lay.chokepoints,
     infrastructure: lay.infrastructure,
   };

@@ -9,6 +9,7 @@ import type { CommodityData, Ranked } from '../../types';
 import { registerLayerModule } from '../layers';
 import { setCountryTooltipExtra } from '../controller';
 import { colourNamesOnFill, hideCountryNames } from '../labels';
+import { labelsThatFit } from '../markerRules';
 import { choroInfo, commodity, metric, select, year } from '../../lib/store';
 import { commodities } from '../../lib/data';
 import { loadHistory, loadOptional, commodityMeta, countries, countryName, sourceLabel } from '../../lib/data';
@@ -20,9 +21,9 @@ let labels: Marker[] = [];
 /** Where each label belongs on the world as drawn once; it is shown on the copy of the world nearest the camera. */
 const labelAt = new Map<Marker, { el: HTMLElement; at: [number, number] }>();
 
-/** Countries labelled with their share on the map: >= 1% of the world total, at most 16. */
 /** The source of a table as the legend and the labels print it: a table that holds an Atlas conversion (the United States in EIA's LPG table) says so. */
 const srcOf = (t: Ranked) => (t.conv ? `${sourceLabel(t.s)} (${t.conv}: Atlas conversion)` : sourceLabel(t.s));
+/** Countries labelled with their share on the map: >= 1% of the world total, at most 16; of two that would overlap, the larger share. */
 const LABEL_MIN_SHARE = 0.01;
 const LABEL_MAX = 16;
 /**
@@ -72,7 +73,18 @@ effect(() => {
 registerLayerModule((m: MLMap) => {
   // a camera that drifted onto a wrapped copy of the world (after a country view) must not leave the labels
   // on the copy beside it, where the detail panel covers them
-  m.on('moveend', () => snapLabels(m));
+  m.on('moveend', () => {
+    snapLabels(m);
+    fitLabels(m);
+  });
+  // while the map zooms the countries move apart or together: once a frame, the labels that fit
+  let frame = 0;
+  m.on('zoom', () => {
+    if (!frame && labels.length) frame = requestAnimationFrame(() => {
+      frame = 0;
+      fitLabels(m);
+    });
+  });
   effect(() => {
     const k = commodity.value;
     const met = metric.value;
@@ -146,6 +158,7 @@ registerLayerModule((m: MLMap) => {
       const ranked = table.rows
         .map((r) => ({ c: r.c, v: r.v, share: r.v / world }))
         .filter((r) => r.share >= LABEL_MIN_SHARE)
+        .sort((a, b) => b.share - a.share)
         .slice(0, LABEL_MAX);
       for (const r of ranked) {
         const at = r.c === 'EU27' ? EU_LABEL_AT : countries.value[r.c]?.at;
@@ -163,6 +176,7 @@ registerLayerModule((m: MLMap) => {
         });
         labels.push(placeLabel(m, el, at as [number, number]));
       }
+      fitLabels(m);
       // a share label sits on the point of the country's name: the name gives way to it
       hideCountryNames(m, ranked.map((r) => r.c).filter((c) => c !== 'EU27'));
       // the names that stay sit on the colouring: lighter text, wider halo
@@ -200,6 +214,16 @@ function snapLabels(m: MLMap) {
     labelAt.delete(l);
     return placeLabel(m, p.el, p.at);
   });
+}
+
+/** Shows the labels that fit where the map stands, the largest share first (the order they were made in), and hides the others. */
+function fitLabels(m: MLMap) {
+  const boxes = labels.map((l) => {
+    const p = m.project(l.getLngLat());
+    const el = l.getElement();
+    return { x: p.x, y: p.y, w: el.offsetWidth, h: el.offsetHeight };
+  });
+  labelsThatFit(boxes).forEach((on, i) => labels[i].getElement().classList.toggle('share-hidden', !on));
 }
 
 function clear(m: MLMap) {

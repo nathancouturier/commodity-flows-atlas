@@ -38,6 +38,7 @@ const base = {
   year: null,
   flows: true,
   routes: true,
+  allRoutes: false,
   chokepoints: true,
   infrastructure: true,
 };
@@ -373,10 +374,11 @@ test('moves: what each kind of change can move', () => {
   assert.deepEqual(sorted(moves(a, { ...a, vessels: ['vlcc'], vesselNames: ['VLCC'] })), ['lanes', 'routes'], 'a vessel class moves the lanes and the routes, not the overland flows');
   assert.deepEqual(sorted(moves(a, { ...a, page: 'lane:x', pageKind: 'lane' })), ['land', 'lanes', 'routes'], 'any selection moves all three');
   assert.deepEqual(sorted(moves(a, { ...a, page: 'country:CHN', pageKind: 'country', isolated: 'CHN' })), ['land', 'lanes', 'routes']);
-  assert.deepEqual(sorted(moves(a, { ...a, commodity: null, commodityName: null })), ['land', 'lanes']);
+  assert.deepEqual(sorted(moves(a, { ...a, commodity: null, commodityName: null })), ['land', 'lanes', 'routes'], 'the routes drawn are those that carry the commodity');
   assert.deepEqual(sorted(moves(a, { ...a, family: 'energy' })), ['lanes'], 'a family alone moves the lanes (a header that clears the commodity also changes the commodity)');
   assert.deepEqual(sorted(moves(a, { ...a, flows: false })), ['land', 'lanes'], 'Physical flows moves the lanes and the overland flows');
   assert.deepEqual(sorted(moves(a, { ...a, routes: false })), ['routes'], 'Freight routes moves the routes');
+  assert.deepEqual(sorted(moves(a, { ...a, allRoutes: true })), ['routes'], 'and so does "Show all routes"');
   // what moves nothing: the measure, the colouring, the title, the names
   assert.deepEqual(moves(a, { ...a, measure: 'exports' }), []);
   assert.deepEqual(moves(a, { ...a, colour: null }), []);

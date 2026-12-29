@@ -3928,9 +3928,20 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   buttons, the flight to a page), a resize leaves it where it is and leaves the open page open; only the zoom floor
   follows the new size, so a phone turned on its side is lifted to the floor of that shape, and stays there when it is
   turned back.
+- **What is drawn, and when.** The opening view holds the largest seaborne lanes of each group and the passages only (the owner's
+  choice of 29 December 2026, in place of every layer at the start). The freight routes are drawn once a commodity, a country or a
+  vessel class is chosen, and on the Freight tab; the assets once a commodity or a country is chosen, or from zoom 3 with nothing
+  chosen (`INFRA_MINZOOM`). On the Freight tab the lanes are not drawn. These rules are in `web/src/lib/layerRules.ts`; the switches of
+  "Map layers" override them, one layer at a time. With a commodity chosen, the routes drawn are those whose cargoes name it or whose
+  customs group is one of its groups (`web/src/lib/routeCargo.ts`); customs data do not tell thermal from metallurgical coal, so both draw
+  every coal route. "Show all routes" draws every route again. A selected lane fades every other lane, route and overland flow to a tenth
+  of its strength, and a selected route fades the other routes.
 - **Icon size below zoom 0.5.** An icon is smaller below the zoom a desktop can reach (0.72 of its size at zoom 0.5,
-  0.5 at zoom -0.5, in between linearly), so that the icons overlap less on a phone's first view. Every asset
-  is still drawn at every zoom. The values are an Atlas convention, chosen by looking at 390 and 360 px wide screens.
+  0.5 at zoom -0.5, in between linearly), so that the icons overlap less on a phone. The values are an Atlas convention, chosen by
+  looking at 390 and 360 px wide screens.
+- **Passage markers.** A marker answers a pointer or a finger on 24 px, and on up to 32 px on a touch screen where its neighbours leave room
+  (`web/src/map/markerRules.ts`); its ring is drawn 10 px wide, 6 for a minor passage at the world view. Where two areas overlap (Malacca
+  and Singapore are 10 px apart at the world view), the passage whose centre is nearest answers.
 - **The Pacific.** A line that crosses the antimeridian continues past 180 degrees so that it is drawn in one piece;
   the map draws the world again on each side, so a line is seen whole when the screen shows the world twice. On a
   screen that shows about one turn of the world (a 1440 by 900 screen shows 358 degrees at its first view, which the
@@ -3949,14 +3960,17 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   of the 239 rows of the index. The thresholds are an Atlas convention, chosen to show the largest countries at the
   world view; they are not an area of land. The largest class is drawn at every zoom (the first view of a phone is
   below zoom 0, which a layer's zoom limit cannot express); the others from zoom 2.0, 3.2 and 4.4, also an Atlas
-  convention: Natural Earth's `min_label` is for its own tile pyramid and is not used. A name is never moved to avoid a flow: lanes, routes, overland flows and icons are drawn over the
-  names, and a name is covered by the flows and the icons that cross it. A
+  convention: Natural Earth's `min_label` is for its own tile pyramid and is not used. A name is never moved to avoid a flow. While no asset is
+  drawn, as on the opening view, the names of the countries and the seas are over the lanes and the routes, so that all of them can be read
+  (`placeNames`); once the assets are drawn, the lanes, the routes, the overland flows and the icons are over the names, and a name is
+  covered by those that cross it. A
   name that would overlap a name already placed is not drawn at that zoom (the rule of the map library: the larger box
   first inside a class, the larger class first), so that at the world view of a phone most names are left out. While a
   colouring is on, the countries that carry a share label have no name, since the label sits on the same point, and the
   names that stay sit on the colouring: they are drawn in navy at 1 with a white halo 2 px wide instead of the slate with a cream halo of 1.2 px (`LABEL_ON_FILL`), chosen by looking at three colourings (crude oil, wheat exports, copper) at the first view and
   at zoom 3.5 on Europe. No contrast of a glyph against a coloured fill is claimed: what a test computes is the text against its halo, the halo
-  against the strongest tint of each family colour, and the text against the plain land. The cut of a name by the edge of the screen or by a panel is dealt with
+  against the strongest tint of each family colour, and the text against the plain land. Two share labels never overlap: the larger share
+  is drawn and the other is left out until the map is closer (`labelsThatFit` in `web/src/map/markerRules.ts`). The cut of a name by the edge of the screen or by a panel is dealt with
   for the first rank only: see "Names at the edge" below.
 - **Sea names.** The names and places of the oceans, seas, bays and gulfs are those of Natural Earth's marine areas
   1:50m (Physical Labels), in the version `data/geo/seas.json` states (5.1.0), built by `pipeline/geo/build_seas.mjs`.
@@ -3977,18 +3991,18 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   not the colour of a country name; the oceans have no zoom limit, the other ranks appear from zoom 1.8, 3.0 and 4.2
   (`SEA_MINZOOM` in `web/src/map/labelRules.ts`), an Atlas convention like the country thresholds. Sea names sit under
   the country names and under the names of the ports and assets in the order of placement: when a sea name and another name would overlap, the other
-  name is drawn and the sea name is not, and flows are drawn over all of them. Natural Earth's README says of these polygons: "The
+  name is drawn and the sea name is not. Natural Earth's README says of these polygons: "The
   boundaries of physical regions should be taken with a grain of salt."
 - **Names of ports and assets.** The ports, terminals, mines, refineries, smelters, fields and stores are named from zoom
   4.2 (`ASSET_LABEL_MINZOOM` in `web/src/map/labelRules.ts`), to the right of their icon, in the name the atlas's own
   files give them without the list of places in brackets that ends some of them ("Hydro aluminium smelters (Årdal,
   Husnes, ...)" reads "Hydro aluminium smelters"; a bracket in the middle of a name stays). Pipelines are not named: a
   line has no single point, and its name is on its page and in its tooltip. The icons are those of the layer: every
-  asset is drawn at every zoom, icons may overlap, and a name is drawn under the icons, so that an icon always covers a
+  asset it draws keeps its icon at every zoom, icons may overlap, and a name is drawn under the icons, so that an icon always covers a
   name it overlaps. A name never moves to avoid a flow or an icon, and a name that would overlap a name already placed is
   not drawn at that zoom while the icon always is. A country name wins a collision with the name of an asset: the
   layers are stacked, from the bottom, as the sea names, the pipeline lines, the asset names, the country names, the overland flows, the icons
-  and the opened asset, then every lane and route (`NAME_STACK` in `web/src/map/labelRules.ts`; no test reads a browser's style: the tests run the installers' steps on a made-up style, in every order in which the names, the overland flows and the icons can be installed, and check the result against the stack; and since the layers of the lanes are added at load when no lane is drawn, as on the Freight tab, before the icons are, the lanes and routes are put back on top of the style when the icons are added, `raiseSeaLines`), so that a country name
+  and the opened asset, then every lane and route (while assets are drawn; `NAME_STACK` in `web/src/map/labelRules.ts`; no test reads a browser's style: the tests run the installers' steps on a made-up style, in every order in which the names, the overland flows and the icons can be installed, and check the result against the stack; and since the layers of the lanes are added at load when no lane is drawn, as on the Freight tab, before the icons are, the lanes and routes are put back on top of the style when the icons are added, `raiseSeaLines`), so that a country name
   is under every icon and every flow (the overland flows of a commodity page too, which lie over the names) and over a pipeline line of the infrastructure layer. The atlas has no one measure of size across the asset types
   (capacities are in different units), so the name that wins a collision is chosen by type, in this order: port, LNG
   export terminal, LNG import terminal, refinery, smelter, mine, field, store (`ASSET_ORDER`), and inside a type by the
@@ -4031,7 +4045,7 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
 - **What the first view says.** The About window's first tab opens on what the atlas is: the sentence of `web/src/lib/intro.ts`
   (one source, which is also the sentence the page shows with scripts off), then a line of counts of commodities, freight routes,
   vessel classes, chokepoints and infrastructure assets, then a sentence on where the freight is in the interface. The counts are
-  read from the files the map has already loaded and are the same counts as Search's "Browse by kind", as of the release
+  read from the atlas's own files and are the same counts as Search's "Browse by kind", as of the release
   (`scopeLine` in `web/src/lib/scope.ts`; discontinued routes are counted as Search counts them, an asset is counted once per type
   and identifier, and a list that has not arrived leaves its noun out of the line, and the line itself when none has). The line
   never counts lanes or prices and carries no year: the years and sources of the data are in the Data freshness tab. Nothing on
@@ -4507,11 +4521,11 @@ plan is `web/src/lib/firstViewPlan.ts`):
 
 | Starting state | Asked for when the script runs, in this order | Asked for later |
 |---|---|---|
-| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names, the route lines, the lanes of the overview (one file the build writes, see "The overview lanes"), then each asset file, all requested at once | nothing else at the start |
+| The default view: no address, or an address whose keys leave the view at its default (only a colouring of the countries, for instance) | the country shapes, the sea names and the lanes of the overview (one file the build writes, see "The overview lanes"), all requested at once | the route lines and the asset files, when a layer that needs them is drawn |
 | Any other state: a commodity, a family tab, a selection of any kind, a year, a vessel filter, a Route finder question, the price drawer | nothing | everything, by the layers, when the state needs it, as before |
 
 For a state other than the default the plan asks for nothing at all: `OTHER_STARTS_ASK` in `firstViewPlan.ts` is false. The constant is
-set from a measure, not by a rule: with the country shapes, the sea names and the route lines asked for at the start of a page opened
+set from a measure, not by a rule: with the country shapes, the sea names and the route lines (then part of the plan) asked for at the start of a page opened
 from a link, the files that page asks for itself once its catalogue is in (the route's events file, for a route) arrived later than
 without them, by more than the 0.3 s that was allowed, so those files are left to the layers, as before. The files of the first view
 are asked for all at once and not the shapes first: asked alone, the shapes arrived about as early as they do now but the lanes gained
@@ -4519,8 +4533,8 @@ almost nothing.
 
 Three rules decide the order:
 
-- **The files that the owner's decisions make necessary are all kept.** Every layer is on at the start and every asset is drawn at
-  every zoom, so no file waits for a click: only the moment it is asked for changes.
+- **Only the files the opening view draws are asked for.** It draws the lanes of the overview and the passages; the route lines and the
+  assets come with a choice or a closer view (section 14, "What is drawn, and when"), and their files with them.
 - **A file is asked for as soon as the page's own script runs, through the page's own loader.** A `<link rel="preload">` in the document
   was measured and was worse (the files then compete with the page's own script for the connection, and the panels came later); a font
   preload moved the first text later. Neither is used.
@@ -4529,11 +4543,18 @@ Three rules decide the order:
 
 What the first view still asks for, and what the load does not change, is listed under "What the load leaves" at the end of this section.
 
-On the audit's profile the lane files and the last asset file were received about 1.2 to 1.7 s sooner than without the prefetch, and
-the country shapes 0.4 to 0.7 s later, since they now share the connection with the other files; the map draws its lanes when both are
-in, so the first view is complete about as much sooner as the lanes. The routes catalogue, which the page asks for after its first
-render, queues behind the prefetched files and arrived about 2 s later. The panels and the map canvas were within 0.2 s of what they
-were. Measured on 1 December 2026, three runs of each build, one after the other.
+On the audit's profile, when the route lines and the asset files were still part of the first view, the lane files and the last asset
+file were received about 1.2 to 1.7 s sooner than without the prefetch, and the country shapes 0.4 to 0.7 s later, since they shared the
+connection with the other files; the map draws its lanes when both are in, so the first view was complete about as much sooner as the
+lanes. The routes catalogue, which the page asks for after its first render, queues behind the prefetched files and arrived about 2 s
+later. The panels and the map canvas were within 0.2 s of what they were. Measured on 1 December 2026, three runs of each build, one
+after the other.
+
+Since the opening view draws neither the routes nor the assets, the same profile gives, for the build before and the build after: 29 files
+asked for, then 20; 1,057 kB received, then 943 kB; the last file after 6.0 to 6.1 s, then after 5.4 to 5.6 s; the script kept busy for
+about 54 s in all, then 3.5 to 5.0 s, on a machine that draws the map without a graphics card; a layout shift of 0.07, then 0.01. The
+panels and the map canvas came within 0.2 s of what they were. Measured on 29 December 2026, three runs of each build, one after the
+other.
 
 *Assumptions, named as such.* The times in the measure are those of the audit's slow profile (1.6 Mbit/s down, 750 kbit/s up, 150 ms of
 latency, processor four times slower, cache off, the page served by a local static server of the built folder that compresses text and sends `Cache-Control: max-age=600`,

@@ -341,7 +341,7 @@ test('METHODOLOGY: the widths at which the width term binds are the ones the for
 });
 
 test('METHODOLOGY: the icon bullet types no count of assets', () => {
-  const bullet = /\*\*Icon size below zoom 0\.5\.\*\*[^*]*?Every asset/.exec(methodology)?.[0] ?? '';
+  const bullet = /\*\*Icon size below zoom 0\.5\.\*\*[^*]*?The values are an Atlas convention/.exec(methodology)?.[0] ?? '';
   assert.ok(bullet.includes('the icons overlap less on a phone'), bullet);
   assert.ok(!/\d{3}/.test(bullet.replace('0.72', '').replace('0.5', '')), 'no count in the bullet');
 });

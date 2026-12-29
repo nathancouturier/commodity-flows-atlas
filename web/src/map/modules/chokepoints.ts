@@ -12,6 +12,7 @@ import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import type { Chokepoint } from '../../types';
 import { setMarkerHover } from '../controller';
 import { nearestCopyLng } from '../copies';
+import { nearestIndex, tapReach } from '../markerRules';
 import { registerLayerModule } from '../layers';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
 import { sourceLabel, sources } from '../../lib/data';
@@ -76,20 +77,38 @@ registerLayerModule((m: MLMap) => {
   m.on('zoom', syncZoom);
   syncZoom();
 
-  // touch: a marker is tapped through its transparent ring (see .cp::before), whose radius stops at half the
-  // distance to the nearest visible neighbour, so that a tap on one marker never lands on the next (Malacca
-  // and Singapore sit 10 px apart at world zoom). --cp-tap is how far the ring reaches past the 8 px radius
-  // of the marker: 8 px at most, and down to -4 px where markers almost touch.
+  const visible = () => [...entries.values()].filter(({ el }) => !el.classList.contains('cp-hidden'));
+
+  // touch: a marker is tapped through its transparent ring (see .cp::before), 24 px across and up to 32 where the nearest visible
+  // marker leaves room. --cp-tap is how far the ring reaches past the marker's box.
   const syncTap = () => {
-    const shown = [...entries.values()].filter(({ el }) => !el.classList.contains('cp-hidden'));
+    const shown = visible();
     const pts = shown.map(({ marker }) => m.project(marker.getLngLat()));
     shown.forEach(({ el }, i) => {
       let nn = Infinity;
       pts.forEach((q, j) => {
         if (j !== i) nn = Math.min(nn, Math.hypot(q.x - pts[i].x, q.y - pts[i].y));
       });
-      el.style.setProperty('--cp-tap', `${Math.max(-4, Math.min(8, nn / 2 - 8))}px`);
+      el.style.setProperty('--cp-tap', `${tapReach(nn)}px`);
     });
+  };
+
+  // The areas of two passages overlap where they are close (Malacca and Singapore are 10 px apart at world zoom): the pointer means the one
+  // whose centre is nearest, whichever box is on top. `hot` is the marker under the pointer.
+  let hot: Entry | null = null;
+  const setHot = (next: Entry | null) => {
+    if (hot === next) return;
+    hot?.el.classList.remove('cp-hover');
+    next?.el.classList.add('cp-hover');
+    hot = next;
+  };
+  const meant = (own: Entry, ev: MouseEvent): Entry => {
+    const shown = visible();
+    const centres = shown.map(({ el }) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    return shown[nearestIndex(centres, ev.clientX, ev.clientY)] ?? own;
   };
 
   // A marker keeps the screen position it had last and, on a map wider than the world (a tablet at the lowest zoom), moves to the copy of
@@ -138,7 +157,10 @@ registerLayerModule((m: MLMap) => {
       el.innerHTML = `<span class="cp-ring"></span><span class="cp-label">${esc(c.name.replace(/\s*\(.*\)$/, ''))}</span><span class="sr-only" id="cp-desc-${esc(c.id)}"></span>`;
       const open = (ev: Event) => {
         ev.stopPropagation();
-        select({ kind: 'chokepoint', id: c.id });
+        // a click of the keyboard or of assistive technology has no place: it is this marker's own
+        const to = ev instanceof MouseEvent && ev.detail > 0 ? meant(entry, ev) : entry;
+        if (to !== entry) to.el.focus({ preventScroll: true });
+        select({ kind: 'chokepoint', id: to.c.id });
       };
       el.addEventListener('click', open);
       // role=button: Enter and Space both activate (Space must not scroll the page or pan the map)
@@ -149,15 +171,16 @@ registerLayerModule((m: MLMap) => {
         open(ev);
       });
       // the marker owns the tooltip while the pointer is on it (the layers underneath stay quiet)
-      el.addEventListener('mouseenter', (ev) => {
+      const over = (ev: MouseEvent) => {
         setMarkerHover(true);
-        hovered.value = { x: ev.clientX, y: ev.clientY, html: tooltip(c) };
-      });
-      el.addEventListener('mousemove', (ev) => {
-        hovered.value = { x: ev.clientX, y: ev.clientY, html: tooltip(c) };
-      });
+        setHot(meant(entry, ev));
+        hovered.value = { x: ev.clientX, y: ev.clientY, html: tooltip(hot!.c) };
+      };
+      el.addEventListener('mouseenter', over);
+      el.addEventListener('mousemove', over);
       el.addEventListener('mouseleave', () => {
         setMarkerHover(false);
+        setHot(null);
         hovered.value = null;
       });
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(c.at).addTo(m);

@@ -408,7 +408,8 @@ GROUPS.push([
     const s = await scene(browser, 1440, 900);
     const p = s.p;
     const names = await p.evaluate(() => [...document.querySelectorAll('details.dd .dd-name')].map((e) => e.textContent.trim()));
-    say('dropdown-names', 'listed the dropdowns of the Controls', names, names.length === 6);
+    // the sixth, Infrastructure types, comes with its layer (read below)
+    say('dropdown-names', 'listed the dropdowns of the Controls on the opening view', names, names.length === 5 && !names.includes('Infrastructure types'));
     // All commodities
     let d = await openDd(p, 'All commodities');
     const fams = await d.locator('.fam-head').evaluateAll((es) => es.map((e) => e.firstChild.textContent.trim()));
@@ -465,6 +466,8 @@ GROUPS.push([
         return LAYERS.every((l) => titles.some((t) => t[0] === l.label && t[1] === l.desc));
       })
       .catch(() => null);
+    // the opening view draws the lanes and the passages; "Show all routes" and the assets wait for a choice
+    const drawnAtStart = sw.filter((x) => x[1] === 'true').map((x) => x[0]);
     const hBefore = await hashOf(p);
     await d.locator('button[role=switch]', { hasText: 'Chokepoints' }).click();
     await p.waitForTimeout(700);
@@ -472,7 +475,20 @@ GROUPS.push([
     const hAfter = await hashOf(p);
     await d.locator('button[role=switch]', { hasText: 'Chokepoints' }).click();
     await p.waitForTimeout(500);
-    say('dropdown-layers', 'opened Map layers: read the switches, turned Chokepoints off and on', { switches: sw, hoverTextIsTheDescriptionOfTheGuide: sameText, visibleMarkersWithTheLayerOff: cpOff, hashBefore: hBefore, hashAfter: hAfter }, sw.length >= 4 && sw.every((x) => x[1] === 'true' && x[2]) && sameText !== false && cpOff === 0 && hBefore === hAfter);
+    await go(s, '#c=iron-ore', 5000);
+    d = await openDd(p, 'Map layers');
+    const swOre = await d.locator('button[role=switch]').evaluateAll((es) => es.map((e) => [e.textContent.trim(), e.getAttribute('aria-checked')]));
+    const drawnRoutes = () =>
+      p.evaluate(async () => {
+        const { lineCounts } = await import('/src/lib/store.ts');
+        return lineCounts.value.routes?.n ?? null;
+      }).catch(() => null);
+    const oreRoutes = await drawnRoutes();
+    await d.locator('button[role=switch]', { hasText: 'Show all routes' }).click();
+    await p.waitForTimeout(2500);
+    const allRoutes = await drawnRoutes();
+    const oreOn = swOre.filter((x) => x[1] === 'true').map((x) => x[0]);
+    say('dropdown-layers', 'opened Map layers on the opening view: read the switches, turned Chokepoints off and on; on iron ore, read them and turned Show all routes on', { switches: sw, onIronOre: swOre, hoverTextIsTheDescriptionOfTheGuide: sameText, visibleMarkersWithTheLayerOff: cpOff, hashBefore: hBefore, hashAfter: hAfter, routesOfIronOre: oreRoutes, allRoutes }, sw.length >= 5 && sw.every((x) => x[2]) && JSON.stringify(drawnAtStart) === JSON.stringify(['Physical flows', 'Chokepoints']) && JSON.stringify(oreOn) === JSON.stringify(['Physical flows', 'Freight routes', 'Chokepoints', 'Infrastructure']) && sameText !== false && cpOff === 0 && hBefore === hAfter && (oreRoutes === null || (oreRoutes > 0 && allRoutes > oreRoutes)));
     // Infrastructure types
     await go(s, '#c=copper&m=production', 5000);
     d = await openDd(p, 'Infrastructure types');
@@ -483,9 +499,12 @@ GROUPS.push([
     const pressed = await d.locator('.chip-infra').first().getAttribute('aria-pressed');
     await d.locator('.chip-infra').first().click();
     await go(s, '#f=energy', 5000);
+    const dMap = await openDd(p, 'Map layers');
+    // at the world view a family alone does not draw the assets: their switch does
+    await dMap.locator('button[role=switch]', { hasText: 'Infrastructure' }).click();
+    await p.waitForTimeout(2500);
     d = await openDd(p, 'Infrastructure types');
     const chipsEn = await d.locator('.chip-infra').evaluateAll((es) => es.map((e) => e.textContent.trim()));
-    const dMap = await openDd(p, 'Map layers');
     await dMap.locator('button[role=switch]', { hasText: 'Infrastructure' }).click();
     await p.waitForTimeout(700);
     const ddGone = await p.evaluate(() => ![...document.querySelectorAll('.dd-name')].some((e) => e.textContent.trim() === 'Infrastructure types'));
@@ -597,7 +616,7 @@ GROUPS.push([
     say('legend-gap', 'read the legend of lithium and of phosphate in 2005', { lithium: gap && gap[0], phosphate: gap1 && gap1[0], shownWithoutAYear: /no figure for/.test(out['2'].text) }, !!gap && !!gap1 && !/no figure for/.test(out['2'].text));
     const cap = /Share of world [^·]+ · [^·]*\d{4}/.exec(out['2'].text);
     say('legend-ramp', 'read the legend of copper, production', { caption: cap && cap[0], under: out['2'].text.includes(words.under) }, !!cap);
-    say('legend-rings', 'read the status keys of the opening view', { statuses: words.statuses.map((x) => [x, out['1'].text.includes(x)]), dashed: out['1'].text.includes(words.dashed), svgs: (out['1'].html.match(/<svg/g) || []).length }, words.statuses.every((x) => out['1'].text.includes(x)) && out['1'].text.includes(words.dashed));
+    say('legend-rings', 'read the status keys of copper, and that the opening view, which draws no asset, has none', { statuses: words.statuses.map((x) => [x, out['2'].text.includes(x)]), dashed: out['2'].text.includes(words.dashed), svgs: (out['2'].html.match(/<svg/g) || []).length, onTheOpeningView: words.statuses.some((x) => out['1'].text.includes(x)) }, words.statuses.every((x) => out['2'].text.includes(x)) && out['2'].text.includes(words.dashed) && !words.statuses.some((x) => out['1'].text.includes(x)));
     say('legend-history', 'read the legend of copper with and without a year', { withYear: out['3'].text.includes(words.note), withoutYear: out['2'].text.includes(words.note), note: words.note }, out['3'].text.includes(words.note) && !out['2'].text.includes(words.note));
   },
 ]);

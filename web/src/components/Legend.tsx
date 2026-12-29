@@ -9,7 +9,7 @@ import { statusRingSvg } from '../lib/palette';
 import { RouteSwatch } from './RouteSwatch';
 import { LANE_PX, laneGap, laneScale, laneWidthPx, mixedLanesShown } from '../map/modules/lanes';
 import { mixedArcsShown } from '../map/modules/landflows';
-import { ROUTE_W } from '../map/modules/routes';
+import { ROUTE_W, routeSegments } from '../map/modules/routes';
 import { MIN_TINT_SHARE } from '../map/modules/choropleth';
 
 /** The floor of the country colours as the legend prints it ("0.25%": the one-decimal rule of pct would print 0.3%). */
@@ -79,7 +79,9 @@ export function Legend() {
   const mixedArcs = mixedArcsShown.value;
 
   const flowsOn = layers.value.flows && (!!k || fam !== 'freight') && !mapNotice.value;
-  const routesOn = layers.value.routes;
+  // the routes drawn, not the switch: a commodity may have none, and a selected route is drawn with the layer off
+  const segments = SEGMENTS.filter((s) => routeSegments.value.has(s));
+  const routesOn = segments.length > 0;
   const scale = flowsOn ? laneScale.value : null;
   const mixedLanes = flowsOn ? mixedLanesShown.value : 0;
   const gap = flowsOn ? laneGap.value : null;
@@ -162,7 +164,7 @@ export function Legend() {
       {routesOn && (
         <div class="legend-block legend-routes">
           <span class="legend-label">{LEGEND.routes}</span>
-          {SEGMENTS.map((s) => (
+          {segments.map((s) => (
             <span class="legend-item">
               <RouteSwatch segment={s} />
               {SEGMENT_LABEL[s]}

@@ -123,7 +123,6 @@ registerLayerModule(() => {
         if (!a || !b) continue;
         // a selected country is isolated: only its own overland / pipeline flows
         if (sel?.kind === 'country' && f.o !== sel.id && f.d !== sel.id) continue;
-        const bright = true;
         if (f.mode === 'mixed') mixedArcs++;
         features.push({
           type: 'Feature',
@@ -136,7 +135,8 @@ registerLayerModule(() => {
             dash: true,
             color,
             w: Math.sqrt(f.v / max),
-            dim: !bright,
+            // a selected lane stands out from the overland flows too
+            dim: sel?.kind === 'lane',
             label: label(f, meta?.name ?? k),
           },
         });

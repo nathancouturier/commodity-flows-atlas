@@ -659,8 +659,8 @@ test('MOVES agrees with the effects of the lane and route modules: what one read
   const lanes = effectOf('map/modules/lanes.ts');
   for (const read of ['layers.value.flows', 'family.value', 'commodity.value', 'vesselClasses.value', 'selection.value', 'year.value']) assert.ok(lanes.includes(read), `lanes.ts no longer reads ${read}`);
   const routes = effectOf('map/modules/routes.ts');
-  for (const read of ['vesselClasses.value', 'layers.value.routes', 'selection.value']) assert.ok(routes.includes(read), `routes.ts no longer reads ${read}`);
-  for (const read of ['commodity.value', 'family.value', 'year.value']) assert.ok(!routes.includes(read), `routes.ts now reads ${read}: the table must say that it moves the routes`);
+  for (const read of ['vesselClasses.value', 'layers.value.routes', 'allRoutes.value', 'commodity.value', 'selection.value']) assert.ok(routes.includes(read), `routes.ts no longer reads ${read}`);
+  for (const read of ['family.value', 'year.value']) assert.ok(!routes.includes(read), `routes.ts now reads ${read}: the table must say that it moves the routes`);
   const land = effectOf('map/modules/landflows.ts');
   for (const read of ['layers.value.flows', 'commodity.value', 'year.value', 'selection.value']) assert.ok(land.includes(read), `landflows.ts no longer reads ${read}`);
   for (const read of ['family.value', 'vesselClasses.value', 'layers.value.routes']) assert.ok(!land.includes(read), `landflows.ts now reads ${read}: the table must say that it moves the overland flows`);
@@ -669,7 +669,8 @@ test('MOVES agrees with the effects of the lane and route modules: what one read
   const row = (name) => table.match(new RegExp(`\\b${name}: \\[([^\\]]*)\\]`))?.[1].replace(/['\s]/g, '').split(',');
   assert.deepEqual(row('vessels'), ['lanes', 'routes']);
   assert.deepEqual(row('page'), ['lanes', 'routes', 'land']);
-  assert.deepEqual(row('commodity'), ['lanes', 'land']);
+  assert.deepEqual(row('commodity'), ['lanes', 'routes', 'land']);
+  assert.deepEqual(row('allRoutes'), ['routes']);
   assert.deepEqual(row('family'), ['lanes']);
   assert.deepEqual(row('year'), ['lanes', 'land']);
   assert.deepEqual(row('flows'), ['lanes', 'land']);

@@ -2,8 +2,9 @@
  * Infrastructure layer: mines, smelters, ports, storage hubs, fields, refineries, LNG terminals (icons)
  * and pipelines (lines), from data/infrastructure/*.geojson.
  *
+ * - drawn with a commodity or a country chosen, or from the zoom INFRA_MINZOOM (lib/layerRules.ts); the files are asked for then
  * - filters: commodity (feature.k), infrastructure types (side panel), selected country
- * - every asset is drawn at its true position at every zoom; icons at the same place simply overlap
+ * - every asset is drawn at its true position; icons at the same place simply overlap
  * - hover tooltip with operator, capacity, output and source; click selects the asset (InfraView)
  * - History: an asset that opens after the selected year is drawn dimmed (never hidden), and a status dated
  *   after that year is not applied
@@ -22,7 +23,7 @@ import { figuresOf } from '../../lib/capacity';
 import { OUTPUT_LABEL, figureText, isOperating, monthYear, sourceText, stateAt, statusClassOf, statusText, yearText, type Figure, type StatusClass } from '../../lib/infra';
 import { INFRA_META, infraSvg } from '../../components/ui';
 import { ASSET_ORDER, ICON_LAYER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint, raiseSeaLines } from '../labelRules';
-import { raiseAboveAssetNames } from '../labels';
+import { orderNames, raiseAboveAssetNames } from '../labels';
 
 // ---------------------------------------------------------------- data access (shared with the detail views)
 
@@ -295,6 +296,7 @@ registerLayerModule((m) => {
   // the sea lanes and routes are over the icons and the names: when their layers exist already (the lanes module adds them at load when
   // no lane is drawn, as on the Freight tab, before this module runs) they are put back on top
   raiseSeaLines(m);
+  orderNames(m);
 
   const hitLayers = ['infra-pts-all', 'infra-pts-sel', 'infra-lines-hit'];
   hitLayers.forEach(registerInteractiveLayer);
@@ -302,8 +304,8 @@ registerLayerModule((m) => {
   ['infra-pts-all', 'infra-pts-sel'].forEach(registerPointLayer);
 
   // ---- interaction
+  /** the assets by key: filled when the layer first draws, since the opening view asks for none of their files */
   let byKey = new Map<string, InfraFeature>();
-  void loadInfra().then((all) => (byKey = new Map(all.map((f) => [`${f.p.type}:${f.p.id}`, f]))));
   for (const layer of hitLayers) {
     m.on('mousemove', layer, (e) => {
       if ((e.originalEvent.target as HTMLElement | null)?.closest?.('.cp, .share-label')) return;
@@ -346,6 +348,7 @@ registerLayerModule((m) => {
     }
 
     loadInfra().then(async (all) => {
+      if (!byKey.size) byKey = new Map(all.map((f) => [`${f.p.type}:${f.p.id}`, f]));
       if (my !== seq) return;
       const pts: Feature<Point, PointProps>[] = [];
       const lines: Feature<LineString, LineProps>[] = [];
@@ -406,10 +409,9 @@ registerLayerModule((m) => {
         }
       }
       // rasterise the icons needed
-      const featByKey = new Map(all.map((f) => [`${f.p.type}:${f.p.id}`, f]));
       await Promise.all(
         pts.map(async (p) => {
-          const f = featByKey.get(p.properties.key)!;
+          const f = byKey.get(p.properties.key)!;
           p.properties.icon = await ensureIcon(m, f.p.type, infraColor(f), statusClass(stateAt(f.p, hy).status));
         }),
       );

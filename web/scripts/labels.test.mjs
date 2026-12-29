@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   COUNTRY_MINZOOM, COUNTRY_SIZE_STOPS, COUNTRY_TEXT, COUNTRY_TIERS, LABEL_COLOR, LABEL_FONT, LABEL_ON_FILL, GLYPH_STACK, SEA_MINZOOM, SEA_TEXT,
-  BOX_MARGIN, CAPITAL_ADVANCE, LOWER_ADVANCE, SPACE_ADVANCE, COUNTRY_NAME_LAYERS, EDGE_COPIES, ICON_LAYER, LANE_LAYERS, LAND_FLOW_LAYERS, NAME_STACK, ROUTE_LAYERS, OVERLAYS, OVERLAYS_WATCHED, OVERLAYS_WHEN_OPEN,
-  boxCrossesEdge, boxCrossesRect, landFlowBefore, moveUnder, overlayRects, countryEdgeNames, countryFilter, countryLayerSpecs, countryPoints, countrySizeAt, countryTier, namesAtEdge, oceanEdgeNames, raiseSeaLines,
+  BOX_MARGIN, CAPITAL_ADVANCE, LOWER_ADVANCE, SPACE_ADVANCE, COUNTRY_NAME_LAYERS, EDGE_COPIES, ICON_LAYER, LANE_LAYERS, LAND_FLOW_LAYERS, NAME_LAYERS, NAME_STACK, ROUTE_LAYERS, OVERLAYS, OVERLAYS_WATCHED, OVERLAYS_WHEN_OPEN,
+  boxCrossesEdge, boxCrossesRect, landFlowBefore, moveUnder, overlayRects, countryEdgeNames, countryFilter, countryLayerSpecs, countryPoints, countrySizeAt, countryTier, namesAtEdge, oceanEdgeNames, placeNames, raiseSeaLines,
   labelLayerSpecs, seaFilter, seaLayerSpecs, seaPoints, stackViolations, textBox,
   ASSET_LABEL_MINZOOM, ASSET_ORDER, assetLabel, assetLayerSpec, assetSelectedTextLayout, assetTextPaint,
 } from '../src/map/labelRules.ts';
@@ -797,13 +797,42 @@ test('the specs add the country layers from the smallest to the largest and the 
   const asset = infraSrc.indexOf('m.addLayer(assetLayerSpec(SRC_PTS), ICON_LAYER);');
   const raise = infraSrc.indexOf('raiseAboveAssetNames(m, ICON_LAYER);');
   assert.ok(asset > 0 && raise > asset && raise < infraSrc.indexOf("id: 'infra-halo'"), 'raised right after the asset names exist');
-  assert.ok(/import \{ raiseAboveAssetNames \} from '\.\.\/labels';/.test(infraSrc));
+  assert.ok(/import \{ orderNames, raiseAboveAssetNames \} from '\.\.\/labels';/.test(infraSrc));
   // the other order of the two modules: the asset names are there already when the country layers are added
   assert.ok(/if \(m\.getLayer\(ICON_LAYER\)\) raiseAboveAssetNames\(m, ICON_LAYER\);/.test(labelsSrc));
   assert.ok(labelsSrc.indexOf('labelLayerSpecs(hidden)') < labelsSrc.indexOf('raiseAboveAssetNames(m, ICON_LAYER)'));
   const fn = labelsSrc.slice(labelsSrc.indexOf('export function raiseAboveAssetNames'));
   assert.ok(fn.includes('moveUnder(m, [...COUNTRY_NAME_LAYERS, ...LAND_FLOW_LAYERS], before);'), 'the names first, then the flows, so that the flows end nearest the icons');
   assert.deepEqual(COUNTRY_NAME_LAYERS, countryLayerSpecs().map((l) => l.id), 'the smallest first, so the largest ends on top');
+});
+
+test('while no asset is drawn the names are over every line, the countries over the seas; with the assets they go back to their place in the stack', () => {
+  const steps = { names: installNames, land: installLand, infra: installInfra };
+  for (const order of [['names', 'land', 'infra'], ['names', 'infra', 'land']]) {
+    const st = fakeStyle();
+    for (const k of order) steps[k](st);
+    for (const key of ['lanes', 'routes']) installLines(st, key);
+    raiseSeaLines(st);
+    const before = [...st.ids];
+    placeNames(st, true);
+    assert.deepEqual(st.ids.slice(-NAME_LAYERS.length), [...NAME_LAYERS], 'on top, in their own order');
+    const over = [...st.ids];
+    placeNames(st, true);
+    assert.deepEqual(st.ids, over, 'asking again changes nothing');
+    placeNames(st, false);
+    assert.deepEqual(stackViolations(st.ids), [], order.join(' then '));
+    assert.deepEqual(st.ids, before, 'back where they were');
+  }
+  // a style that has only the names yet
+  const st = fakeStyle();
+  for (const spec of labelLayerSpecs()) st.addLayer(spec.id);
+  placeNames(st, false);
+  assert.deepEqual(st.ids, [...NAME_LAYERS]);
+  // the lanes and the icons are put in place first, then the names; and the names follow the switch and the rule of the assets
+  assert.match(controllerSrc, /raiseSeaLines\(m\);\n\s*orderNames\(m\);/);
+  assert.match(infraSrc, /raiseSeaLines\(m\);\n\s*orderNames\(m\);/);
+  assert.match(labelsSrc, /effect\(\(\) => placeNames\(m, !layers\.value\.infrastructure\)\);/);
+  assert.match(labelsSrc, /placeNames\(m, !layers\.peek\(\)\.infrastructure\);/);
 });
 
 test('moveUnder puts the layers it finds under the one named, in order, and skips the others; asking again changes nothing', () => {
@@ -989,7 +1018,9 @@ test('METHODOLOGY counts the entries of NAME_FIX as the builder has them, and sa
   // an abbreviation that stays Natural Earth's is a row of the index that NAME_FIX does not hold
   const fixed = new Set(entries.map((m) => m[1]));
   assert.ok(index.some((c) => c.name === 'Antigua and Barb.' && !fixed.has(c.c)), 'the example of an abbreviation that is Natural Earth\'s');
-  assert.ok(md.includes('a name is covered by the flows and the icons that cross it'));
+  // over the lanes while no asset is drawn, under them once the assets are
+  assert.ok(md.includes('While no asset is drawn, as on the opening view, the names of the countries and the seas are over the lanes and the routes'));
+  assert.ok(md.includes('and a name is covered by those that cross it'));
 });
 
 test('METHODOLOGY states the order of the layers, the names at the edge and the paint on a colouring', () => {

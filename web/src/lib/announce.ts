@@ -113,9 +113,11 @@ export interface ViewFacts {
   title: string | null;
   /** the year of the History bar: it moves lines, and its caption says it */
   year: number | null;
-  /** the layer switches */
+  /** the layers the map draws */
   flows: boolean;
   routes: boolean;
+  /** the "Show all routes" switch: with a commodity chosen it moves the routes */
+  allRoutes: boolean;
   chokepoints: boolean;
   infrastructure: boolean;
 }
@@ -138,18 +140,19 @@ export type Counts = Partial<Record<LineKey, number | null>>;
 /**
  * The part of the view that each line set depends on: the signals that the effect of `map/modules/lanes.ts` reads
  * (Physical flows, family, commodity, vessel classes, selection, year), that of `routes.ts` (vessel classes, the
- * Freight routes switch, selection) and that of `landflows.ts` (Physical flows, commodity, year, selection). A source
+ * Freight routes switch, "Show all routes", commodity, selection) and that of `landflows.ts` (Physical flows, commodity, year, selection). A source
  * test keeps this table and those three files in step: when a module reads something else, the table is revised,
  * never the test.
  */
 export const MOVES = {
   vessels: ['lanes', 'routes'],
   page: ['lanes', 'routes', 'land'],
-  commodity: ['lanes', 'land'],
+  commodity: ['lanes', 'routes', 'land'],
   family: ['lanes'],
   year: ['lanes', 'land'],
   flows: ['lanes', 'land'],
   routes: ['routes'],
+  allRoutes: ['routes'],
 } as const satisfies Record<string, readonly LineKey[]>;
 
 const sameList = (p: readonly string[], q: readonly string[]) => p.length === q.length && p.every((v, i) => v === q[i]);
@@ -166,6 +169,7 @@ export function moves(a: ViewFacts | null, b: ViewFacts): LineKey[] {
   if (a.year !== b.year) add('year');
   if (a.flows !== b.flows) add('flows');
   if (a.routes !== b.routes) add('routes');
+  if (a.allRoutes !== b.allRoutes) add('allRoutes');
   return [...hit];
 }
 

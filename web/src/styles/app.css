@@ -312,6 +312,12 @@ button {
   color: var(--ink-0);
 }
 
+/* a switch that belongs to the one above it */
+.toggle-sub .toggle-row {
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+}
+
 .switch {
   width: 30px;
   height: 17px;
@@ -985,10 +991,11 @@ button {
 }
 
 /* chokepoint HTML markers */
+/* the box is the area a pointer presses (PASSAGE_BOX in map/markerRules.ts); the ring in it is 10 px */
 .cp {
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
 }
 
@@ -1000,7 +1007,7 @@ button {
 
 .cp-ring {
   position: absolute;
-  inset: 3px;
+  inset: 7px;
   border-radius: 50%;
   border: 2px solid var(--chokepoint);
   background: var(--chokepoint-soft);
@@ -1022,7 +1029,7 @@ button {
 
 .cp-label {
   position: absolute;
-  left: 18px;
+  left: 22px;
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
@@ -1037,13 +1044,14 @@ button {
   transition: opacity var(--t-fast);
 }
 
+/* cp-hover: the marker the pointer means, which is not always the one on top where two overlap */
 .cp-labels .cp:not(.cp-hidden) .cp-label,
-.cp:hover .cp-label,
+.cp-hover .cp-label,
 .cp:focus-visible .cp-label {
   opacity: 1;
 }
 
-.cp:hover {
+.cp-hover {
   z-index: 2;
 }
 
@@ -1442,6 +1450,10 @@ html,
 .share-label:hover,
 .share-label:focus-visible {
   transform: scale(1.12);
+}
+/* a label that would overlap one with a larger share: it comes back when the map is closer */
+.share-hidden {
+  visibility: hidden;
 }
 
 /* layer switches: one-line explanation under the label */
@@ -1866,7 +1878,7 @@ html,
   transform-origin: center;
 }
 .cp.cp-minor .cp-ring {
-  inset: 5px;
+  inset: 9px;
   opacity: 0.8;
 }
 

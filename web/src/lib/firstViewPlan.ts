@@ -1,7 +1,6 @@
 /**
  * Which data files the page asks for as soon as its own script runs, by the state the address starts it in. Pure, with no import, so
- * a node test can read it: the names of the asset files arrive as a parameter (lib/firstView.ts holds the real ones and the test
- * compares them with the module that draws the layer). Paths are relative to data/.
+ * a node test can read it. Paths are relative to data/.
  */
 
 /** The part of the starting state that decides what the first view draws (read from the store once the address is applied). */
@@ -18,8 +17,8 @@ export type StartState = {
   prices: boolean;
 };
 
-/** The files of the map's base and the route lines: every starting state draws them (the routes layer is on by default). */
-export const MAP_FILES: readonly string[] = ['geo/countries.topo.json', 'geo/seas.json', 'freight/routes.geo.json'];
+/** The files of the map's base: every starting state draws them. */
+export const MAP_FILES: readonly string[] = ['geo/countries.topo.json', 'geo/seas.json'];
 
 /**
  * The lanes of the default view in one file. It is written by the build (scripts/site-build.mjs) into the build folder, not under data/:
@@ -41,11 +40,12 @@ export function isDefaultStart(s: StartState): boolean {
 }
 
 /**
- * The files to ask for at the start, in the order to ask. The default view draws the lanes of the overview file and every asset
- * file, so it asks for them all, after the map's base. Any other starting state draws something else (a commodity's lanes, a selected
- * route...): the lane and asset files are left to the layers, as they were, and the map's base is asked for only when that is safe.
+ * The files to ask for at the start, in the order to ask. The default view draws the lanes of the overview file over the map's base (the
+ * passages come with the catalogues); the route lines and the assets come with a choice (lib/layerRules.ts), and so do their files. Any
+ * other starting state draws something else (a commodity's lanes, a selected route...): its files are left to the layers, as they were,
+ * and the map's base is asked for only when that is safe.
  */
-export function firstViewFiles(s: StartState, infra: readonly string[]): string[] {
+export function firstViewFiles(s: StartState): string[] {
   if (!isDefaultStart(s)) return OTHER_STARTS_ASK ? [...MAP_FILES] : [];
-  return [...MAP_FILES, LANE_OVERVIEW_FILE, ...infra.map((t) => `infrastructure/${t}.geojson`)];
+  return [...MAP_FILES, LANE_OVERVIEW_FILE];
 }

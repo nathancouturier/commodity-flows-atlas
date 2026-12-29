@@ -12,7 +12,7 @@ import type { StatusClass } from '../lib/infra';
 import { LEGEND, mixedTitle, rampCaption } from '../lib/legendText';
 import { statusRingSvg } from '../lib/palette';
 import type { Family, Segment } from '../types';
-import { LAYERS } from './LayerSwitches';
+import { ALL_ROUTES, LAYERS } from './LayerSwitches';
 import { RouteSwatch } from './RouteSwatch';
 import { METRICS } from './SidePanel';
 import { INFRA_META, INFRA_ORDER, InfraIcon } from './ui';
@@ -55,8 +55,8 @@ const EXTRA: Record<string, () => ComponentChildren> = {
   ),
   'dropdown:Map layers': () => (
     <ul class="guide-list">
-      {LAYERS.map((l) => (
-        <li key={l.id}>
+      {LAYERS.flatMap((l): { label: string; desc: string }[] => (l.id === 'routes' ? [l, ALL_ROUTES] : [l])).map((l) => (
+        <li key={l.label}>
           <b>{l.label}</b>
           <span>{l.desc}</span>
         </li>

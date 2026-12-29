@@ -15,7 +15,7 @@ import { AltBox, CommodityChips, DistancesNote, FreightWayBack, HistoryChart, Ri
 import { EventList } from '../EventList';
 import { fmtEventDate } from './EventView';
 import { RoutePorts } from './RoutePorts';
-import { routeGroups } from '../../lib/infra';
+import { routeGroups } from '../../lib/routeCargo';
 import { RouteRates } from './RouteRates';
 import { RouteVoyage } from './RouteVoyage';
 

@@ -8,11 +8,12 @@ import type { FeatureCollection, Feature, LineString, Point } from 'geojson';
 import { baseStyle } from './basemap';
 import { WORLD_BOUNDS, MAX_ZOOM, SCALE_MIN_ZOOM, cameraLimits, canvasSizeOf, centerForPadding, firstViewState, paddingToClear } from './camera';
 import { ResetViewControl } from './resetControl';
-import { installLabels } from './labels';
+import { installLabels, orderNames } from './labels';
 import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
 import { load, countryName, countries } from '../lib/data';
-import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
+import { INFRA_MINZOOM } from '../lib/layerRules';
+import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, mapZoomedIn, panelCollapsed, select, selection } from '../lib/store';
 import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
@@ -142,6 +143,12 @@ export function initMap(container: HTMLElement): MLMap | null {
   const syncScale = () => map!.getContainer().classList.toggle('scale-on', map!.getZoom() >= SCALE_MIN_ZOOM);
   map.on('zoom', syncScale);
   syncScale();
+  // with nothing chosen, the assets are drawn from a zoom of their own (lib/layerRules.ts)
+  const syncAssets = () => {
+    mapZoomedIn.value = map!.getZoom() >= INFRA_MINZOOM;
+  };
+  map.on('zoom', syncAssets);
+  syncAssets();
   // a phone turned on its side, a desktop window made narrower: the floor follows the canvas, and a camera that is
   // still where the atlas put it is put there again for the new canvas (once the visitor or a page moved it, a resize
   // leaves it alone)
@@ -318,7 +325,7 @@ function ensureLineSet(m: MLMap, key: string) {
   });
   const linePaint: NonNullable<LineLayerSpecification['paint']> = {
     'line-color': ['get', 'color'],
-    'line-opacity': ['case', isHover, 1, isHl, 1, isDim, 0.18, 1],
+    'line-opacity': ['case', isHover, 1, isHl, 1, isDim, 0.1, 1],
     'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 0.8, 1, 4.5], hoverK],
   };
   // the routes that carry a pattern are drawn by the next layer: round caps would stretch every dash by the line's width
@@ -352,7 +359,7 @@ function ensureLineSet(m: MLMap, key: string) {
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: {
       'line-color': ['get', 'color'],
-      'line-opacity': ['case', isHover, 1, isDim, 0.18, 1],
+      'line-opacity': ['case', isHover, 1, isDim, 0.1, 1],
       // a soft dashed line (overland and pipeline arcs, a mixed lane that is not selected) is told by its width
       'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 1.2, 1, 3], ['case', isSoft, 0.8, 1]],
       'line-dasharray': ALT_DASH,
@@ -368,6 +375,7 @@ function ensureLineSet(m: MLMap, key: string) {
   lineHitLayers.push(hit);
   // routes lie over lanes whichever file arrived first
   raiseSeaLines(m);
+  orderNames(m);
 
   let hoverFeature: string | number | undefined;
   const unhover = () => {

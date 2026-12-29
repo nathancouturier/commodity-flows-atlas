@@ -2,7 +2,7 @@
  * What an infrastructure asset says, read from the schema of pipeline/infrastructure/README.md: its figures
  * (capacity and output, each with its own year), its status, and what the History year changes.
  */
-import type { InfraFigure, InfraOutput, InfraProps, PortSplitFile, Route, WpiFile } from '../types';
+import type { InfraFigure, InfraOutput, InfraProps, PortSplitFile, WpiFile } from '../types';
 import { loadOptional } from './data';
 
 /**
@@ -25,27 +25,6 @@ export const loadWpi = () => (wpiFile ??= loadOptional<WpiFile>('infrastructure/
 export function portRowOf(rows: PortIndexRow[], name: string, c?: string | null): PortIndexRow | undefined {
   const same = rows.filter((p) => p.name === name);
   return same.find((p) => p.c === c) ?? (same.length === 1 ? same[0] : undefined);
-}
-
-/** The customs groups of a commodity that are not its own id (pipeline/freight/build_freight.py, GROUPS_OF). */
-const GROUPS_OF: Record<string, string[]> = {
-  'thermal-coal': ['coal'],
-  'met-coal': ['coal'],
-  copper: ['copper-ore'],
-  nickel: ['nickel-ore'],
-  phosphate: ['phosphate-rock', 'dap'],
-  lithium: ['spodumene'],
-};
-
-/** The customs groups a route carries: those its corridor names, else those of its cargoes. A lane id starts with its group. */
-export function routeGroups(r: Pick<Route, 'corridor' | 'cargoes'>): string[] {
-  const out = new Set<string>();
-  for (const c of r.corridor ?? []) {
-    if (c.g) out.add(c.g);
-    for (const g of c.gs ?? []) out.add(g);
-  }
-  if (!out.size) for (const k of r.cargoes) for (const g of GROUPS_OF[k] ?? [k]) out.add(g);
-  return [...out];
 }
 
 /** The largest lane through a port of a commodity the route carries (the index lists a port's largest lanes first), or null. */

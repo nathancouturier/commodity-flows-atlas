@@ -2,19 +2,19 @@
  * Global UI state, as Preact signals. Components read `.value` and re-render
  * automatically; the map subscribes with `effect()`.
  *
- * Progressive disclosure: only the `flows` layer is on at start.
+ * Progressive disclosure: the opening view draws the largest lanes and the passages; the other layers come with a choice (lib/layerRules.ts).
  */
 import { signal, computed, batch, effect } from '@preact/signals';
 import type { Family, InfraType } from '../types';
 import { noteAct } from './announce';
+import { LAYER_IDS, choiceOf, drawnLayers, layerRule, type LayerChoice, type LayerId, type LayerState } from './layerRules';
 import { parsePriceParams, writePriceParams, type PriceDrawerState, type PriceView } from './priceHash';
 
 export type { PriceDrawerState, PriceView } from './priceHash';
+export type { LayerId } from './layerRules';
 
 export type FamilyFilter = Family | 'all';
 
-/** Layers that can be toggled. Choropleth metrics are mutually exclusive. */
-export type LayerId = 'flows' | 'routes' | 'chokepoints' | 'infrastructure';
 export type Metric = 'none' | 'production' | 'reserves' | 'consumption' | 'exports' | 'imports';
 
 export type Selection =
@@ -31,13 +31,12 @@ export type Selection =
 
 export const family = signal<FamilyFilter>('all');
 export const commodity = signal<string | null>(null);
-// all layers visible by default (owner's choice); each one is a toggle in the legend
-export const layers = signal<Record<LayerId, boolean>>({
-  flows: true,
-  routes: true,
-  chokepoints: true,
-  infrastructure: true,
-});
+/** What the visitor chose with the switch of each layer; null until then, and the rule of the view decides (lib/layerRules.ts). */
+export const layerChoice = signal<LayerChoice>({ flows: null, routes: null, chokepoints: null, infrastructure: null });
+/** The "Show all routes" switch: every freight route, whatever the commodity chosen. */
+export const allRoutes = signal(false);
+/** The camera is close enough for the assets to be drawn with nothing chosen (map/controller.ts sets it). */
+export const mapZoomedIn = signal(false);
 export const metric = signal<Metric>('none');
 /** Infrastructure types the user switched off (empty = every type shown, the default). */
 export const infraHidden = signal<Set<InfraType>>(new Set());
@@ -54,6 +53,23 @@ export const hovered = signal<{ x: number; y: number; html: string } | null>(nul
 export const panelCollapsed = signal(false);
 
 export const detailOpen = computed(() => selection.value !== null);
+
+const layerState = (): LayerState => ({
+  family: family.value,
+  commodity: commodity.value,
+  country: selection.value?.kind === 'country',
+  vessels: vesselClasses.value.size,
+  zoomedIn: mapZoomedIn.value,
+  allRoutes: allRoutes.value,
+  choice: layerChoice.value,
+});
+let drawnNow: Record<LayerId, boolean> | null = null;
+/** The layers the map draws now. The same answer is the same object: a page or a zoom that changes no layer runs no reader again. */
+export const layers = computed<Record<LayerId, boolean>>(() => {
+  const next = drawnLayers(layerState());
+  const same = drawnNow !== null && LAYER_IDS.every((id) => drawnNow![id] === next[id]);
+  return same ? drawnNow! : (drawnNow = next);
+});
 
 /** Bottom-sheet snap heights of the side panel (tablet / phone layout). */
 export type SheetSnap = 'peek' | 'half' | 'full';
@@ -90,31 +106,43 @@ export interface ChoroInfo {
 }
 export const choroInfo = signal<ChoroInfo | null>(null);
 
-/** Physical-flows state to restore when leaving the Freight tab. */
-let layersBeforeFreight: Record<LayerId, boolean> | null = null;
+/** The visitor's switches as they were, to restore when leaving the Freight tab. */
+let choiceBeforeFreight: LayerChoice | null = null;
 
 /**
- * Switch the family tab. The Freight tab brings routes and chokepoints in and turns Physical flows
- * off (the lanes would bury the routes); leaving it restores the previous state.
+ * Switch the family tab. The Freight tab opens with its own rule (routes and chokepoints drawn, Physical flows not), whatever the switches
+ * said; leaving it restores them.
  */
 export function setFamily(next: FamilyFilter) {
   const was = family.value === 'freight';
   const to = next === 'freight';
-  if (to && !was) {
-    // the Freight tab is about routes: show them and the chokepoints, hide the flows; remember the rest
-    layersBeforeFreight = { ...layers.value };
-    layers.value = { ...layers.value, routes: true, chokepoints: true, flows: false };
-  } else if (was && !to && layersBeforeFreight) {
-    layers.value = layersBeforeFreight;
-    layersBeforeFreight = null;
-  }
-  family.value = next;
+  batch(() => {
+    if (to && !was) {
+      choiceBeforeFreight = layerChoice.value;
+      layerChoice.value = { ...layerChoice.value, flows: null, routes: null, chokepoints: null };
+    } else if (was && !to && choiceBeforeFreight) {
+      layerChoice.value = choiceBeforeFreight;
+      choiceBeforeFreight = null;
+    }
+    family.value = next;
+  });
 }
 
+/** Turn a layer on or off (without `on`: the other way round from what is drawn now). */
 export function toggleLayer(id: LayerId, on?: boolean) {
-  const next = { ...layers.value };
-  next[id] = on ?? !next[id];
-  layers.value = next;
+  const next = on ?? !layers.peek()[id];
+  batch(() => {
+    if (id === 'routes' && !next) allRoutes.value = false;
+    layerChoice.value = { ...layerChoice.value, [id]: choiceOf(layerRule(layerState())[id], next) };
+  });
+}
+
+/** The "Show all routes" switch; on, it brings the routes back when their own switch had put them away. */
+export function setAllRoutes(on: boolean) {
+  batch(() => {
+    allRoutes.value = on;
+    if (on && layerChoice.value.routes === false) layerChoice.value = { ...layerChoice.value, routes: null };
+  });
 }
 
 export function toggleInSet<T>(sig: { value: Set<T> }, item: T) {

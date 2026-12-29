@@ -272,6 +272,28 @@ export function raiseSeaLines(m: LayerOrder): void {
   for (const id of [...LANE_LAYERS, ...ROUTE_LAYERS]) if (m.getLayer(id)) m.moveLayer(id);
 }
 
+/** The layers of the sea and country names, in the order of `NAME_STACK`: the first is the lowest. */
+export const NAME_LAYERS = ['names-seas-3', 'names-seas-2', 'names-seas-1', 'names-seas-0', ...COUNTRY_NAME_LAYERS] as const;
+
+/**
+ * Where the names stand among the lines. `over`: on top of the style, so that no lane or route covers a name (the opening view, where no asset
+ * is drawn and a reader finds the countries by their names). Otherwise their place of `NAME_STACK`: the sea names under the pipelines, the
+ * country names under the overland flows and the icons. Idempotent; the order of the names among themselves is kept.
+ */
+export function placeNames(m: LayerOrder, over: boolean): void {
+  const under = (ids: readonly string[]) => ids.find((id) => m.getLayer(id));
+  const seas = under(['infra-lines-casing', 'infra-names', ...LAND_FLOW_LAYERS, ICON_LAYER]);
+  const countries = under([...LAND_FLOW_LAYERS, ICON_LAYER]);
+  for (const id of NAME_LAYERS) {
+    if (!m.getLayer(id)) continue;
+    if (over) m.moveLayer(id);
+    else {
+      const before = id.startsWith('names-seas') ? seas : countries;
+      if (before) m.moveLayer(id, before);
+    }
+  }
+}
+
 /** The layer the overland flows are added under: the icons when they are there already, else the top of the style (their module then moves them). */
 export function landFlowBefore(m: Pick<LayerOrder, 'getLayer'>): string | undefined {
   return m.getLayer(ICON_LAYER) ? ICON_LAYER : undefined;

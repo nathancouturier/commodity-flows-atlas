@@ -125,7 +125,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'dropdown-layers',
         term: 'Map layers',
-        text: 'Switches turn layers of the map on and off, each with the description below.',
+        text: 'Switches turn layers of the map on and off. The opening view draws the lanes and the chokepoints; the descriptions below say when the others are drawn.',
         covers: 'dropdown:Map layers',
       },
       {

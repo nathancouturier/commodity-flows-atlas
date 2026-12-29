@@ -1,18 +1,20 @@
 /**
  * Freight routes layer: Baltic benchmark and other heavy-traffic routes drawn from
  * data/freight/routes.geo.json, coloured by vessel segment.
- * Visible when the "Freight routes" layer is on or the Freight tab is active.
+ * Which routes: every one on the Freight tab, and with a commodity chosen only those that carry it (lib/routeCargo.ts), unless "Show all
+ * routes" is on. When they are drawn at all is the layer's rule (lib/layerRules.ts).
  */
-import { effect } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import type { Feature, LineString } from 'geojson';
-import type { Route } from '../../types';
+import type { Route, Segment } from '../../types';
 import { registerLayerModule } from '../layers';
 import { flyToBounds, setLineSet, flyToLine, type LineFeatureProps } from '../controller';
-import { layers, routeVia, selection, vesselClasses } from '../../lib/store';
+import { allRoutes, commodity, layers, routeVia, selection, vesselClasses } from '../../lib/store';
 import { commodities, commodityMeta, sourceLabel, sources } from '../../lib/data';
 import { GROUP_LABEL, SEGMENT_COLOR, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
 import { escapeHtml as esc, fmt, pctText } from '../../lib/format';
 import { lowerName } from '../../lib/prices';
+import { routeCarries } from '../../lib/routeCargo';
 import { editionText, editionYear } from '../../lib/provenance';
 
 /**
@@ -21,6 +23,9 @@ import { editionText, editionYear } from '../../lib/provenance';
  * The legend draws the same widths.
  */
 export const ROUTE_W = { selected: 0.85, benchmark: 0.45, other: 0.3, generated: 0.12 };
+
+/** The vessel segments of the routes now drawn, for the legend. */
+export const routeSegments = signal<ReadonlySet<Segment>>(new Set());
 
 function routeLabel(r: Route): string {
   const share = r.shares?.[0];
@@ -45,15 +50,20 @@ registerLayerModule(() => {
     const vc = vesselClasses.value;
     // the Freight routes switch decides (Freight and a vessel-class pick switch it on)
     const on = layers.value.routes;
+    // with a commodity chosen, only the routes that carry it, unless the visitor asked for all of them
+    const k = allRoutes.value ? null : commodity.value;
     const sel = selection.value;
     const selId = sel?.kind === 'route' ? sel.id : null;
     const iso = sel?.kind === 'country' ? sel.id : null;
+    // a selected lane stands out from every route, as it does from the other lanes
+    const onLane = sel?.kind === 'lane';
     void [vesselClassList.value, commodities.value, sources.value];
     if (!iso) routeVia.value = null;
 
     const my = ++seq;
     if (!on && !selId) {
       setLineSet('routes', []);
+      routeSegments.value = new Set();
       if (iso) routeVia.value = new Set();
       return;
     }
@@ -74,6 +84,7 @@ registerLayerModule(() => {
           if (!isSel) {
             if (!on || r.discontinued) continue;
             if (!routeMatches(r, vc)) continue;
+            if (k && !routeCarries(r, k)) continue;
             // a selected country is isolated: only routes that load or discharge there
             if (iso && !routeTouches(r, iso)) continue;
           }
@@ -85,7 +96,7 @@ registerLayerModule(() => {
               kind: isAlt ? 'alt' : 'route',
               color: SEGMENT_COLOR[segmentOf(r.vclass)],
               w: isSel ? ROUTE_W.selected : r.benchmark ? ROUTE_W.benchmark : r.generated ? ROUTE_W.generated : ROUTE_W.other,
-              dim: !!selId && !isSel,
+              dim: onLane || (!!selId && !isSel),
               hl: isSel && !isAlt,
               dash: isAlt,
               // the selected route and a route of an unknown class stay solid; the others carry the dash pattern of their vessel segment
@@ -95,6 +106,7 @@ registerLayerModule(() => {
           });
         }
         setLineSet('routes', features);
+        routeSegments.value = new Set(features.map((f) => segmentOf(byId.get(f.properties.id.replace(/:alt$/, ''))!.vclass)));
         if (iso) routeVia.value = new Set(features.flatMap((f) => byId.get(f.properties.id.replace(/:alt$/, ''))?.via ?? []));
         // a new vessel-class selection frames all its routes
         const key = [...vc].sort().join(',');

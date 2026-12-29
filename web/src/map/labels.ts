@@ -1,7 +1,8 @@
 /**
  * Country and sea names on the map: symbol layers over the atlas's own glyph files (public/glyphs), added before any module
  * layer so that the lanes, routes and icons are drawn over the names; the module of the icons then raises the country
- * names, and the overland flows, above the asset names (`raiseAboveAssetNames`). The layers are not interactive: a click or a hover on a
+ * names, and the overland flows, above the asset names (`raiseAboveAssetNames`). While no asset is drawn, as on the opening view, the names
+ * are over the lanes and routes instead (`orderNames`). The layers are not interactive: a click or a hover on a
  * name is a click or a hover on the country under it.
  */
 import { effect } from '@preact/signals';
@@ -10,7 +11,7 @@ import type { FeatureCollection } from 'geojson';
 import { load } from '../lib/data';
 import { choroInfo, historyOpen, layers, panelCollapsed, priceDrawer, selection, sheetSnap } from '../lib/store';
 import type { CountryMeta } from '../types';
-import { COUNTRY_NAME_LAYERS, ICON_LAYER, LABEL_COLOR, LABEL_ON_FILL, LAND_FLOW_LAYERS, OVERLAYS, OVERLAYS_WATCHED, countryEdgeNames, countryFilter, countryPoints, labelLayerSpecs, moveUnder, namesAtEdge, oceanEdgeNames, overlayRects, seaFilter, seaPoints } from './labelRules';
+import { COUNTRY_NAME_LAYERS, ICON_LAYER, LABEL_COLOR, LABEL_ON_FILL, LAND_FLOW_LAYERS, OVERLAYS, OVERLAYS_WATCHED, countryEdgeNames, countryFilter, countryPoints, labelLayerSpecs, moveUnder, namesAtEdge, oceanEdgeNames, overlayRects, placeNames, seaFilter, seaPoints } from './labelRules';
 import type { EdgeName, Rect, Sea } from './labelRules';
 
 const SOURCE = 'names-countries';
@@ -39,6 +40,7 @@ export function installLabels(m: MLMap) {
   m.on('moveend', () => leaveOutCut(m));
   m.on('resize', () => leaveOutCut(m));
   watchOverlays(m);
+  effect(() => placeNames(m, !layers.value.infrastructure));
   // the rows of the index file, not the signal of the pages: that one holds the European Union as a row of its own
   load<CountryMeta[]>('countries/index.json')
     .then((list) => {
@@ -147,6 +149,11 @@ function watchOverlays(m: MLMap) {
  */
 export function raiseAboveAssetNames(m: MLMap, before: string) {
   moveUnder(m, [...COUNTRY_NAME_LAYERS, ...LAND_FLOW_LAYERS], before);
+}
+
+/** Puts the names where they belong once a module has added its lines or its icons: over the lines while no asset is drawn, else under them. */
+export function orderNames(m: MLMap) {
+  placeNames(m, !layers.peek().infrastructure);
 }
 
 /** While a colouring is on the country names are drawn in the paint of `LABEL_ON_FILL`; switched off, they go back to `LABEL_COLOR`. */
