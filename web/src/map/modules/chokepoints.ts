@@ -215,8 +215,9 @@ registerLayerModule((m: MLMap) => {
         const ring = (on: boolean) => under.forEach(({ el }) => el.classList.toggle('cp-alert', on));
         playOnce({
           ms: pulseMs(under.length),
-          // the markers are there before the land: a ring that opens over an empty sea says nothing. And one movement after the other: the lanes first
-          inSight: () => m.isSourceLoaded('countries') && !lanesDrawing(),
+          // the markers are there before the land: a ring that opens over an empty sea says nothing. And one movement after the other: the lanes
+          // first, then the routes, which may still be on their way when the drawing of the lanes was ended before its time
+          inSight: () => m.isSourceLoaded('countries') && !lanesDrawing() && (!m.getSource('ls-routes') || m.isSourceLoaded('ls-routes')),
           wait: PULSE_WAIT_MS,
           draw: () => ring(true),
           end: () => ring(false),

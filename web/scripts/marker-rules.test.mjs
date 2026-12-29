@@ -193,7 +193,12 @@ test('on the page: the passages wait while lanes are drawn, also when these bega
   s.map.land = true;
   for (let i = 0; i < 230; i++) s.page.frame();
   assert.deepEqual(s.pulsing(), {}, 'one movement after the other');
+  // on a slow device the drawing ends early, and the lines of the routes may still be on their way
   s.map.drawing = false;
+  s.map.routes = false;
+  s.page.frame();
+  assert.deepEqual(s.pulsing(), {}, 'the routes too');
+  s.map.routes = true;
   s.page.frame();
   assert.deepEqual(s.pulsing(), PULSING);
 
