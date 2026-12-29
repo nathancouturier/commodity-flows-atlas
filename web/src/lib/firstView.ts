@@ -8,6 +8,9 @@ import { load } from './data';
 import { firstViewFiles, type StartState } from './firstViewPlan';
 import { commodity, family, priceDrawer, rfDest, rfOrigin, routeFinderOpen, selection, vesselClasses, year } from './store';
 
+/** The asset files (data/infrastructure/<name>.geojson), the names of `FILES` in map/modules/infrastructure.ts: a test compares the two. */
+export const INFRA_FILES = ['mines', 'smelters', 'ports', 'fields', 'refineries', 'lng', 'pipelines', 'storage'];
+
 /** The state the address put the store in, read without subscribing (the store applies the address when it is imported). */
 function startState(): StartState {
   return {
@@ -25,7 +28,7 @@ export function prefetchFirstView(): void {
   try {
     // every request is made now, none waits for another; a failure is left to the layer that asks for the file later (a failed load
     // is forgotten, so a layer asks again, except for the lane overview, which `loadFailed` tells the layer is down)
-    for (const path of firstViewFiles(startState())) load<unknown>(path).catch(() => undefined);
+    for (const path of firstViewFiles(startState(), INFRA_FILES)) load<unknown>(path).catch(() => undefined);
   } catch {
     /* a prefetch never stops the page */
   }

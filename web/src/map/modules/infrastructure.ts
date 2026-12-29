@@ -2,9 +2,8 @@
  * Infrastructure layer: mines, smelters, ports, storage hubs, fields, refineries, LNG terminals (icons)
  * and pipelines (lines), from data/infrastructure/*.geojson.
  *
- * - drawn with a commodity or a country chosen, or from the zoom INFRA_MINZOOM (lib/layerRules.ts); the files are asked for then
  * - filters: commodity (feature.k), infrastructure types (side panel), selected country
- * - every asset is drawn at its true position; icons at the same place simply overlap
+ * - every asset is drawn at its true position at every zoom; icons at the same place simply overlap
  * - hover tooltip with operator, capacity, output and source; click selects the asset (InfraView)
  * - History: an asset that opens after the selected year is drawn dimmed (never hidden), and a status dated
  *   after that year is not applied
@@ -304,7 +303,7 @@ registerLayerModule((m) => {
   ['infra-pts-all', 'infra-pts-sel'].forEach(registerPointLayer);
 
   // ---- interaction
-  /** the assets by key: filled when the layer first draws, since the opening view asks for none of their files */
+  /** the assets by key: filled when the layer first draws */
   let byKey = new Map<string, InfraFeature>();
   for (const layer of hitLayers) {
     m.on('mousemove', layer, (e) => {

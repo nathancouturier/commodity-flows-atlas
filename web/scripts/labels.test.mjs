@@ -683,7 +683,7 @@ test('the size of a country name at a zoom is the layer\'s interpolation, flat o
 });
 
 test('the edge rule runs when the camera comes to rest and when the canvas is resized, never during a move, and sets a filter only when the list changes', () => {
-  assert.ok(/m\.on\('moveend', \(\) => leaveOutCut\(m\)\);/.test(labelsSrc));
+  assert.ok(/m\.on\('moveend', \(\) => \{[^}]*\n\s*leaveOutCut\(m\);\n\s*\}\);/.test(labelsSrc));
   assert.ok(/m\.on\('resize', \(\) => leaveOutCut\(m\)\);/.test(labelsSrc));
   assert.ok(!/\.on\('(move|movestart|zoom|zoomstart|drag|render|data|sourcedata|idle|rotate|pitch)'/.test(labelsSrc), 'no handler of a move in progress');
   assert.equal((labelsSrc.match(/\.on\(/g) ?? []).length, 2, 'two handlers, no other');
@@ -806,7 +806,7 @@ test('the specs add the country layers from the smallest to the largest and the 
   assert.deepEqual(COUNTRY_NAME_LAYERS, countryLayerSpecs().map((l) => l.id), 'the smallest first, so the largest ends on top');
 });
 
-test('while no asset is drawn the names are over every line, the countries over the seas; with the assets they go back to their place in the stack', () => {
+test('on the opening view the names are over every line and icon, the countries over the seas; with a commodity, a country or a close map they go back to their place in the stack', () => {
   const steps = { names: installNames, land: installLand, infra: installInfra };
   for (const order of [['names', 'land', 'infra'], ['names', 'infra', 'land']]) {
     const st = fakeStyle();
@@ -828,11 +828,13 @@ test('while no asset is drawn the names are over every line, the countries over 
   for (const spec of labelLayerSpecs()) st.addLayer(spec.id);
   placeNames(st, false);
   assert.deepEqual(st.ids, [...NAME_LAYERS]);
-  // the lanes and the icons are put in place first, then the names; and the names follow the switch and the rule of the assets
+  // the lanes and the icons are put in place first, then the names; and the names follow what is chosen, and the zoom of the asset names
   assert.match(controllerSrc, /raiseSeaLines\(m\);\n\s*orderNames\(m\);/);
   assert.match(infraSrc, /raiseSeaLines\(m\);\n\s*orderNames\(m\);/);
-  assert.match(labelsSrc, /effect\(\(\) => placeNames\(m, !layers\.value\.infrastructure\)\);/);
-  assert.match(labelsSrc, /placeNames\(m, !layers\.peek\(\)\.infrastructure\);/);
+  assert.ok(labelsSrc.includes("const over = computed(() => commodity.value === null && selection.value?.kind !== 'country' && !close.value);"));
+  assert.match(labelsSrc, /m\.on\('moveend', \(\) => \{\n\s*close\.value = m\.getZoom\(\) >= ASSET_LABEL_MINZOOM;/);
+  assert.match(labelsSrc, /effect\(\(\) => placeNames\(m, over\.value\)\);/);
+  assert.match(labelsSrc, /placeNames\(m, over\.peek\(\)\);/);
 });
 
 test('moveUnder puts the layers it finds under the one named, in order, and skips the others; asking again changes nothing', () => {
@@ -1018,8 +1020,8 @@ test('METHODOLOGY counts the entries of NAME_FIX as the builder has them, and sa
   // an abbreviation that stays Natural Earth's is a row of the index that NAME_FIX does not hold
   const fixed = new Set(entries.map((m) => m[1]));
   assert.ok(index.some((c) => c.name === 'Antigua and Barb.' && !fixed.has(c.c)), 'the example of an abbreviation that is Natural Earth\'s');
-  // over the lanes while no asset is drawn, under them once the assets are
-  assert.ok(md.includes('While no asset is drawn, as on the opening view, the names of the countries and the seas are over the lanes and the routes'));
+  // over the lines and the icons on the opening view, under them once something is chosen or the map is close
+  assert.ok(md.includes(`On the opening view, and until a commodity or a country is chosen or the map is at zoom ${ASSET_LABEL_MINZOOM}, where the names of the assets begin, the names of the countries and the seas are over the lanes, the routes and the icons`));
   assert.ok(md.includes('and a name is covered by those that cross it'));
 });
 

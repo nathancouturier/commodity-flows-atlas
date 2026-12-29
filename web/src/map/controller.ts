@@ -12,8 +12,7 @@ import { installLabels, orderNames } from './labels';
 import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
 import { load, countryName, countries } from '../lib/data';
-import { INFRA_MINZOOM } from '../lib/layerRules';
-import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, mapZoomedIn, panelCollapsed, select, selection } from '../lib/store';
+import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
 import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
@@ -143,12 +142,6 @@ export function initMap(container: HTMLElement): MLMap | null {
   const syncScale = () => map!.getContainer().classList.toggle('scale-on', map!.getZoom() >= SCALE_MIN_ZOOM);
   map.on('zoom', syncScale);
   syncScale();
-  // with nothing chosen, the assets are drawn from a zoom of their own (lib/layerRules.ts)
-  const syncAssets = () => {
-    mapZoomedIn.value = map!.getZoom() >= INFRA_MINZOOM;
-  };
-  map.on('zoom', syncAssets);
-  syncAssets();
   // a phone turned on its side, a desktop window made narrower: the floor follows the canvas, and a camera that is
   // still where the atlas put it is put there again for the new canvas (once the visitor or a page moved it, a resize
   // leaves it alone)

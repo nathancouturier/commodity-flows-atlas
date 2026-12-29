@@ -27,8 +27,9 @@ function namesIn(text, decl) {
   return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
 
-/** The asset files the layer asks for (the private FILES of its module). */
+/** The asset files the layer asks for (the private FILES of its module): the plan's list is compared with it. */
 const layerAssets = () => namesIn(src('map/modules/infrastructure.ts'), 'const FILES');
+const planInfra = () => namesIn(src('lib/firstView.ts'), 'export const INFRA_FILES');
 
 /** The default start, and the starts that differ from it by one key. */
 const DEFAULT = { family: 'all', commodity: null, selection: false, year: null, vessels: 0, finder: false, prices: false };
@@ -43,31 +44,34 @@ const ONE_KEY = {
 };
 const start = (change = {}) => ({ ...DEFAULT, ...change });
 
-test('the default start asks for the map base, then the overview lanes in one file, and no lane file', () => {
-  const files = firstViewFiles(DEFAULT);
-  assert.deepEqual(files, ['geo/countries.topo.json', 'geo/seas.json', 'freight/lanes-overview.json']);
+test('the default start asks for the map base, the overview lanes in one file, then one file per asset name, in that order, and no lane file', () => {
+  const files = firstViewFiles(DEFAULT, planInfra());
+  assert.deepEqual(files, [
+    'geo/countries.topo.json',
+    'geo/seas.json',
+    'freight/routes.geo.json',
+    'freight/lanes-overview.json',
+    ...layerAssets().map((t) => `infrastructure/${t}.geojson`),
+  ]);
+  assert.equal(new Set(files).size, files.length, 'a path is listed twice');
+  assert.equal(files.length, MAP_FILES.length + 1 + layerAssets().length);
   assert.ok(!files.some((f) => f.startsWith('freight/lanes/')), 'a lane file of a group is asked for at the start');
 });
 
-test('the default start asks for no route line and no asset: its layers do not draw them, and each layer asks for its own files when it does', () => {
+test('the default start draws every layer, which is why it asks for the files of each; a layer asks for its own files only when it draws', () => {
   const none = { flows: null, routes: null, chokepoints: null, infrastructure: null };
-  const drawn = drawnLayers({ family: 'all', commodity: null, country: false, vessels: 0, zoomedIn: false, allRoutes: false, choice: none });
-  assert.deepEqual([drawn.routes, drawn.infrastructure], [false, false]);
-  assert.ok(!firstViewFiles(DEFAULT).some((f) => f === 'freight/routes.geo.json' || f.startsWith('infrastructure/')));
+  assert.ok(Object.values(drawnLayers({ family: 'all', choice: none })).every(Boolean));
   // the assets: asked for inside the effect of the layer, after its test of the switch, and nowhere at load
   const infra = src('map/modules/infrastructure.ts');
-  assert.ok(layerAssets().length > 0);
-  assert.match(infra, /`infrastructure\/\$\{f\}\.geojson`/);
   assert.ok(infra.indexOf('loadInfra().then(') > infra.indexOf('if (!on && !selInfra) {'), 'the first call is behind the switch');
   assert.equal((infra.match(/loadInfra\(\)/g) ?? []).length, 2, 'its declaration and that call');
   // the route lines: behind the switch too
   const routes = src('map/modules/routes.ts');
   assert.ok(routes.indexOf('loadRouteGeo()') > routes.indexOf('if (!on && !selId) {'));
-  assert.ok(src('lib/freight.ts').includes("'freight/routes.geo.json'"));
 });
 
 test('every file of the default plan exists under data/, except the overview file, which the build writes: that one is checked against the generator\'s output', () => {
-  const files = firstViewFiles(DEFAULT);
+  const files = firstViewFiles(DEFAULT, planInfra());
   for (const f of files.filter((x) => x !== LANE_OVERVIEW_FILE)) assert.ok(fs.existsSync(path.join(dataDir, f)), `data/${f} is missing`);
   // the overview file is not under data/ (it is not tracked); the build makes it in the build folder, at the address the plan asks for
   assert.ok(files.includes(LANE_OVERVIEW_FILE));
@@ -96,10 +100,18 @@ test('the overview file of the plan is the address the loader and the layer use'
   assert.match(src('lib/firstView.ts'), /load<unknown>\(path\)/);
 });
 
-test('the map files of the plan are the paths the map and the names ask for', () => {
+test('the asset names of the plan are the names the infrastructure layer asks for', () => {
+  assert.deepEqual(planInfra(), layerAssets());
+  assert.ok(planInfra().length > 0);
+  // the layer builds its paths from the same pattern
+  assert.match(src('map/modules/infrastructure.ts'), /`infrastructure\/\$\{f\}\.geojson`/);
+});
+
+test('the map files of the plan are the paths the map, the names and the route lines ask for', () => {
   assert.ok(src('map/controller.ts').includes("'geo/countries.topo.json'"));
   assert.ok(src('map/labels.ts').includes("'geo/seas.json'"));
-  assert.deepEqual([...MAP_FILES], ['geo/countries.topo.json', 'geo/seas.json']);
+  assert.ok(src('lib/freight.ts').includes("'freight/routes.geo.json'"));
+  assert.deepEqual([...MAP_FILES], ['geo/countries.topo.json', 'geo/seas.json', 'freight/routes.geo.json']);
 });
 
 test('the lane files the overview is made from follow the pattern of the loader, and every group of the overview has a file', () => {
@@ -118,13 +130,18 @@ test('isDefaultStart is true for the default and false for each key alone', () =
 test('every other start asks for the map base or nothing, never a lane or an asset file', () => {
   const expected = OTHER_STARTS_ASK ? [...MAP_FILES] : [];
   for (const [name, change] of Object.entries(ONE_KEY)) {
-    const files = firstViewFiles(start(change));
+    const files = firstViewFiles(start(change), planInfra());
     assert.deepEqual(files, expected, name);
     assert.ok(!files.some((f) => f.startsWith('freight/lanes/') || f.startsWith('infrastructure/')), name);
   }
   // several keys together are no more of a default
   const all = start({ family: 'metals', commodity: 'copper', selection: true, year: 2016, vessels: 2, finder: true, prices: true });
-  assert.deepEqual(firstViewFiles(all), expected);
+  assert.deepEqual(firstViewFiles(all, planInfra()), expected);
+});
+
+test('the plan asks for nothing that is not a path of a layer, whatever the lists it is given', () => {
+  assert.deepEqual(firstViewFiles(DEFAULT, []), [...MAP_FILES, LANE_OVERVIEW_FILE]);
+  assert.deepEqual(firstViewFiles(DEFAULT, ['t']), [...MAP_FILES, LANE_OVERVIEW_FILE, 'infrastructure/t.geojson']);
 });
 
 test('the first view stores nothing in the browser', () => {

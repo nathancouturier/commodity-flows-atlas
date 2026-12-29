@@ -31,13 +31,18 @@ The owner asked for nine blocks of corrections, committed in this order, one com
 |---|---|---|
 | 1 | Hormuz: a count of ships seen on AIS is not the whole traffic | done |
 | 2 | The author's name | done |
-| 3 | Map: routes of the selected commodity, a lighter opening view | done |
+| 3 | Map: routes of the selected commodity, a lighter opening view (every layer again since, see below) | done |
 | 4 | Price chart: a taller plot | done |
 | 5 | Owners of the mines, refineries and fields, each with a year | done |
 | 6 | Voyage calculator: the four Baltic speeds, a commission field | done |
 | 7 | Ports of the lanes | next |
 | 8 | Sea or land in Europe | |
 | 9 | Texts, search, companies, previews, this file cut to one page | |
+
+**The opening view draws every layer again.** After the twenty-second release the owner asked, on 29 December 2026, that
+everything is shown by default. Done on the branch after block 6: the flows, the freight routes, the passages and the
+infrastructure are on at the start. While nothing is selected, the names of the countries stand over the lines and the icons, so
+that they can be read. The rest of block 3 stays: a commodity brings its own routes, "Show all routes" adds the others.
 
 **Where to resume:** the first block above that is not done. A rebuild of the lanes needs the files of `raw/usda`, `raw/eia` and
 `raw/usgs`: `python pipeline/annual/restore_raw.py` takes them from the artifact `raw-annual` of the monthly job (without them the
@@ -56,7 +61,7 @@ sands; the entry of the trade press names one more page, that of a shipbroker wh
 2. **Author.** "Built by Nathan Couturier" stands on every page, with two links; the licence names the author.
 3. **Map.** The opening view draws the largest seaborne lanes and the passages (this replaces the earlier choice of the
    owner of showing every layer); a commodity brings its own routes, and iron ore shows its 12 active routes and no tanker
-   line. The opening view asks for 20 files instead of 29.
+   line. The opening view asks for 20 files instead of 29. (The owner asked for every layer again the same day: see above.)
 4. **Price chart.** The plot is 252 px high at 1366 x 768 and 264 px at 1440 x 900; it was 72 px with one series.
 5. **Owners.** Every asset that names an owner has the year of its page, or the month it was read, and the validator
    refuses one without. A new check refuses a company list and a site list that name different owners for the same mine.

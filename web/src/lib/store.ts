@@ -2,7 +2,7 @@
  * Global UI state, as Preact signals. Components read `.value` and re-render
  * automatically; the map subscribes with `effect()`.
  *
- * Progressive disclosure: the opening view draws the largest lanes and the passages; the other layers come with a choice (lib/layerRules.ts).
+ * Every layer is drawn at the start; each one is a switch under "Map layers" (lib/layerRules.ts).
  */
 import { signal, computed, batch, effect } from '@preact/signals';
 import type { Family, InfraType } from '../types';
@@ -31,12 +31,10 @@ export type Selection =
 
 export const family = signal<FamilyFilter>('all');
 export const commodity = signal<string | null>(null);
-/** What the visitor chose with the switch of each layer; null until then, and the rule of the view decides (lib/layerRules.ts). */
+/** What the visitor chose with the switch of each layer; null until then, and the rule of the layer decides (lib/layerRules.ts). */
 export const layerChoice = signal<LayerChoice>({ flows: null, routes: null, chokepoints: null, infrastructure: null });
 /** The "Show all routes" switch: every freight route, whatever the commodity chosen. */
 export const allRoutes = signal(false);
-/** The camera is close enough for the assets to be drawn with nothing chosen (map/controller.ts sets it). */
-export const mapZoomedIn = signal(false);
 export const metric = signal<Metric>('none');
 /** Infrastructure types the user switched off (empty = every type shown, the default). */
 export const infraHidden = signal<Set<InfraType>>(new Set());
@@ -54,17 +52,9 @@ export const panelCollapsed = signal(false);
 
 export const detailOpen = computed(() => selection.value !== null);
 
-const layerState = (): LayerState => ({
-  family: family.value,
-  commodity: commodity.value,
-  country: selection.value?.kind === 'country',
-  vessels: vesselClasses.value.size,
-  zoomedIn: mapZoomedIn.value,
-  allRoutes: allRoutes.value,
-  choice: layerChoice.value,
-});
+const layerState = (): LayerState => ({ family: family.value, choice: layerChoice.value });
 let drawnNow: Record<LayerId, boolean> | null = null;
-/** The layers the map draws now. The same answer is the same object: a page or a zoom that changes no layer runs no reader again. */
+/** The layers the map draws now. The same answer is the same object: a tab that changes no layer runs no reader again. */
 export const layers = computed<Record<LayerId, boolean>>(() => {
   const next = drawnLayers(layerState());
   const same = drawnNow !== null && LAYER_IDS.every((id) => drawnNow![id] === next[id]);

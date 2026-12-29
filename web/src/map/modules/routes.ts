@@ -2,7 +2,7 @@
  * Freight routes layer: Baltic benchmark and other heavy-traffic routes drawn from
  * data/freight/routes.geo.json, coloured by vessel segment.
  * Which routes: every one on the Freight tab, and with a commodity chosen only those that carry it (lib/routeCargo.ts), unless "Show all
- * routes" is on. When they are drawn at all is the layer's rule (lib/layerRules.ts).
+ * routes" is on.
  */
 import { effect, signal } from '@preact/signals';
 import type { Feature, LineString } from 'geojson';

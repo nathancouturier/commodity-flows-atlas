@@ -276,8 +276,8 @@ export function raiseSeaLines(m: LayerOrder): void {
 export const NAME_LAYERS = ['names-seas-3', 'names-seas-2', 'names-seas-1', 'names-seas-0', ...COUNTRY_NAME_LAYERS] as const;
 
 /**
- * Where the names stand among the lines. `over`: on top of the style, so that no lane or route covers a name (the opening view, where no asset
- * is drawn and a reader finds the countries by their names). Otherwise their place of `NAME_STACK`: the sea names under the pipelines, the
+ * Where the names stand among the lines and the icons. `over`: on top of the style, so that no lane, route or icon covers a name (the opening
+ * view, where a reader finds the countries by their names). Otherwise their place of `NAME_STACK`: the sea names under the pipelines, the
  * country names under the overland flows and the icons. Idempotent; the order of the names among themselves is kept.
  */
 export function placeNames(m: LayerOrder, over: boolean): void {
