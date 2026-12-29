@@ -99,7 +99,7 @@
   },
   "lanes-by-air": {
    "st": "na",
-   "t": "These metals move mostly by air, so the atlas draws no sea lanes for them."
+   "t": "The atlas gives these metals no transport mode, since much of the trade may go by air: it draws no sea lanes for them."
   },
   "lanes-gas": {
    "st": "na",

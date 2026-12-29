@@ -1,0 +1,59 @@
+/* the first part of a passage page: the countries of its cargo (what has to cross it, the solid bar; what may, the light one behind it) and its largest lanes */
+.pc-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 68px 60px;
+  align-items: center;
+  gap: 8px;
+}
+.pc-row.pc-one {
+  grid-template-columns: 18px minmax(0, 1fr) 68px;
+}
+.pc-head {
+  padding: 0 4px 3px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.pc-head > :nth-child(n + 3) {
+  text-align: right;
+}
+.pc-track {
+  display: grid;
+}
+.pc-track > * {
+  grid-area: 1 / 1;
+}
+.pc-may {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--bar-color, var(--accent));
+  opacity: 0.35;
+}
+.pc-hi {
+  color: var(--ink-2);
+}
+.pc-note {
+  margin-bottom: 6px;
+}
+.pc-foot {
+  min-height: 28px;
+}
+.pc-note + .table-caveat,
+.table-caveat + .pc-head {
+  margin-top: 6px;
+}
+.pc-lane-head {
+  margin-top: 0;
+}
+.lt-list + .pc-lane-head,
+div + div > .pc-lane-head {
+  margin-top: 8px;
+}
+.pc-route {
+  color: var(--ink-0);
+}
+/* the measure of the weekly chart, above it: the title of the block is a button of its own */
+.pw-measure {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}

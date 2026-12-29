@@ -7,8 +7,8 @@
  *    (`$.exports`, `$.balance`, `$.basket.exports.rows`: a place with no `[]`), as everywhere. What the rows hold (a
  *    place with `[]`: `$.exports[].hv`, the histories of the rows) is not judged per file: a source that revises one
  *    row to zero takes that row out of a profile, and its whole history with it, which in a profile of a few rows is
- *    more than a tenth of the histories and would discard the whole monthly update (16 December 2026: the December
- *    edition of the PSD file, one row of Ethiopia). The row that leaves is judged by the list of rows. Instead each
+ *    more than a tenth of the histories and would refuse the new edition (16 December 2026: the December edition of
+ *    the PSD file, one row of Ethiopia). The row that leaves is judged by the list of rows. Instead each
  *    nested place is judged once over the folder (compareProfileFolder): the sum of its entries over all the profiles
  *    of the last commit against the sum over all the profiles of the working tree, so that histories cut short or
  *    dropped across the board are still refused. Every other family keeps the row rule per file and per place,

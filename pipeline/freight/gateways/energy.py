@@ -236,8 +236,8 @@ G = {
         ("TTPTF", "caribbean", {"lng"}, "load", "giignl-2026", GIIGNL + "17", None),
     ],
     "AGO": [
-        ("AOSZA", "waf", {"lng"}, "load", "giignl-2026", GIIGNL + "17", None),
-        ("AOCAB", "waf", {"crude"}, "load", "wikipedia", WP + "Cabinda_(city)", "The page says Cabinda 'serves as one of Angola's main oil ports', near rich offshore oil reserves"),
+        ("AOSZA", "c-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "17", None),
+        ("AOCAB", "c-africa", {"crude"}, "load", "wikipedia", WP + "Cabinda_(city)", "The page says Cabinda 'serves as one of Angola's main oil ports', near rich offshore oil reserves"),
     ],
     "MOZ": [
         ("MZCSL", "e-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "19", "Floating plant offshore Cabo Delgado; no port of the searoute list within 150 km"),
@@ -378,12 +378,12 @@ G = {
         ("BNLUM", "sea", {"lng"}, "load", "giignl-2026", GIIGNL + "19", "Brunei LNG, Lumut (five trains in the report's table)"),
     ],
     "GNQ": [
-        ("GQSSG", "waf", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "EG LNG, Bioko island (nearest port: Malabo)"),
+        ("GQSSG", "c-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "EG LNG, Bioko island (nearest port: Malabo)"),
     ],
     # LNG export plants of the atlas's layer (data/infrastructure/lng.geojson) that had no load row (package FE4c): the page
     # of the report is that of the feature.
     "CMR": [
-        ("CMKBI", "waf", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "Kribi (FLNG) in the report's table, moored off Kribi (the layer's point is the town)"),
+        ("CMKBI", "c-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "Kribi (FLNG) in the report's table, moored off Kribi (the layer's point is the town)"),
     ],
     "PER": [
         ("PECAZ", "wcsa", {"lng"}, "load", "giignl-2026", GIIGNL + "19", "Peru LNG in the report's table, Pampa Melchorita (nearest port of the searoute list: Cerro Azul, 26 km up the coast)"),

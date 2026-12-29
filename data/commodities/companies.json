@@ -4053,14 +4053,16 @@
    },
    {
     "name": "COFCO International",
-    "hq": "CHN",
+    "hq": "CHE",
     "role": "trader",
     "own": "state",
-    "parent": "COFCO",
-    "detail": "Trading arm of the state-owned COFCO group (Beijing)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/COFCO_Group",
-    "read": "2026-11"
+    "parent": "COFCO (June 2025)",
+    "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+    "detail": "Trading arm of the state-owned COFCO group of China, head office in Geneva; sold 82.1 Mt of grains and oilseeds in 2025",
+    "s": "trade-press",
+    "url": "https://ukragroconsult.com/en/news/cofco-cuts-supply-chain-emissions-for-corn-and-soybeans/",
+    "y": 2025,
+    "read": "2026-12"
    },
    {
     "name": "Demetra Holding (Demetra Trading)",
@@ -4169,14 +4171,16 @@
    },
    {
     "name": "COFCO International",
-    "hq": "CHN",
+    "hq": "CHE",
     "role": "trader",
     "own": "state",
-    "parent": "COFCO",
-    "detail": "Trading arm of the state-owned COFCO group (Beijing)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/COFCO_Group",
-    "read": "2026-11"
+    "parent": "COFCO (June 2025)",
+    "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+    "detail": "Trading arm of the state-owned COFCO group of China, head office in Geneva; sold 82.1 Mt of grains and oilseeds in 2025",
+    "s": "trade-press",
+    "url": "https://ukragroconsult.com/en/news/cofco-cuts-supply-chain-emissions-for-corn-and-soybeans/",
+    "y": 2025,
+    "read": "2026-12"
    },
    {
     "name": "Amaggi",
@@ -4287,14 +4291,16 @@
    },
    {
     "name": "COFCO International",
-    "hq": "CHN",
+    "hq": "CHE",
     "role": "trader",
     "own": "state",
-    "parent": "COFCO",
-    "detail": "Trading arm of the state-owned COFCO group (Beijing)",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/COFCO_Group",
-    "read": "2026-11"
+    "parent": "COFCO (June 2025)",
+    "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+    "detail": "Trading arm of the state-owned COFCO group of China, head office in Geneva; sold 82.1 Mt of grains and oilseeds in 2025",
+    "s": "trade-press",
+    "url": "https://ukragroconsult.com/en/news/cofco-cuts-supply-chain-emissions-for-corn-and-soybeans/",
+    "y": 2025,
+    "read": "2026-12"
    },
    {
     "name": "Amaggi",
@@ -4364,14 +4370,16 @@
    },
    {
     "name": "COFCO International",
-    "hq": "CHN",
+    "hq": "CHE",
     "role": "processor",
     "own": "state",
-    "parent": "COFCO",
-    "detail": "Crusher in Brazil and China; trading arm of the state-owned COFCO group",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/COFCO_Group",
-    "read": "2026-11"
+    "parent": "COFCO (June 2025)",
+    "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+    "detail": "Trading arm of the state-owned COFCO group of China, head office in Geneva; its plant at Rondonópolis (Brazil) crushes about 4,500 t of soybeans a day (April 2026), to be doubled by early 2028",
+    "s": "trade-press",
+    "url": "https://macaonews.org/news/lusofonia/cofco-soybeans-brazil/",
+    "y": 2026,
+    "read": "2026-12"
    },
    {
     "name": "Louis Dreyfus Company",
@@ -4441,14 +4449,16 @@
    },
    {
     "name": "COFCO International",
-    "hq": "CHN",
+    "hq": "CHE",
     "role": "processor",
     "own": "state",
-    "parent": "COFCO",
-    "detail": "Crusher in Brazil and China; trading arm of the state-owned COFCO group",
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/COFCO_Group",
-    "read": "2026-11"
+    "parent": "COFCO (June 2025)",
+    "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+    "detail": "Trading arm of the state-owned COFCO group of China, head office in Geneva; its plant at Rondonópolis (Brazil) crushes about 4,500 t of soybeans a day (April 2026), to be doubled by early 2028",
+    "s": "trade-press",
+    "url": "https://macaonews.org/news/lusofonia/cofco-soybeans-brazil/",
+    "y": 2026,
+    "read": "2026-12"
    },
    {
     "name": "Patanjali Foods (formerly Ruchi Soya)",

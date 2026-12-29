@@ -6,21 +6,21 @@
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
    "v": 26.757,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
+   "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)"
   },
   "exports": {
    "v": 9.894,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"
+   "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)"
   },
   "seaborne": {
    "v": 7.71,
@@ -313,7 +313,7 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "n": "USDA PSD, Cotton, cotton production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -772,7 +772,7 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "n": "USDA PSD, Cotton, cotton domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -1011,7 +1011,7 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "n": "USDA PSD, Cotton, cotton exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -1350,7 +1350,7 @@
     "v": 0.0002
    }
   ],
-  "n": "USDA PSD, Cotton, cotton imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+  "n": "USDA PSD, Cotton, cotton imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD lists the EU members one by one for this commodity; local marketing years, which start in different months by country; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -1797,7 +1797,7 @@
       "v": 0.0002
      }
     ],
-    "n": "USDA PSD, Cotton, cotton ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)",
+    "n": "USDA PSD, Cotton, cotton ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)",
     "rel": "2026-12",
     "yk": "forecast"
    }

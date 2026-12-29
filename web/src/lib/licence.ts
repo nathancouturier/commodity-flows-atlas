@@ -49,6 +49,15 @@ export function licenceAllows(text: string | null | undefined): boolean {
   return PERMISSION.some((p) => p.re.test(t));
 }
 
+/** The words of a publisher that refuses the reproduction of its content, as the registry quotes them. */
+const REFUSAL = /\bprohibited without prior consent\b|\bno part of this (?:publication|site) may be reproduced\b|\bmay not be reproduced\b/i;
+
+/** True when the licence text quotes a refusal and leaves nothing to confirm: the terms are known (GIIGNL's annual report), so a page does not say that they are "not confirmed". */
+export function licenceForbids(text: string | null | undefined): boolean {
+  const t = text ?? '';
+  return REFUSAL.test(t) && !/terms to be confirmed/i.test(t) && !licenceAllows(t);
+}
+
 /** The licence's short name ("Public domain", "CC BY 4.0"), or the first words of the text when it names none. */
 export function licenceShort(text: string | null | undefined): string {
   const t = (text ?? '').trim();

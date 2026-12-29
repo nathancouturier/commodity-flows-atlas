@@ -4,6 +4,7 @@ Monthly update of the yearly/monthly sources and of the data built from them
 
     python pipeline/annual/update_annual.py [--only usda-psd,usgs-mcs,eia-intl,baci,faostat-wna]
                                             [--no-process] [--baci-check-only]
+    python pipeline/annual/update_annual.py --put-back-downloads RESULT      (the job, after its finish action: see below)
 
 The scheduled job runs it with --baci-check-only: the BACI refresh (a 2.4 GB download from a site that has refused a
 cloud runner) is done by hand on a local machine once a year (docs/UPDATING.md); the job only reads the version CEPII
@@ -26,6 +27,31 @@ builders read: common/inputs.py) before it replaces the previous file; otherwise
 failure is recorded. Each source has its own time limit (SOURCE_MIN), so that one hung download cannot use the time of
 the others and of the rebuild.
 
+One source at a time, so that a refusal by the data checks costs the source at fault and no other. The turn of a source: its
+files in raw/, every path the builders of the job write (OWNED) and the status files are copied aside; the source is read; when
+its files changed, the builders that depend on it run, then the two data checks of the finish action
+(web/scripts/validate-data.mjs, then web/scripts/guard-data.mjs against the last commit, with the DATA_GUARD of the run) read the
+whole tree. They pass: the turn is kept and the next source starts from it. They refuse: everything the turn wrote is put back,
+byte for byte, the previous download with it, and the refusal is recorded for that source alone, with the finding of the checks
+("update discarded: ...", counted in ``discards``). The next run reads the source again: its recorded file is the old one.
+  * A builder that fails on the new files of a source takes that source back in the same way; the failure is the source's own, names
+    the builder, and opens its issue at once. Two failures stay on the name of their step and take nothing back: build-coverage
+    (its previous file is kept) and build-monthly (the monthly energy series, exit status 3 of build_commodities.py).
+  * Builds that an earlier run left to do (a step that failed, an update that was dropped) come first, in a turn of their own on
+    the downloads already accepted: what they change is never laid to a source, and the lanes are rebuilt once in a run at most.
+  * A source is read, then rebuilt and checked, only when the limits of that work fit in what is left of the workflow step
+    (STEP_MINUTES). A source left out for that keeps its previous version and is recorded as not judged; the next run takes it.
+  * SIGTERM or SIGINT puts the turn in progress back and ends the run; the finish action records the source it was working on as one
+    that did not finish. A SIGKILL cannot be caught: the final check of the finish action reads the tree that it left, and
+    --put-back-downloads brings back the source's folder of raw/. What faostat-wna wrote in pipeline/cache is committed with a tree
+    that passes: git has the previous files.
+The final check stays the last defence: it reads the whole tree again after the later steps of the job, and drops the whole update
+when it refuses. A download that a turn kept can therefore still be dropped, there or when the push fails: --put-back-downloads,
+run between the finish action (RESULT: its output ``result``) and the upload of raw/, then brings the previous one back too.
+All together, as one update that the final check alone judges, the sources are taken in three cases: with --no-process; in a run
+that may install a new BACI version (by hand: the person who starts it runs the checks); and in a run that starts without the
+previous downloads in raw/, where there is nothing to go back to and no builder of the pages can run on one source alone.
+
 Processing chain, run when the inputs it depends on changed (or when its last run failed), each step in its
 own try block with a backup of its outputs that is restored on failure:
   geo/adjacency.py -> build_lanes.py -> build_freight.py ; freight/build_lanes_monthly.py (the monthly customs series of the lanes: after
@@ -37,14 +63,16 @@ The coverage matrix (data/coverage.json) follows the pages and rests on two hand
 the update, and the floor can refuse one, through the guard. A typed reason that the data now contradict is a warning of
 the run (the data win), a failed step keeps the previous file, and the file is kept only when it has its shape
 (web/scripts/validate-coverage.mjs). A page that lost a block it had is refused
-by the guard of the finish action (web/scripts/guard-data.mjs), which "accept large moves" overrides.
+by the guard (web/scripts/guard-data.mjs), which "accept large moves" overrides.
 When the freight step fails after a new BACI cache was installed, the old cache is put back, the version it was
 built from is the one recorded again, and the two steps that depend on the lanes do not run (each is recorded as
 failed, so that the next run runs it): the commodity pages never rest on a customs cache that the lanes do not.
-No check result raises: checks are written to pipeline/cache/trade_checks.json and QA.md only.
-Always exits 0.
+No check of a builder raises: its results are written to pipeline/cache/trade_checks.json and QA.md only.
+Always exits 0, unless a signal stops it: the finish action then records what was begun. A turn that cannot be put back (a full
+disk) is recorded as a failure of its source and ends the run, and the final check reads the tree that it left.
 """
 import argparse
+import contextlib
 import glob
 import hashlib
 import json
@@ -55,6 +83,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 import zipfile
 from datetime import datetime, timezone
@@ -101,20 +130,58 @@ def install(src, dest):
     shutil.move(src, dest)
 
 
-# Time limit of each command, in minutes. Their sum (185) stays under the workflow step's 205 minutes, so that the
-# downloads keep about 30 minutes and a command that runs long is stopped here, its outputs restored by its Snapshot,
-# before the workflow stops the whole step mid-write. Measured on the 2026 rebuild: build_lanes.py 943 s from cold
-# caches, build_freight.py 18 s, build_commodities.py 7 s, build_profiles.py 1 s.
+# Time limit of each command, in minutes. Their sum (185) stays under the workflow step's 205 minutes, so that a command that
+# runs long is stopped here, its outputs restored by its Snapshot, before the workflow stops the whole step mid-write. A run that
+# takes one source at a time can run a builder more than once: there the time left is looked at before each turn (process).
+# Measured on the 2026 rebuild: build_lanes.py 943 s from cold caches, build_freight.py 18 s, build_commodities.py 7 s,
+# build_profiles.py 1 s.
 STEP_MIN = {"extract": 30, "rice-forms": 10, "external": 10, "adjacency": 5, "lanes": 70, "freight": 20, "commodities": 15,
             "profiles": 10, "alerts": 5, "prices": 5, "coverage": 2, "monthly-trade": 3}
+# the commands of each build step: the sum of their limits is what the step may take
+COMMANDS = {"build-prices": ("prices",), "build-freight": ("adjacency", "lanes", "freight"), "build-alerts": ("alerts",),
+            "build-customs-monthly": ("monthly-trade",), "build-commodities": ("commodities",),
+            "build-coverage": ("coverage", "coverage"), "build-profiles": ("profiles",)}
+STEP_MINUTES = 205  # the limit of the workflow step that runs this program
+RESERVE_MIN = 10    # what no turn may count on: files put back, records
 
 
 # Time limit of each source (download and checks), in minutes. A BACI download (without --baci-check-only, by hand) has none.
 SOURCE_MIN = {"usda-psd": 15, "usgs-mcs": 15, "eia-intl": 15, "baci": 10, "faostat-wna": 12}
 
 
+# The two data checks of the finish action, in its order, and the time limit of each, in minutes (measured together: a few seconds).
+CHECKS = ("validate-data.mjs", "guard-data.mjs")
+CHECK_MIN = 3
+
+
 class SourceTimeout(Exception):
     """A source used up its time limit."""
+
+
+class NotKept(RuntimeError):
+    """A turn that is not kept (see Turn). ``said``: the lines of the data checks when they refused it; ``record``: what
+    status.record_failure is told besides the text."""
+
+    def __init__(self, error, said=(), **record):
+        super().__init__(error)
+        self.said, self.record = said, record
+
+
+class TimeShort(NotKept):
+    """What a turn may take does not fit in what is left of the workflow step."""
+
+    def __init__(self, need, left):
+        super().__init__(f"not judged, for lack of time: up to {need} min needed, {max(0, int(left))} min left of the update step; the "
+                         "previous version is kept, the next run does it")
+
+
+class Stopped(BaseException):
+    """A signal ends the run, with an exit status that is not 0. Not an Exception, so that no handler of a failure on the way takes it
+    for one."""
+
+
+class NotPutBack(BaseException):
+    """A turn could not be put back: the run ends, because nothing can be judged on the tree that is left. Not an Exception, as above."""
 
 
 class time_limit:
@@ -182,6 +249,82 @@ class Snapshot:
 
     def close(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+# Every path that the builders of the job write: the `paths` of its finish action without the status folder and the feed, which other
+# steps write too. A turn that is not kept puts them all back, in this order: data/ comes last, so that a put-back that breaks off
+# half-way (a full disk) leaves data that the final check refuses.
+OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "data/commodities", "data/coverage.json",
+         "data/countries", "data/freight", "data/prices", "data/sources.json")
+# The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat-wna writes in
+# pipeline/cache. eia-intl is not here because nothing is downloaded for it (src_eia), and its last file could not be downloaded again:
+# no turn may touch it. The reader that follows adds its folder.
+RAW_FOLDER = {"usda-psd": "usda", "usgs-mcs": "usgs"}
+RECORDED_FILE = {"usda-psd": "psd_alldata_csv.zip", "usgs-mcs": "MCS*_Commodities_Data.csv"}
+# the files of raw/ without which build_commodities.py cannot run
+BUILDERS_READ = ("usda/psd_csv/psd_alldata.csv", "usgs/MCS*_Commodities_Data.csv", "eia/INTL.txt")
+STOPS = (signal.SIGTERM, signal.SIGINT)  # a runner stops a step that passes its limit with them
+
+
+def for_later_steps(name):
+    """Where this program leaves something for a later step of the job: in the folder that GitHub gives a job for its temporary files.
+    None in a run by hand, which has no later step."""
+    folder = os.environ.get("RUNNER_TEMP")
+    return os.path.join(folder, name) if folder else None
+
+
+class Turn:
+    """Everything one turn may change, copied aside before it begins: the source's folder of raw/, the two status files and the paths of
+    OWNED (``tree=False``: the folder of raw/ alone). Used in a ``with``: an exception that leaves the block makes them what they were,
+    and ``keep()`` accepts the turn. ``names``: the source, or the builds, that a turn that cannot be put back is recorded for. The
+    previous download is laid aside for the last step of the job too (put_back_downloads), until raw/ holds it again: that step finds it
+    after a turn that was kept, and after one that the end of this program cut short."""
+
+    def __init__(self, *names, tree=True):
+        self.names, self.folder, self.kept = names, RAW_FOLDER.get(names[0]), False
+        held = [os.path.join(RAW, self.folder)] if self.folder else []
+        # they are put back in this order: the status files first, so that a put-back that is cut short is never on record as a success
+        self.snap = Snapshot(([status.UPDATES, status.LOG] if tree else []) + held + ([os.path.join(ROOT, p) for p in OWNED] if tree else []))
+        self.aside = for_later_steps(os.path.join("raw-previous", self.folder)) if self.folder else None
+        if self.aside:
+            part = self.aside + ".part"
+            for d in (self.aside, part):
+                shutil.rmtree(d, ignore_errors=True)
+            shutil.copytree(held[0], part) if os.path.isdir(held[0]) else os.makedirs(part)  # an empty folder says that raw/ had none
+            os.rename(part, self.aside)  # there whole, or not at all
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, *_):
+        try:
+            if kind:
+                self.put_back()
+            if self.aside and not self.kept:  # raw/ holds the previous download: the last step has nothing to do
+                os.rename(self.aside, self.aside + ".part")
+                shutil.rmtree(self.aside + ".part", ignore_errors=True)
+        finally:
+            self.snap.close()
+
+    def put_back(self):
+        handlers = {n: signal.signal(n, signal.SIG_IGN) for n in STOPS}  # a signal does not cut it short
+        try:
+            self.snap.restore()
+        except OSError as e:
+            for name in self.names:
+                status.record_failure(name, f"the files of its turn could not be put back: {e}")
+            raise NotPutBack(str(e)) from e
+        finally:
+            for n, handler in handlers.items():
+                signal.signal(n, handler)
+        # the records of the builds went back with the status files: the finish action must not take them for builds that did not finish
+        for name in (*COMMANDS, "build-monthly"):
+            status.end(name)
+
+    def keep(self):
+        if self.aside:
+            open(self.aside + ".kept", "w").close()  # the last step asks what became of the update before it touches raw/
+        self.snap.items, self.kept = [], True
 
 
 def ver_tuple(v):
@@ -470,7 +613,7 @@ def step(name, fn, snapshot_paths):
     except Exception as e:  # noqa: BLE001
         print(f"[{name}] FAILED, restoring previous outputs:", e)
         snap.restore()
-        status.record_failure(name, str(e) if str(e) else e.__class__.__name__)
+        build_failed(name, str(e) if str(e) else e.__class__.__name__)
         return False
     finally:
         snap.close()
@@ -478,6 +621,21 @@ def step(name, fn, snapshot_paths):
 
 def pending(name):
     return int(status.get(name).get("consecutive_failures") or 0) > 0
+
+
+# the run in progress when it takes one source at a time, empty otherwise: "since", the time it began; "errors", {build step: what
+# its last failure said}
+_run = {}
+
+
+def build_failed(name, error):
+    """Record the failure of a build step. A run that takes one source at a time can run a step more than once: a step that fails in
+    each turn is one failed run, counted once."""
+    if _run:
+        _run["errors"][name] = error
+        if pending(name) and str(status.get(name).get("last_attempt") or "") >= _run["since"]:
+            return
+    status.record_failure(name, error)
 
 
 # exit status of build_commodities.py when everything was written except the monthly EIA series (build_commodities.MONTHLY_FAILED): the
@@ -494,7 +652,7 @@ def build_commodities(script):
         if not str(e).startswith(f"exit {MONTHLY_FAILED}:"):
             raise
         tail = str(e).split(": ", 1)[1]
-        status.record_failure("build-monthly", tail)
+        build_failed("build-monthly", tail)
         print("[build-monthly] FAILED, the previous monthly files are kept:", tail)
         return
     if pending("build-monthly"):
@@ -532,18 +690,22 @@ def take_back_baci():
     print("[baci] new cache taken back")
 
 
-def process(changed):
+def process(changed, again=True, left=None):
+    """Run the builders that depend on the sources of ``changed`` and, with ``again``, those whose last run failed. Without ``again``
+    (the turn of one source) the chain ends at the first builder that fails, because the turn is then put back. ``left``: the minutes
+    that remain; when the limits of these builders and of the data checks do not fit in them, nothing is run and TimeShort is raised.
+    Returns {step run: True when it succeeded}, in the order of the chain."""
     data = os.path.join(ROOT, "data")
     sources_json = os.path.join(data, "sources.json")
     chain = []
-    if "usgs-mcs" in changed or pending("build-prices"):
+    if "usgs-mcs" in changed or again and pending("build-prices"):
         # the annual USGS prices (data/prices/usgs-*-a.json) are rebuilt from the new edition; the monthly and daily
         # files are not downloaded here: the builder keeps the series of a source whose file is absent
         chain.append(("build-prices", lambda: run([PY, os.path.join(ROOT, "pipeline", "prices", "build_prices.py"),
                                                    os.path.join(RAW, "worldbank", "CMO-Historical-Data-Monthly.xlsx"),
                                                    os.path.join(RAW, "eia-spot")], STEP_MIN["prices"] * 60),
                       [os.path.join(data, "prices")]))
-    if "baci" in changed or pending("build-freight"):
+    if "baci" in changed or again and pending("build-freight"):
         def freight():
             # borders and coasts first: modes.py reads adjacency.json when build_lanes.py imports it
             run([PY, os.path.join(ROOT, "pipeline", "geo", "adjacency.py")], STEP_MIN["adjacency"] * 60)
@@ -560,75 +722,266 @@ def process(changed):
         # the alert banners read the chokepoint estimates and lanes that build_freight.py has just written
         chain.append(("build-alerts", lambda: run([PY, os.path.join(ROOT, "pipeline", "freight", "build_alerts.py"), "--strict"],
                                                   STEP_MIN["alerts"] * 60), [os.path.join(data, "freight", "alerts.json")]))
-    if "baci" in changed or pending("build-freight") or pending("build-customs-monthly"):
+    if "baci" in changed or again and (pending("build-freight") or pending("build-customs-monthly")):
         # the monthly customs series follow the lane files they sit beside (their base year is the lane file's): rebuilt from the cache the
         # reading of the job wrote, in the same sitting as the lanes, so that a hand refresh of BACI leaves no file behind
         chain.append(("build-customs-monthly", lambda: run([PY, os.path.join(ROOT, "pipeline", "freight", "build_lanes_monthly.py")],
                                                            STEP_MIN["monthly-trade"] * 60),
                       [os.path.join(data, "freight", "lanes-monthly"), os.path.join(CACHE, "monthly_trade_checks.json")]))
     commodities = os.path.join(ROOT, "pipeline", "commodities", "build_commodities.py")
-    if os.path.exists(commodities) and (changed or pending("build-commodities") or pending("build-monthly")):
+    if os.path.exists(commodities) and (changed or again and (pending("build-commodities") or pending("build-monthly"))):
         # build_commodities.py also rewrites pipeline/commodities/QA.md, which the workflow commits
         chain.append(("build-commodities", lambda: build_commodities(commodities),
                       [os.path.join(data, "commodities"), sources_json, os.path.join(ROOT, "pipeline", "commodities", "QA.md")]))
     coverage = os.path.join(ROOT, "pipeline", "commodities", "build_coverage.py")
-    if os.path.exists(coverage) and (chain or pending("build-coverage")):
+    if os.path.exists(coverage) and (chain or again and pending("build-coverage")):
         # the matrix reads the pages, lanes, routes, prices, assets and companies: it is rebuilt when any of them was
         chain.append(("build-coverage", lambda: build_coverage(coverage), [os.path.join(data, "coverage.json")]))
     profiles = (sorted(glob.glob(os.path.join(ROOT, "pipeline", "**", "build_profiles.py"), recursive=True)) or [None])[0]
-    if profiles and (changed or pending("build-profiles")):
+    if profiles and (changed or again and pending("build-profiles")):
         chain.append(("build-profiles", lambda: run([PY, profiles], STEP_MIN["profiles"] * 60),
                       [os.path.join(data, "countries"), sources_json]))
-    freight_failed = False
+    need = sum(STEP_MIN[c] for name, _, _ in chain for c in COMMANDS[name]) + len(CHECKS) * CHECK_MIN
+    if left is not None and chain and need > left:
+        raise TimeShort(need, left)
+    freight_failed, ran = False, {}
     try:
         for name, fn, paths in chain:
             if freight_failed:
                 status.record_failure(name, "not run: build-freight failed after a new BACI cache was installed")
                 print(f"[{name}] not run")
                 continue
-            ok = step(name, fn, paths)
+            ok = ran[name] = step(name, fn, paths)
+            if not ok and not again and name != "build-coverage":
+                break
             if name == "build-freight" and not ok and "baci" in changed:
                 freight_failed = True
                 take_back_baci()
     finally:
         release_baci_backup()
+    return ran
+
+
+# ----------------------------------------------------------------------------- one source at a time
+# how the finish action records a refusal too (.github/actions/finish-data-update): its alert step knows a refused source by the first
+# two words, and the line of the checks it names is chosen by the same words
+REFUSED = "update discarded: data validation failed: "
+SUMMARY_LINE = re.compile(r"data error\(s\)|change\(s\) refused")
+FINDING_WORDS = re.compile(r"error|missing|invalid|unknown|lost|moved|shrank|revised|removed|frequency|outside", re.I)
+
+
+def finding(said):
+    """The line of a refusal that its record names: the first one with one of the words of a finding, else the last one, the
+    summary lines of the checks left out."""
+    lines = [ln for ln in said if not SUMMARY_LINE.search(ln)]
+    return (next(filter(FINDING_WORDS.search, lines), lines[-1] if lines else "") or "see the run log")[:140]
+
+
+def judge():
+    """Run the two data checks on the tree as it stands. Returns [] when both pass, else the last lines of each one that failed,
+    where it prints its findings. A check that hangs or cannot run has not passed."""
+    node = shutil.which("node")
+    if not node:
+        print("  node not found: the judgement is left to the data checks that are run afterwards")
+        return []
+    said = []
+    for script in CHECKS:
+        print(f"  $ node web/scripts/{script}", flush=True)
+        try:
+            r = subprocess.run([node, os.path.join(ROOT, "web", "scripts", script)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               encoding="utf-8", errors="replace", timeout=CHECK_MIN * 60)
+            passed, lines = r.returncode == 0, [ln for ln in r.stdout.splitlines() if ln.strip()]
+        except subprocess.TimeoutExpired:
+            passed, lines = False, [f"{script}: error: stopped after {CHECK_MIN} min"]
+        print("\n".join(lines))  # whole, as the finish action does: the first line of the guard says that large moves were accepted by hand
+        if not passed:
+            said += lines[-8:] or [f"{script}: error: it failed and printed nothing"]
+    return said
+
+
+def refused(name, said):
+    """Say a refusal in the run log, and leave the output of the checks to the alert step, which prints it in the issue."""
+    print(f"::warning::{name}: refused by the data checks, everything it changed is put back: {finding(said)}")
+    path = for_later_steps("data-refused-sources.log")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("\n".join([f"{name}:", *said]) + "\n")
+
+
+def take_pending(left):
+    """The first turn of a run: the builds that an earlier run left to do, on the downloads already accepted. A refusal is recorded for
+    the builds that ran, which the next run then starts again."""
+    todo = [name for name in (*COMMANDS, "build-monthly") if pending(name)]
+    if not todo:
+        return
+    print("== builds left by an earlier run", flush=True)
+    ran = {}
+    try:
+        with Turn(*todo) as turn:
+            ran = process(set(), left=left())
+            said = judge() if ran else []
+            if said:
+                raise NotKept(REFUSED + finding(said), said)
+            turn.keep()
+    except TimeShort as e:
+        print("  not run:", e)
+    except NotKept as e:
+        for name, ok in ran.items():
+            status.record_failure(name, str(e), dropped=True) if ok else status.record_failure(name, _run["errors"][name])
+        refused("the builds left by an earlier run", e.said)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+
+
+def take(sid, opts, left):
+    """One source's turn (see the top of the file). ``left()``: the minutes that remain. Returns True when the source changed and its
+    turn was kept."""
+    print(f"== {sid}", flush=True)
+    status.begin(sid)
+    try:
+        if SOURCE_MIN[sid] > left():
+            raise TimeShort(SOURCE_MIN[sid], left())
+        with Turn(sid) as turn:
+            if not read(sid, opts):
+                return False
+            before = {name for name in COMMANDS if pending(name)}  # what fails on the accepted files too: its own issue says so
+            ran = process({sid}, again=False, left=left())
+            broken = next((name for name, ok in ran.items() if not ok and name != "build-coverage"), None)
+            if broken:
+                raise NotKept(f"{broken} failed on the new files: {_run['errors'][broken]}", alert_after=None if broken in before else 1)
+            said = judge()
+            if said:
+                raise NotKept(REFUSED + finding(said), said, dropped=True, alert_after=1)
+            turn.keep()
+            return True
+    except Exception as e:  # noqa: BLE001
+        status.record_failure(sid, what_went_wrong(e), **getattr(e, "record", {}))
+        refused(sid, e.said) if getattr(e, "said", None) else print("  FAILED, previous files kept:", e)
+        return False
+
+
+def stop(signum, frame):
+    """The handler of STOPS: the exception puts the turn in progress back on its way out."""
+    raise Stopped(f"signal {signum}")
+
+
+def one_at_a_time(wanted, opts):
+    """Take the sources one by one, each kept or put back on its own. Returns the set of those that changed and were kept."""
+    t0 = time.monotonic()
+
+    def left():
+        return STEP_MINUTES - RESERVE_MIN - (time.monotonic() - t0) / 60
+
+    _run.update(since=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), errors={})  # as the status file writes its times
+    handlers = {n: signal.signal(n, stop) for n in STOPS}
+    changed = set()
+    try:
+        if "baci" in wanted:
+            read_or_record("baci", opts)  # the version CEPII lists: nothing is built from it here
+        take_pending(left)
+        for sid in wanted:
+            if sid != "baci" and take(sid, opts, left):
+                changed.add(sid)
+    finally:
+        for n, handler in handlers.items():
+            signal.signal(n, handler)
+        _run.clear()
+    return changed
+
+
+def put_back_downloads(result):
+    """The last step of the job that writes in raw/, before the folders are uploaded for the next run. A download that its turn kept can
+    still be dropped with the whole update: refused by the final check, or not pushed (``result``: the output of the finish action,
+    "pushed" when a commit reached the default branch, a commit that only records a failure included). The status file then names the
+    file of before, and the previous download comes back. It does too when the turn did not end (the program was killed, or could not put
+    it back): nothing judged that file. The builds of the next run never rest on a file that the published data were not built from, and a
+    source without a previous download starts from nothing."""
+    aside = for_later_steps("raw-previous")
+    for sid, folder in RAW_FOLDER.items():
+        before = aside and os.path.join(aside, folder)
+        if not before or not os.path.isdir(before):
+            continue  # nothing new in this run, or put back by its turn
+        kept, now = os.path.exists(before + ".kept"), os.path.join(RAW, folder)
+        held = sorted(glob.glob(os.path.join(now, RECORDED_FILE[sid])))[-1:]
+        if kept and result == "pushed" and held and on_disk(held[0], (status.get(sid).get("state") or {}).get("sha256")):
+            shutil.rmtree(before)
+            print(f"[{sid}] its new download stays: the data on the default branch were built from it")
+            continue
+        shutil.rmtree(now, ignore_errors=True)
+        if sorted(os.listdir(before)):
+            shutil.move(before, now)
+        else:
+            os.rmdir(before)
+        print(f"[{sid}] its new download was dropped with the update: the previous one is back" if kept else
+              f"[{sid}] its turn did not end: the previous download is back")
 
 
 # ----------------------------------------------------------------------------- main
+def read(sid, opts):
+    """Read one source under its time limit and record its success, before anything is built from it (the citations of the registry
+    are written from the record). Returns True when its files changed; what goes wrong is raised."""
+    limit = None if (sid == "baci" and not opts.baci_check_only) else SOURCE_MIN.get(sid)
+    with time_limit(limit):
+        res = SOURCES[sid](opts)
+    if res.get("skip"):
+        status.end(sid)
+        print("  skipped:", res.get("note"))
+        return False
+    status.record_success(sid, records=res.get("records"), data_to=res.get("data_to"),
+                          note=res.get("note", "updated"), state=res.get("state"))
+    print("  ok:", res.get("note", "updated"))
+    return res["changed"]
+
+
+def what_went_wrong(e):
+    """The text of an exception for the status file; the trace is printed when it is not one that a source or a check raises on purpose."""
+    if not isinstance(e, (fetch.FetchError, ValueError, RuntimeError, SourceTimeout)):
+        traceback.print_exc()
+    return str(e) or e.__class__.__name__
+
+
+def read_or_record(sid, opts):
+    """Read one source and build nothing: a failure is recorded. Returns True when its files changed."""
+    print(f"== {sid}", flush=True)
+    status.begin(sid)
+    try:
+        # by hand no later step wants the previous download: it is not copied aside
+        with Turn(sid, tree=False) if for_later_steps("") else contextlib.nullcontext() as turn:
+            changed = read(sid, opts)
+            if changed and turn:
+                turn.keep()
+            return changed
+    except Exception as e:  # noqa: BLE001
+        status.record_failure(sid, what_went_wrong(e))
+        print("  FAILED, previous files kept:", e)
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--only", default="", help="comma-separated source ids")
     ap.add_argument("--no-process", action="store_true", help="download only, do not rebuild")
     ap.add_argument("--baci-check-only", action="store_true", help="look for a newer BACI version but do not download")
+    ap.add_argument("--put-back-downloads", metavar="RESULT", help="after the finish action: bring back the previous downloads of an update that was dropped")
     opts = ap.parse_args()
+    if opts.put_back_downloads is not None:
+        return put_back_downloads(opts.put_back_downloads)
     wanted = [s for s in SOURCES if not opts.only or s in opts.only.split(",")]
-    changed = set()
-    for sid in wanted:
-        print(f"== {sid}", flush=True)
-        status.begin(sid)
-        limit = None if (sid == "baci" and not opts.baci_check_only) else SOURCE_MIN.get(sid)
-        try:
-            with time_limit(limit):
-                res = SOURCES[sid](opts)
-            if res.get("skip"):
-                status.end(sid)
-                print("  skipped:", res.get("note"))
-                continue
-            status.record_success(sid, records=res.get("records"), data_to=res.get("data_to"),
-                                  note=res.get("note", "updated"), state=res.get("state"))
-            if res["changed"]:
+    absent = [p for p in BUILDERS_READ if not sorted(glob.glob(os.path.join(RAW, *p.split("/"))))]
+    if opts.no_process or ("baci" in wanted and not opts.baci_check_only) or absent:
+        if absent and not opts.no_process:
+            print("raw/ lacks", ", ".join(absent) + ": the sources are taken together, and the final check judges them as one update")
+        changed = set()
+        for sid in wanted:
+            if read_or_record(sid, opts):
                 changed.add(sid)
-            print("  ok:", res.get("note", "updated"))
-        except Exception as e:  # noqa: BLE001
-            if not isinstance(e, (fetch.FetchError, ValueError, RuntimeError, SourceTimeout)):
+        if not opts.no_process:
+            try:
+                process(changed)
+            except Exception:  # noqa: BLE001
                 traceback.print_exc()
-            status.record_failure(sid, str(e) or e.__class__.__name__)
-            print("  FAILED, previous files kept:", e)
-    if not opts.no_process:
-        try:
-            process(changed)
-        except Exception:  # noqa: BLE001
-            traceback.print_exc()
+    else:
+        changed = one_at_a_time(wanted, opts)
     print("changed:", sorted(changed) or "nothing")
 
 
@@ -637,6 +990,6 @@ if __name__ == "__main__":
         main()
     except SystemExit:
         pass
-    except Exception:  # noqa: BLE001
+    except (Exception, NotPutBack):  # noqa: BLE001
         traceback.print_exc()
     sys.exit(0)

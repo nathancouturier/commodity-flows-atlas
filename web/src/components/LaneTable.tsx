@@ -29,8 +29,8 @@ const SORTS: { key: SortKey; label: string; title: string; text: boolean }[] = [
   { key: 'via', label: 'Passages', title: 'Sort by passages crossed', text: true },
 ];
 
-/** Rows shown before "Show all N". */
-const FIRST_ROWS = 12;
+/** Rows shown before "Show all N": the page opens on the largest lanes. */
+export const FIRST_ROWS = 5;
 
 export interface LaneRow {
   id: string;
@@ -185,7 +185,7 @@ export function estimateBasis(share: number, volume: number): string {
 
 /** The sentence of a lane file that says where a pair enters the seaborne series from a year (its split by mode is known for some years only), for the latest year. */
 export function breakSentence(f: LaneFile, yr: number | null): string | null {
-  return f.breakNote && (yr == null || yr === f.y) ? `${f.breakNote}.` : null;
+  return f.breakNote && (yr == null || yr === f.y || !f.years.includes(yr)) ? `${f.breakNote}.` : null;
 }
 
 /** A year note of a lane file, without the estimate sentence when the lane table's footer carries it. */
@@ -373,6 +373,12 @@ export default function LaneTable(props: { files: LaneFile[]; yr: number | null;
   });
   // a pair whose split by mode is known for the latest year only enters the seaborne series that year
   const breaks = props.files.flatMap((f) => breakSentence(f, props.yr) ?? []);
+  // the short list is always the largest lanes, whatever the order of the whole one was
+  const toggle = () => {
+    setAll(!all);
+    setKey('mt');
+    setDir(-1);
+  };
   const sort = (k: SortKey, text: boolean) => {
     if (k === key) setDir((dir * -1) as 1 | -1);
     else {
@@ -382,21 +388,24 @@ export default function LaneTable(props: { files: LaneFile[]; yr: number | null;
   };
   return (
     <div class="lt">
-      <div class="lt-sort" role="group" aria-label="Sort the lanes">
-        <span class="lt-sort-k">Sort</span>
-        {SORTS.map((s) => (
-          <button
-            key={s.key}
-            aria-pressed={key === s.key}
-            aria-label={key === s.key ? `${s.label}, ${dir === 1 ? 'ascending' : 'descending'}` : undefined}
-            title={s.title}
-            onClick={() => sort(s.key, s.text)}
-          >
-            {s.label}
-            {key === s.key ? (dir === 1 ? ' ↑' : ' ↓') : ''}
-          </button>
-        ))}
-      </div>
+      {/* the order is chosen on the whole list: the first rows are the largest lanes */}
+      {open && (
+        <div class="lt-sort" role="group" aria-label="Sort the lanes">
+          <span class="lt-sort-k">Sort</span>
+          {SORTS.map((s) => (
+            <button
+              key={s.key}
+              aria-pressed={key === s.key}
+              aria-label={key === s.key ? `${s.label}, ${dir === 1 ? 'ascending' : 'descending'}` : undefined}
+              title={s.title}
+              onClick={() => sort(s.key, s.text)}
+            >
+              {s.label}
+              {key === s.key ? (dir === 1 ? ' ↑' : ' ↓') : ''}
+            </button>
+          ))}
+        </div>
+      )}
       <div class="lt-list" role="list" aria-label={`Lanes, ${year}`}>
         {shown.map((r) => (
           <div role="listitem" key={r.id}>
@@ -427,7 +436,7 @@ export default function LaneTable(props: { files: LaneFile[]; yr: number | null;
       )}
       <div class="lt-foot">
         {more && (
-          <button class="act-btn" aria-expanded={all} onClick={() => setAll(!all)}>
+          <button class="act-btn" aria-expanded={all} onClick={toggle}>
             {all ? 'Show fewer' : `Show all ${sorted.length} lanes`}
           </button>
         )}

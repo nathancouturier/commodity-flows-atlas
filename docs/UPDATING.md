@@ -10,7 +10,7 @@ one GitHub issue.
 |---|---|---|
 | `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve series, read through the EIA's programmatic interface), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version, then the rebuilds that depend on them; then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version; each source in its turn, with the rebuilds that depend on it and the two data checks (see "The monthly job takes its sources one at a time" below); then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
 | `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" (the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand, see "Pages read by hand") |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
@@ -70,14 +70,16 @@ and files on purpose, the site never copies it, and the test that no published t
 
 | What | Recorded as | Issue |
 |---|---|---|
-| a source fails (download refused, file malformed, a column, commodity or series missing) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
+| a source fails (download refused, file malformed, a column, commodity or series missing; in the monthly job also: no time left to rebuild and judge it) | a failure of that source; the previous files are kept | "Data update failing: <source>" after 3 runs in a row for a weekly source, 2 for a monthly one |
+| the monthly job: the data checks refuse the new files of one source (see "The monthly job takes its sources one at a time" below) | a failure of that source alone, with the first finding of the checks, counted apart in `discards`; its previous files and everything the builders wrote for it are put back, and the next run reads it again. The other sources of the run keep their update | "Data update discarded by the data checks" at once, with the source and the output of the checks |
+| the monthly job: a builder fails on the new files of one source (`build-coverage` and `build-monthly` apart: they keep a failure of their own) | a failure of that source, with the name of the builder ("build-commodities failed on the new files: ..."); its previous files and everything the builders wrote for it are put back, and the builder keeps the record it had | "Data update failing: <source>" at once; after 2 runs in a row where that builder was failing already before the source was read |
 | the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check and says how many of the planned codes were read; the codes that passed are written, the others keep their rows, and `data_to` and `records` move with the codes that passed | "Data update failing: customs-comext" after 2 runs in a row |
 | the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run; `data_to` and `records` are those of the cache that is in the tree | "Data update failing: customs-census" after 2 runs in a row |
 | the weekly season step: the host refuses or stops (the listing page or a year's file), the listing names no year file, a file is not what was read (a column missing, a web page in place of the file, tonnes that disagree with pounds, fewer than half of the weekly rows the cache holds for the year, a latest Thursday older than the cache's, a certificate dated in another year), or the caches are empty | a failure of `usda-fgis` whose message says which; the three caches and the four pace files stay exactly as they were (a year's file that is not published yet, an answer 404, is not a failure: nothing new) | "Data update failing: usda-fgis" after 3 runs in a row |
 | the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state (a reading that had got only a part stays one failure, with the records and the latest month of the cache in the tree); a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
-| the data checks refuse the result (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it. It is closed once no source is still dropped (no count in `discards`, and no last error that starts "update discarded"), that is once each such source has succeeded again: the good run of another job does not close it, unless the drop was never recorded (a run that could commit or push nothing): such a drop does not hold it open, and the next good run of any job closes it when no other drop is recorded, so read the refused run's log. While no reader of the EIA's international series exists, `eia-intl` cannot succeed (the monthly job records it as not read at each run): after a monthly run that was dropped as a whole and recorded (refused by the data checks, or not pushed), `eia-intl` stays counted in `discards`, so this issue, once open (the sources dropped by a refusal open it, those of a run that was not pushed do not), stays open until a reader exists or it is closed by hand, and while it is open a later refusal opens no new one (its text is rewritten). Closed by hand after a recorded refusal of the monthly job opened it, before that job has run again, it is opened again by the next run of another job |
+| the data checks refuse the result of a job, in its finish action (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it. It is closed once no source is still dropped (no count in `discards`, and no last error that starts "update discarded"), that is once each such source has succeeded again: the good run of another job does not close it, unless the drop was never recorded (a run that could commit or push nothing): such a drop does not hold it open, and the next good run of any job closes it when no other drop is recorded, so read the refused run's log. While no reader of the EIA's international series exists, `eia-intl` cannot succeed (the monthly job records it as not read at each run): after a monthly run that was dropped as a whole and recorded (refused by the data checks, or not pushed), `eia-intl` stays counted in `discards`, so this issue, once open (the sources dropped by a refusal open it, those of a run that was not pushed do not), stays open until a reader exists or it is closed by hand, and while it is open a later refusal opens no new one (its text is rewritten). Closed by hand after a recorded refusal of the monthly job opened it, before that job has run again, it is opened again by the next run of another job |
 | the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone, counted apart in `discards` as for a refusal | one "Data update not pushed" (at once when not even the failure could be pushed) |
 | the site is not republished after a data update (a check of `ci.yml`, the build or the Pages deployment failed) | nothing: the data is on `main`, the site still shows the previous data | one "Site not republished: a check failed", with the run and the failed steps; closed by the next run that publishes |
 | a watcher cannot run (`check-staleness.yml`, `watch-releases.yml`: Python, its dependency or its script failing) | nothing | one "Watcher failing: <workflow name>", closed when it runs again |
@@ -86,6 +88,41 @@ and files on purpose, the site never copies it, and the test that no published t
 
 Each issue is updated at every run and closed automatically when the source recovers. Issues must be enabled for the
 repository, and the owner must watch it to be notified.
+
+### The monthly job takes its sources one at a time
+
+A refusal by the data checks costs the source at fault and no other. `pipeline/annual/update_annual.py` gives each source
+of `update-annual.yml` a turn:
+
+1. the files of the source in `raw/`, every path that the builders write and the two status files are copied aside;
+2. the source is read. When it has published nothing new, the turn ends there: nothing is rebuilt and nothing is checked;
+3. when its files changed, the builders that depend on it run, then the two data checks on the whole tree
+   (`validate-data.mjs`, then `guard-data.mjs` against the last commit);
+4. when both checks pass, the turn is kept and the next source starts from it. When one of them refuses, or when a
+   builder fails, everything is put back byte for byte, the previous download with it, and the failure is recorded for
+   that source alone. The next run reads the source again.
+
+What follows from it:
+
+- **Builds left by an earlier run** (a step that failed, an update that was dropped) come first, in a turn of their own
+  on the files already accepted, so that what they change is not laid to a source. A refusal there is recorded for those
+  builds. It is the only turn of the scheduled job that rebuilds the lanes (about 16 minutes on GitHub's machine; the
+  other builders take about 2 together).
+- **What the checks cannot tell apart.** They compare the tree with the last commit. A loss that adds up over two sources
+  is laid to the second one. A fault of the last commit, or of a change to a builder, is laid to each source that
+  changed: when every source of a run is refused with the same finding, look there first.
+- **Time.** A source is read, then rebuilt and checked, only when the time limits of that work fit in what is left of the
+  step (205 minutes, 10 of them kept for the records). A source left out for that keeps its previous version, its failure
+  says "not judged, for lack of time", and the next run takes it.
+- **The refused download** is gone from `raw/` before the next source is read, so the artifact `raw-annual` never holds it.
+  A download that was kept can still be dropped with the whole update, when the final check refuses or the push fails: the
+  step "Put back the downloads of an update that was dropped" brings the previous one back before the upload. It does the
+  same for a source whose turn did not end, because the program was killed or a full disk stopped the put-back.
+- **The final check stays**, as for the other jobs: the finish action runs the two checks once more on what the whole job
+  leaves, and drops all of it when one refuses.
+- **All together, as one update** that the final check alone judges, the sources are taken when `raw/` lacks a file that the
+  builders read (no artifact was restored: there is nothing to go back to), with `--no-process`, and in a refresh of BACI by
+  hand.
 
 ### The before-and-after guard
 
@@ -141,12 +178,15 @@ same real updates with their new values multiplied by 10, or by 0.1, are refused
 each of those adds the error to a real move the other way (×10 on a real fall to less than half, ×0.1 on a real rise
 to more than double).
 
-In the annual job the monthly customs step runs it on its own folder (`data/freight/lanes-monthly`) before the finish action does, with the same
-setting of "accept large moves", and sets its reading aside when the guard refuses; the finish action then finds the files of the last commit.
+In the annual job the update step runs it after each source whose files changed (see "The monthly job takes its sources one at a time"), and
+the monthly customs step runs it on its own folder (`data/freight/lanes-monthly`), before the finish action does and with the same setting of
+"accept large moves". When the guard refuses, the first puts the source back and the second sets its reading aside: the finish action then
+finds nothing of what was refused.
 
 **A real move that the guard refused.** A price can move further than it ever has (a first shock of its kind), and a
 rebuild can drop rows on purpose. After checking the change by hand, run the workflow by hand with "accept large
-moves" ticked: the guard then reports the changes without refusing them.
+moves" ticked: the guard then reports the changes without refusing them. In the annual job the box holds for the whole run: for each source as
+it is judged, for the monthly customs step and for the finish action.
 
 The guard stops a monthly build in which the `foreign` of a reporter (the totals of the Bureau's exports of goods of foreign origin and of domestic exports of the base
 year, on the United States' exports) is gone while the base year and the base-year sums are unchanged. It can be right to lose it: the Bureau's file of December read
@@ -227,18 +267,19 @@ had (third bullet)**:
   `data/coverage.json` is restored, the failure is recorded as `build-coverage` and opens one issue at the first failure,
   because the same tables would fail the same way next month. The pages, prices and other steps are built and published
   as usual. The step checks the shape of its own file (`web/scripts/validate-coverage.mjs`) so that the data validator,
-  which has no override, never refuses a whole update for a coverage file.
-- **A page that lost a block it had**: the guard refuses the whole update of that run, every path of the job and not only
-  `data/coverage.json` (see "The before-and-after guard"): the previous data is kept and the site is unchanged. One "Data
-  update discarded by the data checks" opens, naming the page and the block. The next run of the annual job is refused the
-  same way until someone acts, because the committed file still shows the block. Two ways out: run the workflow by hand with
+  which has no override, never refuses an update for a coverage file.
+- **A page that lost a block it had**: the guard refuses the source whose new files took the block, with everything that was
+  built from them and not only `data/coverage.json` (see "The before-and-after guard"): the previous data of that source is kept
+  and the other sources of the run are published. One "Data update discarded by the data checks" opens, naming the source, the
+  page and the block. The next run of the annual job refuses the source the same way until someone acts, because the committed
+  file still shows the block. Two ways out: run the workflow by hand with
   "accept large moves" ticked, if the loss is real (the matrix then shows the block as missing), and afterwards lower the
   floor by hand, deleting the block from its page in `pipeline/commodities/coverage_floor.json` in a commit that says
   why; or restore the block in the data. Until the floor is lowered the Python test `test_no_page_has_lost_a_block` fails
   in the checks of a push or a pull request. The guard compares the rebuilt file with the floor and with the file of the
   last commit, and `data/coverage.json` is rebuilt only by the annual job: a block that another job took from a page
   (the weekly prices job dropping the only price series of a commodity, for example) is seen by the annual job only, at
-  its next run, and that run is refused although it did not cause the loss.
+  its next run, and every source that changed in that run is refused although none of them caused the loss.
 - **Raising the floor.** After a page gains a block, run `.venv/bin/python -I pipeline/commodities/build_coverage.py
   --raise-floor`: it adds the blocks present now to the floor and never removes one. Commit the file with the page.
 - **A release.** The file carries the release number of `release.json`: after a bump, rebuild it (`build_coverage.py`), or
@@ -344,20 +385,23 @@ tables and the consumption tables read are not covered by this: `Usgs.table` sto
 **The update itself can still be
 refused.** `pipeline/commodities/coverage_floor.json` lists two blocks that one of these tables alone supplies: the production block of the ferro-alloys page (only the
 ferrosilicon table; USGS gives no other world table of the ferro-alloys) and the consumption block of the bauxite page (only the alumina estimate). When the table is left
-out, `data/coverage.json` loses the block and the before-and-after guard refuses the whole update by name ("page ferro-alloys lost the block production"; see "The
-before-and-after guard" and "The coverage matrix"). The cure: read the new name of the statistic in `raw/usgs/MCS<year>_Commodities_Data.csv`, correct `commodity` and
-`detail` of the entry in `USGS_EXTRA` (`pipeline/commodities/metals.py`), run `.venv/bin/python -I pipeline/commodities/build_commodities.py` again; or lower the floor by hand,
-as described under "The coverage matrix". The same names are typed in `pipeline/tests/test_usgs_extra_tables.py` (it reads the file with them, and is skipped where
-`raw/usgs` is absent), and `US_NAMES` of `metals.py` types the names of the United States blocks. Some words are typed by hand and read whole, never compared with the
-file by a check: the `basis` of the two `USGS_EXTRA` entries (they copy the file's own words for the chapter, "year-end capacity" and "silicon content"), and `prod_label` and
-`caveat` of `CONSUMPTION["bauxite"]`: check them against the chapter notes of a new edition.
+out, `data/coverage.json` loses the block and the before-and-after guard refuses the new edition by name ("page ferro-alloys lost the block production"; see "The
+before-and-after guard" and "The coverage matrix"): the pages stay on the previous edition, and the other sources of the run are kept. The cure: read the new
+name of the statistic in `MCS<year>_Commodities_Data.csv`, downloaded by hand from the USGS because the job put the previous file back in `raw/usgs`, correct
+`commodity` and `detail` of the entry in `USGS_EXTRA` (`pipeline/commodities/metals.py`), run `.venv/bin/python -I pipeline/commodities/build_commodities.py`
+with that file in `raw/usgs`; or lower the floor by hand, as described under "The coverage matrix". The same names are typed in
+`pipeline/tests/test_usgs_extra_tables.py` (it reads the file with them, and is skipped where `raw/usgs` is absent), and `US_NAMES` of `metals.py` types the names of the
+United States blocks. Some words are typed by hand and read whole, never compared with the file by a check: the `basis` of the two `USGS_EXTRA` entries (they copy
+the file's own words for the chapter, "year-end capacity" and "silicon content"), and `prod_label` and `caveat` of `CONSUMPTION["bauxite"]`: check them against the
+chapter notes of a new edition.
 
 The file marks a value "NA" (not available)
 as well as "W" (withheld); both are read as they are written, and a note names the countries of each (see "Metals pages" of `METHODOLOGY.md`, section 10).
 
 The four tables of apparent consumption (refined copper, primary aluminium, crude steel, alumina) share one guard: they are built only when the year before `USGS_YEAR` is the
 customs year (`BACI_YEAR`). When a new edition comes before the customs file of its year, **all four disappear together**, the coverage floor warns and the before-and-after guard of
-the yearly job refuses the loss; this is the known behaviour and the cure is the new customs version (see "CEPII BACI" above), not an edit of the tables.
+the yearly job refuses the edition for the loss (the other sources of the run are kept); this is the known behaviour and the cure is the new customs version (see "CEPII
+BACI" above), not an edit of the tables.
 
 ### Citations the FAO's and CEPII's terms ask for
 
@@ -433,7 +477,9 @@ the file keeps the figures either way. The ILZSG's and ICSG's tables, Bulletins 
 was read at: the EIA World Oil Transit Chokepoints page, the EIA Global Energy Security Data page (new with each
 Short-Term Energy Outlook), the GIIGNL annual report, the WNA uranium table. When the
 monthly watcher sees a new date or file of the GIIGNL report or of the WNA table, its issue lists the steps; set `known` to the
-new value once the figures are updated, and the issue closes. The two EIA pages are no longer asked (the EIA's site refuses the
+new value once the figures are updated, and the issue closes. The ranking of the LNG exporters is `GIIGNL_EXPORTERS` in
+`pipeline/commodities/build_commodities.py`: the ten largest exporters and the world total of the report's table of the quantities received,
+changed together with the year, the page of the PDF and the month they were read. No other row of the report is typed. The two EIA pages are no longer asked (the EIA's site refuses the
 update jobs' client since 22 December 2026): nobody is told when they change, a maintainer opens them in a browser, and an issue
 "New release available" still open for one of the two ids is closed by hand. The old `.xls` files of `raw/eia-spot` are no longer
 read by the job either (the EIA's daily prices are read through its programmatic interface: "The EIA interface and its key", below);
@@ -1381,7 +1427,7 @@ gives it) to the repository's history: accepted, and stated here.
 
 **When `build-customs-monthly` fails.** The issue "Data update failing: build-customs-monthly" opens at the first failure, with the message of the
 step: `builder exit <n>: <last line>` (the builder refused a group or a file), `validate-freight.mjs exit 1: <first error>` (the monthly files
-failed their own validation: the first error it lists, never its standing warning, which it prints after the errors), `guard-data.mjs exit 1: <first finding>`
+failed their own validation: the first error it lists, never a warning, which it prints after the errors), `guard-data.mjs exit 1: <first finding>`
 (the guard refused a move of the files: see "What a refusal by the checks of the finish action costs" below), or `... timed out after <n> s`, each followed by "the new reading is set aside". Nothing is broken on the site: the
 monthly files and the caches are the ones of the last good run, and `data_to` of `customs-comext` and `customs-census` in
 `data/_status/updates.json` stays on the month they hold. The next run reads the sources again and builds again. When it fails a second time with
@@ -1478,14 +1524,15 @@ first file and by `status-freshness.test.mjs` for the second, so that the two ne
 the infrastructure layer lies inside its country, with a warning. The checks before a publication install them and run it.)
 If either refuses a file, the action discards every path the job owns (`data/commodities`, `data/freight`, `data/prices`, `pipeline/cache`, ...) and
 records a failure for every source of the job: the update of the other sources of the run goes with it, and one issue, "Data update discarded by
-the data checks", opens. Those failures are counted apart (`discards`): they do not count towards the "Data update failing" issue of a source. That is what happens today for any refused file (the port step of the weekly job is the precedent), and it is why the
-monthly step validates its own files first, runs the same guard on its own files (`guard-data.mjs data/freight/lanes-monthly`, with the same
-`DATA_GUARD` as the finish step), and puts the previous files back when either refuses: the finish action should never meet a file of this
-step that the step itself would refuse. The guard's rule for the monthly files holds the lane series, the first month and the last month (see
-"The before-and-after guard"); a refusal by the step is the failure of `build-customs-monthly`, with the first finding in its message, and nothing else of
-the job is touched. A real move the guard refuses is accepted by running the workflow by hand with "accept large moves", which sets `DATA_GUARD=off` for the
-step and for the finish step: the box accepts every finding of the guard at once, those of the other sources of the run too, so read the list of findings in
-the log first.
+the data checks", opens. Those failures are counted apart (`discards`): they do not count towards the "Data update failing" issue of a source. That is what happens
+today for any file refused there (the port step of the weekly job is the precedent), and it is why the update step before this one has each source
+judged by itself ("The monthly job takes its sources one at a time") and why the monthly step validates its own files first, runs the same guard on its own
+files (`guard-data.mjs data/freight/lanes-monthly`, with the same `DATA_GUARD` as the finish step), and puts the previous files back when either refuses: the
+finish action should never meet a file of this step that the step itself would refuse. The guard's rule for the monthly files holds the lane series, the first
+month and the last month (see "The before-and-after guard"); a refusal by the step is the failure of `build-customs-monthly`, with the first finding in its
+message, and nothing else of the job is touched. A real move the guard refuses is accepted by running the workflow by hand with "accept large moves", which sets
+`DATA_GUARD=off` for the update step, for this step and for the finish step: the box accepts every finding of the guard at once, those of the other sources of
+the run too, so read the list of findings in the log first.
 
 **Reading a code again by hand.** From a machine with the repository's environment, one request at a time and slowly:
 `.venv/bin/python -I pipeline/trade/fetch_comext.py --live --groups <group>` reads the codes of a group again (`--dry-run` shows what it would
@@ -1649,15 +1696,17 @@ data updates are not releases. The release shown in the About window ("Release N
 the dates of the data updates, which the window shows apart, are the sources'. No git tag and no GitHub release is made.
 What a release does today, in this order:
 
-1. **The account.** `PROGRESS.md` gets a section "<Ordinal> release (<date>): what changed".
-2. **`CHANGELOG.md`.** One entry at the top, `## Release <N> (<YYYY-MM-DD>)`, written from that section in the words of a
-   visitor (what one sees added, changed or corrected on the site), with `### Added`, `### Changed` and `### Corrected`
-   as needed. A figure goes in only if it is in `PROGRESS.md` and the site shows it as such: check it in `data/`.
+1. **`CHANGELOG.md`.** One entry at the top, `## Release <N> (<YYYY-MM-DD>)`, in the words of a visitor (what one sees added,
+   changed or corrected on the site), with `### Added`, `### Changed` and `### Corrected` as needed. A figure goes in only if the
+   site shows it as such: check it in `data/`.
+2. **`PROGRESS.md`.** It stays on one page. Its second line takes the date and the number of the release, and its three parts (done,
+   open, where to resume) are brought up to date. What leaves the page stays in the git history; how the work was done and checked
+   goes in the commit messages.
 3. **`release.json`.** The change that publishes a release bumps it: `{ "release": <N>, "date": "<YYYY-MM-DD>" }`, the
    same number and date as the entry. Rebuild `data/coverage.json` after the bump (`pipeline/commodities/build_coverage.py`):
    it carries the release number. `web/vite.config.ts` reads it at build and the About window shows the number
    and date with a link to `CHANGELOG.md`. `pipeline/tests/test_governance.py` fails when the file, the changelog and
-   the sections of `PROGRESS.md` do not agree.
+   `PROGRESS.md` do not agree, and when `PROGRESS.md` grows past one page.
 4. **The routes and lanes that stay.** Once the site is published, `pipeline/freight/release_ids.py` writes
    `pipeline/freight/released_ids.json` (the section "At each release" above gives the command).
 5. **The checks.** `.github/workflows/ci.yml` runs the type check, the node tests, `node web/scripts/validate-data.mjs`,
@@ -1746,6 +1795,14 @@ The build makes files that are not in the repository and writes them into the bu
   If a lane file changes shape (a renamed field, a missing file, a group with no lane to draw), the build prints
   `::warning::lanes overview: <reason>`, writes no overview file and goes on: the app then loads the full lane files, as it did
   before. `web/scripts/lane-overview.test.mjs` fails in a pull request in that case and names the field.
+- `data/freight/search.json`: every lane that has a page, with its tonnage, and the tonnage of the commodities, the countries and the ports: what the search orders
+  its results by (METHODOLOGY section 18, "The order of the search"), and the words it knows besides the names of the site. `web/scripts/search-file.mjs` makes it, with the rules of `web/src/lib/searchTonnage.ts`, from the
+  lane files, the pairs files, the commodity files, the profile of the European Union, the weekly traffic of the ports and the table of the units
+  (`data/price-tools/units.json`) of the commit it publishes. If one of them is missing or has changed shape, the build prints `::warning::search file: <reason>`,
+  writes no such file and goes on: the search then has no lanes and no French names, and its commodities and countries stand in the order of their own lists.
+  `web/scripts/search-tonnage.test.mjs` fails in a pull request in that case. The words (the French names, the trade words with no page) are written
+  by hand in `web/src/lib/searchWords.ts`: `web/scripts/search-words.test.mjs` names the commodity, passage, kind of ship, type of asset or shipping list that has
+  no French name, and the word with no page that has become the name of a page.
 - `commodity/<slug>/`, `passage/<slug>/`, `vessel-class/<slug>/`, `route/<slug>/`, `event/<slug>/` and `country/<slug>/` (one `index.html` each), the lists `routes/`, `countries/` and `events/`,
   `pages.css` and `sitemap.xml` (it replaces the copy of
   `web/public`, which stays as the fallback): the static pages a search engine can read. `web/scripts/pages.mjs` makes them from the tracked data of
@@ -1767,10 +1824,12 @@ The build makes files that are not in the repository and writes them into the bu
   new route, event or country page, or a longer list, raises the total, and a jump past the budget is a page to look at (the budget is changed
   there, with the reason, when the growth is wanted).
 
-The build itself never fails for any of this: its plugin catches everything and prints a warning. What catches a page that was lost is
+The build itself never fails for any of this: its plugins catch everything and print a warning. What catches a page that was lost is
 `web/scripts/validate-pages.mjs <build folder>`, which `ci.yml` runs in the step "Production build and size budget", after `npm run check-size`. It
 reads files only. It requires that every address of `sitemap.xml` is a file of the build folder and every page of the folder is in the sitemap; that
-each page has one canonical address, equal to its sitemap entry and to no other page's, a title, a description of 50 to 200 characters and one `<h1>`; that no page
+each page has one canonical address, equal to its sitemap entry and to no other page's, a title, a description of 50 to 200 characters and one `<h1>`; that
+each page gives a shared link its preview (the `og:image` and `twitter:` tags of the root document), whose picture is a file of the folder with the type, the width and the
+height that the page states; that no page
 holds a script but its JSON-LD block; that every relative link and source of a page and of the root document resolves to a file of the folder; that the root document
 still holds `<div id="app"></div>`, the app's module script and the links to the pages; and that `data/freight/lanes-overview.json`, when it is there, is a
 non-empty array and, when the lane files of the commit can give one, is there and is what they give. It then runs the page generator in memory on the data of the commit and requires that every file the generator writes is in the folder with
@@ -1929,13 +1988,18 @@ The annual job keeps its downloads (`raw/usda`, `raw/eia`, `raw/usgs`) between r
 job runs monthly). What that gives, step by step:
 
 - with the artifact restored, a source whose download fails, or whose file fails its checks, keeps its previous file
-  in `raw/` (a new file replaces it only after the checks), and the builders that run read that previous file;
+  in `raw/` (a new file replaces it only after the checks), and the builders that run read that previous file. A source
+  whose new file was installed and then refused, by the data checks or by a builder that failed on it, has its previous
+  file back before the next source is read (see "The monthly job takes its sources one at a time"), and a run whose whole
+  update was dropped puts back the previous files of every source just before the upload: the artifact holds the
+  files that the published data were built from;
 - a source is recognised as unchanged only when the file just downloaded has the digest recorded in the status file
   and the same digest as the file in `raw/` (an artifact can be older than the last recorded download, when an upload
   failed); otherwise it is installed again and the builders run;
 - with no artifact (the first run, a restore that failed, or no upload for 90 days), `raw/` is empty: every source
-  that downloads counts as changed, and a source that fails leaves its builder without input. The builder that reads
-  it (`build-commodities`) then fails, its previous outputs are restored, so the site keeps the previous commodity
+  that downloads counts as changed, the sources are taken together (there is no previous file to go back to, so a
+  refusal by the final check drops the whole update), and a source that fails leaves its builder without input. The
+  builder that reads it (`build-commodities`) then fails, its previous outputs are restored, so the site keeps the previous commodity
   pages, and "Data update failing: build-commodities" opens at once. The next run tries again.
   It does not bring the EIA's international file back once such a run has uploaded its downloads: the job no longer
   downloads that file (the EIA's site refuses the update jobs since 22 December 2026), so the artifact holds no
@@ -1956,8 +2020,12 @@ pushing at once, with and without the merge driver; a conflicting hand edit, who
 push refused every time), the discard of the finish action (path by path, and nothing committed when the checks still
 fail), the issue scripts (data update alerts, "Site not republished", "Watcher failing") against a mock of the GitHub
 API, the verdict steps of `ci.yml` and `deploy.yml`, the restore of `raw-annual` with a mocked `gh`, the guard
-replayed over the published history, the validators, the staleness check and the watcher on saved pages. Untested
-until a real run: the expressions of the workflows (step outcomes, `inputs` and outputs of a called workflow, job
+replayed over the published history, the validators, the staleness check and the watcher on saved pages, the turns of the
+monthly job (in a throwaway repository with stand-in sources and builders, then offline on the whole tree, with edited
+copies of the USDA's, the USGS's and the FAO's files). Untested
+until a real run: the turns of the monthly job on a runner (how long the copies, the builders and the checks of a turn
+take there, and whether a step stopped at its time limit leaves the program the time to put the source in progress
+back), the expressions of the workflows (step outcomes, `inputs` and outputs of a called workflow, job
 results under `!cancelled()`, the concurrency group across three workflows), the monthly customs step on a runner (Eurostat's answers to the
 downloader from GitHub's machines, and how long its requests take), the upload and listing of the
 `raw-annual` artifact (its size, about 350 MB before compression), the nested call deploy -> ci with `soft` and the

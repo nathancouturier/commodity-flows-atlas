@@ -125,6 +125,10 @@ PRODUCTION_LABEL = {"bauxite": "Bauxite", "urea": "Ammonia"}
 # ("Policy on Comtrade Data Use", https://uncomtrade.org/docs/policy-on-comtrade-data-use/, read 23 November 2026) allow
 # internal use only. A heading is named from the six-digit descriptions of CEPII BACI's product list (Etalab 2.0) under
 # it, never from one of them alone (METHODOLOGY.md §6).
+# The one heading the atlas names itself, with the reason that the block prints in its source line: the words of its subheadings do not say that it holds the phones.
+# The phones for cellular networks left 8525.20 for 8517.12 in HS 2007 (World Customs Organization, correlation tables 2002 to 2007, Table I; its tables 1996 to 2002
+# do not list 8525.20 as changed; both read in December 2026).
+HS4_LABEL = {"8525": ("Phones and transmission equipment", "HS 8525 is named by the atlas: in this nomenclature (HS 1992) it holds the mobile phones")}
 SMALL_WORDS = {"a", "an", "and", "or", "of", "the", "for", "in", "on", "with", "by", "to", "not", "other", "than", "whether",
                "being", "its", "their", "but", "as", "at", "from", "no", "heading", "item", "nes", "n.e.s", "n.e.c", "excluding",
                "including", "kind", "used", "thereof"}
@@ -360,8 +364,9 @@ TOP10_SECTIONS = ("production", "exports", "imports")
 
 
 # Extra tables whose rows are not a country's own figure in a section (the origins of China's imports, the exports of two countries beside their customs
-# figures, the markets of Australia's exports): the page shows them, the country profiles do not
-NO_PROFILE = {"tin-china-declared", "lng-own-statistics", "lng-australia-markets"}
+# figures, the markets of Australia's exports), and GIIGNL's ranking of the LNG exporters (a country page keeps its customs figure): the page shows them, the
+# country profiles do not
+NO_PROFILE = {"tin-china-declared", "giignl-exports", "lng-own-statistics", "lng-australia-markets"}
 
 
 def extra_section(key):
@@ -718,7 +723,7 @@ def main():
 
         def label_of(hs4):
             name, detail = heading_name(desc.get(hs4, []))
-            return name or f"HS {hs4}", detail
+            return HS4_LABEL[hs4][0] if hs4 in HS4_LABEL else name or f"HS {hs4}", detail
 
         for frame, who, side in ((he, "o", "exports"), (hi, "d", "imports")):
             frame = frame[frame[who].notna()].assign(**{who: frame[who].replace(CODE_FIX)})
@@ -740,6 +745,10 @@ def main():
                         row["d"] = detail[:200]  # the first parts of its subheadings, when the name lists several
                     rows.append(row)
                 prof(iso).setdefault("basket", {"y": hs4_year, "s": "baci"})[side] = {"total": bn(total / 1e6), "rows": rows}
+        for p in profiles.values():
+            own = {r["hs4"] for side in ("exports", "imports") for r in p.get("basket", {}).get(side, {}).get("rows", [])} & set(HS4_LABEL)
+            if own:
+                p["basket"]["n"] = ". ".join(HS4_LABEL[h][1] for h in sorted(own))
         # raw materials outside the catalogue (the "country check": diamonds for Botswana, logs for Gabon)
         raw = he[he["o"].notna() & he["hs4"].str[:2].isin(RAW_CHAPTERS)]
         raw = raw.assign(o=raw["o"].replace(CODE_FIX))

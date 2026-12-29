@@ -1,14 +1,19 @@
-/** Chokepoint: PortWatch traffic chart, published flows, cargo on mapped lanes, events. */
+/**
+ * Chokepoint. First the key figures (the ships seen on AIS, the published flows of the latest period), then the countries whose cargo the atlas routes through
+ * the passage and its largest lanes; everything else is folded under its title and opens with one click. Each note is printed once (lib/passageCargo.ts).
+ */
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Chokepoint, ChokepointLanes, Fig, FreightEvent, PassageNotices, PortwatchSeries } from '../../types';
-import { commodityMeta, countryName, load } from '../../lib/data';
+import { catalogueSettled, commodityMeta, countryName, load } from '../../lib/data';
 import { fig as fmtFig, fmt as fmtNum, pctText } from '../../lib/format';
 import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
 import { pageDateText } from '../../lib/provenance';
-import { Section, SourceLine, SourcesLine, PagesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, WayBack } from '../ui';
+import { Section, SourceLine, SourcesLine, PagesLine, Kpi, Skeleton, Placeholder, AlertBanners, FoldNote, FoldWait, WayBack, useAlerts } from '../ui';
+import { CargoCountries, MainLanes, groupLabel } from '../PassageCargo';
 import { TimeChart, DAY, parseDate, parseEnd } from '../charts/TimeChart';
 import type { TimeMarker } from '../charts/TimeChart';
 import { PW_COLORS, PW_DASH, RANGES } from '../charts/pwChart';
@@ -19,6 +24,7 @@ import { ATLAS_LICENCE, csvCell, downloadCsv, licenceColumn, licenceTexts, publi
 import { CsvAction } from '../CsvAction';
 // `mt3` is the one rule for the atlas's own tonnages on this page (estimates, cargo rows, the yearly volumes by ship type): three significant digits
 import { calendarYearLines, mt3 } from '../../lib/calendarYears';
+import { estimateFacts, estimateNote, flowNotes, hasToCross, typeTexts } from '../../lib/passageCargo';
 import '../../styles/lane-table.css';
 
 /** A tonnage (Mt) of a group: in kt with one decimal for a group under 1 Mt a year, as its lane file and commodity page print it. */
@@ -110,39 +116,53 @@ function estimateMt(e: Estimate, small = false): string | null {
   return hi - lo >= 0.5 ? (noneMust(e) ? `none has to cross, up to ${mt3(hi)} Mt may` : `${mt3(lo)} to ${mt3(hi)} Mt`) : `${mt3(lo)} Mt`;
 }
 
-/** Share of each commodity's seaborne trade that crosses the passage, as the atlas computes it: a floor and, where the route is not certain, a ceiling. */
-function Estimates({ cp, withDefinition, small }: { cp: Chokepoint; withDefinition: boolean; small?: (g?: string) => boolean }) {
+/** The commodity of an estimate, with its product where the commodity has several ("Phosphate · DAP"). */
+const estimateName = (e: Estimate) => `${shareLabel(e.k)}${e.p && e.p !== e.k && GROUP_LABEL[e.p] ? ` · ${GROUP_LABEL[e.p]}` : ''}`;
+/** The same inside a sentence: "crude oil", "LPG". */
+const inSentence = (e: Estimate) => (GROUP_LABEL[e.p ?? e.k] ?? shareLabel(e.k)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+/** What the notes of a passage's estimates share, said once (lib/passageCargo.ts). */
+const factsOf = (cp: Chokepoint) => estimateFacts((cp.estimates ?? []).map((e) => ({ name: inSentence(e), n: e.f.n, hi: e.hi?.n })));
+
+/**
+ * Share of each commodity's seaborne trade that crosses the passage, as the atlas computes it: a floor and, where the route is not certain, a ceiling.
+ * `said`: the first part of the page has printed what "at least" and "up to" mean and which exports are missing, so they are not printed again here.
+ */
+function Estimates({ cp, said, small, fold }: { cp: Chokepoint; said: boolean; small?: (g?: string) => boolean; fold: boolean }) {
   const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [cp.id]);
   const rows = useMemo(() => [...(cp.estimates ?? [])].sort((a, b) => (b.hi?.v ?? b.f.v) - (a.hi?.v ?? a.f.v)), [cp]);
+  const facts = useMemo(() => factsOf(cp), [cp]);
   if (!rows.length) return null;
   const shown = all ? rows : rows.slice(0, TOP_GROUPS);
-  const two = (e: Estimate) => e.p && e.p !== e.k && GROUP_LABEL[e.p];
   // PortWatch's volume is printed by every ship-type line and behind every capped figure
   const typeLines = TYPE_ORDER.filter((t) => cp.typeNotes?.[t]);
+  const texts = typeTexts(typeLines.map((t) => cp.typeNotes![t]!));
+  const once = [facts.notRouted, facts.mixed, shown.some(isCapped) ? facts.cap : null].filter(Boolean).join(' ');
   return (
-    <Section title="Atlas estimates" aside={<span class="num">{rows[0].f.y}</span>}>
-      {withDefinition && <div class="muted small" style={{ marginBottom: '6px' }}>{ESTIMATE_DEFINITION}</div>}
+    <Section title="Atlas estimates" aside={<span class="num">{rows[0].f.y}</span>} fold={fold}>
+      {!said && <div class="muted small" style={{ marginBottom: '6px' }}>{ESTIMATE_DEFINITION}</div>}
+      {!said && facts.missing && <div class="muted small" style={{ marginBottom: '6px' }}>{facts.missing}</div>}
       {/* a route of similar length that the atlas does not count as a choice (or counts as one) */}
       {cp.parallelNote && <div class="muted small" style={{ marginBottom: '6px' }}>{cp.parallelNote}</div>}
-      {/* the atlas's tonnage of a ship type against PortWatch's, once for the passage: the line, then the reason that folds */}
-      {typeLines.map((t) => (
+      {/* the atlas's tonnage of a ship type against PortWatch's, once for the passage: the line, then the reason that folds; a clause that every type ends with stands once under them */}
+      {typeLines.map((t, i) => (
         <div class="est-type" key={t}>
-          <div class="est-type-line">{cp.typeNotes![t]!.line}</div>
-          <FoldNote class="est-sub" style={{ marginTop: '2px' }} text={cp.typeNotes![t]!.n} />
+          <div class="est-type-line">{texts.lines[i]}</div>
+          <FoldNote class="est-sub" style={{ marginTop: '2px' }} text={texts.reasons[i]} />
         </div>
       ))}
+      {texts.common && <div class="muted small" style={{ marginBottom: '6px' }}>{texts.common}</div>}
+      {once && <div class="muted small" style={{ marginBottom: '6px' }}>{once}</div>}
       {shown.map((e, i) => {
         const mt = estimateMt(e, !!small?.(e.p));
         const range = !!e.hi && e.hi.v - e.f.v >= 0.05;
         return (
           <div class="est-row" key={`${e.k}-${e.p ?? ''}-${i}`} title={`${sources.value[e.f.s]?.name ?? e.f.s} · ${e.f.y}`}>
             <div class="est-head">
-              <span class="est-k">{shareLabel(e.k)}{two(e) ? ` · ${GROUP_LABEL[e.p!]}` : ''}</span>
+              <span class="est-k">{estimateName(e)}</span>
               <span class="est-v num">{estimateText(e, !!small?.(e.p))}</span>
             </div>
             {mt && <div class="est-sub num">{mt}{isCapped(e) && <span class="muted"> · capped at PortWatch volume</span>}</div>}
-            <FoldNote class="est-sub" style={{ marginTop: '2px' }} text={[e.f.n, range ? e.hi!.n : null].filter(Boolean).join(' · ')} />
+            <FoldNote class="est-sub" style={{ marginTop: '2px' }} text={estimateNote(e.f.n, range ? e.hi!.n : undefined)} />
           </div>
         );
       })}
@@ -160,13 +180,13 @@ function Estimates({ cp, withDefinition, small }: { cp: Chokepoint; withDefiniti
 }
 
 /** Cargo that crosses the chokepoint: one row per commodity group, opening its pairs. Pairs that only may cross it are marked. */
-function LaneTable({ doc, id, name, definitionHere, estimates }: { doc: ChokepointLanes; id: string; name: string; definitionHere: boolean; estimates: Estimate[] }) {
+function LaneTable({ doc, id, name, estimates }: { doc: ChokepointLanes; id: string; name: string; estimates: Estimate[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const [allGroups, setAllGroups] = useState(false);
   const [allLanes, setAllLanes] = useState(false);
   const rows = doc.chokepoints[id] ?? [];
   // a fifth element tells a pair that has to cross (1) from one that may (0); files without it list mapped lanes only
-  const sure = (r: (typeof rows)[number]) => r[4] !== 0;
+  const sure = hasToCross;
   const fromPairs = rows.some((r) => r.length > 4);
   const hasMay = rows.some((r) => !sure(r));
   // the "up to" tonnage of a group is the one of its estimate above: capped at PortWatch's volume, or equal to the floor
@@ -183,12 +203,8 @@ function LaneTable({ doc, id, name, definitionHere, estimates }: { doc: Chokepoi
   }, [rows, doc]);
   // only a pair with a lane has a page: the others are listed, not drawn
   const laneIds = useLoaded<Set<string>>(() => (open ? loadLaneFile(open).then((f) => new Set(f.lanes.map((l) => l.id))) : Promise.resolve(null)), [open]);
-  useEffect(() => {
-    setOpen(null);
-    setAllGroups(false);
-  }, [id]);
   if (!rows.length) return null;
-  const label = (g: string) => doc.groups[g]?.label ?? commodityMeta(doc.groups[g]?.k ?? g)?.name ?? g;
+  const label = (g: string) => groupLabel(doc, g);
   const small = (g: string) => (doc.groups[g]?.seaborne ?? Infinity) < 1;
   const share = (v: number, g: string) => {
     const tot = doc.groups[g]?.seaborne;
@@ -199,12 +215,11 @@ function LaneTable({ doc, id, name, definitionHere, estimates }: { doc: Chokepoi
   const shown = allGroups ? groups : groups.slice(0, TOP_GROUPS);
   const srcs = [...new Set(groups.map((x) => x.meta?.s).filter(Boolean))] as string[];
   return (
-    <Section title={fromPairs ? 'Cargo through this passage' : 'Cargo on mapped lanes'} aside={<span class="num">{doc.y}</span>}>
+    <Section title={fromPairs ? 'Cargo through this passage' : 'Cargo on mapped lanes'} aside={<span class="num">{doc.y}</span>} fold>
       <div class="muted small" style={{ marginBottom: '6px' }}>
         {fromPairs
-          ? `Recorded seaborne pairs whose assumed route crosses this passage, by commodity (Atlas routing, not a published statistic). ${hasMay ? 'A pair marked "may use" can cross it or a parallel passage: it counts in "up to" only. ' : ''}Select a commodity to list its pairs.`
-          : 'Lanes mapped in the atlas whose route crosses this passage, by commodity: an Atlas estimate, not a published statistic. Select a commodity to list its lanes.'}
-        {fromPairs && definitionHere && <> {ESTIMATE_DEFINITION}</>}
+          ? `The same pairs by commodity: Atlas routing, not a published statistic. ${hasMay ? 'A pair marked "may use" counts in "up to" only. ' : ''}Each commodity opens its pairs.`
+          : 'The same lanes by commodity: an Atlas estimate, not a published statistic. Each commodity opens its lanes.'}
       </div>
       <div class="muted small" style={{ ...GRID, padding: '0 8px' }}>
         <span>Commodity</span>
@@ -308,6 +323,9 @@ function weeklyCsv(pw: PortwatchSeries, id: string, name: string, counter?: stri
   return toCsv(['passage_id', 'passage', 'week_start', 'ship_type', 'measure', 'value', 'unit', 'source', 'licence'], rows);
 }
 
+/** The three most recent earlier figures of a flow, "Before: 5.1 mb/d in 2Q26, 21.6 in 4Q25, 20.7 in 2024". */
+const beforeText = (list: Fig[]) => (list.length ? `Before: ${list.slice(0, 3).map((b, i) => `${i ? fmtNum(b.v) : fmtFig(b)} in ${b.y}`).join(', ')}` : '');
+
 export default function ChokepointView({ id }: { id: string }) {
   useFreightCatalogue();
   const cp = useLoaded<Chokepoint>(() => loadChokepoints().then((l) => l.find((c) => c.id === id) ?? null), [id]);
@@ -318,6 +336,7 @@ export default function ChokepointView({ id }: { id: string }) {
   const lanes = useLoaded<ChokepointLanes>(() => loadChokepointLanes(id), [id]);
   // fetched when a passage page opens, never at the start (the first view's list does not hold it); a file that cannot be read is no notices
   const notices = useLoaded<PassageNotices>(() => loadPassageNotices().catch(() => null), []);
+  const alerts = useAlerts();
   const [mode, setMode] = useState<'count' | 'vol'>('count');
   // the chart's visible window survives the vessels / Mt toggle; a new chokepoint starts from the default again
   const win = useRef<{ min: number; max: number } | null>(null);
@@ -369,6 +388,12 @@ export default function ChokepointView({ id }: { id: string }) {
     for (const s of cp?.shares ?? []) by.set(String(s.f.y), [...(by.get(String(s.f.y)) ?? []), s]);
     return [...by.entries()].map(([y, rows]) => ({ y, end: periodEnd(y), rows })).sort((a, b) => b.end - a.end);
   }, [cp]);
+  // their notes: what a figure of the latest period counts stands under its tile, and the list below does not say it again
+  const flowText = useMemo(() => {
+    const rows = periods.flatMap((p) => p.rows.map((r) => r.f));
+    const text = flowNotes((periods[0]?.rows ?? []).map((r) => r.f.n), rows.map((f) => f.n));
+    return { ...text, of: new Map(rows.map((f, i) => [f, text.rows[i]])) };
+  }, [periods]);
 
   const markers = useMemo<TimeMarker[]>(
     () =>
@@ -386,6 +411,12 @@ export default function ChokepointView({ id }: { id: string }) {
   if (cp === null)
     return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This chokepoint is not in the atlas catalogue.<WayBack onClick={() => select({ kind: 'board', id: 'chokepoints' })}>All passages</WayBack></Placeholder></div></>);
 
+  // the first part is drawn once, when what stands in it has arrived (or cannot be read): the names and sources, the banner, and the counter that the page
+  // borrows. Nothing is then put above something that is on screen. The notices title a folded block under the lanes, far below the screen: only a short page,
+  // whose blocks are open, waits for them
+  if (!catalogueSettled.value || !alerts || (cp.seriesFrom && pw === undefined) || (!cp.estimates?.length && notices === undefined))
+    return (<>{head(cp)}<div class="panel-scroll"><Skeleton lines={7} /></div></>);
+
   const FlowRow = ({ k, f, before }: { k: string; f: Fig; before?: Fig[] }) => (
     // data-src and data-y: what "Copy citation" reads; a source that gives its release date (the EIA asks for the publication date) adds it
     <div class="flow-row" title={`${sources.value[f.s]?.name ?? f.s} · ${f.y}`} data-src={f.s} data-y={[sources.value[f.s]?.released, f.y].filter(Boolean).join(' ')}>
@@ -401,7 +432,7 @@ export default function ChokepointView({ id }: { id: string }) {
       )}
       <div class="flow-sub">
         <span class="num">{f.y}</span> · {publisher(f.s)}
-        {f.n ? ` · ${f.n}` : ''}
+        {flowText.of.get(f) ? ` · ${flowText.of.get(f)}` : ''}
       </div>
     </div>
   );
@@ -421,181 +452,240 @@ export default function ChokepointView({ id }: { id: string }) {
   const laneRows = lanes ? lanes.chokepoints[cp.id] : undefined;
   // estimates written with a ceiling or a tonnage (the "at least" / "up to" form) replace the old "mapped lanes" figures
   const estimatesNew = !!cp.estimates?.some((e) => e.hi || e.mt);
+  const hasCargo = laneRows ? laneRows.length > 0 : lanes === undefined && !!cp.estimates?.length;
+  // a passage without cargo rows and without an estimate has a short page: its blocks stay open
+  const fold = hasCargo || !!cp.estimates?.length;
+  const cargoYear = lanes?.y ?? cp.estimates?.[0]?.f.y ?? '';
+  const mayCross = laneRows ? laneRows.some((r) => !hasToCross(r)) : !!cp.estimates?.some((e) => e.hi);
+  const fromPairs = !laneRows || laneRows.some((r) => r.length > 4);
+  const facts = factsOf(cp);
+  // what the two figures of a country are, once for the page
+  const cargoNote = [
+    `Atlas estimate, ${cargoYear}, every commodity of the atlas together.`,
+    fromPairs ? ESTIMATE_DEFINITION : 'Lanes mapped in the atlas whose route crosses this passage.',
+    facts.cap && "The sums by country are not capped at PortWatch's volume, as some estimates by commodity are.",
+  ].filter(Boolean).join(' ');
+  const countsShips = !!(traffic || trafficVol);
+  // the measure of the weekly chart: beside the title of the block, or above the chart where the title is the button of the fold
+  const measure = pw?.vol && (
+    <span class="tc-ranges" role="group" aria-label="Measure">
+      <button class="tc-btn" aria-pressed={mode === 'count'} onClick={() => setMode('count')} title="Vessels per day">Vessels</button>
+      <button class="tc-btn" aria-pressed={mode === 'vol'} onClick={() => setMode('vol')} title="Estimated trade volume, million tonnes per day">Mt</button>
+    </span>
+  );
+  // the sentence on the ships that cross unseen goes with the count once: in the banner when the passage has one banner that holds it, else under the figure
+  const banners = alerts.filter((a) => a.chokepoints.includes(cp.id));
+  const saidAbove = banners.length === 1 && banners[0].measures.some((m) => m.chokepoint === cp.id && m.ais);
 
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': 'var(--chokepoint-ink)' }}>
-        <div class="detail-kicker">Chokepoint · {cp.kind}</div>
-        <h2 class="detail-title">{cp.name}</h2>
-      </div>
+      {head(cp)}
       <div class="panel-scroll">
-        <div class="chips" style={{ marginTop: '8px' }}>
-          <button class="chip" onClick={() => select({ kind: 'board', id: 'chokepoints' })} title="Every passage: the ships seen on AIS over the last 28 days against the 2023 average">All passages</button>
-        </div>
-        <AlertBanners chokepoints={[cp.id]} />
-        <p class="prose" style={{ margin: '8px 0 0' }}>{cp.summary}</p>
-        <PagesLine pages={cp.summarySrc} />
-        {(traffic || trafficVol || cp.trafficRef) && (
-          <div class="kpis">
-            {traffic && <Kpi label={trafficLabel(traffic, 'Ships seen on AIS', counter)} f={traffic} note={traffic.n} span />}
-            {trafficVol && <Kpi label={trafficLabel(trafficVol, 'Estimated cargo of these ships', counter)} f={trafficVol} note={trafficVol.n} span />}
-            {cp.trafficRef && <Kpi label="Transits, official statistics" f={cp.trafficRef} note={cp.trafficRef.n} span />}
+        {/* keyed by the passage: its folds and its lists start closed on the next one */}
+        <Fragment key={cp.id}>
+          <div class="chips" style={{ marginTop: '8px' }}>
+            <button class="chip" onClick={() => select({ kind: 'board', id: 'chokepoints' })} title="Every passage: the ships seen on AIS over the last 28 days against the 2023 average">All passages</button>
           </div>
-        )}
-        {pw === undefined ? (
-          <Section title="Ships seen on AIS each week"><Skeleton lines={5} /></Section>
-        ) : pw && chart ? (
-          <Section
-            title="Ships seen on AIS each week"
-            aside={
-              pw.vol && (
-                <span class="tc-ranges" role="group" aria-label="Measure">
-                  <button class="tc-btn" aria-pressed={mode === 'count'} onClick={() => setMode('count')} title="Vessels per day">Vessels</button>
-                  <button class="tc-btn" aria-pressed={mode === 'vol'} onClick={() => setMode('vol')} title="Estimated trade volume, million tonnes per day">Mt</button>
-                </span>
-              )
-            }
-          >
-            {seriesLabel && <div class="small" style={{ marginBottom: '6px', color: 'var(--ink-0)' }}>{seriesLabel}</div>}
-            {cp.portwatchNote && <div class="muted small" style={{ marginBottom: '6px' }}>{cp.portwatchNote}</div>}
-            {/* why the count is not the whole traffic here, with its page; the banner above has the short sentence */}
-            {cp.ais && (
-              <div style={{ marginBottom: '6px' }}>
-                <div class="small">{cp.ais.why}</div>
-                <PagesLine pages={cp.ais.src} />
-              </div>
-            )}
-            <TimeChart
-              x={chart.x}
-              series={chart.series}
-              unit={chart.vol ? 'Mt/day' : 'vessels/day'}
-              stacked
-              ranges={RANGES}
-              defaultRange="3Y"
-              view={win.current}
-              onRange={(min, max) => { win.current = { min, max }; }}
-              markers={markers}
-              height={190}
-              datePrefix="week of "
-              ariaLabel={`${seriesLabel ?? cp.name} weekly ${chart.vol ? 'estimated trade volume of the ships seen on AIS' : 'transits seen on AIS'}`}
-            />
-            {lastYears.length > 0 && (
-              <div class="ft" style={{ margin: '4px 0 6px' }}>
-                <div class="muted small">Calendar years: transits seen on AIS and their estimated trade volume</div>
-                {lastYears.map((r) => (
-                  <div class="ft-row" key={r.y}>
-                    <span class="ft-k num">{r.y}</span>
-                    <span>
-                      <span class="num">{r.n.toLocaleString('en-US')} transits · {fmtNum(r.mt)} Mt</span>
-                      {r.split && <span class="muted small num" style={{ display: 'block' }}>{r.split}</span>}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-            <SourceLine
-              s={pw.s}
-              y={`data to ${pw.y}`}
-              n={chart.vol && pw.vol ? `${pw.vol.unit}; PortWatch's estimate of the trade volume carried, not deadweight` : pw.unit}
-            />
-            <div class="lt-foot">
-              <CsvAction
-                sources={[pw.s]}
-                onClick={() => downloadCsv(`commodity-flows-atlas-${slug(cp.name)}-weekly-traffic-to-${pw.y}.csv`, weeklyCsv(pw, cp.id, cp.name, seriesLabel))}
-                title="The whole weekly series, by ship type, with its source and licence, as a CSV file"
-              />
+          <AlertBanners chokepoints={[cp.id]} />
+          {/* first the key figures: the counter of the passage, the authority's own count, then the published flows of the latest period */}
+          {(countsShips || cp.trafficRef || periods.length > 0) && (
+            <div class="kpis">
+              {traffic && <Kpi label={trafficLabel(traffic, 'Ships seen on AIS', counter)} f={traffic} note={[traffic.n, saidAbove ? null : cp.ais?.text].filter(Boolean).join('. ')} span />}
+              {trafficVol && <Kpi label={trafficLabel(trafficVol, 'Estimated cargo of these ships', counter)} f={trafficVol} note={trafficVol.n} span />}
+              {cp.trafficRef && <Kpi label="Transits, official statistics" f={cp.trafficRef} note={cp.trafficRef.n} span />}
+              {(periods[0]?.rows ?? []).map((r, i) => (
+                <Kpi key={i} label={shareLabel(r.k)} f={r.f} note={[beforeText(earlier(r.k, r.f)), flowText.tiles[i]].filter(Boolean).join('. ')} />
+              ))}
             </div>
-          </Section>
-        ) : cp.portwatchNote ? (
-          <Section title="Weekly traffic">
-            <div class="muted small">{cp.portwatchNote}</div>
-            {cp.seeAlso && cp.seeAlso.length > 0 && (
-              <div class="chips" style={{ marginTop: '8px' }}>
-                {cp.seeAlso.map((c) => (
-                  <button class="chip" key={c} onClick={() => select({ kind: 'chokepoint', id: c })}>{chokepointName(c)}</button>
-                ))}
-              </div>
-            )}
-          </Section>
-        ) : null}
-
-        {periods.length > 0 && (
-          <Section title="Published flows">
-            {periods.map((p, pi) => (
-              <div key={p.y} style={{ marginBottom: pi < periods.length - 1 ? '8px' : 0 }}>
-                {periods.length > 1 && (
-                  <div class="small num" style={{ color: 'var(--ink-1)', marginTop: pi ? '4px' : 0 }}>
-                    {p.y}{pi === 0 ? ' · latest' : ''}
-                  </div>
-                )}
-                {p.rows.map((s, i) => <FlowRow key={i} k={s.k} f={s.f} before={pi === 0 ? earlier(s.k, s.f) : undefined} />)}
-              </div>
-            ))}
-          </Section>
-        )}
-        {/* dated sentences about a page of an authority, each with the page's address and date: nothing is drawn while the file loads or when the passage has none */}
-        {notices?.[cp.id] && notices[cp.id].length > 0 && (
-          <Section title="Official notices">
-            {notices[cp.id].map((n, i) => (
-              <div class="psg-notice" key={i} style={{ marginBottom: i < notices[cp.id].length - 1 ? '10px' : 0 }}>
-                <div class="small num" style={{ color: 'var(--ink-1)' }}>{pageDateText(n.page)}</div>
-                <p class="prose" style={{ margin: '2px 0 0' }}>{n.text}</p>
-                <PagesLine pages={[n.page]} />
-              </div>
-            ))}
-          </Section>
-        )}
-        {/* the estimates in their new form (a ceiling beside the floor), or the old fallback when no lane rows exist */}
-        {cp.estimates && cp.estimates.length > 0 && (estimatesNew || !(laneRows && laneRows.length > 0)) && lanes !== undefined && (
-          <Estimates cp={cp} withDefinition={estimatesNew} small={(g) => !!g && (lanes?.groups[g]?.seaborne ?? Infinity) < 1} />
-        )}
-        {lanes && laneRows && laneRows.length > 0 && <LaneTable doc={lanes} id={cp.id} name={cp.name} definitionHere={!estimatesNew} estimates={cp.estimates ?? []} />}
-        {/* a sentence of the limits stands on a page and a date: with no page the block is not shown */}
-        {cp.limits && cp.limitsSrc && cp.limitsSrc.length > 0 && (
-          <Section title="Physical limits">
-            <p class="prose">{cp.limits}</p>
-            <PagesLine pages={cp.limitsSrc} />
-          </Section>
-        )}
-        {((cp.alternatives && cp.alternatives.length > 0) || cp.detour) && (
-          <Section title="Alternatives">
-            {cp.detour && (
-              <div class="alt-box" style={{ marginBottom: '8px' }} title={`${sources.value[cp.detour.s]?.name ?? cp.detour.s} · ${cp.detour.y}`}>
-                <div class="alt-label">
-                  Typical detour on mapped lanes: <b class="num">+{cp.detour.nm.toLocaleString('en-US')} nm / +{fmtNum(cp.detour.days)} days</b> (Atlas estimate)
+          )}
+          {!seriesId && cp.portwatchNote && (
+            <Section title="Weekly traffic">
+              <div class="muted small">{cp.portwatchNote}</div>
+              {cp.seeAlso && cp.seeAlso.length > 0 && (
+                <div class="chips" style={{ marginTop: '8px' }}>
+                  {cp.seeAlso.map((c) => (
+                    <button class="chip" key={c} onClick={() => select({ kind: 'chokepoint', id: c })}>{chokepointName(c)}</button>
+                  ))}
                 </div>
-                {cp.detour.n && <div class="muted small" style={{ marginTop: '6px' }}>{cp.detour.n} · {cp.detour.y}</div>}
-              </div>
-            )}
-            {(cp.alternatives ?? []).map((a, i) => (
-              <div class="alt-box" key={i} style={{ marginBottom: '8px' }}>
-                <div class="alt-label">{a.label}</div>
-                {(a.extraDays != null || a.extraNm != null) && (
-                  <div class="alt-stats num">
-                    {a.extraDays != null && <span class="alt-days worse">{a.extraDays > 0 ? '+' : ''}{a.extraDays} days</span>}
-                    {a.extraNm != null && <span>{a.extraNm > 0 ? '+' : ''}{a.extraNm.toLocaleString('en-US')} nm</span>}
+              )}
+            </Section>
+          )}
+
+          {/* then the countries and the lanes of the cargo routed through it, with the definition of the estimate once for the page */}
+          {hasCargo && (
+            <>
+              <CargoCountries title="Top exporters" end="from" rows={laneRows} two={mayCross} y={cargoYear}>
+                <div class="pc-note">
+                  <FoldNote class="muted small" text={cargoNote} />
+                </div>
+                {facts.missing && <div class="table-caveat">{facts.missing}</div>}
+              </CargoCountries>
+              <CargoCountries title="Top importers" end="to" rows={laneRows} two={mayCross} y={cargoYear} />
+              <MainLanes doc={lanes ?? undefined} rows={laneRows} y={cargoYear} />
+            </>
+          )}
+
+          {!fold && <div class="section"><Summary cp={cp} /></div>}
+          {seriesId && pw !== null && (
+            <Section title="Ships seen on AIS each week" fold={fold} aside={fold ? undefined : measure}>
+              {fold && measure && <div class="pw-measure">{measure}</div>}
+              {seriesLabel && <div class="small" style={{ marginBottom: '6px', color: 'var(--ink-0)' }}>{seriesLabel}</div>}
+              {cp.portwatchNote && <div class="muted small" style={{ marginBottom: '6px' }}>{cp.portwatchNote}</div>}
+              {/* why the count is not the whole traffic here, with its page; the short sentence stands with the count above */}
+              {cp.ais && (
+                <div style={{ marginBottom: '6px' }}>
+                  <div class="small">{cp.ais.why}</div>
+                  <PagesLine pages={cp.ais.src} />
+                </div>
+              )}
+              {!pw || !chart ? (
+                <div class="pw-wait"><Skeleton lines={5} /></div>
+              ) : (
+                <>
+                  <TimeChart
+                    x={chart.x}
+                    series={chart.series}
+                    unit={chart.vol ? 'Mt/day' : 'vessels/day'}
+                    stacked
+                    ranges={RANGES}
+                    defaultRange="3Y"
+                    view={win.current}
+                    onRange={(min, max) => { win.current = { min, max }; }}
+                    markers={markers}
+                    height={190}
+                    datePrefix="week of "
+                    ariaLabel={`${seriesLabel ?? cp.name} weekly ${chart.vol ? 'estimated trade volume of the ships seen on AIS' : 'transits seen on AIS'}`}
+                  />
+                  {lastYears.length > 0 && (
+                    <div class="ft" style={{ margin: '4px 0 6px' }}>
+                      <div class="muted small">Calendar years: transits seen on AIS and their estimated trade volume</div>
+                      {lastYears.map((r) => (
+                        <div class="ft-row" key={r.y}>
+                          <span class="ft-k num">{r.y}</span>
+                          <span>
+                            <span class="num">{r.n.toLocaleString('en-US')} transits · {fmtNum(r.mt)} Mt</span>
+                            {r.split && <span class="muted small num" style={{ display: 'block' }}>{r.split}</span>}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <SourceLine
+                    s={pw.s}
+                    y={`data to ${pw.y}`}
+                    n={chart.vol && pw.vol ? `${pw.vol.unit}; PortWatch's estimate of the trade volume carried, not deadweight` : pw.unit}
+                  />
+                  <div class="lt-foot">
+                    <CsvAction
+                      sources={[pw.s]}
+                      onClick={() => downloadCsv(`commodity-flows-atlas-${slug(cp.name)}-weekly-traffic-to-${pw.y}.csv`, weeklyCsv(pw, cp.id, cp.name, seriesLabel))}
+                      title="The whole weekly series, by ship type, with its source and licence, as a CSV file"
+                    />
                   </div>
-                )}
-                {a.note && <div class="muted small" style={{ marginTop: '6px' }}>{a.note}</div>}
-                {a.src && a.src.length > 0 && <PagesLine pages={a.src} />}
-              </div>
-            ))}
-          </Section>
-        )}
-        {related.length > 0 && (
-          <Section title="Related events">
-            {related.map((e) => (
-              <button class="list-btn event-row" key={e.id} onClick={() => select({ kind: 'event', id: e.id })}>
-                <i class="dot" style={{ background: EVENT_COLOR[e.kind] }} title={EVENT_KIND_LABEL[e.kind]} />
-                <span class="grow">{e.title}</span>
-                <span class="meta num">{fmtEventDate(e.date)}{e.end ? ` – ${fmtEventDate(e.end)}` : ''}</span>
-              </button>
-            ))}
-          </Section>
-        )}
-        {/* PortWatch is cited under its chart; the page-level line stays on a page that shows no PortWatch series */}
-        {!(cp.s === 'portwatch' && pw) && <SourceLine s={cp.s} />}
+                </>
+              )}
+            </Section>
+          )}
+
+          {periods.length > 0 && (
+            <Section title="Published flows" fold={fold}>
+              {periods.map((p, pi) => (
+                <div key={p.y} style={{ marginBottom: pi < periods.length - 1 ? '8px' : 0 }}>
+                  {periods.length > 1 && (
+                    <div class="small num" style={{ color: 'var(--ink-1)', marginTop: pi ? '4px' : 0 }}>
+                      {p.y}{pi === 0 ? ' · latest' : ''}
+                    </div>
+                  )}
+                  {p.rows.map((s, i) => <FlowRow key={i} k={s.k} f={s.f} before={pi === 0 ? earlier(s.k, s.f) : undefined} />)}
+                </div>
+              ))}
+              {/* the document that the numbered tables of the rows are in, once */}
+              {flowText.tables && <div class="muted small" style={{ marginTop: '6px' }}>Numbered tables: {flowText.tables}</div>}
+            </Section>
+          )}
+          {/* dated sentences about a page of an authority, each with the page's address and date: no block when the passage has none */}
+          {notices?.[cp.id] && notices[cp.id].length > 0 && (
+            <Section title="Official notices" fold={fold}>
+              {notices[cp.id].map((n, i) => (
+                <div class="psg-notice" key={i} style={{ marginBottom: i < notices[cp.id].length - 1 ? '10px' : 0 }}>
+                  <div class="small num" style={{ color: 'var(--ink-1)' }}>{pageDateText(n.page)}</div>
+                  <p class="prose" style={{ margin: '2px 0 0' }}>{n.text}</p>
+                  <PagesLine pages={[n.page]} />
+                </div>
+              ))}
+            </Section>
+          )}
+          {/* the estimates in their new form (a ceiling beside the floor), or the old fallback when no lane rows exist */}
+          {cp.estimates && cp.estimates.length > 0 && (estimatesNew || !(laneRows && laneRows.length > 0)) && (
+            <Estimates cp={cp} said={hasCargo && fromPairs} small={(g) => !!g && (lanes?.groups[g]?.seaborne ?? Infinity) < 1} fold={fold} />
+          )}
+          {lanes === undefined && hasCargo && <FoldWait />}
+          {lanes && laneRows && laneRows.length > 0 && <LaneTable doc={lanes} id={cp.id} name={cp.name} estimates={cp.estimates ?? []} />}
+          {fold && <Section title="About this passage" fold><Summary cp={cp} /></Section>}
+          {/* a sentence of the limits stands on a page and a date: with no page the block is not shown */}
+          {cp.limits && cp.limitsSrc && cp.limitsSrc.length > 0 && (
+            <Section title="Physical limits" fold={fold}>
+              <p class="prose">{cp.limits}</p>
+              <PagesLine pages={cp.limitsSrc} />
+            </Section>
+          )}
+          {((cp.alternatives && cp.alternatives.length > 0) || cp.detour) && (
+            <Section title="Alternatives" fold={fold}>
+              {cp.detour && (
+                <div class="alt-box" style={{ marginBottom: '8px' }} title={`${sources.value[cp.detour.s]?.name ?? cp.detour.s} · ${cp.detour.y}`}>
+                  <div class="alt-label">
+                    Typical detour on mapped lanes: <b class="num">+{cp.detour.nm.toLocaleString('en-US')} nm / +{fmtNum(cp.detour.days)} days</b> (Atlas estimate)
+                  </div>
+                  {cp.detour.n && <div class="muted small" style={{ marginTop: '6px' }}>{cp.detour.n} · {cp.detour.y}</div>}
+                </div>
+              )}
+              {(cp.alternatives ?? []).map((a, i) => (
+                <div class="alt-box" key={i} style={{ marginBottom: '8px' }}>
+                  <div class="alt-label">{a.label}</div>
+                  {(a.extraDays != null || a.extraNm != null) && (
+                    <div class="alt-stats num">
+                      {a.extraDays != null && <span class="alt-days worse">{a.extraDays > 0 ? '+' : ''}{a.extraDays} days</span>}
+                      {a.extraNm != null && <span>{a.extraNm > 0 ? '+' : ''}{a.extraNm.toLocaleString('en-US')} nm</span>}
+                    </div>
+                  )}
+                  {a.note && <div class="muted small" style={{ marginTop: '6px' }}>{a.note}</div>}
+                  {a.src && a.src.length > 0 && <PagesLine pages={a.src} />}
+                </div>
+              ))}
+            </Section>
+          )}
+          {events === undefined && !!cp.events?.length && <FoldWait />}
+          {related.length > 0 && (
+            <Section title="Related events" fold={fold}>
+              {related.map((e) => (
+                <button class="list-btn event-row" key={e.id} onClick={() => select({ kind: 'event', id: e.id })}>
+                  <i class="dot" style={{ background: EVENT_COLOR[e.kind] }} title={EVENT_KIND_LABEL[e.kind]} />
+                  <span class="grow">{e.title}</span>
+                  <span class="meta num">{fmtEventDate(e.date)}{e.end ? ` – ${fmtEventDate(e.end)}` : ''}</span>
+                </button>
+              ))}
+            </Section>
+          )}
+          {/* PortWatch is cited under its chart; the page-level line stays on a page that shows no PortWatch series */}
+          {!(cp.s === 'portwatch' && pw !== null) && <SourceLine s={cp.s} />}
+        </Fragment>
       </div>
     </>
   );
 }
+
+/** The heading of a loaded passage. */
+const head = (cp: Chokepoint) => (
+  <div class="detail-head" style={{ '--kicker': 'var(--chokepoint-ink)' }}>
+    <div class="detail-kicker">Chokepoint · {cp.kind}</div>
+    <h2 class="detail-title">{cp.name}</h2>
+  </div>
+);
+
+/** What the passage is, with the pages its sentences rest on. */
+const Summary = ({ cp }: { cp: Chokepoint }) => (
+  <>
+    <p class="prose" style={{ margin: 0 }}>{cp.summary}</p>
+    <PagesLine pages={cp.summarySrc} />
+  </>
+);

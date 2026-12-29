@@ -290,8 +290,8 @@ class E1DataFiles(unittest.TestCase):
         self.assertGreaterEqual(n, 5)
 
     def test_the_generated_routes_through_a_port_with_a_leg_say_the_leg(self):
-        """Rouen, and since the twenty-third release the ports up a river or a fjord that were read then (Sunndalsora): each entry of `rivers` is the record of the
-        table for a port of the route, and a route with such a port has it."""
+        """The ports up a river or a fjord (Sunndalsora): each entry of `rivers` is the record of the table for a port of the route, and a route with such a port has it.
+        Rouen was one until West Africa ended at Douala: its wheat for Casablanca was then the largest pair of the route to West Africa, and that route now loads at La Pallice."""
         routes = load("freight", "routes.json")
         name = {code: P.port(code)["name"] for code in RL.RIVER_LEGS}
         said = {}
@@ -305,7 +305,7 @@ class E1DataFiles(unittest.TestCase):
                 said.setdefault(x["port"], []).append(r["id"])
             if r["id"].startswith("gen-"):
                 self.assertEqual({x["port"] for x in r.get("rivers") or []}, {n for n in name.values() if n in ends}, r["id"])
-        self.assertIn("Rouen", said)
+        self.assertIn("Sunndalsora", said)
         self.assertEqual(RL.nm_of(RL.RIVER_LEGS["FRURO"]), 65)
 
     def test_the_web_prints_the_note_where_the_ports_of_a_lane_a_route_and_a_pair_are_printed(self):

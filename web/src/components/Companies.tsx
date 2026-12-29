@@ -11,6 +11,7 @@ import { commodityMeta, countryName, loadOptional, sourceLabel } from '../lib/da
 import { fmt } from '../lib/format';
 import { operatorMatcher } from '../lib/companyAssets';
 import { monthYear, yearText } from '../lib/infra';
+import { companyNotes } from '../lib/commodityNotes';
 import { companyFilter, select } from '../lib/store';
 import { loadInfra, type InfraFeature } from '../map/modules/infrastructure';
 import { Section, SourcesLine, shortSource } from './ui';
@@ -147,7 +148,8 @@ function SanctionMark({ c }: { c: Company }) {
   );
 }
 
-function FigLine({ f, url }: { f: CompanyFig; url?: string }) {
+/** `n`: the note of the figure, without a conversion that the list says once under its rows. */
+function FigLine({ f, n, url }: { f: CompanyFig; n?: string; url?: string }) {
   return (
     <span class="row-detail">
       {f.what}, {f.y} ·{' '}
@@ -155,7 +157,7 @@ function FigLine({ f, url }: { f: CompanyFig; url?: string }) {
         {FIG_SOURCE[f.s] ?? shortSource(f.s)}
         {f.url === url ? '' : ' ↗'}
       </a>
-      {f.n && <> · {f.n}</>}
+      {n && <> · {n}</>}
     </span>
   );
 }
@@ -178,7 +180,19 @@ function Parent({ c }: { c: Company }) {
   );
 }
 
-function CompanyRow({ c, showK, infra, names }: { c: Company; showK?: boolean; infra: InfraFeature[] | null | undefined; names: string[] }) {
+/** The page of a row without a figure, with the year of its facts: "company page, 2026"; "Wikipedia, read 2026" where the page gives none. */
+function PageLine({ s, url, y, read }: { s: string; url: string; y?: number; read?: string }) {
+  return (
+    <>
+      <a href={url} target="_blank" rel="noopener" title={sourceLabel(s)} style={LINK}>
+        {s === 'company-reports' ? 'company page' : FIG_SOURCE[s] ?? shortSource(s)}
+      </a>
+      , {yearText({ y }, read)}
+    </>
+  );
+}
+
+function CompanyRow({ c, note, showK, cite, infra, names }: { c: Company; note?: string; showK?: boolean; cite?: boolean; infra: InfraFeature[] | null | undefined; names: string[] }) {
   const assets = useMemo(() => (infra ? assetsOf(c.name, infra, names) : []), [c.name, infra, names]);
   const own = c.own ? OWN_LABEL[c.own] : null;
   const sub = [c.hq ? countryName(c.hq) : null, c.role, own].filter(Boolean).join(' · ');
@@ -186,6 +200,7 @@ function CompanyRow({ c, showK, infra, names }: { c: Company; showK?: boolean; i
     c.seg?.length ? `Shipping: ${c.seg.join(', ')}` : null,
     showK && c.k ? [c.k].flat().map((k) => commodityMeta(k)?.name ?? k).join(', ') : null,
   ].filter(Boolean).join(' · ');
+  const page = cite && !c.fig && c.s && c.url ? <PageLine s={c.s} url={c.url} y={c.y} read={c.read} /> : null;
   return (
     <div class={`row-btn co-row${companyFilter.value === companySlug(c.name) ? ' co-hit' : ''}`} data-co={companySlug(c.name)} style={{ alignItems: 'flex-start' }}>
       <span class="row-main">
@@ -202,8 +217,8 @@ function CompanyRow({ c, showK, infra, names }: { c: Company; showK?: boolean; i
           {c.parent && <>{sub && ' · '}<Parent c={c} /></>}
           {after && <>{(sub || c.parent) && ' · '}{after}</>}
           <SanctionMark c={c} />
-          {c.fig && <FigLine f={c.fig} url={c.url} />}
-          {c.detail && <span class="row-detail">{c.detail}</span>}
+          {c.fig && <FigLine f={c.fig} n={note} url={c.url} />}
+          {(c.detail || page) && <span class="row-detail">{c.detail}{c.detail && page && ' · '}{page}</span>}
           <Assets list={assets} />
         </span>
       </span>
@@ -238,18 +253,23 @@ function useShowCompany(ref: { current: HTMLDivElement | null }, list: Company[]
     if (!slug || !list.some((c) => companySlug(c.name) === slug)) return;
     const id = requestAnimationFrame(() => {
       const row = ref.current?.closest('section')?.querySelector<HTMLElement>(`[data-co="${slug}"]`);
-      row?.scrollIntoView({ block: 'center' });
+      const panel = row?.closest('.panel-scroll');
+      if (!row || !panel) return;
+      // the middle of the panel: scrollIntoView would move the map and the top bar with it, up to the middle of the screen
+      panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - (panel.clientHeight - row.offsetHeight) / 2;
     });
     return () => cancelAnimationFrame(id);
   }, [slug, list]);
 }
 
-export function CompanyRows(props: { title?: string; list: Company[]; showK?: boolean; keepOrder?: boolean }) {
+/** `cite`: a row without a figure names its page and year, as the line of a figure does. */
+export function CompanyRows(props: { title?: string; list: Company[]; showK?: boolean; keepOrder?: boolean; cite?: boolean }) {
   const { list } = props;
   const infra = useLoaded<InfraFeature[]>(() => loadInfra(), []);
   const all = useLoaded(() => loadAllCompanies(), []);
   const names = all?.names ?? NO_NAMES;
   const blocks = useMemo(() => (props.keepOrder ? [{ rows: list }] : companyBlocks(list)), [list, props.keepOrder]);
+  const notes = useMemo(() => companyNotes(list.map((c) => ({ name: c.name, n: c.fig?.n }))), [list]);
   const ref = useRef<HTMLDivElement>(null);
   useShowCompany(ref, list);
   if (!list.length) return null;
@@ -265,10 +285,11 @@ export function CompanyRows(props: { title?: string; list: Company[]; showK?: bo
         <Fragment key={b.label ?? i}>
           {b.label && <div class="infra-block">{b.label}</div>}
           {b.rows.map((c) => (
-            <CompanyRow key={c.name} c={c} showK={props.showK} infra={infra} names={names} />
+            <CompanyRow key={c.name} c={c} note={notes.own[list.indexOf(c)]} showK={props.showK} cite={props.cite} infra={infra} names={names} />
           ))}
         </Fragment>
       ))}
+      {notes.foot.map((t) => <div key={t} class="muted small">{t}</div>)}
       <SourcesLine items={items} n={readMonths(list)} />
     </div>
   );
@@ -315,7 +336,7 @@ export function companiesOf(map: CompanyMap, iso: string, shipping?: ShippingCom
       if (co.hq !== iso) return;
       let e = found.get(co.name);
       if (!e) {
-        const { fig: _fig, y, classes: _classes, ...rest } = co;
+        const { fig: _fig, y, classes: _classes, ships: _ships, ...rest } = co;
         e = { c: { ...rest, ...(co.parent ? { y } : {}), k: [] }, rank: 3, order: order++ };
         found.set(co.name, e);
       }
@@ -338,6 +359,28 @@ const SEGMENT_TITLE: Record<string, string> = {
 };
 const SEGMENT_OF_CLASS: Record<string, keyof ShippingCompanies> = { dry: 'dry-bulk', tanker: 'tankers', gas: 'gas' };
 
+/** Rows of a list of shipping companies shown before "Show all (N)": a class page holds up to six lists. */
+const FIRST_ROWS = 6;
+
+/** One list of the block: its first rows, then "Show all (N)"; every row when a link (`co=`) names a company that is not among the first. */
+function ShippingRows({ title, list, keepOrder }: { title: string; list: Company[]; keepOrder?: boolean }) {
+  const [all, setAll] = useState(false);
+  const rows = useMemo(() => (keepOrder ? list : companyBlocks(list).flatMap((b) => b.rows)), [list, keepOrder]);
+  const linked = linkedCompany(rows.slice(FIRST_ROWS));
+  const shown = useMemo(() => (all || linked ? rows : rows.slice(0, FIRST_ROWS)), [rows, all, linked]);
+  const label = all ? 'Show fewer' : `Show all (${rows.length})`;
+  return (
+    <>
+      <CompanyRows title={title} list={shown} keepOrder={keepOrder} cite />
+      {!linked && rows.length > FIRST_ROWS && (
+        <button class="act-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(!all)} aria-expanded={all} aria-label={`${label}: ${title}`}>
+          {label}
+        </button>
+      )}
+    </>
+  );
+}
+
 /** Owners, operators and charterers of the class, by segment; brokers and (for liquid cargoes) terminal operators after them. */
 export function ShippingCompaniesBlock({ v }: { v: VesselClass }) {
   const all = useLoaded<ShippingCompanies>(() => loadOptional<ShippingCompanies>('freight/shipping-companies.json'), []);
@@ -348,20 +391,24 @@ export function ShippingCompaniesBlock({ v }: { v: VesselClass }) {
   // the same segment, where the page read does not name the company's classes
   const seg = SEGMENT_OF_CLASS[v.segment];
   const unnamed = seg ? (all[seg] ?? []).filter((c) => !c.classes?.length) : [];
+  // the charterers whose page names no class, by the kinds of ship they take
+  const charterers = seg ? (all.charterers ?? []).filter((c) => !c.classes?.length && c.ships?.includes(seg)) : [];
+  const named = groups.some((g) => g.title === SEGMENT_TITLE.charterers);
   const brokers = all.brokers ?? [];
   const terminals = v.segment === 'tanker' || v.segment === 'gas' ? all.terminals ?? [] : [];
   const n = groups.reduce((a, g) => a + g.list.length, 0);
   // a class that no owner, operator or charterer of the list names, and whose segment has none (container ships): no block,
   // the brokers of every segment alone would suggest the atlas knows its companies
   if (!n && !unnamed.length) return null;
-  const linked = linkedCompany(...groups.map((g) => g.list), unnamed, brokers, terminals);
+  const linked = linkedCompany(...groups.map((g) => g.list), unnamed, charterers, brokers, terminals);
   return (
     <Section key={linked ?? ''} fold open={!!linked} title="Shipping companies" aside={<span class="muted num">{n}</span>}>
-      {groups.map((g) => <CompanyRows key={g.title} title={g.title} list={g.list} />)}
+      {groups.map((g) => <ShippingRows key={g.title} title={g.title} list={g.list} />)}
       {!n && <p class="prose small">No shipping company of the atlas's list names this class in its fleet.</p>}
-      {unnamed.length > 0 && <CompanyRows title={`Other ${SEGMENT_TITLE[seg!].toLowerCase()} (classes not stated)`} list={unnamed} />}
-      {brokers.length > 0 && <CompanyRows title="Shipbrokers (all segments)" list={brokers} keepOrder />}
-      {terminals.length > 0 && <CompanyRows title="Liquid bulk terminal operators" list={terminals} />}
+      {unnamed.length > 0 && <ShippingRows title={`Other ${SEGMENT_TITLE[seg!].toLowerCase()} (classes not stated)`} list={unnamed} />}
+      {charterers.length > 0 && <ShippingRows title={`${named ? 'Other charterers' : 'Charterers'} (classes not stated)`} list={charterers} />}
+      {brokers.length > 0 && <ShippingRows title="Shipbrokers (all segments)" list={brokers} keepOrder />}
+      {terminals.length > 0 && <ShippingRows title="Liquid bulk terminal operators" list={terminals} />}
       <p class="muted small">
         Fleets as each row's page states them, with their year; fleets counted on different bases (owned, chartered-in, on
         order) are in separate blocks. The classes are those the page names for the company's fleet.

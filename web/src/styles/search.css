@@ -173,6 +173,10 @@
   line-height: 1.45;
   color: var(--ink-2);
 }
+.sr-msg {
+  font-size: var(--fs-sm);
+  color: var(--ink-1);
+}
 .sr-note {
   border-top: 1px solid var(--hairline);
   margin-top: 4px;

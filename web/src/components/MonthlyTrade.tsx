@@ -26,6 +26,7 @@ import {
   changeTitle,
   chartSpan,
   comtradeCredit,
+  coverRule,
   coverText,
   coverTitle,
   declaredBase,
@@ -64,7 +65,7 @@ import {
   type PartnerRow,
 } from '../lib/monthlyTrade';
 import { select } from '../lib/store';
-import { Section, SourceLine, SourcesLine, TrendLine } from './ui';
+import { FoldWait, Section, SourceLine, SourcesLine, TrendLine } from './ui';
 import { useLoaded } from './views/shared';
 import { TimeChart } from './charts/TimeChart';
 import '../styles/monthly-trade.css';
@@ -499,8 +500,11 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   );
 }
 
-/** One group of the page: its name, the chips of its reporters, the table of the chosen one, the share of the group that it covers and its source line. */
-function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; title?: string; color?: string; at: number; setAt: (k: number) => void }) {
+/**
+ * One group of the page: its name, the chips of its reporters, the table of the chosen one, the share of the group that it covers and its source line. `said`:
+ * a group above it prints the rule on what the tables cover.
+ */
+function GroupMonthly({ m, title, color, at, setAt, said }: { m: LanesMonthlyFile; title?: string; color?: string; at: number; setAt: (k: number) => void; said: boolean }) {
   const reps = useMemo(() => blocReporters(m), [m]);
   if (!reps.length) return null;
   const rep = reps[Math.min(at, reps.length - 1)];
@@ -521,7 +525,7 @@ function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; tit
       <PartnerTable key={`${rep.r}${rep.f}`} m={m} rep={rep} label={name} color={color} />
       {rep.est && <div class="mt-note muted small">{volumeLine(rep.how)}</div>}
       <div class="mt-note muted small" title={coverTitle({ ...rep, cover }, lowerName(name), m.unit)}>
-        {coverText({ ...rep, cover }, lowerName(name), m.unit)}
+        {coverText({ ...rep, cover }, lowerName(name), m.unit, said)}
       </div>
       <Foreign m={m} rep={rep} label={name} />
       <Src rep={rep} y={`monthly, to ${monthLabel(rep.to)}`} n={srcNote(name, rep, rep.f, m.unit, staleText(rep.stale))} />
@@ -531,8 +535,9 @@ function GroupMonthly({ m, title, color, at, setAt }: { m: LanesMonthlyFile; tit
 
 /**
  * The folded table of a commodity page: the largest partners of the bloc as the bloc's members declared them, for each customs group of the page that has
- * a monthly file. Nothing at all (no placeholder, no request for a group file) for a page whose groups have none: the empty status region is in the
- * page only while the index and the files load, and stays after that only to hold the sentence of a file that failed. The chips are component state.
+ * a monthly file. Nothing at all (no request for a group file) for a page whose groups have none: the empty status region and the place of the block's
+ * line are in the page only while the index and the files load, and the region stays after that only to hold the sentence of a file that failed. The
+ * chips are component state.
  */
 export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
   const groups = LANE_GROUPS[id];
@@ -550,23 +555,27 @@ export function CommodityMonthly({ id, color }: { id: string; color?: string }) 
   if (!groups?.length) return null;
   const files = got?.files ?? [];
   const status = <NotLoaded failed={!!got?.failed} />;
-  // with nothing to show: the region while the load runs or when a listed file failed, and nothing once the load has ended without a failure
-  const bare = got && !got.failed ? null : status;
+  // with nothing to show: the region and the place of the block's line while the load runs, the region when a listed file failed, and nothing once the load
+  // has ended without a failure
+  const bare = !got ? <>{status}<FoldWait /></> : got.failed ? status : null;
   if (!files.length) return bare;
   const page = commodityMeta(id)?.name;
   // the group's name is a sub-title when the page has several groups, or when the group is not the page's own commodity (coal on the thermal coal page)
   const titled = (m: LanesMonthlyFile) => files.length > 1 || groupName(m).toLowerCase() !== page?.toLowerCase();
   const groupsShown = files.filter((m) => blocReporters(m).length > 0);
   if (!groupsShown.length) return bare;
+  const reporters = groupsShown.map((m) => { const r = blocReporters(m); return r[Math.min(chosen[m.group] ?? 0, r.length - 1)]; });
   // what the chosen reporters' terms ask to print under their figures, once
-  const disclaimer = groupsShown.map((m) => { const r = blocReporters(m); return disclaimerFor(r[Math.min(chosen[m.group] ?? 0, r.length - 1)].s); }).find(Boolean);
+  const disclaimer = reporters.map((r) => disclaimerFor(r.s)).find(Boolean);
+  // the rule on what the tables cover, once under the first table that has it
+  const rules = reporters.map(coverRule);
   return (
     <>
       {status}
       <Section fold latest title="Latest months, as declared">
         <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
-        {groupsShown.map((m) => (
-          <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} />
+        {groupsShown.map((m, i) => (
+          <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} said={rules.indexOf(rules[i]) < i} />
         ))}
         {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
       </Section>

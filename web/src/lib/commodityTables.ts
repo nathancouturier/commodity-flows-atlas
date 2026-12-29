@@ -21,22 +21,38 @@ export function sectionTitle(d: CommodityData, key: 'production' | 'reserves' | 
 }
 
 /** The core kinds of table, in the order of the page. */
-export const KINDS = ['production', 'consumption', 'exports', 'imports', 'reserves'] as const;
+export const KINDS = ['exports', 'imports', 'production', 'consumption', 'reserves'] as const;
 export type Kind = (typeof KINDS)[number];
 /** The word of a kind in the Notes section. */
 export const KIND_WORD: Record<string, string> = { production: 'production', refinery: 'refinery output', consumption: 'consumption', exports: 'exporters', imports: 'importers', reserves: 'reserves' };
 
 export type Table = { key: string; title: string; data: Ranked };
 
+/**
+ * The title of a main trade table that is not the page's ranking and says which data it holds: "Exporters (customs data)", under GIIGNL's ranking of the LNG
+ * exporters. The labels of the page that name a table by its kind alone take these words. Undefined for every other title.
+ */
+export const ownTitle = (title?: string) => (/^(?:Ex|Im)porters \(/.test(title ?? '') ? title : undefined);
+
 /** "Top consumers — motor gasoline, EIA 2025" names itself "motor gasoline, EIA 2025" in the line that holds the other tables of its kind. */
 export const shortName = (title: string) => title.match(/^Top \w+ — (.+)$/)?.[1] ?? title;
+
+/**
+ * The title of the line that holds the further tables of a kind: their own names, after the name of the kind where they leave it out ("Top consumers:
+ * motor gasoline, EIA 2025 · jet fuel, EIA 2025"), since the main table above it can be folded.
+ */
+export function furtherTitle(titles: string[]): string {
+  const kind = titles[0]?.match(/^(Top \w+) — .+$/)?.[1];
+  return `${kind ? `${kind}: ` : ''}${titles.map(shortName).join(' · ')}`;
+}
 
 /** "a, b and c". */
 export const listText = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? ''));
 
 /**
  * The tables of the page by place: each core kind (its main table first, then the extra tables whose key ends with the kind; refinery or
- * smelter output goes with production), the EU member states and the ending stocks (secondary blocks of the crops), and the rest.
+ * smelter output goes with production), the EU member states and the ending stocks (secondary blocks of the crops), and the rest. A ranking goes
+ * before a main table whose order is not one (`norank`): the LNG exporters open on GIIGNL's ranking and the customs table is folded under it.
  */
 export function pageTables(d: CommodityData, id: string) {
   const kinds = {} as Record<Kind, Table[]>;
@@ -54,6 +70,7 @@ export function pageTables(d: CommodityData, id: string) {
     const k = KINDS.find((kk) => x.key === kk || x.key.endsWith(`-${kk}`));
     if (x.key.startsWith('eu-')) eu.push(t);
     else if (x.key === 'stocks') stocks.push(t);
+    else if (k && kinds[k][0]?.data.norank && !x.table.norank) kinds[k].unshift(t);
     else if (k) kinds[k].push(t);
     else other.push(t);
   }
@@ -79,13 +96,15 @@ const product = (t: Table) =>
 /**
  * How a table is named in a list of the Notes section, so that a reader can match it to its title on the page: a main table by its kind
  * ("exporters"), and, where the list holds a further table of the same kind, by what it counts ("exporters of ferro-chromium" beside "other
- * ferro-alloys exporters"); a further table by its title ("ferro-silicon exporters", "EU member states, exports (customs data)", "ending stocks").
+ * ferro-alloys exporters"); a further table, and a main table that is not the page's ranking, by its title ("ferro-silicon exporters", "EU member states,
+ * exports (customs data)", "ending stocks", "exporters (customs data)"), with what follows its dash in brackets ("producers (LPG, EIA 2014)").
  */
 export function tableLabel(t: Table, among: Table[] = []): string {
   const what = product(t);
   if (what && among.some((o) => o !== t && kindOf(o) === kindOf(t))) return `${KIND_WORD[t.key]} of ${what}`;
-  if (isMain(t)) return KIND_WORD[t.key];
-  return (KIND_WORD[t.key] ?? t.title.replace(/^Top /, '')).replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase());
+  if (isMain(t) && !ownTitle(t.title)) return KIND_WORD[t.key];
+  const title = t.title.replace(/^Top /, '').replace(/(?: \(([^()]+)\))? — (.+)$/, (_, a?: string, b?: string) => ` (${a ? `${a}, ` : ''}${b})`);
+  return (ownTitle(t.title) ?? KIND_WORD[t.key] ?? title).replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase());
 }
 
 /**

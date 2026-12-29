@@ -70,10 +70,10 @@
    "blocks": ["lanes"],
    "pages": ["gold", "silver", "pgm"],
    "status": "na",
-   "reason": "These metals move mostly by air, so the atlas draws no sea lanes for them.",
+   "reason": "The atlas gives these metals no transport mode, since much of the trade may go by air: it draws no sea lanes for them.",
    "evidence": [
-    {"file": "PROGRESS.md", "text": "platinum-group metals are not drawn (they move mostly by air)"},
-    {"file": "PROGRESS.md", "text": "move mostly by air: no air arc is drawn"}
+    {"file": "METHODOLOGY.md", "text": "Gold, silver and platinum-group metals get no mode"},
+    {"file": "METHODOLOGY.md", "text": "fly, but no source was read, so no mode is claimed"}
    ]
   },
   {
@@ -94,7 +94,7 @@
    "status": "na",
    "reason": "No sea lanes are drawn for it, so there is no sea route.",
    "evidence": [
-    {"file": "PROGRESS.md", "text": "move mostly by air: no air arc is drawn"},
+    {"file": "METHODOLOGY.md", "text": "Gold, silver and platinum-group metals get no mode"},
     {"file": "data/commodities/natural-gas.json", "text": "LNG by pair is on the LNG page"}
    ]
   },

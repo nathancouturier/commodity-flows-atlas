@@ -1,20 +1,21 @@
 /**
  * The search field of the top bar (a button that opens it over the top of the screen on a phone). One list for the whole
- * atlas: commodities, countries, freight routes (by name and Baltic code), chokepoints, vessel classes, companies,
- * infrastructure assets, the typical ports of the lanes, events and price series, grouped by kind. With nothing typed it lists the kinds
- * with their counts, and a kind opens its whole list: that is the way to every object of the map from the keyboard.
+ * atlas: commodities, countries, lanes, freight routes (by name and Baltic code), chokepoints, vessel classes, companies,
+ * infrastructure assets, the typical ports of the lanes, events and price series, grouped by kind, the largest tonnage first among equal matches.
+ * With nothing typed it lists the kinds with their counts, and a kind opens its whole list: that is the way to every object of the map from the keyboard.
+ * A word the atlas has no page for is said so in one line, above the pages nearest to it.
  * The matching and the index are in lib/search.ts, loaded the first time the field gets the focus.
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { TOUCH } from '../lib/format';
 import { focusIdle, wantPageFocus } from '../lib/pageFocus';
-import { tokens } from '../lib/searchMatch';
 import '../styles/search.css';
 
 type Lib = typeof import('../lib/search');
 type Item = import('../lib/search').Item;
 type Kind = import('../lib/search').Kind;
+type Found = import('../lib/search').Found;
 
 let lib: Lib | null = null;
 let libPromise: Promise<Lib> | null = null;
@@ -55,6 +56,11 @@ export function SearchButton() {
   );
 }
 
+/** The rows drawn of a kind's whole list, and how many more each time: every list is drawn whole but the lanes, which are thousands. */
+const ROWS = 800;
+const NOTHING: Found = { groups: [], none: null };
+const count = (n: number) => n.toLocaleString('en-US');
+
 /** One option of the list, in the order the keyboard walks them. */
 interface Opt {
   id: string;
@@ -83,6 +89,7 @@ export function Search() {
   const [scope, setScope] = useState<Kind | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [rowsShown, setRowsShown] = useState(ROWS);
   const [pairs, setPairs] = useState<{ title: string; items: Item[] } | null>(null);
   const enterWhenReady = useRef(false);
   /** the key of the option the person moved to; null while the first row is the active one */
@@ -148,7 +155,7 @@ export function Search() {
   }, [phone]);
 
   // a country and a commodity typed together: their pages, and the Route finder questions between them
-  const combo = useMemo(() => (lib && items && scope === null ? lib.countryAndCommodity(tokens(query), items) : null), [query, items, scope]);
+  const combo = useMemo(() => (lib && items && scope === null ? lib.countryAndCommodity(query, items) : null), [query, items, scope]);
   useEffect(() => {
     setPairs(null);
     if (!combo || !lib) return;
@@ -161,7 +168,7 @@ export function Search() {
     };
   }, [combo]);
 
-  const groups = useMemo(() => (lib && items ? lib.search(query, items, scope) : []), [query, items, scope]);
+  const { groups, none } = useMemo(() => (lib && items ? lib.search(query, items, scope) : NOTHING), [query, items, scope]);
   const kinds = useMemo(() => (lib && items && !query.trim() && !scope ? lib.counts(items) : []), [query, items, scope]);
   const scopeInfo = scope && lib ? lib.KINDS.find((k) => k.kind === scope) : null;
 
@@ -208,7 +215,7 @@ export function Search() {
         <div key="kinds" role="group" aria-label="Kinds">
           <div class="sr-head">Browse by kind</div>
           {kinds.map((k) =>
-            option(enter(k.kind), 'sr-kind', <><span class="sr-main"><span class="sr-label">{k.label}</span></span><span class="sr-badge num">{k.n}</span></>, k.kind),
+            option(enter(k.kind), 'sr-kind', <><span class="sr-main"><span class="sr-label">{k.label}</span></span><span class="sr-badge num">{count(k.n)}</span></>, k.kind),
           )}
         </div>,
       );
@@ -226,14 +233,18 @@ export function Search() {
         rows.push(pairRows);
         pairDone = true;
       }
+      const left = g.items.length - rowsShown;
+      const more = (key: string, run: () => void, text: string) => option(run, 'sr-more', <span class="sr-main"><span class="sr-label">{text}</span></span>, key);
       rows.push(
         <div key={g.kind} role="group" aria-label={g.label}>
           <div class="sr-head">
             {g.label}
-            <span class="num">{g.total}</span>
+            {g.kind !== 'near' && <span class="num">{count(g.total)}</span>}
           </div>
-          {g.items.map(row)}
-          {!scope && g.total > g.items.length && option(enter(g.kind as Kind), 'sr-more', <span class="sr-main"><span class="sr-label">Show all {g.total} in {g.label.toLowerCase()}</span></span>, `more-${g.kind}`)}
+          {g.items.slice(0, rowsShown).map(row)}
+          {g.total > g.items.length && more(`more-${g.kind}`, enter(g.kind as Kind), `Show all ${count(g.total)} in ${g.label.toLowerCase()}`)}
+          {/* its key holds the number of rows: once they are there the place of the keyboard is the first of the new ones */}
+          {left > 0 && more(`rows-${rowsShown}`, () => setRowsShown(rowsShown + ROWS), `Show ${Math.min(left, ROWS)} more of ${count(g.total)}`)}
         </div>,
       );
     }
@@ -241,7 +252,7 @@ export function Search() {
     return { opts, view: rows };
     // `close` only touches state setters and refs
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, kinds, pairs, scope, active]);
+  }, [groups, kinds, pairs, scope, active, rowsShown]);
 
   optsNow.current = opts;
 
@@ -263,6 +274,7 @@ export function Search() {
   // a new query or list starts on its first row; rows that arrive later (the pairs file) keep the person on the row they chose
   useEffect(() => {
     move(0);
+    setRowsShown(ROWS);
   }, [query, scope]);
   useEffect(() => {
     if (activeKey.current == null) return;
@@ -274,16 +286,21 @@ export function Search() {
   }, [opts]);
 
   const typing = query.trim().length > 0;
+  // said above the list: the pages that follow it are the nearest ones, or those of the other words typed
   const message = !items
     ? failed
-      ? 'Search could not load its index. Reload the page to try again.'
+      ? 'The search index did not load.'
       : 'Loading the search index…'
-    : typing && !groups.length && !pairs
-      ? `Nothing matches “${query.trim()}”. Try a country, a port, a company, a route code such as TD3C or a commodity.`
+    : none && !pairs
+      ? lib?.partial
+        ? `Nothing matches ${none}: a part of the search index did not load.`
+        : `No page for ${none} in the atlas.`
       : scope && !groups.length
         ? 'Nothing in this list matches.'
         : '';
-  const status = message || (scope ? `${groups[0]?.total ?? 0} ${scopeInfo?.label.toLowerCase() ?? ''}` : typing ? `${groups.reduce((a, g) => a + g.total, 0)} results` : '');
+  const total = groups.reduce((a, g) => a + g.total, 0);
+  const found = scope ? `${count(total)} ${scopeInfo?.label.toLowerCase() ?? ''}` : typing && total ? `${count(total)} ${total === 1 ? 'result' : 'results'}` : '';
+  const status = [message, found].filter(Boolean).join(' ');
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -357,7 +374,7 @@ export function Search() {
               aria-controls={listId}
               aria-autocomplete="list"
               aria-activedescendant={open && opts[active] ? opts[active].id : undefined}
-              placeholder={scopeInfo ? `Filter ${scopeInfo.label.toLowerCase()}` : 'Search the atlas'}
+              placeholder={scopeInfo ? `Filter ${scopeInfo.label.toLowerCase()}` : 'Search, also in French'}
               autocomplete="off"
               autocapitalize="off"
               spellcheck={false}
@@ -386,13 +403,11 @@ export function Search() {
             )}
           </div>
           <div class={`sr-pop${open ? ' on' : ''}`} onMouseDown={(e) => e.preventDefault()}>
+            {message && <div class="sr-msg">{message}</div>}
             <div id={listId} role="listbox" aria-label="Search results">
               {view}
             </div>
-            {message && <div class="sr-msg">{message}</div>}
-            {scope && items && (
-              <div class="sr-note">{typing ? 'Matches in this list. ' : 'Type to filter. '}Backspace or × goes back to all kinds.</div>
-            )}
+            {scope && items && <div class="sr-note">{typing && groups.length > 0 && 'Matches in this list. '}Backspace or × goes back to all kinds.</div>}
           </div>
           <div class="sr-only" role="status" aria-live="polite">
             {open ? status : ''}

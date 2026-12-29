@@ -1,9 +1,13 @@
-/** The gap row of a ranked table: a table with its own total has one name and one reason on the page, in the tooltip and in the CSV; a world table keeps its words. */
+/**
+ * The gap row of a ranked table: a table that lists a part of its source's rows (its total is its own, or the atlas cites the first rows only) has one name and one reason
+ * on the page, in the tooltip and in the CSV; a world table keeps its words.
+ */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gapLabel, gapNote, gapTitle } from '../src/lib/gapRow.ts';
 
 const own = { shareOf: "Australia's LNG exports", norank: true };
+const first = { partial: true };
 const world = { norank: true };
 const ranked = {};
 
@@ -18,6 +22,15 @@ test('a table with its own total: the reason is the rows it does not list, not p
   assert.equal(t, 'The total minus the rows listed: the part of it that the table does not list by country, and rounding');
   assert.ok(!/places and regions/.test(t));
   assert.ok(/"Other countries" line/.test(gapTitle(own, 'total', true)));
+});
+
+test('a ranking of the first rows of a world table (the ten largest LNG exporters of GIIGNL): the rest of the world total is countries not listed', () => {
+  assert.equal(gapLabel(first), 'Countries not listed');
+  assert.equal(gapLabel(first, true), 'Countries not listed');
+  assert.equal(gapTitle(first, 'world total', false), 'The world total minus the rows listed: the part of it that the table does not list by country, and rounding');
+  assert.equal(gapNote(first).slice(1), gapTitle(first, 'world total', false).slice(1), 'the CSV gives the same reason');
+  // the source does give the other countries: the row never says that it does not
+  for (const t of [gapLabel(first), gapLabel(first, true), gapNote(first), gapTitle(first, 'world total', false)]) assert.ok(!/places and regions|Not given/.test(t), t);
 });
 
 test('a world table keeps its words', () => {

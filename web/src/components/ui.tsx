@@ -225,12 +225,21 @@ export function PagesLine(props: { pages?: PageRef[] }) {
 // ---------------------------------------------------------------- active disruptions
 
 let alertsPromise: Promise<Alert[]> | null = null;
-function useAlerts(): Alert[] {
-  const [a, setA] = useState<Alert[]>([]);
+let alertsNow: Alert[] | undefined;
+/**
+ * The active disruptions, undefined while their file loads and an empty list when it cannot be read: a page waits for them to draw its first part, so that
+ * a banner never pushes down what is already on screen. Once loaded they are there at the first drawing of the next page.
+ */
+export function useAlerts(): Alert[] | undefined {
+  const [a, setA] = useState<Alert[] | undefined>(alertsNow);
   useEffect(() => {
+    if (a) return;
     alertsPromise ??= load<Alert[]>('freight/alerts.json').catch(() => []);
     let live = true;
-    alertsPromise.then((r) => live && setA(r));
+    alertsPromise.then((r) => {
+      alertsNow = r;
+      if (live) setA(r);
+    });
     return () => {
       live = false;
     };
@@ -239,14 +248,18 @@ function useAlerts(): Alert[] {
 }
 
 let chokepointsPromise: Promise<Chokepoint[]> | null = null;
-/** The chokepoint records, loaded once (the share of a commodity's seaborne trade through a passage is read from them). */
-function useChokepoints(wanted: boolean): Chokepoint[] {
-  const [c, setC] = useState<Chokepoint[]>([]);
+let chokepointsNow: Chokepoint[] | undefined;
+/** The chokepoint records, loaded once (the share of a commodity's seaborne trade through a passage is read from them); undefined while they load. */
+function useChokepoints(wanted: boolean): Chokepoint[] | undefined {
+  const [c, setC] = useState<Chokepoint[] | undefined>(chokepointsNow);
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted || c) return;
     chokepointsPromise ??= loadChokepoints().catch(() => []);
     let live = true;
-    chokepointsPromise.then((r) => live && setC(r));
+    chokepointsPromise.then((r) => {
+      chokepointsNow = r;
+      if (live) setC(r);
+    });
     return () => {
       live = false;
     };
@@ -442,7 +455,7 @@ function AlertEventLinks({ ids }: { ids: string[] }) {
   );
 }
 
-function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: Chokepoint[] }) {
+function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks?: Chokepoint[] }) {
   const { a, cps, commodity: k, chks } = props;
   const [open, setOpen] = useState(false);
   // on a passage page the figures are those of that passage; elsewhere the passage that decided the severity comes first
@@ -450,7 +463,7 @@ function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: C
   const ordered = [...a.measures].sort((x, y) => Number(y.chokepoint === a.decidedBy?.chokepoint) - Number(x.chokepoint === a.decidedBy?.chokepoint));
   const shown = own.length ? own : ordered;
   const first = shown[0];
-  const estOf = (m: Alert['measures'][number]) => (k ? (chks.find((c) => c.id === m.chokepoint)?.estimates ?? []).filter((e) => e.k === k) : []);
+  const estOf = (m: Alert['measures'][number]) => (k ? (chks?.find((c) => c.id === m.chokepoint)?.estimates ?? []).filter((e) => e.k === k) : []);
   const exposures = a.measures.flatMap((m) => estOf(m).map((e) => ({ m, e })));
   // one exposure line in the banner: the passage shown when the commodity has an estimate there, else the passage with the largest share
   const lead = (first && exposures.find((x) => x.m === first)) ?? [...exposures].sort((x, y) => y.e.f.v - x.e.f.v)[0];
@@ -473,6 +486,8 @@ function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: C
       </div>
       {first && <FlowLine m={first} />}
       {first && <PassageFigure m={first} chip={sev ? { text: sev, title: a.severityNote } : null} />}
+      {/* the share comes from the largest file of the page: its lines are kept free until then, so that nothing under the banner moves */}
+      {k && !chks && <div class="alert-expo alert-expo-wait" aria-hidden="true" />}
       {lead && <ExposureLine k={k!} m={lead.m} e={lead.e} />}
       {open && (
         <div class="alert-det">
@@ -524,7 +539,7 @@ function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: C
 }
 
 function AlertList(props: AlertProps) {
-  const all = useAlerts();
+  const all = useAlerts() ?? [];
   const cps = props.chokepoints ?? [];
   const hit = all.filter(
     (a) =>
@@ -707,10 +722,13 @@ function trendTitle(h: HistTable, vals: (number | null)[], u: string): string {
  * Ranked horizontal bars for a country table. Rows are clickable (open the country). The first `limit` rows are drawn,
  * then "Rest of world" (the world total minus the rows drawn and the source's own "Other countries" line, so that the
  * shares add up to 100%) and "Show all". `hist`: the table by year, for a trend line per row and the world by year;
- * `at` is the year of the series shown.
+ * `at` is the year of the series shown. `wait`: the series is still loading, and its line and its column keep their
+ * place, so that no row moves when it comes. `note`: what the page prints of the table's note, when a part of it stands
+ * elsewhere on the page (lib/commodityNotes.ts).
  */
-export function RankedBars(props: { data: Ranked; color?: string; limit?: number; unitLabel?: string; hist?: HistTable; at?: number | null }) {
+export function RankedBars(props: { data: Ranked; color?: string; limit?: number; unitLabel?: string; hist?: HistTable; at?: number | null; wait?: boolean; note?: string }) {
   const { data, hist } = props;
+  const note = props.note ?? data.n;
   const limit = props.limit ?? 10;
   const [all, setAll] = useState(false);
   // a new table starts folded
@@ -738,8 +756,11 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
       : `${furtherNames.slice(0, 12).join(', ')}${furtherNames.length > 12 ? ` and ${furtherNames.length - 12} more` : ''}${notBy ? `; and what the ${totalWord} holds that the source does not give by country` : ''}`;
   const notByTitle = gapTitle(data, totalWord, !!other);
   const trendAt = props.at ?? (hist ? hist.years.length - 1 : null);
-  const longNote = !!data.n && data.n.length > 130;
+  const longNote = !!note && note.length > 130;
+  // a long note has a line of its own: figures that name no year there (it stands in the part that the page prints elsewhere) have the table's in front
+  const undated = longNote && /\d/.test(note!) && !/\b(?:19|20)\d\d\b/.test(note!);
   // a table that takes its world total from a source says whose figure it is, and prints it unrounded (lib/worldTotal.ts)
+  // (the rule on its shares is in its note, and the page prints it once: lib/commodityNotes.ts)
   const published = !data.worldSrc && data.worldPublished != null && data.worldPublished !== world ? data.worldPublished : null;
   const worldLine = !world ? '' : data.worldSrc ? worldWords(data) : `${data.scope === 'EU' ? 'EU total' : (data.shareOf ?? 'world')} ${val(world)} ${data.u}`;
   // the accessible name of a row reads "China 980 Mt, 53.8% of world", not "China 98053.8%": the unit and the separator are for screen readers
@@ -750,9 +771,9 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
       <span class="sr-only"> of {data.scope === 'EU' ? 'the EU total' : (data.shareOf ?? 'world')}</span>
     </>
   );
-  const tr = hist ? ' has-trend' : '';
+  const tr = hist || props.wait ? ' has-trend' : '';
   const trendSlot = (vals?: (number | null)[], breaks?: number[]) =>
-    hist ? vals ? <TrendLine vals={vals} at={trendAt} title={trendTitle(hist, vals, hist.u)} breaks={breaks} /> : <span class="trend" /> : null;
+    tr ? vals && hist ? <TrendLine vals={vals} at={trendAt} title={trendTitle(hist, vals, hist.u)} breaks={breaks} /> : <span class="trend" /> : null;
   // a row's line leaves out a value out of line with the years around it, and breaks where the row's entity changes
   const rowTrend = (c: string) => {
     if (!hist?.c[c]) return trendSlot();
@@ -762,6 +783,7 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
   const wFirst = hist ? hist.world.findIndex((v) => v != null) : -1;
   return (
     <div>
+      {!hist && props.wait && <div class="bar-world bar-wait" aria-hidden="true" />}
       {hist && wFirst >= 0 && (
         <div class="bar-world" title={`${data.shareOf ? 'Total' : 'World total'} by year, ${hist.u}: ${hist.world.map((v, i) => `${hist.labels?.[i] ?? hist.years[i]} ${fmt(v)}`).join(', ')}`}>
           <span>{data.shareOf ? data.shareOf[0].toUpperCase() + data.shareOf.slice(1) : 'World'}, {hist.labels?.[wFirst] ?? hist.years[wFirst]} to {hist.labels?.[hist.years.length - 1] ?? hist.years[hist.years.length - 1]}</span>
@@ -856,14 +878,14 @@ export function RankedBars(props: { data: Ranked; color?: string; limit?: number
         )}
         <CsvAction sources={rankedSources(data)} onClick={(e) => downloadRanked(data, e.currentTarget)} title="Every row of this table with its year, source and licence, as a CSV file" />
       </div>
-      {data.srcs ? <SourcesLine items={data.srcs.map((s) => ({ s, y: data.y }))} n={`${props.unitLabel ?? data.u}${data.n && !longNote ? ' · ' + data.n : ''}`} /> : <SourceLine
+      {data.srcs ? <SourcesLine items={data.srcs.map((s) => ({ s, y: data.y }))} n={`${props.unitLabel ?? data.u}${note && !longNote ? ' · ' + note : ''}`} /> : <SourceLine
         s={data.s}
         y={data.y}
-        n={`${props.unitLabel ?? data.u}${worldLine ? ` · ${worldLine}` : ''}${published != null ? ` (the source publishes ${fmt(published)} ${data.u}; shares are of the sum of its lines)` : ''}${data.n && !longNote ? ' · ' + data.n : ''}`}
+        n={`${props.unitLabel ?? data.u}${worldLine ? ` · ${worldLine}` : ''}${published != null ? ` (the source publishes ${fmt(published)} ${data.u})` : ''}${note && !longNote ? ' · ' + note : ''}`}
         mark={kind === 'est' ? <EstMark /> : kind === 'conv' ? <EstMark label="Atlas conversion" title={CONV_TITLE} /> : data.conv ? <EstMark label="Atlas conversion" title={`${data.conv}: ${CONV_TITLE}`} /> : undefined}
       />}
       {/* a long note folds to three lines and opens on a tap, as the estimate notes do */}
-      {longNote && <FoldNote class="src-line" style={{ marginTop: '2px' }} text={data.n} />}
+      {longNote && <FoldNote class="src-line" style={{ marginTop: '2px' }} text={undated ? `${data.y}: ${note}` : note} />}
     </div>
   );
 }
@@ -889,6 +911,11 @@ export function Skeleton(props: { lines?: number }) {
       ))}
     </div>
   );
+}
+
+/** The place of a folded block whose file is still loading: as high as its title line, so that the lines under it do not move when it comes. `wrapped`: titles of two rows among them. */
+export function FoldWait(props: { lines?: number; wrapped?: number }) {
+  return <div class="fold-wait" style={{ '--fold-lines': String(props.lines ?? 1), '--fold-wrapped': String(props.wrapped ?? 0) }} aria-hidden="true" />;
 }
 
 export function CloseIcon() {

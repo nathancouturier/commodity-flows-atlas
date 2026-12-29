@@ -12,7 +12,7 @@ import {
   PACE_PAGES, calibration, dateText, dayText, monthBars, monthsText, monthsTitle, paceCurves, paceHeadline, paceRows, usdaLineLabel, usdaOf, MIN_WEEKS,
   type PaceCurves, type PaceRows, type UsdaSeries,
 } from '../lib/pace';
-import { Section, SourceLine } from './ui';
+import { FoldWait, Section, SourceLine } from './ui';
 import { TimeChart, type TimeSeries } from './charts/TimeChart';
 import { reportMonth } from './CropBalance';
 import { useLoaded } from './views/shared';
@@ -153,6 +153,7 @@ export function PaceBlock({ id }: { id: string }) {
     const report = reportMonth(ctx.balance.find((y) => y.y === c.y)?.rel);
     return { c, rows: paceRows(file, ctx.usda), cal: calibration(file, ctx.usda), headline: paceHeadline(file, ctx.usda), report };
   }, [file, ctx]);
+  if (PACE_PAGES.has(id) && (file === undefined || ctx === undefined)) return <FoldWait wrapped={1} />;
   if (!file || !ctx || !view) return null;
   const { c, rows, cal, headline, report } = view;
   const wait = c.week < MIN_WEEKS;

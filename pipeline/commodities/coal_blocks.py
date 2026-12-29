@@ -200,12 +200,11 @@ def pairs_block(customs_year, flows, aus=None, eia=None):
         group_a["compare"] = note
     group_b = {"id": "us", "s": US, "y": customs_year, "u": "Mt", "title": "United States, exports as declared", "labels": {"thermal": "Steam", "met": "Metallurgical"},
                "def": (f"Exports as declared at export (U.S. Census Bureau, through EIA), {_by_destination(US)}: steam coal and coal of rank metallurgical, in tonnes "
-                       f"converted from short tons; the file does not define the rank. A destination is listed from {PAIR_MIN} Mt of either kind"),
+                       f"converted from short tons; the file does not define the rank. Here and in the table of Queensland, a destination is listed from {PAIR_MIN} Mt of either kind"),
                "rows": _kind_rows(US, customs_year)}
     group_c = {"id": "qld", "s": QLD, "y": customs_year, "u": "Mt", "title": "Queensland producers' sales to export", "labels": labels,
                "def": (f"Sales to export by the producers of Queensland, {_by_destination(QLD)}: thermal coal, and metallurgical coal as hard coking, semi-soft coking "
-                       f"and PCI together; the calendar year is the sum of its four quarters. Queensland only: New South Wales has no destinations in the file. A destination "
-                       f"is listed from {PAIR_MIN} Mt of either kind"),
+                       "and PCI together; the calendar year is the sum of its four quarters. Queensland only: New South Wales has no destinations in the file"),
                "rows": _kind_rows(QLD, customs_year)}
     return {"min": PAIR_MIN, "groups": [group_a, group_b, group_c]}
 

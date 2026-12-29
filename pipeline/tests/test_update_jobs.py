@@ -1797,18 +1797,18 @@ class PortStepInTheJob(unittest.TestCase):
             self.assertEqual([(c["call"], c["title"]) for c in calls], [("create", title)], error)
             self.assertIn("`build-freight`: " + error, calls[0]["body"])
 
-    def test_the_issue_of_a_source_counts_its_own_failures_and_not_the_runs_dropped_as_a_whole(self):
+    def test_the_issue_of_a_source_counts_its_own_failures_and_not_the_runs_whose_data_were_dropped(self):
         title = "Data update failing: eia-intl"
         error = "HTTP 403 for a file"
         self.assertEqual(self.alert(sources={"eia-intl": self.record(2, 1, 2, error)}), [], "one failure of its own of two")
         (made,) = self.alert(sources={"eia-intl": self.record(3, 1, 2, error)})
         self.assertEqual((made["call"], made["title"]), ("create", title))
         self.assertIn("has failed **2 runs** since its last success.", made["body"])
-        self.assertEqual([ln for ln in made["body"].splitlines() if "dropped as a whole" in ln],
-                         ["- Updates dropped as a whole since its last success (refused by the data checks or not pushed), not counted above: 1"])
+        self.assertEqual([ln for ln in made["body"].splitlines() if "dropped" in ln],
+                         ["- Updates dropped since its last success (refused by the data checks or not pushed), not counted above: 1"])
         (made,) = self.alert(sources={"eia-intl": self.record(2, 0, 2, error)})
         self.assertIn("has failed **2 runs** since its last success.", made["body"])
-        self.assertNotIn("dropped as a whole", made["body"])
+        self.assertNotIn("dropped", made["body"])
 
     def test_an_update_that_cannot_be_pushed_is_recorded_as_a_run_dropped_for_each_source(self):
         before = {source: self.before(source) for source in self.JOB_SOURCES}

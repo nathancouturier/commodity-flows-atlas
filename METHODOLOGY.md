@@ -1,5 +1,75 @@
 # Methodology
 
+## Summary
+
+Two pages on how the atlas makes its figures. The numbered sections that follow hold every rule, its exceptions and the file
+that applies it.
+
+**The kinds of figure.** Every figure shows its source and its year.
+
+| Kind | What it is | How the site shows it |
+|---|---|---|
+| Published | copied from its publisher | the publisher's name and the year |
+| Data adapted | a sum, a share or a ratio of one publisher's own figures | the same credit, with "data adapted" |
+| Atlas estimate | computed by the atlas from other figures | "Atlas estimate", two significant digits and a note that says how |
+| Atlas assumption | a rule chosen by judgement: a typical port, a vessel class, a speed | "Atlas assumption" |
+
+"To check" marks a fact that no page that opens settles.
+
+**Trade flows** (section 1). The base is BACI, the trade file of CEPII. It reconciles what exporters and importers declare to the
+United Nations, in tonnes and in dollars, for each pair of countries, up to 2024. The atlas puts its product codes into 71 cargo
+groups, corrects the gross errors of unit, and estimates a missing tonnage from the declared value. Its lanes start in 2005. One
+customs code can hold several goods: thermal and coking coal, or gasoline and fuel oil, cannot be told apart there. The latest
+months, declared by the European Union, the United States and India, stand beside the yearly flows and are never added to them.
+
+**Sea or land** (section 2). A customs file does not say how a cargo travelled. Rules decide for each pair of countries: by sea
+when they share no border and no overland network, overland between neighbours unless the cargo is known to sail, through a foreign port for a country
+without a coast. Between two mainland countries of the European Union, Eurostat's port statistics give the part by sea of each
+year. Where no source tells, the site writes "sea or land not known" and draws no ship.
+
+**Lanes and ports** (section 3). A lane is a pair of countries whose trade goes by sea. The map draws the largest pairs of each
+cargo: 3,653 lanes, 85% of the 8,271 Mt that went by sea in 2024. The Route finder answers for every other pair. A lane starts and
+ends at the port that a page names for that cargo in that country, or at the main port of the country when a page names one and
+not the cargo. When no page names a port, the end reads "Port not known" and the line goes to a point of the coast. An export of
+the United States loads at a port of the customs district that ships the most of it to that destination.
+
+**Routes and distances** (section 3). The line is the shortest way by sea that the class of ship can take, on Eurostat's SeaRoute
+network. It is not the track of a ship. The Red Sea is drawn on the normal route, and the page says that many ships have sailed
+around the Cape of Good Hope since December 2023.
+
+**Vessels and voyages** (sections 3 and 4). Each lane has typical classes of ship, chosen from the cargo, the size of the trade, the
+ports and the canals. The voyage calculator turns the figures that the reader types into days, fuel, the freight that covers a
+hire and the time charter equivalent of a freight. It is arithmetic, not a market rate.
+
+**Passages** (sections 5 and 24). The tonnes of a strait or a canal are those of the pairs whose route has to cross it. Pairs
+that can choose another way are counted apart. The number of ships comes from IMF PortWatch, which counts the ships seen on
+AIS. A ship that sails with AIS off is not in it, and many do at Hormuz.
+
+**Commodities and countries** (sections 6 and 10). Production, reserves and use are those of the agency that publishes them (USGS,
+EIA, USDA, FAO and others), in its own unit. When the atlas converts a unit, the factor stands beside the figure. When two
+publishers disagree, the official or primary one is shown and the difference is noted.
+
+**Prices** (section 7). Monthly prices come from the World Bank and the IMF, daily ones from the EIA, exchange rates from the
+European Central Bank. Each series keeps the unit of its publisher until the reader picks another. The atlas shows no freight
+rate: for none of the sources that it has read is it established that the rates may be republished.
+
+**Mines, plants and companies** (sections 11 and 12). They are a selection made by hand, not an inventory: an asset that is not
+there may still exist. Every owner carries the year of the page that names it.
+
+**Updates and checks** (section 13 and [`docs/UPDATING.md`](docs/UPDATING.md)). Scheduled jobs read the prices and the ship counts every
+week and the annual sources every month. A source whose new file fails its checks keeps its old figures, and the others are
+published. Before each publication, the checks refuse a figure that has no source or no year.
+
+**What the atlas cannot tell.**
+
+- Where a ship is now, what a cargo pays in freight, or what the trade will be next year.
+- Which way a cargo really went. A lane is an assumption on a declared trade.
+- Trade inside one country, such as coal shipped along the Chinese coast.
+- What a declaration hides. A cargo can be recorded under the country where it was last loaded, or not at all. Where the figures
+  show it, a note says so.
+
+## The rules in full
+
 How the atlas turns public statistics into flows, lanes, routes and shares. Figures that the atlas
 estimates (rather than copying them from a publisher, or computing sums and ratios of one publisher's
 own figures, which keep that publisher's credit and say "data adapted") are labelled **"Atlas
@@ -390,7 +460,8 @@ India (its imports, from UN Comtrade).
   page never adds the partners together: the series of a partner can lack a flow that the reporter keeps confidential, so the rows can add up to less
   than the reporter declares in all, and no total is printed. Under the table, the coverage line is an Atlas calc on the `cover` of the reporter:
   the share of the group's yearly tonnes in CEPII BACI whose importer is a member state and whose exporter is outside the Union, with the group's
-  total in the unit of its page. It is printed even where that share is small, because the table speaks for no other pair, and the sentence says so.
+  total in the unit of its page. It is printed even where that share is small, because the table speaks for no other pair, and the sentence says so (once on a page of several groups, under
+  the first table whose reporter stands at the same end).
   The header of the base-year column reads "<year> as declared" for a reporter whose figures are the Census Bureau's mass or Comtrade's or Comext's net mass, and "<year>, same source" for one
   whose quantities are a volume converted by the atlas (the words "as declared" are not used of an estimate, for the atlas computed the figure), the row's accessible text says "against <year>, same source" in the
   same case, the change of such a row is printed to two significant digits, computed from the sums before they are rounded (the hover text says so), and the accessible name of the table ends with ", Atlas estimate". Under the table of the United
@@ -778,7 +849,7 @@ URL, returned with the mode; an entry without a URL is an unsourced assumption. 
   the history chart's notes do (`histVolume`) and as the source line under it, which names the Census Bureau and EIA for the years of the estimate (`histSrc`). The rest is read as overland; the file does not say which mode carried it.
   The pairs file keeps one row for the pair, the part by sea, and lists the overland part (`rest`), which the country pages count as land and, like the row of its pair, as an Atlas estimate (the freight block and the balance block of a country page give the same estimated tonnes of the same total). The flow of the Main flows table carries the share by sea (`seaShare`), which the row, its tooltip and the CSV print in the mode; the other mixed flows keep "split not known". The sea part raises the 2024
   seaborne LPG total from 125.8 to 129.6 Mt: the corridor shares of the LPG routes and the shares of the 13 LPG passage estimates fall by 0.1 to 1.0 points (Panama
-  33.1% to 32.1%, Malacca 15.2% to 14.8%) with the tonnages unchanged. The one more generated LPG corridor (Mediterranean) that the larger total would need to reach the target share is not generated: the caps are
+  33.1% to 32.1%, Malacca 15.2% to 14.8%) with the tonnages unchanged. The two more LPG corridors (within the Mediterranean, and western Canada to Japan and Korea) that the group would need to reach the target share are not generated: the caps are
   full of routes of the last release, which stay (`gen-sugar-sea-sea` is one of them), and the smallest main LPG lane (Qatar → Philippines) stays in the main set: a published
   route or lane is never put out by a cap (section 3, "Lane selection" and "Generated corridors").
 - Overland blocs (`BLOCS`): Europe (with Russia, Belarus, Ukraine, Moldova and Turkey), the
@@ -1281,10 +1352,11 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   groups of fertilisers and sulphur shared their 20 routes that way): 20 routes for the fertilisers and sulphur, 10 for the eight groups
   of grains, oilseeds and pulses, 10 for the nine groups of metal bulks (ferrous scrap, chromium
   ore, pig iron, direct-reduced iron, coke and four ferro-alloys), and 6 for ammonium nitrate with limestone and the two-nutrient compounds. The result for 2024 is 167
-  generated routes (122, 20, 10, 10 and 5) over 71 groups beside 133 hand-written ones (300 routes), and 64.9% of the seaborne tonnes named (all
+  generated routes (122, 20, 10, 10 and 5) over 71 groups beside 133 hand-written ones (300 routes), and 64.7% of the seaborne tonnes named (all
   groups; 43.6% by the hand-written routes alone): ten of the 71 groups reach 70% (iron
   ore, coal, crude oil, corn, soybeans, bauxite, chromium ore, ferro-nickel, nickel ore and spodumene); the others stay short of
-  it, among them LPG (68.3%: the Mediterranean corridor that would take it past 70% has no place left under the cap, see the LPG paragraph of section 1),
+  it, among them LPG (66.4%: the two corridors that would take it past 70%, within the Mediterranean and from western Canada to Japan and Korea, have no place
+  left under the cap, see the LPG paragraph of section 1),
   steel (45%) and refined products (53%), whose trade is spread over thousands of small pairs, and the
   groups whose corridors are all smaller than those kept (aluminium, refined copper, zinc concentrate, the minor
   metals: no generated route). `pipeline/freight/QA_routes.md`, written at each build, gives each
@@ -1325,9 +1397,10 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   "Atlas corridor, generated from customs pairs". An end is named for a country, not a zone, when that country holds at
   least 80% of the tonnes of the end (counted by the customs country of the corridor's pairs, not by the country of
   their port: Belarusian potash loads at St Petersburg and its corridor is "Potash: Belarus to North China"), unless the zone's own name
-  already says the country ("Eastern Australia", "US Gulf"): "West Africa" would send a reader to Nigeria or Ghana for
-  cargo that loads in Morocco, so the corridor is "Phosphate rock: Morocco to the Mediterranean" and the note gives the
-  shares. The name depends on the data only, so it is the same from run to run. Its ports, vessel class, distance and passages are those of the
+  already says the country ("Eastern Australia", "US Gulf"): the manganese ore of the West African zone loads in Ghana, so the
+  corridor is "Manganese: Ghana to North China" and the note gives the shares. The zone "West Africa" is the coast from Dakar to
+  Douala, the range of the Baltic Exchange's routes; the Atlantic coast of Morocco, Mauritania and the coast from Kribi to Angola
+  ("Central Africa") are zones of their own. The name depends on the data only, so it is the same from run to run. Its ports, vessel class, distance and passages are those of the
   largest pair of its corridor, planned with the same call and the same class list as the lanes and the Route finder
   (`build_lanes._classes_and_plan`), so that the Route finder gives the same ports, distance and passages for that
   pair: the passages are the pair's own (those of its lane, or of its pairs row: the passages that every port option
@@ -1740,7 +1813,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     routed, the mixed pairs that would cross the passage by sea (not counted), and the origins
     whose exports customs data do not record or record only in part (caveats), named when the
     routes to their main buyers (every buyer with 10% or more of the origin's exports in the
-    reference year) cross the passage or may cross it.
+    reference year) cross the passage or may cross it. The page prints the tonnages of each group in
+    its note, and names these origins once for the passage, each with its commodities.
   - **PortWatch cap**: IMF PortWatch estimates the cargo of all ships through a passage by vessel
     type. The groups are compared by type: tankers (crude, refined products, LNG, LPG, vegetable
     oils), container, general cargo and ro-ro ships (steel, refined copper, aluminium, coffee, cocoa,
@@ -1776,8 +1850,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     **The note of a ship type** is written once on the passage record (`typeNotes` of `chokepoints.json`, one object by ship type that has
     something to say: the 'at least' sum of the type, PortWatch's volume of the year and its best year, the regime of the cap, the number of groups of
     the type and of those that the cap cuts, a line `line` and its reason `n`), and not in the note of each estimate, where it had been repeated (the same
-    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 747,590 once the EIA's quarterly rows of section 24 were added to it; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line above the
-    list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
+    paragraph on 31 rows at the Bosphorus, 38 at Gibraltar and 48 at Suez; the file was 882,538 bytes and was 747,590 once the EIA's quarterly rows of section 24 were added to it; the weekly job, which rewrites its headline figures, moves the size by a few bytes). The passage page prints the line of each type above the
+    list of estimates, and the reason folds; a clause that ends every line stands once under them. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Panama, dry bulk, 2024: 84.1 against 60.1 Mt); for Suez and Bab el-Mandeb in 2024 the note quotes the atlas's Red Sea alert instead; from 85% of that volume the note says how close the sum is
     (Gibraltar, dry bulk, 2024: 92%, 356 against 384 Mt; the assumed ports or routes may overstate it). The interface tags a figure "capped at PortWatch volume" exactly where
@@ -1818,7 +1892,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     table of `QA.md` rounds each type to 0.1 Mt), not a statement about traffic; its "up to" figures carry the cargo that may
     use it.
   - **Published figures first**: where EIA publishes a flow for the passage (oil through Hormuz,
-    Malacca, Suez and others), it is the headline and the atlas's range is shown below it. `QA.md`
+    Malacca, Suez and others), it is a key figure at the top of the page and the atlas's range is in the
+    block "Atlas estimates" lower down. `QA.md`
     gives the ratio of the two for crude oil, at 7.33 barrels per tonne: 0.70 for Hormuz and Malacca
     in 2024, 1.24 for Suez and 1.37 for Bab el-Mandeb (where the atlas keeps the normal itinerary). The ratio is read from EIA's file
     (`raw/eia/INTL.txt`) when it is on the machine and kept, with the file's name and date, in `pipeline/cache/eia_barrels_per_tonne.json`,
@@ -1846,6 +1921,13 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   - The cargo table of a chokepoint page lists these pairs one by one (commodity, origin,
     destination, Mt), from the pairs files, with the pairs that may use the passage marked "may
     use" (one file for every passage of the catalogue, `data/freight/chokepoint-lanes/<id>.json`, with no rows for a passage that no recorded pair crosses).
+  - **The countries and the lanes of a passage.** Under the key figures, the page sums the same rows by country, every commodity of the atlas together (`web/src/lib/passageCargo.ts`): "Top
+    exporters" by origin and "Top importers" by destination, in Mt, five rows each and the others behind "Show all". Two columns keep the words of the estimates: "at least" is
+    the tonnage of the pairs that have to cross, "up to" adds the pairs that may. The countries are in the order of "at least", or of "up to" on a passage where less than a tenth of the
+    tonnage has to cross (a strait that has a parallel one of similar length, such as Sunda or Luzon), and a passage where every pair has to cross has one column. "Main lanes" lists the largest pairs of one commodity, those that
+    have to cross apart from those that may. These sums are Atlas estimates like the shares by commodity, and unlike some of these they are not capped at PortWatch's volume; the page says so.
+    What the two columns mean and which exports are missing are printed once, in the block of the exporters. The other blocks of the page are folded under their titles; a passage that no
+    recorded pair crosses has a short page, with its blocks open.
 - **Chokepoint traffic** is IMF PortWatch's daily count of tankers, dry bulk, container, general
   cargo and ro-ro vessels, and PortWatch's estimate of the trade volume they carry (tonnes of
   cargo, not deadweight). It counts the ships whose AIS signal was received, not every ship: every count of the site is
@@ -1873,7 +1955,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   pipeline's stated capacity, that the EIA's figure is for the two together, and that its page cites a Middle East Economic Survey article (22 March 2024)
   and Vortexa tanker tracking for it (its endnote 9) without saying how it is derived (the EIA's page gives no capacity for either pipeline alone). The Neopanamax draft of the Panama page is the Panama Canal Authority's 15.24 m, as on the vessel pages,
   with its release of 14 June 2021; Wikipedia gives the beam and the effect of the lake. The Bab el-Mandeb block gives the widths and depths that the article gives for the two
-  channels either side of Perim; the article's "two 2-mile-wide channels" for tanker traffic, which it does not tie to them, is not published. The `summary` that opens each passage page says only what a page
+  channels either side of Perim; the article's "two 2-mile-wide channels" for tanker traffic, which it does not tie to them, is not published. The `summary` of a passage (the block "About this passage", or a paragraph under the key figures where no recorded pair crosses the passage) says only what a page
   says: each of its sentences is kept with its page in `pipeline/tests/fixtures/chokepoint_summaries_quotations.json` and the pages are printed under it
   (`summarySrc`); a passage that no page read describes says that it is one of the 28 that IMF PortWatch counts. The passage of the page
   that each sentence of a `limits` text or of an alternative's note rests on is kept word for word, with its page, in
@@ -2240,7 +2322,12 @@ totals of the series by year are the same for every country: they are in one fil
   start differently give all their first parts ("Helicopters; aeroplanes and other aircraft;
   spacecraft", HS 8802), with the words they all share in brackets. A word that a description negates
   ("other than durum") is not taken as shared. Such a name can be vague ("Vehicles" for HS 8703,
-  whose subheadings share no other word). Up to five headings of the raw-material chapters (HS 1 to 27,
+  whose subheadings share no other word). One heading has a name of the atlas's own (`HS4_LABEL`): HS 8525 is "Phones and transmission
+  equipment", because the words of its subheadings ("Transmission apparatus; Television cameras") do not say that it holds the mobile phones in HS 1992, the
+  nomenclature of the file: the phones for cellular networks stayed in 8525.20 until HS 2007 moved them to 8517.12 (World Customs Organization,
+  [correlation tables 2002 to 2007](https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs_nomenclature_previous_editions/correlation_table_2007.aspx),
+  Table I, read in December 2026). The source line of the block says that the name is the atlas's and that the heading holds the phones, and the words of the
+  subheadings stay in the tooltip of the row. Up to five headings of the raw-material chapters (HS 1 to 27,
   40, 41, 44, 47, 51 to 53 and 71 to 81) outside the catalogue are listed apart, each at least 5% of the
   country's exports from these chapters (countries with USD 200 million of them or more); the chapters
   hold articles too (tyres, screws, jewellery), and the block is named "Other goods of the raw-material
@@ -2671,7 +2758,7 @@ totals of the series by year are the same for every country: they are in one fil
   `closed` by the build: it is recorded once in the status of its source (state `closed`, with its last
   period), listed as closed, hidden from the board and no longer checked; a series that is only late
   keeps raising its alert. The four series of the IMF are read by hand: the page marks each of them late once the month after its last is overdue (the monthly rule above, without its second part, which only the build applies), and no job records it. Their line under the chart says “fetched on” with the day the answers were fetched, and “no scheduled job reads it”; once late it says “late: not fetched again since” that day in place of “late: no new value yet”. In the "Data freshness" table of the About window, a source that has never succeeded and has failed fewer runs
-  than its alert threshold (three for a weekly source; a run whose update was dropped as a whole, refused by the data checks or not pushed, is not counted towards it) shows the badge "Retrying", with the note that the last check did not complete, and
+  than its alert threshold (three for a weekly source; a run whose new data were dropped, refused by the data checks or not pushed, is not counted towards it) shows the badge "Retrying", with the note that the last check did not complete, and
   its family line says "retrying"; at the threshold the badge reads "Check failing". The annual job rebuilds the prices after a new USGS edition. On a price
   chart an event that names commodities is shown when one of them is charted, or when an alert that covers
   one points to it, and an event that names none is always shown (the rule of the timeline). `web/scripts/validate-data.mjs` checks that the series files agree with the index.
@@ -2912,14 +2999,21 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   trade 428 Mt in 2025 and 406 Mt in 2024; IGU World LNG Report, 2026 edition: 437.0 Mt in 2025), with
   publisher and year beside it. The two reports forbid reproducing their tables (GIIGNL: "Reproduction of the contents of this publication in any
   manner whatsoever is prohibited without prior consent of the copyright owners"; IGU: "No part of this publication may be reproduced [...]
-  without the prior permission of the copyright owner"; the registry quotes both): their country tables are not copied. Two tables beside the
+  without the prior permission of the copyright owner"; the registry quotes both): their country tables are not copied. The exporters are ranked on
+  GIIGNL's figures of 2025, cited as facts: the ten largest (the United States 109.1 Mt, Qatar 80.5, Australia 78.8, Russia 30.7, Malaysia 27.3, Indonesia 15.9,
+  Nigeria 14.2, Oman 11.5, Algeria 9.4, Papua New Guinea 8.7) and the world total, 427.9 Mt, which the shares are of. They were read by hand, twice and apart, in
+  December 2026 on page 11 of the PDF (`GIIGNL_EXPORTERS` in `build_commodities.py`), and measure the LNG received by importing markets, by country of origin; Russia
+  is the atlas's sum of the report's two columns (20.9 and 9.8 Mt). No other row is copied: what the total has beyond the ten is the row "Countries not listed"
+  (`partial`). The customs table of the exporters is folded under the ranking, as "Exporters (customs data)"; the series by year, the map, the lanes and the country
+  pages keep the customs data, with their source and year, and the country profiles leave GIIGNL's figures out. The static page prints none of GIIGNL's figures,
+  whose terms state no permission ("Which figures a static page prints"), and lists the customs table under the same title. Two tables beside the
   customs tables give the exports of the two exporters whose own statistics are open, with the customs figure of each in its note: Australia, 81.24 Mt in
   2024 (Australian Government, Resources and Energy Quarterly, December 2025, table 41, CC BY 4.0, the department's estimate), and the United States,
   90.9 Mt (EIA's 4,367 bcf, converted at 48.03 bcf per Mt, an Atlas conversion), against 78.7 Mt and 73.3 Mt in the customs data; and Australia's
   five principal markets of the workbook (China 26.74, Japan 25.52, South Korea 11.57, Taiwan 8.07, India 0.12 Mt) beside the customs figure of each
-  pair. It is a cross-check, not a ranking, and the customs tables stay as they are: no open source for the other exporters is loaded. The workbook is
+  pair. It is a cross-check, not a ranking, and the customs tables stay as they are: no other exporter's own statistics are loaded. The workbook is
   downloaded by hand (no scheduled job fetches it): a newer edition put in `raw/australia/disr-req` and `pipeline/trade/aus_req_lng.py` run again
-  refresh the small cache, and the page says the edition it reads. The country tables are customs tonnage (371.32 Mt in 2024), below
+  refresh the small cache, and the page says the edition it reads. The customs tables of the exporters and the importers (371.32 Mt in 2024) are below
   the industry totals because customs data miss the cargoes of some countries, so they are shown
   as an order, with no rank (`norank`); the country profiles print no rank for them either.
 - **Precious metals** (gold, silver, platinum-group metals): trade is shown in fine-metal equivalent,
@@ -3108,7 +3202,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   (HS 2704 is every coke and semi-coke of coal, lignite or peat; EIA's table is metallurgical coke by country) and the atlas does not reconcile them. Coke, pig iron and direct-reduced iron are in the unit-value check K13. Generated corridors: the nine
   groups with lanes share a cap of 10 routes (`LATER_GROUPS`).
 - **"Other countries"**: where USGS lists producers in full, its own "Other countries" line is shown
-  as the last row, apart from the countries it names; countries it names beyond the first ten rows
+  as the last row, apart from the countries it names; countries it names beyond the first rows drawn
   are counted in a separate line, not in "Other countries". **Shares on the sum of the lines**
   (one rule, in `ranked()` and `Usgs.ranked` of `build_commodities.py`): where the country lines
   (with USGS's "Other countries" line, drawn or not) differ from USGS's rounded world total by more
@@ -3309,7 +3403,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     34.5 Mt, mostly Egypt) and the gap on the tonnage as reported alone, and the importers that took the grain in the three years 2019 to 2021 (0.5 Mt a year or more) and have none recorded in the
     build year, whose flows and lanes therefore show 0. The page shows it once, above the flows (`gaps` of the commodity file). The
     atlas does not scale the flows or lanes to the USDA total.
-- **Publishers cited for a headline figure only**: GIIGNL and IGU (world LNG trade), the World Steel
+- **Publishers cited for a few figures only**: GIIGNL (world LNG trade and the ten largest exporters, see "LNG" above) and IGU (world LNG trade), the World Steel
   Association (world crude steel production, 1,848.9 Mt in 2025, World Steel in Figures 2026, data finalised 8 June 2026, which revised the 1,849.4 Mt of its press release of 23 January 2026; its terms of use do not allow its country table to be reproduced without written consent, a clause that the registry records, so the steel page keeps the USGS table), the World Gold Council (world mine
   production) and the International Cocoa Organization (world cocoa bean production and world grindings per crop
   year). Each figure carries its publisher, year and link and stands beside the atlas's table; their
@@ -3338,7 +3432,8 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   table is copied, and the Bulletins, which the groups sell, are not used.
 - **Full lists and "Rest of world"**: every table stores every country the source gives a value for
   (a value that rounds to 0 in the table's unit is left to the world total). The page draws the
-  first ten rows, then "Rest of world": the world total minus the rows drawn and the source's own
+  first ten rows (five in the tables of exporters and importers that open with it), then "Rest of
+  world": the world total minus the rows drawn and the source's own
   "Other countries" line, with the number of countries it holds and, when the world total holds
   amounts the source does not give by country (codes that are not countries of the atlas, regions,
   rounding), the words "and amounts not given by country". "Show all (N)" opens the full list.
@@ -3493,6 +3588,31 @@ source; where the atlas converts a figure or estimates it, the figure says so.
     smaller difference is printed and written to the meta file), and read by `pipeline/trade/metcoal.py`, which raises for a year the cache does not hold. Both files are
     downloaded by hand and refreshed by hand (`docs/UPDATING.md`): no scheduled job reads them, and the page says the
     dates of the Queensland file ("Data through to 30 June 2026" and "Current as at October 2026") and of EIA's (1 October 2026).
+
+### The order of the page and its notes
+
+A commodity page (`web/src/components/views/CommodityView.tsx`) opens on the key figures, the price and the alert banners that concern it. Then come the exporters and the
+importers, five rows each with the others behind "Show all", and the five largest of the seaborne lanes; a commodity with no lanes in the atlas has the first five of its main flows in their
+place. Every other block is folded under its title and opens with one click: what the key figures count, a gap in the customs record (above the lanes and the flows it concerns, with the name of
+the country beside the title), the latest months, production, consumption, reserves, the main flows, the blocks of the commodity's family, the assets, the companies, the events and the notes.
+
+- **A note is printed once.** The commodity files give every figure its complete note, so that the method of the customs extract stands in the note of a key figure, of two tables and sometimes
+  of the page's notes. The page reads the notes in its own order and prints each sentence in one place (`web/src/lib/commodityNotes.ts`): a sentence that several tables share is in the block
+  "Notes", with the names of its tables, and so are the notes on the series by year of the exporters and importers; a shared sentence about estimates, or about the year chosen in History, is
+  under the first table that has it, with the names of the others; the method of an Atlas estimate stays whole under its table, and a second table with the same method says where it is; what the
+  note of a key figure says besides the tables is under "What the key figures count"; a sentence that several rows of the main flows share is under the list, with the numbers of the rows (a
+  clause that speaks of the words before it, such as "it is not established here", stays with them), and a conversion that several companies share is under their rows, with their names; the
+  price that turns the declared value of a precious metal into tonnes is under the table of exporters, and a flow keeps its declared value and its customs gross weight; an estimate that the
+  block "Notes" explains (Chile's copper concentrate, the LPG of the United States to Mexico) keeps its figures on the row of the flow. The balance of a USDA crop is read as one more table.
+  A passage page does the same with the notes of its estimates (`web/src/lib/passageCargo.ts`).
+- **What counts as the same.** Sentences are compared whole, from six words up, without regard to the capital of the first word or to the full stop at the end (`web/src/lib/notesOnce.ts`). Two notes that say the same thing in different
+  words are both printed, with two exceptions. The sentences of a key figure that its table says in its own words are listed (`TABLE_SAYS` in `commodityNotes.ts`) and left out where the
+  table has these words; the rule on the countries that re-export (gold, the platinum-group metals) stands in the first warning that has it. A key figure with nothing else to say is
+  "counted as in the table of" its kind; one of another source than its table (the GIIGNL total of the LNG page) says where the note stands.
+  A source line is not a note: each table, tile and list keeps its own, with its source and its year.
+- **The files are not changed.** The notes are whole in `data/` and in the title of a tile, and a CSV file keeps the notes of its rows, the method of an estimate and the warning of its table.
+- **A place is kept while the page loads.** The first part of the page is drawn once, when the names, the figures, the prices and the alerts (and, for a year chosen in History, the series by
+  year) have been read or cannot be; a block whose file arrives later keeps the place of its title, and the lanes a place of about their height.
 
 ### Proved reserves of oil and gas
 
@@ -3700,7 +3820,7 @@ the customs group `coal` and the tables of the pages do not change, and no figur
 
 ### US export inspections
 
-The block "US export inspections" is folded on the wheat, corn, soybeans and sorghum pages, after the lane summary. It
+The block "US export inspections" is folded on the wheat, corn, soybeans and sorghum pages, below the lanes, the country tables and the main flows. It
 shows the weekly inspections of grain for export that the Federal Grain Inspection Service certifies (what the counts are, and how the files are read, is in section 23), as a running total
 of the marketing year in million tonnes, drawn against the year before and against the average of earlier years, beside the USDA's number for the year. It is read from
 `data/commodities/pace/<page>.json` (thousand tonnes) and from the page's own history file, and the file of the pace is asked for only when one of the four pages opens.
@@ -3928,7 +4048,8 @@ terminals could be drawn from it as points without another download.
 ## 12. Companies layer
 
 The company lists (`pipeline/companies/*.json`, published by `pipeline/companies/build_companies.py`) name the main
-producers, processors and traders of each commodity and the main shipping companies by segment. They are a
+producers, processors and traders of each commodity and the main shipping companies by segment (owners and operators of
+dry bulk ships, tankers and gas carriers, charterers, shipbrokers, liquid bulk terminals). They are a
 hand-curated selection, not a ranking: a company absent from a list says nothing about its size. The rules, the
 vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeline/companies/README.md).
 
@@ -3974,9 +4095,15 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   site lists, the operator field of that site must name the company or its parent, and a share the entry gives must be
   one of the site's shares; an entry that calls the site a former one must not find itself among its owners. The data
   check compares the two lists at each change and refuses a difference (`web/scripts/validate-owners.mjs`).
+- **Class pages.** A vessel class page lists the owners, operators and charterers whose page names the class, then those
+  of its segment whose page names none (a charterer stands with the kinds of ship it takes), the shipbrokers of every
+  segment and, for tankers and gas carriers, the terminal operators. A row without a figure ends with its page and its year.
 - **Country pages and search.** A country page lists the companies headquartered there, the shipping companies with
-  their segment. The search finds a company by its name and opens the commodity page of its first commodity, or the
-  vessel class page of its first class, with the companies unfolded on its row.
+  their segment. The search finds a company by its name, by the short name in brackets and, a shipping company, by the
+  first letters of its name ("MOL" for Mitsui O.S.K. Lines). It opens the commodity page of its first commodity, or the
+  vessel class page of its first class, with the companies unfolded on its row. Where the page read names no class, it
+  opens the first class of the company's segment, for a shipbroker the first class of tankers (that page lists the
+  brokers of every segment); a charterer with neither opens the page of the country of its head office.
 
 ## 13. Reports, releases, review and coverage
 
@@ -4009,9 +4136,9 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
   seaborne tonnage first. A reason never hides a block: when the data hold a block that carries a typed reason, the data
   win, the cell is present and the build warns that the reason is stale. A page does not lose a block it has had: the
   blocks present at the last accepted state are listed in a floor file, a rebuild that takes one from a page is refused
-  by the update guard, which discards the whole update of that run (a stale reason or a failed coverage step stops
-  nothing), and a real loss is accepted by hand (docs/UPDATING.md). The floor is raised by a command and
-  lowered by a hand edit; no job changes either hand-typed table.
+  by the update guard, and the source whose new files took it keeps its previous version (a stale reason or a failed
+  coverage step stops nothing), and a real loss is accepted by hand (docs/UPDATING.md). The floor is raised by a
+  command and lowered by a hand edit; no job changes either hand-typed table.
 
 ## 14. The map: first view, names and scale
 
@@ -4737,6 +4864,51 @@ described under "The first view": the figures compare two builds and are not a p
 test proves it on the real files (`web/scripts/lane-overview.test.mjs`): it restates the layer's own loop, compares the lanes and their
 order, the scale and the ports for every group, and fails when a lane file changes shape.
 
+### The order of the search
+
+The search lists its results kind by kind. The kind whose best result matches the typed text best comes first (a name or a code typed
+whole, then words of the names, then words of the rest, such as an operator or a region, then words with a wrong letter); where two match
+equally well the order is fixed: commodities, countries, chokepoints, vessel classes, lanes, freight routes, companies, infrastructure,
+ports of the lanes, events, price series. Inside a kind the one whose name on the site is the typed text comes first, and the results that
+match equally well stand in the order of their tonnage, the largest first. One rule gives the tonnage: the largest yearly figure that the
+atlas holds for the thing. The words that ask for what the pages hold ("exports", "trade", "production") need not be found: "coal exports"
+gives the results of "coal".
+
+| Result | The tonnage that orders it |
+|---|---|
+| Lane | its flow of the latest year |
+| Commodity | the larger of the world exports of its page and of the seaborne trade of its customs groups |
+| Country | its recorded trade, in and out, of every customs group, by sea and over land; for the European Union, the trade of its members with the rest of the world |
+| Freight route | the latest year of its customs corridor |
+| Chokepoint | the larger of 365 days of PortWatch's daily volume and of the tonnage of the pairs whose route has to cross it |
+| Infrastructure | the larger of its capacity and its output (a capacity in ore treated is left out), and for a port the last 52 weeks of PortWatch |
+| Port of the lanes | the flow of the lane it opens |
+| Vessel class | the deadweight of its typical ship |
+| Company | its figure for the commodity typed, or its largest one |
+| Price series | that of its commodity; a spread or a ratio of two series has none |
+
+Barrels and cubic metres are turned into tonnes with the conversions of section 10. These figures are of different years and definitions:
+they are enough for an order and not for a statement, so the list prints none of them. The pages print the figures that they are made
+from, each with its source and its year. A result with no such figure comes after those that have one. The events have none: of those
+that match equally well the newest comes first.
+
+The figures of the lanes, the commodities, the countries and the ports' weeks are in files that the search does not load. The build puts
+them together, with the words below, in one small file, `data/freight/search.json` in the build folder, made by
+`web/scripts/search-file.mjs` from the files of the commit that is built; it is not tracked. Without that file the search has no lanes and
+knows the English names only, and its commodities and countries stand in the order of their own lists.
+
+*French names.* They are in the search only: a French word finds the English page. They are typed by hand in `web/src/lib/searchWords.ts`,
+those of the countries too. A browser can name the countries in French (`Intl.DisplayNames`), but one that was built without the French
+names answers with the code or the English name, without an error, and the country could then not be found. A test compares the table
+with the names that Node gives. The file also holds the adjectives of the countries that trade the most ("Australian coal", "blé russe"),
+other names of some ports ("Anvers", "Genoa") and of the regions ("Amérique du Sud"), and the short names that charterers use for the
+regions of the freight routes (ECSA, WAF, MEG).
+
+*Words with no page.* The everyday words of the trade that have no page and no price series ("petcoke", "cement") are in a table of the
+same file, with the pages nearest to them where one helps. The search says that the atlas has no page for them, as it does for any text
+that it does not find. The marine fuels (VLSFO, HSFO, MGO) lead to the refined products, whose customs code, HS 2710, holds them
+without a split by grade.
+
 ### Which figures a static page prints
 
 A page made at build time says what the app says, with the same functions: a figure is written by `fig()` (`web/src/lib/figureText.ts`,
@@ -4837,13 +5009,14 @@ site). Pages for routes and events are written in the same way (see "Route and e
 of what the app prints for the same page, with the functions the app uses, and links into the app.
 
 **What a page holds.** Its name, with a kicker in the words the app's own heading uses; its description; the banner of an active disruption that
-names a passage, first; its figures as a list of tiles (a label, the value, the line `publisher · year` and the note the app prints under the figure),
+names a passage, first; its figures as a list of tiles (a label, the value, the line `publisher · year` and the note the app prints with the figure),
 each with the path in the data it was read from, so that a test can find it again; the pages it relates to, as links where the page exists and as
 names where it does not yet; one link, "Open on the map", at the address the app writes for the page; and a footer: a closing line that names the publisher and
 the licence short name of every source of its figures, the link to the notice and the author of the atlas. The rule that decides which figures are printed is the one of "Which figures a static page
 prints", by reference: the page never prints a figure that rule leaves out. A page holds no script (but a block of structured data that names the page
 and its place under the site and claims no licence, author or date), no font file and no image, and one stylesheet whose colours are read from
-`tokens.css`; the titles take a system serif stack.
+`tokens.css`; the titles take a system serif stack. Its head names the picture that a shared link shows, with its type, size and words: the site's own
+(`web/public/og.png`), by the tags of the root document as they stand there.
 
 **The addresses.** A page is `<kind>/<slug>/` under the site's address, with the kinds `commodity`, `passage`, `vessel-class`, `route`, `event` and `country`; the slug is the
 page's id made of lower-case letters, digits and hyphens (a country's is its name made the same way, and its ISO code when two names collapse), one for each page of a kind. Its canonical address is itself, and is the one the sitemap

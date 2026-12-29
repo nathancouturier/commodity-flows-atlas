@@ -6,9 +6,9 @@ Update-status bookkeeping for the scheduled data jobs.
 Writes ``data/_status/updates.json`` (one entry per source) and appends one line per run to
 ``data/_status/log.jsonl`` (the last 500 lines are kept). Per source:
 
-    last_attempt, last_success (UTC ISO times), consecutive_failures, discards (only after a run whose data were dropped as a
-    whole: how many of those failures since the last success were such runs), last_error (the raw text of the
-    last failed run, 300 characters at most: for the issue "Data update failing: <source>" and for the person
+    last_attempt, last_success (UTC ISO times), consecutive_failures, discards (only after a run whose new data were refused by
+    the data checks, or could not be pushed: how many of those failures since the last success were such runs), last_error (the raw
+    text of the last failed run, 300 characters at most: for the issue "Data update failing: <source>" and for the person
     who maintains the atlas, so it names scripts and files on purpose; the site never copies it, and the test
     of the published texts does not read it), records (rows / observations), data_to (latest date or period
     covered), state (free-form dict for the scripts, e.g. a file hash or the BACI version).
@@ -22,8 +22,10 @@ killed, crashed at import) can still be recorded as failed by the workflow (``in
 CLI (used by the workflows and by .github/actions/finish-data-update):
     python pipeline/common/status.py fail <source> "<message>"
     python pipeline/common/status.py discard <source> "<message>"
-        records a failure of a run whose data were dropped as a whole (the checks refused the update, or it could not be pushed):
-        counted apart too (discards), which the threshold of "Data update failing" leaves out
+        records a failure of a run whose new data were dropped (the checks refused the update, or it could not be pushed):
+        counted apart too (discards), which the threshold of "Data update failing" leaves out. The finish action records it for
+        every source of a job whose update it drops as a whole; the monthly job, which judges its sources one at a time
+        (pipeline/annual/update_annual.py), for the one source that the checks refused
     python pipeline/common/status.py interrupted <since ISO> "<message>" <source>...
         records a failure for each source with no record since <since> that the step had begun and not ended; when the
         step had begun none (it crashed before it started), for each source not marked "?" (a step that runs only when
@@ -46,7 +48,7 @@ LOG = os.path.join(DIR, "log.jsonl")
 LOG_KEEP = 500
 ERROR_CHARS = 300  # the length of an error as it is kept: of refused EIA series, the reason whole, then the series codes that fit
 JOURNAL = os.environ.get("STATUS_JOURNAL") or os.path.join(tempfile.gettempdir(), "data-update-begun.jsonl")
-# weekly sources: three runs in a row. Every run counts, one dropped as a whole apart (see record_failure): the prices job runs
+# weekly sources: three runs in a row. Every run counts, one whose data were dropped apart (see record_failure): the prices job runs
 # twice a week (the Wednesday evening run and its Thursday morning second try), so its sources alert at the third run, about
 # seven days after the first failure; the PortWatch job runs once a week (three weeks).
 ALERT_AFTER = 3
@@ -127,12 +129,15 @@ def record_success(source, records=None, data_to=None, note="updated", state=Non
     return entry
 
 
-def record_failure(source, error, previous=None, dropped=False):
+def record_failure(source, error, previous=None, dropped=False, alert_after=None):
     """Record a failed run: increments consecutive_failures, keeps the previous good counts. ``previous`` is an entry
     of ``get()`` taken before a run whose new data had to be taken back: its state and counts are the ones kept.
-    ``dropped``: the data of the whole run were dropped (the checks refused the update, or it could not be pushed). The run is a
-    failure like any other, so that the builds run again, and is also counted in ``discards``, which the threshold of "Data update
-    failing" leaves out (``consecutive_failures - discards`` are the source's own failures); it is logged as "discarded".
+    ``dropped``: the new data were dropped (the checks refused the update, or it could not be pushed), those of the whole run or,
+    in the monthly job, those of this source alone. The run is a failure like any other, so that the source is read and the builds
+    run again, and is also counted in ``discards``, which the threshold of "Data update failing" leaves out
+    (``consecutive_failures - discards`` are the source's own failures); it is logged as "discarded".
+    ``alert_after``: the threshold of this record where it is not the source's usual one (ALERT_AFTER_SOURCE): 1 for a failure that the
+    next run would meet again, as a build step has.
     ``error`` is kept as ``last_error``, on one line and cut to ERROR_CHARS: the raw text of the failure (an exception, the first
     line of a checker's errors), for the issue and the person who maintains the atlas. It is never copied by the site, and the
     rule that no published text names a repository path or a code name does not read this field."""
@@ -142,7 +147,7 @@ def record_failure(source, error, previous=None, dropped=False):
     entry = dict(old)
     entry.update({
         "last_attempt": _now(), "consecutive_failures": int(cur.get("consecutive_failures") or 0) + 1,
-        "last_error": msg, "alert_after": ALERT_AFTER_SOURCE.get(source, ALERT_AFTER),
+        "last_error": msg, "alert_after": alert_after or ALERT_AFTER_SOURCE.get(source, ALERT_AFTER),
     })
     entry.setdefault("last_success", None)
     entry.setdefault("records", None)
@@ -272,8 +277,8 @@ def merge_driver(base, ours, theirs, name=""):
 
 
 def failing(threshold=None):
-    """Sources at or above their alert threshold (per-source, default ALERT_AFTER) by their own failures: the runs dropped as a
-    whole (``discards``) are left out."""
+    """Sources at or above their alert threshold (per-source, default ALERT_AFTER) by their own failures: the runs whose data were
+    dropped (``discards``) are left out."""
     out = {}
     for k, v in load()["sources"].items():
         limit = threshold or int(v.get("alert_after") or ALERT_AFTER_SOURCE.get(k, ALERT_AFTER))

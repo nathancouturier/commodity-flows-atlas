@@ -1,6 +1,6 @@
-/** The CSV button of a table or a series, or, where the terms of a source are not known to allow a download, a line that says so. */
+/** The CSV button of a table or a series, or, where the terms of a source are not known to allow a download, or are known to refuse it, a line that says so. */
 import type { ComponentChildren } from 'preact';
-import { termsNotConfirmed } from '../lib/csv';
+import { termsForbid, termsNotConfirmed } from '../lib/csv';
 
 export function CsvAction(props: {
   /** the registry ids of every source the rows rest on */
@@ -16,7 +16,7 @@ export function CsvAction(props: {
 }) {
   const who = termsNotConfirmed(props.sources);
   if (who.length) {
-    const line = `No download: terms of ${who.join(' and ')} not confirmed`;
+    const line = `No download: terms of ${who.join(' and ')} ${termsForbid(props.sources) ? 'do not allow it' : 'not confirmed'}`;
     if (props.greyed)
       return (
         <button class={props.class ?? 'act-btn'} title={line} disabled>

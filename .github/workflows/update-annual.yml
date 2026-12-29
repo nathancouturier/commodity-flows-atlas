@@ -3,18 +3,25 @@
 # the job records `eia-intl` as failed and keeps the last file.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
 # hand on a local machine (docs/UPDATING.md).
+# The update step takes the sources one at a time (pipeline/annual/update_annual.py): it installs the new files of one, rebuilds what
+# depends on them and runs the two data checks of the finish step (the validator, then the before-and-after guard, with the same
+# DATA_GUARD). When they refuse, that source alone goes back to its previous files, is recorded as refused, and is read again by the
+# next run; the others stay. The finish step runs the same checks once more on the whole and still discards the whole update when
+# they refuse. A run that finds no kept downloads takes the sources together: there the finish step alone judges.
 # A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files
 # (pipeline/trade/update_monthly_trade.py: a HEAD of each file of the window, at most four downloads) and rebuilds data/freight/lanes-monthly;
 # it exits 0 whatever happens, validates its own files, runs the before-and-after guard on them (with the same DATA_GUARD as the finish step, so
 # that "accept large moves" reaches it) and puts the previous ones back when either refuses them.
 # Never fails because a source is down: each step is continue-on-error, invalid data is discarded, a step that did not
 # finish is recorded as failed, and the owner is alerted by one GitHub issue per source (after 2 failed monthly runs,
-# at the first failure of a build step). docs/UPDATING.md says what GitHub e-mails and when.
+# at the first failure of a build step, or of a builder on the new files of a source). docs/UPDATING.md says what GitHub e-mails and when.
 # The downloads (raw/usda, raw/eia, raw/usgs: not in git) are kept between runs as the workflow artifact "raw-annual"
 # (kept 90 days, uploaded at the end of every run, restored at the start of the next): an unchanged file is then
-# recognised as unchanged, and a source that fails leaves the builders its previous file. With no artifact (first run,
-# or none uploaded for 90 days) every source that is still read is downloaded in full; the EIA's international file is
-# not asked for and is then missing.
+# recognised as unchanged, and a source that fails leaves the builders its previous file. The artifact holds the files that the
+# published data were built from, never a refused download: a source that was refused has its previous files back already, and the
+# step before the upload does the same for a source whose turn was cut short, and when the finish step dropped the whole update.
+# With no artifact (first run, or none uploaded for 90 days) every source that is still read is downloaded in full; the EIA's
+# international file is not asked for and is then missing.
 name: Update annual sources
 
 on:
@@ -75,10 +82,15 @@ jobs:
       - name: Update annual sources and rebuild dependent data
         id: update
         continue-on-error: true
+        env:
+          DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         # a hung source must not hit the job timeout (that would fail the run and e-mail the owner):
-        # the step is stopped, recorded as failed by the next step, and the job still finishes green
+        # the step is stopped, recorded as failed by the next step, and the job still finishes green.
+        # The program starts no source that this limit could cut short (STEP_MINUTES in update_annual.py is this number).
+        # exec: a runner stops a step by a signal to its shell, which does not pass it on. The program takes the place of the shell, so
+        # that it is told, puts the source in progress back and does not run on beside the finish step
         timeout-minutes: 205
-        run: python pipeline/annual/update_annual.py --baci-check-only
+        run: exec python pipeline/annual/update_annual.py --baci-check-only
       - name: Read the monthly customs statistics
         id: monthly
         continue-on-error: true
@@ -107,9 +119,17 @@ jobs:
             ${{ steps.monthly.outcome }} customs-comext customs-census ?build-customs-monthly
             ${{ steps.changes.outcome }} build-changes
           since: ${{ steps.start.outputs.t }}
+      - name: Put back the downloads of an update that was dropped
+        # the finish step can still drop everything (the final check refused, or the push failed): the next run then starts from the
+        # downloads that the published data were built from
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          RESULT: ${{ steps.finish.outputs.result }}
+        run: python pipeline/annual/update_annual.py --put-back-downloads "$RESULT"
       - name: Keep the downloads for the next run
-        # every run, so that the artifact never expires while the job runs: a source that failed this month keeps the
-        # file restored above
+        # every run, so that the artifact never expires while the job runs: a source that failed or was refused this month
+        # keeps the file restored above
         if: ${{ !cancelled() }}
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

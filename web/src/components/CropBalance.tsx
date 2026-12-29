@@ -34,7 +34,8 @@ function change(r: CropBalanceRow): { text: string; dir: number } {
   return { text: Math.abs(p) < 0.05 ? '0%' : `${p > 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}%`, dir: Math.sign(p) };
 }
 
-export default function CropBalanceSection({ bal, color, commodity }: { bal: CropBalance; color?: string; commodity: string }) {
+/** `note`: what the page prints of the balance's note, when a part of it stands in the Notes (lib/commodityNotes.ts). */
+export default function CropBalanceSection({ bal, color, commodity, note }: { bal: CropBalance; color?: string; commodity: string; note?: string }) {
   if (!bal || bal.years.length < 2 || !bal.rows.length) return null;
   const [a, b] = bal.years;
   const head = (y: CropBalance['years'][number]) => (
@@ -76,7 +77,7 @@ export default function CropBalanceSection({ bal, color, commodity }: { bal: Cro
       <SourceLine
         s={bal.s}
         y={`${a.y} ${a.yk ?? ''}, USDA report of ${reportMonth(a.rel) ?? a.rel}; ${b.y} ${b.yk ?? ''}, USDA report of ${reportMonth(b.rel) ?? b.rel}`}
-        n={`${main ? `${main} unless stated; ` : ''}${bal.n}${computed ? '. Lines in italics are arithmetic on two USDA figures of the same year, not Atlas estimates; the others are USDA figures as published' : ''}`}
+        n={`${main ? `${main} unless stated; ` : ''}${note ?? bal.n}${computed ? '. Lines in italics are arithmetic on two USDA figures of the same year, not Atlas estimates; the others are USDA figures as published' : ''}`}
       />
     </Section>
   );

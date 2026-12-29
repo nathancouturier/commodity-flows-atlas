@@ -175,7 +175,7 @@ interface HashState {
   finder: FinderState | null;
   /** the price explorer, open as the link describes it; null = closed */
   prices: PriceDrawerState | null;
-  /** the company a commodity or vessel-class page shows (`co=`) */
+  /** the company a commodity, vessel-class or country page shows (`co=`) */
   company: string | null;
 }
 
@@ -227,7 +227,7 @@ function parseHash(hash: string): HashState {
     selection: sel,
     finder: parseFinder(p.get('rf')),
     prices: parsePriceParams(p),
-    company: sel && (sel.kind === 'commodity' || sel.kind === 'vessel') ? p.get('co') || null : null,
+    company: sel && (sel.kind === 'commodity' || sel.kind === 'vessel' || sel.kind === 'country') ? p.get('co') || null : null,
   };
 }
 

@@ -556,14 +556,20 @@ function coverShare(rep: { name?: string; r: string; f: string; cover: { v: numb
   return `${coverLead(rep)} are ${sharePct(rep.cover.v)} % of the ${totalText(rep.cover.tot)} ${unit} of the atlas's yearly flows for ${label} in ${rep.cover.y} ${COVER_BASIS}`;
 }
 
-/**
- * The line under a table (an Atlas calc from the reporter's `cover`): what share of the atlas's yearly flows of the group the pairs of the table are, and
- * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity.
- */
-export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string): string {
+/** Whose declarations a table gives, and that it covers no other pair. */
+export function coverRule(rep: { r: string; f: string }): string {
   const us = rep.r === 'USA' || rep.r === 'IND';
   const decl = us ? `the declarations of the ${rep.f === 'M' ? 'importer' : 'exporter'}` : rep.f === 'M' ? 'the declarations of the importers' : 'the declarations of the exporters';
-  return `${coverShare(rep, label, unit)}. The table gives ${decl}; it covers no other pair.`;
+  return `The table gives ${decl}; it covers no other pair.`;
+}
+
+/**
+ * The line under a table (an Atlas calc from the reporter's `cover`): what share of the atlas's yearly flows of the group the pairs of the table are, and
+ * that the table covers no other pair. Said even when the share is small: silence would suggest that the table covers the commodity. `said`: a table above it
+ * on the page has the same rule, which is printed once, there.
+ */
+export function coverText(rep: { name?: string; r: string; f: string; cover: { v: number; y: number; tot: number } }, label: string, unit: string, said = false): string {
+  return `${coverShare(rep, label, unit)}.${said ? '' : ` ${coverRule(rep)}`}`;
 }
 
 /** The title of that line: its share, said as a calculation. */

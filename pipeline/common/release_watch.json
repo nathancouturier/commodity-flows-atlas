@@ -17,7 +17,7 @@
   "rule": "header",
   "known": "Wed, 10 Jun 2026 09:19:49 GMT",
   "note": "A new edition is a new file whose address is not known in advance: this watch reports a change or the removal of the 2026 file; look for the next edition each spring.",
-  "todo": ["Find the new edition on the publisher's site and read the figures the atlas cites (world LNG trade, the largest exporter, liquefaction and regasification capacities)",
+  "todo": ["Find the new edition on the publisher's site and read the figures the atlas cites (world LNG trade, the ten largest exporters and the world total of the table of the quantities received, liquefaction and regasification capacities)",
            "Update the figures, the source entry and its id in pipeline/commodities and data/sources.json",
            "Set url and known in pipeline/common/release_watch.json to the new file"]
  },

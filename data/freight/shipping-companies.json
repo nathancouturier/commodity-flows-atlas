@@ -68,23 +68,26 @@
    "hq": "DEU",
    "role": "operator and shipowner",
    "own": "private",
-   "detail": "Family-owned dry bulk company, Lübeck; in January 2019: 165 Capesize, 206 Panamax, 178 Supramax and 111 Handysize ships, 143 of all its ships owned",
+   "detail": "Family-owned dry bulk company, Lübeck; in April 2025, newbuildings included: 128 Capesize, 263 Panamax and Post-Panamax, 191 Ultramax and Supramax and 93 Handysize ships",
    "fig": {
-    "v": 716,
+    "v": 780,
     "u": "ships",
-    "what": "fleet in service or under construction, owned and chartered",
-    "y": 2019,
-    "s": "wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Oldendorff_Carriers",
-    "n": "716 ships as at January 2019, 143 of them owned, the others chartered; 60.9 million dwt in total."
+    "what": "fleet operated, owned and chartered",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.oldendorff.com/fleet",
+    "n": "About 780 ships at any one time: 675 on time charter, 105 owned or on bareboat charter."
    },
-   "s": "wikipedia",
-   "url": "https://en.wikipedia.org/wiki/Oldendorff_Carriers",
-   "y": 2019,
-   "read": "2026-11",
+   "s": "company-reports",
+   "url": "https://www.oldendorff.com/fleet",
+   "y": 2026,
+   "read": "2026-12",
    "classes": [
     "capesize",
+    "newcastlemax",
     "panamax",
+    "kamsarmax",
+    "ultramax",
     "supramax",
     "handysize"
    ]
@@ -128,6 +131,427 @@
    "s": "wikipedia",
    "url": "https://en.wikipedia.org/wiki/Kawasaki_Kisen_Kaisha",
    "read": "2026-11"
+  },
+  {
+   "name": "Star Bulk Carriers",
+   "hq": "GRC",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, Athens; on 18 November 2026: 17 Newcastlemax, 14 Capesize, 7 Post-Panamax, 42 Kamsarmax, 47 Ultramax and 11 Supramax, 13.8 Mdwt; 7 more ships on seven-year charter-in",
+   "fig": {
+    "v": 138,
+    "u": "ships",
+    "what": "fleet owned",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.starbulk.com/media/uploads_file/2026/11/18/p1k7o8i3im1eoatei1ust1kf21r5g4.pdf",
+    "n": "2 of the ships are held with a partner that has 35%."
+   },
+   "s": "company-reports",
+   "url": "https://www.starbulk.com/media/uploads_file/2026/11/18/p1k7o8i3im1eoatei1ust1kf21r5g4.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "newcastlemax",
+    "capesize",
+    "kamsarmax",
+    "ultramax",
+    "supramax"
+   ]
+  },
+  {
+   "name": "Genco Shipping & Trading",
+   "hq": "USA",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, New York; on 4 November 2026: 2 Newcastlemax, 18 Capesize, 15 Ultramax and 9 Supramax, about 5.1 Mdwt",
+   "fig": {
+    "v": 44,
+    "u": "ships",
+    "what": "fleet owned",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://s29.q4cdn.com/147998086/files/content_files/GNK-Q3-2026-Earnings-Release.pdf"
+   },
+   "s": "company-reports",
+   "url": "https://s29.q4cdn.com/147998086/files/content_files/GNK-Q3-2026-Earnings-Release.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "newcastlemax",
+    "capesize",
+    "ultramax",
+    "supramax"
+   ]
+  },
+  {
+   "name": "Diana Shipping",
+   "hq": "GRC",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, Athens; in December 2026: 4 Newcastlemax, 8 Capesize, 4 Post-Panamax, 6 Kamsarmax, 5 Panamax and 9 Ultramax, about 4.1 Mdwt; 2 methanol dual-fuel Kamsarmax due in 2027 and 2028",
+   "fig": {
+    "v": 36,
+    "u": "ships",
+    "what": "fleet, owned and bareboat chartered-in",
+    "y": 2026,
+    "s": "trade-press",
+    "url": "https://www.hellenicshippingnews.com/diana-shipping-inc-announces-direct-continuation-of-time-charter-contract-for-m-v-dsi-aquarius-with-bunge/",
+    "n": "Ships on order are not counted (company release published on 9 December 2026)."
+   },
+   "s": "trade-press",
+   "url": "https://www.hellenicshippingnews.com/diana-shipping-inc-announces-direct-continuation-of-time-charter-contract-for-m-v-dsi-aquarius-with-bunge/",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "newcastlemax",
+    "capesize",
+    "kamsarmax",
+    "panamax",
+    "ultramax"
+   ]
+  },
+  {
+   "name": "Safe Bulkers",
+   "hq": "MCO",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, Monaco; on 30 October 2026: 8 Panamax, 15 Kamsarmax, 16 Post-Panamax and 7 Capesize, 4.5 Mdwt; 8 newbuildings on order (7 Kamsarmax, 1 Capesize)",
+   "fig": {
+    "v": 46,
+    "u": "ships",
+    "what": "fleet on the water",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://safebulkers.com/wp-content/uploads/2026/11/sb110926.pdf",
+    "n": "One chartered-in ship is not counted."
+   },
+   "s": "company-reports",
+   "url": "https://safebulkers.com/wp-content/uploads/2026/11/sb110926.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "panamax",
+    "kamsarmax",
+    "capesize"
+   ]
+  },
+  {
+   "name": "Seanergy Maritime",
+   "hq": "GRC",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Capesize owner, Glyfada (Greece); on 12 November 2026: 17 Capesize and 2 Newcastlemax, 3.46 Mdwt; 12 more ships due between January 2027 and 2029",
+   "fig": {
+    "v": 19,
+    "u": "ships",
+    "what": "fleet, owned or under finance lease",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.seanergymaritime.com/media/6af5c3e4cc7a4.pdf"
+   },
+   "s": "company-reports",
+   "url": "https://www.seanergymaritime.com/media/6af5c3e4cc7a4.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "capesize",
+    "newcastlemax"
+   ]
+  },
+  {
+   "name": "Berge Bulk",
+   "hq": "SGP",
+   "role": "shipowner and operator",
+   "own": "private",
+   "detail": "Private dry bulk owner, Singapore; 15.1 Mdwt in August 2026, ships to be delivered included; by size about 15 VLOC, 23 Newcastlemax, 26 Capesize, 9 Ultramax and 16 Handysize",
+   "fig": {
+    "v": 89,
+    "u": "ships",
+    "what": "fleet owned and managed, including 5 due for delivery",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.bergebulk.com/wp-content/uploads/2026/07/Berge-Bulk-Fleet-List-2026-08-27.pdf",
+    "n": "Fleet list of 27 August 2026; the last of the 5 is due in 2028."
+   },
+   "s": "company-reports",
+   "url": "https://www.bergebulk.com/wp-content/uploads/2026/07/Berge-Bulk-Fleet-List-2026-08-27.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "vloc",
+    "newcastlemax",
+    "capesize",
+    "ultramax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "Navios Maritime Partners",
+   "hq": "GRC",
+   "role": "shipowner and operator",
+   "own": "listed",
+   "detail": "Owner and operator of dry bulk carriers, container ships and tankers, Piraeus; besides dry bulk, 54 container ships and 63 tankers in October 2026, ships on order included",
+   "fig": {
+    "v": 65,
+    "u": "ships",
+    "what": "fleet, owned and chartered-in (dry bulk), including 3 on order",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.navios-mlp.com/fleet/",
+    "n": "3 of the ships are on bareboat charter-in (fleet page, data of 26 October 2026)."
+   },
+   "s": "company-reports",
+   "url": "https://www.navios-mlp.com/fleet/",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "capesize",
+    "panamax",
+    "kamsarmax"
+   ]
+  },
+  {
+   "name": "COSCO Shipping Bulk",
+   "hq": "CHN",
+   "role": "shipowner and operator",
+   "own": "state",
+   "parent": "COSCO Shipping",
+   "detail": "Dry bulk company of the COSCO Shipping group, Guangzhou; ships from Handysize to VLOC of 400,000 dwt; 2.04 trillion tonne-miles of cargo in 2025",
+   "fig": {
+    "v": 500,
+    "u": "ships",
+    "what": "fleet in operation",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://bulker.coscoshipping.com/col/col18162/art/2026/art_9fca0e0c3ba54dec856c0356d4ec9074.html",
+    "n": "More than 500 ships (article of 26 May 2026)."
+   },
+   "s": "company-reports",
+   "url": "https://bulker.coscoshipping.com/col/col18162/art/2026/art_9fca0e0c3ba54dec856c0356d4ec9074.html",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "handysize",
+    "supramax",
+    "panamax",
+    "capesize",
+    "vloc"
+   ]
+  },
+  {
+   "name": "China Merchants Energy Shipping",
+   "hq": "CHN",
+   "role": "shipowner",
+   "own": "state-listed",
+   "parent": "China Merchants Group",
+   "detail": "Tankers and dry bulk, Shanghai; dry bulk fleet at 31 December 2025: 34 VLOC, 16 Capesize, 8 Panamax and Kamsarmax, 30 Ultramax and Supramax and 10 Handysize, 18.8 Mdwt; 114 Mt of dry bulk cargo carried in 2025",
+   "fig": {
+    "v": 98,
+    "u": "ships",
+    "what": "fleet owned (dry bulk)",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://www.cmenergyshipping.com/uploads/report/20260327.pdf",
+    "n": "12 more ships on order (annual report 2025)."
+   },
+   "s": "company-reports",
+   "url": "https://www.cmenergyshipping.com/uploads/report/20260327.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "classes": [
+    "vloc",
+    "capesize",
+    "kamsarmax",
+    "panamax",
+    "ultramax",
+    "supramax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "Mitsui O.S.K. Lines",
+   "hq": "JPN",
+   "role": "shipowner and operator",
+   "own": "listed",
+   "detail": "Japanese transport company, Tokyo; dry bulk fleet at 30 September 2026: 72 Capesize, 18 Panamax, 48 Supramax, 30 Handysize, 39 wood chip carriers, 37 steam coal carriers and 123 open-hatch, multi-purpose and coastal ships",
+   "fig": {
+    "v": 367,
+    "u": "ships",
+    "what": "fleet, owned and chartered (dry bulk)",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://ir.mol.co.jp/en/ir/library/mrsfcfh/main/0/teaserItems1/0111115/linkList/0/link/(E)2026.2Q%20Business%20Performance.pdf",
+    "n": "Spot charters and joint-venture ships are counted; 360 ships at 31 March 2026."
+   },
+   "s": "company-reports",
+   "url": "https://ir.mol.co.jp/en/ir/library/mrsfcfh/main/0/teaserItems1/0111115/linkList/0/link/(E)2026.2Q%20Business%20Performance.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "capesize",
+    "panamax",
+    "supramax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "NS United",
+   "hq": "JPN",
+   "role": "shipowner and operator",
+   "own": "listed",
+   "detail": "Dry bulk shipping, Tokyo; at 31 March 2026: 50 iron ore carriers and 77 small to mid-sized bulk carriers; NYK Line opened a tender offer for its shares on 1 December 2026",
+   "fig": {
+    "v": 127,
+    "u": "ships",
+    "what": "fleet, owned and chartered (ocean-going dry bulk)",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.nsuship.co.jp/en/ir/library/nsu_reports/main/00/teaserItems2/00/linkList/0/link/NSU_reports_2026_EN_W.pdf",
+    "n": "With 3 gas carriers, 40 ocean-going ships are owned and 90 chartered."
+   },
+   "s": "company-reports",
+   "url": "https://www.nsuship.co.jp/en/ir/library/nsu_reports/main/00/teaserItems2/00/linkList/0/link/NSU_reports_2026_EN_W.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "capesize",
+    "panamax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "Pan Ocean",
+   "hq": "KOR",
+   "role": "shipowner and operator",
+   "own": "listed",
+   "parent": "Harim Group",
+   "detail": "Dry bulk, tanker, container and LNG shipping, Seoul; dry bulk fleet at 30 September 2026: 50 Capesize and larger, 42 Panamax, 84 Handymax and 44 Handysize",
+   "fig": {
+    "v": 220,
+    "u": "ships",
+    "what": "fleet, owned and chartered-in (dry bulk)",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.panocean.com/filestorage/eng/menu02/m0101_5c0e4168bff189bff75c75149a1336a0.pdf",
+    "n": "82 owned, 138 chartered in."
+   },
+   "s": "company-reports",
+   "url": "https://www.panocean.com/filestorage/eng/menu02/m0101_5c0e4168bff189bff75c75149a1336a0.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "handysize",
+    "supramax",
+    "ultramax",
+    "panamax",
+    "capesize",
+    "vloc"
+   ]
+  },
+  {
+   "name": "Wisdom Marine Lines",
+   "hq": "TWN",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, Taipei; in December 2026: 35 Panamax, 27 Supramax, 42 Handysize, 22 small Handysize and 2 other ships in service; 8 newbuildings on order",
+   "fig": {
+    "v": 128,
+    "u": "ships",
+    "what": "fleet in service, owned and managed",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.wisdomlines.com.tw/storage/uploads/investor_conference/sinopac_20261210.pdf",
+    "n": "118 owned (bareboat hire purchase included) and 10 managed."
+   },
+   "s": "company-reports",
+   "url": "https://www.wisdomlines.com.tw/storage/uploads/investor_conference/sinopac_20261210.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "panamax",
+    "supramax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "U-Ming Marine Transport",
+   "hq": "TWN",
+   "role": "shipowner",
+   "own": "listed",
+   "detail": "Dry bulk owner, Taipei; in November 2026: 2 VLOC, 23 Capesize, 24 Panamax and 9 Ultramax in service; also 4 cement carriers, 4 oil tankers, 1 LNG carrier and 6 crew transfer vessels; 19 ships on order",
+   "fig": {
+    "v": 73,
+    "u": "ships",
+    "what": "fleet in service, owned, managed and in joint ventures, all vessel types",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.uming.com.tw/DownloadFile.ashx?ID=IMG001810",
+    "n": "55 owned, 7 managed and 11 in joint ventures (the tankers and the LNG carrier among them)."
+   },
+   "s": "company-reports",
+   "url": "https://www.uming.com.tw/DownloadFile.ashx?ID=IMG001810",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "vloc",
+    "capesize",
+    "panamax",
+    "ultramax"
+   ]
+  },
+  {
+   "name": "Western Bulk",
+   "hq": "NOR",
+   "role": "operator",
+   "own": "listed",
+   "parent": "Kistefos",
+   "detail": "Operator of chartered bulk carriers, Oslo, mainly Panamax, Supramax, Ultramax and Handysize",
+   "fig": {
+    "v": 116,
+    "u": "ships",
+    "what": "fleet chartered, average of the first half of the year",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.westernbulk.com/files/reports/h1-2026-financial-report-final.pdf",
+    "n": "110 ships on average a year earlier."
+   },
+   "s": "company-reports",
+   "url": "https://www.westernbulk.com/files/reports/h1-2026-financial-report-final.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "panamax",
+    "supramax",
+    "ultramax",
+    "handysize"
+   ]
+  },
+  {
+   "name": "Swire Bulk",
+   "hq": "SGP",
+   "role": "shipowner and operator",
+   "own": "private",
+   "parent": "John Swire & Sons",
+   "detail": "Dry bulk owner and operator, Singapore; Handysize and Supramax/Ultramax ships; more than 17 Mt of cargo carried in 2025",
+   "fig": {
+    "v": 87,
+    "u": "ships",
+    "what": "fleet, owned and chartered",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://swirebulk.com/wp-content/uploads/2026/07/Swire-Bulk-Sustainability-Report-2025_High-Res.pdf",
+    "n": "Around 87 ships (sustainability report 2025)."
+   },
+   "s": "company-reports",
+   "url": "https://swirebulk.com/wp-content/uploads/2026/07/Swire-Bulk-Sustainability-Report-2025_High-Res.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "classes": [
+    "handysize",
+    "supramax",
+    "ultramax"
+   ]
   }
  ],
  "tankers": [
@@ -327,7 +751,7 @@
    "name": "China Merchants Energy Shipping",
    "hq": "CHN",
    "role": "shipowner",
-   "own": "state",
+   "own": "state-listed",
    "parent": "China Merchants Group",
    "detail": "Tanker and bulk cargo shipping; parent China Merchants Group",
    "s": "wikipedia",
@@ -498,6 +922,320 @@
    "classes": [
     "vloc"
    ]
+  },
+  {
+   "name": "Cargill",
+   "hq": "USA",
+   "role": "charterer and freight operator",
+   "own": "private",
+   "detail": "Cargill Ocean Transportation, Geneva: about 70% of its chartered ships work for third-party customers (January 2026)",
+   "fig": {
+    "v": 640,
+    "u": "ships",
+    "what": "fleet chartered",
+    "y": 2026,
+    "s": "trade-press",
+    "url": "https://gcaptain.com/cargill-tests-green-methanol-with-delivery-of-dual-fuel-bulker/",
+    "n": "Roughly 640 ships a day (article of 16 January 2026)."
+   },
+   "s": "trade-press",
+   "url": "https://gcaptain.com/cargill-tests-green-methanol-with-delivery-of-dual-fuel-bulker/",
+   "y": 2026,
+   "read": "2026-12",
+   "ships": [
+    "dry-bulk"
+   ]
+  },
+  {
+   "name": "Trafigura",
+   "hq": "SGP",
+   "role": "charterer and shipowner",
+   "own": "private",
+   "detail": "About 250 of the ships are oil tankers; 5,819 voyages in the year to September 2026; majority owner of Volare Shipping (six VLCCs and eight on order in September 2026)",
+   "fig": {
+    "v": 500,
+    "u": "ships",
+    "what": "fleet managed, all segments",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://www.trafigura.com/news-and-insights/press-releases/2026/trafigura-launches-volare-shipping/",
+    "n": "Approximately 500 ships (release of 21 September 2026)."
+   },
+   "s": "company-reports",
+   "url": "https://www.trafigura.com/news-and-insights/press-releases/2026/trafigura-launches-volare-shipping/",
+   "y": 2026,
+   "read": "2026-12",
+   "ships": [
+    "dry-bulk",
+    "tankers",
+    "gas"
+   ]
+  },
+  {
+   "name": "Bunge (incl. Viterra)",
+   "hq": "USA",
+   "role": "charterer",
+   "own": "listed",
+   "detail": "About 120 Mt of seaborne volume (investor day, March 2026); time charters of two months to about five years (annual report 2025)",
+   "fig": {
+    "v": 400,
+    "u": "ships",
+    "what": "fleet in use at a time (ocean-going ships)",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://investors.bunge.com/~/media/Files/B/Bunge-IR/documents/financial-information/quarterly-results/2026/bg-2026-inv-day-presentation.pdf",
+    "n": "More than 400 ships."
+   },
+   "s": "company-reports",
+   "url": "https://investors.bunge.com/~/media/Files/B/Bunge-IR/documents/financial-information/quarterly-results/2026/bg-2026-inv-day-presentation.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "ships": [
+    "dry-bulk"
+   ]
+  },
+  {
+   "name": "Rio Tinto",
+   "hq": "GBR",
+   "role": "cargo owner, charterer and shipowner",
+   "own": "listed",
+   "detail": "Over 300 Mt of bulk products carried a year; 9 LNG dual-fuel Newcastlemax ships in the fleet (annual report 2024)",
+   "fig": {
+    "v": 230,
+    "u": "ships",
+    "what": "fleet chartered",
+    "y": 2024,
+    "s": "company-reports",
+    "url": "https://announcements.asx.com.au/asxpdf/20250220/pdf/06fq1gspwbc2fs.pdf",
+    "n": "The 17 owned ships are not counted."
+   },
+   "s": "company-reports",
+   "url": "https://announcements.asx.com.au/asxpdf/20250220/pdf/06fq1gspwbc2fs.pdf",
+   "y": 2024,
+   "read": "2026-12",
+   "classes": [
+    "newcastlemax"
+   ]
+  },
+  {
+   "name": "BHP",
+   "hq": "AUS",
+   "role": "cargo owner and charterer",
+   "own": "listed",
+   "detail": "Freight procured for about 250 Mt of iron ore, coal and copper a year, about 1,500 voyages (year to June 2020); 8.6% more voyages in the year to June 2025 than in the year to June 2020",
+   "s": "company-reports",
+   "url": "https://announcements.asx.com.au/asxpdf/20200915/pdf/44mmrsbvht5kvh.pdf",
+   "y": 2020,
+   "read": "2026-12",
+   "ships": [
+    "dry-bulk"
+   ]
+  },
+  {
+   "name": "Louis Dreyfus Company",
+   "hq": "NLD",
+   "role": "charterer and freight operator",
+   "own": "private",
+   "parent": "Louis Dreyfus Holding",
+   "detail": "Merchant and processor of agricultural goods; ships on charter from Handysize to Capesize (July 2023)",
+   "fig": {
+    "v": 200,
+    "u": "ships",
+    "what": "fleet chartered",
+    "y": 2023,
+    "s": "trade-press",
+    "url": "https://www.zeronorth.com/press/louis-dreyfus-company-chooses-zeronorth-for-vessel-fleet-performance",
+    "n": "Approximately 200 ships (ZeroNorth release of 11 July 2023)."
+   },
+   "s": "trade-press",
+   "url": "https://www.zeronorth.com/press/louis-dreyfus-company-chooses-zeronorth-for-vessel-fleet-performance",
+   "y": 2023,
+   "read": "2026-12",
+   "classes": [
+    "handysize",
+    "capesize"
+   ]
+  },
+  {
+   "name": "COFCO International",
+   "hq": "CHE",
+   "role": "charterer and freight operator",
+   "own": "state",
+   "parent": "COFCO (June 2025)",
+   "parentUrl": "https://www.thepoultrysite.com/news/2025/06/cofco-international-reports-38-5b-in-2024-revenue",
+   "detail": "Freight run from Geneva, Singapore, Beijing and Istanbul; about 50 of the ships on mid and long-period charter (June 2024)",
+   "fig": {
+    "v": 200,
+    "u": "ships",
+    "what": "fleet operated",
+    "y": 2024,
+    "s": "trade-press",
+    "url": "https://www.lr.org/en/knowledge/press-room/press-listing/press-release/2024/lr-partners-with-cofco-international-on-fleet-emissions-reduction-programme/",
+    "n": "Over 200 ships a day (Lloyd's Register release of 13 June 2024)."
+   },
+   "s": "trade-press",
+   "url": "https://www.lr.org/en/knowledge/press-room/press-listing/press-release/2024/lr-partners-with-cofco-international-on-fleet-emissions-reduction-programme/",
+   "y": 2024,
+   "read": "2026-12",
+   "ships": [
+    "dry-bulk"
+   ]
+  },
+  {
+   "name": "TotalEnergies",
+   "hq": "FRA",
+   "role": "charterer",
+   "own": "listed",
+   "detail": "About 3,700 voyages in 2025 for 163 Mt of crude oil, petroleum products and petrochemicals; plus 26 LNG carriers on long-term charter",
+   "fig": {
+    "v": 80,
+    "u": "ships",
+    "what": "fleet chartered, mid-term and long-term (LNG carriers not counted)",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://totalenergies.com/system/files/documents/totalenergies_universal-registration-document-2025_2026_en.pdf",
+    "n": "15 of them LPG carriers, at 31 December 2025."
+   },
+   "s": "company-reports",
+   "url": "https://totalenergies.com/system/files/documents/totalenergies_universal-registration-document-2025_2026_en.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "ships": [
+    "tankers",
+    "gas"
+   ]
+  },
+  {
+   "name": "Vitol",
+   "hq": "CHE",
+   "role": "charterer and shipowner",
+   "detail": "Over 6,000 voyages in 2025, on owned and chartered ships",
+   "fig": {
+    "v": 50,
+    "u": "ships",
+    "what": "fleet controlled (ships on charter are reported apart, without their number)",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://www.vitol.com/wp-content/uploads/2026/06/Vitol-ESG-report-2025.pdf",
+    "n": "More than 50 ships (ESG report 2025)."
+   },
+   "s": "company-reports",
+   "url": "https://www.vitol.com/wp-content/uploads/2026/06/Vitol-ESG-report-2025.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "ships": [
+    "tankers"
+   ]
+  },
+  {
+   "name": "Shell",
+   "hq": "GBR",
+   "role": "charterer and ship operator",
+   "own": "listed",
+   "detail": "Charters oil and gas ships besides those it manages and operates; the number on charter is not stated (annual report 2025)",
+   "fig": {
+    "v": 23,
+    "u": "ships",
+    "what": "fleet managed and operated",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item0.stream/1774544186011/5727c329a58b5eb7a54442c0a03f562a5aef1159/shell-annual-report-2025-interactive.pdf",
+    "n": "Tankers, LNG carriers and one liquefied hydrogen carrier, at the end of 2025."
+   },
+   "s": "company-reports",
+   "url": "https://www.shell.com/investors/results-and-reporting/annual-report/_jcr_content/root/main/section_2113846431/link_list/links/item0.stream/1774544186011/5727c329a58b5eb7a54442c0a03f562a5aef1159/shell-annual-report-2025-interactive.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "ships": [
+    "tankers",
+    "gas"
+   ]
+  },
+  {
+   "name": "ADM",
+   "hq": "USA",
+   "role": "charterer and shipowner",
+   "own": "listed",
+   "detail": "Owned and chartered bulk ships from Handysize to Panamax for its ocean-going grain trade",
+   "fig": {
+    "v": 20,
+    "u": "ships",
+    "what": "fleet leased (ocean-going ships on operating lease)",
+    "y": 2024,
+    "s": "company-reports",
+    "url": "https://s1.q4cdn.com/365366812/files/doc_financials/2024/ar/2025-ADM-Annual-Report.pdf",
+    "n": "The 3 owned ships are not counted (annual report 2024)."
+   },
+   "s": "company-reports",
+   "url": "https://s1.q4cdn.com/365366812/files/doc_financials/2024/ar/2025-ADM-Annual-Report.pdf",
+   "y": 2024,
+   "read": "2026-12",
+   "classes": [
+    "handysize",
+    "supramax",
+    "panamax"
+   ]
+  },
+  {
+   "name": "Anglo American",
+   "hq": "GBR",
+   "role": "cargo owner and charterer",
+   "own": "listed",
+   "detail": "More than 70 Mt of mined product shipped by its fleet in 2025; ship leases of 1 to 10 years",
+   "fig": {
+    "v": 10,
+    "u": "ships",
+    "what": "fleet chartered, LNG dual-fuel Capesize-plus ships only",
+    "y": 2025,
+    "s": "company-reports",
+    "url": "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group-v9/PLC/investors/annual-reporting/2025/aa-annual-report-full-2025.pdf",
+    "n": "The number of all ships on charter is not stated (annual report 2025)."
+   },
+   "s": "company-reports",
+   "url": "https://www.angloamerican.com/~/media/Files/A/Anglo-American-Group-v9/PLC/investors/annual-reporting/2025/aa-annual-report-full-2025.pdf",
+   "y": 2025,
+   "read": "2026-12",
+   "classes": [
+    "capesize"
+   ]
+  },
+  {
+   "name": "Fortescue",
+   "hq": "AUS",
+   "role": "cargo owner, charterer and shipowner",
+   "own": "listed",
+   "detail": "201.3 Mt of iron ore shipped in the year to June 2026, 92% of it on third-party ships; an agreement of June 2026 with CMB.TECH for up to 12 Newcastlemax ships, ten CMB.TECH ships on charter in November 2026",
+   "fig": {
+    "v": 8,
+    "u": "ships",
+    "what": "fleet owned (very large ore carriers)",
+    "y": 2026,
+    "s": "company-reports",
+    "url": "https://content.fortescue.com/fortescue17114-fortescueeb60-productionbbdb-8be5/media/project/fortescueportal/shared/documents/regulatory/asx-announcements/fy26-annual-report_-app4e_updated.pdf",
+    "n": "Eight ships of 260,000 tonnes each (annual report for the year to 30 June 2026)."
+   },
+   "s": "company-reports",
+   "url": "https://content.fortescue.com/fortescue17114-fortescueeb60-productionbbdb-8be5/media/project/fortescueportal/shared/documents/regulatory/asx-announcements/fy26-annual-report_-app4e_updated.pdf",
+   "y": 2026,
+   "read": "2026-12",
+   "classes": [
+    "vloc",
+    "newcastlemax"
+   ]
+  },
+  {
+   "name": "Sinopec",
+   "hq": "CHN",
+   "role": "cargo owner and charterer",
+   "own": "state-listed",
+   "detail": "Charters tankers through its trading arm Unipec: 881 spot fixtures of dirty cargoes in 2023, about 16.5% of those cargoes, as counted by the shipbroker Poten & Partners",
+   "s": "trade-press",
+   "url": "https://www.poten.com/2024/tradewinds-news-unipec-still-king-of-dirty-spot-charters-as-it-fixes-more-vlccs-than-the-top-10-combined/",
+   "y": 2023,
+   "read": "2026-12",
+   "classes": [
+    "vlcc"
+   ]
   }
  ],
  "brokers": [
@@ -510,6 +1248,145 @@
    "s": "wikipedia",
    "url": "https://en.wikipedia.org/wiki/Clarkson_plc",
    "read": "2026-11"
+  },
+  {
+   "name": "SSY (Simpson Spence Young)",
+   "hq": "GBR",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Dry cargo, tankers, LNG, LPG, sale and purchase and freight derivatives; 28 offices in July 2026; took over Grieg Shipbrokers of Norway in January 2026",
+   "s": "company-reports",
+   "url": "https://cms.ssyglobal.com/wp-content/uploads/2023/09/SSY-Modern-Slavery-Statement-FY2025-final-signed.pdf",
+   "y": 2026,
+   "read": "2026-12"
+  },
+  {
+   "name": "BRS (Barry Rogliano Salles)",
+   "hq": "LUX",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Dry bulk, tankers, gas, offshore, container ships and sale and purchase; founded in France in 1856; headquarters in Luxembourg in its 2022 annual review",
+   "s": "company-reports",
+   "url": "https://s3.pub2.infomaniak.cloud/v1/AUTH_7853eb88adcf4eaa95e9908062bcc0b7/brs-gallery/Annual%20Review%202022%20EN.pdf",
+   "y": 2022,
+   "read": "2026-12"
+  },
+  {
+   "name": "Howe Robinson Partners",
+   "hq": "SGP",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Dry bulk, tankers, container ships, LNG and offshore, with sale and purchase; owned by its employees; merged with ICAP Shipping in April 2015",
+   "s": "company-reports",
+   "url": "https://www.howerobinson.com/about/",
+   "read": "2026-12"
+  },
+  {
+   "name": "Braemar",
+   "hq": "GBR",
+   "role": "shipbroker",
+   "own": "listed",
+   "detail": "Tankers, dry cargo, offshore, sale and purchase, corporate finance, and freight and energy derivatives; 19 offices in 14 countries in the year to February 2026",
+   "s": "company-reports",
+   "url": "https://braemar.com/media/4puno4zn/braemar-plc-annual-report-and-accounts-2026.pdf",
+   "y": 2026,
+   "read": "2026-12"
+  },
+  {
+   "name": "Fearnleys",
+   "hq": "NOR",
+   "role": "shipbroker",
+   "parent": "Astrup Fearnley (majority owner: Hans Rasmus Astrup Foundation)",
+   "detail": "Tankers, LPG, LNG, ro-ro and dry cargo, with sale and purchase and newbuildings; founded in Oslo (then Christiania) in 1869",
+   "s": "company-reports",
+   "url": "https://astrupfearnley.com/wp-content/uploads/2026/06/2025-Transparency-Act-Report.pdf",
+   "y": 2025,
+   "read": "2026-12"
+  },
+  {
+   "name": "E.A. Gibson Shipbrokers",
+   "hq": "GBR",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Tankers, dry cargo, gas, offshore and sale and purchase; owned by its employees since it separated from Hunting plc in 2015",
+   "s": "company-reports",
+   "url": "https://www.gibsons.co.uk/e-a-gibson-shipbrokers-and-rmk-maritime-europe-ltd-join-forces-to-expand-maritime-advisory-offering/",
+   "y": 2025,
+   "read": "2026-12"
+  },
+  {
+   "name": "Ifchor Galbraiths",
+   "hq": "CHE",
+   "role": "shipbroker",
+   "detail": "Dry bulk, tankers, gas, chemicals, offshore and sale and purchase; formed in 2023 by the merger of Ifchor and Galbraiths; TP ICAP agreed in December 2026 to buy it",
+   "s": "company-reports",
+   "url": "https://ifchorgalbraiths.com/news/ig-news/acquisition-of-leading-global-shipbroker-ifchor-galbraiths/",
+   "y": 2026,
+   "read": "2026-12"
+  },
+  {
+   "name": "Arrow Shipbroking Group",
+   "hq": "GBR",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Dry cargo, tankers, LPG, sale and purchase and freight derivatives, and energy derivatives since 2024; founded in 1990; offices in 17 countries in April 2025",
+   "s": "company-reports",
+   "url": "https://arrowship.com/wp-content/uploads/2025/12/ARROW-Modern-Slavery-Act.pdf",
+   "y": 2025,
+   "read": "2026-12"
+  },
+  {
+   "name": "MB Shipbrokers",
+   "hq": "DNK",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Formerly Maersk Broker; dry bulk, tankers, LNG and LPG, container ships, offshore and sale and purchase; bought by its management and employees in December 2023",
+   "s": "company-reports",
+   "url": "https://mbshipbrokers.com/management-and-employee-buyout/",
+   "y": 2023,
+   "read": "2026-12"
+  },
+  {
+   "name": "Affinity Shipping",
+   "hq": "GBR",
+   "role": "shipbroker",
+   "own": "private",
+   "detail": "Tankers, dry cargo, LNG, newbuildings and sale and purchase; owned by its brokers; 173 employees on average in 2025, its members not counted",
+   "s": "company-reports",
+   "url": "https://find-and-update.company-information.service.gov.uk/company/OC395209/filing-history/MzU0MDc5NDQ3M2FkaXF6a2N4/document?format=pdf&download=0",
+   "y": 2025,
+   "read": "2026-12"
+  },
+  {
+   "name": "Banchero Costa",
+   "hq": "ITA",
+   "role": "shipbroker",
+   "detail": "Dry cargo, tankers, sale and purchase and newbuildings; founded in 1968; head office in Genoa",
+   "s": "company-reports",
+   "url": "https://bancosta.com/la-storia/",
+   "read": "2026-12"
+  },
+  {
+   "name": "Poten & Partners",
+   "hq": "USA",
+   "role": "shipbroker",
+   "parent": "BGC Group",
+   "parentUrl": "https://www.poten.com/about/poten-partners",
+   "detail": "New York broker for oil tankers and LNG and LPG carriers, with sale and purchase; bought from its staff by BGC Partners in November 2018",
+   "s": "trade-press",
+   "url": "https://www.tradewindsnews.com/tankers/how-wrong-can-you-be-us-broker-poten-admits-bad-call-on-tanker-orderbook/2-1-2088441",
+   "y": 2026,
+   "read": "2026-12"
+  },
+  {
+   "name": "McQuilling Partners",
+   "hq": "USA",
+   "role": "shipbroker",
+   "detail": "Crude, product and chemical tanker chartering and vessel sale and purchase; agreed in February 2026 to merge with Medco Shipbrokers of Madrid",
+   "s": "trade-press",
+   "url": "https://www.tradewindsnews.com/shipbroking/shipbrokers-mcquilling-and-medco-merge-to-boost-global-tanker-reach/2-1-1950735",
+   "y": 2026,
+   "read": "2026-12"
   }
  ],
  "terminals": [

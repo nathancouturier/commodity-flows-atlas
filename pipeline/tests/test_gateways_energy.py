@@ -22,7 +22,7 @@ PLAN_ZONES = {
     "us-gulf", "us-atlantic", "us-pnw", "us-west", "canada-east", "canada-west", "mexico-gulf", "mexico-pacific",
     "cam-caribbean", "cam-pacific", "caribbean", "ecsa", "wcsa", "nw-europe", "baltic", "med", "black-sea", "meg",
     "red-sea", "wc-india", "ec-india", "sea", "s-china", "n-china", "japan-korea", "w-australia", "e-australia",
-    "waf", "s-africa", "e-africa",
+    "waf", "morocco", "mauritania", "c-africa", "s-africa", "e-africa",
 }
 
 

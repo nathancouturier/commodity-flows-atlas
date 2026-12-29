@@ -11,6 +11,8 @@
 .alert-low .alert-sev { color: var(--metals-ink); }
 .alert-pass-sub { font-size: 11px; color: var(--ink-2); }
 .alert-expo { margin-top: 3px; color: var(--ink-1); }
+/* its two lines, kept free while the file of the passages loads */
+.alert-expo-wait { min-height: 2lh; }
 .alert-det { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hairline); }
 .alert-det p { margin: 0 0 4px; }
 .alert-det .alert-pass-fig { margin-top: 6px; }

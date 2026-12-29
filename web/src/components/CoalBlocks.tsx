@@ -10,7 +10,7 @@ import type { CoalPairGroup, CoalPortGroup, CoalRank, CoalBlocksFile, CoalRankBl
 import { countryName, isCountry, loadOptional } from '../lib/data';
 import { fmt } from '../lib/format';
 import { select } from '../lib/store';
-import { Section, SourceLine } from './ui';
+import { FoldWait, Section, SourceLine } from './ui';
 import { useLoaded } from './views/shared';
 import { COAL_PAGES, RANK_HEAD, RANK_NAME, blocksFor, cutRows, figureText, kindOrder, pairsTitle, portsTitle, rankTitle, shareText, showAllLabel, typesTitle, worldShare } from '../lib/coalBlocks';
 import '../styles/coal-blocks.css';
@@ -199,6 +199,7 @@ function RankBlock({ b, grades }: { b: CoalRankBlock; grades?: CoalBlocksFile['g
 /** The coal blocks of one commodity page: nothing for a page that is not a coal page, nothing while the file loads or when it is absent. */
 export function CoalBlocks({ id }: { id: string }) {
   const f = useLoaded<CoalBlocksFile>(() => (COAL_PAGES.has(id) ? loadOptional<CoalBlocksFile>('commodities/coal/blocks.json') : Promise.resolve(null)), [id]);
+  if (f === undefined && COAL_PAGES.has(id)) return <FoldWait lines={id === 'thermal-coal' ? 4 : 3} />;
   const shown = blocksFor(id, f);
   return (
     <>

@@ -332,7 +332,7 @@ class A4Lng(unittest.TestCase):
         self.assertIn("Customs data (CEPII BACI): 73.3 Mt", rows["USA"]["n"])
         self.assertTrue(own["norank"])
         self.assertIn("not a ranking", own["n"])
-        self.assertIn("no open source for the other exporters", own["n"])
+        self.assertIn("no other exporter whose own statistics are open", own["n"])
         by = ex["lng-australia-markets"]["table"]
         self.assertEqual([r["c"] for r in by["rows"]], ["CHN", "JPN", "KOR", "TWN", "IND"])
         self.assertEqual(by["s"], "disr-req")

@@ -6,7 +6,7 @@
    "u": "Mt",
    "y": 2025,
    "s": "giignl-2026",
-   "n": "The country tables and their order are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. GIIGNL (Annual Report 2026 edition) calls the United States the world's dominant LNG exporter (109 Mt in 2025); in the customs table Australia comes first (78.7 Mt) and the United States second (73.3 Mt), so the order of the first rows is not the publisher's. EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table. Country profiles show no world rank for LNG trade; their capacity lines show one.",
+   "n": "The exporters are ranked on GIIGNL's figures; the importers, the main flows, the lanes and the country pages are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. Customs data miss part of the trade: EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table of the exporters, where Australia comes first (78.7 Mt) and the United States second. Country profiles show no world rank for LNG trade; their capacity lines show one.",
    "alt": {
     "v": 582,
     "u": "bcm",
@@ -32,6 +32,9 @@
  },
  "kpis": {
   "exports": "World LNG trade (GIIGNL)"
+ },
+ "labels": {
+  "exports": "Exporters (customs data)"
  },
  "exports": {
   "y": 2024,
@@ -254,9 +257,9 @@
     "v": 0.0013
    }
   ],
-  "n": "CEPII BACI HS92 LNG (HS 271111), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · The country tables and their order are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. GIIGNL (Annual Report 2026 edition) calls the United States the world's dominant LNG exporter (109 Mt in 2025); in the customs table Australia comes first (78.7 Mt) and the United States second (73.3 Mt), so the order of the first rows is not the publisher's. EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table. Country profiles show no world rank for LNG trade; their capacity lines show one.",
+  "n": "CEPII BACI HS92 LNG (HS 271111), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · The exporters are ranked on GIIGNL's figures; the importers, the main flows, the lanes and the country pages are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. Customs data miss part of the trade: EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table of the exporters, where Australia comes first (78.7 Mt) and the United States second. Country profiles show no world rank for LNG trade; their capacity lines show one.",
   "norank": true,
-  "caveat": "The country tables and their order are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. GIIGNL (Annual Report 2026 edition) calls the United States the world's dominant LNG exporter (109 Mt in 2025); in the customs table Australia comes first (78.7 Mt) and the United States second (73.3 Mt), so the order of the first rows is not the publisher's. EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table. Country profiles show no world rank for LNG trade; their capacity lines show one.",
+  "caveat": "The exporters are ranked on GIIGNL's figures; the importers, the main flows, the lanes and the country pages are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025. Customs data miss part of the trade: EIA (U.S. liquefied natural gas exports, series N9133US2, public domain) gives 4,367 bcf in 2024, about 90.9 Mt (Atlas conversion at 48.03 bcf per Mt), against 73.3 Mt in the customs table of the exporters, where Australia comes first (78.7 Mt) and the United States second. Country profiles show no world rank for LNG trade; their capacity lines show one.",
   "caveatYears": [
    2024
   ],
@@ -609,6 +612,60 @@
  },
  "extra": [
   {
+   "key": "giignl-exports",
+   "title": "Top exporters, GIIGNL 2025",
+   "table": {
+    "y": 2025,
+    "s": "giignl-2026",
+    "u": "Mt",
+    "world": 427.9,
+    "rows": [
+     {
+      "c": "USA",
+      "v": 109.1
+     },
+     {
+      "c": "QAT",
+      "v": 80.5
+     },
+     {
+      "c": "AUS",
+      "v": 78.8
+     },
+     {
+      "c": "RUS",
+      "v": 30.7
+     },
+     {
+      "c": "MYS",
+      "v": 27.3
+     },
+     {
+      "c": "IDN",
+      "v": 15.9
+     },
+     {
+      "c": "NGA",
+      "v": 14.2
+     },
+     {
+      "c": "OMN",
+      "v": 11.5
+     },
+     {
+      "c": "DZA",
+      "v": 9.4
+     },
+     {
+      "c": "PNG",
+      "v": 8.7
+     }
+    ],
+    "n": "LNG received by importing markets in 2025, by country of origin; Russia is the sum of the report's two regions (20.9 and 9.8 Mt)",
+    "partial": true
+   }
+  },
+  {
    "key": "lng-own-statistics",
    "title": "Exports in the exporting country's own statistics, 2024 (a cross-check, not a ranking)",
    "table": {
@@ -632,7 +689,7 @@
       "y": 2024
      }
     ],
-    "n": "Exports of LNG as the exporting country's own statistics give them, beside the customs figure of each (CEPII BACI): Australia's Resources and Energy Quarterly, and the United States' EIA series converted to tonnes. A cross-check of the customs tables, not a ranking: the atlas has found no open source for the other exporters. The definitions differ (the customs figures are the reconciled declarations of the exporter and the importer), and the customs tables of this page stay as they are",
+    "n": "Exports of LNG as the exporting country's own statistics give them, beside the customs figure of each (CEPII BACI): Australia's Resources and Energy Quarterly, and the United States' EIA series converted to tonnes. A cross-check of the customs tables, not a ranking: the atlas has found no other exporter whose own statistics are open. The definitions differ (the customs figures are the reconciled declarations of the exporter and the importer), and the customs tables of this page stay as they are",
     "norank": true,
     "srcs": [
      "disr-req",
@@ -791,7 +848,7 @@
       "v": 0.2
      }
     ],
-    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 1 operating unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-04-09 and 2026-09-17): a unit it lists as operating may be damaged or idle; Qatar: Ras Laffan LNG (Qatargas / RasGas) is marked damaged on the atlas's map of LNG terminals (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to that terminal; Russia: Vysotsk LNG and Portovaya LNG are marked suspended on the atlas's map of LNG terminals (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to those terminals"
+    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as operating (October 2026 release), summed by country by the atlas: data adapted, CC BY 4.0; 1 operating unit gives no capacity figure in the workbook and adds nothing; a row whose country has a unit with no capacity figure is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives: a unit it lists as operating may be damaged or idle; GEM last researched the units of this table between 2026-04-09 and 2026-09-17; Qatar: Ras Laffan LNG (Qatargas / RasGas) is marked damaged on the atlas's map of LNG terminals (2026-03), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to that terminal; Russia: Vysotsk LNG and Portovaya LNG are marked suspended on the atlas's map of LNG terminals (2025-02), and the country's figure counts the units that GEM lists as operating, which the atlas does not match to those terminals"
    }
   },
   {
@@ -861,7 +918,7 @@
       "v": 0.7
      }
     ],
-    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-05-19 and 2026-09-30); 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 44 units counted 34 are marked FID, 1 Pre-FID (decision not yet taken: Abadi LNG Terminal, Indonesia, 9.5 Mtpa) and 9 carry no FID information; the start years are GEM's latest plans and are not part of this table"
+    "n": "Nameplate capacity of the liquefaction units that Global Energy Monitor lists as under construction (October 2026 release), summed by country by the atlas: data adapted, CC BY 4.0; GEM's statuses are its own and each unit was last researched on the date GEM gives; GEM last researched the units of this table between 2026-05-19 and 2026-09-30; 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 44 units counted 34 are marked FID, 1 Pre-FID (decision not yet taken: Abadi LNG Terminal, Indonesia, 9.5 Mtpa) and 9 carry no FID information; the start years are GEM's latest plans and are not part of this table"
    }
   },
   {
@@ -1084,7 +1141,7 @@
       "v": 0.5
      }
     ],
-    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as operating, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 11 operating units give no capacity figure in the workbook and add nothing, so a row whose country has such a unit is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2024-02-01 and 2026-08-19): a unit it lists as operating may be damaged or idle; 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is not in the table"
+    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as operating (October 2026 release), summed by country by the atlas: data adapted, CC BY 4.0; 11 operating units give no capacity figure in the workbook and add nothing; a row whose country has a unit with no capacity figure is a floor and is marked ≥; GEM's statuses are its own and each unit was last researched on the date GEM gives: a unit it lists as operating may be damaged or idle; GEM last researched the units of this table between 2024-02-01 and 2026-08-19; 0.1 Mtpa in Gibraltar, not in the atlas's list of countries, is not in the table"
    }
   },
   {
@@ -1185,7 +1242,7 @@
       "v": 0.3
      }
     ],
-    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as under construction, summed by country by the atlas from the unit rows of its LNG terminals workbook (October 2026 release, file of 25 November 2026): data adapted, CC BY 4.0; a capacity, not output or exports; 5 construction units give no capacity figure in the workbook and add nothing, so a row whose country has such a unit is a floor and is marked ≥; no row for Estonia, Honduras and Japan: their only units under construction give no capacity figure in the workbook; no row for Antigua and Barb.: its only unit under construction has a capacity of 100 tpa, which GEM's Mtpa column gives as 0; GEM's statuses are its own and each unit was last researched on the date GEM gives (between 2026-03-10 and 2026-08-20); 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 60 units counted 9 are marked FID, 1 Pre-FID (decision not yet taken: Son My LNG Terminal, Vietnam, 2.4 Mtpa) and 50 carry no FID information; the start years are GEM's latest plans and are not part of this table"
+    "n": "Nameplate capacity of the regasification units that Global Energy Monitor lists as under construction (October 2026 release), summed by country by the atlas: data adapted, CC BY 4.0; 5 construction units give no capacity figure in the workbook and add nothing; a row whose country has a unit with no capacity figure is a floor and is marked ≥; no row for Estonia, Honduras and Japan: their only units under construction give no capacity figure in the workbook; no row for Antigua and Barb.: its only unit under construction has a capacity of 100 tpa, which GEM's Mtpa column gives as 0; GEM's statuses are its own and each unit was last researched on the date GEM gives; GEM last researched the units of this table between 2026-03-10 and 2026-08-20; 'Construction' is GEM's status for a unit being built, whether or not a final investment decision has been taken: of the 60 units counted 9 are marked FID, 1 Pre-FID (decision not yet taken: Son My LNG Terminal, Vietnam, 2.4 Mtpa) and 50 carry no FID information; the start years are GEM's latest plans and are not part of this table"
    }
   }
  ],
@@ -1432,6 +1489,17 @@
   }
  ],
  "concentration": {
+  "giignl-exports": {
+   "top1": {
+    "c": "USA",
+    "p": 0.255
+   },
+   "top3": 0.6272,
+   "hhi": 1476,
+   "eq": 6.8,
+   "k": 10,
+   "cov": 0.9023
+  },
   "exports": {
    "top1": {
     "c": "AUS",
@@ -1513,11 +1581,11 @@
  },
  "notes": [
   "LNG volumes are in Mt, with bcm in brackets on the headline figures. Atlas conversion: 1 Mt of LNG = 48.03 bcf = 1.36 bcm of gas (Natural Resources Canada, conversion factors for North American energy information, 2025); it assumes a typical LNG composition. No production table: liquefaction output is not in the loaded sources. The capacity tables are nameplate capacity, not output.",
-  "Own statistics against customs: Australia's Resources and Energy Quarterly gives 81.2 Mt of LNG exports in 2024 against 78.7 Mt in the customs table, and EIA's series for the United States 90.9 Mt (Atlas conversion) against 73.3 Mt. No open source for the other exporters is loaded, so the customs tables stay the atlas's figures for them. Department of Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025. The workbook is downloaded by hand (the department's site refuses scripted downloads) and is not refreshed by the scheduled updates: the page reads the December 2025 edition until a newer workbook is downloaded.",
+  "Own statistics against customs: Australia's Resources and Energy Quarterly gives 81.2 Mt of LNG exports in 2024 against 78.7 Mt in the customs table, and EIA's series for the United States 90.9 Mt (Atlas conversion) against 73.3 Mt. For the other exporters the atlas has the customs figures of 2024 and, for those in the ranking, GIIGNL's figures of 2025. Department of Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025. The workbook is downloaded by hand (the department's site refuses scripted downloads) and is not refreshed by the scheduled updates: the page reads the December 2025 edition until a newer workbook is downloaded.",
   "Capacity tables: Global Energy Monitor, Global Gas Infrastructure Tracker, October 2026 release. The tables sum the unit rows of its LNG terminals workbook by country (CC BY 4.0, data adapted by the atlas); the workbook of 25 November 2026 is downloaded by hand and is not refreshed by the scheduled updates, so the page reads the October 2026 release until a newer workbook is downloaded. The world total of each table is the sum of its rows, Global Energy Monitor's own count and not an industry total: liquefaction 527.43 Mtpa operating and 265.49 under construction, regasification 1,198.32 Mtpa operating and 222.35 under construction.",
-  "The EIA data the atlas uses hold no monthly LNG series (they give natural gas trade by year), and the customs and industry sources of the atlas are annual: there are no monthly LNG figures on this page. The atlas does not estimate them."
+  "The EIA data the atlas uses give natural gas trade by year and hold no monthly LNG series. The atlas does not estimate monthly figures."
  ],
  "discrepancies": [
-  "The country tables and their order are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025."
+  "The exporters are ranked on GIIGNL's figures; the importers, the main flows, the lanes and the country pages are customs tonnage (CEPII BACI, 371.32 Mt of world trade in 2024), below the industry totals (customs tonnage is 91% of the 406 Mt that GIIGNL gives for 2024). GIIGNL (Annual Report 2026 edition, https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf): 428 Mt in 2025 and 406 Mt in 2024; IGU (World LNG Report 2026 edition, https://igu.org/igu-reports/2026-world-lng-report): 437 Mt in 2025."
  ]
 }

@@ -53,7 +53,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'topbar-search',
         term: 'Search',
-        text: 'Search finds commodities, countries, freight routes, chokepoints, vessel classes, companies, infrastructure, ports of the lanes, events and price series. With the field focused and empty it lists these kinds with their counts. It is a field at the top of a desktop screen and a button on a phone.',
+        text: 'Search finds commodities, countries, lanes, freight routes, chokepoints, vessel classes, companies, infrastructure, ports of the lanes, events and price series. The French names of commodities, countries, chokepoints and vessel classes work too, with or without accents. Among results that match equally well, the largest tonnage comes first. When the atlas has no page for a word, a line above the results says so. With the field focused and empty it lists these kinds with their counts. It is a field at the top of a desktop screen and a button on a phone.',
         covers: 'topbar:Search',
       },
       {
@@ -265,6 +265,12 @@ export const GUIDE: GuideSection[] = [
         term: 'Sources',
         text: 'A figure on a page has its source and its year in the line under it or under its block.',
         covers: 'page:source',
+      },
+      {
+        id: 'page:folds',
+        term: 'Folded blocks',
+        text: 'The page of a commodity, and that of a passage that the atlas routes cargo through, begin with the key figures, the largest exporters and importers and the main lanes, or the main flows of a commodity with no lanes. The blocks under them are folded: the title of a folded block carries an arrow and is a button that opens and closes it. A note shared by several figures of a page is printed once.',
+        covers: 'page:folds',
       },
       {
         id: 'page:monthly-lane',

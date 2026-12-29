@@ -1080,7 +1080,7 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sugar, Centrifugal, centrifugal sugar (raw value) exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 7.2 Mt of exports, of which 5.56 Mt to other member states and 1.64 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Sugar, Centrifugal, centrifugal sugar (raw value) exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 7.2 Mt of exports, of which 5.56 Mt to other member states and 1.64 Mt to countries outside the EU",
   "rel": "2026-11",
   "yk": "forecast",
   "eu": {
@@ -1456,7 +1456,7 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Sugar, Centrifugal, centrifugal sugar (raw value) imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 7.16 Mt of imports, of which 5.56 Mt from other member states and 1.59 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Sugar, Centrifugal, centrifugal sugar (raw value) imports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 7.16 Mt of imports, of which 5.56 Mt from other member states and 1.59 Mt from countries outside the EU",
   "rel": "2026-11",
   "yk": "forecast",
   "eu": {

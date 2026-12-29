@@ -339,9 +339,13 @@ GROUPS.push([
       const phone = w < 500;
       const s = await scene(browser, w, h, '#c=copper&m=production');
       const p = s.p;
-      // the name
-      await p.click('.brand-link');
-      await p.waitForTimeout(1200);
+      // the name: a click loads the page again, and the bar is read once it is drawn
+      const home = async () => {
+        await p.click('.brand-link');
+        await p.waitForTimeout(1200);
+        await p.waitForSelector('button.search-tool', { state: 'attached', timeout: 30000 });
+      };
+      await home();
       say('topbar-name', `${size}: opened copper, clicked the name`, { hash: await hashOf(p), url: p.url() }, (await hashOf(p)) === '' && p.url() === BASE);
       // Search: a field on a desktop, a button on a phone, and the list of kinds with their counts
       const field = await rect(p, '.search input');
@@ -351,8 +355,24 @@ GROUPS.push([
       await p.waitForSelector('.sr-kind', { timeout: 20000 });
       const kinds = await p.evaluate(() => [...document.querySelectorAll('.sr-kind .sr-label')].map((e) => e.textContent.trim()));
       say('topbar-search', `${size}: looked for the field and the button, focused the empty field (opened the button on a phone)`, { fieldShown: field && field.shown, buttonShown: button && button.shown, kinds }, phone ? !(field && field.shown) && !!(button && button.shown) && kinds.length > 5 : !!(field && field.shown) && !(button && button.shown) && kinds.length > 5);
-      await p.keyboard.press('Escape');
-      await p.waitForTimeout(500);
+      // a French name with and without its accent, a word with no page, the largest lane first
+      const typed = async (q) => {
+        await p.fill('.search input', q);
+        await p.waitForTimeout(700);
+        return p.evaluate(() => ({ line: document.querySelector('.sr-msg')?.textContent ?? null, first: document.querySelector('.sr-pop [role=option] .sr-label')?.textContent ?? null }));
+      };
+      const [accent, plain, none] = [await typed('blé'), await typed('ble'), await typed('petcoke')];
+      const largest = await p.evaluate(async () => {
+        const { lanes } = await (await fetch('data/freight/search.json')).json();
+        const all = Object.entries(lanes).flatMap(([g, from]) => Object.entries(from).flatMap(([o, to]) => Object.entries(to).map(([d, mt]) => ({ id: `${g}:${o}-${d}`, mt, china: o === 'CHN' || d === 'CHN' }))));
+        return all.filter((l) => l.china).sort((a, b) => b.mt - a.mt)[0].id;
+      });
+      await typed('china');
+      await p.click('.sr-pop [aria-label=Lanes] [role=option]');
+      await p.waitForTimeout(800);
+      const opened = decodeURIComponent(await hashOf(p));
+      say('topbar-search', `${size}: typed "blé", "ble" and "petcoke", then "china" and opened its first lane`, { accent, plain, none, largest, opened }, accent.first === 'Wheat' && plain.first === 'Wheat' && none.line === 'No page for petcoke in the atlas.' && opened.includes(`sel=lane:${largest}`));
+      await home();
       // Prices and History: the same button opens and closes
       for (const [label, probe, id] of [
         ['Prices', '.pd.open', 'topbar-prices'],

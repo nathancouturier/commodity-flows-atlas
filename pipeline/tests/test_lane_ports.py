@@ -698,9 +698,10 @@ class UpdatingGuide(unittest.TestCase):
 
     def test_the_guide_does_not_say_that_the_job_redoes_the_steps_at_every_run(self):
         """Mutation: put back "so the job redoes them at its next run", or take away the two conditions. The job's `build-freight` step runs only when the customs
-        archive changed or its last run failed, and `build-coverage` only when another step ran or its last run failed: both conditions are read in the job."""
-        self.assertIn('if "baci" in changed or pending("build-freight"):', self.annual)
-        self.assertIn('(chain or pending("build-coverage"))', self.annual)
+        archive changed or its last run failed, and `build-coverage` only when another step ran or its last run failed: both conditions are read in the job
+        (`again`: False in the turn of one source, because the builds that failed at an earlier run have a turn of their own before it)."""
+        self.assertIn('if "baci" in changed or again and pending("build-freight"):', self.annual)
+        self.assertIn('(chain or again and pending("build-coverage"))', self.annual)
         self.assertNotIn("at its next run", self.section)
         self.assertIn("so the job redoes them whenever it runs those two steps (the first when the customs archive changed or its last run failed, "
                       "the second when another step ran or its last run failed), not at every run", self.section)

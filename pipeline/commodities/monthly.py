@@ -303,8 +303,7 @@ def build(path, iso_of):
     # ---------------------------------------------------------------- LNG: nothing monthly, said only while the file holds no such series
     gas = [n for n in monthly.values() if re.search(r"\bLNG\b|liquefied natural gas|^(dry |gross )?natural gas (production|consumption|imports|exports)", n, re.I)]
     out["lng"] = {"id": "lng", "s": SOURCE,
-                  "gaps": [] if gas else ["The EIA data the atlas uses hold no monthly LNG series (they give natural gas trade by year), and the customs and industry "
-                                          "sources of the atlas are annual: there are no monthly LNG figures on this page. The atlas does not estimate them."]}
+                  "gaps": [] if gas else ["The EIA data the atlas uses give natural gas trade by year and hold no monthly LNG series. The atlas does not estimate monthly figures."]}
     return out
 
 

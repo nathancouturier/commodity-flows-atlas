@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { commodityMeta, loadOptional } from '../../lib/data';
 import { citedRows, kindWord, kindWords, longDay, newestPeriod, ratioValue, refSource } from '../../lib/reference';
 import type { CitedBlock as Block, ReferenceFile } from '../../lib/reference';
-import { Section, SourceLine, FoldNote } from '../ui';
+import { Section, SourceLine, FoldNote, FoldWait } from '../ui';
 import '../../styles/metal-figures.css';
 import '../../styles/reference.css';
 
@@ -55,7 +55,8 @@ function CitedBlock({ block, file, page }: { block: Block; file: ReferenceFile; 
 /** The block of the page `id`, when its `has` says so and its release is no older than the block's own age: otherwise nothing is drawn and nothing says so. */
 export function ReferenceBlocks({ id }: { id: string }) {
   const has = !!commodityMeta(id)?.has.includes('reference');
-  const [file, setFile] = useState<ReferenceFile | null>(null);
+  // undefined while the file loads: the block keeps its line until then
+  const [file, setFile] = useState<ReferenceFile | null | undefined>(undefined);
   const now = useMemo(() => new Date(), []);
   useEffect(() => {
     let live = true;
@@ -64,7 +65,8 @@ export function ReferenceBlocks({ id }: { id: string }) {
       live = false;
     };
   }, [has]);
-  if (!has || !file) return null;
+  if (!has || file === null) return null;
+  if (!file) return <FoldWait wrapped={2} />;
   const block = citedRows(file.cited[id], now);
   return block ? <CitedBlock block={block} file={file} page={id} /> : null;
 }

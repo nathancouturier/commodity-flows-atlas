@@ -117,7 +117,7 @@ Run in order: `build_lanes.py`, `build_freight.py`, `infrastructure/port_limits.
 
 ## 4. Web (`web/src`)
 `lib/freight.ts` (`LANE_GROUPS` per page, in the order of the commodity list: the Route finder sorts its list by the index's `rank` all the same, `GROUP_LABEL` per group of a page that has several), `lib/search.ts`
-(`COMMODITY_ALIASES`: the trade names a page is found by: "DDGS", "lentils", "canola", "HMS", "HBI"; no alias holds a word that is the beginning of a code another page is found by: "dried" would answer "DRI"), `lib/prices.ts` (coverage note), and
+(`COMMODITY_ALIASES`: the trade names a page is found by: "DDGS", "lentils", "canola", "HMS", "HBI"; no alias holds a word that is the beginning of a code another page is found by: "dried" would answer "DRI"; `WHOLE_NAMES`: the names found only when they are typed whole, one of their words being that of another page: "gas oil", "green coffee"), `lib/searchWords.ts` (`FRENCH_COMMODITY`: the French names, which the search alone uses; `GROUP_WORDS`: those of each group of a page that has several; a word of the new page leaves `NO_PAGE`), `lib/prices.ts` (coverage note), and
 `PriceFigure.tsx` (a closed series). Colour and dot come from the
 family; the list takes the entry from the index, under its `sub`. No count of commodities is written by hand in the About
 window, README or METHODOLOGY (checked when the fertilisers were added). `npx tsc --noEmit` from `web/`.
@@ -182,7 +182,7 @@ A new group meets these, in the order of the files above:
 - **The passage page** (`typeNotes` of `chokepoints.json`): the comparison with PortWatch's volume is written once on the passage; the notes of the estimates do not repeat it, and the tonnage a note and the page both
   print is the same figure (`web/scripts/chokepoint-notes.test.mjs`).
 - **Search** (`COMMODITY_ALIASES`): the trade abbreviations a buyer writes ("FeCr", "FeMn", "SiMn", "FeSi", "FeMo", "AN") and both spellings of "fertiliser" on every fertiliser page; no alias that is a country code ("CAN") and no
-  alias with a common word ("and") that other pages are found by. A whole word counts as a promotion only in an item's names, codes and cargo names, not in its ports or regions.
+  alias with a common word ("and") that other pages are found by. A whole word counts as a promotion only in an item's names (the French ones too), its codes and the names of its cargoes and countries, not in its ports or regions.
 
 ## 8. A pair or a year that another source corrects (since November 2026)
 Three listed tables of the trade layer move a customs figure on the evidence of another free source; each is explicit, pair by pair, and each row says so in its note.
@@ -203,6 +203,8 @@ Three listed tables of the trade layer move a customs figure on the evidence of 
   known" between these countries: no ship is drawn.
 For a table of figures that another country's own statistics give beside the customs tables (the LNG page), keep the customs tables as they are, put the
 cross-check in an extra table that the country profiles leave out (`build_profiles.NO_PROFILE`), and cite the edition and the attribution the publisher asks for.
+For a ranking taken from another publisher (GIIGNL's LNG exporters) do the same, with the customs table marked `norank` and titled by what it holds ("Exporters
+(customs data)"): the page then opens on the ranking and folds the customs table under it. `partial` says that the atlas cites the first rows only.
 
 ## Traps met
 - A product whose first customs group has most of its tonnage in a mixed code (scrap: HS 720449 holds three quarters of heading 7204) is shown as the whole code; say it in

@@ -154,8 +154,10 @@ articles and their infoboxes):
   `boliden-ronnskar`. Their `url` is the page of their own source; the text of the feature names Wikipedia where a fact
   comes from it;
 <!-- wikipedia-infra:end -->
+<!-- wikipedia-companies:start -->
 - `data/commodities/companies.json` and `data/freight/shipping-companies.json` (and their sources in
-  `pipeline/companies/`): 287 and 28 company entries whose source id is `wikipedia`, each with the `url` of its article;
+  `pipeline/companies/`): 274 and 24 company entries whose source id is `wikipedia`, each with the `url` of its article;
+<!-- wikipedia-companies:end -->
 - the lines of `data/countries/profiles/*.json` whose source id is `wikipedia` (they repeat figures of the files above);
 - the events of `data/freight/events.json` and `data/freight/alerts.json` whose `src` is a Wikipedia article;
 - `data/freight/vessel-classes.json`: the size ranges, typical ships and notes whose source id is
@@ -803,7 +805,7 @@ says under "Source code: MIT".
 | Shanghai Shipping Exchange indices | Two index pages are linked from the "Freight market now" page; no value is stored or shown. The only statement read on its pages is the footer "All Rights Reserved". See below. |
 | USDA Agricultural Marketing Service (weekly port region grain ocean vessel activity, grain ocean freight rates) | The datasets page is linked from the "Freight market now" page; no value is stored or shown. The sentences read are quoted below. |
 | Ship & Bunker (bunker fuel prices, as credited by a dataset of the USDA's AgTransport platform) | No value is stored or shown. The sentences of its terms that were read are quoted below. |
-| GIIGNL and other association reports | A few cited figures with attribution. No table, text or file is redistributed. |
+| GIIGNL and other association reports | A few cited figures with attribution; of GIIGNL's annual report, the world LNG trade, the ten largest exporters of 2025 and the capacities of the terminals of the infrastructure layer. No table, text or file is redistributed. |
 | World Steel Association, World Gold Council, International Cocoa Organization, International Gas Union | One world total each (crude steel production, gold mine production, cocoa bean production, LNG trade), with publisher, year and link, beside the atlas's own table. Their tables are not copied. |
 | International Copper Study Group, International Lead and Zinc Study Group | Seven figures of their press releases (copper's refined production, usage and balance; lead's and zinc's refined and mine supply forecasts), each with period, release date and link, as the reasonable extracts their copyright pages permit for comment or review ("Reasonable extracts are permitted for the purpose of comment or review provided the [group] is acknowledged as the source", https://icsg.org/copyright/ read 1 December 2026, https://www.ilzsg.org/copyright/ read 2 December 2026). Their disclaimer pages (copies saved by hand on 8 December 2026) say nothing on reuse. Their Bulletins and databases, which they sell, are not used. No file. |
 | Natural Resources Canada (conversion factors), Wilhelmsen (LPG carrier sizes) | A conversion factor, cited with attribution. Of Wilhelmsen's page, the size bands of three classes of LPG carriers and what the page says of the trades of two of them, with attribution, in the atlas's own words (a test holds each statement to runs of five words at most with the sentences quoted from the page). Reuse terms to be confirmed. |

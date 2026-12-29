@@ -5,17 +5,20 @@ import { loadEvents } from '../lib/freight';
 import { eventCommodities, useAlertEvents, type AlertEvents } from '../lib/events';
 import { select } from '../lib/store';
 import { EVENT_COLOR, EVENT_KIND_LABEL, fmtEventDate } from './views/EventView';
-import { Section } from './ui';
+import { FoldWait, Section } from './ui';
 import '../styles/changes.css';
 
 let eventsPromise: Promise<FreightEvent[]> | null = null;
+/** The file has been read, or cannot be read: until then a folded list keeps its line. */
+let eventsRead = false;
 /** The events of the atlas, loaded once, newest first. */
 export function useEvents(): FreightEvent[] {
   const [list, setList] = useState<FreightEvent[]>([]);
   useEffect(() => {
     eventsPromise ??= loadEvents()
       .then((l) => [...l].sort((a, b) => b.date.localeCompare(a.date)))
-      .catch(() => []);
+      .catch(() => [])
+      .finally(() => (eventsRead = true));
     let live = true;
     eventsPromise.then((l) => live && setList(l));
     return () => {
@@ -79,7 +82,7 @@ export function EventList(props: { commodity?: string; country?: string; route?:
     setGeneral(false);
   }, [key]);
   const { own, general: other } = eventsFor(all, props, byEvent);
-  if (!own.length && !other.length) return null;
+  if (!own.length && !other.length) return props.fold && !eventsRead ? <FoldWait /> : null;
   return (
     <Section fold={props.fold} title="Events" aside={own.length > 0 ? <span class="muted num">{own.length}</span> : undefined}>
       <Rows list={open ? own : own.slice(0, FOLDED)} />

@@ -64,7 +64,18 @@ export const countries = signal<Record<string, CountryMeta>>({});
 /** Names of the codes that customs data use but the country index does not have (Gibraltar, "Asia, not specified"...): plain text, no page. */
 export const places = signal<Record<string, string>>({});
 
+/** The catalogue has arrived, or cannot be read: a page that waits for its names and sources to draw its first part never waits for ever. */
+export const catalogueSettled = signal(false);
+
 export async function loadCatalogue() {
+  try {
+    await readCatalogue();
+  } finally {
+    catalogueSettled.value = true;
+  }
+}
+
+async function readCatalogue() {
   const [src, com, ctry, plc] = await Promise.all([
     load<Source[]>('sources.json'),
     load<CommodityMeta[]>('commodities/index.json'),

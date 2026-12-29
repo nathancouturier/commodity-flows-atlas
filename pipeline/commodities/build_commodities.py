@@ -65,8 +65,8 @@ PSD_LABEL = f"{PSD_MY}/{(PSD_MY + 1) % 100:02d}"  # the forecast year
 PSD_EST = PSD_MY - 1  # the estimate year, the latest complete one: what customs data of the year before are compared with
 PSD_EST_LABEL = f"{PSD_EST}/{PSD_MY % 100:02d}"
 USGS_EDITION = int(USGS_YEAR) + 1
-# every table lists every country that has a value; the page draws the first SHOWN_ROWS and a "Rest of world" line
-SHOWN_ROWS = 10  # rows the commodity page draws before "Rest of world" and "Other countries" (RankedBars, web/src/components/ui.tsx)
+# every table lists every country that has a value; the page draws the first rows and a "Rest of world" line
+SHOWN_ROWS = 10  # rows a folded table of the commodity page draws before "Rest of world" and "Other countries" (RankedBars, web/src/components/ui.tsx); the exporters and importers that open with the page draw five
 NFLOWS = 20
 HIST_FROM = 2005  # first year of the series by country (data/commodities/history, history.py)
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -728,22 +728,19 @@ class Eia:
         out["_hist"] = (list(range(HIST_FROM, year + 1)), lambda y: self.ranked(key, u, factor, label, year=y, n_extra=n_extra))
         return out
 
-    def lpg_world_note(self, year, lead=True):
-        """How the world total of the LPG consumption table of `year` is made, and what EIA's own total in tonnes is; `lead`: the
-        sentence on the converted United States before it."""
-        w, r_ = self.lpg_us["world"][year], self.lpg_us["ratio"]
+    def lpg_world_note(self, year):
+        """How the world total of the LPG consumption table of `year` is made, and what EIA's own total in tonnes is. How the United States and that
+        total are converted, and why, is said by the caveat of the table (caveats()), which its years with a converted figure carry."""
+        w = self.lpg_us["world"][year]
         eia = f"EIA's own total in tonnes is {w['eia']:,.2f} Mt"
-        us = "United States converted from barrels per day (Atlas conversion); " if lead else ""
         if w["how"] == "bd":
-            return (f"{us}world total: EIA's world series in barrels per day ({w['bd']:,.0f} thousand) converted at {r_:.2f} barrels per tonne "
-                    f"(Atlas conversion), which agrees within 1% with EIA's tonnes plus the United States ({eia}, which leaves the United States out "
-                    "or holds a figure out of line for it)")
+            return (f"world total: EIA's world series in barrels per day ({w['bd']:,.0f} thousand), converted, agrees within 1% with EIA's tonnes plus the "
+                    f"United States ({eia})")
         if w["how"] == "added":
-            return (f"{us}world total: EIA's tonnes ({eia}, which leave the United States out or hold a figure out of line for it) plus the "
-                    "United States (Atlas conversion)")
+            return f"world total: EIA's tonnes ({eia}) plus the United States"
         what = ("it already includes the United States (it equals the sum of its other countries plus the converted figure)" if w["incl"] else
                 "it is not the sum of its other countries with or without the United States")
-        return f"{us}world total as published by EIA ({eia}): {what}, so it is not changed"
+        return f"world total as published by EIA ({eia}): {what}, so it is not changed"
 
     def minus(self, key_total, key_sub, u, factor, label, n_extra, year=None):
         """total minus subset per country (thermal coal = all coal minus metallurgical coal)."""
@@ -777,8 +774,8 @@ YK_RULE = ("The PSD file carries no label: the atlas calls the newest marketing 
 
 class Psd:
     UNITS = {  # commodity -> (unit, factor to that unit from PSD unit, conversion note)
-        "Coffee, Green": ("Mt", CN.MT_PER_1000_COFFEE_BAGS, "PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"),
-        "Cotton": ("Mt", CN.MT_PER_1000_COTTON_BALES, "PSD reports 1000 480-lb bales; converted to Mt (1000 bales = 217.72 t)"),
+        "Coffee, Green": ("Mt", CN.MT_PER_1000_COFFEE_BAGS, "PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t)"),
+        "Cotton": ("Mt", CN.MT_PER_1000_COTTON_BALES, "PSD reports 1000 480-lb bales, converted to Mt (1000 bales = 217.72 t)"),
     }
 
     ATTRS = ["Production", "Exports", "Imports", "Domestic Consumption", "Domestic Use", "Human Dom. Consumption", "Ending Stocks",
@@ -1913,8 +1910,7 @@ def eu_split_note(tr, side, u):
     """The sentence on the EU27 line of a USDA trade table: what the customs data say of the 27 members, inside and outside the EU."""
     tot, intra, extra = tr["ex" if side == "exports" else "im"]
     return (f"Customs data (CEPII BACI {BACI_YEAR}), the 27 member states together: {_nfu(tot, u)} of {side}, of which {_nfu(intra, u)} "
-            f"{'to' if side == 'exports' else 'from'} other member states and {_nfu(extra, u)} {'to' if side == 'exports' else 'from'} countries outside the EU; "
-            "the USDA row counts trade outside the EU only")
+            f"{'to' if side == 'exports' else 'from'} other member states and {_nfu(extra, u)} {'to' if side == 'exports' else 'from'} countries outside the EU")
 
 
 def hs4_exports(prefixes, year=BACI_YEAR):
@@ -2028,7 +2024,7 @@ def main():
             alt_fig(x, x["v"] * 1e6 * bpt / (366 if _isleap(x["y"]) else 365) / 1e3, "kb/d", conv)
             notes += [
                 f"Production is in kb/d (EIA) and trade in Mt per year (BACI tonnage); the figures above carry the other unit in brackets. Atlas conversion: {conv}.",
-                "Oil demand is EIA petroleum and other liquids consumption: all liquids, not crude alone. The same table is shown under refined products.",
+                "The table of oil demand counts all liquids, so the refined products page shows the same table.",
                 reserves_note(cid, d.get("reserves")),
             ]
         elif cid == "refined-products":
@@ -2076,6 +2072,8 @@ def main():
             g = add_baci_trade(d, cid, notes, disc)
             for sec in ("exports", "imports"):
                 d[sec]["norank"] = True  # customs tonnage misses cargoes of some countries: an order, not a ranking
+            # the exporters are ranked on GIIGNL's figures; the customs table stays under them, for the series by year, the lanes and the country pages that rest on it
+            name_it(d, "exports", title="Exporters (customs data)")
             # the headline world total is the industry's (publisher and year beside it); the customs total is in the caveat
             gw = max((r for r in LNG_REFERENCE if r[0] == "GIIGNL" and r[5] == "world LNG trade"), key=lambda r: r[4])
             d["summary"]["exports"] = fig(gw[2], gw[3], gw[4], "giignl-2026", f"{gw[0]} {gw[1]}: world LNG trade")
@@ -2097,7 +2095,7 @@ def main():
             notes += [f"LNG volumes are in Mt, with bcm in brackets on the headline figures. Atlas conversion: {GAS_FACTOR}. "
                       "No production table: liquefaction output is not in the loaded sources. The capacity tables are nameplate capacity, not output."]
             own_tables, own_notes = lng_own_statistics(baci)
-            d["extra"] = d.get("extra", []) + own_tables
+            d["extra"] = [giignl_exporters()] + d.get("extra", []) + own_tables
             notes += own_notes
             cap_tables, cap_notes = lng_capacity_tables()
             d["extra"] = d["extra"] + cap_tables
@@ -2413,8 +2411,8 @@ def main():
                     row = next((r for r in d[side]["rows"] if r["c"] == "EU27"), None)
                     if row:
                         text = eu_split_note(tr, side, bu)
-                        row["n"] = joinn(row.get("n"), text)
-                        d[side]["n"] = joinn(d[side]["n"], text)
+                        row["n"] = joinn(row.get("n"), text + "; the USDA row counts trade outside the EU only")
+                        d[side]["n"] = joinn(d[side]["n"], text)  # the note says already that the EU is one entity, trade between its members excluded
                         d[side]["eu"] = {"y": BACI_YEAR, "s": "baci", "u": bu, **dict(zip(("total", "intra", "extra"), (rnd(x) for x in tr["ex" if side == "exports" else "im"])))}
         else:
             raise SystemExit(f"no recipe for commodity {cid}")
@@ -2588,9 +2586,7 @@ def main():
                 uv = sp["usd"].sum() * 1e3 / sp["t"].sum()
                 notes.append(f"Spodumene concentrate, the ore concentrate of hard-rock lithium mines, is shown in its own table (Atlas estimate from HS {code}, "
                              f"{sig(sp['t'].sum() / 1e6)} Mt to China in {BACI_YEAR} at {sig(uv)} USD per tonne on average); it is not added to the chemicals "
-                             "tables, whose tonnes are of another product. Australia declares its spodumene concentrate under this code: its statistics office "
-                             f"created the national subheading 25309011 'Lithium concentrates' for it in January 2021 ({ABS_LITHIUM}). The spodumene "
-                             "lanes and their route show its history from 2021 only: no page read says what the code held from these exporters before.")
+                             "tables, whose tonnes are of another product.")
                 notes.append("Pages read for the exporters of the spodumene table: " + "; ".join(pages) + ".")
                 skipped = allc[(allc["group"] == rest) & allc["o"].isin(HS_NOT_READ[code]) & allc["d"].isin(importers)].groupby("o")["t"].sum()
                 names = [f"{cname(c)} {skipped.get(c, 0) / 1e6:.2f} Mt" if skipped.get(c, 0) else f"{cname(c)} (no {BACI_YEAR} row)" for c in HS_NOT_READ[code]]
@@ -2767,7 +2763,7 @@ def main():
             notes.append("Trade is HS 7204, the whole heading of ferrous waste and scrap, customs gross weight: cast iron (HS 720410), stainless steel (HS 720421), other alloy steel (HS 720429), "
                          "tinned iron or steel (HS 720430), turnings, shavings and the like (HS 720441), remelting scrap ingots (HS 720450) and the scrap that no other code names (HS 720449). "
                          "The grades are not told apart in the tables. Scrap of the other metals and the granules and powders of HS 7205 are not loaded; the steel page leaves out HS 7201 to 7205 too.")
-            notes.append("No production table: USGS gives ferrous scrap for the United States only (the block below), and no other free file loaded by the atlas gives the "
+            notes.append("No production table: USGS gives ferrous scrap for the United States only (the block \"United States, as USGS states it\"), and no other free file loaded by the atlas gives the "
                          "scrap generated or consumed by country. The industry's yearly reviews of scrap trade and use are not loaded (their terms are not settled).")
             notes.append("Price: the World Bank Pink Sheet has no ferrous scrap series. The only price on the page is the USGS annual average of No. 1 heavy melting scrap, delivered, "
                          "a United States composite price and one grade of the scrap the tables count; no monthly series was loaded.")
@@ -3342,10 +3338,11 @@ def _pgm(d, us, baci, notes, summ, seaborne, add_baci_trade, disc, cid):
 
 
 # ====================================================================== sources, QA
-# GIIGNL and IGU: the sentences of their reports that keep their country tables out of the atlas (read on 24 November 2026)
-GIIGNL_LICENCE = ("Public PDF, (c) GIIGNL; one world total and the order the report gives are cited, with attribution, and none of its country tables is "
-                  "copied. Page 2 of the report: \"Reproduction of the contents of this publication in any manner whatsoever is prohibited without prior "
-                  "consent of the copyright owners.\"")
+# GIIGNL and IGU: the sentences of their reports that keep their country tables out of the atlas (read on 24 November 2026). Of GIIGNL's the atlas cites, as facts, the
+# world totals and the ten largest exporters (GIIGNL_EXPORTERS), and no other row
+GIIGNL_LICENCE = ("Public PDF, (c) GIIGNL; cited as facts, with attribution: the world totals, the ten largest exporters of 2025 and the capacities of the terminals of "
+                  "the infrastructure layer. No other row of its country tables is copied. Page 2 of the report: \"Reproduction of the contents of this publication in "
+                  "any manner whatsoever is prohibited without prior consent of the copyright owners.\"")
 IGU_LICENCE = ("Copyright International Gas Union; one world total is cited, with attribution, and none of its tables is copied. Page 1 of the report: "
                "\"No part of this publication may be reproduced, stored in retrieval systems or transmitted in any form or by any means [...] without "
                "the prior permission of the copyright owner.\"")
@@ -3561,7 +3558,8 @@ def update_sources():
                             "url": "https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/", "licence": WORLDSTEEL_LICENCE,
                             "update": "annual (World Steel in Figures, June); monthly (press releases)",
                             "use": "World crude steel production in 2025 (1,848.9 Mt, World Steel in Figures 2026), beside the USGS table of the steel page"},
-             "giignl-2026": {"use": "World LNG trade in 2025 and 2024, the United States as the largest exporter, and LNG liquefaction and regasification capacities",
+             "giignl-2026": {"use": "World LNG trade in 2025 and 2024, the ten largest exporters of 2025 (the ranking of the LNG page), and LNG liquefaction and regasification capacities",
+                             "access": f"Public PDF report, read by hand (the ten largest exporters and the world total of {GIIGNL_EXPORTERS['year']}: page {GIIGNL_EXPORTERS['page']} of the PDF, read in {GIIGNL_EXPORTERS['read']})",
                              "licence": GIIGNL_LICENCE},
              "disr-req": {"licence": DISR_LICENCE, "use": DISR_USE, "access": DISR_ACCESS},
              "census-exports": {"licence": CENSUS_LICENCE, "use": CENSUS_USE, "access": CENSUS_ACCESS},
@@ -3824,7 +3822,7 @@ def write_qa(index, docs, baci=None, hist=None):
 
 
 # Figures quoted from publications. Each carries its publisher and year and is printed with them; the world
-# totals stand beside the customs total of the LNG page, none is used in a table of countries. GIIGNL: read in the
+# totals stand beside the customs total of the LNG page. GIIGNL: read in the
 # 2026 edition of its annual report (source id "giignl-2026"), which gives 2025 and, as the year before, 2024.
 # IGU: the 2026 edition of its World LNG Report, which gives 2025 (source id "igu-lng-report-2026"); neither publisher's country table is copied
 LNG_URL = {"GIIGNL": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf",
@@ -3834,8 +3832,15 @@ LNG_REFERENCE = [
     ("GIIGNL", "Annual Report 2026 edition", 428, "Mt", 2025, "world LNG trade"),
     ("GIIGNL", "Annual Report 2026 edition", 406, "Mt", 2024, "world LNG trade"),
     ("IGU", "World LNG Report 2026 edition", 437.0, "Mt", 2025, "world LNG trade"),
-    ("GIIGNL", "Annual Report 2026 edition", 109, "Mt", 2025, "exports of the United States, which the report calls the world's dominant LNG exporter"),
 ]
+# The ranking of the LNG page: the ten largest exporters and the world total of the same edition of GIIGNL's report, in million tonnes, read by hand twice and apart in
+# the table "LNG Quantities (in MT) received in 2025" (the grand total of each column of origin). A pair is the two columns the table has for the country: their sum is
+# the atlas's. The report forbids the reproduction of its content without consent: these figures are cited as facts and no other row is typed here. A new edition: read
+# the same table and change the figures, the year, the page and the month together (docs/UPDATING.md, "Pages read by hand").
+GIIGNL_EXPORTERS = {
+    "year": 2025, "world": 427.9, "page": 11, "read": "December 2026",
+    "rows": [("USA", 109.1), ("QAT", 80.5), ("AUS", 78.8), ("RUS", (20.9, 9.8)), ("MYS", 27.3), ("IDN", 15.9), ("NGA", 14.2), ("OMN", 11.5), ("DZA", 9.4), ("PNG", 8.7)],
+}
 # U.S. Energy Information Administration, "Liquefied U.S. Natural Gas Exports, Annual" (series NG.N9133US2.A of the
 # natural-gas bulk file https://www.eia.gov/opendata/bulk/NG.zip, public domain, read in November 2026), million cubic feet.
 EIA_US_LNG = {"series": "N9133US2", "year": 2024, "mmcf": 4367170}
@@ -3945,8 +3950,7 @@ def met_coal_flows(baci, eia, intl_year):
         + (f" Queensland's total of {y + 1}: {_fmt(ally / 1e6)} Mt." if ally else ""))
     # 2. Queensland ports
     pp = sorted(metcoal.ports(qld, y).items(), key=lambda kv: -kv[1])
-    notes.append(f"Queensland loads this coal at {_and([f'{k} {_fmt(v / 1e6)} Mt' for k, v in pp])} in {y} (the file names Hay Point and Dalrymple Bay as two ports). "
-                 "The Queensland file gives the port of loading in total and the destination in total: it has no port by destination.")
+    notes.append(f"Queensland loads this coal at {_and([f'{k} {_fmt(v / 1e6)} Mt' for k, v in pp])} in {y} (the file names Hay Point and Dalrymple Bay as two ports).")
     # 3. United States
     st = mu["totals"][f"{y}-metallurgical"]["short_tons"]
     du = sorted(metcoal.ports(us, y).items(), key=lambda kv: -kv[1])
@@ -3956,7 +3960,7 @@ def met_coal_flows(baci, eia, intl_year):
         + f", {_fmt(tu / 1e6)} Mt "
         f"({st / 1e6:.2f} million short tons at {CN.TONNES_PER_SHORT_TON} t per short ton), from EIA's file of coal exports"
         + (f"; {n_u} of the {len(pu)} countries have at least {MET_FLOW_MIN:,} t and are listed above" if n_u != len(pu) else "")
-        + ". The file does not define the rank. By customs district, as the file names them: "
+        + ". By customs district, as the file names them: "
         + ", ".join(f"{k} {_fmt(v / 1e6)} Mt" for k, v in du[:5])
         + (f"; of the {_fmt(pu.get('CAN', 0) / 1e6)} Mt to Canada, {_fmt(can.get('Buffalo, NY', 0) / 1e6)} Mt left through Buffalo, NY"
            + (f", and the districts of this pair include {_and([k for k in can if k in MET_LAKE_DISTRICTS])}, ports of the Great Lakes (the file does not say by which mode each district's coal left)"
@@ -4024,6 +4028,18 @@ def met_coal_flows(baci, eia, intl_year):
     return flows, notes, defs
 
 
+def giignl_exporters():
+    """The ranking of the LNG page (GIIGNL_EXPORTERS), an extra table that the page prints before the customs table of the exporters, whose order is no ranking
+    (`norank`; web/src/lib/commodityTables.ts). `partial`: the report has more rows than the atlas cites, so the rest of the world total is countries not listed."""
+    g = GIIGNL_EXPORTERS
+    pairs = {c: v for c, v in g["rows"] if isinstance(v, tuple)}
+    summed = "".join(f"; {cname(c)} is the sum of the report's two regions ({_and([f'{x:g}' for x in v])} Mt)" for c, v in pairs.items())
+    t = ranked([(c, sum(pairs.get(c, (v,)))) for c, v in g["rows"]], g["year"], "giignl-2026", "Mt", world=g["world"],
+               n=f"LNG received by importing markets in {g['year']}, by country of origin{summed}")
+    t["partial"] = True
+    return {"key": "giignl-exports", "title": f"Top exporters, GIIGNL {g['year']}", "table": t}
+
+
 def lng_own_statistics(baci):
     """The LNG page's cross-check: the exports of the two exporters whose own statistics are open, beside the customs figure of each, and the
     exports of Australia by market. Returns (extra tables, notes). Not a ranking, and not used by any other table of the page."""
@@ -4042,7 +4058,7 @@ def lng_own_statistics(baci):
     own = ranked([r_aus, r_us], y, "disr-req", "Mt", digits=3,
                  n=("Exports of LNG as the exporting country's own statistics give them, beside the customs figure of each (CEPII BACI): Australia's "
                     "Resources and Energy Quarterly, and the United States' EIA series converted to tonnes. A cross-check of the customs tables, not a ranking: "
-                    "the atlas has found no open source for the other exporters. The definitions differ (the customs figures are the reconciled declarations of "
+                    "the atlas has found no other exporter whose own statistics are open. The definitions differ (the customs figures are the reconciled declarations of "
                     "the exporter and the importer), and the customs tables of this page stay as they are"))
     own["norank"] = True
     # each row has its own source: the department's figure for Australia; for the United States the atlas's conversion of EIA's volume, EIA being the source of the volume
@@ -4062,8 +4078,8 @@ def lng_own_statistics(baci):
     tables = [{"key": "lng-own-statistics", "title": f"Exports in the exporting country's own statistics, {y} (a cross-check, not a ranking)", "table": own},
               {"key": "lng-australia-markets", "title": f"Australia's LNG exports by market, {y} (Resources and Energy Quarterly)", "table": mk}]
     notes = [f"Own statistics against customs: Australia's Resources and Energy Quarterly gives {_fmt(a['total'])} Mt of LNG exports in {y} against {_fmt(exp['AUS'])} Mt in the customs "
-             f"table, and EIA's series for the United States {_fmt(us_mt)} Mt (Atlas conversion) against {_fmt(exp['USA'])} Mt. No open source for the other exporters is loaded, so "
-             "the customs tables stay the atlas's figures for them. " + a["attribution"] + " The workbook is downloaded by hand (the department's site refuses scripted downloads) "
+             f"table, and EIA's series for the United States {_fmt(us_mt)} Mt (Atlas conversion) against {_fmt(exp['USA'])} Mt. For the other exporters the "
+             f"atlas has the customs figures of {y} and, for those in the ranking, GIIGNL's figures of {GIIGNL_EXPORTERS['year']}. " + a["attribution"] + " The workbook is downloaded by hand (the department's site refuses scripted downloads) "
              f"and is not refreshed by the scheduled updates: the page reads the {a['edition']} edition until a newer workbook is downloaded."]
     return tables, notes
 
@@ -4161,7 +4177,7 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
     Notes section. units, meta, layer (the features of lng.geojson): given by a test, read from the files otherwise.
 
     The note of a table is one sentence per clause, joined by "; ", so that the clauses that two tables share are printed once in the Notes section
-    (CommodityView sharedNotes). Every figure in it is read from the extract, the meta file or the layer.
+    (web/src/lib/commodityNotes.ts): a rule and the figure of one table (a count, two dates) are two clauses. Every figure in it is read from the extract, the meta file or the layer.
 
     A row has `floor` when its country has a unit with no capacity figure (its sum is a floor), and a note `n` that says so, that names the
     Pre-FID units counted in it (construction) or that repeats the note's clauses on assets of the layer in that country (operating)."""
@@ -4191,17 +4207,18 @@ def lng_capacity_tables(units=None, meta=None, layer=None):
             said += [c for iso, c in layer_clauses if iso == r["c"]]
             note = ". ".join([said[0]] + [_cap(x) for x in said[1:]]) if said else None
             rows.append({"c": r["c"], "v": r["v"], **({"n": note} if note else {}), **({"floor": True} if k else {})})
-        clauses = [f"Nameplate capacity of the {what} units that Global Energy Monitor lists as {word}, summed by country by the atlas from the unit rows of its LNG "
-                   f"terminals workbook ({meta['release']} release, file of {filed}): data adapted, {meta['licence']}",
-                   "a capacity, not output or exports"]
+        clauses = [f"Nameplate capacity of the {what} units that Global Energy Monitor lists as {word} ({meta['release']} release), summed by country by the atlas: "
+                   f"data adapted, {meta['licence']}"]
         if t["missing"]:
             k = len(t["missing"])
-            clauses.append(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing, "
-                           "so a row whose country has such a unit is a floor" + (" and is marked ≥" if any(r.get("floor") for r in rows) else ""))
+            clauses.append(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing")
+        if any(r.get("floor") for r in rows):
+            clauses.append("a row whose country has a unit with no capacity figure is a floor and is marked ≥")
         clauses += _lng_no_row_clauses(t, word)
         if t["dated"]:
-            clauses.append(f"GEM's statuses are its own and each unit was last researched on the date GEM gives (between {t['dated'][0]} and {t['dated'][1]})"
+            clauses.append("GEM's statuses are its own and each unit was last researched on the date GEM gives"
                            + (": a unit it lists as operating may be damaged or idle" if status == "operating" else ""))
+            clauses.append(f"GEM last researched the units of this table between {t['dated'][0]} and {t['dated'][1]}")
         if status == "operating":
             clauses += [f"{cname(iso)}: {c}" for iso, c in layer_clauses]
         else:
@@ -4426,7 +4443,7 @@ def caveats(docs, eia):
                       # the years of the series that have no US value: a past-year table keeps the caveat in those years only
                       "caveatYears": {"consumption": [y for y in range(HIST_FROM, int(c["y"]) + 1) if y not in us]}}
 
-    # LNG: the customs tables against the industry's world totals and the order its publisher gives
+    # LNG: the exporters are ranked on GIIGNL's figures (giignl_exporters); the other trade figures are customs tonnage, set here against the industry's world totals
     lx = docs["lng"]["exports"]
     lw, ly = lx["world"], lx["y"]
     # one mention of each publication and its address, with every year it gives
@@ -4438,21 +4455,21 @@ def caveats(docs, eia):
     # customs tonnage as a share of the industry total of the same year: an Atlas calc of two figures this page already cites (LNG_REFERENCE only)
     same = next((r for r in LNG_REFERENCE if r[0] == "GIIGNL" and r[5] == "world LNG trade" and r[4] == ly), None)
     share = f" (customs tonnage is {lw / same[2]:.0%} of the {same[2]:g} {same[3]} that {same[0]} gives for {ly})" if same else ""
-    head = f"The country tables and their order are customs tonnage (CEPII BACI, {lw:.2f} Mt of world trade in {ly}), below the industry totals{share}. {refs}."
+    head = (f"The exporters are ranked on GIIGNL's figures; the importers, the main flows, the lanes and the country pages are customs tonnage (CEPII BACI, {lw:.2f} Mt of "
+            f"world trade in {ly}), below the industry totals{share}. {refs}.")
     text = head
-    us = next((r for r in LNG_REFERENCE if r[0] == "GIIGNL" and r[5].startswith("exports of the United States")), None)
     rows = lx["rows"]
     pos = next((i + 1 for i, r in enumerate(rows) if r["c"] == "USA"), None)
-    if us and rows[0]["c"] != "USA" and pos:
-        text += (f" {us[0]} ({us[1]}) calls the United States the world's dominant LNG exporter ({us[2]:g} Mt in {us[4]}); in the customs table "
-                 f"{cname(rows[0]['c'])} comes first ({_fmt(rows[0]['v'])} Mt) and the United States {({2: 'second', 3: 'third'}).get(pos, '#' + str(pos))} "
-                 f"({_fmt(rows[pos - 1]['v'])} Mt), so the order of the first rows is not the publisher's.")
-    if pos:
-        bcf = EIA_US_LNG["mmcf"] / 1e3
-        text += (f" EIA (U.S. liquefied natural gas exports, series {EIA_US_LNG['series']}, public domain) gives {bcf:,.0f} bcf in {EIA_US_LNG['year']}, "
-                 f"about {bcf / BCF_PER_MT_LNG:.1f} Mt (Atlas conversion at {BCF_PER_MT_LNG:.2f} bcf per Mt), against {_fmt(rows[pos - 1]['v'])} Mt in the customs table.")
+    bcf = EIA_US_LNG["mmcf"] / 1e3
+    if pos and bcf / BCF_PER_MT_LNG > rows[pos - 1]["v"]:
+        text += (f" Customs data miss part of the trade: EIA (U.S. liquefied natural gas exports, series {EIA_US_LNG['series']}, public domain) gives {bcf:,.0f} bcf in "
+                 f"{EIA_US_LNG['year']}, about {bcf / BCF_PER_MT_LNG:.1f} Mt (Atlas conversion at {BCF_PER_MT_LNG:.2f} bcf per Mt), against {_fmt(rows[pos - 1]['v'])} Mt in the "
+                 "customs table of the exporters")
+        if pos > 1:
+            text += (f", where {cname(rows[0]['c'])} comes first ({_fmt(rows[0]['v'])} Mt) and the United States {({2: 'second', 3: 'third'}).get(pos, '#' + str(pos))}")
+        text += "."
     text += " Country profiles show no world rank for LNG trade; their capacity lines show one."
-    # the discrepancy is the head of the caveat, word for word: the page prints it once, with the key figure (CommodityView seenAbove)
+    # the discrepancy is the head of the caveat, word for word: the page prints it once, under the table (web/src/lib/commodityNotes.ts)
     out["lng"] = {"exports": text, "discrepancies": [head],
                   # both caveats compare the customs figures of the latest year: a past-year table shows the short caveat (`caveatShort`)
                   "caveatYears": {"exports": [ly], "imports": [ly]}}

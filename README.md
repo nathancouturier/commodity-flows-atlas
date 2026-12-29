@@ -43,7 +43,7 @@ Notices tabs) and in [`NOTICE.md`](NOTICE.md); a Guide tab describes the control
 | `NOTICE.md`, `THIRD-PARTY-NOTICES.md` | Licences of the data and credits; licences of the packages and fonts |
 | `release.json` | The number and the date of the published release, shown in the About window; bumped at each release ([`docs/UPDATING.md`](docs/UPDATING.md), "Releasing") |
 | `CHANGELOG.md` | What a visitor sees changed, release by release |
-| `PROGRESS.md` | Build progress and open questions |
+| `PROGRESS.md` | One page: what is done, what is open, where to resume; it links to the full record in the git history |
 
 ## Running locally
 
@@ -116,7 +116,7 @@ Three scheduled GitHub Actions workflows refresh the data. Each can also be star
 |---|---|---|
 | `update-prices.yml` | Wednesdays 21:43 and Thursdays 09:43 (EIA publishes on Wednesday) | World Bank Pink Sheet (monthly file, checked weekly), the 12 EIA daily spot series, read through the EIA's programmatic interface, the monthly means of the European Central Bank's euro reference rates (read once a month when the month comes on time; after a run that comes before the first rate of the new month, whose download fails or whose file the script refuses, the next run asks again), and the Freight family: the US deep-sea freight producer price index from the BLS public API (no key; history cached in `pipeline/cache/bls`), the Dallas Fed index of global real economic activity and the New York Fed Global Supply Chain Pressure Index, and, in a step of its own, the weekly export grain inspections of the USDA Federal Grain Inspection Service (the listing page at each run, a year's file only when its "last updated" text changed; `docs/UPDATING.md`, "US export inspections") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch daily chokepoint transits: only the days after the last one stored, the whole table once a month. The daily table is a working file kept between runs as a workflow artifact, not in git; only the atlas's weekly averages and comparisons are published (NOTICE.md). A second step of the same job reads the recent weeks of the daily port table for the ports of the infrastructure layer (a longer stretch of a quarter of the ports each week) and publishes only weekly sums, `data/freight/port-traffic/`; no daily row is kept (`docs/UPDATING.md`, "Port traffic") |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS Mineral Commodity Summaries, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (at most every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version (the refresh itself is done by hand, see above), then a step of its own, "Read the monthly customs statistics" (`pipeline/trade/update_monthly_trade.py`, `docs/UPDATING.md`, "Latest months of trade"), which reads Eurostat's Comext answers again and the US Census Bureau's monthly files (a few files at a time) and rebuilds `data/freight/lanes-monthly`, then the dependent rebuilds (`build_commodities` and `build_profiles` when any annual source changed). UN Comtrade's monthly figures for India are read by hand and by no workflow |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS Mineral Commodity Summaries, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (at most every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version (the refresh itself is done by hand, see above); each source in its turn, with the rebuilds that depend on it (`build_commodities` and `build_profiles` when its files changed) and the data checks, then a step of its own, "Read the monthly customs statistics" (`pipeline/trade/update_monthly_trade.py`, `docs/UPDATING.md`, "Latest months of trade"), which reads Eurostat's Comext answers again and the US Census Bureau's monthly files (a few files at a time) and rebuilds `data/freight/lanes-monthly`. UN Comtrade's monthly figures for India are read by hand and by no workflow |
 | `check-staleness.yml`, `watch-releases.yml` | Mondays 13:37; the 3rd, 14:41 | issues "Data stale: <source>" for a source that stopped updating without failing, or for the reserves lists read by hand more than 396 days ago, and "New release available: <id>" for the yearly pages read by hand (`pipeline/common/release_watch.json`; the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand) |
 
 **Robustness.** Downloads (`pipeline/common/fetch.py`) use retries with exponential backoff and jitter,
@@ -131,10 +131,12 @@ On any failure the previous good files stay in place and the run still finishes 
 `web/scripts/validate-data.mjs` (shapes, references between files, ranges) and `web/scripts/guard-data.mjs` (against
 the last commit: a table that lost more than a tenth of its rows, a file that shrank by half, a price series whose
 shape broke or that moved in one step further than its own history allows) run; if either fails the whole update is
-discarded. Valid changes to the paths the job owns are committed by `github-actions[bot]` and pushed to `main`; the
-three jobs share one concurrency group and never overwrite each other's status entries (an update that cannot be
-pushed is dropped and recorded as a failure). The deploy then runs the checks and republishes the site; when it
-cannot, the data stays on `main` and one issue "Site not republished: a check failed" says so.
+discarded. The monthly job also runs the two after each of its sources: a source that they refuse goes back to its
+previous files alone, and the others are kept. Valid changes to the paths the job owns are committed by
+`github-actions[bot]` and pushed to `main`; the three jobs share one concurrency group and never overwrite each
+other's status entries (an update that cannot be pushed is dropped and recorded as a failure). The deploy then runs
+the checks and republishes the site; when it cannot, the data stays on `main` and one issue "Site not republished: a
+check failed" says so.
 
 **Status and alerting.** `data/_status/updates.json` records, per source, the last attempt and success,
 consecutive failures, the last error, the record count and the latest date covered (`data_to`), and a `state` of facts that belong to the
@@ -145,9 +147,11 @@ weekly source has failed 3 runs in a row, a monthly one 2, or a build step once,
 issue titled `Data update failing: <source>` with the label `data-update`, and closes it when the source succeeds
 again. An update that is dropped as a whole (refused by the data checks, or not pushed) is a failure of every source
 of the job, so that its builds run again; it is counted apart (`discards`) and does not count towards those
-thresholds. A discarded update, an update that could not be pushed, a site not republished and a watcher that cannot run
-each open one issue of their own. Issues must be enabled for the repository. What each failure does, what GitHub e-mails (nothing for a data job
-in the normal course), how the schedules stay enabled and the steps done by hand are in
+thresholds. In the monthly job a source that the checks refuse alone is recorded in the same way, alone; one whose new
+files make a builder fail opens its issue at once. A discarded update, an update that could not be pushed, a site not
+republished and a watcher that cannot run each open one issue of their own. Issues must be enabled for the repository.
+What each failure does, what GitHub e-mails (nothing for a data job in the normal course), how the schedules stay
+enabled and the steps done by hand are in
 [`docs/UPDATING.md`](docs/UPDATING.md).
 
 Run a script locally from the repository root, for example `python pipeline/prices/fetch_prices.py`

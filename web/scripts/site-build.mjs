@@ -231,23 +231,25 @@ export function overviewFileText(lanesDir) {
 }
 
 /**
- * Writes the overview file into the build folder, which must already hold `data/` (Vite has copied `public/`). `public/data` is a link to the repository's
- * `data/`: the folder is checked to be inside the build folder before anything is written, so that the file can never land in the tracked data.
- * Returns the path written. Throws on any failure and writes nothing then.
+ * Writes a file of the build (`file`: relative to the build folder, under `data/`) into the build folder, which must already hold `data/` (Vite has copied
+ * `public/`). `public/data` is a link to the repository's `data/`: the folder is checked to be inside the build folder before anything is written, so that
+ * the file can never land in the tracked data. Returns the path written. Throws on any failure and writes nothing then.
  */
-export function writeOverview({ outDir, lanesDir }) {
-  const text = overviewFileText(lanesDir);
-  const dir = path.join(outDir, path.dirname(OVERVIEW_FILE));
+export function writeInBuild(outDir, file, text) {
+  const dir = path.join(outDir, path.dirname(file));
   if (!existsSync(path.join(outDir, 'data'))) throw new Error('the build folder has no data/ folder');
   if (lstatSync(path.join(outDir, 'data')).isSymbolicLink()) throw new Error('data/ of the build folder is a link: not written');
   mkdirSync(dir, { recursive: true });
   const real = realpathSync(dir);
   const root = realpathSync(outDir);
-  if (real !== root && !real.startsWith(root + path.sep)) throw new Error('the overview folder is outside the build folder');
-  const out = path.join(dir, path.basename(OVERVIEW_FILE));
+  if (real !== root && !real.startsWith(root + path.sep)) throw new Error(`the folder of ${path.basename(file)} is outside the build folder`);
+  const out = path.join(dir, path.basename(file));
   writeFileSync(out, text);
   return out;
 }
+
+/** Writes the overview file into the build folder (`writeInBuild`). */
+export const writeOverview = ({ outDir, lanesDir }) => writeInBuild(outDir, OVERVIEW_FILE, overviewFileText(lanesDir));
 
 /** The Vite plugin. It never fails the build: any exception becomes a `::warning::` line and the page, the overview file or the pages are left as they were. */
 export function siteBuild({ whileLoading = INTRO_WHILE_LOADING, links, tokensFile, lanesDir, repoRoot, indexFile, loadPages = () => import('./pages.mjs'), log = console.log } = {}) {

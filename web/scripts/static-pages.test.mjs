@@ -13,13 +13,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { BUDGET } from './check-size.mjs';
-import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
+import { buildPages, formatWarning, LEFT_OUT_CODES, PAGE_TOKENS, PREVIEW_TAGS, readSiteData, renderCss, renderList, renderPage, renderSitemap, writePages } from './pages.mjs';
 import { applyIntro, builtBy, noticeText, readTokens, siteBuild, siteName, TOKEN_NAMES } from './site-build.mjs';
 import { CLAUSE_TAKEN, clausesOf, dataLine, HELD_BACK, hashFor, namesHeldSource, NOT_REPRINTED, pageTitle, printable, reprint, routeTitle, withoutPointer } from '../src/lib/pageFacts.ts';
 import { checkedText, fmtEventDate } from '../src/lib/eventText.ts';
 import { licenceShort } from '../src/lib/licence.ts';
 import { fig as figText, pct } from '../src/lib/figureText.ts';
 import { dataCheck } from './pages-checks.mjs';
+import { pngSize } from './validate-pages.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '../..');
@@ -164,6 +165,36 @@ test('every page has one h1, a title, a description of 50 to 200 characters, a c
     for (const k of FORBIDDEN_LD) assert.ok(!keys.includes(k), `${where}: JSON-LD has ${k}`);
     assert.equal(ld['@graph'].find((n) => n['@type'] === 'WebPage').url, canonical);
   }
+});
+
+test('every page and every list gives a shared link the preview of the atlas: the picture with its absolute address, type, size and words, and the card, each tag once and as index.html has it', () => {
+  const tag = (html, by, key) => [...html.matchAll(/<meta\b[^>]*>/g)].map((m) => m[0]).filter((t) => t.includes(`${by}="${key}"`)).map((t) => decode(/content="([^"]*)"/.exec(t)[1]));
+  const want = PREVIEW_TAGS.map(([by, key]) => [by, key, tag(site.html, by, key)]);
+  assert.deepEqual(PREVIEW_TAGS.map(([, key]) => key), ['og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card', 'twitter:image', 'twitter:image:alt']);
+  for (const [, key, values] of want) assert.ok(values.length === 1 && values[0].trim(), `index.html has ${key} once`);
+  // what the tags say is the picture that the build publishes
+  const of = Object.fromEntries(want.map(([, key, values]) => [key, values[0]]));
+  const size = pngSize(fs.readFileSync(path.join(pub, 'og.png')));
+  assert.equal(of['og:image'], `${CANONICAL}og.png`);
+  assert.deepEqual([of['og:image:type'], of['og:image:width'], of['og:image:height']], ['image/png', String(size.w), String(size.h)]);
+  assert.deepEqual(size, { w: 1200, h: 630 });
+  assert.equal(of['twitter:card'], 'summary_large_image');
+  assert.equal(of['twitter:image'], of['og:image']);
+  let checked = 0;
+  for (const [file, html] of built.files) {
+    if (!file.endsWith('.html')) continue;
+    const head = html.slice(0, html.indexOf('</head>'));
+    for (const [by, key, values] of want) assert.deepEqual(tag(head, by, key), values, `${file}: ${key}`);
+    checked++;
+  }
+  assert.equal(checked, built.pages.length + built.lists.length, 'every document of the run was read');
+  console.log(`preview of a shared link: ${checked} pages read (${built.pages.length} pages and ${built.lists.length} lists)`);
+  // an index.html that lost a tag: the pages are written without it (the validator refuses them), and words with an ampersand are not escaped twice
+  const less = buildPages({ ...site, html: site.html.replace(/<meta property="og:image" [^>]*>/, '').replace(/(<meta property="og:image:alt" content=")[^"]*/, '$1Sea lanes &amp; ports') });
+  assert.equal(less.files.size, built.files.size);
+  const one = less.files.get('commodity/copper/index.html') ?? [...less.files.values()][0];
+  assert.deepEqual(tag(one, 'property', 'og:image'), []);
+  assert.match(one, /<meta property="og:image:alt" content="Sea lanes &amp; ports">/);
 });
 
 test('a page holds no script but its JSON-LD, no event attribute, no font, no image and no outside stylesheet', () => {
@@ -384,7 +415,7 @@ test('no figure is typed in the template: what a page says outside the words of 
 // ---------------------------------------------------------------- the fixed words
 
 function madeCtx(reg = {}) {
-  return { name: 'Made Site', canonical: 'https://example.invalid/site/', icons: [{ rel: 'icon', href: './favicon.svg', type: 'image/svg+xml' }], themeColor: undefined, tokens: readTokens(site.css, PAGE_TOKENS), registry: reg };
+  return { name: 'Made Site', canonical: 'https://example.invalid/site/', icons: [{ rel: 'icon', href: './favicon.svg', type: 'image/svg+xml' }], themeColor: undefined, preview: [], tokens: readTokens(site.css, PAGE_TOKENS), registry: reg };
 }
 function madePage(over = {}) {
   const facts = {

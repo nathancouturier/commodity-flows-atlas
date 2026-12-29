@@ -16,7 +16,7 @@ import { atlasKind, fig as fmtFig, fmt, pct, FAMILY_LABEL, SEGMENT_LABEL, SHARE_
 import { licenceAllows, licenceShort } from './licence.ts';
 import { GROUP_LABEL, LANE_GROUPS } from './laneGroups.ts';
 import { isLinkOnly } from './linkOnly.ts';
-import { pageTables } from './commodityTables.ts';
+import { pageTables, type Table } from './commodityTables.ts';
 import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
 
 // ---------------------------------------------------------------- the licence rule
@@ -662,10 +662,16 @@ const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] a
 const TABLES = ['production', 'exports', 'imports'] as const;
 /** Rows of a table a page prints: the largest five. */
 const TOP_ROWS = 5;
+/**
+ * The tables of a kind whose rows a page prints: the first, as the app opens it. When the rule leaves that one's source out (GIIGNL's ranking of the LNG exporters), its rows
+ * are counted as left out and the main table of the kind stands in its place, under its own title ("Exporters (customs data)").
+ */
+const printedTables = (ts: Table[], k: string, sources: Registry): Table[] =>
+  ts.filter((t, i) => i === 0 || (t.key === k && !!sourceReason(ts[0].data.s, sources)));
 
 /**
  * The facts of a commodity page: the tiles of its summary with the app's labels, and the five largest rows of its production, exports
- * and imports tables, each with publisher and year; the passages and vessel classes that carry it, as links. Null when the commodity
+ * and imports tables (printedTables), each with publisher and year; the passages and vessel classes that carry it, as links. Null when the commodity
  * has no description or its name is too long for a description.
  */
 export function commodityFacts(index: CommodityMeta, file: CommodityData | null | undefined, sources: Registry, cat: Catalog = {}): PageFacts | null {
@@ -698,9 +704,7 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
   }
   if (d) {
     const tables = pageTables(d, id);
-    for (const k of TABLES) {
-      const t = tables.kinds[k][0];
-      if (!t) continue;
+    for (const t of TABLES.flatMap((k) => printedTables(tables.kinds[k], k, sources))) {
       const kind = atlasKind(t.data);
       t.data.rows.slice(0, TOP_ROWS).forEach((r, i) => {
         const s = r.s ?? t.data.s;

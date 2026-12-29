@@ -26,7 +26,7 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object'
 
 /**
  * ok, stale, failing: from the dates and the failure count. retrying: no check has succeeded yet and the runs of its own that
- * failed (those dropped as a whole left out) are fewer than the alert threshold. manual: the source is fetched by hand on
+ * failed (those whose data were dropped left out) are fewer than the alert threshold. manual: the source is fetched by hand on
  * purpose, so a failed scheduled check is not a fault. unconfigured: an optional series that needs a key nobody set.
  */
 export type Health = 'ok' | 'retrying' | 'stale' | 'failing' | 'manual' | 'unconfigured';
@@ -55,7 +55,7 @@ export interface Freshness {
   health: Health;
   /** why the row is stale or failing, in plain words */
   why?: string;
-  /** the last scheduled check did not complete, and the runs of its own that failed (those dropped as a whole left out) are below the alert threshold */
+  /** the last scheduled check did not complete, and the runs of its own that failed (those whose data were dropped left out) are below the alert threshold */
   retrying: boolean;
 }
 
@@ -231,7 +231,8 @@ function clean(raw: RawStatus, now: number): StatusView {
     const checked = str(e.last_success);
     const dataTo = str(e.data_to);
     const fails = count(e.consecutive_failures, 0);
-    // the failures of the source itself: the runs whose update was dropped as a whole (`discards`) do not count towards the threshold
+    // the failures of the source itself: the runs whose new data were dropped (`discards`: refused by the data checks, or not pushed) do not count
+    // towards the threshold
     const own = fails - count(e.discards, 0);
     const limit = count(e.alert_after, 3);
     let health: Health = 'ok';
@@ -241,7 +242,7 @@ function clean(raw: RawStatus, now: number): StatusView {
       why = 'New versions are fetched by hand, because the publisher can refuse automated downloads. The site keeps the last good data.';
     } else if (own >= limit) {
       health = 'failing';
-      why = `The last ${fails} scheduled checks did not complete. The site keeps the last good data.`;
+      why = `The last ${fails === 1 ? 'scheduled check' : `${fails} scheduled checks`} did not complete. The site keeps the last good data.`;
     } else if (!checked && fails > 0) {
       health = 'retrying';
     } else if ((!checked && fails === 0) || (checked && ageDays(checked, now) > t.maxAge)) {

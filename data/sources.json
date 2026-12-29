@@ -360,22 +360,22 @@
  {
   "id": "company-reports",
   "name": "Company reports (the dated document linked on each entry)",
-  "publisher": "Each company: annual reports, production reports, results releases",
+  "publisher": "Each company: annual reports, production reports, results releases, fleet lists and other pages of its own site",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/pipeline/companies/README.md",
   "licence": "Per company; facts cited with a link (terms to be confirmed)",
   "update": "annual",
   "access": "Documents read by hand, cited per entry (url)",
-  "use": "Company lists (producers, processors, traders, shipping companies) and infrastructure assets: production, capacity, traded volume and fleet figures"
+  "use": "Company lists (producers, processors, traders, shipping companies, charterers, shipbrokers) and infrastructure assets: production, capacity, traded volume and fleet figures"
  },
  {
   "id": "trade-press",
   "name": "Trade press (see the page linked on each asset)",
-  "publisher": "Trade press and news agencies: Mining.com, Kitco, Mining Technology, Oil & Gas Journal, S&P Global, Statista, Interfax, World Nuclear News, Katadata, AquaBridge Shipping, Hellenic Shipping News, Marine Insight, Africa Ports & Ships, Shanghai Metals Market, Mysteel, MundoMaritimo, GMK Center and others",
+  "publisher": "Trade press and news agencies: Mining.com, Kitco, Mining Technology, Oil & Gas Journal, S&P Global, Statista, Interfax, World Nuclear News, Katadata, AquaBridge Shipping, TradeWinds, gCaptain, Hellenic Shipping News, Marine Insight, Africa Ports & Ships, Shanghai Metals Market, Mysteel, MundoMaritimo, GMK Center, UkrAgroConsult, Macao News and others; releases of a company's partners: Lloyd's Register, Poten & Partners, ZeroNorth",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/pipeline/infrastructure/README.md",
   "licence": "Press articles; facts cited with a link (terms to be confirmed)",
   "update": "continuous",
   "access": "Web pages, cited per entry (url)",
-  "use": "Company and asset figures, and events, where no operator page was reachable; the slower speed of two standard vessels of the voyage calculator; the ports of the lanes that a page names for a cargo"
+  "use": "Company and asset figures, and events, where no page of the company or the operator could be read or gave the fact with its date; the slower speed of two standard vessels of the voyage calculator; the ports of the lanes that a page names for a cargo"
  },
  {
   "id": "wikipedia",
@@ -452,10 +452,10 @@
   "name": "GIIGNL Annual Report 2026 (2025 data)",
   "publisher": "GIIGNL (International Group of LNG Importers)",
   "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf",
-  "licence": "Public PDF, (c) GIIGNL; one world total and the order the report gives are cited, with attribution, and none of its country tables is copied. Page 2 of the report: \"Reproduction of the contents of this publication in any manner whatsoever is prohibited without prior consent of the copyright owners.\"",
+  "licence": "Public PDF, (c) GIIGNL; cited as facts, with attribution: the world totals, the ten largest exporters of 2025 and the capacities of the terminals of the infrastructure layer. No other row of its country tables is copied. Page 2 of the report: \"Reproduction of the contents of this publication in any manner whatsoever is prohibited without prior consent of the copyright owners.\"",
   "update": "Annual (2026 edition covers calendar 2025, with some 2026 events)",
-  "access": "Public PDF report, read by hand",
-  "use": "World LNG trade in 2025 and 2024, the United States as the largest exporter, and LNG liquefaction and regasification capacities"
+  "access": "Public PDF report, read by hand (the ten largest exporters and the world total of 2025: page 11 of the PDF, read in December 2026)",
+  "use": "World LNG trade in 2025 and 2024, the ten largest exporters of 2025 (the ranking of the LNG page), and LNG liquefaction and regasification capacities"
  },
  {
   "id": "wikipedia-vessel-classes",

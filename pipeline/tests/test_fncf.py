@@ -345,6 +345,37 @@ def _released_routes():
     return load(FIXTURES, "released_routes_digest.json")
 
 
+class WestAfrica(unittest.TestCase):
+    """The words "West Africa" stand for the coast from Dakar to Douala, and Morocco is named (audit of the nineteenth release)."""
+    COAST = {"SEN", "GMB", "GNB", "GIN", "SLE", "LBR", "CIV", "GHA", "TGO", "BEN", "NGA", "CMR", "CPV"}
+
+    def test_the_zone_holds_the_ports_from_dakar_to_douala_only(self):
+        import ports as P
+        rows = [(iso, r.code) for iso, rs in P.G.items() for r in rs if P.zone_of(r.code) == "waf"]
+        self.assertGreater(len(rows), 10)
+        self.assertEqual(sorted({iso for iso, _ in rows} - self.COAST), [])
+        self.assertNotIn("CMKBI", {c for _, c in rows})  # Kribi lies south of Douala
+        for code, zone in (("MAJFL", "morocco"), ("CMKBI", "c-africa")):
+            self.assertEqual(P.zone_of(code), zone)
+
+    def test_a_route_named_west_africa_ends_there_and_no_route_name_hides_morocco(self):
+        import ports as P
+        n = 0
+        for r in load(DATA, "freight", "routes.json"):
+            if not r.get("generated"):
+                continue
+            words = r["id"].split("-")
+            for side in ("from", "to"):
+                if r[side]["region"] == "West Africa":
+                    n += 1
+                    self.assertIn("waf", words, r["id"])
+                    ports = {p for p in r[side]["ports"]}
+                    self.assertFalse(ports & {"Jorf Lasfar", "Casablanca", "Nouakchott", "Nouadhibou", "Luanda", "Pointe Noire", "Kribi"}, r["id"])
+        self.assertGreater(n, 5)
+        named = {r["name"] for r in load(DATA, "freight", "routes.json")}
+        self.assertIn("Phosphoric acid: Morocco to India and Pakistan, west coast", named)
+
+
 class F5ReleasedRoutes(unittest.TestCase):
     # the generated routes of the twenty-second release that end, with the reason: the ports of the largest pair moved to another zone when they were read again on
     # their own pages (December 2026), so the trade has a route under another id; or the mode of the pairs is no longer known
@@ -353,6 +384,10 @@ class F5ReleasedRoutes(unittest.TestCase):
         "gen-nickel-fe-sea-n-china": ("the page of the port of Ningde names the ferro-nickel of Indonesia", "gen-nickel-fe-sea-e-china"),
         "gen-rapeseed-oil-nw-europe-nw-europe": ("between two mainland countries of the EU, no statistic says what part of the oil sails", "gen-rapeseed-oil-nw-europe-r-europe"),
         "gen-ammonium-nitrate-limestone-baltic-r-europe": ("most of its pairs are two mainland countries of the EU, where no statistic says what part sails", None),
+        # the zone West Africa is the coast from Dakar to Douala: Morocco has a zone of its own, and its corridors another id
+        **{f"gen-{a}waf{b}": ("the ports are those of Morocco, which is no longer in the zone West Africa", f"gen-{a}morocco{b}")
+           for a, b in (("ammonia-meg-", ""), ("monoammonium-phosphate-", "-ecsa"), ("npk-two-nutrient-", "-red-sea"), ("phosphoric-acid-", "-wc-india"),
+                        ("sulphur-meg-", ""), ("superphosphates-", "-ecsa"))},
     }
 
     def test_every_released_route_is_there_but_those_that_ended_with_their_ports(self):

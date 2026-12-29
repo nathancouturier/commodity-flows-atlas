@@ -809,17 +809,19 @@ class TheMessageOfAFailedCheck(Stopped):
         doc["u"] = "t"
         TMT.dump_json(path, doc)
 
-    def test_the_validator_prints_its_errors_before_its_standing_warning(self):
+    def test_a_run_that_passes_prints_no_warning_and_a_refused_one_opens_on_its_error(self):
+        """The one standing warning, on the lane ports with no source page, is an error since the ports of the lanes were read one by one: a run that passes says OK
+        and nothing else, and the validator still ends in its errors."""
         ok = self.run_validator()
         self.assertEqual(ok.returncode, 0, ok.stderr)
-        self.assertIn("lane ports have no source yet", ok.stderr, "the standing warning is still printed on a run that passes")
+        self.assertEqual(ok.stderr.strip(), "")
         self.assertEqual(ok.stdout.strip(), "freight OK")
         self.corrupt()
         bad = self.run_validator()
         self.assertEqual(bad.returncode, 1)
         lines = bad.stderr.strip().splitlines()
         self.assertTrue(lines[0].startswith("freight/lanes-monthly/crude-oil.json: u is"), lines[0])
-        self.assertTrue(any("lane ports have no source yet" in ln for ln in lines[1:]), "the warning is still printed, after the errors")
+        self.assertFalse(any("lane ports" in ln for ln in lines), bad.stderr[-500:])
 
     def test_a_warning_that_a_later_check_prints_does_not_come_first_either(self):
         source = text("web", "scripts", "validate-freight.mjs")
@@ -837,12 +839,11 @@ class TheMessageOfAFailedCheck(Stopped):
         self.assertTrue(lines[0].startswith("freight/lanes-monthly/crude-oil.json:"), lines[0])
         self.assertTrue(any("a warning of a check that does not exist yet" in ln for ln in lines))
 
-    def test_validate_data_prints_the_warning_and_passes_as_before(self):
+    def test_validate_data_passes_and_prints_no_warning_on_the_lane_ports(self):
         data = os.path.join(ROOT, "data")
         v = subprocess.run(["node", os.path.join(ROOT, "web", "scripts", "validate-data.mjs")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(v.returncode, 0, v.stderr[-500:])
-        self.assertIn("freight: ", v.stderr)
-        self.assertIn("lane ports have no source yet", v.stderr)
+        self.assertNotIn("lane ports", v.stderr)
         self.assertTrue(os.path.isdir(data))
 
     def test_the_step_records_the_first_error_of_the_validator_and_not_its_warning(self):
@@ -957,7 +958,8 @@ class TheCeilingOnAMonthlyFile(Stopped):
 
 
 class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
-    """"Accept large moves" reaches the step: the step and the finish step carry the same DATA_GUARD expression; nothing else of the workflow moved."""
+    """"Accept large moves" reaches the step: the three steps that run the guard (the update, which judges its sources one at a time, this one and the
+    finish step) carry the same DATA_GUARD expression, and no other step reads the input."""
 
     @classmethod
     def setUpClass(cls):
@@ -965,9 +967,10 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
         cls.all_steps = steps_as_text(cls.source)
         cls.steps = {s["id"]: s for s in cls.all_steps if s.get("id")}
 
-    def test_the_two_steps_carry_the_same_expression(self):
-        monthly, finish = self.steps["monthly"], self.steps["finish"]
+    def test_the_three_steps_carry_the_same_expression(self):
+        update, monthly, finish = self.steps["update"], self.steps["monthly"], self.steps["finish"]
         self.assertEqual(finish["env"], {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"})
+        self.assertEqual(update["env"], finish["env"])
         self.assertEqual(monthly["env"], finish["env"])
         self.assertEqual(monthly["run"], "python pipeline/trade/update_monthly_trade.py")
         self.assertEqual(monthly["continue-on-error"], "true")
@@ -977,7 +980,7 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
         # every step of the job, with an id or without one, by its own lines
         self.assertGreater(len(self.all_steps), len(self.steps))
         for step in self.all_steps:
-            if step.get("id") not in ("monthly", "finish"):
+            if step.get("id") not in ("update", "monthly", "finish"):
                 self.assertNotIn("DATA_GUARD", "\n".join(step["lines"]), step.get("id") or step.get("name"))
 
     def test_a_yaml_reader_reads_the_same_steps_as_the_text_reading(self):

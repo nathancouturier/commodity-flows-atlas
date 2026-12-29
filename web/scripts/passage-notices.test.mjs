@@ -1,7 +1,7 @@
 /**
  * The official notices of the passage pages (data/freight/passage-notices.json, written by pipeline/freight/build_passage_notices.py; ChokepointView.tsx):
- * the page fetches the file when a passage opens, never at the start, prints each notice with the date of its page, its sentence and the page's line (`PagesLine`),
- * and draws nothing while the file loads or for a passage that has no record. No table, no chart, no CSV action, no control. The data file holds no figure in a
+ * the page fetches the file when a passage opens, never at the start, prints each notice with the date of its page, its sentence and the page's line (`PagesLine`)
+ * in a block folded to its title, and has no such block for a passage that has no record. No table, no chart, no CSV action, no control. The data file holds no figure in a
  * `link` text and none of the words that read as a present state. `node --test web/scripts/passage-notices.test.mjs`
  *
  * Mutations caught: `loadPassageNotices` called at the start (the list of the first view, or any file but the page, asks for the file: tests 3 and 4); the section drawn
@@ -20,7 +20,7 @@ const src = (rel) => fs.readFileSync(path.join(here, '../src', rel), 'utf8');
 const data = (rel) => JSON.parse(fs.readFileSync(path.join(here, '../../data', rel), 'utf8'));
 const view = src('components/views/ChokepointView.tsx');
 const body = view.slice(view.indexOf('export default function ChokepointView'));
-const section = body.slice(body.indexOf('<Section title="Official notices">'), body.indexOf('{/* the estimates in their new form'));
+const section = body.slice(body.indexOf('<Section title="Official notices" fold={fold}>'), body.indexOf('{/* the estimates in their new form'));
 
 test('the view reads the file inside the view and prints each notice with the date of its page, its sentence and the line of the page', () => {
   assert.match(view, /import \{[^}]*\bloadPassageNotices\b[^}]*\} from '..\/..\/lib\/freight';/);
@@ -35,12 +35,12 @@ test('the view reads the file inside the view and prints each notice with the da
 });
 
 test('the section is drawn after "Published flows" and before the estimates, and not without a record: no placeholder, no table, no chart, no control', () => {
-  const flows = body.indexOf('<Section title="Published flows">');
-  const notices = body.indexOf('<Section title="Official notices">');
+  const flows = body.indexOf('<Section title="Published flows" fold={fold}>');
+  const notices = body.indexOf('<Section title="Official notices" fold={fold}>');
   const estimates = body.indexOf('{/* the estimates in their new form');
   assert.ok(flows > 0 && flows < notices && notices < estimates, 'the order of the blocks');
   // the condition: a loaded file with at least one record for this passage (while it loads, `notices` is undefined; a file that cannot be read gives null)
-  assert.match(body, /\{notices\?\.\[cp\.id\] && notices\[cp\.id\]\.length > 0 && \(\s*<Section title="Official notices">/);
+  assert.match(body, /\{notices\?\.\[cp\.id\] && notices\[cp\.id\]\.length > 0 && \(\s*<Section title="Official notices" fold=\{fold\}>/);
   for (const bad of ['Skeleton', 'Placeholder', 'CsvAction', 'TimeChart', '<table', '<button', '<input', '<select', 'onClick', 'downloadCsv', 'toCsv']) assert.ok(!section.includes(bad), `the block holds ${bad}`);
 });
 

@@ -105,6 +105,15 @@ test('a run whose update was dropped as a whole does not count towards the thres
   assert.equal((await row(KEY, failed(4, { discards: 1 }))).health, 'failing');
 });
 
+test('a monthly source that the job took alone: refused by the data checks it did not complete, broken by a builder it is failing after one check', async () => {
+  // pipeline/annual/update_annual.py takes the sources one at a time and records either with a threshold of one
+  const good = { consecutive_failures: 1, alert_after: 1, last_success: '2026-11-25T19:30:00Z', data_to: '2026-11-20', state: {} };
+  const refused = await row(KEY, { ...good, discards: 1 });
+  assert.deepEqual([refused.health, refused.retrying], ['ok', true]);
+  const broken = await row(KEY, good);
+  assert.deepEqual([broken.health, broken.why], ['failing', 'The last scheduled check did not complete. The site keeps the last good data.']);
+});
+
 // ---- monthly sources: the table of cases that pipeline/common/staleness.py is run over too (pipeline/tests/test_update_jobs.py)
 const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
 const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;

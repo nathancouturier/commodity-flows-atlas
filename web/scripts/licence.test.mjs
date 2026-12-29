@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { licenceAllows, licenceShort } from '../src/lib/licence.ts';
+import { licenceAllows, licenceForbids, licenceShort } from '../src/lib/licence.ts';
 
 // the texts the rule is written for
 assert.equal(licenceAllows('Public domain (US Government)'), true);
@@ -67,6 +67,15 @@ for (const s of registry) {
 }
 // the World Nuclear Association table is one that is not offered
 assert.ok(refused.includes('wna'));
+// the publishers whose refusal the registry quotes with nothing left to confirm: under their figures the line reads "do not allow it", and under every other source without a
+// permission "not confirmed". UN Comtrade's monthly figures quote a refusal too, but their text says that its terms are to be confirmed
+assert.deepEqual(registry.filter((s) => licenceForbids(s.licence)).map((s) => s.id).sort(), ['giignl-2026', 'icsg', 'igu-lng-report-2026', 'ilzsg', 'worldsteel']);
+for (const s of registry) assert.ok(!(licenceForbids(s.licence) && licenceAllows(s.licence)), s.id);
+assert.equal(licenceForbids(registry.find((s) => s.id === 'wna').licence), false);
+assert.equal(licenceForbids(''), false);
+assert.equal(licenceForbids(undefined), false);
+const csvAction = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/components/CsvAction.tsx'), 'utf8');
+assert.ok(csvAction.includes("`No download: terms of ${who.join(' and ')} ${termsForbid(props.sources) ? 'do not allow it' : 'not confirmed'}`"));
 // the World Port Index: the terms of the file used were not read, so its figures are cited and never offered as a file, and no text says "public domain" of it
 const wpi = registry.find((s) => s.id === 'nga-wpi');
 assert.ok(wpi && refused.includes('nga-wpi'));

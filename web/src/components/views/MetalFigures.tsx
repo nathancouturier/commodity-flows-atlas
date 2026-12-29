@@ -5,8 +5,9 @@ import type { CommodityData, CommodityHistory, Concentration, HistTable, Ranked,
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
 import { capacityUse } from '../../lib/capacityUse';
+import { allTables, ownTitle, pageTables } from '../../lib/commodityTables';
 import { select } from '../../lib/store';
-import { Section, SourceLine, EstMark, FoldNote } from '../ui';
+import { Section, SourceLine, EstMark, FoldNote, FoldWait } from '../ui';
 import '../../styles/metal-figures.css';
 import { CsvAction } from '../CsvAction';
 import { downloadTradeValue, downloadYears } from '../../lib/blockCsv';
@@ -42,6 +43,9 @@ export function shortKey(d: CommodityData, key: string): string {
   const basis = (key === 'exports' || key === 'imports' ? d[key]?.basis : undefined)?.replace(/,?\s*gross weight$/i, '').trim();
   // a capacity table keeps the status in its label ("Liquefaction capacity (operating)"): two rows would otherwise read the same, and a mouse-over title is not on a phone
   if (x && /-capacity$/.test(key)) return x.title.split(' — ')[0];
+  // a main trade table under a ranking of another source keeps the words that tell the two rows apart ("Exporters (customs data)")
+  const own = ownTitle(d.labels?.[key as 'exports' | 'imports']);
+  if (own) return own;
   // "Production" beside a row of "Top producers" (the same production on another basis, as potash chloride and K2O content): each label says its basis
   const producers = (e: { key: string; title: string }) => /^Top producers\b/.test(e.title) && !!d.concentration?.[e.key];
   if (key === 'production' && d.production?.basis && d.extra?.some(producers)) return `Production, ${d.production.basis}`;
@@ -53,8 +57,8 @@ const SIDE_WORD: Record<string, string> = { exports: 'Exporters', imports: 'Impo
 
 /** The title of a table by its key: the page's own words for the main ones, the title of an extra table otherwise. */
 function tableTitle(d: CommodityData, key: string): string {
-  const x = d.extra?.find((e) => e.key === key);
-  if (x) return x.title;
+  const title = d.extra?.find((e) => e.key === key)?.title ?? ownTitle(d.labels?.[key as 'exports' | 'imports']);
+  if (title) return title;
   const base: Record<string, string> = { production: 'Production', refinery: 'Refinery / smelter output', reserves: 'Reserves', exports: 'Exporters', imports: 'Importers' };
   const basis = (d as unknown as Record<string, Ranked | undefined>)[key]?.basis;
   return basis && key !== 'refinery' ? `${base[key] ?? key} — ${basis}` : (base[key] ?? key);
@@ -64,16 +68,22 @@ function tableTitle(d: CommodityData, key: string): string {
 function UsgsYears({ d, hist, color }: { d: CommodityData; hist: CommodityHistory; color?: string }) {
   const keys = Object.entries(hist.t).filter(([, h]) => h.s === 'usgs-mcs' && h.years.length === 2).map(([k]) => k);
   if (!keys.length) return null;
+  // what the two years are and what the mark means: tables that say the same have it once, under the first of them
+  const notes = keys.map((k) => {
+    const { years: [a, b], yl: [was = '', now = ''] = [] } = hist.t[k];
+    // the second year says what the first one says, and more: it is said for both
+    return `${now.startsWith(was) ? `${a} and ${b}: ${now}` : `${a}: ${was}; ${b}: ${now}`}. "e": a value USGS marks as estimated`;
+  });
   return (
     <Section fold latest title="Two years of USGS figures">
-      {keys.map((k) => (
-        <YearsTable key={k} commodity={commodityMeta(d.id)?.name ?? d.id} title={tableTitle(d, k)} h={hist.t[k]} color={color} />
+      {keys.map((k, i) => (
+        <YearsTable key={k} commodity={commodityMeta(d.id)?.name ?? d.id} title={tableTitle(d, k)} h={hist.t[k]} color={color} note={notes.indexOf(notes[i]) === i ? notes[i] : ''} />
       ))}
     </Section>
   );
 }
 
-function YearsTable({ commodity, title, h, color }: { commodity: string; title: string; h: HistTable; color?: string }) {
+function YearsTable({ commodity, title, h, color, note }: { commodity: string; title: string; h: HistTable; color?: string; note: string }) {
   const [all, setAll] = useState(false);
   const rows = useMemo(
     () => Object.entries(h.c).map(([c, v]) => ({ c, v })).sort((a, b) => (b.v[1] ?? b.v[0] ?? 0) - (a.v[1] ?? a.v[0] ?? 0)),
@@ -147,7 +157,7 @@ function YearsTable({ commodity, title, h, color }: { commodity: string; title: 
         )}
         <CsvAction sources={[h.s]} onClick={() => downloadYears(commodity, title, h)} title="Both years of every row of this table, with the source's estimate marks and licence, as a CSV file" />
       </div>
-      <SourceLine s={h.s} y={`${h.years[0]} and ${h.years[1]}`} n={`${h.u} · ${h.years[0]}: ${h.yl?.[0] ?? ''}; ${h.years[1]}: ${h.yl?.[1] ?? ''}. "e": a value USGS marks as estimated`} />
+      <SourceLine s={h.s} y={`${h.years[0]} and ${h.years[1]}`} n={[h.u, note].filter(Boolean).join(' · ')} />
     </div>
   );
 }
@@ -158,6 +168,7 @@ function CapacityUse({ d, hist, color }: { d: CommodityData; hist?: CommodityHis
   const cap = d.extra?.find((e) => e.key === 'capacity')?.table;
   const use = capacityUse(d.production, cap);
   // the values USGS marks "Estimated." are read from the series of the two tables, which carry the marks: without it the figures would go unmarked
+  if (use && hist === undefined) return <FoldWait />;
   if (!use || !hist?.t.production || !hist.t.capacity) return null;
   const idx = (k: 'production' | 'capacity') => hist.t[k].years.indexOf(Number(use.y));
   const est = (k: 'production' | 'capacity', c: string) => idx(k) >= 0 && !!hist.t[k].srcEst?.[c]?.includes(idx(k));
@@ -384,9 +395,11 @@ function usYears(u: UsFigures): string {
 function UnitedStates({ d }: { d: CommodityData }) {
   const u = d.us;
   if (!u || (!u.consumption?.length && !u.reliance?.length)) return null;
+  // a definition that several figures share (platinum, palladium) stands once, under the last of them
+  const defined = u.consumption?.map((c) => c.n) ?? [];
   return (
     <Section fold latest title="United States, as USGS states it">
-      {u.consumption?.map((c) => (
+      {u.consumption?.map((c, i) => (
         <div class="mf-us" key={c.label}>
           <div class="mf-us-k">{c.label}</div>
           <div class="mf-us-v num">
@@ -397,7 +410,7 @@ function UnitedStates({ d }: { d: CommodityData }) {
               </span>
             ))}
           </div>
-          {c.n && <FoldNote class="mf-us-n" text={c.n} />}
+          {c.n && defined.lastIndexOf(c.n) === i && <FoldNote class="mf-us-n" text={`${defined.indexOf(c.n) < i ? 'Each figure: ' : ''}${c.n}`} />}
         </div>
       ))}
       {u.reliance?.map((r) => (
@@ -412,17 +425,20 @@ function UnitedStates({ d }: { d: CommodityData }) {
           {r.src && <div class="mf-us-n">Main import sources{r.srcYears ? `, ${r.srcYears}` : ''}: {r.src}</div>}
         </div>
       ))}
-      <SourceLine s={u.s} y={usYears(u)} n="published figures, as the Mineral Commodity Summaries state them (apparent consumption: its own definition, given under each figure)" />
+      <SourceLine s={u.s} y={usYears(u)} n="published figures, as the Mineral Commodity Summaries state them (apparent consumption: its own definition, given with the figures)" />
     </Section>
   );
 }
 
 export function MetalFigures({ id, d, hist, color }: { id: string; d: CommodityData; hist?: CommodityHistory | null; color?: string }) {
   const metal = commodityMeta(id)?.family === 'metals';
+  // a page with a table of USGS has the block of its two years: its line is kept while the series by year loads
+  const usgs = hist === undefined && allTables(pageTables(d, id)).some((t) => t.data.s === 'usgs-mcs');
   return (
     <>
       <ReferenceBlocks id={id} />
       {hist && <UsgsYears d={d} hist={hist} color={color} />}
+      {usgs && <FoldWait />}
       <CapacityUse d={d} hist={hist} color={color} />
       {metal && <TradeValue d={d} color={color} />}
       <ConcentrationBlock d={d} />

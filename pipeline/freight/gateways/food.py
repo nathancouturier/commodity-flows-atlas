@@ -137,9 +137,9 @@ G = {
          "Zone 4: containers, cement, coal, fertilizers and general cargo; Zone 1: general cargo"),
     ],
     "MAR": [
-        ("MAJFL", "waf", ("fert",), "load", "wikipedia", W + "Jorf_Lasfar",
+        ("MAJFL", "morocco", ("fert",), "load", "wikipedia", W + "Jorf_Lasfar",
          "harbour equipped for the export of phosphate rock; fertilizer and petrochemical factories in the industrial zone"),
-        ("MACAS", "waf", ("box",), "both", "wikipedia", W + "Port_of_Casablanca",
+        ("MACAS", "morocco", ("box",), "both", "wikipedia", W + "Port_of_Casablanca",
          "container port; facilities for phosphate shipping"),
     ],
     "ROU": [

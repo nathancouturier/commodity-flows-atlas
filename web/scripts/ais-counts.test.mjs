@@ -42,6 +42,21 @@ test('every view that prints a PortWatch count says "seen on AIS" beside it and 
   assert.deepEqual(prints.filter((f) => !(f in views) && !noView.includes(f)).sort(), [], 'a file that prints a passage count and is not listed here');
 });
 
+test('the passage page prints the sentence with its count once: in the banner above the key figures, or under the count where no single banner holds it', () => {
+  const view = src('components/views/ChokepointView.tsx');
+  assert.match(view, /const banners = alerts\.filter\(\(a\) => a\.chokepoints\.includes\(cp\.id\)\);/);
+  assert.match(view, /const saidAbove = banners\.length === 1 && banners\[0\]\.measures\.some\(\(m\) => m\.chokepoint === cp\.id && m\.ais\);/);
+  assert.match(view, /<Kpi label=\{trafficLabel\(traffic, 'Ships seen on AIS', counter\)\} f=\{traffic\} note=\{\[traffic\.n, saidAbove \? null : cp\.ais\?\.text\]/);
+  // the banners stand directly above the tiles, and the page waits for them: the count is never on screen without the sentence
+  assert.match(view, /<AlertBanners chokepoints=\{\[cp\.id\]\} \/>\n[^\n]*\n\s*\{\(countsShips \|\| cp\.trafficRef \|\| periods\.length > 0\) && \(\n\s*<div class="kpis">/);
+  assert.match(view, /if \(!catalogueSettled\.value \|\| !alerts \|\| /);
+  // a passage has the sentence whether its count stands in one banner (which prints it, above), in several (they fold to a line) or in none
+  for (const c of chokepoints.filter((x) => x.ais && x.traffic)) {
+    const of = data('freight/alerts.json').filter((a) => a.chokepoints.includes(c.id));
+    for (const m of of.flatMap((a) => a.measures).filter((x) => x.chokepoint === c.id)) assert.equal(m.ais, c.ais.text, c.id);
+  }
+});
+
 test('the count comes after the oil flow of the EIA in the banner', () => {
   const card = src('components/ui.tsx').match(/function AlertCard\([\s\S]*?\n\}\n/)[0];
   assert.ok(card.indexOf('<FlowLine m={first} />') > 0 && card.indexOf('<FlowLine m={first} />') < card.indexOf('<PassageFigure m={first} chip='));

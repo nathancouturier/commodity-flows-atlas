@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { allTables, coverText, pageTables, tableLabel } from '../src/lib/commodityTables.ts';
+import { KINDS, allTables, coverText, ownTitle, pageTables, tableLabel } from '../src/lib/commodityTables.ts';
 
 const page = (id) => {
   const d = JSON.parse(readFileSync(new URL(`../../data/commodities/${id}.json`, import.meta.url), 'utf8'));
@@ -14,16 +14,22 @@ const page = (id) => {
 };
 const all = (id, lead = 'Series by year of') => coverText(page(id), lead, lead);
 
+test('the kinds are named in the order of the page: the exporters and the importers first', () => {
+  assert.deepEqual([...KINDS], ['exports', 'imports', 'production', 'consumption', 'reserves']);
+  const keys = page('crude-oil').map((t) => t.key);
+  assert.deepEqual(keys.filter((k) => KINDS.includes(k)), KINDS.filter((k) => keys.includes(k)));
+});
+
 test('barley, wheat, sorghum, corn, soybeans, sunflower, rapeseed, coffee: the EU member states and stocks are not kinds', () => {
-  assert.equal(all('barley'), 'Series by year of production, consumption, exporters and importers, and of the EU member states and ending stocks');
-  assert.equal(all('coffee', 'Tables of'), 'Tables of production, consumption, exporters and importers, and of the EU member states and ending stocks');
+  assert.equal(all('barley'), 'Series by year of exporters, importers, production and consumption, and of the EU member states and ending stocks');
+  assert.equal(all('coffee', 'Tables of'), 'Tables of exporters, importers, production and consumption, and of the EU member states and ending stocks');
   for (const id of ['barley', 'sorghum', 'coffee', 'rice', 'sugar', 'palm-oil', 'soyoil', 'soymeal']) {
     // only the EU member states and the stocks stand beside the main tables: nothing is said "by kind" or "by product"
     assert.doesNotMatch(all(id), /by kind|by product/, id);
     assert.match(all(id), /and of the EU member states and ending stocks$/, id);
   }
   // wheat, corn, sunflower and rapeseed also have tables of a further product (flour, dregs, oil and meal): they are tables of exporters and importers
-  assert.equal(all('wheat'), 'Series by year of production, consumption, exporters and importers, and of the EU member states and ending stocks');
+  assert.equal(all('wheat'), 'Series by year of exporters, importers, production and consumption, and of the EU member states and ending stocks');
 });
 
 test('pulses: the total tables and the tables of its kinds are tables of exporters and importers', () => {
@@ -32,9 +38,9 @@ test('pulses: the total tables and the tables of its kinds are tables of exporte
 
 test('ferro-alloys, urea, pig iron: tables of further products are not said to split the main one', () => {
   // the USGS ferrosilicon table is the page's production table: it is a table of producers, not of a further product
-  assert.equal(all('ferro-alloys'), 'Series by year of production, exporters and importers');
-  assert.equal(all('urea'), 'Series by year of production, exporters and importers');
-  assert.equal(all('pig-iron'), 'Series by year of production, exporters and importers');
+  assert.equal(all('ferro-alloys'), 'Series by year of exporters, importers and production');
+  assert.equal(all('urea'), 'Series by year of exporters, importers and production');
+  assert.equal(all('pig-iron'), 'Series by year of exporters, importers and production');
 });
 
 test('a short list names the tables as their titles do', () => {
@@ -51,8 +57,34 @@ test('a short list names the tables as their titles do', () => {
   assert.equal(coverText(barley.filter((t) => t.key.startsWith('eu-')), 'In the tables of', 'Tables of'), 'In the tables of EU member states, exports (customs data) and EU member states, imports (customs data)');
 });
 
+test('LNG: the exporters open on GIIGNL\'s ranking, the customs table is under it with a title of its own, and no other page changes its first table', () => {
+  const read = (id) => JSON.parse(readFileSync(new URL(`../../data/commodities/${id}.json`, import.meta.url), 'utf8'));
+  const { exports: ex, imports: im } = pageTables(read('lng'), 'lng').kinds;
+  assert.deepEqual(ex.map((t) => [t.key, t.title, t.data.s, t.data.y]), [['giignl-exports', 'Top exporters, GIIGNL 2025', 'giignl-2026', 2025], ['exports', 'Exporters (customs data)', 'baci', 2024]]);
+  assert.equal(im[0].key, 'imports');
+  // in a list of tables the two have two names
+  const lng = page('lng');
+  assert.equal(tableLabel(lng.find((t) => t.key === 'exports'), lng), 'exporters (customs data)');
+  assert.equal(tableLabel(lng.find((t) => t.key === 'giignl-exports'), lng), 'exporters, GIIGNL 2025');
+  assert.equal(ownTitle('Top exporters'), undefined);
+  assert.equal(ownTitle('EU member states, exports (customs data)'), undefined);
+  // a further table goes first only where the main one is no ranking
+  for (const { id } of read('index')) {
+    const d = read(id);
+    for (const [k, ts] of Object.entries(pageTables(d, id).kinds)) if (d[k] && ts[0]?.key !== k) assert.deepEqual([id, k, d[k].norank], ['lng', 'exports', true]);
+  }
+});
+
+test('what follows the dash of a title stands in brackets in its name', () => {
+  const label = (id, key) => tableLabel(page(id).find((t) => t.key === key), page(id));
+  assert.equal(label('lng', 'lng-liquefaction-operating-capacity'), 'liquefaction capacity (operating, Mtpa, GEM Oct 2026)');
+  assert.equal(label('uranium', 'nuclear-capacity'), 'nuclear generating capacity (GW, EIA 2025)');
+  const idx = JSON.parse(readFileSync(new URL('../../data/commodities/index.json', import.meta.url), 'utf8'));
+  for (const { id } of idx) for (const t of page(id)) assert.doesNotMatch(tableLabel(t, page(id)), /[\u2013\u2014]/, id);
+});
+
 test('chromium: the main tables only', () => {
-  assert.equal(all('chromium'), 'Series by year of production, exporters, importers and reserves');
+  assert.equal(all('chromium'), 'Series by year of exporters, importers, production and reserves');
 });
 
 test('every page: the stocks and the EU member states are named, "by kind" is never said of them, and every kind word is of a table that is there', () => {

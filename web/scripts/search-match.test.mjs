@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TIE_ORDER, distance, groupKinds, matchKind, norm, prepare, rank, score, tokens } from '../src/lib/searchMatch.ts';
+import { TIE_ORDER, distance, groupKinds, isAsk, matchKind, nearest, norm, prepare, rank, score, sought, tokens, unfinished, withCargoes } from '../src/lib/searchMatch.ts';
 import { nameForms } from '../src/lib/companyAssets.ts';
 
 const S = (q, names, codes = [], extra = []) => score(tokens(q), prepare(names, codes, extra));
@@ -16,6 +16,8 @@ assert.equal(norm("Côte d'Ivoire"), 'cote d ivoire');
 assert.equal(norm('  Tubarao – Qingdao '), 'tubarao qingdao');
 assert.equal(norm('TC2_37'), 'tc2 37');
 assert.equal(norm('Curaçao'), 'curacao');
+for (const t of ['Southeast Asia', 'South-East Asia', 'south east asia']) assert.equal(norm(t), 'south east asia');
+assert.equal(norm('Southern Asia'), 'southern asia');
 
 // edit distance: insertion, deletion, replacement, swap
 assert.equal(distance('hormuz', 'hormuz'), 0);
@@ -74,6 +76,15 @@ assert.ok(S('japan', ['Japan']) > S('japan', ['Strait of Korea'], [], ['japan'])
 assert.ok(S('gas', ['Natural gas']) > S('gas', ['Gasoline, New York Harbor, daily spot']));
 assert.equal(S('gas', ['Antofagasta']), 0);
 assert.equal(S('usa', ['Husab']), 0);
+// a word and its plural are the same word, whichever of them is typed and whichever is written; the plural that is being typed begins it; a longer word is not a
+// short one with letters added
+for (const [one, many] of [['ore', 'ores'], ['mine', 'mines'], ['refinery', 'refineries'], ['country', 'countries'], ['class', 'classes'], ['turkey', 'turkeys']]) {
+  assert.ok(rank([many], prepare([`Iron ${one}`])).whole, many);
+  if (one.length > 3) assert.ok(rank([one], prepare([`Iron ${many}`])).whole, one);
+  for (let n = 1; n < many.length; n++) assert.equal(rank([many.slice(0, n)], prepare([`Iron ${one}`])).tier, 3, many.slice(0, n));
+}
+assert.equal(S('dri', ['Dry beans']), 0, 'three letters begin no plural');
+assert.equal(S('bran', ['Brazil'], ['BRA'], ['bra']), 0);
 // a typo-tolerant match is on the lowest tier: below an exact word of the secondary text
 const tier = (q, names, codes = [], extra = []) => rank(tokens(q), prepare(names, codes, extra)).tier;
 assert.equal(tier('hormoz', ['Strait of Hormuz']), 1);
@@ -119,7 +130,7 @@ for (const [k, groups] of Object.entries(json('commodities/companies.json'))) fo
 for (const [seg, list] of Object.entries(json('freight/shipping-companies.json'))) for (const c of list) cos.set(c.name, [...(cos.get(c.name) ?? []), seg, 'shipping']);
 function kname0(k) { return commodities.find((c) => c.id === k)?.name ?? k; }
 for (const [name, extra] of cos) add('company', name, name, prepare([name, ...nameForms(name)], [], [...extra, 'company']));
-for (const p of json('freight/ports.json').ports) add('port', p.id, p.name, prepare([p.name], [p.id], [cname(p.c), ...p.g, 'port']));
+for (const p of json('freight/ports.json').ports) add('port', p.id, p.name, withCargoes(prepare([p.name], [p.id], [cname(p.c), ...p.g, 'port']), p.g.map((g) => [g])));
 const kname = (k) => commodities.find((c) => c.id === k)?.name ?? k;
 for (const e of json('freight/events.json')) add('event', e.id, e.title, prepare([e.title], [e.id], [e.id, e.kind, 'event', ...(e.countries ?? []).map(cname), ...(e.commodities ?? []).map(kname)]));
 for (const m of json('prices/index.json')) if (!m.hidden && !m.realOf) add('price', m.id, m.name, prepare([m.name], [m.id], [m.unit, 'price']));
@@ -180,6 +191,12 @@ for (const code of ['S15_63', 'P1A_82', 'C10_14', 'S10_63']) {
   assert.equal(g[0].tier, 4);
 }
 assert.ok(items.some((it) => it.key === 'route:S15_63') && items.some((it) => it.key === 'route:C10_14'), 'the suffixed routes exist');
+// a code that is begun adds a match, it takes nothing from the names: a price series has the name of its cargo in its code
+assert.deepEqual([rank(tokens('S15 6'), prepare(['Baltic to India'], ['S15_63'])).tier, rank(tokens('iron ore'), prepare(['Iron ore, CFR China spot'], ['iron-ore-cfr'])).cls], [3, 4]);
+// the name shown comes before the same text as the code or as another name of a larger thing
+const named = (label, mt, names, codes) => ({ kind: 'infra', label, order: label, mt, d: prepare([label, ...names], codes) });
+const alike = [named('Ras Tanura (terminal)', 90, ['Ras Tanura'], []), named('Ras Tanura (refinery)', 50, [], ['ras-tanura']), named('Ras Tanura', 1, [], ['ras-tanura'])];
+assert.deepEqual(matchKind(tokens('ras tanura'), alike, 'infra').map((m) => [m.item.label, m.cls]), [['Ras Tanura', 7], ['Ras Tanura (refinery)', 6], ['Ras Tanura (terminal)', 5]]);
 // the code without its suffix still finds every route of that code
 assert.ok(everyLabel('C10', 'route').length >= 2);
 // a suffix alone is not a code: "63" is no route
@@ -189,5 +206,51 @@ for (const [q, want] of [['Pusan', 'busan'], ['Odessa', 'odesa'], ['Busan', 'bus
   const it = groups(q).find((g) => g.kind === 'infra')?.items[0];
   assert.ok(it && it.key.startsWith(`infra:${want}:`), `"${q}" finds ${it?.key}, not the port ${want}`);
 }
+
+// ---- the words that ask for what the pages hold need not be found beside another word: "coal exports" is no price of coal only, "largest" is on no page
+assert.ok(S('coal exports', ['Thermal coal']) > 0 && S('largest coal exporters', ['Thermal coal']) > 0 && S('exportations de charbon', ['Charbon']) > 0);
+assert.equal(S('exports', ['Thermal coal']), 0, 'alone it is looked for');
+assert.equal(S('coal exportation zzzzzz', ['Thermal coal']), 0, 'the other words are');
+const plainCoal = rank(tokens('coal exports'), prepare(['Thermal coal']));
+const withExports = rank(tokens('coal exports'), prepare(['Metallurgical coal, US export unit value']));
+assert.deepEqual([plainCoal.tier, plainCoal.cls, withExports.cls], [3, 4, 4.25], 'an item that has them comes first among those that match as well');
+assert.equal(rank(tokens('coal exports'), prepare(['Coal'], ['coal exports'])).tier, 4, 'a code or a name that holds them, typed whole');
+for (const q of ['trade war', 'exports war']) assert.ok(labels(q, 'event').length, q);
+assert.match(labels('trade war', 'event')[0], /trade war/i);
+const sizes = (q) => groups(q).map((g) => `${g.kind} ${g.total}`).sort();
+assert.deepEqual(sizes('exports copper'), sizes('copper'), 'as many results as without the word');
+assert.ok(isAsk('exports') && isAsk('trade') && !isAsk('coal') && !isAsk('from'));
+// what has to be found of a text: a linking word only at its end, where it may begin another ("coal in"), a word that asks only when it is alone
+for (const [q, want] of [['exportations de blé', 'ble'], ['Largest exporters of coal', 'coal'], ['coal in', 'coal in'], ['world trade', 'world trade'], ["Côte d'Ivoire", 'cote ivoire'], ['de', 'de']])
+  assert.equal(sought(tokens(q)).join(' '), want, q);
+
+// ---- the words of a question are not pieced together from two cargoes of a port: they are the words of one, or whole names
+{
+  const port = withCargoes(prepare(['Pori'], ['FIPOR'], ['Finland', 'Ferrous scrap', 'Copper concentrate', 'Coal'], [], { k: ['Ferraille', 'Concentré de cuivre'] }), [['Ferrous scrap', 'Ferraille'], ['Copper concentrate', 'Concentré de cuivre'], ['Coal']]);
+  for (const q of ['copper scrap', 'scrap copper', 'copper scr', 'ferraille cuivre', 'coal scrap']) assert.equal(score(tokens(q), port), 0, q);
+  for (const q of ['ferrous scrap', 'scrap', 'copper', 'pori copper', 'finland scrap', 'coal copper concentrate', 'coal ferrous scr', 'ferraille', 'concentré de cuivre']) assert.ok(score(tokens(q), port) > 0, q);
+  assert.deepEqual(nearest(tokens('copper scrap'), [{ kind: 'port', label: 'Pori', order: 0, d: port }], 5).groups, [], 'nor is it the nearest');
+}
+
+// ---- a text that no item holds: the items with the most of its words, ranked for the words they have; the words that no item has are named
+const near = (q) => nearest(tokens(q), items, 5);
+const held = near('copper scrap');
+assert.deepEqual(groupKinds(tokens('copper scrap'), items, 5), []);
+assert.deepEqual([held.groups[0].kind, held.groups[0].items.map((i) => i.label).sort(), held.unknown], ['commodity', ['Copper', 'Ferrous scrap'], []]);
+// two words that one item holds count more than one: no other strait
+const two = near('strait hormuz zzzzzz');
+assert.deepEqual(two.unknown, ['zzzzzz']);
+assert.deepEqual(two.groups[0].items.map((i) => i.label), ['Strait of Hormuz']);
+assert.ok(two.groups.every((g) => g.items.every((i) => rank(tokens('strait hormuz'), i.d).tier >= 2)));
+// the words are whole, but for the last one: "port state" is not "Portugal, United States"
+assert.ok(!near('port state zzzzzz').groups.some((g) => g.items.some((i) => /Portugal/.test(i.label))));
+assert.equal(near('zzzzzz copp').groups[0].items[0].label, 'Copper');
+// a wrong letter is the likely reason of a word found nowhere, unless it is a part of a word of the atlas ("rates": "emirates")
+assert.deepEqual([near('strait of hormus').unknown, near('strait of hormus').mistyped], [['hormus'], true]);
+assert.deepEqual([near('freight rates').unknown, near('freight rates').mistyped], [['rates'], false]);
+assert.deepEqual(near('zzzzzz'), { groups: [], unknown: ['zzzzzz'], mistyped: true });
+// the last word may still be typed: a word that need not be found, the beginning of one, or two letters that begin a word of the atlas
+for (const q of ['coal from', 'coal fro', 'zinc expor', 'zinc production', 'coal i', 'iron or']) assert.ok(unfinished(tokens(q)), q);
+for (const q of ['coal', 'fro', 'coal zz', 'coal japan']) assert.ok(!unfinished(tokens(q)), q);
 
 console.log('search-match: all checks passed');

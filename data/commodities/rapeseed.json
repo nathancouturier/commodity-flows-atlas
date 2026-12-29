@@ -353,7 +353,7 @@
     "v": 0.005
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 6.03 Mt of exports, of which 5.61 Mt to other member states and 0.423 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 6.03 Mt of exports, of which 5.61 Mt to other member states and 0.423 Mt to countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {
@@ -461,7 +461,7 @@
     "v": 0.002
    }
   ],
-  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 12.4 Mt of imports, of which 5.61 Mt from other member states and 6.75 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Oilseed, Rapeseed, rapeseed imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; Customs data (CEPII BACI 2024), the 27 member states together: 12.4 Mt of imports, of which 5.61 Mt from other member states and 6.75 Mt from countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {

@@ -46,14 +46,14 @@ RENAME = {
 G = {
     # ------------------------------------------------------------------ Africa
     "MAR": [
-        ("MAJFL", "waf", ("sulphur",), "discharge", "port-authorities", ANP,
+        ("MAJFL", "morocco", ("sulphur",), "discharge", "port-authorities", ANP,
          "Agence nationale des ports, dashboard of the year 2025: 5,211,669 t of sulphur landed at Jorf Lasfar and 1,484,904 t at Safi, the only two ports", READ),
-        ("MASFI", "waf", ("sulphur",), "discharge", "port-authorities", ANP, "The same table: Safi, 22% of the sulphur of 2025", READ),
-        ("MAJFL", "waf", ("ammonia",), "discharge", "port-authorities", ANP,
+        ("MASFI", "morocco", ("sulphur",), "discharge", "port-authorities", ANP, "The same table: Safi, 22% of the sulphur of 2025", READ),
+        ("MAJFL", "morocco", ("ammonia",), "discharge", "port-authorities", ANP,
          "The same dashboard: 1,743,395 t of ammonia landed in 2025, all at Jorf Lasfar (Safi has no ammonia line)", READ),
-        ("MAJFL", "waf", ("phosphoric-acid",), "load", "port-authorities", ANP,
+        ("MAJFL", "morocco", ("phosphoric-acid",), "load", "port-authorities", ANP,
          "The same dashboard, exports of 2025: 1,472,186 t of phosphoric acid from Jorf Lasfar and 1,331,500 t from Safi", READ),
-        ("MASFI", "waf", ("phosphoric-acid",), "load", "port-authorities", ANP, "The same table: Safi, 47.5% of the exports of 2025", READ),
+        ("MASFI", "morocco", ("phosphoric-acid",), "load", "port-authorities", ANP, "The same table: Safi, 47.5% of the exports of 2025", READ),
     ],
     "GHA": [
         ("GHTKD", "waf", ("manganese", "bauxite"), "load", "port-authorities", GHA,

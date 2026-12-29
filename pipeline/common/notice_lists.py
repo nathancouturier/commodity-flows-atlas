@@ -3,6 +3,7 @@ Regenerates the lists of NOTICE.md that follow the data, so that the notice cann
 
   wikipedia-infra     the infrastructure features adapted from Wikipedia: the number of assets whose source id is
                       `wikipedia`, and the ids of the features that name Wikipedia although their source is another
+  wikipedia-companies the number of company entries whose source id is `wikipedia`, in each of the two company files
   wikipedia-articles  the Wikipedia articles cited by the trade engine's tables (gateway and transit ports, draught
                       rules, mode lists, closed passages)
   osm-points          the infrastructure features whose point was looked up in OpenStreetMap
@@ -26,6 +27,7 @@ from urllib.parse import quote, unquote
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DOC = os.path.join(ROOT, "NOTICE.md")
 INFRA = os.path.join(ROOT, "data", "infrastructure")
+COMPANIES = (os.path.join("data", "commodities", "companies.json"), os.path.join("data", "freight", "shipping-companies.json"))
 WIKI = re.compile(r"https?://([a-z]{2,3})\.wikipedia\.org/wiki/[^\s\"'<>]+")
 WIDTH = 120
 KEEP = "\u2007"  # stands for a space that the line wrapping must not break
@@ -76,6 +78,23 @@ def wikipedia_infra():
          f"{n_named} features, covered here by their `id` and not edited in the files: {ids}. Their `url` is the page of "
          "their own source; the text of the feature names Wikipedia where a fact comes from it;")
     return wrap(a) + "\n" + wrap(b)
+
+
+# ---- wikipedia-companies
+
+def company_entries(path):
+    """The entries of a company file: lists by segment (shipping), or by commodity and group."""
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        file = json.load(f)
+    for v in file.values():
+        for entries in (v.values() if isinstance(v, dict) else [v]):
+            yield from entries
+
+
+def wikipedia_companies():
+    counts = [str(sum(e["s"] == "wikipedia" for e in company_entries(p))) for p in COMPANIES]
+    return wrap(f"- {joined(f'`{p}`' for p in COMPANIES)} (and their sources in `pipeline/companies/`): {joined(counts)} "
+                "company entries whose source id is `wikipedia`, each with the `url` of its article;")
 
 
 # ---- wikipedia-articles (the same reading as cited_articles() of pipeline/tests/test_engine.py)
@@ -165,7 +184,8 @@ def osm_points():
                 f"{parts}. Only a single point per asset is taken; no other OpenStreetMap data is used.").replace(KEEP, " ")
 
 
-BLOCKS = {"wikipedia-infra": wikipedia_infra, "wikipedia-articles": wikipedia_articles, "osm-points": osm_points}
+BLOCKS = {"wikipedia-infra": wikipedia_infra, "wikipedia-companies": wikipedia_companies, "wikipedia-articles": wikipedia_articles,
+          "osm-points": osm_points}
 
 
 def render(text):

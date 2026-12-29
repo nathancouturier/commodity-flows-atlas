@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { BAND_FOOTNOTE, asMonthlyFile, baseHead, foreignLine, monthNotes, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, monthCountShort, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { BAND_FOOTNOTE, asMonthlyFile, baseHead, foreignLine, monthNotes, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverRule, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, monthCountShort, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { ESTIMATE, readByHand, sourceNote, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
 import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
@@ -790,6 +790,21 @@ test('the coverage line prints the file\'s cover as a percentage with one decima
   assert.ok(!/that CEPII BACI records/.test(coverText({ r: 'EU27', f: 'M', cover: { v: 0.2, y: 2031, tot: 5 } }, 'x', 'Mt')));
 });
 
+test('what the tables of a page cover is said once: under the first table whose reporter stands at the same end, and the share under each', () => {
+  const eu = { r: 'EU27', f: 'M', cover: { v: 0.2, y: 2031, tot: 5 } };
+  const us = { r: 'USA', f: 'X', cover: { v: 0.3, y: 2031, tot: 5 } };
+  assert.equal(coverRule(eu), 'The table gives the declarations of the importers; it covers no other pair.');
+  assert.equal(coverRule(us), 'The table gives the declarations of the exporter; it covers no other pair.');
+  for (const rep of [eu, us]) {
+    assert.ok(coverText(rep, 'corn', 'Mt').endsWith(`). ${coverRule(rep)}`));
+    assert.equal(coverText(rep, 'corn', 'Mt', true), coverText(rep, 'corn', 'Mt').replace(` ${coverRule(rep)}`, ''));
+  }
+  // the page gives the rule to the first group that has it: the reporters chosen in the groups may differ
+  const part = component.slice(component.indexOf('export function CommodityMonthly'));
+  assert.match(part, /const rules = reporters\.map\(coverRule\);/);
+  assert.match(part, /said=\{rules\.indexOf\(rules\[i\]\) < i\}/);
+});
+
 test('the title of the coverage line says the share the line says, as a calculation, for each reporter', () => {
   for (const { g, f, rep } of blocs) {
     const label = `the ${g} label`;
@@ -821,8 +836,9 @@ test('the commodity block is a folded section with `latest`, no aside, nothing s
   assert.match(part, /groups\?\.length/);
   assert.match(part, /shownGroups\(ix, groups\)\.map\(loadGroup\)/);
   assert.match(part, /loadOptional<LanesMonthlyIndex>\(`\$\{FOLDER\}\/index\.json`\)/);
-  // with nothing to show, the status region stays only while the load runs or when a listed file failed: a page whose groups have no file keeps no empty element
-  assert.match(part, /const bare = got && !got\.failed \? null : status;/);
+  // with nothing to show, the status region stays only while the load runs (with the place of the block's line, so that the lines under it do not move when it
+  // comes) or when a listed file failed: a page whose groups have no file keeps no empty element
+  assert.match(part, /const bare = !got \? <>\{status\}<FoldWait \/><\/> : got\.failed \? status : null;/);
   assert.match(part, /if \(!files\.length\) return bare;/);
   assert.match(part, /if \(!groupsShown\.length\) return bare;/);
   assert.ok(!/return status;/.test(part), 'the region is never returned alone without that rule');
@@ -838,7 +854,7 @@ test('the commodity block prints the definition, the coverage line, the source l
   assert.deepEqual(breaks(MONTHLY_DEFINITION), []);
   const part = component.slice(component.indexOf('export function CommodityMonthly'));
   assert.match(component, /\{MONTHLY_DEFINITION\}/);
-  assert.match(component, /coverText\(\{ \.\.\.rep, cover \}, lowerName\(name\), m\.unit\)/);
+  assert.match(component, /coverText\(\{ \.\.\.rep, cover \}, lowerName\(name\), m\.unit, said\)/);
   const group = component.slice(component.indexOf('function GroupMonthly'), component.indexOf('export function CommodityMonthly'));
   assert.match(group, /<Src rep=\{rep\} y=\{`monthly, to \$\{monthLabel\(rep\.to\)\}`\}/);
   assert.ok(!/SourceLine|SourcesLine|ComtradeLine/.test(group), 'the table\'s source line is the lane block\'s component, not a line of its own');

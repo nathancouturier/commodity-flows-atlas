@@ -1,7 +1,8 @@
 /**
  * The validator of the static pages (scripts/validate-pages.mjs): a folder the generator wrote on the real data passes, and each way a build folder can go wrong
  * (a file missing, a canonical address twice, a script, a link to a file that is not there, a sitemap entry with no file, a description too short, a page
- * removed, a stale page, the root document damaged, the overview file empty, more than a tenth of a kind lost) fails with its own message; with
+ * removed, a stale page, the root document damaged, the overview file empty, more than a tenth of a kind lost, no preview picture for a shared link, or one that is
+ * not a file of the site with the size the page states) fails with its own message; with
  * `PAGES_CHECKS=warn` the same folders print warnings and exit 0. Reads files of the repository and writes only into a temporary folder: no browser, no build, no network.
  */
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ import { after, test } from 'node:test';
 import { buildPages, readSiteData, writePages } from './pages.mjs';
 import { applyIntro, overviewFileText, readTokens, TOKEN_NAMES } from './site-build.mjs';
 import { dataCheck, dataStep } from './pages-checks.mjs';
-import { addressOf, describe, fileOf, leftOut, oneLine, pageFiles, relativeLinks, validatePages } from './validate-pages.mjs';
+import { addressOf, describe, fileOf, leftOut, oneLine, pageFiles, pngSize, relativeLinks, validatePages } from './validate-pages.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '../..');
@@ -144,6 +145,16 @@ const cases = [
     name: 'a page holds a script that is not the JSON-LD block',
     make: (d) => edit(d, copper, (h) => h.replace('</head>', '<script>window.x=1</script></head>')),
     expect: [['script', copper]],
+  },
+  {
+    name: 'a page has no preview picture',
+    make: (d) => edit(d, copper, (h) => h.replace(/<meta property="og:image" [^>]*>\n/, '')),
+    expect: [['preview', `${copper} (no og:image)`]],
+  },
+  {
+    name: 'the preview picture is not in the folder',
+    make: (d) => fs.rmSync(path.join(d, 'og.png')),
+    expect: [['preview', 'og.png is not in the folder']],
   },
   {
     name: 'a link goes to a file that is not there',
@@ -309,6 +320,83 @@ test('the generator that cannot run, or that writes nothing, is a failure of its
   assert.ok(r.problems.find((p) => p.check === 'generator').items.some((i) => i.includes('the template threw on every page')));
 });
 
+// ---------------------------------------------------------------- the preview of a shared link
+
+const preview = (r) => r.problems.filter((p) => p.check === 'preview');
+const previewLine = (r) => r.summary.find((l) => l.startsWith('preview of a shared link: '));
+
+test('the preview of a good folder: every page is read, the lists too, and the summary says how many and which picture', () => {
+  const r = run(good);
+  const all = made.pages.length + made.lists.length;
+  assert.deepEqual(preview(r), []);
+  assert.equal(previewLine(r), `preview of a shared link: ${all} pages checked, ${all} right (og.png, 1200x630)`);
+});
+
+test('the preview: each way a page can get it wrong is refused in its own words, and no other page is named', () => {
+  const og = `${SITE}og.png`;
+  /** The content of one tag replaced by another. */
+  const put = (key, to) => (h) => h.replace(new RegExp(`(<meta (?:property|name)="${key}" content=")[^"]*`), `$1${to}`);
+  const without = (key) => (h) => h.replace(new RegExp(`<meta (?:property|name)="${key}" [^>]*>\\n`), '');
+  const ways = [
+    ['no og:image', without('og:image')],
+    ['no og:image:type', without('og:image:type')],
+    ['no og:image:width', without('og:image:width')],
+    ['no og:image:height', without('og:image:height')],
+    ['no og:image:alt', without('og:image:alt')],
+    ['no twitter:card', without('twitter:card')],
+    ['no twitter:image', without('twitter:image')],
+    ['no twitter:image:alt', without('twitter:image:alt')],
+    ['og:image:alt is empty', put('og:image:alt', ' ')],
+    ['og:image:width is there 2 times', (h) => h.replace(/(<meta property="og:image:width" [^>]*>\n)/, '$1$1')],
+    ['twitter:card is summary, not summary_large_image', put('twitter:card', 'summary')],
+    [`twitter:image is another picture (${SITE}icon-512.png)`, put('twitter:image', `${SITE}icon-512.png`)],
+    ['the page states image/png 1000x630, the picture is image/png 1200x630', put('og:image:width', '1000')],
+    ['the page states image/png 1200x600, the picture is image/png 1200x630', put('og:image:height', '600')],
+    ['the page states image/jpeg 1200x630, the picture is image/png 1200x630', put('og:image:type', 'image/jpeg')],
+    ['ghost.png is not in the folder', (h) => h.replaceAll(og, `${SITE}ghost.png`)],
+    ['commodity/index.html is not in the folder', (h) => h.replaceAll(og, `${SITE}commodity/`)],
+    ['pages.css is not a PNG file', (h) => h.replaceAll(og, `${SITE}pages.css`)],
+    ['https://example.org/og.png is not an address of the site', (h) => h.replaceAll(og, 'https://example.org/og.png')],
+    ['../../og.png is not an address of the site', (h) => h.replaceAll(og, '../../og.png')],
+    ['no og:image; no twitter:image', (h) => without('twitter:image')(without('og:image')(h))],
+  ];
+  const files = made.pages.map((p) => p.path).sort().slice(0, ways.length);
+  const dir = broken((d) =>
+    ways.forEach(([text, fn], i) =>
+      edit(d, files[i], (h) => {
+        const out = fn(h);
+        assert.notEqual(out, h, `the page is changed: ${text}`);
+        return out;
+      }),
+    ),
+  );
+  const r = run(dir);
+  assert.deepEqual(preview(r).map((p) => p.items), [ways.map(([text], i) => `${files[i]} (${text})`)]);
+  assert.equal(preview(r)[0].text, `${ways.length} pages give a shared link no preview, or a wrong one`);
+  const all = made.pages.length + made.lists.length;
+  assert.ok(previewLine(r).startsWith(`preview of a shared link: ${all} pages checked, ${all - ways.length} right (`), previewLine(r));
+});
+
+test('the preview: a picture of the site that is damaged or has another size than the pages state is refused on every page', () => {
+  const all = made.pages.length + made.lists.length;
+  const real = fs.readFileSync(path.join(good, 'og.png'));
+  assert.deepEqual(pngSize(real), { w: 1200, h: 630 });
+  assert.equal(pngSize(real.subarray(0, 20)), null, 'a header that is cut has no size');
+  const small = Buffer.from(real);
+  small.writeUInt32BE(600, 16);
+  small.writeUInt32BE(315, 20);
+  for (const [bytes, text] of [
+    [small, 'the page states image/png 1200x630, the picture is image/png 600x315'],
+    [Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'og.png is not a PNG file'],
+  ]) {
+    const r = run(broken((d) => fs.writeFileSync(path.join(d, 'og.png'), bytes)));
+    assert.equal(preview(r).length, 1);
+    assert.equal(preview(r)[0].items.length, all, 'every page names the picture');
+    assert.ok(preview(r)[0].items.every((i) => i.endsWith(`(${text})`)), preview(r)[0].items[0]);
+    assert.ok(previewLine(r).startsWith(`preview of a shared link: ${all} pages checked, 0 right`));
+  }
+});
+
 // ---------------------------------------------------------------- the loss detector
 
 test('the entries left out are told apart: the licence rule and an event host are on purpose, anything else (or no warning) is a loss', () => {
@@ -367,7 +455,7 @@ const cli = (dir, mode) => {
   if (mode) env.PAGES_CHECKS = mode;
   return spawnSync(process.execPath, [validator, dir], { env, encoding: 'utf8' });
 };
-const FAIL_FOLDERS = ['a file the pages need is missing', 'a canonical address is the one of another page', 'a page holds a script that is not the JSON-LD block', 'a link goes to a file that is not there', 'the sitemap lists an address that has no file', 'a description has 49 characters', 'a page is removed from the folder (the sitemap still lists it)'];
+const FAIL_FOLDERS = ['a page has no preview picture', 'a file the pages need is missing', 'a canonical address is the one of another page', 'a page holds a script that is not the JSON-LD block', 'a link goes to a file that is not there', 'the sitemap lists an address that has no file', 'a description has 49 characters', 'a page is removed from the folder (the sitemap still lists it)'];
 
 test('the command on a good folder prints "static pages OK" and exits 0, in both modes', () => {
   // data that cannot give an overview file is a finding about the data (a warning in a scheduled update), not about the validator

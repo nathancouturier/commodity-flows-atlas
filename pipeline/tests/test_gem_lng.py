@@ -538,10 +538,25 @@ class TheTrackedExtract(unittest.TestCase):
             self.assertEqual("marked ≥" in table["n"], bool(floors), key)
             if t["missing"]:
                 k = len(t["missing"])
-                self.assertIn(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing, "
-                              "so a row whose country has such a unit is a floor" + (" and is marked ≥" if floors else ""), table["n"].split("; "), key)
+                self.assertIn(f"{k} {status} unit{'s' if k != 1 else ''} give{'' if k != 1 else 's'} no capacity figure in the workbook and add{'' if k != 1 else 's'} nothing", table["n"].split("; "), key)
+            self.assertEqual("a row whose country has a unit with no capacity figure is a floor and is marked ≥" in table["n"].split("; "), bool(floors), key)
             flagged += len(floors)
         self.assertGreater(flagged, 0)
+
+    def test_a_rule_that_several_tables_share_is_a_clause_of_its_own(self):
+        """The page prints once a clause that several tables have word for word: a rule holds no count and no date of one table."""
+        rule = "GEM's statuses are its own and each unit was last researched on the date GEM gives"
+        dates = {}
+        for key, e in self.tables.items():
+            clauses = e["table"]["n"].split("; ")
+            operating = key.split("-")[2] == "operating"
+            self.assertEqual([c for c in clauses if "statuses are its own" in c], [rule + (": a unit it lists as operating may be damaged or idle" if operating else "")], key)
+            said = [m for m in (re.fullmatch(r"GEM last researched the units of this table between (\d{4}-\d\d-\d\d) and (\d{4}-\d\d-\d\d)", c) for c in clauses) if m]
+            t = G.country_table(self.units, "export" if key.split("-")[1] == "liquefaction" else "import", key.split("-")[2], self.atlas)
+            self.assertEqual([m.groups() for m in said], [tuple(t["dated"])], key)
+            dates[key] = said[0].groups()
+            self.assertIn("data adapted, CC BY 4.0", clauses[0], key)
+        self.assertEqual(len(set(dates.values())), 4, "the dates are those of the units of each table")
 
     def test_the_construction_notes_name_the_countries_that_have_no_row(self):
         name = {v: k for k, v in self.atlas.items()}
@@ -849,7 +864,7 @@ class APlaceOutsideTheCountryList(unittest.TestCase):
         tables = built(self.units + [unit(self.place, "import", s, None) for s in ("operating", "construction")])
         for status in ("operating", "construction"):
             table, clauses = tables[f"lng-regasification-{status}-capacity"]
-            self.assertIn(f"1 {status} unit gives no capacity figure in the workbook and adds nothing, so a row whose country has such a unit is a floor", clauses)
+            self.assertIn(f"1 {status} unit gives no capacity figure in the workbook and adds nothing", clauses)
             self.assertEqual([r for r in table["rows"] if "n" in r or "floor" in r], [], status)
             self.assertEqual([r["c"] for r in table["rows"]], ["JPN"], status)
             self.assertEqual([c for c in clauses if c.startswith("no row for")], [], status)

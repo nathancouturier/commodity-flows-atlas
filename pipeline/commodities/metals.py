@@ -735,6 +735,11 @@ def add_concentration(docs):
             c = concentration(x["table"])
             if c:
                 out[x["key"]] = c
+        # a ranking stands before the main table whose order is none, as on the page (LNG: GIIGNL's exporters, then the customs ones)
+        for k in ("exports", "imports"):
+            if (d.get(k) or {}).get("norank"):
+                first = [x["key"] for x in d.get("extra") or [] if x["key"].endswith(f"-{k}") and x["key"] in out and not x["table"].get("norank")]
+                out = {**{key: out[key] for key in first}, **out}
         if out:
             d["concentration"] = out
 

@@ -42,6 +42,10 @@
 .bar-world .num {
   color: var(--ink-1);
 }
+/* the line keeps its height while the series by year loads */
+.bar-wait {
+  height: 16px;
+}
 
 /* largest changes from one year to the next */
 .chg-block + .chg-block {

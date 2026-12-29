@@ -97,7 +97,7 @@ class AnnualJob(unittest.TestCase):
         import update_annual as UA
         with open(os.path.join(ROOT, ".github", "workflows", "update-annual.yml"), encoding="utf-8") as f:
             wf = f.read()
-        step = int(re.search(r"timeout-minutes: (\d+)\n\s+run: python pipeline/annual/update_annual.py", wf).group(1))
+        step = int(re.search(r"timeout-minutes: (\d+)\n\s+run: exec python pipeline/annual/update_annual.py", wf).group(1))
         self.assertLessEqual(sum(UA.STEP_MIN.values()), step - 20)  # room left for the downloads
         self.assertIn("pipeline/commodities/QA.md", re.search(r'paths: "([^"]+)"', wf).group(1).split())
 

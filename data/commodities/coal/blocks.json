@@ -213,7 +213,7 @@
      "thermal": "Steam",
      "met": "Metallurgical"
     },
-    "def": "Exports as declared at export (U.S. Census Bureau, through EIA), by destination country: steam coal and coal of rank metallurgical, in tonnes converted from short tons; the file does not define the rank. A destination is listed from 0.5 Mt of either kind",
+    "def": "Exports as declared at export (U.S. Census Bureau, through EIA), by destination country: steam coal and coal of rank metallurgical, in tonnes converted from short tons; the file does not define the rank. Here and in the table of Queensland, a destination is listed from 0.5 Mt of either kind",
     "rows": [
      {
       "d": "IND",
@@ -357,7 +357,7 @@
      "thermal": "Thermal",
      "met": "Metallurgical"
     },
-    "def": "Sales to export by the producers of Queensland, by destination as the file gives it: thermal coal, and metallurgical coal as hard coking, semi-soft coking and PCI together; the calendar year is the sum of its four quarters. Queensland only: New South Wales has no destinations in the file. A destination is listed from 0.5 Mt of either kind",
+    "def": "Sales to export by the producers of Queensland, by destination as the file gives it: thermal coal, and metallurgical coal as hard coking, semi-soft coking and PCI together; the calendar year is the sum of its four quarters. Queensland only: New South Wales has no destinations in the file",
     "rows": [
      {
       "d": "JPN",

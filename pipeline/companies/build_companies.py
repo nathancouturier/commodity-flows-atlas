@@ -30,6 +30,8 @@ CLASSES = os.path.join(ROOT, "pipeline", "freight", "vessel_classes.json")
 
 GROUPS = ("producers", "processors", "traders")
 SEGMENTS = ("dry-bulk", "tankers", "gas", "charterers", "brokers", "terminals")
+# the kinds of ship a charterer takes when its page names no class: the segments whose class pages then list it
+SHIPS = ("dry-bulk", "tankers", "gas")
 FIELDS = ("name", "hq", "role", "own", "parent", "parentUrl", "detail", "fig", "sanction", "s", "url", "y", "read")
 REQUIRED = ("name", "hq", "role", "s", "url", "read")
 OWN = ("state", "state-listed", "listed", "private", "cooperative")
@@ -146,7 +148,8 @@ def problems(companies, shipping, source_ids, commodity_ids, iso3, class_ids, mo
         if (group, name) in seen_in_group:
             out.append(f"{where}: listed twice in the same group")
         seen_in_group.add((group, name))
-        allowed = FIELDS + (("classes",) if ship else ())
+        charterer = group == "shipping/charterers"
+        allowed = FIELDS + (("classes",) if ship else ()) + (("ships",) if charterer else ())
         for f in e:
             if f not in allowed:
                 out.append(f"{where}: unknown field {f!r}")
@@ -228,6 +231,12 @@ def problems(companies, shipping, source_ids, commodity_ids, iso3, class_ids, mo
             cl = e.get("classes")
             if cl is not None and (not isinstance(cl, list) or any(c not in class_ids for c in cl)):
                 out.append(f"{where}: classes must be ids of pipeline/freight/vessel_classes.json")
+        if charterer:
+            kinds = e.get("ships")
+            if kinds is not None and (not isinstance(kinds, list) or not kinds or len(set(kinds)) < len(kinds) or any(k not in SHIPS for k in kinds)):
+                out.append(f"{where}: ships must be a list of {', '.join(SHIPS)}")
+            if bool(e.get("classes")) == bool(kinds):
+                out.append(f"{where}: a charterer has classes, or ships when its page names no class (the class pages list it by one of them)")
         ident = tuple(json.dumps(e.get(f), sort_keys=True) for f in ("hq", "own", "parent", "parentUrl", "sanction"))
         if name in identity and identity[name][0] != ident:
             out.append(f"{where}: hq, own, parent, parentUrl and sanction differ from {identity[name][1]} (one identity per company)")

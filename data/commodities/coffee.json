@@ -6,21 +6,21 @@
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)"
   },
   "consumption": {
    "v": 10.761,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t)"
   },
   "exports": {
    "v": 9.65,
    "u": "Mt",
    "y": "2026/27 forecast",
    "s": "usda-psd",
-   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)"
+   "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t)"
   },
   "seaborne": {
    "v": 7.17,
@@ -197,7 +197,7 @@
     "v": 0.0009
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) production, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t); The PSD file carries no label: the atlas calls the newest marketing year the forecast and the one before it the estimate (the atlas's words, while USDA's World Agricultural Production circular, https://apps.fas.usda.gov/psdonline/circulars/production.pdf, heads the same two years 'Prel.' and 'Proj.' in its tables)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -496,7 +496,7 @@
     "v": 0.0003
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) domestic consumption/use, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t)",
   "rel": "2026-12",
   "yk": "forecast"
  },
@@ -664,7 +664,7 @@
     "v": 0.0006
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 0.44 Mt of exports, of which 0.347 Mt to other member states and 0.0929 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 0.44 Mt of exports, of which 0.347 Mt to other member states and 0.0929 Mt to countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {
@@ -900,7 +900,7 @@
     "v": 0.0004
    }
   ],
-  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 3.44 Mt of imports, of which 0.347 Mt from other member states and 3.09 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t); Customs data (CEPII BACI 2024), the 27 member states together: 3.44 Mt of imports, of which 0.347 Mt from other member states and 3.09 Mt from countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {
@@ -1299,7 +1299,7 @@
       "v": 0.0006
      }
     ],
-    "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags; converted to Mt (1000 bags = 60 t)",
+    "n": "USDA PSD, Coffee, Green, green coffee (all forms, green-bean equivalent) ending stocks, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; PSD reports 1000 60-kg bags, converted to Mt (1000 bags = 60 t)",
     "rel": "2026-12",
     "yk": "forecast"
    }

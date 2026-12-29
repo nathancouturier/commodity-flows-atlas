@@ -138,12 +138,6 @@
     "reason": "The link, in the Status row of a Baltic definition, to the page where the status is read. The row's own text carries the date (\"since ...\") and the block's source line below says when the definition was read."
   },
   {
-    "file": "components/ui.tsx",
-    "kind": "src-line",
-    "text": "text={data.n}",
-    "reason": "The note of a ranked table that is long enough to fold, printed under the table's source line, which carries the source and the year (y=) of the table: the note continues that line and is not a second credit."
-  },
-  {
     "kind": "page",
     "element": "kpi",
     "pages": [

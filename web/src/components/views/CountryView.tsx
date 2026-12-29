@@ -12,7 +12,7 @@ import { flyToCountry } from '../../map/controller';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { commodity, select, year } from '../../lib/store';
 import { Section, Placeholder, Skeleton, SourcesLine, SourceLine, Kpi, RowBtn, AlertBanners, EstMark, ModeBadge, TrendLine, shortSource, CONV_TITLE } from '../ui';
-import { CompanyRows, companiesOf, loadAllCompanies } from '../Companies';
+import { CompanyRows, companiesOf, linkedCompany, loadAllCompanies } from '../Companies';
 import { passagesText } from '../LaneTable';
 import { EventList } from '../EventList';
 import { publisher, useFreightCatalogue, useLoaded } from './shared';
@@ -303,18 +303,19 @@ function CountryInfra({ ids }: { ids: string[] }) {
 
 /**
  * Companies headquartered in the country, each with every commodity it is listed for, then the shipping companies with
- * their segments (from the companies files; the profile's copy while they load).
+ * their segments (from the companies files; the profile's copy while they load). It opens, with every row, on the company a link names (`co=`).
  */
 function CompaniesBlock({ iso, profile }: { iso: string; profile: Company[] }) {
   const files = useLoaded(() => loadAllCompanies(), []);
   const [all, setAll] = useState(false);
-  const list = files?.map ? companiesOf(files.map, iso, files.shipping) : profile;
-  const shown = all ? list : list.slice(0, FIRST_ROWS);
+  const list = useMemo(() => (files?.map ? companiesOf(files.map, iso, files.shipping) : profile), [files, iso, profile]);
+  const linked = linkedCompany(list);
+  const shown = all || linked ? list : list.slice(0, FIRST_ROWS);
   if (!list.length) return null;
   return (
-    <FoldSection title="Companies headquartered here" aside={<span class="muted num">{list.length}</span>}>
+    <FoldSection key={linked ?? ''} open={!!linked} title="Companies headquartered here" aside={<span class="muted num">{list.length}</span>}>
       <CompanyRows list={shown} showK />
-      {list.length > FIRST_ROWS && (
+      {!linked && list.length > FIRST_ROWS && (
         <button class="act-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAll(!all)} aria-expanded={all}>
           {all ? 'Show fewer' : `Show all (${list.length})`}
         </button>

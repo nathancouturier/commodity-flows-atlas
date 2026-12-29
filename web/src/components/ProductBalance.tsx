@@ -7,7 +7,7 @@ import type { DemandBlock, ProductsFile } from '../types';
 import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
 import { fmt } from '../lib/format';
 import { select } from '../lib/store';
-import { Section, SourceLine } from './ui';
+import { FoldWait, Section, SourceLine } from './ui';
 import { useLoaded } from './views/shared';
 import { CsvAction } from './CsvAction';
 import { downloadProducts } from '../lib/blockCsv';
@@ -74,6 +74,7 @@ export function Demand({ id, f, b }: { id: string; f: ProductsFile; b: DemandBlo
 /** The block of one commodity page: nothing for a page that has no products file, nothing while it loads. */
 export function ProductBalance({ id }: { id: string }) {
   const f = useLoaded<ProductsFile>(() => (PRODUCT_PAGES.has(id) ? loadOptional<ProductsFile>(`commodities/products/${id}.json`) : Promise.resolve(null)), [id]);
+  if (f === undefined && PRODUCT_PAGES.has(id)) return <FoldWait />;
   if (!f?.demand) return null;
   return (
     <Section fold title="Products by country" aside={<span class="year-tag">latest: {f.demand.y}</span>}>

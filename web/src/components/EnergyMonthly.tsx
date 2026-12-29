@@ -10,7 +10,7 @@ import type { CommodityMonthly, ImportRow, MonthlyBlock, MonthlyRow } from '../t
 import { commodityMeta, countryName, isCountry, loadOptional } from '../lib/data';
 import { fmt } from '../lib/format';
 import { select } from '../lib/store';
-import { Section, SourceLine, TrendLine } from './ui';
+import { FoldWait, Section, SourceLine, TrendLine } from './ui';
 import { useLoaded } from './views/shared';
 import '../styles/energy-monthly.css';
 import { CsvAction } from './CsvAction';
@@ -275,6 +275,7 @@ function Stocks({ m }: { m: CommodityMonthly }) {
 /** The monthly blocks of one commodity page: nothing for a commodity that has no monthly file. */
 export function EnergyMonthly({ id }: { id: string }) {
   const m = useLoaded<CommodityMonthly>(() => (MONTHLY_PAGES.has(id) ? loadOptional<CommodityMonthly>(`commodities/monthly/${id}.json`) : Promise.resolve(null)), [id]);
+  if (m === undefined && MONTHLY_PAGES.has(id)) return id === 'crude-oil' ? <FoldWait lines={4} wrapped={1} /> : <FoldWait />;
   if (!m) return null;
   return (
     <>
@@ -294,7 +295,7 @@ export function EnergyMonthly({ id }: { id: string }) {
         <Section fold latest title="Natural gas plant liquids by month" aside={<span class="year-tag">{monthName(m.ngl.to)}</span>}>
           <LatestTable block={m.ngl} rows={m.ngl.rows} lead={m.ngl.world ? [{ ...m.ngl.world, name: 'World' }] : []} label="kb/d" />
           <div class="muted small mo-note">
-            Ethane, propane, butanes and heavier liquids recovered from natural gas: the monthly series nearest to LPG supply in the EIA data, not LPG alone.
+            The monthly series nearest to LPG supply in the EIA data, not LPG alone.
           </div>
           <MonthlyCsv m={m} title="Natural gas plant liquids by month" parts={[{ ...m.ngl, rows: [...(m.ngl.world ? [{ ...m.ngl.world, name: 'World' }] : []), ...m.ngl.rows] }]} />
           <SourceLine s={m.s} y={`monthly, to ${monthName(m.ngl.to)}`} />

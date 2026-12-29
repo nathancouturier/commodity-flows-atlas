@@ -458,7 +458,9 @@ class TheDocuments(unittest.TestCase):
         self.assertIn("below the country tables", text)
         self.assertNotIn("above the country tables", text)
         view = document("web/src/components/views/CommodityView.tsx")
-        self.assertLess(view.index("kindEl(tables!.kinds.imports)"), view.index("<MetalFigures"))
+        for above in ("{kindEl('exports', true)}", "{kindEl('imports', true)}", "<LaneSummary ", "<CommodityMonthly ", "{kindEl('production')}", "{kindEl('reserves')}"):
+            self.assertEqual(view.count(above), 1, above)
+            self.assertLess(view.index(above), view.index("<MetalFigures"), above)
 
     def test_the_counts_and_the_ages_of_the_texts_follow_the_file(self):
         """Mutation: add or remove an entry, or change a maxAgeDays, without reading the texts."""

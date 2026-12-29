@@ -97,6 +97,71 @@ class SourcesFollowTheSchema(unittest.TestCase):
         self.assertNotIn("about", cil["url"])
 
 
+class ShippingCompanies(unittest.TestCase):
+    """The shipbrokers, the charterers and the dry bulk owners of the atlas, each with its source and its year."""
+
+    def setUp(self):
+        self.sh = B.load("shipping")
+
+    def one(self, name, seg=None):
+        found = [e for g, entries in self.sh.items() if seg in (None, g) for e in entries if e["name"] == name]
+        self.assertTrue(found, name)
+        return found[0]
+
+    def test_the_names_of_the_trade_find_the_shipbrokers(self):
+        names = [e["name"] for e in self.sh["brokers"]]
+        for word in ("SSY", "Simpson Spence Young", "BRS", "Barry Rogliano Salles", "Clarksons", "Howe Robinson", "Braemar", "Fearnleys", "Gibson", "Ifchor",
+                     "Galbraiths", "Arrow", "MB Shipbrokers", "Affinity", "Banchero Costa", "Poten", "McQuilling"):
+            self.assertEqual(sum(word in n for n in names), 1, word)
+
+    def test_the_names_of_the_trade_find_the_charterers_and_the_dry_bulk_owners(self):
+        names = lambda seg: {e["name"] for e in self.sh[seg]}
+        self.assertTrue({"Cargill", "Trafigura", "Bunge (incl. Viterra)", "Rio Tinto", "BHP", "Louis Dreyfus Company", "COFCO International", "TotalEnergies",
+                         "Vitol", "Shell", "ADM", "Anglo American", "Fortescue", "Sinopec"} <= names("charterers"))
+        self.assertTrue({"Oldendorff Carriers", "Star Bulk Carriers", "Genco Shipping & Trading", "Diana Shipping", "Safe Bulkers", "Seanergy Maritime", "Berge Bulk",
+                         "Navios Maritime Partners", "COSCO Shipping Bulk", "China Merchants Energy Shipping", "Mitsui O.S.K. Lines", "NS United", "Pan Ocean",
+                         "Wisdom Marine Lines", "U-Ming Marine Transport", "Western Bulk", "Swire Bulk"} <= names("dry-bulk"))
+
+    def test_oldendorff_is_counted_in_2026(self):
+        o = self.one("Oldendorff Carriers", "dry-bulk")
+        self.assertEqual((o["fig"]["v"], o["fig"]["u"], o["fig"]["y"], o["y"]), (780, "ships", 2026, 2026))
+        self.assertEqual((o["s"], o["url"], o["fig"]["url"]), ("company-reports", "https://www.oldendorff.com/fleet", "https://www.oldendorff.com/fleet"))
+        self.assertNotRegex(json.dumps(o), r"716|2019")
+
+    def test_what_the_second_reading_of_the_pages_corrected(self):
+        self.assertNotIn("fig", self.one("BHP", "charterers"), "a tonnage is not a fleet")
+        self.assertRegex(self.one("McQuilling Partners")["detail"], r"agreed in February 2026 to merge")
+        berge = self.one("Berge Bulk")["fig"]
+        self.assertEqual((berge["v"], berge["y"]), (89, 2026))
+        self.assertRegex(berge["what"], r"including 5 due for delivery")
+        self.assertRegex(self.one("U-Ming Marine Transport")["fig"]["what"], r"owned, managed and in joint ventures, all vessel types")
+        for seg in ("dry-bulk", "tankers"):
+            self.assertEqual(self.one("China Merchants Energy Shipping", seg)["own"], "state-listed")
+
+    def test_cofco_international_is_in_geneva_wherever_it_stands(self):
+        entries = [e for _, e, _ in B.entries(B.merged(), self.sh) if e["name"] == "COFCO International"]
+        self.assertGreaterEqual(len(entries), 6)
+        for e in entries:
+            self.assertEqual((e["hq"], e["own"]), ("CHE", "state"))
+            self.assertTrue(e["parent"].startswith("COFCO"))
+            self.assertTrue(e["parentUrl"].startswith("https://"))
+            self.assertNotEqual(e["s"], "wikipedia", "the article on COFCO Group does not name the company")
+
+    def test_a_charterer_stands_with_its_classes_or_its_kinds_of_ship(self):
+        for e in self.sh["charterers"]:
+            self.assertNotEqual(bool(e.get("classes")), bool(e.get("ships")), e["name"])
+        self.assertEqual(self.one("Trafigura", "charterers")["ships"], ["dry-bulk", "tankers", "gas"])
+        for seg, entries in self.sh.items():
+            for e in entries:
+                self.assertTrue(seg == "charterers" or "ships" not in e, e["name"])
+
+    def test_no_dash_in_the_texts(self):
+        for seg, entries in self.sh.items():
+            for e in entries:
+                fig = e.get("fig") or {}
+                self.assertNotRegex(" ".join(t for t in (e["name"], e["role"], e.get("parent"), e.get("detail"), fig.get("what"), fig.get("n")) if t), "[\u2013\u2014]", e["name"])
+
+
 class BuilderRefusesBrokenEntries(unittest.TestCase):
     def broken(self, change):
         co = copy.deepcopy(B.merged())
@@ -162,6 +227,20 @@ class BuilderRefusesBrokenEntries(unittest.TestCase):
         errs = self.broken(change)
         self.assertTrue(any("fleet" in e for e in errs), errs)
         self.assertTrue(any("classes must be ids" in e for e in errs), errs)
+
+    def test_ships_are_the_kinds_of_ship_of_a_charterer_without_classes(self):
+        cargill = lambda sh: next(e for e in sh["charterers"] if e["name"] == "Cargill")
+        errs = self.broken(lambda co, sh: cargill(sh).pop("ships"))
+        self.assertTrue(any("a charterer has classes, or ships" in e for e in errs), errs)
+        errs = self.broken(lambda co, sh: cargill(sh).update(classes=["capesize"]))
+        self.assertTrue(any("a charterer has classes, or ships" in e for e in errs), errs)
+        for kinds in (["container"], [], "dry-bulk", ["gas", "gas"]):
+            errs = self.broken(lambda co, sh: cargill(sh).update(ships=kinds))
+            self.assertTrue(any("ships must be a list of dry-bulk, tankers, gas" in e for e in errs), (kinds, errs))
+        errs = self.broken(lambda co, sh: sh["dry-bulk"][0].update(ships=["dry-bulk"]))
+        self.assertTrue(any("unknown field 'ships'" in e for e in errs), errs)
+        errs = self.broken(lambda co, sh: self.first(co).update(ships=["dry-bulk"]))
+        self.assertTrue(any("unknown field 'ships'" in e for e in errs), errs)
 
     def test_share_in_parent_needs_the_page_that_states_it(self):
         def change(co, sh):

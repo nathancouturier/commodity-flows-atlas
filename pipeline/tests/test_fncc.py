@@ -505,10 +505,15 @@ class C9PulsesFlourDregs(unittest.TestCase):
 
     def test_the_run_on_list_of_tables_is_said_once(self):
         # since FNCG the helper is `coverText` of web/src/lib/commodityTables.ts, tested on the built data (web/scripts/table-covers.test.mjs): it no longer says "in total and by kind"
+        # the sentences that several tables share are gathered by web/src/lib/commodityNotes.ts, which the page prints as they come (web/scripts/commodity-notes.test.mjs)
         view = read("web", "src", "components", "views", "CommodityView.tsx")
+        notes = read("web", "src", "lib", "commodityNotes.ts")
         lib = read("web", "src", "lib", "commodityTables.ts")
-        self.assertIn("${coverText(clauses.get(c)!, 'In the tables of', 'Tables of')}", view)
-        self.assertIn("${coverText(series.get(n)!, 'Series by year of', 'Series by year of')}", view)
+        self.assertIn("{said.notes.map((n, i) => <li key={'n' + i}>{n}</li>)}", view)
+        self.assertIn("const name = (at: number[], lead: string, collapsed: string) => coverText(at.map((i) => p.tables[i].t), lead, collapsed);", notes)
+        self.assertIn("${name(x.at, 'In the tables of', 'Tables of')}", notes)
+        self.assertIn("const cover = (at: number[], lead: string) => coverText(at.map((i) => tables[i].t), lead, lead).trim();", notes)
+        self.assertIn("cover(g[0].at, 'Series by year of')", notes)
         self.assertIn("if (ts.length <= 3) return `${lead} ${listText(ts.map((t) => tableLabel(t, ts)))}`;", lib)  # up to three tables are named by their titles, more are said by kind
         self.assertNotIn("in total and by kind", lib.replace('"in total and by kind"', ""))
 

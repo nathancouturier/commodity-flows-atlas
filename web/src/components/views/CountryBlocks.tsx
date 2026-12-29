@@ -18,9 +18,9 @@ import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import '../../styles/country.css';
 import '../../styles/port-split.css';
 
-/** A block whose title folds it. It starts folded at every width: the panel is as narrow on a desktop as on a phone. */
-export function FoldSection(props: { title: string; aside?: ComponentChildren; children: ComponentChildren }) {
-  const [open, setOpen] = useState(false);
+/** A block whose title folds it. It starts folded at every width (the panel is as narrow on a desktop as on a phone), or open with `open`. */
+export function FoldSection(props: { title: string; aside?: ComponentChildren; children: ComponentChildren; open?: boolean }) {
+  const [open, setOpen] = useState(!!props.open);
   return (
     <Section
       title={
@@ -507,7 +507,7 @@ export function BasketBlock({ p }: { p: CountryProfile }) {
       <SourceLine
         s={b.s}
         y={b.y}
-        n="HS headings of four digits, every chapter, named from the descriptions of their six-digit subheadings in the archive's product list; shares are of the country's total merchandise exports or imports in the same file"
+        n={`HS headings of four digits, every chapter, named from the descriptions of their six-digit subheadings in the archive's product list; shares are of the country's total merchandise exports or imports in the same file${b.n ? `. ${b.n}` : ''}`}
       />
     </FoldSection>
   );

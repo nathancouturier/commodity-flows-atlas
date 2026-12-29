@@ -1,7 +1,14 @@
 /* a block whose title opens and closes it (Section `fold`): the whole title line is the button, with the caret of the site's folds */
 .sec-fold-t {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
+}
+/* a tag too long for the line takes two rows: the title does not run under it */
+.sec-fold > .section-title > .year-tag,
+.sec-fold .sec-aside > .year-tag:last-child {
+  flex: 0 1 auto;
+  white-space: normal;
+  text-align: right;
 }
 .sec-fold-btn {
   display: flex;
@@ -40,7 +47,7 @@
 .sec-aside {
   font-family: var(--font-ui);
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: baseline;
   gap: 8px;
 }
@@ -50,4 +57,12 @@
 }
 .sec-fold .section:last-child {
   padding-bottom: 0;
+}
+/* the place of a block whose file is still loading. A folded block keeps its line (FoldWait), 15 px higher where its title takes two rows */
+.fold-wait {
+  height: calc(33px * var(--fold-lines, 1) + 15px * var(--fold-wrapped, 0));
+}
+/* the lanes of a commodity page: about the five rows shown first and what stands around them, by the number of customs groups */
+.lanes-wait {
+  min-height: calc(540px + 75px * var(--lane-groups, 1));
 }

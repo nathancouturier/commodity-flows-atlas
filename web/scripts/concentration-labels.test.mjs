@@ -56,6 +56,9 @@ test('no two rows of the Concentration block of the LNG page carry the same labe
   const lng = pages.find((d) => d.id === 'lng');
   const labels = Object.keys(lng.concentration).map((k) => shortKey(lng, k));
   assert.equal(new Set(labels).size, labels.length, labels.join(' | '));
+  // the two rows of the exporters say which figures each is of
+  assert.equal(shortKey(lng, 'giignl-exports'), 'Top exporters, GIIGNL 2025');
+  assert.equal(shortKey(lng, 'exports'), 'Exporters (customs data)');
 });
 
 test('the four LNG capacity rows keep their status in the label', () => {

@@ -1,8 +1,8 @@
 # Changelog
 
 What a visitor sees changed on the site, release by release, newest first. The weekly and monthly data updates are not
-releases: the About window's "What changed" lists them. The full account of each release is in
-[`PROGRESS.md`](PROGRESS.md).
+releases: the About window's "What changed" lists them. What is open is in
+[`PROGRESS.md`](PROGRESS.md), which links to the full account of the releases up to the twenty-second.
 
 ## Release 22 (2026-12-29)
 

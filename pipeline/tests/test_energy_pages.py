@@ -181,12 +181,15 @@ class LngPageTests(unittest.TestCase):
             self.assertEqual(f["alt"]["u"], "bcm")
             self.assertAlmostEqual(f["alt"]["v"], f["v"] * 1.36, delta=0.005 * f["v"])
 
-    def test_customs_tables_say_their_order_is_not_the_publishers(self):
+    def test_the_ranking_is_giignls_and_the_customs_tables_are_an_order(self):
         t = self.d["exports"]
         self.assertTrue(t["norank"])
         self.assertTrue(self.d["imports"]["norank"])
-        self.assertIn("dominant LNG exporter", t["caveat"])
-        self.assertIn("not the publisher's", t["caveat"])
+        self.assertIn("The exporters are ranked on GIIGNL's figures", t["caveat"])
+        self.assertIn("Customs data miss part of the trade: EIA", t["caveat"])
+        ranking = self.d["extra"][0]["table"]
+        self.assertEqual((ranking["s"], ranking["y"], ranking["rows"][0]["c"]), ("giignl-2026", 2025, "USA"))
+        self.assertNotIn("norank", ranking)
 
     def test_importers_the_customs_data_miss(self):
         c = self.d["imports"]["caveat"]

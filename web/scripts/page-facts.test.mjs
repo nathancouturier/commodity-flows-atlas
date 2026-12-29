@@ -281,7 +281,12 @@ test('a figure or a block the rule leaves out is counted: the figures printed an
     const d = commodityFile(c.id);
     const tiles = ['production', 'exports', 'reserves', 'consumption', 'seaborne'].filter((k) => d.summary?.[k]).length;
     const t = pageTables(d, c.id);
-    const rows = ['production', 'exports', 'imports'].reduce((a, k) => a + Math.min(5, t.kinds[k][0]?.data.rows.length ?? 0), 0);
+    // a ranking of a source the rule leaves out counts as left out, and the main table of its kind is on the page in its place
+    const five = (x) => Math.min(5, x?.data.rows.length ?? 0);
+    const rows = ['production', 'exports', 'imports'].reduce((a, k) => {
+      const [first, ...others] = t.kinds[k];
+      return a + five(first) + (first && sourceReason(first.data.s, registry) ? five(others.find((x) => x.key === k)) : 0);
+    }, 0);
     const printed = f.blocks.reduce((a, b) => a + b.rows.length, 0);
     const left = f.left.reduce((a, l) => a + l.n, 0);
     assert.equal(printed + left, tiles + rows, c.id);
@@ -293,6 +298,27 @@ test('a figure or a block the rule leaves out is counted: the figures printed an
     const left = f.left.filter((l) => l.what.includes(':shares.')).reduce((a, l) => a + l.n, 0);
     assert.equal(printed + left, flows, c.id);
   }
+});
+
+test('LNG: the rule leaves out GIIGNL\'s ranking of the exporters, and the customs table stands in its place under its own title', () => {
+  const meta = index.find((c) => c.id === 'lng');
+  const file = commodityFile('lng');
+  const headings = (f) => f.blocks.map((b) => b.heading);
+  assert.equal(sourceReason('giignl-2026', registry), 'no permission');
+  const { f } = commodityPages.find((x) => x.c.id === 'lng');
+  assert.equal(f.left.filter((l) => l.what.startsWith('commodity:lng:giignl-exports.rows.') && l.why === 'no permission' && l.s === 'giignl-2026').length, 5);
+  assert.ok(!f.sources.includes('giignl-2026'));
+  assert.deepEqual(headings(f).filter((h) => /xporters/.test(h)), ['Exporters (customs data)'], 'the page never calls the customs order the top exporters');
+  const rows = f.blocks.find((b) => b.heading === 'Exporters (customs data)').rows;
+  assert.deepEqual(rows.map((r) => [r.fact, r.source]), [0, 1, 2, 3, 4].map((i) => [`commodity:lng:exports.rows.${i}`, `CEPII · ${file.exports.y}`]));
+  // a registry text that states a permission prints the ranking, and the customs table goes back behind it, as in the app
+  const open = { ...registry, 'giignl-2026': { ...registry['giignl-2026'], licence: 'CC BY 4.0' } };
+  const g = commodityFacts(meta, file, open, cat);
+  assert.deepEqual(headings(g).filter((h) => /xporters/.test(h)), ['Top exporters, GIIGNL 2025']);
+  // a page whose first table is the main one never prints a further table in its place
+  const held = { ...registry, baci: { ...registry.baci, licence: 'No licence stated' } };
+  const copper = commodityFacts(index.find((c) => c.id === 'copper'), commodityFile('copper'), held, cat);
+  assert.ok(!headings(copper).some((h) => /xporters/.test(h)));
 });
 
 test('the figures the rule leaves out of the pages, by source and kind of page (printed as a table)', () => {
@@ -724,7 +750,7 @@ test('a row the atlas estimated carries its method: the row\'s own note, else th
     const t = pageTables(d, c.id);
     for (const r of f.blocks.flatMap((b) => b.rows).filter((x) => x.kind === 'row')) {
       const m = /^commodity:[^:]+:(.+)\.rows\.(\d+)$/.exec(r.fact);
-      const table = t.kinds[m[1]]?.[0] ?? [...t.kinds.exports, ...t.kinds.imports, ...t.kinds.production].find((x) => x.key === m[1]);
+      const table = [...t.kinds.exports, ...t.kinds.imports, ...t.kinds.production].find((x) => x.key === m[1]);
       const row = table.data.rows[Number(m[2])];
       if (!(row.est || row.conv || atlasKind(table.data))) continue;
       estimated++;

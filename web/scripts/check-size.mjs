@@ -43,7 +43,9 @@ export const BUDGET = {
   // compressed; the largest page is the list of the routes, 32.0 kB, and the largest page of a kind is 13.95 kB) plus a fifth, rounded up to 100 kB for the total and
   // to 10 kB for one page: 4,300 kB and 40 kB. A page for each new route, event or country, or a longer list, raises the total on its own: a jump past the budget is
   // a page to look at.
-  pages: 4300 * KB,
+  // The preview of a shared link (og:image, its type, size and words, and the card: eight tags in the head) weighs 0.7 kB on each of the 652 pages, 445 kB in all, and
+  // took the total from 3,921 kB to 4,367 kB (1,212 kB compressed). The total was set again by the same rule, that measure plus a fifth, rounded up to 100 kB: 5,300 kB.
+  pages: 5300 * KB,
   pageFile: 40 * KB,
 };
 

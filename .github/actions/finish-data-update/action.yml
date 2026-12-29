@@ -7,6 +7,9 @@ description: >
   issues "Data update failing: <source>", "Data update discarded by the data checks", "Data update not pushed" and
   "New release available: <source>". A run whose update is dropped as a whole (refused by the checks, or not pushed) is
   a failure of every source of the job, counted apart (discards): it does not count towards "Data update failing".
+  A job may judge its sources one by one before this action (the monthly job, pipeline/annual/update_annual.py): a source
+  refused there is recorded in the same way and alone, and is listed in the same issue with the output of the checks
+  ($RUNNER_TEMP/data-refused-sources.log); the checks of this action then read what is left, as for any other job.
   Never fails the job.
 inputs:
   sources:
@@ -134,19 +137,24 @@ runs:
           // 2 for a source checked monthly, 3 for a weekly one); closed again when the source recovers. One issue per
           // source whose publisher lists a newer release than the one in use (state.available, e.g. BACI). An update
           // that the data checks discarded counts as a failure of every source of the job (so that its builds run
-          // again), but opens a single issue, with the output of the checks of the run that refused it. The same for an
+          // again), but opens a single issue, with the output of the checks of the run that refused it. A source that a job
+          // refused by itself, before this action (the monthly job takes its sources one at a time), is recorded in the same
+          // words and listed in the same issue, alone. The same for an
           // update that could not be pushed (a conflict with a newer commit). When not even the failure record could be
           // committed or pushed, that issue opens at once, whatever the thresholds. Such a run is also counted apart
           // (discards): the threshold of "Data update failing" is held against the source's own failures.
           const fs = require('fs');
           try {
             const doc = JSON.parse(fs.readFileSync('data/_status/updates.json', 'utf8'));
+            // the lines of the checks that failed in this run, the final ones and those of the sources refused one by one:
+            // empty when they passed, and an open issue keeps what it says
             let validation = '';
-            try {
-              // the lines of the checks that failed in this run: empty when they passed, and an open issue keeps what it says
-              validation = fs.readFileSync(`${process.env.RUNNER_TEMP}/data-validation-refused.log`, 'utf8').split('\n')
-                .filter((l) => l.trim()).slice(0, 16).map((l) => l.slice(0, 200)).join('\n');
-            } catch (e) { /* the checks did not run */ }
+            for (const [name, most] of [['data-validation-refused.log', 16], ['data-refused-sources.log', 64]]) {
+              try {
+                const lines = fs.readFileSync(`${process.env.RUNNER_TEMP}/${name}`, 'utf8').split('\n').filter((l) => l.trim());
+                validation = [validation, ...lines.slice(0, most).map((l) => l.slice(0, 200))].filter(Boolean).join('\n');
+              } catch (e) { /* the checks did not run, or refused no source by itself */ }
+            }
             const label = 'data-update';
             try {
               await github.rest.issues.createLabel({ ...context.repo, name: label, color: 'd93f0b', description: 'Automatic data update problems' });
@@ -162,7 +170,7 @@ runs:
               const existing = open.find((i) => i.title === title && !i.pull_request);
               const n = Number(s.consecutive_failures || 0);
               const discards = Number(s.discards || 0);
-              const own = n - discards; // the failures of the source itself: the runs dropped as a whole left out
+              const own = n - discards; // the failures of the source itself: the runs whose data were dropped left out
               const limit = Number(s.alert_after || 3);
               const err = String(s.last_error || '');
               const line = `- \`${source}\`: ${s.last_error} (${n} run${n > 1 ? 's' : ''} in a row, last success ${s.last_success || 'never'})`;
@@ -178,7 +186,7 @@ runs:
                   `- Last attempt: ${s.last_attempt}`,
                   `- Last success: ${s.last_success || 'never'}`,
                   `- Data covered up to: ${s.data_to || 'unknown'}`,
-                  ...(discards ? [`- Updates dropped as a whole since its last success (refused by the data checks or not pushed), not counted above: ${discards}`] : []),
+                  ...(discards ? [`- Updates dropped since its last success (refused by the data checks or not pushed), not counted above: ${discards}`] : []),
                   `- Latest run: ${runUrl}`,
                   '',
                   'This issue is updated on every run and closes automatically when the source succeeds again. See `data/_status/updates.json`, `data/_status/log.jsonl` and docs/UPDATING.md.',
@@ -220,7 +228,7 @@ runs:
             const dIssue = open.find((i) => i.title === dTitle && !i.pull_request);
             if (discardedSources.length) {
               const body = [
-                'The data checks (web/scripts/validate-data.mjs and guard-data.mjs) refused an update: the previous data is kept and the site is unchanged.',
+                'The data checks (web/scripts/validate-data.mjs and guard-data.mjs) refused an update: what they refused is not published, and the previous data is kept in its place.',
                 ...(notCommitted ? ['', '**The checks still failed after the discard, so nothing was committed, not even this failure record** (the status file on the default branch does not show it). Read the run log.'] : []),
                 '',
                 ...discardedSources,

@@ -286,10 +286,10 @@ class Freight(unittest.TestCase):
 
 class Basket(unittest.TestCase):
     def test_heading_names_come_from_all_subheadings(self):
-        """GC1.4: no heading is named after its first six-digit description, and no name is typed by hand."""
+        """GC1.4: no heading is named after its first six-digit description, and no name is typed by hand but the one of HS 8525 (test_the_heading_of_the_phones)."""
         import pandas as pd
         desc = pd.read_csv(os.path.join(ROOT, "pipeline", "cache", "hs4_exports_desc.csv"), dtype=str).groupby("hs4")["description"].apply(list)
-        self.assertFalse(hasattr(P, "HS4_LABEL"))
+        self.assertEqual(list(P.HS4_LABEL), ["8525"])
         name = lambda h: P.heading_name(desc[h])[0]  # noqa: E731
         self.assertTrue(name("8802").startswith("Helicopters; aeroplanes and other aircraft"))
         self.assertEqual(name("8703"), "Vehicles")  # not "specially designed for travelling on snow"
@@ -308,7 +308,36 @@ class Basket(unittest.TestCase):
                     subs = desc[r["hs4"]]
                     if len(subs) > 1:
                         self.assertNotIn(r["label"], subs, (p["c"], r["hs4"]))
+                    if r["hs4"] not in P.HS4_LABEL:
+                        self.assertEqual(r["label"], name(r["hs4"]), (p["c"], r["hs4"]))
                     self.assertNotEqual(r.get("k"), "thermal-coal")  # customs codes do not split the coals
+
+    def test_the_heading_of_the_phones(self):
+        """HS 8525 is named "Phones and transmission equipment" on every country page that lists it, keeps the words of its subheadings in `d`, and the block says in its
+        source line that the name is the atlas's and that the heading holds the mobile phones; a block without the heading does not say it."""
+        label, why = P.HS4_LABEL["8525"]
+        self.assertEqual(label, "Phones and transmission equipment")
+        self.assertIn("named by the atlas", why)
+        self.assertIn("HS 1992", why)
+        self.assertIn("mobile phones", why)
+        listed = {"exports": [], "imports": []}
+        for f in glob.glob(os.path.join(DATA, "countries", "profiles", "*.json")):
+            with open(f, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertNotIn('"Transmission apparatus; television cameras"', text, f)
+            p = json.loads(text)
+            b = p.get("basket") or {}
+            rows = [(side, r) for side in listed for r in (b.get(side) or {}).get("rows", []) if r["hs4"] == "8525"]
+            self.assertEqual(b.get("n"), why if rows else None, p["c"])
+            for side, r in rows:
+                self.assertEqual((r["label"], r["d"]), (label, "Transmission apparatus; Television cameras"), (p["c"], side))
+                listed[side].append(p["c"])
+        for c in ("CHN", "VNM", "EST"):
+            self.assertIn(c, listed["exports"])
+        with open(os.path.join(ROOT, "web", "src", "components", "views", "CountryBlocks.tsx"), encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertIn("in the same file${b.n ? `. ${b.n}` : ''}`", src)
+        self.assertIn("title={r.d ? `HS ${r.hs4}, subheadings: ${r.d}` : `HS ${r.hs4}`}", src)
 
     def test_hs4_extract_of_one_year_only(self):
         """GC1.14: the three HS4 files must hold one same year, the customs frame's."""

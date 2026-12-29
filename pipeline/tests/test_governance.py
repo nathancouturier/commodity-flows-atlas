@@ -2,7 +2,7 @@
 
 R1  release.json has the number and the date of the published release, and CHANGELOG.md has an entry for it with the same date
 R2  the entries run from the newest to release 1 with no gap, their dates never increase downwards, each has at least one bullet
-R3  there is one entry per release section of PROGRESS.md, with the same date
+R3  PROGRESS.md is one page (what is done, what is open, where to resume), names the release of release.json with its date and links to the full record
 R4  an entry is written for a visitor: it names no package, review, finding, agent, round or test count
 M1  METHODOLOGY.md: a number that no `## N.` section uses is named by the introduction
 R8  the "Report an error" form exists, sets no label, never names the label of the update jobs, and its fields are the ones the address fills
@@ -32,7 +32,6 @@ from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth", "twenty-first", "twenty-second"]
 SUBHEADINGS = ("Added", "Changed", "Corrected", "Removed")
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])}
@@ -85,17 +84,6 @@ def entries():
     return out
 
 
-def progress_sections():
-    """[(number, date)] of the release sections of PROGRESS.md: '## <Ordinal> release (<d> <Month> <yyyy>)...'."""
-    out = []
-    for m in re.finditer(r"(?m)^## ([\w-]+) release \((\d{1,2}) (\w+) (\d{4})\)", read("PROGRESS.md")):
-        word = m.group(1).lower()
-        if word not in ORDINALS or m.group(3) not in MONTHS:
-            continue
-        out.append((ORDINALS.index(word) + 1, datetime.date(int(m.group(4)), MONTHS[m.group(3)], int(m.group(2)))))
-    return out
-
-
 class ReleaseFile(unittest.TestCase):
     def test_shape(self):
         r = release()
@@ -120,15 +108,6 @@ class ReleaseFile(unittest.TestCase):
 
 
 class Changelog(unittest.TestCase):
-    def test_the_section_of_a_release_whose_ordinal_has_a_hyphen_is_read(self):
-        """From the twenty-first release the ordinal in the heading of PROGRESS.md has a hyphen."""
-        later = ORDINALS[:19] + "twentieth twenty-first".split()
-        heading = "## Twenty-first release (5 January 2027): what changed\n"
-        with mock.patch.dict(progress_sections.__globals__, read=lambda *parts: heading, ORDINALS=later):
-            self.assertEqual(progress_sections(), [(21, datetime.date(2027, 1, 5))])
-        # the release step appends each new word after the last one, which it finds by that word with its bracket: it stands once in this file
-        self.assertEqual(read("pipeline", "tests", "test_governance.py").count(f'"{ORDINALS[-1]}"]'), 1)
-
     def test_the_entries_run_down_to_release_1(self):
         es = entries()
         self.assertTrue(es)
@@ -148,14 +127,72 @@ class Changelog(unittest.TestCase):
             for m in PROCESS.finditer(body):
                 self.fail(f"{heading} says how the work was done: {m.group(0)!r}")
 
-    def test_one_entry_per_release_section_of_progress(self):
-        secs = progress_sections()
-        self.assertTrue(secs, "no release section found in PROGRESS.md")
-        self.assertEqual(sorted(s[0] for s in secs), list(range(1, len(secs) + 1)), "the release sections of PROGRESS.md have a gap")
-        es = {n: d for n, d, _, _ in entries()}
-        self.assertEqual(sorted(es), sorted(s[0] for s in secs), "CHANGELOG.md and PROGRESS.md do not list the same releases")
-        for n, d in secs:
-            self.assertEqual(es[n], d, f"release {n}: PROGRESS.md says {d}, CHANGELOG.md says {es[n]}")
+
+class Progress(unittest.TestCase):
+    """R3  PROGRESS.md is one page. It held the record of every release, 8,000 lines that nobody read; the record stays in the git history."""
+
+    PARTS = ["Done", "Open", "Where to resume"]
+    LINES, WORDS = 75, 750  # what a printed page holds, with its tables
+
+    def test_it_is_one_page_with_its_three_parts(self):
+        text = read("PROGRESS.md")
+        self.assertEqual(re.findall(r"(?m)^## (.*)$", text), self.PARTS)
+        self.assertLessEqual(len(text.splitlines()), self.LINES, "PROGRESS.md is one page: what is settled leaves it and stays in the git history")
+        self.assertLessEqual(len(text.split()), self.WORDS, "PROGRESS.md is one page: what is settled leaves it and stays in the git history")
+
+    def test_it_names_the_release_with_its_date(self):
+        r = release()
+        d = iso(r["date"])
+        month = [m for m, i in MONTHS.items() if i == d.month][0]
+        self.assertIn(f"_Last updated: {d.day} {month} {d.year}, release {r['release']}_", read("PROGRESS.md"))
+
+    def test_it_links_to_the_full_record_at_one_commit(self):
+        """The other documents say "listed in PROGRESS.md" of the choices made without the owner, the decisions and the known limits: the page says where that list is."""
+        text = " ".join(read("PROGRESS.md").split())
+        self.assertRegex(text, r"\(https://github\.com/nathancouturier/commodity-flows-atlas/blob/[0-9a-f]{40}/PROGRESS\.md\)")
+        self.assertIn('Where another document says "listed in PROGRESS.md"', text)
+
+    def test_the_files_it_links_to_exist(self):
+        for path in re.findall(r"\]\((?!https?:)([^)#]+)", read("PROGRESS.md")):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), path)
+
+
+class MethodologySummary(unittest.TestCase):
+    """M0  METHODOLOGY.md opens with a summary of two pages, which sends the reader to sections that exist."""
+
+    def summary(self):
+        text = read("METHODOLOGY.md")
+        self.assertTrue(text.startswith("# Methodology\n\n## Summary\n"), "the summary is the first thing of the file")
+        return text[text.index("## Summary"):text.index("## The rules in full")]
+
+    def test_it_holds_on_two_pages(self):
+        words = len(self.summary().split())
+        self.assertGreater(words, 500)
+        self.assertLessEqual(words, 1100, "two pages")
+
+    def test_the_sections_it_names_exist(self):
+        numbers = set(re.findall(r"(?m)^## (\d+)\. ", read("METHODOLOGY.md")))
+        named = {n for m in re.findall(r"\(sections? ([\d, and]+)", self.summary()) for n in re.findall(r"\d+", m)}
+        self.assertGreater(len(named), 8)
+        self.assertEqual(sorted(named - numbers), [])
+
+    def test_its_figures_are_those_of_the_lane_files(self):
+        """The number of main lanes, the seaborne tonnage of the latest year and the part of it that the main lanes carry."""
+        text = " ".join(self.summary().split())
+        m = re.search(r"([\d,]+) lanes, (\d+)% of the ([\d,]+) Mt that went by sea in (\d{4})", text)
+        self.assertIsNotNone(m, "the summary says how many lanes the map draws and what they carry")
+        lanes = drawn = sea = 0
+        for path in glob.glob(os.path.join(ROOT, "data", "freight", "lanes", "*.json")):
+            with open(path, encoding="utf-8") as f:
+                doc = json.load(f)
+            per_mt = 1e3 if doc["unit"] == "kt" else 1
+            main = [ln for ln in doc["lanes"] if ln["set"] == "main" and ln.get("mode") != "mixed"]
+            lanes += len(main)
+            sea += doc["seaborne"][doc["years"].index(int(m.group(4)))] / per_mt
+            drawn += sum(ln["flow"]["v"] for ln in main) / per_mt
+        self.assertEqual(int(m.group(1).replace(",", "")), lanes)
+        self.assertEqual(int(m.group(2)), round(100 * drawn / sea))
+        self.assertAlmostEqual(int(m.group(3).replace(",", "")), sea, delta=1)
 
 
 class MethodologyNumbering(unittest.TestCase):
@@ -718,8 +755,8 @@ class UpdateJobs(unittest.TestCase):
         self.assertNotIn("coverage_floor", read("web", "scripts", "validate-coverage.mjs"))
 
     def test_no_text_says_that_the_coverage_tables_never_stop_an_update(self):
-        """The guard refuses an update in which a page loses a block of the floor, and every path of the job is then
-        discarded: the texts that speak of it must not say that nothing can stop an update. Each of the four texts
+        """The guard refuses an update in which a page loses a block of the floor, and what the update wrote is then
+        dropped: the texts that speak of it must not say that nothing can stop an update. Each of the four texts
         below held a sentence of this pattern before it was corrected; the METHODOLOGY paragraph never did, so it is
         held to what it must say instead."""
         wrong = re.compile(r"neither table can stop|never keeps? data from being published|no hand-typed table can stop"

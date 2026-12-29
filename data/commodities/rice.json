@@ -983,7 +983,7 @@
     "v": 0.005
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 59.9 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 1.8 Mt of exports, of which 1.48 Mt to other member states and 0.322 Mt to countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Rice, Milled, milled rice exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 59.9 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 1.8 Mt of exports, of which 1.48 Mt to other member states and 0.322 Mt to countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {
@@ -1395,7 +1395,7 @@
     "v": 0.001
    }
   ],
-  "n": "USDA PSD, Rice, Milled, milled rice imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 57.4 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 3.87 Mt of imports, of which 1.48 Mt from other member states and 2.39 Mt from countries outside the EU; the USDA row counts trade outside the EU only",
+  "n": "USDA PSD, Rice, Milled, milled rice imports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Imports') the world total is 57.4 Mt; Customs data (CEPII BACI 2024), the 27 member states together: 3.87 Mt of imports, of which 1.48 Mt from other member states and 2.39 Mt from countries outside the EU",
   "rel": "2026-12",
   "yk": "forecast",
   "eu": {

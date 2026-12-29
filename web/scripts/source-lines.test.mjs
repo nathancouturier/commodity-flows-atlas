@@ -41,7 +41,7 @@ const walk = (dir, out = []) => {
 const rel = (f) => path.relative(src, f).split(path.sep).join('/');
 const all = walk(src).map(rel).sort();
 /** The views, and the three components that print figures and source lines outside them. */
-const SCANNED = all.filter((f) => /^components\/views\/[^/]+\.tsx$/.test(f) || /^components\/(Companies|LaneTable|MonthlyTrade|RouteFinder)\.tsx$/.test(f));
+const SCANNED = all.filter((f) => /^components\/views\/[^/]+\.tsx$/.test(f) || /^components\/(Companies|LaneTable|MonthlyTrade|PassageCargo|RouteFinder)\.tsx$/.test(f));
 /** The files that print a distance: those above, and the labels of the map. */
 const DISTANCE_SCANNED = [...SCANNED, ...all.filter((f) => /^map\/modules\/[^/]+\.tsx?$/.test(f))];
 /** Every component: a line written inline with the class of a source line may be in any of them (the views, the list components, the helpers of ui.tsx). */
@@ -349,7 +349,7 @@ test('the scan reads the views: there are tiles and source lines to read', () =>
   assert.ok(sourcesLines.length >= 5, `${sourcesLines.length} lines of sources read`);
   // every component that prints a line of its own (a function whose output has the class of a source line) is read: the local ones are named
   for (const f of ['components/views/VesselView.tsx', 'components/ui.tsx', 'components/views/PortTrafficSection.tsx', 'components/views/RouteView.tsx', 'components/views/InfraView.tsx']) assert.ok(LINE_SCANNED.includes(f), `${f} is scanned for lines`);
-  for (const f of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx', 'components/views/VesselView.tsx', 'components/views/ChokepointView.tsx', 'components/Companies.tsx', 'components/LaneTable.tsx', 'components/RouteFinder.tsx']) assert.ok(SCANNED.includes(f), `${f} is scanned`);
+  for (const f of ['components/views/LaneView.tsx', 'components/views/RouteView.tsx', 'components/views/VesselView.tsx', 'components/views/ChokepointView.tsx', 'components/Companies.tsx', 'components/LaneTable.tsx', 'components/PassageCargo.tsx', 'components/RouteFinder.tsx']) assert.ok(SCANNED.includes(f), `${f} is scanned`);
   assert.ok(all.some((f) => f.endsWith('.ts')) && all.some((f) => f.endsWith('.tsx')), 'both kinds of file are read for typed years');
 });
 

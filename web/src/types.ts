@@ -66,6 +66,8 @@ export interface Ranked {
   rows: { c: Iso3; v: number; n?: string; est?: boolean; conv?: boolean; floor?: boolean; name?: string; usd?: number; uv?: number; s?: string }[];
   /** the total the shares are of, when it is not the world's ("China's declared imports", "Australia's exports"); absent: the world */
   shareOf?: string;
+  /** the source lists more countries than the table, which cites its first rows only (GIIGNL's ten largest LNG exporters) */
+  partial?: boolean;
   /** the sources of a table whose rows come from different ones (each row names its own in `s`); the table's `s` is the first */
   srcs?: string[];
   /** what the atlas converted in this table (a row with `conv` is an Atlas conversion of the source's figure), and `convWorld`: the world total too */
@@ -148,7 +150,7 @@ export interface Company {
   own?: CompanyOwn;
   /** the controlling shareholder or parent as the page states it */
   parent?: string;
-  /** the page that states the parent's share, when it is not the entry's Wikipedia article */
+  /** the page that states the parent or its share, when it is not the entry's own page */
   parentUrl?: string;
   detail?: string;
   fig?: CompanyFig;
@@ -164,6 +166,8 @@ export interface Company {
   k?: string | string[];
   /** shipping companies: the vessel classes it operates */
   classes?: string[];
+  /** charterers whose page names no class: the kinds of ship they take (`dry-bulk`, `tankers`, `gas`) */
+  ships?: string[];
   /** country pages: the shipping segments a shipping company is listed under */
   seg?: string[];
 }
@@ -596,6 +600,8 @@ export interface CountryProfile {
 export interface ProfileBasket {
   y: number;
   s: string;
+  /** what the source line adds: the heading that the atlas names itself (HS 8525) */
+  n?: string;
   exports?: { total: number; rows: BasketRow[] };
   imports?: { total: number; rows: BasketRow[] };
 }

@@ -8,10 +8,10 @@
  *    matching state;
  *  - the work list names pages of the index and blocks that are missing on them.
  * What the cells say about the data (a page that lost a block, a reason on a block that is present) is not checked
- * here: this check has no override and a failure of it discards the update of every path of a job. The floor is
+ * here: this check has no override, and in the finish action of a job a failure of it discards every path of the job. The floor is
  * checked by guard-data.mjs, which "accept large moves" overrides, and by the tests of pipeline/tests.
  * Called by validate-data.mjs and by update_annual.py after it builds the file (a file of the wrong shape is not
- * kept, so that this check never refuses a whole update); `node validate-coverage.mjs [data folder]` runs it alone.
+ * kept, so that this check never refuses an update); `node validate-coverage.mjs [data folder]` runs it alone.
  */
 import fs from 'node:fs';
 import path from 'node:path';

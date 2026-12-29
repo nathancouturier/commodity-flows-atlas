@@ -222,7 +222,7 @@ class LpgUnitedStates(unittest.TestCase):
         days = 366 if calendar.isleap(2025) else 365
         self.assertAlmostEqual(usa["v"], bd * days / 11.6 / 1000, places=2)  # 1,408 kb/d at 11.60 barrels per tonne
         self.assertIn("Atlas conversion", usa["n"])
-        self.assertIn("United States converted", d["n"])
+        self.assertIn("The United States is converted from EIA's barrels per day at 11.60 barrels per tonne (Atlas conversion)", d["n"])
         eia_world = raw_series("INTL.67-2-WORL-MT.A")["2025"] / 1000
         self.assertAlmostEqual(d["world"], eia_world + usa["v"], places=1)  # EIA's world leaves the country out: the table puts it back
         # the countries add up to the world total, and the total agrees with EIA's own world in barrels per day

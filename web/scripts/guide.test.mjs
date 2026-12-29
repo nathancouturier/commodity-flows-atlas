@@ -846,7 +846,7 @@ const names = (text, labels, what) => {
 /** What each of the four sections holds: the ids of its entries, each the thing the entry covers. */
 const SECTIONS = {
   map: ['map:pan', 'map:zoom', 'map:reset', 'map:scale', 'map:rotation', 'map:country', 'map:click', 'map:hover'],
-  pages: ['page:actions', 'page:link', 'page:source', 'page:monthly-lane', 'page:monthly-table', 'page:monthly-country'],
+  pages: ['page:actions', 'page:link', 'page:source', 'page:folds', 'page:monthly-lane', 'page:monthly-table', 'page:monthly-country'],
   'prices-history': ['prices:drawer', 'prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late', 'history:controls', 'history:year'],
   devices: ['phone:sheets', 'phone:charts', 'tablet:columns'],
 };

@@ -62,7 +62,10 @@ ZONES = {
     "japan-korea": "Japan and Korea",
     "w-australia": "Western Australia",
     "e-australia": "Eastern Australia",
-    "waf": "West Africa",
+    "waf": "West Africa",  # from Dakar to Douala, the range of the Baltic Exchange's routes
+    "morocco": "Morocco, Atlantic coast",
+    "mauritania": "Mauritania",
+    "c-africa": "Central Africa (Kribi to Angola)",
     "s-africa": "Southern Africa",
     "e-africa": "East Africa",
     "russia-far-east": "Russian Far East",  # also declared by gateways/energy.py
@@ -75,7 +78,7 @@ ZONE_OCEAN = {
     "wcsa": "pacific", "nw-europe": "atlantic", "baltic": "atlantic", "med": "atlantic", "black-sea": "atlantic",
     "meg": "pacific", "wc-india": "pacific", "ec-india": "pacific", "sea": "pacific", "s-china": "pacific",
     "n-china": "pacific", "e-china": "pacific", "japan-korea": "pacific", "w-australia": "pacific",
-    "e-australia": "pacific", "waf": "atlantic",
+    "e-australia": "pacific", "waf": "atlantic", "morocco": "atlantic", "mauritania": "atlantic", "c-africa": "atlantic",
     # zones added by the energy module (gateways/energy.py)
     "n-australia": "pacific", "gulf-of-oman": "pacific", "taiwan": "pacific", "arctic-russia": "atlantic",
     "russia-far-east": "pacific",
@@ -243,7 +246,7 @@ G = {
          "Pepel: 'a port in the Sierra Leone River used for shipping bulk iron ore'; railway to the Marampa iron ore mine"),
     ],
     "MRT": [
-        ("MRNDB", "waf", ("iron-ore",), "load", "wikipedia", W + "Nouadhibou",
+        ("MRNDB", "mauritania", ("iron-ore",), "load", "wikipedia", W + "Nouadhibou",
          "Nouadhibou: the harbour facilities lie at Port Mineralier; 'near the harbor is the terminus of Mauritania's only railway line, which mainly brings iron ore from the mining areas near Fderik and Zouerat'. The page does not say in so many words that the ore is loaded there"),
     ],
     "MOZ": [

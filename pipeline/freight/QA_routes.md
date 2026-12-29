@@ -3,15 +3,15 @@
 Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at each build; do not edit. Method: METHODOLOGY.md, section 3, "Generated corridors".
 
 - Target: 70% of the seaborne tonnes of each customs group named by routes. Caps: 12 generated routes per group, 120 in all, and 20 more for the 10 groups of a later package, and 10 more for the 8 groups of a later package, and 10 more for the 9 groups of a later package, and 6 more for the 2 groups of a later package. Floors: 0.5 Mt and 2% of the group's seaborne tonnes of a corridor not named by hand-written routes, at least 50% of the corridor's own tonnes outside them.
-- 167 generated routes over 71 groups, 8,271 Mt of seaborne trade. Named by hand-written routes: 43.6%. With the generated routes: 64.9%.
-- 164 of them are routes of the last release, kept because their corridor still holds at least 0.5 Mt of recorded seaborne tonnes: the caps never put one out and count them, the new corridors take the places that are left (3 new). Routes of the last release whose corridor is gone: `gen-ammonium-nitrate-limestone-baltic-r-europe`, `gen-ferrous-scrap-us-gulf-med`, `gen-nickel-fe-sea-n-china`, `gen-rapeseed-oil-nw-europe-nw-europe`.
+- 167 generated routes over 71 groups, 8,271 Mt of seaborne trade. Named by hand-written routes: 43.6%. With the generated routes: 64.7%.
+- 158 of them are routes of the last release, kept because their corridor still holds at least 0.5 Mt of recorded seaborne tonnes: the caps never put one out and count them, the new corridors take the places that are left (9 new). Routes of the last release whose corridor is gone: `gen-ammonia-meg-waf`, `gen-ammonium-nitrate-limestone-baltic-r-europe`, `gen-ferrous-scrap-us-gulf-med`, `gen-monoammonium-phosphate-waf-ecsa`, `gen-nickel-fe-sea-n-china`, `gen-npk-two-nutrient-waf-red-sea`, `gen-phosphoric-acid-waf-wc-india`, `gen-rapeseed-oil-nw-europe-nw-europe`, `gen-sulphur-meg-waf`, `gen-superphosphates-waf-ecsa`.
 - 10 of 71 groups reach the target; 61 are short of it.
 
 | Group | Seaborne Mt | Hand-written % | With generated % | Generated routes | Reason when under target |
 |---|---:|---:|---:|---:|---|
 | alumina | 33.1 | 0.0 | 37.6 | 3 | the cap of 120 generated routes left out 9 corridors |
 | aluminium | 20.9 | 0.0 | 0.0 | 0 | the cap of 120 generated routes left out 12 corridors |
-| ammonia | 15.5 | 0.0 | 15.0 | 2 | the cap of 20 generated routes for the groups added with it left out 10 corridors |
+| ammonia | 15.5 | 0.0 | 14.9 | 2 | the cap of 20 generated routes for the groups added with it left out 10 corridors |
 | ammonium-nitrate | 5.2 | 0.0 | 21.0 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | ammonium-nitrate-limestone | 2.4 | 0.0 | 31.7 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | ammonium-sulphate | 17.9 | 0.0 | 55.0 | 2 | the cap of 20 generated routes for the groups added with it left out 4 corridors |
@@ -20,12 +20,12 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | chromium-ore | 18.8 | 0.0 | 72.8 | 2 |  |
 | coal | 1,377.6 | 47.2 | 71.7 | 5 |  |
 | cobalt | 0.7 | 0.0 | 0.0 | 0 | the cap of 120 generated routes left out 1 corridor |
-| cocoa | 3.0 | 0.0 | 37.5 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
+| cocoa | 3.0 | 0.0 | 37.2 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | coffee | 7.2 | 0.0 | 13.9 | 1 | the cap of 120 generated routes left out 3 corridors |
 | coke | 24.1 | 0.0 | 27.5 | 2 | the cap of 10 generated routes for the groups added with it left out 10 corridors |
 | copper-ore | 37.3 | 40.8 | 51.7 | 1 | the cap of 120 generated routes left out 6 corridors |
 | copper-refined | 9.4 | 0.0 | 0.0 | 0 | the cap of 120 generated routes left out 4 corridors |
-| corn | 148.3 | 21.4 | 72.6 | 10 |  |
+| corn | 148.3 | 21.4 | 70.9 | 10 |  |
 | cotton | 7.7 | 0.0 | 12.4 | 1 | the cap of 120 generated routes left out 4 corridors |
 | crude-oil | 1,874.4 | 54.4 | 70.6 | 7 |  |
 | dap | 17.4 | 11.2 | 24.2 | 1 | the cap of 120 generated routes left out 8 corridors |
@@ -39,8 +39,8 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | lead-ore | 2.3 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | lithium | 0.5 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | lng | 369.0 | 41.5 | 70.0 | 9 | the remaining corridors are each under 7.4 Mt, or mostly named by hand-written routes, or have no routed port |
-| lpg | 129.5 | 36.5 | 68.3 | 6 | the cap of 120 generated routes left out 1 corridor |
-| manganese | 42.3 | 0.0 | 68.9 | 3 | the cap of 120 generated routes left out 1 corridor |
+| lpg | 129.5 | 36.5 | 66.4 | 6 | the cap of 120 generated routes left out 2 corridors |
+| manganese | 42.3 | 0.0 | 58.9 | 3 | the cap of 120 generated routes left out 2 corridors |
 | monoammonium-phosphate | 12.1 | 0.0 | 34.2 | 2 | the cap of 20 generated routes for the groups added with it left out 5 corridors |
 | nickel-fe | 10.0 | 0.0 | 88.9 | 1 |  |
 | nickel-int | 3.1 | 0.0 | 0.0 | 0 | the cap of 120 generated routes left out 1 corridor |
@@ -49,7 +49,7 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | npk-two-nutrient | 8.6 | 0.0 | 57.4 | 4 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | palm-oil | 40.5 | 18.2 | 43.3 | 3 | the cap of 120 generated routes left out 7 corridors |
 | phosphate-rock | 34.2 | 8.3 | 40.6 | 3 | the cap of 120 generated routes left out 7 corridors |
-| phosphoric-acid | 6.3 | 0.0 | 35.1 | 1 | the cap of 20 generated routes for the groups added with it left out 2 corridors |
+| phosphoric-acid | 6.3 | 0.0 | 27.5 | 1 | the cap of 20 generated routes for the groups added with it left out 2 corridors |
 | pig-iron | 9.6 | 0.0 | 34.7 | 1 | the cap of 10 generated routes for the groups added with it left out 4 corridors |
 | potash | 41.4 | 27.2 | 51.5 | 3 | the cap of 120 generated routes left out 4 corridors |
 | potassium-sulphate | 1.3 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
@@ -59,7 +59,7 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | rapeseed-oil | 2.2 | 0.0 | 22.3 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | rare-earths | 0.1 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | refined-products | 973.4 | 18.3 | 52.3 | 12 | the cap of 12 routes per group was reached |
-| rice | 49.6 | 0.0 | 54.5 | 5 | the cap of 120 generated routes left out 6 corridors |
+| rice | 49.6 | 0.0 | 53.3 | 5 | the cap of 120 generated routes left out 6 corridors |
 | silico-manganese | 2.6 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | sorghum | 9.6 | 0.0 | 56.4 | 1 | the cap of 10 generated routes for the groups added with it left out 1 corridor |
 | soybeans | 157.1 | 66.5 | 72.2 | 1 |  |
@@ -67,8 +67,8 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | soyoil | 10.7 | 29.0 | 29.0 | 0 | the cap of 120 generated routes left out 2 corridors |
 | spodumene | 5.0 | 73.8 | 73.8 | 0 |  |
 | steel | 273.6 | 0.0 | 43.4 | 12 | the cap of 12 routes per group was reached |
-| sugar | 57.1 | 0.0 | 56.3 | 8 | the cap of 120 generated routes left out 4 corridors |
-| sulphur | 42.2 | 0.0 | 61.6 | 8 | the cap of 20 generated routes for the groups added with it left out 1 corridor |
+| sugar | 57.1 | 0.0 | 51.2 | 8 | the cap of 120 generated routes left out 4 corridors |
+| sulphur | 42.2 | 0.0 | 61.0 | 8 | the cap of 20 generated routes for the groups added with it left out 1 corridor |
 | sunflower-meal | 7.4 | 0.0 | 39.0 | 1 | the cap of 10 generated routes for the groups added with it left out 2 corridors |
 | sunflower-oil | 11.0 | 0.0 | 33.2 | 1 | the cap of 10 generated routes for the groups added with it left out 3 corridors |
 | sunflower-seed | 1.9 | 0.0 | 32.7 | 1 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
@@ -77,11 +77,11 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | tin-ore | 0.1 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | uan | 4.4 | 0.0 | 22.1 | 1 | the cap of 20 generated routes for the groups added with it left out 2 corridors |
 | urea | 47.5 | 9.8 | 16.3 | 1 | the cap of 120 generated routes left out 11 corridors |
-| wheat | 165.7 | 27.0 | 62.9 | 13 | the cap of 12 routes per group was reached |
+| wheat | 165.7 | 27.0 | 58.2 | 13 | the cap of 12 routes per group was reached |
 | zinc-metal | 2.9 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | zinc-ore | 9.2 | 0.0 | 0.0 | 0 | the cap of 120 generated routes left out 4 corridors |
 
-## Corridors the cap left out (189)
+## Corridors the cap left out (191)
 
 Mt are the tonnes of the corridor that no hand-written route names. The corridors of a group are listed in the order they were chosen.
 
@@ -108,18 +108,18 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - aluminium: Aluminium: India and Pakistan, west coast to East Asia, 0.6 Mt
 - ammonia: Ammonia: the Gulf of Oman to India and Pakistan, west coast, 0.9 Mt
 - ammonia: Ammonia within the Mediterranean, 0.8 Mt
-- ammonia: Ammonia: the Caribbean and north coast of South America to West Africa, 0.8 Mt
+- ammonia: Ammonia: the Caribbean and north coast of South America to Morocco, 0.8 Mt
 - ammonia: Ammonia: the Caribbean and north coast of South America to North-West Europe, 0.8 Mt
 - ammonia: Ammonia: the Caribbean and north coast of South America to US Gulf, 0.8 Mt
-- ammonia: Ammonia: US Gulf to West Africa, 0.8 Mt
+- ammonia: Ammonia: US Gulf to Morocco, 0.8 Mt
 - ammonia: Ammonia: South-East Asia to Japan and Korea, 0.7 Mt
 - ammonia: Ammonia: Middle East Gulf to Japan and Korea, 0.6 Mt
 - ammonia: Ammonia: the Mediterranean to North-West Europe, 0.5 Mt
 - ammonia: Ammonia: the Caribbean and north coast of South America to South America, 0.6 Mt
 - ammonium-sulphate: Ammonium sulphate: North China to the Mediterranean, 0.9 Mt
 - ammonium-sulphate: Ammonium sulphate: North China to India and Pakistan, west coast, 0.7 Mt
-- ammonium-sulphate: Ammonium sulphate: North China to West Africa, 0.6 Mt
 - ammonium-sulphate: Ammonium sulphate: North-West Europe to US Gulf, 0.5 Mt
+- ammonium-sulphate: Ammonium sulphate: North China to Africa, 1.1 Mt
 - barley: Barley: the Black Sea to the Mediterranean, 3.0 Mt
 - barley: Barley: North-West Europe to North China, 2.0 Mt
 - barley: Barley: Canada west to North China, 1.9 Mt
@@ -157,13 +157,13 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - cotton: Cotton: Western Australia to South-East Asia, 0.5 Mt
 - cotton: Cotton: East coast South America to South Asia, 0.7 Mt
 - dap: DAP: North China to India and Pakistan, west coast, 1.2 Mt
-- dap: DAP: West Africa to India and Bangladesh, east coast, 1.1 Mt
+- dap: DAP: Morocco to India and Bangladesh, east coast, 1.1 Mt
 - dap: DAP: North China to South-East Asia, 1.0 Mt
-- dap: DAP: West Africa to the Mediterranean, 0.8 Mt
+- dap: DAP: Morocco to the Mediterranean, 0.8 Mt
 - dap: DAP: North China to India and Bangladesh, east coast, 0.7 Mt
 - dap: DAP: Middle East Gulf to US Gulf, 0.7 Mt
-- dap: DAP: West Africa to North-West Europe, 0.6 Mt
-- dap: DAP: West Africa to the rest of Africa, 0.5 Mt
+- dap: DAP: Morocco to North-West Europe, 0.6 Mt
+- dap: DAP: Morocco to the rest of Africa, 0.5 Mt
 - dri: Direct-reduced iron: North-West Europe to the Red Sea, 1.4 Mt
 - dri: Direct-reduced iron: US Gulf to the Mediterranean, 0.8 Mt
 - dri: Direct-reduced iron: the Black Sea to the Mediterranean, 0.7 Mt
@@ -179,35 +179,37 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - ferrous-scrap: Ferrous scrap within the Black Sea, 1.5 Mt
 - ferrous-scrap: Ferrous scrap: Middle East Gulf to India and Pakistan, west coast, 1.4 Mt
 - lpg: LPG within the Mediterranean, 3.7 Mt
-- manganese: Manganese: West Africa to India and Bangladesh, east coast, 2.3 Mt
-- monoammonium-phosphate: MAP: West Africa to Western Australia, 1.0 Mt
+- lpg: LPG: Canada west to Japan and Korea, 2.8 Mt
+- manganese: Manganese: Central Africa to North China, 4.2 Mt
+- manganese: Manganese: Northern Australia to North China, 2.1 Mt
+- monoammonium-phosphate: MAP: Morocco to Western Australia, 1.0 Mt
 - monoammonium-phosphate: MAP: Middle East Gulf to East coast South America, 0.7 Mt
-- monoammonium-phosphate: MAP: West Africa to US Gulf, 0.6 Mt
-- monoammonium-phosphate: MAP: West Africa to Canada east, 0.6 Mt
+- monoammonium-phosphate: MAP: Morocco to US Gulf, 0.6 Mt
+- monoammonium-phosphate: MAP: Morocco to Canada east, 0.6 Mt
 - monoammonium-phosphate: MAP: North China to South America, 0.5 Mt
 - nickel-int: Nickel intermediates: South-East Asia to East China, 1.8 Mt
 - npk: NPK: the Baltic to South-East Asia, 0.8 Mt
 - npk: NPK: North-West Europe to North China, 0.7 Mt
 - npk: NPK: North-West Europe to South-East Asia, 0.6 Mt
 - npk: NPK within North-West Europe, 0.6 Mt
-- npk: NPK within West Africa, 0.5 Mt
 - npk: NPK: the Baltic to the Mediterranean, 0.5 Mt
-- npk: NPK: West Africa to Europe, 0.5 Mt
+- npk: NPK: Morocco to the rest of Africa, 0.6 Mt
+- npk: NPK: Morocco to Europe, 0.5 Mt
 - palm-oil: Palm oil: South-East Asia to Middle East Gulf, 2.2 Mt
 - palm-oil: Palm oil: South-East Asia to East Africa, 1.8 Mt
 - palm-oil: Palm oil: South-East Asia to North-West Europe, 1.8 Mt
-- palm-oil: Palm oil: South-East Asia to West Africa, 1.8 Mt
 - palm-oil: Palm oil: South-East Asia to US Gulf, 1.7 Mt
 - palm-oil: Palm oil: South-East Asia to India and Bangladesh, east coast, 1.5 Mt
+- palm-oil: Palm oil: South-East Asia to West Africa, 1.4 Mt
 - palm-oil: Palm oil: South-East Asia to Japan and Korea, 1.3 Mt
-- phosphate-rock: Phosphate rock: West Africa to the Mediterranean, 2.3 Mt
+- phosphate-rock: Phosphate rock: Morocco to the Mediterranean, 2.2 Mt
 - phosphate-rock: Phosphate rock: the Red Sea to North China, 1.6 Mt
 - phosphate-rock: Phosphate rock: the Red Sea to South-East Asia, 1.6 Mt
+- phosphate-rock: Phosphate rock: West Africa to India and Pakistan, west coast, 1.6 Mt
 - phosphate-rock: Phosphate rock: West coast South America to East coast South America, 1.5 Mt
-- phosphate-rock: Phosphate rock: West Africa to Mexico, Gulf coast, 1.3 Mt
-- phosphate-rock: Phosphate rock: West Africa to North-West Europe, 1.3 Mt
-- phosphate-rock: Phosphate rock: West Africa to the Black Sea, 0.7 Mt
-- phosphoric-acid: Phosphoric acid: West Africa to the Mediterranean, 0.7 Mt
+- phosphate-rock: Phosphate rock: Morocco to Mexico, Gulf coast, 1.3 Mt
+- phosphate-rock: Phosphate rock: Morocco to North-West Europe, 1.0 Mt
+- phosphoric-acid: Phosphoric acid: Morocco to the Mediterranean, 0.7 Mt
 - phosphoric-acid: Phosphoric acid: the Red Sea to India and Pakistan, west coast, 0.6 Mt
 - pig-iron: Pig iron within the Black Sea, 1.1 Mt
 - pig-iron: Pig iron: the Black Sea to US Gulf, 1.0 Mt
@@ -242,19 +244,19 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - soymeal: Soybean meal: East coast South America to the Red Sea, 2.2 Mt
 - soyoil: Soybean oil: East coast South America to India and Bangladesh, east coast, 0.7 Mt
 - soyoil: Soybean oil: East coast South America to North China, 0.6 Mt
+- sugar: Sugar: East coast South America to Morocco, 2.2 Mt
 - sugar: Sugar: Eastern Australia to Japan and Korea, 1.9 Mt
 - sugar: Sugar: East coast South America to India and Bangladesh, east coast, 1.6 Mt
 - sugar: Sugar: East coast South America to Canada east, 1.4 Mt
-- sugar: Sugar: East coast South America to US Gulf, 1.2 Mt
-- sulphur: Sulphur: Middle East Gulf to Africa, 1.1 Mt
+- sulphur: Sulphur: Middle East Gulf to Africa, 1.4 Mt
 - sunflower-meal: Sunflower meal: the Black Sea to North China, 1.7 Mt
 - sunflower-meal: Sunflower meal: East coast South America to North-West Europe, 0.7 Mt
 - sunflower-oil: Sunflower and safflower oil: the Black Sea to India and Pakistan, west coast, 2.9 Mt
 - sunflower-oil: Sunflower and safflower oil: the Black Sea to North-West Europe, 0.7 Mt
 - sunflower-oil: Sunflower and safflower oil: the Black Sea to the Middle East, 0.5 Mt
 - superphosphates: Superphosphates: the Mediterranean to East coast South America, 0.9 Mt
-- superphosphates: Superphosphates: West Africa to India and Bangladesh, east coast, 0.9 Mt
-- superphosphates: Superphosphates: West Africa to India and Pakistan, west coast, 0.7 Mt
+- superphosphates: Superphosphates: Morocco to India and Bangladesh, east coast, 0.9 Mt
+- superphosphates: Superphosphates: Morocco to India and Pakistan, west coast, 0.7 Mt
 - superphosphates: Superphosphates: North China to East coast South America, 0.6 Mt
 - superphosphates: Superphosphates: the Mediterranean to US Gulf, 0.5 Mt
 - uan: UAN: US Gulf to North-West Europe, 0.7 Mt

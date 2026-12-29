@@ -4,7 +4,7 @@
  * licence in the columns of each row (the registry data/sources.json gives both).
  */
 import { sourceLabel, sources } from './data';
-import { licenceAllows, licenceShort } from './licence';
+import { licenceAllows, licenceForbids, licenceShort } from './licence';
 import { LONG_LICENCE, LONG_SOURCE, csvCell, numberText, onceColumn, toCsv } from './csvCore';
 
 /** The Atlas's own figures are published under this licence (the registry's `atlas` entry says the same). */
@@ -54,6 +54,9 @@ export function termsNotConfirmed(ids: string[]): string[] {
   }
   return out;
 }
+
+/** Whether every source that stops the file is known to refuse it: the "No download" line then says so, and not that the terms are not confirmed. */
+export const termsForbid = (ids: string[]): boolean => ids.every((id) => licenceAllows(licenceOf(id)) || licenceForbids(licenceOf(id)));
 
 /** Save text as a file (UTF-8 with a byte-order mark). */
 export function downloadCsv(file: string, text: string) {

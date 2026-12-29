@@ -100,16 +100,16 @@ REGIONS = {
     "east-asia": ("East Asia", ["n-china", "e-china", "s-china", "japan-korea", "taiwan", "russia-far-east"]),
     "south-east-asia": ("South-East Asia", ["sea"]),
     "australia": ("Australia", ["w-australia", "e-australia", "n-australia"]),
-    "africa": ("Africa", ["waf", "s-africa", "e-africa"]),
+    "africa": ("Africa", ["morocco", "mauritania", "waf", "c-africa", "s-africa", "e-africa"]),
 }
 REGION_OF = {z: r for r, (_, zs) in REGIONS.items() for z in zs}
 # zone names of zones.json that are too long for a route name
-ZONE_NAME = {"gulf-of-oman": "Gulf of Oman", "us-pnw": "US Pacific Northwest"}
+ZONE_NAME = {"gulf-of-oman": "Gulf of Oman", "us-pnw": "US Pacific Northwest", "morocco": "Morocco", "c-africa": "Central Africa"}
 # zones and regions a route name puts "the" before ("Corn: Black Sea to the Mediterranean")
 THE = {"med", "baltic", "black-sea", "red-sea", "gulf-of-oman", "us-pnw", "caribbean", "r:middle-east"}
 # When one country holds at least this share of the tonnes of an end of a corridor (counted by the customs country of its
 # pairs), the route name says that country instead of the zone: "West Africa" would send a reader to Nigeria or Ghana for
-# cargo that loads in Morocco. A zone whose own name already says the country (ZONE_SAYS) keeps its name, which also
+# cargo that loads in Guinea. A zone whose own name already says the country (ZONE_SAYS) keeps its name, which also
 # says the coast ("Eastern Australia", "US Gulf").
 COUNTRY_SHARE = 0.8
 ZONE_SAYS = {**{z: {"USA"} for z in ("us-gulf", "us-atlantic", "us-pnw", "us-west")},
@@ -117,7 +117,7 @@ ZONE_SAYS = {**{z: {"USA"} for z in ("us-gulf", "us-atlantic", "us-pnw", "us-wes
              **{z: {"MEX"} for z in ("mexico-gulf", "mexico-pacific")},
              **{z: {"AUS"} for z in ("w-australia", "e-australia", "n-australia")},
              **{z: {"CHN"} for z in ("n-china", "e-china", "s-china")},
-             "taiwan": {"TWN"}, "russia-far-east": {"RUS"}, "arctic-russia": {"RUS"}, "japan-korea": {"JPN", "KOR"}}
+             "taiwan": {"TWN"}, "morocco": {"MAR"}, "mauritania": {"MRT"}, "russia-far-east": {"RUS"}, "arctic-russia": {"RUS"}, "japan-korea": {"JPN", "KOR"}}
 # the cargo as a route name says it, where the group's own label does not
 CARGO_NAME = {"coal": "Coal", "nickel-fe": "Ferro-nickel and NPI", "copper-ore": "Copper concentrate", "copper-refined": "Refined copper",
               "nickel-int": "Nickel intermediates", "zinc-ore": "Zinc concentrate", "soymeal": "Soybean meal", "soyoil": "Soybean oil"}

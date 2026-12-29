@@ -1,16 +1,20 @@
 /// <reference types="vite/client" />
-/** Global picture of one commodity: KPIs, ranked countries, main flows, lanes, companies, infrastructure. */
+/**
+ * Global picture of one commodity. First the key figures, then the top exporters and importers, then the main lanes (the main flows where the atlas maps no
+ * lane); everything else is folded under its title and opens with one click. Each note is printed once (lib/commodityNotes.ts). The first part is drawn in
+ * one go, once what stands in it has arrived, and each block that loads later keeps its place: nothing moves while the page loads.
+ */
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { CaveatsFile, Company, CommodityData, CommodityHistory, Fig, Flow, HistTable, LaneFile, Ranked } from '../../types';
-import { loadOptional, loadHistory, commodityMeta, countryName, isCountry, sourceLabel } from '../../lib/data';
+import { catalogueSettled, loadOptional, loadHistory, commodityMeta, countryName, isCountry, sourceLabel } from '../../lib/data';
 import { SMALL_BASE, largestChanges, rowName, tableAt, yearLabel, type Change } from '../../lib/tableYears';
 import { FAMILY_COLOR, FAMILY_LABEL, atlasKind, fmt, fmtEst, fmtFlow, pct } from '../../lib/format';
 import { inkOf } from '../../lib/palette';
 import { GROUP_LABEL, LANE_GROUPS, loadCaveats, loadLaneFile, loadPairs } from '../../lib/freight';
 import { layers, select, toggleLayer, year } from '../../lib/store';
 import { infraMatches, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
-import { Section, Placeholder, Skeleton, Kpi, RankedBars, SourceLine, SourcesLine, RowBtn, ModeBadge, EstMark, FoldNote, AlertBanners, shortSource } from '../ui';
+import { Section, Placeholder, Skeleton, Kpi, RankedBars, SourceLine, SourcesLine, RowBtn, ModeBadge, EstMark, FoldNote, FoldWait, AlertBanners, shortSource, useAlerts } from '../ui';
 import { CompanyRows, linkedCompany } from '../Companies';
 import LaneTable, { estimateBasis, estimatedShare, estimatedVolume, yearNote } from '../LaneTable';
 import { EventList } from '../EventList';
@@ -27,54 +31,50 @@ import { ProductBalance } from '../ProductBalance';
 import { PaceBlock } from '../PaceBlock';
 import { CommodityMonthly } from '../MonthlyTrade';
 import AgriBlocks from '../AgriBlocks';
-import { reportMonth } from '../CropBalance';
 import { CsvAction } from '../CsvAction';
 import { downloadFlows, flowSources } from '../../lib/blockCsv';
 import { mixedShown } from '../../lib/mixedShown';
 import { UNKNOWN_MODE, mixedModeText } from '../../lib/flowMode';
 import { altKpi, exportsLabel } from '../../lib/pageFacts';
 import { allCoalTag, flowDefinitions, hasSeveralSources, showsSourceTag } from '../../lib/flowSources';
-import { KINDS, allTables, coverText, listText, pageTables, sectionTitle, shortName, type Table } from '../../lib/commodityTables';
+import { allTables, furtherTitle, listText, pageTables, sectionTitle, type Kind, type Table } from '../../lib/commodityTables';
+import { balanceTable, commodityNotes, ownNote, type PageNotes, type TableNotes } from '../../lib/commodityNotes';
+
+/** Rows shown at first in the tables of exporters and importers, and in Main flows where it takes the place of the lanes: the others are under "Show all". */
+const FIRST_ROWS = 5;
+/** Rows shown at first in Main flows once its line is opened. */
+const FLOW_ROWS = 10;
 
 /**
  * Opens the bottom price drawer on this commodity's series. `none` is true once the price catalogue is
  * loaded and holds no series for the commodity: the button then says so instead of opening a chart.
+ * `settled`: the catalogue has been read, or cannot be read.
  */
-function usePriceDrawer(id: string): { open: () => void; none: boolean } {
-  useEffect(() => {
-    loadPriceFigures().catch(() => undefined);
-  }, []);
+function usePriceDrawer(id: string): { open: () => void; none: boolean; settled: boolean } {
+  const loaded = useLoaded(() => loadPriceFigures(), []);
   // prices/figures.json has an entry for every commodity that has a price series: the page does not load the whole index
   const figures = priceFigures.value;
-  return { open: () => openPrices({ commodity: id }), none: figures !== null && !figures[id] };
+  return { open: () => openPrices({ commodity: id }), none: figures !== null && !figures[id], settled: figures !== null || loaded === null };
 }
 
 type CompanyMap = Record<string, { producers?: Company[]; processors?: Company[]; traders?: Company[] }>;
 
+type Shown = ReturnType<typeof tableAt>;
 
 /**
- * Ranked table with a marketing-year caption under USDA PSD tables. The figures are PSD local marketing
- * years, which start in a different month in each country: no single month range describes them.
+ * Ranked table with what the page prints of its notes, each in one place: the source line, the warning, the notes on the series by year. The first table in
+ * USDA PSD marketing years says what these years are.
  */
-function RankedBlock({ data, color, hist, at, above }: { id: string; data: Ranked; color?: string; hist?: HistTable; at?: number | null; above?: string[] }) {
-  // the table's warning is written into its note too: it is shown once, as its own line under the table
-  const cv = data.caveat;
-  // a warning the key figure above already prints in full is not printed again (one rule for the page: see seenAbove)
-  const cvText = cv && seenAbove(cv, above) ? 'See the note of the key figure above.' : cv;
-  const n = cv && data.n ? data.n.replace(` · ${cv}`, '').replace(cv, '').replace(/ · $/, '') : data.n;
-  const shown = useMemo(() => (cv ? { ...data, n: n || undefined } : data), [data, cv, n]);
+function RankedBlock(props: { data: Ranked; color?: string; hist?: HistTable; at?: number | null; said: TableNotes; limit?: number; wait?: boolean }) {
+  const { data, said } = props;
+  const shown = useMemo(() => ({ ...data, n: ownNote(data) || undefined }), [data]);
   return (
     <>
-      <RankedBars data={shown} color={color} hist={hist} at={at} />
-      {cv && <FoldNote class="table-caveat" text={cvText} />}
+      <RankedBars data={shown} color={props.color} hist={props.hist} at={props.at} limit={props.limit} wait={props.wait} note={said.n} />
+      {said.caveat && <FoldNote class="table-caveat" text={said.caveat} />}
       {/* notes on the series by year (a first year set by a rule, a change of membership or coverage, a country that split) */}
-      {!!hist?.n?.length && <FoldNote class="src-line" style={{ marginTop: '2px' }} text={`Series by year: ${hist.n.join(' ')}`} />}
-      {data.s === 'usda-psd' && (
-        <div class="muted small my-cap">
-          Marketing year {data.y}
-          {data.yk ? `, USDA's ${data.yk}${data.rel ? ` (report of ${reportMonth(data.rel)})` : ''}` : ''}: USDA PSD local marketing years, which start in different months by country.
-        </div>
-      )}
+      {said.series.length > 0 && <FoldNote class="src-line" style={{ marginTop: '2px' }} text={`Series by year: ${said.series.join(' ')}`} />}
+      {said.marketing && <div class="muted small my-cap">USDA PSD tables are in local marketing years, which start in different months by country.</div>}
     </>
   );
 }
@@ -83,25 +83,18 @@ function RankedBlock({ data, color, hist, at, above }: { id: string; data: Ranke
  * A ranked table that follows the History year when its series by year holds that year (heading, source line, shares on
  * that year's world total); otherwise the latest table, with the words "2025: no series for 2010" next to the heading.
  */
-function TableSection(props: { id: string; title: string; data: Ranked; hist?: HistTable; color?: string; loading?: boolean; fold?: boolean; above?: string[] }) {
-  const yr = year.value;
-  const { table, i, note, past } = useMemo(() => tableAt(props.data, props.hist, yr), [props.data, props.hist, yr]);
-  // with a History year, nothing is said of the year until the series by year is loaded: no latest table, no "no series" tag
-  if (yr != null && props.loading)
-    return (
-      <Section title={props.title} fold={props.fold}>
-        <Skeleton lines={4} />
-      </Section>
-    );
+function TableSection(props: { title: string; latestY: number | string; shown: Shown; said: TableNotes; hist?: HistTable; color?: string; loading?: boolean; fold?: boolean; limit?: number; wait?: boolean }) {
+  const { table, i, note, past } = props.shown;
   // a title that names the latest year ("EIA 2024") names the year shown; a table dated otherwise (reserves "last revised
   // 2022", whose series runs to 2025) keeps its title, and the year shown goes next to it
-  const dated = !!props.hist && String(props.data.y) === yearLabel(props.hist, props.hist.years.length - 1);
-  const title = past && dated ? props.title.split(String(props.data.y)).join(String(table.y)) : props.title;
+  const dated = !!props.hist && String(props.latestY) === yearLabel(props.hist, props.hist.years.length - 1);
+  const title = past && dated ? props.title.split(String(props.latestY)).join(String(table.y)) : props.title;
   // a USDA table says what its marketing year is in USDA's words: the forecast of the year in progress, or the estimate of the one before
   const aside = note ? <span class="year-tag">{note}</span> : table.yk ? <span class="year-tag">{table.y} {table.yk}</span> : past && title === props.title ? <span class="year-tag">{table.y}</span> : null;
   return (
     <Section title={title} aside={aside} fold={props.fold}>
-      <RankedBlock id={props.id} data={table} color={props.color} hist={props.hist} at={i} above={props.above} />
+      {/* `wait`: a table of exporters or importers has a series by year unless the atlas computed it (commodity-notes.test.mjs), so its lines keep their place while the file loads */}
+      <RankedBlock data={table} color={props.color} hist={props.hist} at={i} said={props.said} limit={props.limit} wait={props.wait && props.loading && !atlasKind(table)} />
     </Section>
   );
 }
@@ -215,28 +208,11 @@ function useTransitPorts(id: string, flows: Flow[] | undefined): Record<string, 
   }, [id, need]);
 }
 
-/** The flows a Main flows block shows: the first ten, or all of them once "Show all" is pressed. */
-const shownFlows = (flows: Flow[], all: boolean) => {
-  const sorted = [...flows].sort((a, b) => b.v - a.v);
-  return all ? sorted : sorted.slice(0, 10);
-};
-
-/**
- * One rule for the whole page: a text already printed above is not printed again. `above`: the texts printed higher on the
- * page; a text is seen when one of them holds it whole.
- */
-function seenAbove(text: string, above: string[] | undefined): boolean {
-  return !!above?.some((t) => t.includes(text));
-}
-
-function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean; setAll: (v: boolean) => void; gaps: string[]; defs?: string[] }) {
-  const { all, setAll } = props;
-  const sorted = [...props.flows].sort((a, b) => b.v - a.v);
-  const rows = shownFlows(props.flows, all);
+/** Main flows, the largest first. `first`: the rows on screen before "Show all"; `said`: the notes of the rows and what several of them share, once under the list. */
+function FlowRows(props: { id: string; flows: Flow[]; tag?: string; first: number; all: boolean; setAll: (v: boolean) => void; said: PageNotes; defs?: string[] }) {
+  const { all, setAll, flows: sorted, said } = props;
+  const rows = all ? sorted : sorted.slice(0, props.first);
   const ports = useTransitPorts(props.id, sorted);
-  // the text of the reporting gaps that apply to the listed flows (freight/caveats.json)
-  const needCaveats = rows.some((f) => f.caveat);
-  const caveats = useLoaded<CaveatsFile>(() => (needCaveats ? loadCaveats() : Promise.resolve(null)), [props.id, needCaveats]);
   // the footer names the customs source; flows re-based by the atlas say so on their own row
   const first = rows.find((f) => f.s !== 'atlas') ?? rows[0];
   // a list whose rows come from more than one source (the Metallurgical coal page: two exporters' own statistics) names the source of each row
@@ -246,14 +222,6 @@ function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean
   const defsText = flowDefinitions(props.flows, props.defs);
   // the two bases of an Atlas estimate are told apart: a volume in the United States' own export statistics, the declared value
   const estBases = [rows.some((f) => f.est && f.estBy === 'volume') && "a volume in the United States' own export statistics", rows.some((f) => f.est && f.estBy !== 'volume') && 'the declared value'].filter(Boolean).join(' or ');
-  // a reporting gap printed in full above (Gap in the customs record) or under an earlier row gets a pointer, not the text again
-  const caveatText = (i: number): string | undefined => {
-    const t = caveats?.[rows[i].caveat!]?.text;
-    if (!t) return t;
-    if (seenAbove(t, props.gaps)) return "See 'Gap in the customs record' above.";
-    const j = rows.findIndex((f) => f.caveat && caveats?.[f.caveat]?.text === t);
-    return j < i ? `See the note under row ${j + 1} above.` : t;
-  };
   return (
     <>
       {rows.map((f, i) => {
@@ -282,14 +250,13 @@ function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean
               tip={`${opens ? `${opens} · ` : ''}${sourceLabel(f.s)} · ${f.y}${f.n ? ' · ' + f.n : ''}${f.mode === 'mixed' ? ` · by ${mixedModeText(f)}` : f.mode === 'unknown' ? ` · ${UNKNOWN_MODE}` : f.mode && f.mode !== 'sea' ? ' · ' + f.mode : ''}${f.transit ? ' · sea via ' + via : ''}`}
               onClick={open}
             />
-            {/* the method of an Atlas estimate is written out under the row, not only in its tooltip */}
-            {f.est && <FoldNote text={f.n} style={{ margin: '0 4px 3px 30px', width: 'auto' }} />}
-            {f.caveat && <FoldNote text={caveatText(i)} style={{ margin: '0 4px 3px 30px', width: 'auto' }} />}
+            {/* the method of an Atlas estimate and a gap in the reporting are written out under the row, not only in its tooltip */}
+            {[said.flows[i]?.est, said.flows[i]?.caveat].map((t, k) => t && <FoldNote key={k} text={t} style={{ margin: '0 4px 3px 30px', width: 'auto' }} />)}
           </div>
         );
       })}
       <div class="lt-foot" style={{ marginTop: '6px' }}>
-        {sorted.length > 10 && (
+        {sorted.length > props.first && (
           <button class="act-btn" onClick={() => setAll(!all)} aria-expanded={all}>
             {all ? 'Show fewer' : `Show all (${sorted.length})`}
           </button>
@@ -300,6 +267,7 @@ function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean
           title="Every flow of this table with its year, source and licence, as a CSV file"
         />
       </div>
+      {said.flowsFoot.map((t) => <FoldNote key={t} text={t} class="lt-note" />)}
       {!!defsText && <div class="src-line">{defsText}</div>}
       {several && <SourcesLine items={props.flows} n="bilateral flows, each exporter's own statistics; the sources are not added to one another" />}
       {!several && first && <SourceLine s={first.s} y={first.y} n={`bilateral flows, all transport modes${anyEst ? `; an Atlas estimate is a tonnage computed from ${estBases}, shown to two significant digits` : ''}`} />}
@@ -352,6 +320,13 @@ function LaneSummary({ id, color }: { id: string; color?: string }) {
     () => (groups?.length ? Promise.all(groups.map((g) => loadLaneFile(g).catch(() => null))).then((r) => r.filter((x): x is LaneFile => !!x)) : Promise.resolve([])),
     [id],
   );
+  // the block keeps its place while its files load
+  if (files === undefined && groups?.length)
+    return (
+      <Section title="Seaborne lanes">
+        <div class="lanes-wait" style={{ '--lane-groups': String(groups.length) }}><Skeleton lines={6} /></div>
+      </Section>
+    );
   if (!files || !files.length) return null;
   const on = layers.value.flows;
   const hy = year.value;
@@ -416,6 +391,7 @@ function KeyInfra({ id }: { id: string }) {
   const all = useLoaded<InfraFeature[]>(() => loadInfra(), []);
   const on = layers.value.infrastructure;
   const mine = useMemo(() => (all ?? []).filter((f) => infraMatches(f.p.k, id)), [all, id]);
+  if (all === undefined) return <FoldWait />;
   if (!all || !mine.length) return null;
   return (
     <Section fold title="Key infrastructure" aside={<span class="muted num">{mine.length}</span>}>
@@ -429,53 +405,12 @@ function KeyInfra({ id }: { id: string }) {
   );
 }
 
-/** A table note without the warning the page prints apart (RankedBlock does the same). */
-function ownNote(t: Ranked): string {
-  const cv = t.caveat;
-  return (cv && t.n ? t.n.replace(` · ${cv}`, '').replace(cv, '').replace(/ · $/, '') : (t.n ?? '')).trim();
-}
-
-/**
- * Notes that repeat under several tables of the page are printed once, in the Notes section: the notes on a table's series by year
- * (a country that split), and the clauses of the table notes after the first one, which says what the table counts (the method of
- * the customs extract, "world = sum of reporting countries"). Each table keeps the notes that are its own, and every clause about an
- * estimate. The note of an Atlas estimate or conversion is kept whole: it is the method of the figure.
- */
-function sharedNotes(tables: Table[], hist: CommodityHistory | null | undefined) {
-  const count = (m: Map<string, Table[]>, k: string, t: Table) => m.set(k, [...(m.get(k) ?? []), t]);
-  const series = new Map<string, Table[]>();
-  const clauses = new Map<string, Table[]>();
-  for (const t of tables) {
-    for (const n of new Set(hist?.t[t.key]?.n ?? [])) count(series, n, t);
-    // a clause about an estimate stays with the figures it qualifies
-    if (!atlasKind(t.data)) for (const c of new Set(ownNote(t.data).split('; ').slice(1))) if (!/estimat/i.test(c)) count(clauses, c, t);
-  }
-  const many = (m: Map<string, Table[]>) => new Set([...m].filter(([, ts]) => ts.length > 1).map(([k]) => k));
-  const seriesOut = many(series);
-  const clauseOut = many(clauses);
-  const data: Record<string, Ranked> = {};
-  const hists: Record<string, HistTable> = {};
-  for (const t of tables) {
-    const h = hist?.t[t.key];
-    if (h?.n?.some((n) => seriesOut.has(n))) hists[t.key] = { ...h, n: h.n.filter((n) => !seriesOut.has(n)) };
-    if (atlasKind(t.data)) continue;
-    const parts = ownNote(t.data).split('; ');
-    const kept = [parts[0], ...parts.slice(1).filter((c) => !clauseOut.has(c))];
-    if (kept.length < parts.length) data[t.key] = { ...t.data, n: [kept.join('; '), t.data.caveat].filter(Boolean).join(' · ') };
-  }
-  // a note that stands under many tables is said once for the tables it covers, not as a list of their titles (the pulses page has ten): see coverText
-  const notes = [
-    ...[...clauseOut].map((c) => `${coverText(clauses.get(c)!, 'In the tables of', 'Tables of')}: ${c}`),
-    ...[...seriesOut].map((n) => `${coverText(series.get(n)!, 'Series by year of', 'Series by year of')}: ${n}`),
-  ];
-  return { data, hists, notes };
-}
-
 export default function CommodityView({ id }: { id: string }) {
   const meta = commodityMeta(id);
   const [d, setD] = useState<CommodityData | null | undefined>(undefined);
-  const [co, setCo] = useState<CompanyMap | null>(null);
+  const co = useLoaded<CompanyMap>(() => loadOptional<CompanyMap>('commodities/companies.json'), []);
   const prices = usePriceDrawer(id);
+  const alerts = useAlerts();
   const seaFile = useLoaded<LaneFile>(() => (LANE_GROUPS[id]?.[0] ? loadLaneFile(LANE_GROUPS[id][0]) : Promise.resolve(null)), [id]);
   const yr = year.value;
   useEffect(() => {
@@ -486,9 +421,6 @@ export default function CommodityView({ id }: { id: string }) {
       live = false;
     };
   }, [id]);
-  useEffect(() => {
-    loadOptional<CompanyMap>('commodities/companies.json').then(setCo);
-  }, []);
   const color = meta ? FAMILY_COLOR[meta.family] : undefined;
   const companies = d?.companies ?? co?.[id];
   const hasCo = !!companies && (companies.producers?.length || companies.processors?.length || companies.traders?.length);
@@ -497,58 +429,102 @@ export default function CommodityView({ id }: { id: string }) {
   const hist = useLoaded<CommodityHistory>(() => loadHistory(id), [id]);
   const ht = (key: string): HistTable | undefined => hist?.t[key];
   const tables = useMemo(() => (d ? pageTables(d, id) : null), [d, id]);
-  const shared = useMemo(
-    () => (tables ? sharedNotes(allTables(tables), hist) : null),
-    [tables, hist],
-  );
-  // the texts printed above the Notes, in page order: key figures, the open table of each kind, the gap in the customs record,
-  // the rows of Main flows shown; a later place does not print them again (seenAbove)
+  // each table as the History year shows it, by its key
+  const shown = useMemo(() => new Map<string, Shown>((tables ? allTables(tables) : []).map((t) => [t.key, tableAt(t.data, ht(t.key), yr)])), [tables, hist, yr]);
+  const flows = useMemo(() => [...(d?.flows ?? [])].sort((a, b) => b.v - a.v), [d]);
+  // the lanes the atlas maps, or the main flows where it maps none, stand in the first part of the page
+  const hasLanes = !!LANE_GROUPS[id]?.length;
+  const firstFlows = hasLanes ? FLOW_ROWS : FIRST_ROWS;
   const [flowsAll, setFlowsAll] = useState(false);
   useEffect(() => setFlowsAll(false), [id]);
-  const kpiNotes = d?.summary ? [d.summary.production, d.summary.exports, d.summary.reserves, d.summary.consumption, seaborne].flatMap((f) => (f ? [altKpi(f).note ?? ''] : [])).filter(Boolean) : [];
-  const gapTexts = d?.gaps?.map((g) => g.text) ?? [];
-  const needCaveats = !!d?.flows?.some((f) => f.caveat);
+  // the text of the reporting gaps that apply to the listed flows (freight/caveats.json)
+  const needCaveats = flows.some((f) => f.caveat);
   const caveats = useLoaded<CaveatsFile>(() => (needCaveats ? loadCaveats() : Promise.resolve(null)), [id, needCaveats]);
-  const printed = [
-    ...kpiNotes,
-    ...(tables ? KINDS.flatMap((k) => tables.kinds[k].slice(0, 1).map((t) => t.data.caveat ?? '')) : []),
-    ...gapTexts,
-    ...shownFlows(d?.flows ?? [], flowsAll).flatMap((f) => (f.caveat && caveats?.[f.caveat] ? [caveats[f.caveat].text] : [])),
-  ].filter(Boolean);
-  const notes = (d?.notes ?? []).filter((n) => !seenAbove(n, printed));
-  const discrepancies = (d?.discrepancies ?? []).filter((n) => !seenAbove(n, printed));
-  const tableEl = (t: Table, fold?: boolean) => (
-    <TableSection id={id} key={t.key} title={t.title} data={shared?.data[t.key] ?? t.data} hist={shared?.hists[t.key] ?? ht(t.key)} loading={hist === undefined} color={color} fold={fold} above={kpiNotes} />
+  const sum = d?.summary;
+  const tiles = [
+    { key: 'production', f: sum?.production, label: d?.kpis?.production ?? 'World production' },
+    { key: 'exports', f: sum?.exports, label: d?.kpis?.exports ?? (sum?.exports ? exportsLabel(sum.exports, d!.exports) : '') },
+    { key: 'reserves', f: sum?.reserves, label: d?.kpis?.reserves ?? 'World reserves' },
+    { key: 'consumption', f: sum?.consumption, label: d?.kpis?.consumption ?? 'World consumption' },
+    { key: 'seaborne', f: seaborne, label: d?.kpis?.seaborne ?? 'Seaborne trade' },
+  ].flatMap(({ key, f, label }) => (f ? [{ key, f, label, ...altKpi(f) }] : []));
+  // the first part is drawn once, when what stands in it has arrived (or cannot be read): the names and the sources, the figures, the prices, the banners.
+  // Nothing is then put above something that is on screen. With a History year, nothing is said of the year until the series by year is loaded either: no
+  // latest table, no "no series" tag, no latest seaborne figure
+  const yearRead = yr == null || (hist !== undefined && seaFile !== undefined);
+  const ready = catalogueSettled.value && d !== undefined && prices.settled && !!alerts && yearRead;
+  // the notes are read once the first part can be drawn, not at each file that comes before
+  const said = useMemo(
+    () =>
+      ready &&
+      commodityNotes({
+        tables: [
+          ...(tables ? allTables(tables) : []).map((t) => {
+            const data = shown.get(t.key)!.table;
+            return { t, data, series: ht(t.key)?.n, estimate: !!atlasKind(data) };
+          }),
+          ...(d?.balance ? [balanceTable(d.balance)] : []),
+        ],
+        figures: tiles.map(({ key, f, label, note }) => ({ key, label, s: f.s, y: f.y, note: f.n, alt: note === f.n ? undefined : f.alt?.n })),
+        lanes: hasLanes,
+        gaps: d?.gaps?.map((g) => g.text) ?? [],
+        flows: flows.map((f) => ({ caveat: f.caveat ? caveats?.[f.caveat]?.text : undefined, est: f.est ? f.n : undefined })),
+        flowsShown: flowsAll ? flows.length : firstFlows,
+        notes: d?.notes ?? [],
+        discrepancies: d?.discrepancies ?? [],
+      }),
+    [ready, d, tables, shown, caveats, flowsAll, seaborne],
   );
-  // the first table of a kind is open; the others are folded under one line that names them
-  const kindEl = (ts: Table[]) =>
-    ts.length > 0 && (
+  const head = (
+    <div class="detail-head" style={{ '--kicker': color ? inkOf(color) : undefined }}>
+      <div class="detail-kicker">{meta ? FAMILY_LABEL[meta.family] : 'Commodity'}</div>
+      <h2 class="detail-title">{meta?.name ?? id}</h2>
+      {meta?.blurb && <p class="muted" style={{ margin: '4px 0 0', fontSize: '13px' }}>{meta.blurb}</p>}
+    </div>
+  );
+  if (d === undefined || !said)
+    return (
       <>
-        {tableEl(ts[0])}
-        {ts.length > 1 && (
-          <Section fold latest={!ts.slice(1).some((t) => yr != null && ht(t.key)?.years.includes(yr))} title={ts.slice(1).map((t) => shortName(t.title)).join(' · ')}>
-            {ts.slice(1).map((t) => tableEl(t))}
+        {head}
+        <div class="panel-scroll">{catalogueSettled.value && <Skeleton lines={8} />}</div>
+      </>
+    );
+  const tableEl = (t: Table, opts: { fold?: boolean; limit?: number; wait?: boolean } = {}) => (
+    <TableSection key={t.key} title={t.title} latestY={t.data.y} shown={shown.get(t.key)!} said={said.tables[t.key]} hist={ht(t.key)} loading={hist === undefined} color={color} {...opts} />
+  );
+  /** The tables of a kind: the main one, open for the exporters and the importers, then the others, folded under one line that names them. */
+  const kindEl = (k: Kind, first?: boolean) => {
+    const [main, ...others] = tables!.kinds[k];
+    if (!main) return null;
+    return (
+      <>
+        {tableEl(main, first ? { limit: FIRST_ROWS, wait: true } : { fold: true })}
+        {others.length > 0 && (
+          <Section fold latest={!others.some((t) => yr != null && ht(t.key)?.years.includes(yr))} title={furtherTitle(others.map((t) => t.title))}>
+            {others.map((t) => tableEl(t))}
           </Section>
         )}
       </>
     );
+  };
+  const flowsEl = d?.flows && d.flows.length > 0 && (
+    <Section fold={hasLanes} title={sectionTitle(d, 'flows', 'Main flows')} aside={<YearTag y={d.flows[0].y} />}>
+      <FlowRows id={id} flows={flows} tag={allCoalTag(id)} first={firstFlows} all={flowsAll} setAll={setFlowsAll} said={said} defs={d.flowDefs} />
+    </Section>
+  );
   const coCount = (companies?.producers?.length ?? 0) + (companies?.processors?.length ?? 0) + (companies?.traders?.length ?? 0);
-  const noteCount = notes.length + (shared?.notes.length ?? 0) + discrepancies.length;
+  const noteCount = said.notes.length + said.discrepancies.length;
   // what follows the History year on this page
   const following = [
     yr != null && hist && Object.values(hist.t).some((h) => h.years.includes(yr)) ? 'the tables that have a series by year' : null,
     seaFollows ? 'the seaborne trade figure' : null,
-    LANE_GROUPS[id]?.length ? 'the seaborne lanes' : null,
+    hasLanes ? 'the seaborne lanes' : null,
   ].filter((x): x is string => !!x);
   return (
     <>
-      <div class="detail-head" style={{ '--kicker': color ? inkOf(color) : undefined }}>
-        <div class="detail-kicker">{meta ? FAMILY_LABEL[meta.family] : 'Commodity'}</div>
-        <h2 class="detail-title">{meta?.name ?? id}</h2>
-        {meta?.blurb && <p class="muted" style={{ margin: '4px 0 0', fontSize: '13px' }}>{meta.blurb}</p>}
-      </div>
+      {head}
       <div class="panel-scroll">
-        {yr != null && d && hist !== undefined && (
+        {yr != null && d && (
           <div class="year-note">
             History year <b class="num">{yr}</b>:{' '}
             {following.length
@@ -560,13 +536,12 @@ export default function CommodityView({ id }: { id: string }) {
             )}
           </div>
         )}
-        {d?.summary && (
+        {/* a tile holds the figure, its source and its year; what it counts is under "What the key figures count" */}
+        {tiles.length > 0 && (
           <div class="kpis">
-            {d.summary.production && <Kpi label={kpiLabel(d.kpis?.production ?? 'World production', d.summary.production)} f={d.summary.production} {...altKpi(d.summary.production)} />}
-            {d.summary.exports && <Kpi label={kpiLabel(d.kpis?.exports ?? exportsLabel(d.summary.exports, d.exports), d.summary.exports)} f={d.summary.exports} {...altKpi(d.summary.exports)} />}
-            {d.summary.reserves && <Kpi label={kpiLabel(d.kpis?.reserves ?? 'World reserves', d.summary.reserves)} f={d.summary.reserves} {...altKpi(d.summary.reserves)} />}
-            {d.summary.consumption && <Kpi label={kpiLabel(d.kpis?.consumption ?? 'World consumption', d.summary.consumption)} f={d.summary.consumption} {...altKpi(d.summary.consumption)} />}
-            {seaborne && <Kpi label={`${d.kpis?.seaborne ?? 'Seaborne trade'}${yr != null ? ` · ${seaborne.y}` : ''}`} f={seaborne} {...altKpi(seaborne)} />}
+            {tiles.map(({ key, f, label, value, sub }) => (
+              <Kpi key={key} label={key === 'seaborne' ? `${label}${yr != null ? ` · ${f.y}` : ''}` : kpiLabel(label, f)} f={f} value={value} sub={sub} />
+            ))}
           </div>
         )}
         {d?.see?.map((s) => (
@@ -590,33 +565,36 @@ export default function CommodityView({ id }: { id: string }) {
           </button>
         )}
         {!prices.none && PRICE_COVERAGE_NOTE[id] && <div class="muted small my-cap">{PRICE_COVERAGE_NOTE[id]}</div>}
-        {d === undefined ? (
-          <Skeleton lines={8} />
-        ) : d === null ? (
+        {d === null ? (
           <Placeholder>Data for this commodity is being compiled and will appear in a later release.</Placeholder>
         ) : (
           <Fragment key={id}>
-            {kindEl(tables!.kinds.production)}
-            {kindEl(tables!.kinds.consumption)}
-            {kindEl(tables!.kinds.exports)}
-            {kindEl(tables!.kinds.imports)}
-            {kindEl(tables!.kinds.reserves)}
-            {tables!.other.map((t) => tableEl(t, true))}
-            <AgriBlocks d={d} color={color} part="gaps" />
-            {d.flows && d.flows.length > 0 && (
-              <Section title={sectionTitle(d, 'flows', 'Main flows')} aside={<YearTag y={d.flows[0].y} />}>
-                <FlowRows id={id} flows={d.flows} tag={allCoalTag(id)} all={flowsAll} setAll={setFlowsAll} gaps={gapTexts} defs={d.flowDefs} />
+            {said.figures.length > 0 && (
+              <Section fold title="What the key figures count">
+                <ul class="bullets small-print">
+                  {said.figures.map((x) => <li key={x.label}><b>{x.label}</b>: {x.text}</li>)}
+                </ul>
               </Section>
             )}
+            {kindEl('exports', true)}
+            {kindEl('imports', true)}
+            {/* above the lanes and the flows it is about */}
+            <AgriBlocks d={d} color={color} part="gaps" />
+            {!hasLanes && flowsEl}
             <LaneSummary id={id} color={color} />
             <CommodityMonthly id={id} color={color} />
-            {/* the secondary blocks, folded to their title: the commodity's family first */}
+            {/* the secondary blocks, folded to their title: the other tables and the flows, then the blocks of the commodity's family */}
+            {kindEl('production')}
+            {kindEl('consumption')}
+            {kindEl('reserves')}
+            {tables!.other.map((t) => tableEl(t, { fold: true }))}
+            {hasLanes && flowsEl}
             <ProductBalance id={id} />
             <PaceBlock id={id} />
             <EnergyMonthly id={id} />
             <CoalBlocks id={id} />
-            <AgriBlocks d={d} color={color} part="balance" />
-            {tables!.stocks.map((t) => tableEl(t, true))}
+            <AgriBlocks d={d} color={color} part="balance" note={said.tables.balance?.n} />
+            {tables!.stocks.map((t) => tableEl(t, { fold: true }))}
             {tables!.eu.length > 0 && (
               <Section fold latest={!tables!.eu.some((t) => yr != null && ht(t.key)?.years.includes(yr))} title={`EU member states: ${listText(tables!.eu.map((t) => t.key.replace(/^eu-/, '')))}`}>
                 {tables!.eu.map((t) => tableEl(t))}
@@ -624,7 +602,9 @@ export default function CommodityView({ id }: { id: string }) {
             )}
             <MetalFigures id={id} d={d} hist={hist} color={color} />
             {hist && <LargestChanges hist={hist} data={d} color={color} />}
+            {hist === undefined && [d.exports, d.imports].some((t) => t && !atlasKind(t)) && <FoldWait wrapped={d.exports?.s === 'usda-psd' ? 1 : 0} />}
             <KeyInfra id={id} />
+            {!d.companies && co === undefined && <FoldWait />}
             {hasCo && (
               <Section key={linkedCompany(companies!.producers, companies!.processors, companies!.traders) ?? ''} fold latest
                 open={!!linkedCompany(companies!.producers, companies!.processors, companies!.traders)} title="Main companies" aside={<span class="muted num">{coCount}</span>}>
@@ -637,9 +617,8 @@ export default function CommodityView({ id }: { id: string }) {
             {noteCount > 0 && (
               <Section fold title="Notes" aside={<span class="muted num">{noteCount}</span>}>
                 <ul class="bullets small-print">
-                  {notes.map((n, i) => <li key={'n' + i}>{n}</li>)}
-                  {shared?.notes.map((n, i) => <li key={'s' + i}>{n}</li>)}
-                  {discrepancies.map((n, i) => <li key={'d' + i} class="disc">Discrepancy: {n}</li>)}
+                  {said.notes.map((n, i) => <li key={'n' + i}>{n}</li>)}
+                  {said.discrepancies.map((n, i) => <li key={'d' + i} class="disc">Discrepancy: {n}</li>)}
                 </ul>
               </Section>
             )}

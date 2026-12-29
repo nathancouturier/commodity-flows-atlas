@@ -1,6 +1,6 @@
 /**
  * Tests of the trade names the search finds the commodity pages by (COMMODITY_ALIASES of src/lib/search.ts), with the matching of
- * src/lib/searchMatch.ts: `node web/scripts/search-aliases.test.mjs`.
+ * src/lib/searchMatch.ts and the tonnage of src/lib/searchTonnage.ts: `node web/scripts/search-aliases.test.mjs`.
  * The list is read from the source file, so that the test follows the page ids and the order of data/commodities/index.json.
  */
 import assert from 'node:assert/strict';
@@ -9,24 +9,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { groupKinds, matchKind, prepare, tokens } from '../src/lib/searchMatch.ts';
+import { routeMt } from '../src/lib/searchTonnage.ts';
+import { searchFileText } from './search-file.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(here, '../src/lib/search.ts'), 'utf8');
 const literal = src.slice(src.indexOf('const COMMODITY_ALIASES'), src.indexOf('const cap ='));
 const ALIASES = new Function(`return ${literal.slice(literal.indexOf('= {') + 2, literal.lastIndexOf('};') + 1)}`)();
-// the tie among the five fertiliser pages is read from the source as well
-const pagesLiteral = src.slice(src.indexOf('const FERTILISER_PAGES'), src.indexOf('/** Trade names of the products'));
-const FERTILISER_PAGES = new Function(`return ${pagesLiteral.slice(pagesLiteral.indexOf('= [') + 2, pagesLiteral.lastIndexOf('];') + 1)}`)();
-// and the words it is for (the matcher names no commodity: the words ride on the item)
-const TIE_FOR = new Function(`return ${src.slice(src.indexOf('item.tieFor = ') + 14, src.indexOf(']', src.indexOf('item.tieFor = ')) + 1)}`)();
 const index = JSON.parse(fs.readFileSync(path.join(here, '../../data/commodities/index.json'), 'utf8'));
+/** The tonnage of each page, as the site has it. */
+const MT = JSON.parse(searchFileText(path.join(here, '../../data'))).commodities;
 const items = (Array.isArray(index) ? index : index.commodities).map((c) => ({
   kind: 'commodity',
   id: c.id,
   label: c.name,
   order: c.rank,
-  tie: FERTILISER_PAGES.indexOf(c.id) >= 0 ? FERTILISER_PAGES.indexOf(c.id) : undefined,
-  tieFor: FERTILISER_PAGES.indexOf(c.id) >= 0 ? TIE_FOR : undefined,
+  mt: MT[c.id],
   d: prepare([c.name, ...(ALIASES[c.id] ?? [])], [c.id], [c.family, 'commodity']),
 }));
 const find = (q) => matchKind(tokens(q), items, 'commodity').map((m) => m.item.id);
@@ -68,12 +66,13 @@ test('the commodity list (index.json rank) has sulphur before NPK, as the finder
 // "DRI" is a whole word of the pig iron page's name and alias, and the beginning of "Dried"
 const routes = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/routes.json'), 'utf8'));
 const commodityName = Object.fromEntries((Array.isArray(index) ? index : index.commodities).map((c) => [c.id, c.name]));
-// as search.ts makes a route item: the name, and the ends, the vessel class and the cargo pages' names as secondary text
+// as search.ts makes a route item: the name, the ends and the cargo pages' names as secondary text, the tonnage of its latest year
 const routeItems = routes.map((r) => ({
   kind: 'route',
   id: r.id,
   label: r.name,
   order: `${r.benchmark ? 0 : 1}${r.name}`,
+  mt: routeMt(r),
   d: prepare([r.name], [], [r.from.region, r.to.region, ...r.from.ports, ...r.to.ports, 'freight route', ...r.cargoes.map((k) => commodityName[k] ?? k)], r.cargoes.map((k) => commodityName[k] ?? k)),
 }));
 
@@ -105,17 +104,19 @@ test('a prefix of another word comes after every item that has the word whole, i
   assert.equal(g[0].total, 3);
 });
 
-// a whole word counts as a promotion only in the names, the codes and the cargo names of an item, not in its ports or regions
-test('"chi": the routes of China come before the route whose port is Ho Chi Minh City', () => {
+// a whole word counts as a promotion only in the names, the codes, the cargoes and the countries of an item, not in its ports or regions
+test('"chi": the routes named after China come before the route whose port is Ho Chi Minh City', () => {
   // no route of the site ends at Ho Chi Minh City since the ports of the lanes were read again (release 23): a made-up one stands for it
   const hcmc = { kind: 'route', id: 'made-up', label: 'Coal: A to B', order: '1Coal: A to B', d: prepare(['Coal: A to B'], [], ['A', 'B', 'Newcastle', 'Ho Chi Minh City', 'freight route', 'Coal'], ['Coal']) };
   const found = matchKind(tokens('chi'), [...routeItems, hcmc], 'route');
   assert.ok(found.length > 3);
-  assert.match(found[0].item.label, /^China/, found.slice(0, 5).map((m) => m.item.label).join(' | '));
-  // the route of the review is still listed, after them
-  assert.ok(found.some((m) => /Ho Chi Minh/i.test(m.item.d.x.join(' '))), 'a route with the port is found');
-  const port = found.find((m) => /ho chi minh/.test(m.item.d.x.join(' ')));
-  assert.equal(port.whole, false, 'a port does not make a whole-word match');
+  // "chi" begins a word of the name: "South China via Indonesia to South China"
+  assert.ok(found.slice(0, 5).every((m) => /\bchi/i.test(m.item.label)), found.slice(0, 5).map((m) => m.item.label).join(' | '));
+  const port = found.findIndex((m) => /ho chi minh/.test(m.item.d.x.join(' ')) && !/\bchi/i.test(m.item.label));
+  // the route of the review is still listed, after every one of them
+  assert.ok(port > 0, 'a route with the port is found');
+  assert.equal(found[port].whole, false, 'a port does not make a whole-word match');
+  assert.ok(found.slice(port).every((m) => !/\bchi/i.test(m.item.label)), found.map((m) => m.item.label).join(' | '));
 });
 
 test('a whole word of a cargo name still counts: "DRI" finds the routes of the pig iron cargo first', () => {
@@ -157,42 +158,46 @@ test('"fertiliser" and "fertilizer" give the same pages in the same order', () =
   assert.deepEqual(find('fertiliser').slice(0, 5).sort(), ['npk', 'phosphate', 'potash', 'sulphur', 'urea']);
 });
 
-test('"fertiliser" and "fertilizer" give the five pages in the order of the seaborne tonnage of their groups, and the trade names keep their own page', () => {
-  const root = path.join(here, '../../data/freight/pairs');
-  const groups = { urea: ['urea', 'uan', 'ammonia', 'ammonium-nitrate', 'ammonium-nitrate-limestone', 'ammonium-sulphate'], phosphate: ['phosphate-rock', 'dap', 'monoammonium-phosphate', 'phosphoric-acid', 'tsp'], potash: ['potash', 'potassium-sulphate'], sulphur: ['sulphur'], npk: ['npk', 'npk-two-nutrient'] };
-  const tonnes = Object.fromEntries(Object.entries(groups).map(([id, gs]) => [id, gs.filter((g) => fs.existsSync(path.join(root, `${g}.json`))).reduce((t, g) => t + JSON.parse(fs.readFileSync(path.join(root, `${g}.json`), 'utf8')).seaborne, 0)]));
-  const byTonnes = Object.keys(tonnes).sort((a, b) => tonnes[b] - tonnes[a]);
-  assert.deepEqual(FERTILISER_PAGES, byTonnes, JSON.stringify(tonnes));
-  for (const q of ['fertiliser', 'fertilizer']) assert.deepEqual(find(q).slice(0, 5), byTonnes, q);
+/** The pages that hold a trade name, the largest tonnage first. */
+const holding = (name) => items.filter((i) => ALIASES[i.id]?.includes(name)).sort((a, b) => b.mt - a.mt).map((i) => i.id);
+
+test('"fertiliser" and "fertilizer" give the five pages in the order of their tonnage, and the trade names keep their own page', () => {
+  const pages = holding('fertiliser');
+  assert.deepEqual([...pages].sort(), ['npk', 'phosphate', 'potash', 'sulphur', 'urea']);
+  assert.deepEqual(holding('fertilizer'), pages);
+  for (const id of pages) assert.ok(MT[id] > 0, `${id}: no tonnage`);
+  for (const q of ['fertiliser', 'fertilizer']) assert.deepEqual(find(q).slice(0, 5), pages, q);
   for (const [q, id] of [['potash', 'potash'], ['DAP', 'phosphate'], ['sulfur', 'sulphur'], ['NPK', 'npk']]) assert.deepEqual(find(q).slice(0, 1), [id], q);
-  // the tie decides nothing among pages that do not match alike, and nothing without a query
-  assert.deepEqual(matchKind([], items, 'commodity').map((m) => m.item.id).filter((id) => FERTILISER_PAGES.includes(id)), ['potash', 'phosphate', 'urea', 'sulphur', 'npk']);
+  // without a query the list keeps the order of the catalogue
+  assert.deepEqual(matchKind([], items, 'commodity').map((m) => m.item.id), [...items].sort((a, b) => a.order - b.order).map((i) => i.id));
 });
 
-// the tie is for the queries "fertiliser" and "fertilizer" and their beginnings of four letters or more, and for no other
-test('the tie is read from the source: the words fertiliser and fertilizer, and the matcher names no commodity', () => {
-  assert.deepEqual(TIE_FOR, ['fertiliser', 'fertilizer']);
+test('the order comes from the tonnage of the items: the matcher names no commodity', () => {
   const matcher = fs.readFileSync(path.join(here, '../src/lib/searchMatch.ts'), 'utf8');
-  for (const id of FERTILISER_PAGES) assert.ok(!matcher.includes(`'${id}'`), `${id} is named in searchMatch.ts`);
+  for (const { id } of items) assert.ok(!matcher.includes(`'${id}'`), `${id} is named in searchMatch.ts`);
+  // the same pages with the figures turned round come in the other order
+  const turned = items.map((i) => ({ ...i, mt: 1 / i.mt }));
+  assert.deepEqual(matchKind(tokens('fertiliser'), turned, 'commodity').slice(0, 5).map((m) => m.item.id), holding('fertiliser').reverse());
 });
 
-test('"sulfate" and "sulphate" give the same first page, as before the tie: potash', () => {
-  for (const q of ['sulfate', 'sulphate', 'sulfa', 'potassium sulphate', 'SOP']) assert.deepEqual(find(q).slice(0, 1), ['potash'], q);
+test('a name that several pages have gives the largest first: grains, oilseeds, vegetable oils', () => {
+  for (const q of ['grains', 'cereals', 'oilseeds', 'vegetable oils']) {
+    const pages = holding(q);
+    assert.ok(pages.length >= 3, q);
+    assert.deepEqual(find(q).slice(0, pages.length), pages, q);
+  }
+});
+
+test('"sulfate" and "sulphate" give the same pages in the same order, and SOP the potash page', () => {
   assert.deepEqual(find('sulfate'), find('sulphate'));
+  // the two pages that hold a sulphate, the larger first
+  const pages = ['urea', 'potash'].sort((a, b) => MT[b] - MT[a]);
+  for (const q of ['sulfate', 'sulphate', 'sulfa']) assert.deepEqual(find(q).slice(0, 2), pages, q);
+  for (const q of ['potassium sulphate', 'potassium sulfate', 'SOP']) assert.deepEqual(find(q).slice(0, 1), ['potash'], q);
 });
 
-test('the fertiliser tie applies to the beginnings of the two words of four letters or more, and to no other query', () => {
-  const firstUrea = (q) => assert.deepEqual(find(q).slice(0, 5), FERTILISER_PAGES, q);
-  for (const q of ['fert', 'ferti', 'fertil', 'fertilis', 'fertiliser', 'fertiliz', 'fertilizer', 'fertilizers']) firstUrea(q);
-  // three letters or two words: no tie
-  const noTie = items.map((i) => ({ ...i, tie: undefined }));
-  const same = (q) => assert.deepEqual(matchKind(tokens(q), items, 'commodity').map((m) => m.item.id), matchKind(tokens(q), noTie, 'commodity').map((m) => m.item.id), q);
-  for (const q of ['fer', 'fe', 'sulfate', 'sulphate', 'so', 'su', 'sulf', 'co', 'com', 'mo', 'softs', 'fertiliser urea', 'potassium fertiliser']) same(q);
-  // every beginning of every name or alias of the catalogue, up to five letters, but the fertiliser words: the tie changes nothing
-  const words = new Set();
-  for (const c of items) for (const w of [c.label, ...(ALIASES[c.id] ?? []), c.id]) for (const t of tokens(w)) for (let k = 2; k <= Math.min(5, t.length); k++) words.add(t.slice(0, k));
-  const fert = (q) => q.length >= 4 && TIE_FOR.some((w) => w.startsWith(q) || q.startsWith(w));
-  for (const q of words) if (!fert(q)) same(q);
+test('every beginning of "fertiliser" and "fertilizer" of four letters or more, and the plural, gives the pages in that same order', () => {
+  for (const q of ['fert', 'ferti', 'fertil', 'fertilis', 'fertiliser', 'fertilisers', 'fertiliz', 'fertilizer', 'fertilizers']) assert.deepEqual(find(q).slice(0, 5), holding('fertiliser'), q);
 });
 
 test('the other queries of the review keep their first page: HMS, moly, sulfur, canola oil, lentils', () => {

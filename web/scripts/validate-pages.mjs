@@ -9,6 +9,8 @@
  *     folder (every .html file but the root `index.html` and `404.html`) is in the sitemap;
  *   - each page has one canonical address, equal to its sitemap entry and to no other page's, a title, a description of 50 to 200 characters and one `<h1>`; no
  *     script but the JSON-LD block; every relative `href` and `src` resolves to a file of the folder;
+ *   - each page gives a shared link its preview (`PREVIEW_TAGS` of `pages.mjs`, each tag once and not empty): the card with the large picture, and one picture, by
+ *     its absolute address, that is a PNG file of the folder with the type, the width and the height the page states;
  *   - the root document still holds `<div id="app"></div>`, its module script, and the links the generator puts in it; `data/freight/lanes-overview.json`, when
  *     present, is a non-empty array, and when the lane files of the repository can give one (they cannot when a lane file changed shape) it is in the folder
  *     and is what they give now;
@@ -23,7 +25,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPages, LEFT_OUT_CODES, readSiteData } from './pages.mjs';
+import { buildPages, LEFT_OUT_CODES, PREVIEW_TAGS, readSiteData } from './pages.mjs';
 import { OVERVIEW_FILE, overviewFileText } from './site-build.mjs';
 import { warnOnly } from './pages-checks.mjs';
 
@@ -77,6 +79,38 @@ export function relativeLinks(html) {
     }
   }
   return out;
+}
+
+/** Width and height of a PNG file, read from its header (the signature, then the IHDR chunk: the width at byte 16, the height at byte 20); null for any other bytes. */
+export function pngSize(bytes) {
+  if (bytes.length < 24 || bytes.toString('latin1', 0, 8) !== '\x89PNG\r\n\x1a\n' || bytes.toString('latin1', 12, 16) !== 'IHDR') return null;
+  return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
+}
+
+/**
+ * What is wrong with the preview a page gives a shared link, as short strings (none when it is right). `picture(address)` gives `{ w, h }` for a PNG file of the
+ * folder, and otherwise says in words what the address names.
+ */
+function previewFaults(html, picture) {
+  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const faults = [];
+  const value = {};
+  for (const [by, key] of PREVIEW_TAGS) {
+    const found = metas.filter((t) => attr(t, by) === key);
+    const text = found.length === 1 ? attr(found[0], 'content')?.trim() : '';
+    if (text) value[key] = text;
+    else faults.push(found.length > 1 ? `${key} is there ${found.length} times` : found.length ? `${key} is empty` : `no ${key}`);
+  }
+  const card = value['twitter:card'];
+  if (card && card !== 'summary_large_image') faults.push(`twitter:card is ${card}, not summary_large_image`);
+  const address = value['og:image'];
+  if (!address) return faults;
+  const p = picture(address);
+  const [type, w, h] = ['type', 'width', 'height'].map((k) => value[`og:image:${k}`]);
+  if (typeof p === 'string') faults.push(p);
+  else if (type && w && h && `${type} ${w}x${h}` !== `image/png ${p.w}x${p.h}`) faults.push(`the page states ${type} ${w}x${h}, the picture is image/png ${p.w}x${p.h}`);
+  if (value['twitter:image'] && value['twitter:image'] !== address) faults.push(`twitter:image is another picture (${value['twitter:image']})`);
+  return faults;
 }
 
 /** What each of the generator's kinds is read from, and the key of an entry. */
@@ -162,8 +196,21 @@ export function validatePages(dist, { repoRoot = path.join(here, '..', '..'), si
 
   // ---- every page
   const canonicals = new Map();
-  const bad = { title: [], description: [], h1: [], canonical: [], script: [] };
+  const bad = { title: [], description: [], h1: [], canonical: [], script: [], preview: [] };
   const links = [];
+  const sizeAt = (address) => {
+    const file = fileOf(site, address);
+    if (file === null) return `${address} is not an address of the site`;
+    const full = path.join(dist, file);
+    if (!existsSync(full) || !statSync(full).isFile()) return `${file} is not in the folder`;
+    return pngSize(readFileSync(full)) ?? `${file} is not a PNG file`;
+  };
+  // the pages share one picture: it is read once
+  const pictures = new Map();
+  const picture = (address) => {
+    if (!pictures.has(address)) pictures.set(address, sizeAt(address));
+    return pictures.get(address);
+  };
   const documents = [...pages.map((rel) => ({ rel, root: false })), { rel: 'index.html', root: true }];
   for (const { rel, root: isRoot } of documents) {
     const html = isRoot ? root : read(rel);
@@ -185,6 +232,8 @@ export function validatePages(dist, { repoRoot = path.join(here, '..', '..'), si
         else canonicals.set(c, rel);
       }
       for (const m of html.matchAll(/<script\b[^>]*>/gi)) if (!/\btype\s*=\s*"application\/ld\+json"/i.test(m[0])) bad.script.push(`${rel}`);
+      const faults = previewFaults(html, picture);
+      if (faults.length) bad.preview.push(`${rel} (${faults.join('; ')})`);
     }
     for (const href of relativeLinks(html)) links.push({ rel, dir, href });
   }
@@ -193,6 +242,7 @@ export function validatePages(dist, { repoRoot = path.join(here, '..', '..'), si
   if (bad.h1.length) add('h1', `${bad.h1.length} page${bad.h1.length > 1 ? 's do' : ' does'} not hold exactly one <h1>`, bad.h1);
   if (bad.canonical.length) add('canonical', `${bad.canonical.length} canonical address${bad.canonical.length > 1 ? 'es are' : ' is'} not unique or not equal to the sitemap entry`, bad.canonical);
   if (bad.script.length) add('script', `${bad.script.length} page${bad.script.length > 1 ? 's hold' : ' holds'} a <script> that is not the JSON-LD block`, [...new Set(bad.script)]);
+  if (bad.preview.length) add('preview', `${bad.preview.length} page${bad.preview.length > 1 ? 's give' : ' gives'} a shared link no preview, or a wrong one`, bad.preview);
 
   const dead = [];
   for (const { rel, dir, href } of links) {
@@ -207,6 +257,8 @@ export function validatePages(dist, { repoRoot = path.join(here, '..', '..'), si
   }
   if (dead.length) add('links', `${dead.length} relative link${dead.length > 1 ? 's do' : ' does'} not resolve to a file of the folder`, dead);
   summary.push(`${pages.length} pages in the folder, ${locs.length} addresses in the sitemap, ${links.length} relative links read`);
+  const sizes = [...pictures].filter(([, p]) => typeof p === 'object').map(([address, p]) => `${fileOf(site, address)}, ${p.w}x${p.h}`);
+  summary.push(`preview of a shared link: ${pages.length} pages checked, ${pages.length - bad.preview.length} right${sizes.length ? ` (${sizes.join('; ')})` : ''}`);
 
   // ---- the overview file
   if (existsSync(path.join(dist, OVERVIEW_FILE))) {

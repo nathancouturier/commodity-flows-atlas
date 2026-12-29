@@ -2,7 +2,7 @@
  * The static pages: one document for each commodity, passage, vessel class, route, event and country, and the three lists of routes, countries and events, written at build time from the data of the commit, with the page's own
  * description, its main figures with the publisher and the year beside each, a link into the app at the address the app writes, a canonical address,
  * and the sitemap that lists them. A page holds no script (but the JSON-LD block), no font and no image: one stylesheet, `pages.css`, whose colours are
- * read from `src/styles/tokens.css`.
+ * read from `src/styles/tokens.css`. Its head names the picture that a shared link shows, the site's own, as the page's `index.html` states it.
  *
  * What a page says is `src/lib/pageFacts.ts` (the figures, written by the app's own functions, under the licence rule); this file reads the files, lays the
  * facts out, and writes nothing until `writePages`. `readSiteData` reads tracked files only: the page's own `index.html`, `src/styles/tokens.css`, the
@@ -58,6 +58,29 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const message = (e) => (e instanceof Error ? e.message : String(e));
 const attr = (tag, name) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag)?.[1];
 
+/** The tags of the preview a shared link shows, each with the attribute that names it: the picture, its type, size and words, and the kind of card. */
+export const PREVIEW_TAGS = [
+  ['property', 'og:image'],
+  ['property', 'og:image:type'],
+  ['property', 'og:image:width'],
+  ['property', 'og:image:height'],
+  ['property', 'og:image:alt'],
+  ['name', 'twitter:card'],
+  ['name', 'twitter:image'],
+  ['name', 'twitter:image:alt'],
+];
+/**
+ * The preview of the site, as `<meta>` lines for the head of a page: read from the page's own `index.html`, so that a page and the app show one picture, and written
+ * back as it stands there (the value of a quoted attribute is already escaped). A tag that `index.html` lost is not written: the validator refuses the pages then.
+ */
+function previewLines(html) {
+  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  return PREVIEW_TAGS.flatMap(([by, key]) => {
+    const value = attr(metas.find((t) => attr(t, by) === key) ?? '', 'content');
+    return value ? [`<meta ${by}="${key}" content="${value}">`] : [];
+  });
+}
+
 // ---------------------------------------------------------------- reading the files
 
 /**
@@ -99,7 +122,7 @@ export function readSiteData(repoRoot) {
 
 // ---------------------------------------------------------------- the site's own facts, read from its page
 
-/** The brand, the canonical address, the icons and the colours, all read from the page's own files. Throws, naming what is missing. */
+/** The brand, the canonical address, the icons, the preview and the colours, all read from the page's own files. Throws, naming what is missing. */
 function siteContext(site) {
   if (typeof site.html !== 'string') throw new Error('web/index.html cannot be read');
   if (typeof site.css !== 'string') throw new Error('web/src/styles/tokens.css cannot be read');
@@ -118,6 +141,7 @@ function siteContext(site) {
     canonical,
     icons,
     themeColor: theme ? attr(theme, 'content') : undefined,
+    preview: previewLines(site.html),
     tokens: readTokens(site.css, PAGE_TOKENS),
     registry: Object.fromEntries(site.sources.map((s) => [s.id, s])),
   };
@@ -247,6 +271,7 @@ function headLines(ctx, { up, url, title, name, meta }) {
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(meta)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
+    ...ctx.preview,
     jsonLd(ctx, { url, name: { title: name, meta } }),
   ];
 }
