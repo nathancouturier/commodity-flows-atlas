@@ -338,6 +338,40 @@ class G9Methodology(unittest.TestCase):
                     main += 1
         self.assertIn(f"2024: {main:,} main seaborne lanes, {mixed} mixed lanes and {hist} history lanes over {len(pairs)} groups", self.text)
 
+    def test_the_lanes_with_a_port_not_known_and_the_pairs_with_no_route(self):
+        """Section 3: the main lanes that have an end "Port not known", and the tonnage of the pairs that have no route, by the reason that
+        build_lanes.route_pair gives. Each moves with a rebuild of the lanes, and three of these figures had stayed behind one."""
+        import build_lanes as BL
+        lanes = [lane for f in glob.glob(os.path.join(DATA, "freight", "lanes", "*.json")) for lane in load(f)["lanes"] if lane["set"] == "main"]
+        mixed = sum(lane.get("mode") == "mixed" for lane in lanes)
+        unknown = sum(any(p.startswith("?") for p in lane["load"] + lane["discharge"]) for lane in lanes)
+        self.assertIn(f"{unknown} of the {len(lanes):,} main lanes ({len(lanes) - mixed:,} seaborne, {mixed} mixed) have such an end", self.text)
+
+        mt = {}  # (reason, group) -> Mt of the seaborne pairs that have no route
+        for f in glob.glob(os.path.join(DATA, "freight", "pairs", "*.json")):
+            d = load(f)
+            ix = {c: i for i, c in enumerate(d["cols"])}
+            for r in d["rows"]:
+                if r[ix["m"]] in (0, 1) and not r[ix["nm"]]:
+                    rec, why = BL.route_pair(r[ix["o"]], r[ix["d"]], d["group"], r[ix["kt"]] * 1000, ("sea", "transit")[r[ix["m"]]])
+                    self.assertIsNone(rec, (d["group"], r[ix["o"]], r[ix["d"]]))
+                    mt[why, d["group"]] = mt.get((why, d["group"]), 0) + r[ix["kt"]] / 1000
+        landlocked, coast = "no sourced transit port", {"port on the other coast of the country", "only the nearest seaport, on a long detour"}
+        short = {"no sea route", "route under 50 nm", "same port at both ends"}
+        self.assertEqual({w for w, _ in mt}, coast | short | {landlocked, "no gateway"})
+        tot = lambda ok: f"{sum(v for (w, g), v in mt.items() if ok(w, g)):.1f} Mt"  # noqa: E731
+        self.assertIn(f"has no route at all ({tot(lambda w, g: True)} in 2024: {tot(lambda w, g: w == landlocked)} because a landlocked end has no sourced transit port, "
+                      f"{tot(lambda w, g: w in short)} because there is no sea route or it is under 50 nm", self.text)
+        self.assertIn(f"{tot(lambda w, g: w == 'no gateway')} because an end has no gateway, {tot(lambda w, g: w in coast)} because the port of a country is on the other coast", self.text)
+        alloys = {"ferro-chromium", "ferro-manganese", "ferro-silicon", "silico-manganese"}
+        self.assertIn(f"{tot(lambda w, g: w in coast and g == 'ferrous-scrap')} of ferrous scrap, {tot(lambda w, g: w in coast and g == 'dri')} of direct-reduced iron and "
+                      f"{tot(lambda w, g: w in coast and g == 'pig-iron')} each of pig iron, of the four ferro-alloys and of the minor-metal groups", self.text)
+        eight = BL.COAST_CHECK - alloys - {"ferrous-scrap", "pig-iron", "dri"}
+        self.assertEqual(len(eight), 8)
+        minor = tot(lambda w, g: w in coast and g in eight)
+        self.assertEqual({tot(lambda w, g: w in coast and g == "pig-iron"), tot(lambda w, g: w in coast and g in alloys), minor}, {minor})
+        self.assertIn(f"the seaport nearest to the centre of the country: {minor} of seaborne pairs in 2024", self.text)
+
     def test_the_routes_by_hand_and_generated(self):
         routes = load(DATA, "freight", "routes.json")
         gen = [r for r in routes if r.get("generated")]

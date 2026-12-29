@@ -2,20 +2,20 @@
 
 _Last updated: 29 December 2026, release 23_
 
-Live site: https://nathancouturier.github.io/commodity-flows-atlas/. One page: what is done, what is open, where to resume.
+Live site: https://nathancouturier.github.io/commodity-flows-atlas/. What is done, what is open, where to resume.
 What each release changed for a visitor is in [`CHANGELOG.md`](CHANGELOG.md).
 
-**The full record** (8,400 lines: every release, the owner's decisions, the choices made without the owner, the known limits, the
-open questions) stays in the git history: [`PROGRESS.md` as it stood before release 23](https://github.com/nathancouturier/commodity-flows-atlas/blob/49850666aa65e37765dcaf0036be65360c790e0c/PROGRESS.md).
+**The full record** (the owner's decisions, the choices made without the owner, the known limits) stays in the git history:
+[`PROGRESS.md` as it stood before release 23](https://github.com/nathancouturier/commodity-flows-atlas/blob/49850666aa65e37765dcaf0036be65360c790e0c/PROGRESS.md).
 Where another document says "listed in PROGRESS.md", the list is there.
 
 ## Done
 
 - The site: a map of the trade of 71 cargo groups by sea and overland, 2005 to 2024, with pages for commodities, countries, lanes,
-  routes, passages, ports, companies and events, prices, a Route finder and a voyage calculator. Release 1 on 22 November 2026,
-  release 23 on 29 December 2026.
-- Three update jobs (sources, prices, ship counts), a freshness check and a watch on new editions run by themselves on GitHub, with
-  checks before each publication ([`docs/UPDATING.md`](docs/UPDATING.md)).
+  routes, passages, ports, companies and events, prices, a Route finder and a voyage calculator. Release 1 came out on
+  22 November 2026.
+- Update jobs (sources, prices, ship counts), a freshness check and a watch on new editions run by themselves on GitHub
+  ([`docs/UPDATING.md`](docs/UPDATING.md)).
 - The nine blocks of corrections that followed the audit of release 19:
 
 | Block | What it did | Release |
@@ -30,7 +30,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 | 8 | Sea or land inside the European Union, from Eurostat's port statistics | 23 |
 | 9 | Shorter pages, search by tonnage and in French, brokers and charterers, this page | 23 |
 
-- Asked by the owner on 29 December 2026: every layer drawn when the site opens, a new logo (the dividers) and six short animations.
+- Asked by the owner on 29 December 2026: every layer drawn at the opening, a new logo (the dividers), six short animations.
 
 ## Open
 
@@ -40,20 +40,22 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - The gas pipeline from Myanmar to China: the partners other than its operator.
 - Boké (Guinea): 10 Mt a year of capacity for the USGS, when one of its companies alone reports 55 Mt mined in 2024.
 - Voyage calculator: the fuel of a Capesize at 13 knots in ballast and at 11 knots, read by the owner on the Baltic Exchange's page,
-  which does not open to a program; the slower speeds of the Ultramax are not stored.
+  which does not open to a program; the slower Ultramax speeds are not stored.
 - BRS Group: the city of its head office. BRS, Gibson, MB Shipbrokers and Affinity: that they are private companies.
 - Lavera (France): whether refined products are loaded or landed at its berths.
-- Rice of the United States for Saudi Arabia: Freeport led its customs district in 2024, by a small margin; no page names the port.
+- Rice from the United States for Saudi Arabia: Freeport led its customs district in 2024 by a small margin only.
 
 **Left to do:**
 
-- Ports: at 1.2% of the tonnes at the two ends of the lanes, no page names a port.
+- Ports: no page names one for 1.2% of the tonnes at the lanes' ends. Swedish iron ore (drawn from Lulea) and Emirati sulphur (from
+  Jebel Ali) probably load elsewhere.
+- Routes C10_14 and C14: whether the old Capesize average ended on 24 December 2026, as their pages say.
 - Commodities without a page: cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils.
-- The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source allows it.
+- The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.
 - Freight rates in dollars a tonne: no source read is known to let them be republished.
-- A test with a screen reader, and with Firefox and Safari: the browser checks use Chromium only.
-- Two sources fail in the monthly job: the EIA's international file (its site refuses the job since 22 December 2026) and one
-  of the pages read with FAOSTAT.
+- A test with a screen reader, Firefox and Safari: the browser checks use Chromium only.
+- The monthly job fails on the EIA's international file (its site refuses it) and on the uranium page of the World Nuclear Association,
+  which stops the FAO figures read after it.
 
 **Waiting for the owner:** whether a job may ask the IMF for its four monthly series, which licence the documents carry, and the other
 questions of the full record.

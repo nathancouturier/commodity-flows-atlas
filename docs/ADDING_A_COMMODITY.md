@@ -54,7 +54,7 @@ be the page's main table, a further pair of tables of it, or the page's lanes). 
 | `generated_routes.py` | `LATER_GROUPS`: one entry (groups, cap) for each package, so that the corridors of a new batch of groups do not take the places of the others; its first corridors come first. A route of the last release is never put out by a cap (`pipeline/freight/released_ids.json`, see "At each release" in `UPDATING.md`) |
 
 A group dropped from `GROUPS` after a run leaves its lane and pairs files behind (`build_lanes.py` writes, never deletes): remove them.
-A group whose pairs are spread over hundreds of small flows (the other ferro-alloys: 0.6 Mt over 396 pairs) reaches 63% only with dozens of lanes: give it
+A group whose pairs are spread over hundreds of small flows (the other ferro-alloys: 0.5 Mt over 338 pairs) reaches 63% only with dozens of lanes: give it
 tables and no lanes rather than a floor of a few hundred tonnes, and say so in the page's notes and METHODOLOGY.
 Check the coverage test (`test_lanes.py`, S01): a group whose main set carries under 63% of its seaborne tonnes needs a
 lower `FLOOR` (a tonnage in Mt, not a share) and a higher `CAP`. Mirror every floor in `test_lanes.py` and in `web/scripts/validate-freight.mjs`.

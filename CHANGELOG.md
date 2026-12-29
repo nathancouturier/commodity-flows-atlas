@@ -32,7 +32,7 @@ releases: the About window's "What changed" lists them. What is open is in
 - Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
   the countries stand over the lines and the icons while nothing is chosen.
 - Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
-  Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,251), Moroccan phosphoric acid from Jorf
+  Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
