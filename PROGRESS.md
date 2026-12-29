@@ -1,6 +1,6 @@
 # Commodity Flows Atlas: progress
 
-_Last updated: 2026-12-23, after the twenty-first release, the EIA's daily spot prices read through its programmatic interface_
+_Last updated: 2026-12-29, after the twenty-second release, the first six blocks of the corrections that follow the audit of the nineteenth release_
 
 Live site: https://nathancouturier.github.io/commodity-flows-atlas/
 
@@ -35,13 +35,48 @@ The owner asked for nine blocks of corrections, committed in this order, one com
 | 4 | Price chart: a taller plot | done |
 | 5 | Owners of the mines, refineries and fields, each with a year | done |
 | 6 | Voyage calculator: the four Baltic speeds, a commission field | done |
-| 7 | Ports of the lanes | next, after release 22 |
+| 7 | Ports of the lanes | next |
 | 8 | Sea or land in Europe | |
 | 9 | Texts, search, companies, previews, this file cut to one page | |
 
 **Where to resume:** the first block above that is not done. A rebuild of the lanes needs the files of `raw/usda`, `raw/eia` and
 `raw/usgs`: `python pipeline/annual/restore_raw.py` takes them from the artifact `raw-annual` of the monthly job (without them the
 notes that compare a lane with the USDA's totals are lost).
+
+## Twenty-second release (29 December 2026): what changed
+
+The first six of the nine blocks of corrections that the owner listed after an audit of the nineteenth release. It adds no
+commodity and no scheduled job. One source joins the registry, the Alberta Energy Regulator, for the operators of the oil
+sands; the entry of the trade press names one more page, that of a shipbroker which quotes the Baltic Exchange's guide.
+
+1. **Hormuz.** IMF PortWatch counts the ships that show on AIS. Every place that prints one of its counts says so, and the
+   texts of Hormuz add that many ships cross with AIS off and are not counted. The alert is titled "Strait of Hormuz:
+   traffic severely reduced" and prints the EIA's oil flow (9.1 mb/d in 3Q26, 21.6 mb/d in 4Q25) before the count. The Red
+   Sea and Black Sea alerts follow the same order. The validator refuses an alert or a passage that leaves the sentence out.
+2. **Author.** "Built by Nathan Couturier" stands on every page, with two links; the licence names the author.
+3. **Map.** The opening view draws the largest seaborne lanes and the passages (this replaces the earlier choice of the
+   owner of showing every layer); a commodity brings its own routes, and iron ore shows its 12 active routes and no tanker
+   line. The opening view asks for 20 files instead of 29.
+4. **Price chart.** The plot is 252 px high at 1366 x 768 and 264 px at 1440 x 900; it was 72 px with one series.
+5. **Owners.** Every asset that names an owner has the year of its page, or the month it was read, and the validator
+   refuses one without. A new check refuses a company list and a site list that name different owners for the same mine.
+   Each changed fact was read a second time by a reader who had not seen the first answer.
+6. **Voyage calculator.** It opens at the speed of the route page: C3 opens at 11 knots with 84.4 days at sea and 2,194 t of
+   fuel. A list offers the other speeds of the Baltic's standard vessel, and a commission in percent is taken off the freight.
+
+Differences with the list of the owner, each from a page that was read: the Priolo refinery belongs to Ludoil since December
+2026 (the list said GOI Energy, the owner from 2023); Wodgina is held 50% by Albemarle, 35% by Mineral Resources and 15% by
+POSCO Holdings since December 2026.
+
+Marked "To check" on the site or left out, because no page that opens settles it:
+
+- Moatize: whether the State of Mozambique holds 5%.
+- The Myanmar-China gas pipeline: the partners other than CNPC and MOGE.
+- The bauxite mines of Boké: the capacity (10 Mt a year according to the USGS, while the company says it produced 55 Mt in
+  2024).
+- The standard Ultramax: its slower speeds. The Baltic's own page refuses automated reading, and no other page that opens
+  gives them; the calculator offers one speed for the class.
+- The Capesize at 13 knots in ballast and at 11 knots: the figures are the owner's reading of the Baltic's page.
 
 ## Twenty-first release (23 December 2026): what changed
 

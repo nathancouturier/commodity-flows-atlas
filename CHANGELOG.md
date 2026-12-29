@@ -4,6 +4,42 @@ What a visitor sees changed on the site, release by release, newest first. The w
 releases: the About window's "What changed" lists them. The full account of each release is in
 [`PROGRESS.md`](PROGRESS.md).
 
+## Release 22 (2026-12-29)
+
+### Added
+- Author: "Built by Nathan Couturier", with links to LinkedIn and GitHub, at the foot of the Controls panel, in the About
+  window and on every static page.
+- Owners of the mines, fields, refineries, terminals and pipelines: the year beside every name (the year of the page that
+  gives it, or "read 2026" where the page carries no date), the share of each owner and the date a stake changed hands
+  where the page gives them, and a line "To check" where a point could not be read.
+- Voyage calculator: a list of the speeds that the Baltic Exchange gives for its standard vessel, each with its fuel a day
+  laden and in ballast (four for the Capesize, from 14 to 11 knots, two for the Kamsarmax and for the Handysize), and a
+  total commission in percent, taken off the freight. The vessel class pages list the same speeds.
+- Price explorer: a "Full height" button on a computer.
+- Map layers: with a commodity selected, a "Show all routes" switch.
+
+### Changed
+- Strait of Hormuz: the banner reads "traffic severely reduced", where it said "largely closed", and gives the oil flow
+  estimated by the EIA (9.1 million barrels a day in the third quarter of 2026, 21.6 in the fourth quarter of 2025) before
+  the number of ships. Every count of IMF PortWatch, for this passage and for the others, says that it is a count of the
+  ships seen on AIS; many ships cross Hormuz with AIS off. The Red Sea and Black Sea banners say it too.
+- Map, opening view: the largest seaborne lanes and the passages only. Freight routes come with a commodity,
+  infrastructure with a commodity or a country, or from zoom 3. The names of the countries stand over the lanes.
+- Map, with a commodity selected: only the freight routes that carry it or its group. A selected lane fades every other
+  lane and route, two percentages never overlap (the larger share stays, the other comes with the zoom), and the marker of
+  a passage is easier to touch.
+- Price explorer: a taller plot, at least 240 pixels high on a laptop screen, with the units, the currency and the other
+  switches behind one Options button and the sources and the rates behind an information icon.
+- Voyage calculator: it opens at the speed of the route page, so that both give the same days at sea. C3, from Tubarao to
+  Qingdao, opens at 11 knots, with 84.4 days at sea there and back and 2,194 t of fuel.
+
+### Corrected
+- Owners and operators that had changed: among the mines Hunter Valley Operations, Fording River, Elkview, Blackwater,
+  Moatize, Trombetas, Hombre Muerto, Olaroz, Canadian Malartic, Cadia, Yanacocha, the Arlit mine of SOMAIR, Wodgina,
+  Sorowako, Tabang, Black Thunder, Cerro Verde and Boké; among the refineries Priolo, Pulau Bukom, Negishi, Mizushima, Rabigh and
+  Vadinar; and the operators of the Athabasca oil sands, of Priobskoye and of El Sharara.
+- Capacity of three refineries, in thousand barrels a day: Pulau Bukom 237, Negishi 153, Mizushima 350.2.
+
 ## Release 21 (2026-12-23)
 
 ### Changed

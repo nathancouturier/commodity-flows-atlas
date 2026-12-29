@@ -133,7 +133,7 @@ articles and their infoboxes):
 
 <!-- wikipedia-infra:start -->
 - `data/infrastructure/`, files `fields.geojson`, `mines.geojson`, `pipelines.geojson`, `ports.geojson`,
-  `refineries.geojson`, `smelters.geojson` and `storage.geojson`: 182 assets whose source id is `wikipedia`, each with
+  `refineries.geojson`, `smelters.geojson` and `storage.geojson`: 179 assets whose source id is `wikipedia`, each with
   the `url` of its article;
 - the other infrastructure features whose text names Wikipedia as the origin of a fact (a coordinate, a capacity, an
   opening year, a length, an operator), although their source id is another one: 96 features, covered here by their `id`

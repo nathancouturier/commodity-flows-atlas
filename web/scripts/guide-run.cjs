@@ -1725,7 +1725,7 @@ GROUPS.push([
     await waitOpen(p);
     await listen(p);
     const chips = await p.evaluate(() => [...document.querySelectorAll('.pd-chip')].map((c) => ({ text: c.innerText.replace(/\s+/g, ' ').trim(), cross: !!c.querySelector('.pd-chip-x'), pressed: c.querySelector('.pd-chip-main')?.getAttribute('aria-pressed') })));
-    const closeLabel = await p.evaluate(() => document.querySelector('.pd-close')?.getAttribute('aria-label'));
+    const closeLabel = await p.evaluate(() => document.querySelector('.pd-close:not(.pd-size)')?.getAttribute('aria-label'));
     const fold1 = await p.evaluate(() => ({ present: !!document.querySelector('.pd-side details'), open: !!document.querySelector('.pd-side details[open]') }));
     await p.click('.pd-side summary');
     await p.waitForTimeout(800);
@@ -2051,7 +2051,7 @@ GROUPS.push([
       { board, energyRows, sortedBy: sorted, afterRow, backed, closed },
       board.families.length >= 4 && board.families[0] === 'All' && board.sortBy === 'Sort by' && board.cols.join() === 'Series,Last,1 week,1 month,3 months,Year to date,1 year,52 weeks' && board.rows > 20 && !!board.foot && board.close === 'Close the price board' && board.back === 'Back to chart' && energyRows < board.rows && afterRow.chips === 1 && !afterRow.board && backed && closed,
     );
-    await p.click('.pd-close');
+    await p.click('.pd-close:not(.pd-size)');
     // the CSV: offered, offered in part, and greyed with its line in the notes
     const csv = async (hash) => {
       await go(s, hash, 5000);
