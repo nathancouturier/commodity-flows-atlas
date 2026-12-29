@@ -20,7 +20,8 @@
  *    `shareCommodity` and no `history` has a source id and, when that is not `atlas`, the ISO date its page gives as its own (`pageDate`), so that the
  *    closing line of its page carries a date; a `pageDate` is always an ISO day, and no route has a field `date`;
  *  - vessel classes (freight/vessel-classes.json): a `std` that gives speed or fuel gives both, a laden and a ballast figure each, finite
- *    and above 0, with a source id of sources.json; a `bench` names a class that exists and has a standard vessel with speed
+ *    and above 0, with a source id of sources.json; its `more` lists the other speeds with their fuel, each slower and burning
+ *    less than the one before, and `moreSrc` their page when it is another one (source id, address, month read); a `bench` names a class that exists and has a standard vessel with speed
  *    and fuel (the voyage calculator of the route pages reads both); the size band, the typical size and every `std` (the one with speed
  *    and fuel too: the calculator prints "read 2026" for it) each carry exactly one of a year (`y`, `typicalY`; an integer) and the month the
  *    page was read (`read`, `typicalRead`; YYYY-MM): a page that carries no date has the month, so that no reading year is printed as the year
@@ -781,6 +782,26 @@ function validateVesselClasses(classes, sources, bad) {
         else if (!legs(std[k])) bad('vessel-classes.json', `${at}: std.${k} needs a laden and a ballast figure, finite and above 0`);
       }
       if (typeof std.s !== 'string' || !std.s || (sourceIds && !sourceIds.has(std.s))) bad('vessel-classes.json', `${at}: std.s "${std.s}" is not a source id of sources.json`);
+    }
+    // the other speeds of the page: rows of the same shape, each slower than the one before it and burning less
+    if (std?.more !== undefined) {
+      if (!Array.isArray(std.more) || !std.more.length) bad('vessel-classes.json', `${at}: std.more is not a list of speeds (leave it out when the page gives one)`);
+      else if (!complete(std)) bad('vessel-classes.json', `${at}: std.more needs the speed and the fuel of std first`);
+      else
+        std.more.forEach((m, i) => {
+          if (!complete(m)) return bad('vessel-classes.json', `${at}: std.more[${i}] needs a speed and a fuel figure for both legs, finite and above 0`);
+          const before = i ? std.more[i - 1] : std;
+          if (!complete(before)) return;
+          for (const leg of ['laden', 'ballast'])
+            if (!(m.speed[leg] < before.speed[leg]) || !(m.cons[leg] < before.cons[leg])) bad('vessel-classes.json', `${at}: std.more[${i}] is not slower than the speed before it, with less fuel (${leg})`);
+        });
+    }
+    // the page of the other speeds, when it is not the page of the record: a source, an address and the month it was read
+    if (std?.moreSrc !== undefined) {
+      const m = std.moreSrc;
+      if (std.more === undefined) bad('vessel-classes.json', `${at}: std.moreSrc without std.more`);
+      if (typeof m?.s !== 'string' || !m.s || (sourceIds && !sourceIds.has(m.s))) bad('vessel-classes.json', `${at}: std.moreSrc.s "${m?.s}" is not a source id of sources.json`);
+      if (!/^https:\/\/\S+$/.test(m?.url ?? '') || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m?.read ?? '')) bad('vessel-classes.json', `${at}: std.moreSrc needs the address of its page and the month it was read (YYYY-MM)`);
     }
     if (std) {
       const p = yearOrRead(std, 'y', 'read');

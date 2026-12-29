@@ -489,8 +489,8 @@ function MethodTabView() {
           largest pair of each corridor. They are not market benchmarks.
         </li>
         <li>
-          The voyage calculator of a route page is a calculation on figures the visitor types, with the route's distance and the speed and fuel of the Baltic
-          standard vessel as starting values. It is not a market rate and not a Baltic Exchange assessment, and nothing typed is saved.
+          The voyage calculator of a route page is a calculation on figures the visitor types. It starts from the distance and the speed of the page, with
+          the fuel of the Baltic standard vessel at that speed. It is not a market rate and not a Baltic Exchange assessment, and nothing typed is saved.
         </li>
         <li>
           Estimates computed by the atlas, such as route and chokepoint shares, are labelled "Atlas estimate". So is a tonnage that customs data lack and

@@ -4,12 +4,16 @@
  *
  * The calculator is a calculation on the figures a visitor types. It is not a market rate and not a Baltic Exchange value. Its
  * formulas are those of a time-charter equivalent as the Baltic's Guide to Market Benchmarks lays the structure out (revenue less
- * the voyage costs, over the voyage days), with a weather allowance of zero and a commission of zero: the visitor can put either
- * into the port costs. Nothing a market decides (hire, freight rate, bunker price, port costs, canal tolls, port days, port fuel)
- * has a default: those fields start empty.
+ * the voyage costs, over the voyage days), with a weather allowance of zero (the visitor can put one into the port days or the port
+ * costs). Nothing a market decides (hire, freight rate, commission, bunker price, port costs, canal tolls, port days, port fuel) has
+ * a default: those fields start empty.
+ *
+ * The speed fields start from the speed of the route page (the one its laden days are counted at), so that both print the same days;
+ * the fuel fields from the Baltic standard vessel's figure at that speed, and empty when the Baltic gives none. The visitor picks
+ * another of its speeds (`speedChoices`) or types one.
  *
  * Every figure of a Baltic standard vessel is read through `standardVessel` and nowhere else, so that one line switches the
- * speed and fuel defaults off (the fields then start from the speed assumed for the class, and the fuel fields start empty).
+ * fuel defaults and the choice of speeds off (the fuel fields then start empty).
  */
 import type { AltRouting, Route, VesselClass, VesselStd } from '../types';
 
@@ -28,20 +32,24 @@ export type Field =
   | 'portCostsUsd'
   | 'tollsUsd'
   | 'hireUsdPerDay'
-  | 'freightUsdPerT';
+  | 'freightUsdPerT'
+  | 'commissionPct';
 
 export type Inputs = Record<Field, number | null>;
 
 export const FIELDS: Field[] = [
   'cargoT', 'portDays', 'ladenNm', 'ballastNm', 'ladenKn', 'ballastKn', 'ladenFuel', 'ballastFuel', 'portFuelT',
-  'bunkerUsdPerT', 'portCostsUsd', 'tollsUsd', 'hireUsdPerDay', 'freightUsdPerT',
+  'bunkerUsdPerT', 'portCostsUsd', 'tollsUsd', 'hireUsdPerDay', 'freightUsdPerT', 'commissionPct',
 ];
 
 /** What a market decides: these fields never have a default. */
-export const MARKET_FIELDS: Field[] = ['portDays', 'portFuelT', 'bunkerUsdPerT', 'portCostsUsd', 'tollsUsd', 'hireUsdPerDay', 'freightUsdPerT'];
+export const MARKET_FIELDS: Field[] = ['portDays', 'portFuelT', 'bunkerUsdPerT', 'portCostsUsd', 'tollsUsd', 'hireUsdPerDay', 'freightUsdPerT', 'commissionPct'];
 
 /** Fields that count as zero when empty, and are named in `excluded` when they are. */
-export const OPTIONAL_FIELDS: Field[] = ['portDays', 'portFuelT', 'tollsUsd', 'portCostsUsd'];
+export const OPTIONAL_FIELDS: Field[] = ['portDays', 'portFuelT', 'tollsUsd', 'portCostsUsd', 'commissionPct'];
+
+/** The fields that a choice of speed fills. */
+export const SPEED_FIELDS: Field[] = ['ladenKn', 'ballastKn', 'ladenFuel', 'ballastFuel'];
 
 /** The label of each field, as the form and the line of what is not counted print it (unit last). */
 export const FIELD_LABEL: Record<Field, string> = {
@@ -59,6 +67,7 @@ export const FIELD_LABEL: Record<Field, string> = {
   tollsUsd: 'Canal tolls, round voyage, USD',
   hireUsdPerDay: 'Hire, USD/day',
   freightUsdPerT: 'Freight, USD/t',
+  commissionPct: 'Total commission, %',
 };
 
 export const emptyInputs = (): Inputs => Object.fromEntries(FIELDS.map((f) => [f, null])) as Inputs;
@@ -87,15 +96,22 @@ export function voyageEligible(r: Route): boolean {
  */
 const NO_FUEL_DEFAULT = new Set(['lng']);
 
-/** The speed and fuel of the Baltic standard vessel that applies to a route, with the page they come from. */
+/** A speed of a ship, laden and in ballast (kn), and the tonnes of fuel oil it burns a day at that speed; `fuel` is null when none is given. */
+export interface SpeedFuel {
+  speed: { laden: number; ballast: number };
+  fuel: { laden: number; ballast: number } | null;
+  /** source id and year of the row, when its page is not that of the standard vessel */
+  src?: { s: string; y: number | string; url: string };
+}
+
+/** The speeds and fuel of the Baltic standard vessel that applies to a route, with the page they come from. */
 export interface StandardVessel {
   /** the class whose standard vessel it is: the route's own, or the one its `bench` names */
   classId: string;
   fromBench: boolean;
   dwt?: number;
-  speed: { laden: number; ballast: number };
-  /** tonnes of fuel oil a day at that speed; null when the class's figure is not a default (see NO_FUEL_DEFAULT) */
-  fuel: { laden: number; ballast: number } | null;
+  /** every speed the page gives, fastest first; `fuel` is null in each when the class's figure is not a default (see NO_FUEL_DEFAULT) */
+  speeds: SpeedFuel[];
   /** source id, year, page and the sentence the class page prints */
   s: string;
   /** the year of the figures, or `read 2026` where their page carries no date (the validator holds one of `y` and `read` in the class) */
@@ -105,13 +121,21 @@ export interface StandardVessel {
 }
 
 const pos = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0;
-const hasSpeedAndFuel = (std: VesselStd | undefined): std is VesselStd =>
-  !!std && pos(std.speed?.laden) && pos(std.speed?.ballast) && pos(std.cons?.laden) && pos(std.cons?.ballast);
+const legs = (o: { laden?: number; ballast?: number } | undefined): o is { laden: number; ballast: number } => pos(o?.laden) && pos(o?.ballast);
+const hasSpeedAndFuel = (std: VesselStd | undefined): std is VesselStd => !!std && legs(std.speed) && legs(std.cons);
+
+/**
+ * The year of a page or, where it carries no date, the month it was read: printed `read 2026`, never as the year of the figures (the same
+ * words as figureYear of lib/provenance.ts; this module imports no other module). validate-freight.mjs refuses neither or both.
+ */
+const yearOrRead = (o: { y?: number; read?: string }): number | string =>
+  o.y ?? (/^(\d{4})-(0[1-9]|1[0-2])$/.test(o.read ?? '') ? `read ${o.read!.slice(0, 4)}` : 'year not stated');
 
 /**
  * The standard vessel of a route's class: its own `std` when it has speed and fuel for both legs, else that of the class
  * named by `bench` (Supramax takes the Ultramax ship, Panamax the Kamsarmax, Newcastlemax the Capesize), else nothing.
- * This is the only place the calculator reads a Baltic figure: returning null here switches every speed and fuel default off.
+ * This is the only place the calculator reads a Baltic figure: returning null here switches every fuel default and the choice of
+ * speeds off.
  */
 export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[]): StandardVessel | null {
   const own = classes.find((c) => c.id === r.vclass);
@@ -125,19 +149,51 @@ export function standardVessel(r: Pick<Route, 'vclass'>, classes: VesselClass[])
     fromBench = true;
   }
   const std = from.std!;
+  const src = std.moreSrc && { s: std.moreSrc.s, y: yearOrRead(std.moreSrc), url: std.moreSrc.url };
+  const row = (speed: { laden?: number; ballast?: number }, cons: { laden?: number; ballast?: number }, page?: SpeedFuel['src']): SpeedFuel => ({
+    speed: { laden: speed.laden!, ballast: speed.ballast! },
+    fuel: NO_FUEL_DEFAULT.has(from.id) ? null : { laden: cons.laden!, ballast: cons.ballast! },
+    ...(page ? { src: page } : {}),
+  });
   return {
     classId: from.id,
     fromBench,
     dwt: std.dwt,
-    speed: { laden: std.speed!.laden!, ballast: std.speed!.ballast! },
-    fuel: NO_FUEL_DEFAULT.has(from.id) ? null : { laden: std.cons!.laden!, ballast: std.cons!.ballast! },
+    speeds: [row(std.speed!, std.cons!), ...(std.more ?? []).filter((m) => legs(m.speed) && legs(m.cons)).map((m) => row(m.speed, m.cons, src))],
     s: std.s,
-    // a standard vessel has a year or, where its page carries no date, the month it was read: printed `read 2026`, never as the year of the
-    // figures (the same words as figureYear of lib/provenance.ts; this module imports no other module). validate-freight.mjs refuses neither or both
-    y: std.y ?? (/^(\d{4})-(0[1-9]|1[0-2])$/.exec(std.read ?? '') ? `read ${std.read!.slice(0, 4)}` : 'year not stated'),
+    y: yearOrRead(std),
     url: std.url,
     n: std.n,
   };
+}
+
+/** A row of the choice of speeds; `page`: the speed the laden days of the route page are counted at. */
+export type SpeedChoice = SpeedFuel & { page: boolean };
+
+/** The laden speed the route page counts its laden days at: the one assumed for the class. */
+const pageSpeed = (r: Pick<Route, 'vclass' | 'speedKn'>, classes: VesselClass[]): number | null => {
+  const cls = classes.find((c) => c.id === r.vclass);
+  const kn = r.speedKn ?? cls?.speed?.v ?? cls?.speedKn;
+  return pos(kn) ? kn : null;
+};
+
+/**
+ * The speeds a visitor can pick: that of the route page first (the calculator opens on it), then the others of the standard vessel,
+ * slowest first. The first row is the standard vessel's own when it has one of that laden speed; when it has none, or the class has no
+ * standard vessel, it is the page's speed on both legs, with no fuel: a figure of another speed is not put in its place.
+ */
+export function speedChoices(r: Pick<Route, 'vclass' | 'speedKn'>, classes: VesselClass[]): SpeedChoice[] {
+  const kn = pageSpeed(r, classes);
+  const speeds = standardVessel(r, classes)?.speeds ?? [];
+  const same = speeds.find((o) => o.speed.laden === kn);
+  const first: SpeedFuel | null = same ?? (kn != null ? { speed: { laden: kn, ballast: kn }, fuel: null } : null);
+  const rest = speeds.filter((o) => o !== same).sort((a, b) => a.speed.laden - b.speed.laden || a.speed.ballast - b.speed.ballast);
+  return [...(first ? [{ ...first, page: true }] : []), ...rest.map((o) => ({ ...o, page: false }))];
+}
+
+/** The standard vessel's fuel a day at a speed of one leg: only at a speed its page gives, nothing is scaled. */
+export function fuelAt(vessel: StandardVessel | null, leg: 'laden' | 'ballast', kn: number | null): number | null {
+  return vessel?.speeds.find((o) => o.speed[leg] === kn)?.fuel?.[leg] ?? null;
 }
 
 // ------------------------------------------------------------------ defaults
@@ -149,6 +205,8 @@ export interface Trace {
   /** "Atlas estimate" or "Atlas assumption" for a figure the atlas supplies itself */
   label?: string;
   n?: string;
+  /** the page itself, where the registry entry stands for the pages of many publishers */
+  url?: string;
 }
 
 export interface Defaults {
@@ -167,6 +225,19 @@ export interface Defaults {
 export const tollCanals = (via: string[] | undefined): ('suez' | 'panama')[] =>
   (via ?? []).filter((c): c is 'suez' | 'panama' => c === 'suez' || c === 'panama');
 
+/** The source of a figure of the standard vessel, as the block prints it; at a speed of another page (`kn`, of the leg), that page. */
+export function vesselTrace(vessel: StandardVessel, leg?: 'laden' | 'ballast', kn?: number | null): Trace {
+  const how = vessel.fromBench ? `standard ${vessel.classId} vessel` : 'standard vessel of the class';
+  const fuel = vessel.speeds.some((o) => o.fuel);
+  const src = leg && vessel.speeds.find((o) => o.speed[leg] === kn)?.src;
+  return {
+    s: src?.s ?? vessel.s,
+    y: src?.y ?? vessel.y,
+    ...(src ? { url: src.url } : {}),
+    n: `${vessel.s === 'baltic' ? 'Baltic Exchange ' : ''}${how}${vessel.dwt ? `, ${vessel.dwt.toLocaleString('en-US')} dwt` : ''}: ${fuel ? 'fuel at the speed shown' : 'no fuel default'}`,
+  };
+}
+
 /** The alternatives of a route that have a distance of their own (the `viaAlt` options of parallel straits have none). */
 export const routingOptions = (r: Pick<Route, 'alts'>): AltRouting[] => (r.alts ?? []).filter((a) => pos(a.distanceNm));
 
@@ -177,10 +248,10 @@ export const routingOptions = (r: Pick<Route, 'alts'>): AltRouting[] => (r.alts 
  * - laden distance: the distance of the routing (SeaRoute, as the Distance tile shows it), with the year of the edition when
  *   `edition` (the registry entry of the network) carries its release date;
  * - ballast distance: the laden one, an Atlas estimate (the ship is taken to return in ballast by the same routing), dated alike;
- * - speeds and fuel: the standard vessel's, else the speed assumed for the class (Atlas assumption, with the year it was set) and
- *   no fuel.
+ * - speeds and fuel: the row `choice` of `speedChoices`, the first one (the speed of the route page) unless the visitor picked
+ *   another; the fuel is the standard vessel's at that speed, and none when its page gives none.
  */
-export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[], edition?: { version?: string; released?: string }): Defaults {
+export function voyageDefaults(r: Route, alt: number | null, classes: VesselClass[], edition?: { version?: string; released?: string }, choice = 0): Defaults {
   const values = emptyInputs();
   const traces: Partial<Record<Field, Trace>> = {};
   const options = routingOptions(r);
@@ -213,27 +284,27 @@ export function voyageDefaults(r: Route, alt: number | null, classes: VesselClas
   }
 
   const vessel = standardVessel(r, classes);
-  if (vessel) {
-    const how = vessel.fromBench ? `standard ${vessel.classId} vessel` : 'standard vessel of the class';
-    const note = `${vessel.s === 'baltic' ? 'Baltic Exchange ' : ''}${how}${vessel.dwt ? `, ${vessel.dwt.toLocaleString('en-US')} dwt` : ''}: ${vessel.fuel ? 'speed and fuel at the speed shown' : 'speed at the speed shown, no fuel default'}`;
-    values.ladenKn = vessel.speed.laden;
-    values.ballastKn = vessel.speed.ballast;
-    traces.ladenKn = { s: vessel.s, y: vessel.y, n: note };
-    traces.ballastKn = { s: vessel.s, y: vessel.y, n: note };
-    if (vessel.fuel) {
-      values.ladenFuel = vessel.fuel.laden;
-      values.ballastFuel = vessel.fuel.ballast;
-      traces.ladenFuel = { s: vessel.s, y: vessel.y, n: note };
-      traces.ballastFuel = { s: vessel.s, y: vessel.y, n: note };
-    }
-  } else {
-    const cls = classes.find((c) => c.id === r.vclass);
-    const kn = cls?.speed?.v ?? cls?.speedKn ?? r.speedKn;
-    if (pos(kn)) {
-      values.ladenKn = kn;
-      traces.ladenKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas assumption', n: cls?.speed?.n ?? 'Atlas assumption: the laden service speed assumed for the class' };
-      values.ballastKn = kn;
-      traces.ballastKn = { s: 'atlas', y: typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined, label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
+  const choices = speedChoices(r, classes);
+  const row = choices[choice] ?? choices[0];
+  if (row) {
+    values.ladenKn = row.speed.laden;
+    values.ballastKn = row.speed.ballast;
+    if (vessel?.speeds.some((o) => o.speed.laden === row.speed.laden && o.speed.ballast === row.speed.ballast)) {
+      const trace = vesselTrace(vessel, 'laden', row.speed.laden);
+      traces.ladenKn = trace;
+      traces.ballastKn = trace;
+      if (row.fuel) {
+        values.ladenFuel = row.fuel.laden;
+        values.ballastFuel = row.fuel.ballast;
+        traces.ladenFuel = trace;
+        traces.ballastFuel = trace;
+      }
+    } else {
+      // the speed of the page alone: the class's assumed one
+      const cls = classes.find((c) => c.id === r.vclass);
+      const y = typeof cls?.speed?.y === 'number' ? cls.speed.y : undefined;
+      traces.ladenKn = { s: 'atlas', y, label: 'Atlas assumption', n: cls?.speed?.n ?? 'Atlas assumption: the laden service speed assumed for the class' };
+      traces.ballastKn = { s: 'atlas', y, label: 'Atlas estimate', n: 'Atlas estimate: the ballast speed is taken equal to the laden speed' };
     }
   }
   return { values, traces, routing: { label: chosen ? chosen.label : null, via: via ?? [] }, canals: tollCanals(via), vessel };
@@ -257,10 +328,10 @@ export interface Result {
   bunkersUsd: number | null;
   /** canal tolls + port costs, as typed (0 when empty) */
   extrasUsd: number | null;
-  /** freight that covers the hire H: (H T + B + X) / Q, USD/t, with its parts (they add up to it) */
-  freight: { usdPerT: number; parts: { hire: number; bunkers: number; tolls: number; portCosts: number } } | null;
-  /** time-charter equivalent of the typed rate F: (F Q - B - X) / T, USD/day, negative when the rate does not cover the costs */
-  tce: { usdPerDay: number; revenueUsd: number } | null;
+  /** freight that covers the hire H once the commission c (%) is taken off it: (H T + B + X) / (Q (1 - c / 100)), USD/t, with its parts (they add up to it) */
+  freight: { usdPerT: number; parts: { hire: number; bunkers: number; tolls: number; portCosts: number; commission: number } } | null;
+  /** time-charter equivalent of the typed rate F: (F Q (1 - c / 100) - B - X) / T, USD/day, negative when the rate does not cover the costs; the freight and the commission in it */
+  tce: { usdPerDay: number; revenueUsd: number; commissionUsd: number } | null;
   /** the optional fields that were empty and counted as zero */
   excluded: Field[];
 }
@@ -268,13 +339,16 @@ export interface Result {
 /** An optional figure: empty counts as zero, a negative or non-finite one makes the calculation impossible (null). */
 const optional = (x: number | null): number | null => (x == null ? 0 : Number.isFinite(x) && x >= 0 ? x : null);
 
+/** A commission leaves something of the freight: a percentage of 0 or more and under 100. */
+export const commissionOk = (x: number | null): boolean => x == null || (Number.isFinite(x) && x >= 0 && x < 100);
+
 /**
  * The formulas, with Q the cargo, Dl and Db the distances, vl and vb the speeds, cl and cb the fuel a day, P the port and canal
- * days, Fp the port fuel, p the bunker price, X = tolls + port costs, H the hire and F the freight:
- *   Sl = Dl / (24 vl), Sb = Db / (24 vb), T = Sl + Sb + P, M = cl Sl + cb Sb + Fp, B = M p,
- *   freight that covers the hire = (H T + B + X) / Q, time-charter equivalent = (F Q - B - X) / T.
- * Each result is null when one of its inputs is missing or is not a positive number (P, Fp, tolls and port costs may be zero; a
- * ballast distance of 0 needs neither a ballast speed nor ballast fuel). `shown` names the optional fields the form shows (a
+ * days, Fp the port fuel, p the bunker price, X = tolls + port costs, H the hire, F the freight and c the total commission (%):
+ *   Sl = Dl / (24 vl), Sb = Db / (24 vb), T = Sl + Sb + P, M = cl Sl + cb Sb + Fp, B = M p, k = 1 - c / 100,
+ *   freight that covers the hire = (H T + B + X) / (Q k), time-charter equivalent = (F Q k - B - X) / T.
+ * Each result is null when one of its inputs is missing or is not a positive number (P, Fp, tolls, port costs and the commission may
+ * be zero; a ballast distance of 0 needs neither a ballast speed nor ballast fuel). `shown` names the optional fields the form shows (a
  * route that crosses no canal has no tolls field): those that are empty are listed in `excluded`.
  */
 export function voyage(i: Inputs, shown: Field[] = OPTIONAL_FIELDS): Result {
@@ -295,16 +369,21 @@ export function voyage(i: Inputs, shown: Field[] = OPTIONAL_FIELDS): Result {
   const fuelT = seaFuelT != null && portFuelT != null ? seaFuelT + portFuelT : null;
   const bunkersUsd = fuelT != null && pos(i.bunkerUsdPerT) ? fuelT * i.bunkerUsdPerT : null;
 
+  // the part of the freight that is left once the commission is taken off it
+  const kept = commissionOk(i.commissionPct) ? 1 - (i.commissionPct ?? 0) / 100 : null;
+
   let freight: Result['freight'] = null;
-  if (days != null && bunkersUsd != null && extrasUsd != null && tolls != null && portCosts != null && pos(i.cargoT) && pos(i.hireUsdPerDay)) {
+  if (kept != null && days != null && bunkersUsd != null && extrasUsd != null && tolls != null && portCosts != null && pos(i.cargoT) && pos(i.hireUsdPerDay)) {
     const q = i.cargoT;
-    const parts = { hire: (i.hireUsdPerDay * days) / q, bunkers: bunkersUsd / q, tolls: tolls / q, portCosts: portCosts / q };
-    freight = { usdPerT: parts.hire + parts.bunkers + parts.tolls + parts.portCosts, parts };
+    const costs = { hire: (i.hireUsdPerDay * days) / q, bunkers: bunkersUsd / q, tolls: tolls / q, portCosts: portCosts / q };
+    const net = costs.hire + costs.bunkers + costs.tolls + costs.portCosts;
+    freight = { usdPerT: net / kept, parts: { ...costs, commission: net / kept - net } };
   }
   let tce: Result['tce'] = null;
-  if (days != null && days > 0 && bunkersUsd != null && extrasUsd != null && pos(i.cargoT) && pos(i.freightUsdPerT)) {
+  if (kept != null && days != null && days > 0 && bunkersUsd != null && extrasUsd != null && pos(i.cargoT) && pos(i.freightUsdPerT)) {
     const revenueUsd = i.freightUsdPerT * i.cargoT;
-    tce = { usdPerDay: (revenueUsd - bunkersUsd - extrasUsd) / days, revenueUsd };
+    const commissionUsd = revenueUsd - revenueUsd * kept;
+    tce = { usdPerDay: (revenueUsd - commissionUsd - bunkersUsd - extrasUsd) / days, revenueUsd, commissionUsd };
   }
   const excluded = shown.filter((f) => i[f] == null);
   return { ladenDays, ballastDays, portDays, days, seaFuelT, portFuelT, fuelT, bunkersUsd, extrasUsd, freight, tce, excluded };

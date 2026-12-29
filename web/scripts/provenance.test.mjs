@@ -561,7 +561,7 @@ test('the calculator prints the year of its standard vessel, or "read 2026" wher
   }
   assert.ok(read > 0, 'a standard vessel read from a page with no date is among them');
   const voyage = text('lib/voyage.ts');
-  assert.match(voyage, /y: std\.y \?\? /, 'the calculator reads the year of a standard vessel with speed and fuel, else the month read');
+  assert.match(voyage, /\bo\.y \?\? \(/, 'the calculator reads the year of a page of a standard vessel, else the month read');
 });
 
 test('the vessel page prints the year of a figure through figureYear, on the tile, its title and its data-y, and the page line says "read <month>" for a read record', () => {

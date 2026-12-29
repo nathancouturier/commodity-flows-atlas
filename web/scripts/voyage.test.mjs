@@ -6,11 +6,13 @@
  * The worked example is written from the structure of a time-charter equivalent as the Baltic Exchange's Guide to Market Benchmarks
  * lays it out (Appendix 3, the structure only): TCE = (gross freight - fuel cost - voyage costs) / total voyage duration, where
  * the fuel cost is days x consumption x price for the laden leg, the ballast leg and the port, the voyage costs are the port costs
- * (and canal tolls), and the weather allowance and the commission are zero. It is written the way the guide writes it (a duration
+ * (and canal tolls), and the weather allowance is zero; the commission is typed, a percentage of the gross freight. It is written the way the guide writes it (a duration
  * in hours first, a cost per day, per-tonne last), not the way voyage.ts does, so that a slip in how the module reads the formula
  * shows. For the benchmark C3 the fields it reads are:
  *   routes.json   C3.parcel (cargo, t), C3.distanceNm (laden nm; the ballast leg is the same routing)
- *   vessel-classes.json   capesize.std.speed.laden / .ballast (kn), capesize.std.cons.laden / .ballast (t a day)
+ *                 C3.speedKn, the speed of the page's laden days: the calculator opens on it
+ *   vessel-classes.json   the row of capesize.std (its speed and cons, then the rows of `more`) with that laden speed:
+ *                 speed.laden / .ballast (kn), cons.laden / .ballast (t a day)
  *   laden days   = (C3.distanceNm / speed.laden) / 24            ballast days = (C3.distanceNm / speed.ballast) / 24
  *   duration     = laden days + ballast days + port days
  *   fuel cost    = price x (laden days x cons.laden + ballast days x cons.ballast + port fuel)
@@ -24,7 +26,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { emptyInputs, FIELD_LABEL, formatDays, formatUsd, MARKET_FIELDS, OPTIONAL_FIELDS, parseField, parseNumber, routingOptions, standardVessel, tollCanals, voyage, voyageDefaults, voyageEligible } from '../src/lib/voyage.ts';
+import {
+  commissionOk, emptyInputs, FIELD_LABEL, formatDays, formatUsd, fuelAt, MARKET_FIELDS, OPTIONAL_FIELDS, parseField, parseNumber, routingOptions, speedChoices, standardVessel, tollCanals,
+  voyage, voyageDefaults, voyageEligible, vesselTrace,
+} from '../src/lib/voyage.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = (rel) => JSON.parse(fs.readFileSync(path.join(here, '../../data', rel), 'utf8'));
@@ -38,10 +43,10 @@ const classOf = (id) => classes.find((c) => c.id === id);
 const route = (id) => routes.find((r) => r.id === id);
 
 /** Numbers typed into the test's calculator. They stand for nothing in the market. */
-const TYPED = { portDays: 6, portFuelT: 40, bunkerUsdPerT: 500, portCostsUsd: 100000, tollsUsd: 0, hireUsdPerDay: 20000, freightUsdPerT: 25 };
+const TYPED = { portDays: 6, portFuelT: 40, bunkerUsdPerT: 500, portCostsUsd: 100000, tollsUsd: 0, hireUsdPerDay: 20000, freightUsdPerT: 25, commissionPct: 0 };
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${msg ?? ''} ${a} is not ${b}`);
-const full = (r, alt = null, typed = TYPED) => ({ ...voyageDefaults(r, alt, classes).values, ...typed });
+const full = (r, alt = null, typed = TYPED, choice = 0) => ({ ...voyageDefaults(r, alt, classes, undefined, choice).values, ...typed });
 
 // ---- the standard vessel, read from the class by a rule of the test's own (the class, else the class its `bench` names)
 const legs = (std) => std?.speed?.laden > 0 && std.speed.ballast > 0 && std.cons?.laden > 0 && std.cons.ballast > 0;
@@ -52,6 +57,12 @@ function refStd(classId) {
   const b = c.bench ? classOf(c.bench.id) : null;
   return b && legs(b.std) ? b.std : null;
 }
+/** Every speed of a standard vessel with its fuel, in the order of the file. */
+const rowsOf = (std) => (legs(std) ? [{ speed: std.speed, cons: std.cons }, ...(std.more ?? [])] : []);
+/** The row the calculator opens on: the standard vessel's at the laden speed of the page, else that speed on both legs with no fuel. */
+const startRow = (r) => rowsOf(refStd(r.vclass)).find((o) => o.speed.laden === r.speedKn) ?? { speed: { laden: r.speedKn, ballast: r.speedKn }, cons: null };
+/** The place of the fastest speed of the standard vessel among the choices: the row the tests of the arithmetic take when the first has no fuel. */
+const fastest = (r) => speedChoices(r, classes).length - 1;
 /** The class whose standard vessel it is, for the test's own rule of the fuel exception. */
 const refClassOfStd = (classId) => (legs(classOf(classId)?.std) ? classId : classOf(classId)?.bench?.id);
 
@@ -96,7 +107,7 @@ test('the counts follow the data', (t) => {
   }
   const counts = {
     withVessel: eligible.filter((r) => standardVessel(r, classes)).length,
-    withFuel: eligible.filter((r) => standardVessel(r, classes)?.fuel).length,
+    withFuel: eligible.filter((r) => standardVessel(r, classes)?.speeds.every((o) => o.fuel)).length,
     withCargo: eligible.filter((r) => voyageDefaults(r, null, classes).values.cargoT != null).length,
     withTolls: eligible.filter((r) => voyageDefaults(r, null, classes).canals.length > 0).length,
   };
@@ -105,9 +116,10 @@ test('the counts follow the data', (t) => {
 });
 
 // ---- the defaults
-test('the defaults equal the files, for every eligible route and every routing', () => {
+test('the defaults equal the files, for every eligible route and every routing: the calculator opens at the speed of the page', () => {
   for (const r of eligible) {
     const std = refStd(r.vclass);
+    const at = startRow(r);
     const noFuel = refClassOfStd(r.vclass) === 'lng';
     const options = [null, ...routingOptions(r).map((_, i) => i)];
     assert.deepEqual(routingOptions(r), (r.alts ?? []).filter((a) => a.distanceNm > 0));
@@ -118,17 +130,12 @@ test('the defaults equal the files, for every eligible route and every routing',
       assert.equal(v.cargoT, r.parcelUnit === 't' ? r.parcel : null, `${r.id} cargo`);
       assert.equal(v.ladenNm, nm, `${r.id} laden distance`);
       assert.equal(v.ballastNm, nm, `${r.id} ballast distance`);
-      if (std) {
-        assert.equal(v.ladenKn, std.speed.laden, `${r.id} laden speed`);
-        assert.equal(v.ballastKn, std.speed.ballast, `${r.id} ballast speed`);
-        assert.equal(v.ladenFuel, noFuel ? null : std.cons.laden, `${r.id} laden fuel`);
-        assert.equal(v.ballastFuel, noFuel ? null : std.cons.ballast, `${r.id} ballast fuel`);
-      } else {
-        assert.equal(v.ladenKn, classOf(r.vclass).speed.v, `${r.id}: the class's assumed speed`);
-        assert.equal(v.ballastKn, v.ladenKn);
-        assert.equal(v.ladenFuel, null);
-        assert.equal(v.ballastFuel, null);
-      }
+      assert.equal(v.ladenKn, r.speedKn, `${r.id}: the laden speed of the page`);
+      assert.equal(v.ladenKn, classOf(r.vclass).speed.v, `${r.id}: the class's assumed speed`);
+      assert.equal(v.ballastKn, at.speed.ballast, `${r.id} ballast speed`);
+      assert.equal(v.ladenFuel, noFuel ? null : (at.cons?.laden ?? null), `${r.id} laden fuel`);
+      assert.equal(v.ballastFuel, noFuel ? null : (at.cons?.ballast ?? null), `${r.id} ballast fuel`);
+      if (!std) assert.equal(v.ladenFuel, null);
       for (const f of MARKET_FIELDS) assert.equal(v[f], null, `${r.id}: ${f} is a market figure and has no default`);
       const via = alt == null ? r.via : routingOptions(r)[alt].via;
       assert.deepEqual(d.canals, via.filter((c) => c === 'suez' || c === 'panama'), `${r.id} canals`);
@@ -198,8 +205,8 @@ test('the distance and the speed with no standard vessel carry the year they res
       assert.ok(d.traces.ladenNm.n.includes(`SeaRoute ${edition.version}`), `${r.id}: the edition is named: ${d.traces.ladenNm.n}`);
       // the ballast distance is the laden one of the routing chosen: the same year
       assert.equal(d.traces.ballastNm.y, year, `${r.id}: the ballast distance has the year of the edition`);
-      if (!d.vessel) {
-        // the path with no standard vessel: the speeds are the class's assumed one, with the year it was set
+      if (!startRow(r).cons) {
+        // no figure of a standard vessel at the speed of the page: the speeds are the class's assumed one, with the year it was set
         noStandard++;
         const speed = classOf(r.vclass).speed;
         assert.equal(d.traces.ladenKn.y, speed.y, `${r.id}: the laden speed`);
@@ -207,7 +214,7 @@ test('the distance and the speed with no standard vessel carry the year they res
         assert.equal(d.traces.ballastKn.s, 'atlas');
         assert.equal(d.traces.ballastKn.label, 'Atlas estimate');
       } else {
-        // the traces of a standard vessel keep the year of its page
+        // the traces of a standard vessel's speed keep the year of its page
         assert.equal(d.traces.ballastKn.y, d.vessel.y, `${r.id}: unchanged`);
         assert.equal(d.traces.ladenKn.y, d.vessel.y, `${r.id}: unchanged`);
       }
@@ -247,11 +254,12 @@ test('the class LNG has a speed but no fuel default, and the one function switch
   assert.equal(d.values.ladenKn, classOf('lng').std.speed.laden);
   assert.equal(d.values.ladenFuel, null);
   assert.equal(d.values.ballastFuel, null);
-  assert.equal(standardVessel(lng, classes).fuel, null);
+  assert.ok(standardVessel(lng, classes).speeds.every((o) => o.fuel === null));
   // with every standard vessel gone, no speed or fuel of the Baltic remains: the class's assumed speed, no fuel
   const bare = classes.map(({ std, ...c }) => c);
   for (const r of eligible) {
     assert.equal(standardVessel(r, bare), null);
+    assert.equal(speedChoices(r, bare).length, 1, 'the speed of the page alone');
     const v = voyageDefaults(r, null, bare).values;
     assert.equal(v.ladenKn, classOf(r.vclass).speed.v);
     assert.equal(v.ladenFuel, null);
@@ -266,7 +274,7 @@ test('a class takes the standard vessel of the class its bench names, and the ve
     const v = standardVessel({ vclass: c.id }, classes);
     assert.equal(v.classId, c.bench.id);
     assert.equal(v.fromBench, true);
-    assert.equal(v.speed.laden, classOf(c.bench.id).std.speed.laden);
+    assert.equal(v.speeds[0].speed.laden, classOf(c.bench.id).std.speed.laden);
   }
   const own = classes.find((c) => legs(c.std));
   assert.equal(standardVessel({ vclass: own.id }, classes).fromBench, false);
@@ -275,8 +283,80 @@ test('a class takes the standard vessel of the class its bench names, and the ve
   assert.equal(standardVessel({ vclass: 'no-such-class' }, classes), null);
 });
 
+// ---- the choice of speeds
+test('the speeds offered are the page\'s first, then the others of the standard vessel, slowest first, each with the fuel of the file', () => {
+  let several = 0;
+  let without = 0;
+  for (const r of eligible) {
+    const rows = rowsOf(refStd(r.vclass));
+    const noFuel = refClassOfStd(r.vclass) === 'lng';
+    const got = speedChoices(r, classes);
+    assert.equal(got[0].speed.laden, r.speedKn, r.id);
+    assert.deepEqual(got.map((o) => o.page), got.map((_, i) => i === 0), `${r.id}: one row is the page's`);
+    const same = rows.find((o) => o.speed.laden === r.speedKn);
+    if (!same) {
+      without++;
+      assert.deepEqual(got[0], { speed: { laden: r.speedKn, ballast: r.speedKn }, fuel: null, page: true }, `${r.id}: no fuel of another speed`);
+    }
+    const rest = rows.filter((o) => o !== same).sort((a, b) => a.speed.laden - b.speed.laden);
+    assert.deepEqual(got.slice(1).map(({ src: _src, ...o }) => o), rest.map((o) => ({ speed: o.speed, fuel: noFuel ? null : o.cons, page: false })), r.id);
+    if (got.length > 2) several++;
+    // a choice fills the four fields and nothing else
+    got.forEach((o, i) => {
+      const v = voyageDefaults(r, null, classes, edition, i).values;
+      assert.deepEqual([v.ladenKn, v.ballastKn, v.ladenFuel, v.ballastFuel], [o.speed.laden, o.speed.ballast, o.fuel?.laden ?? null, o.fuel?.ballast ?? null], `${r.id} choice ${i}`);
+      assert.deepEqual({ ...v, ladenKn: 0, ballastKn: 0, ladenFuel: 0, ballastFuel: 0 }, { ...voyageDefaults(r, null, classes, edition).values, ladenKn: 0, ballastKn: 0, ladenFuel: 0, ballastFuel: 0 });
+    });
+  }
+  assert.ok(several > 0 && without > 0, 'classes with several speeds, and classes whose page speed has no Baltic figure, are among the routes');
+});
+
+test('the Capesize has the four speeds of the Baltic page, laden and in ballast, in tonnes a day', () => {
+  assert.deepEqual(rowsOf(classOf('capesize').std).map((o) => [o.speed.laden, o.speed.ballast, o.cons.laden, o.cons.ballast]), [[14, 14, 52, 44], [13, 13, 44, 36], [12, 12, 36, 29], [11, 11, 29, 23]]);
+});
+
+test('a slower speed read on another page carries that page: the Panamax and the Handysize, not the Capesize', () => {
+  for (const [id, kn] of [['kamsarmax', 11.5], ['handysize', 12]]) {
+    const std = classOf(id).std;
+    const v = standardVessel({ vclass: id }, classes);
+    const slow = vesselTrace(v, 'laden', kn);
+    assert.deepEqual([slow.s, slow.y, slow.url], [std.moreSrc.s, 'read 2026', std.moreSrc.url], id);
+    const own = vesselTrace(v, 'laden', std.speed.laden);
+    assert.deepEqual([own.s, own.url], ['baltic', undefined], id);
+    assert.equal(own.n, slow.n, `${id}: the same ship`);
+  }
+  assert.ok(standardVessel({ vclass: 'capesize' }, classes).speeds.every((o) => !o.src));
+  // the block prints the page of the speed that was picked
+  const r = eligible.find((x) => ['kamsarmax', 'panamax'].includes(x.vclass));
+  const i = speedChoices(r, classes).findIndex((o) => o.speed.laden === 11.5);
+  const d = voyageDefaults(r, null, classes, edition, i);
+  assert.equal(d.traces.ladenFuel.s, 'trade-press');
+  assert.equal(d.traces.ballastKn.url, classOf('kamsarmax').std.moreSrc.url);
+});
+
+test('C3 opens at 11 knots with 84.4 days at sea and about 2,194 t of fuel', () => {
+  const r = route('C3');
+  const v = voyageDefaults(r, null, classes, edition).values;
+  assert.deepEqual([v.ladenKn, v.ballastKn, v.ladenFuel, v.ballastFuel], [11, 11, 29, 23]);
+  const res = voyage(v);
+  assert.equal(formatDays(res.days), '84.4');
+  assert.ok(Math.abs(res.fuelT - 2194) < 1, `${res.fuelT}`);
+  assert.ok(Math.abs(res.ladenDays - r.days) <= 0.05 + 1e-9, 'the laden days are those of the page');
+});
+
+test('a typed speed takes the fuel of the standard vessel at that speed, and none at a speed its page does not give', () => {
+  const v = standardVessel(route('C3'), classes);
+  assert.equal(fuelAt(v, 'laden', 12), 36);
+  assert.equal(fuelAt(v, 'ballast', 12), 29);
+  assert.equal(fuelAt(v, 'laden', 12.5), null, 'nothing is scaled between two speeds');
+  assert.equal(fuelAt(v, 'laden', null), null);
+  assert.equal(fuelAt(null, 'laden', 12), null);
+  const lng = eligible.find((r) => r.vclass === 'lng');
+  assert.equal(fuelAt(standardVessel(lng, classes), 'laden', 17), null, 'the LNG carrier has no fuel default');
+});
+
 // ---- the arithmetic against the form of the Baltic's guide
-/** The calculation as the guide lays it out: durations in hours first, a cost per day, the tonne last. Zero weather allowance, zero commission. */
+/** The calculation as the guide lays it out: durations in hours first, a cost per day, the tonne last. Zero weather allowance; `std` is a row of speeds and fuel. */
 function guide(r, std, typed) {
   const nm = r.distanceNm; // the ballast leg is the same routing
   const ladenDays = nm / std.speed.laden / 24;
@@ -299,8 +379,7 @@ function guide(r, std, typed) {
 test('the worked example C3 equals the calculation in the form of the Baltic guide', (t) => {
   const r = route('C3');
   assert.equal(voyageEligible(r), true);
-  const std = classOf('capesize').std;
-  const g = guide(r, std, TYPED);
+  const g = guide(r, startRow(r), TYPED);
   const res = voyage(full(r));
   near(res.ladenDays, g.ladenDays, 'laden days');
   near(res.ballastDays, g.ballastDays, 'ballast days');
@@ -323,7 +402,7 @@ test('the same holds for a class that takes its vessel from its bench, on every 
     const std = classOf(c.bench.id).std;
     const typed = { ...TYPED, cargoT: 50000 };
     const g = guide(r, std, typed);
-    const res = voyage(full(r, null, typed));
+    const res = voyage(full(r, null, typed, fastest(r)));
     near(res.ballastDays, r.distanceNm / (24 * std.speed.ballast), `${r.id} ballast days`);
     near(res.days, g.duration, `${r.id} days`);
     near(res.fuelT, g.fuelT, `${r.id} fuel`);
@@ -364,7 +443,8 @@ test('a tanker route with different laden and ballast speeds and fuel equals the
   const freightToCoverHire = (typed.hireUsdPerDay * T + B + X) / typed.cargoT;
   const tce = (typed.freightUsdPerT * typed.cargoT - B - X) / T;
 
-  const res = voyage(full(r, null, typed));
+  const at = fastest(r);
+  const res = voyage(full(r, null, typed, at));
   near(res.ladenDays, sl, 'laden days');
   near(res.ballastDays, sb, 'ballast days');
   near(res.days, T, 'days');
@@ -380,9 +460,9 @@ test('a tanker route with different laden and ballast speeds and fuel equals the
   near(g.duration, T, 'the guide form: days');
   near(g.tce, tce, 'the guide form: TCE');
   // each typed figure counts once: port days add their value to the days, port fuel its tonnes at the price, tolls their value
-  near(voyage(full(r, null, { ...typed, portDays: typed.portDays + 2 })).days - res.days, 2, 'two more port days');
-  near(voyage(full(r, null, { ...typed, portFuelT: typed.portFuelT + 10 })).bunkersUsd - res.bunkersUsd, 10 * typed.bunkerUsdPerT, 'ten more tonnes of port fuel');
-  near(voyage(full(r, null, { ...typed, tollsUsd: typed.tollsUsd + 1000 })).freight.usdPerT - res.freight.usdPerT, 1000 / typed.cargoT, 'a thousand more of tolls');
+  near(voyage(full(r, null, { ...typed, portDays: typed.portDays + 2 }, at)).days - res.days, 2, 'two more port days');
+  near(voyage(full(r, null, { ...typed, portFuelT: typed.portFuelT + 10 }, at)).bunkersUsd - res.bunkersUsd, 10 * typed.bunkerUsdPerT, 'ten more tonnes of port fuel');
+  near(voyage(full(r, null, { ...typed, tollsUsd: typed.tollsUsd + 1000 }, at)).freight.usdPerT - res.freight.usdPerT, 1000 / typed.cargoT, 'a thousand more of tolls');
   t.diagnostic(`${r.id} (${r.vclass}): ${sl.toFixed(3)} + ${sb.toFixed(3)} + ${typed.portDays} = ${T.toFixed(3)} d; fuel ${M.toFixed(1)} t; freight ${freightToCoverHire.toFixed(3)} USD/t; TCE ${tce.toFixed(1)} USD/day`);
 });
 
@@ -400,13 +480,16 @@ test('with a speed and fuel typed in, a route of class LNG gets its results', ()
 // ---- identities
 test('the identities of the formulas', () => {
   for (const r of eligible.filter((x) => x.parcelUnit === 't' && refStd(x.vclass) && refClassOfStd(x.vclass) !== 'lng')) {
-    const a = voyage(full(r));
-    // the rate that covers the hire gives that hire back as a time-charter equivalent
-    const back = voyage(full(r, null, { ...TYPED, freightUsdPerT: a.freight.usdPerT }));
-    near(back.tce.usdPerDay, TYPED.hireUsdPerDay, `${r.id} round trip`);
-    // the four parts add up to the freight
-    const p = a.freight.parts;
-    near(p.hire + p.bunkers + p.tolls + p.portCosts, a.freight.usdPerT, `${r.id} parts`);
+    for (const commissionPct of [null, 0, 3.75]) {
+      const typed = { ...TYPED, commissionPct };
+      const a = voyage(full(r, null, typed, fastest(r)));
+      // the rate that covers the hire gives that hire back as a time-charter equivalent, the commission deducted in both
+      const back = voyage(full(r, null, { ...typed, freightUsdPerT: a.freight.usdPerT }, fastest(r)));
+      near(back.tce.usdPerDay, TYPED.hireUsdPerDay, `${r.id} round trip at ${commissionPct}%`);
+      // the parts add up to the freight
+      const p = a.freight.parts;
+      near(p.hire + p.bunkers + p.tolls + p.portCosts + p.commission, a.freight.usdPerT, `${r.id} parts at ${commissionPct}%`);
+    }
   }
   // the laden sea days at the speed of the route are the days the page prints, to its one decimal (within 0.05 d)
   for (const r of eligible) {
@@ -421,13 +504,13 @@ test('a ballast distance of 0 removes the ballast days and fuel; empty costs cou
   const without = voyage({ ...full(r), ballastNm: 0 });
   assert.equal(without.ballastDays, 0);
   near(without.days, withBallast.ladenDays + TYPED.portDays);
-  near(without.seaFuelT, withBallast.ladenDays * classOf('capesize').std.cons.laden);
+  near(without.seaFuelT, withBallast.ladenDays * startRow(r).cons.laden);
   // no ballast speed or fuel is needed when there is no ballast leg
   assert.notEqual(voyage({ ...full(r), ballastNm: 0, ballastKn: null, ballastFuel: null }).freight, null);
   // an empty ballast distance is not zero
   assert.equal(voyage({ ...full(r), ballastNm: null }).days, null);
 
-  const none = voyage({ ...full(r), portDays: null, portFuelT: null, tollsUsd: null, portCostsUsd: null });
+  const none = voyage({ ...full(r), portDays: null, portFuelT: null, tollsUsd: null, portCostsUsd: null, commissionPct: null });
   assert.deepEqual(none.excluded, OPTIONAL_FIELDS);
   assert.equal(none.portDays, 0);
   assert.equal(none.portFuelT, 0);
@@ -435,8 +518,35 @@ test('a ballast distance of 0 removes the ballast days and fuel; empty costs cou
   near(none.days, withBallast.ladenDays + withBallast.ballastDays);
   near(none.freight.usdPerT, (TYPED.hireUsdPerDay * none.days + none.bunkersUsd) / r.parcel);
   // a route with no canal does not list the tolls it does not show
-  assert.deepEqual(voyage({ ...full(r), portDays: null, portFuelT: null, tollsUsd: null, portCostsUsd: null }, OPTIONAL_FIELDS.filter((f) => f !== 'tollsUsd')).excluded, ['portDays', 'portFuelT', 'portCostsUsd']);
+  assert.deepEqual(voyage({ ...full(r), portDays: null, portFuelT: null, tollsUsd: null, portCostsUsd: null, commissionPct: null }, OPTIONAL_FIELDS.filter((f) => f !== 'tollsUsd')).excluded, ['portDays', 'portFuelT', 'portCostsUsd', 'commissionPct']);
   assert.deepEqual(voyage(full(r)).excluded, []);
+});
+
+test('the total commission is a percentage of the freight, taken off before the time-charter equivalent; empty, it counts as zero', () => {
+  const r = route('C3');
+  const at = (commissionPct) => voyage(full(r, null, { ...TYPED, commissionPct }));
+  const zero = at(0);
+  assert.deepEqual({ ...at(null), excluded: [] }, zero, 'empty is zero');
+  assert.deepEqual(at(null).excluded, ['commissionPct']);
+  const c = 5;
+  const res = at(c);
+  const gross = TYPED.freightUsdPerT * r.parcel;
+  near(res.tce.revenueUsd, gross, 'the revenue shown is the gross freight');
+  near(res.tce.commissionUsd, (gross * c) / 100, 'the commission');
+  near(res.tce.usdPerDay, zero.tce.usdPerDay - (gross * c) / 100 / zero.days, 'the equivalent falls by the commission a day');
+  // the freight that covers the hire is the gross one: what is left of it after the commission pays the costs
+  near(res.freight.usdPerT * (1 - c / 100), zero.freight.usdPerT, 'net of the commission');
+  near(res.freight.parts.commission, (res.freight.usdPerT * c) / 100, 'its part');
+  for (const f of ['days', 'fuelT', 'bunkersUsd', 'extrasUsd']) assert.equal(res[f], zero[f], `${f} is unchanged`);
+  // a percentage that leaves nothing, or is no percentage, gives no money result
+  for (const bad of [100, 120, -1, NaN]) {
+    assert.equal(commissionOk(bad), false, String(bad));
+    assert.equal(at(bad).tce, null, String(bad));
+    assert.equal(at(bad).freight, null, String(bad));
+    assert.notEqual(at(bad).days, null);
+  }
+  for (const ok of [null, 0, 2.5, 99.9]) assert.equal(commissionOk(ok), true, String(ok));
+  assert.equal(FIELD_LABEL.commissionPct, 'Total commission, %');
 });
 
 test('port fuel is counted at the bunker price, and counted as zero when empty', () => {
@@ -460,7 +570,7 @@ test('an empty bunker price gives no money results and still gives days and fuel
 });
 
 test('without a cargo size the per-tonne results are empty and the voyage still has days, fuel and bunkers', () => {
-  const r = eligible.find((x) => x.parcelUnit !== 't' && refStd(x.vclass) && refClassOfStd(x.vclass) !== 'lng');
+  const r = eligible.find((x) => x.parcelUnit !== 't' && startRow(x).cons && refClassOfStd(x.vclass) !== 'lng');
   const res = voyage(full(r));
   assert.equal(res.freight, null);
   assert.equal(res.tce, null);
@@ -483,7 +593,7 @@ test('a missing standard vessel gives no fuel result, not zero', () => {
 test('a speed, a distance or a figure that is zero, negative or not finite gives nothing', () => {
   const r = route('C3');
   const base = full(r);
-  for (const [f, v] of [['ladenKn', 0], ['ladenKn', -14], ['ballastKn', 0], ['ladenNm', 0], ['ladenNm', -1], ['ladenFuel', 0], ['cargoT', 0], ['cargoT', Infinity], ['bunkerUsdPerT', 0], ['hireUsdPerDay', 0], ['portDays', -1], ['tollsUsd', -5], ['portFuelT', NaN]]) {
+  for (const [f, v] of [['ladenKn', 0], ['ladenKn', -14], ['ballastKn', 0], ['ladenNm', 0], ['ladenNm', -1], ['ladenFuel', 0], ['cargoT', 0], ['cargoT', Infinity], ['bunkerUsdPerT', 0], ['hireUsdPerDay', 0], ['commissionPct', 100], ['portDays', -1], ['tollsUsd', -5], ['portFuelT', NaN]]) {
     const res = voyage({ ...base, [f]: v });
     assert.equal(res.freight, null, `${f} = ${v}`);
   }
@@ -536,8 +646,8 @@ test('the calculator keeps nothing in the browser and writes nothing to the addr
 test('the block hands the registry entry of the routing network to the defaults, and rebuilds them when it changes', () => {
   const text = fs.readFileSync(path.join(here, '../src/components/views/RouteVoyage.tsx'), 'utf8');
   assert.match(text, /sources\.value\['eurostat-searoute'\]/, 'the entry is read from the registry');
-  assert.match(text, /voyageDefaults\(r, state\.alt, classes, edition\)/);
-  assert.match(text, /\[r, state\.alt, classes, edition\]/, 'the entry is a dependency of the memo: the year appears when the registry has loaded');
+  assert.match(text, /voyageDefaults\(r, state\.alt, classes, edition, state\.speed\)/);
+  assert.match(text, /\[r, state\.alt, state\.speed, classes, edition\]/, 'the entry is a dependency of the memo: the year appears when the registry has loaded');
 });
 
 test('the module has no import that a browser or a build would be needed for', () => {
@@ -585,10 +695,10 @@ test('the formulas of the method text, evaluated, give the results of the code',
   const block = /```\n([\s\S]*?)```/.exec(methodText);
   assert.ok(block, 'a block of formulas');
   const r = route('C3');
-  // the figures typed into the test's calculator, with a toll so that the term is not zero
-  const i = { ...voyageDefaults(r, null, classes).values, ...TYPED, tollsUsd: 250000 };
+  // the figures typed into the test's calculator, with a toll and a commission so that no term is zero
+  const i = { ...voyageDefaults(r, null, classes).values, ...TYPED, tollsUsd: 250000, commissionPct: 3.75 };
   const vars = { Q: i.cargoT, Dl: i.ladenNm, Db: i.ballastNm, vl: i.ladenKn, vb: i.ballastKn, cl: i.ladenFuel, cb: i.ballastFuel, P: i.portDays,
-    Fp: i.portFuelT, p: i.bunkerUsdPerT, H: i.hireUsdPerDay, F: i.freightUsdPerT, tolls: i.tollsUsd, portcosts: i.portCostsUsd };
+    Fp: i.portFuelT, p: i.bunkerUsdPerT, H: i.hireUsdPerDay, F: i.freightUsdPerT, c: i.commissionPct, tolls: i.tollsUsd, portcosts: i.portCostsUsd };
   const got = {};
   let lines = 0;
   for (const line of block[1].split('\n').filter((l) => l.trim())) {
@@ -598,7 +708,7 @@ test('the formulas of the method text, evaluated, give the results of the code',
     got[m[1]] = new Function(...Object.keys(scope), `return (${m[2]});`)(...Object.values(scope));
     lines++;
   }
-  assert.equal(lines, 8, 'eight formulas');
+  assert.equal(lines, 9, 'nine formulas');
   const res = voyage(i);
   near(got.Sl, res.ladenDays, 'Sl');
   near(got.Sb, res.ballastDays, 'Sb');
@@ -615,7 +725,7 @@ test('the method text lists what is counted as zero and what has no default as t
   assert.deepEqual(listAfter(/No default: ([^.]+)\. They are typed/), MARKET_FIELDS.map(nameOf));
   // what the form shows as not entered is the same list, minus the tolls of a route that crosses no canal
   const r = eligible.find((x) => voyageDefaults(x, null, classes).canals.length === 0);
-  assert.deepEqual(voyage(voyageDefaults(r, null, classes).values, OPTIONAL_FIELDS.filter((f) => f !== 'tollsUsd')).excluded, ['portDays', 'portFuelT', 'portCostsUsd']);
+  assert.deepEqual(voyage(voyageDefaults(r, null, classes).values, OPTIONAL_FIELDS.filter((f) => f !== 'tollsUsd')).excluded, ['portDays', 'portFuelT', 'portCostsUsd', 'commissionPct']);
 });
 
 test('the reasons a route has no block, in the method text, are the ones the code applies', () => {
@@ -645,7 +755,7 @@ test('the standard vessels the method text names are the ones the code uses', ()
     .sort();
   assert.deepEqual(listAfter(/takes that of the class its benchmark names \(([^)]+)\)/)[0].split('; ').sort(), pairs);
   // the classes whose standard vessel gives a speed and no fuel default
-  const noFuel = classes.filter((c) => { const v = standardVessel({ vclass: c.id }, classes); return v && !v.fuel; }).map((c) => c.id);
+  const noFuel = classes.filter((c) => { const v = standardVessel({ vclass: c.id }, classes); return v && v.speeds.every((o) => !o.fuel); }).map((c) => c.id);
   assert.deepEqual(noFuel, ['lng']);
   assert.ok(methodFlat.includes('The LNG carrier takes its speed but no fuel'));
   // the reason is the guide's: the benchmarks shown are defined on LNG fuel, and the guide gives both figures for the ship

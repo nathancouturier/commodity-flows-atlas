@@ -34,8 +34,8 @@ The owner asked for nine blocks of corrections, committed in this order, one com
 | 3 | Map: routes of the selected commodity, a lighter opening view | done |
 | 4 | Price chart: a taller plot | done |
 | 5 | Owners of the mines, refineries and fields, each with a year | done |
-| 6 | Voyage calculator: the four Baltic speeds, a commission field | next |
-| 7 | Ports of the lanes | |
+| 6 | Voyage calculator: the four Baltic speeds, a commission field | done |
+| 7 | Ports of the lanes | next, after release 22 |
 | 8 | Sea or land in Europe | |
 | 9 | Texts, search, companies, previews, this file cut to one page | |
 

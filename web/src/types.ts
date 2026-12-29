@@ -822,6 +822,10 @@ export interface VesselStd {
   cubic?: number;
   speed?: { laden?: number; ballast?: number };
   cons?: { laden?: number; ballast?: number };
+  /** the other speeds for which the page gives the fuel, fastest first: each row has a laden and a ballast speed (kn) and the tonnes a day of each */
+  more?: { speed: { laden: number; ballast: number }; cons: { laden: number; ballast: number } }[];
+  /** the page `more` was read on, when it is another one than that of the record */
+  moreSrc?: { s: string; url: string; read: string };
   n: string;
   s: string;
   url?: string;

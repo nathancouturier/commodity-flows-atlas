@@ -122,6 +122,34 @@ class StandardVessel(unittest.TestCase):
             for k in ("speed", "cons"):
                 if k in s:
                     self.assertLessEqual(set(s[k]), {"laden", "ballast"}, (cid, k))
+            for row in s.get("more", []):
+                self.assertEqual({k: set(v) for k, v in row.items()}, {"speed": {"laden", "ballast"}, "cons": {"laden", "ballast"}}, cid)
+            if "moreSrc" in s:
+                self.assertIn("more", s, cid)
+                self.assertIn(s["moreSrc"]["s"], SOURCES, cid)
+                self.assertRegex(s["moreSrc"]["read"], MONTH, cid)
+                self.assertTrue(s["moreSrc"]["url"].startswith("https://"), cid)
+
+    def test_the_four_capesize_speeds(self):
+        """The Baltic's dry services page gives four speeds of its Capesize, laden and in ballast: the hand file and the published one hold them."""
+        want = [((14, 14), (52, 44)), ((13, 13), (44, 36)), ((12, 12), (36, 29)), ((11, 11), (29, 23))]
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for classes in (CLASSES, built):
+            s = classes["capesize"]["std"]
+            rows = [{"speed": s["speed"], "cons": s["cons"]}, *s["more"]]
+            self.assertEqual([tuple((r[k]["laden"], r[k]["ballast"]) for k in ("speed", "cons")) for r in rows], want)
+
+    def test_the_slower_speed_of_the_panamax_and_of_the_handysize(self):
+        """A second page that quotes the Baltic's guide gives one slower speed for two more ships; its address and month stand beside the figures."""
+        want = {"kamsarmax": ([((13.5, 14), (33, 31)), ((11.5, 12.5), (22, 23))], "bpi"), "handysize": ([((14, 14), (26, 24)), ((12, 12), (18, 17))], "bhsi")}
+        built = {c["id"]: c for c in load("data", "freight", "vessel-classes.json")}
+        for classes in (CLASSES, built):
+            for cid, (speeds, page) in want.items():
+                s = classes[cid]["std"]
+                rows = [{"speed": s["speed"], "cons": s["cons"]}, *s["more"]]
+                self.assertEqual([tuple((r[k]["laden"], r[k]["ballast"]) for k in ("speed", "cons")) for r in rows], speeds, cid)
+                self.assertEqual(s["moreSrc"], {"s": "trade-press", "url": f"https://www.aquabridgeshipping.com/indices/en/{page}/", "read": "2026-12"}, cid)
+            self.assertNotIn("more", classes["ultramax"]["std"])  # no page that opens gives its slower speeds
 
     def test_baltic_dry_vessels(self):
         """The four Baltic dry standard vessels, as the Baltic Exchange's dry services page gives them (2026)."""

@@ -6,6 +6,7 @@ import { inkOf } from '../../lib/palette';
 import { load, sourceLabel } from '../../lib/data';
 import { loadRoutes, loadVesselClasses, SEGMENT_COLOR, SEGMENT_LABEL, vesselName } from '../../lib/freight';
 import { select } from '../../lib/store';
+import { sourceText } from '../../lib/infra';
 import { figureYear, pageDateText } from '../../lib/provenance';
 import { Section, SourceLine, PagesLine, Kpi, Skeleton, Placeholder } from '../ui';
 import { CommodityChips, DistancesNote, FreightWayBack, publisher, useFreightCatalogue, useLoaded } from './shared';
@@ -16,7 +17,7 @@ import { RouteSwatch } from '../RouteSwatch';
  * A figure's own page (an article or a service page) when it has one, else the registry entry. A page that carries no date has `read`
  * (the month it was read): the line says "read November 2026" and the citation takes "read 2026", never the year of the figure.
  */
-function PageLine(props: { s?: string; url?: string; y?: number; read?: string }) {
+function PageLine(props: { s?: string; url?: string; y?: number; read?: string; what?: string }) {
   if (!props.s) return null;
   if (!props.url || props.s === 'atlas') return <SourceLine s={props.s} y={props.y} />;
   const dated = props.read ? pageDateText({ read: props.read }) : props.y != null ? String(props.y) : undefined;
@@ -26,7 +27,7 @@ function PageLine(props: { s?: string; url?: string; y?: number; read?: string }
   const guide = /balticexchange\.com\/.*\/GMB\.pdf$/.test(props.url);
   return (
     <div class="src-line" data-src={props.s} data-y={props.read ? figureYear({ read: props.read }) : dated}>
-      Source:{' '}
+      {props.what ?? 'Source'}:{' '}
       <a href={props.url} target="_blank" rel="noopener">
         {wiki
           ? `Wikipedia, ${decodeURIComponent(wiki[1]).replace(/_/g, ' ')} (CC BY-SA 4.0)`
@@ -34,7 +35,7 @@ function PageLine(props: { s?: string; url?: string; y?: number; read?: string }
             ? `The Baltic Exchange, ${baltic[1].replace(/-+$/, '').replace(/-+/g, ' ')} page`
             : guide
               ? 'The Baltic Exchange, Guide to Market Benchmarks'
-              : sourceLabel(props.s)}
+              : sourceText(sourceLabel(props.s), props.url)}
       </a>
       {dated && <> · {dated}</>}
     </div>
@@ -50,27 +51,41 @@ function StdBlock({ std, u, assumed }: { std: VesselStd; u: string; assumed?: nu
         ? `${num(p.laden!)} ${unit}`
         : [p.laden != null ? `${num(p.laden)} ${unit} laden` : null, p.ballast != null ? `${num(p.ballast)} ${unit} ballast` : null].filter(Boolean).join(' · ')
       : null;
+  // a page that gives the fuel at several speeds: one line a speed, in place of the two tiles
+  const speeds = std.more?.length && std.speed && std.cons ? [{ speed: std.speed, cons: std.cons }, ...std.more] : null;
+  const same = (speeds ?? [std]).some((x) => x.speed?.laden === assumed);
   const cells: [string, string | null][] = [
     ['Deadweight', std.dwt != null ? `${num(std.dwt)} t` : null],
     ['Length overall', std.loa != null ? `${num(std.loa)} m` : null],
     ['Beam', std.beam != null ? `${num(std.beam)} m` : null],
     ['Draught', std.draught != null ? `${num(std.draught)} m` : null],
     [u === 'cbm' ? 'Cargo capacity' : 'Grain capacity', std.cubic != null ? `${num(std.cubic)} cbm` : null],
-    ['Speed', pair(std.speed, 'kn')],
-    ['Fuel a day', pair(std.cons, 't')],
+    ['Speed', speeds ? null : pair(std.speed, 'kn')],
+    ['Fuel a day', speeds ? null : pair(std.cons, 't')],
   ];
   return (
     <>
       <div class="dims">
         {cells.filter(([, v]) => v).map(([k, v]) => <div key={k}><span class="num">{v}</span><small>{k}</small></div>)}
       </div>
+      {speeds && (
+        <div class="ft std-speeds">
+          {speeds.map((x) => (
+            <div class="ft-row" key={`${x.speed.laden}|${x.speed.ballast}`}>
+              <span class="ft-k">{pair(x.speed, 'kn')}</span>
+              <span class="num">{pair(x.cons, 't')} a day</span>
+            </div>
+          ))}
+        </div>
+      )}
       <p class="prose small">
         {std.n}
-        {assumed != null && std.speed && (std.speed.laden === assumed
-          ? ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, an Atlas assumption that happens to equal this laden speed.`
-          : ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, not this speed.`)}
+        {assumed != null && std.speed && (same
+          ? ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, an Atlas assumption that happens to equal ${speeds ? 'one of these laden speeds' : 'this laden speed'}.`
+          : ` Laden days in the atlas use the assumed laden service speed of ${fmt(assumed)} kn above, not ${speeds ? 'one of these speeds' : 'this speed'}.`)}
       </p>
       <PageLine s={std.s} url={std.url} y={std.y} read={std.read} />
+      {std.moreSrc && <PageLine what="Slower speed" s={std.moreSrc.s} url={std.moreSrc.url} read={std.moreSrc.read} />}
     </>
   );
 }

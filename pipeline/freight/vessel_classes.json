@@ -31,7 +31,39 @@
     "laden": 52,
     "ballast": 44
    },
-   "n": "The Baltic Exchange's reference ship for its Capesize time-charter routes, with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
+   "more": [
+    {
+     "speed": {
+      "laden": 13,
+      "ballast": 13
+     },
+     "cons": {
+      "laden": 44,
+      "ballast": 36
+     }
+    },
+    {
+     "speed": {
+      "laden": 12,
+      "ballast": 12
+     },
+     "cons": {
+      "laden": 36,
+      "ballast": 29
+     }
+    },
+    {
+     "speed": {
+      "laden": 11,
+      "ballast": 11
+     },
+     "cons": {
+      "laden": 29,
+      "ballast": 23
+     }
+    }
+   ],
+   "n": "The Baltic Exchange's reference ship for its Capesize time-charter routes, with the figures of its dry services page (read in November 2026, the slower speeds in December): grain capacity in cubic metres, fuel in tonnes a day at each speed.",
    "s": "baltic",
    "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
    "read": "2026-11"
@@ -419,6 +451,23 @@
     "laden": 33,
     "ballast": 31
    },
+   "more": [
+    {
+     "speed": {
+      "laden": 11.5,
+      "ballast": 12.5
+     },
+     "cons": {
+      "laden": 22,
+      "ballast": 23
+     }
+    }
+   ],
+   "moreSrc": {
+    "s": "trade-press",
+    "url": "https://www.aquabridgeshipping.com/indices/en/bpi/",
+    "read": "2026-12"
+   },
    "n": "The Baltic Exchange's reference ship for its Panamax time-charter routes (P*_82), with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
    "s": "baltic",
    "url": "https://www.balticexchange.com/en/data-services/market-information0/dry-services.html",
@@ -726,6 +775,23 @@
    "cons": {
     "laden": 26,
     "ballast": 24
+   },
+   "more": [
+    {
+     "speed": {
+      "laden": 12,
+      "ballast": 12
+     },
+     "cons": {
+      "laden": 18,
+      "ballast": 17
+     }
+    }
+   ],
+   "moreSrc": {
+    "s": "trade-press",
+    "url": "https://www.aquabridgeshipping.com/indices/en/bhsi/",
+    "read": "2026-12"
    },
    "n": "The Baltic Exchange's reference ship for its Handysize time-charter routes (HS*_38), with the figures of its dry services page (read in November 2026): capacity in cubic metres of grain, fuel in tonnes a day at the speed shown.",
    "s": "baltic",

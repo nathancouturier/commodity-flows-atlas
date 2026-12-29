@@ -14,7 +14,8 @@ agriculture — and of **freight**, the shipping that moves them.
   shares changed over 20 years. A **Freight market now** page gives, for tankers and for dry bulk carriers at five passages each, the vessel transits seen on AIS and
   the estimated cargo of the last four weeks against the same weeks a year earlier, beside two indicators that are not freight rates. A **Route finder** in the same panel gives the route and vessel
   class for a commodity and a pair of countries. Most route pages have a **Voyage calculator**
-  that works out the days, the fuel, the freight that covers a hire and the time-charter equivalent from figures the visitor types.
+  that works out the days, the fuel, the freight that covers a hire and the time-charter equivalent from figures the visitor types,
+  at the speed of the page or at another speed of the Baltic standard vessel.
 - **Country profiles**: ranked key exports, imports and production shares, main mines,
   fields, refineries and companies.
 - **Commodity pages**: production, reserves, consumption, exports, imports, main flows,

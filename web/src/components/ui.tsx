@@ -8,7 +8,7 @@ import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
 import { BRAND, ON_NAVY, UI } from '../lib/palette';
 import { GROUP_LABEL, loadChokepoints, loadEvents } from '../lib/freight';
 import { select, year } from '../lib/store';
-import { statusClassOf, statusText } from '../lib/infra';
+import { sourceText, statusClassOf, statusText } from '../lib/infra';
 import { downloadRanked, rankedSources } from '../lib/rankedCsv';
 import { gapLabel, gapTitle } from '../lib/gapRow';
 import { floorMark } from '../lib/floorMark';
@@ -84,8 +84,8 @@ export function MethodLink(props: { label: string }) {
   );
 }
 
-/** "Source: USGS Mineral Commodity Summaries · 2024" with a link to the source page. */
-export function SourceLine(props: { s?: string; y?: number | string; n?: string; mark?: ComponentChildren }) {
+/** "Source: USGS Mineral Commodity Summaries · 2024" with a link to the source page, or to `url` where the registry entry stands for many pages. */
+export function SourceLine(props: { s?: string; y?: number | string; n?: string; url?: string; mark?: ComponentChildren }) {
   if (!props.s) return null;
   const src = sources.value[props.s];
   return (
@@ -94,8 +94,8 @@ export function SourceLine(props: { s?: string; y?: number | string; n?: string;
       {props.s === 'atlas' ? (
         <MethodLink label={sourceLabel('atlas')} />
       ) : src ? (
-        <a href={src.url} target="_blank" rel="noopener">
-          {src.name}
+        <a href={props.url ?? src.url} target="_blank" rel="noopener">
+          {props.url ? sourceText(src.name, props.url) : src.name}
         </a>
       ) : (
         props.s

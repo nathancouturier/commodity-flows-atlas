@@ -1268,8 +1268,8 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   it. The indices and averages a benchmark weighs in come from `baltic_indices.json` (members and weights as
   published); the route page lists the members and, when the atlas lacks some of them, the share of the weight it has.
   No index value is stored or shown. "Laden days" is the drawn distance divided by the class's assumed laden speed: no
-  port time, no canal wait, no ballast leg (the voyage calculator of a route page counts its sea days at the standard
-  vessel's speed, with the fuel of that speed; see "Voyage calculator" below); the route page shows the duration of the definition beside it when the
+  port time, no canal wait, no ballast leg (the voyage calculator of a route page opens at that speed; see "Voyage
+  calculator" below); the route page shows the duration of the definition beside it when the
   definition gives one (time-charter trips and round voyages). A time-charter benchmark whose definition names no
   cargo has no corridor and says so; its line is a laden leg chosen by the atlas or the trace of another route (a
   "stand-in"), and its note says which. The definition says only what the document says: most dirty-tanker
@@ -1302,8 +1302,8 @@ to the browser's storage, so a copied link carries none of it. It gives two resu
 a hire the visitor types, and the time-charter equivalent, in USD a day, of a freight the visitor types.
 
 The formulas, with Q the cargo (t), Dl and Db the laden and ballast distances (nm), vl and vb the speeds (kn), cl and cb the
-fuel a day (t), P the port and canal days, Fp the port fuel (t), p the bunker price (USD/t), H the hire (USD/day) and F the
-freight (USD/t). One knot is one nautical mile an hour.
+fuel a day (t), P the port and canal days, Fp the port fuel (t), p the bunker price (USD/t), H the hire (USD/day), F the
+freight (USD/t) and c the total commission (% of the freight). One knot is one nautical mile an hour.
 
 ```
 Sl = Dl / (24 * vl)             laden sea days
@@ -1312,12 +1312,14 @@ T = Sl + Sb + P                 round-voyage days
 M = cl * Sl + cb * Sb + Fp      tonnes of fuel
 B = M * p                       bunker cost, USD
 X = tolls + portcosts           canal tolls and port costs, USD
-freight = (H * T + B + X) / Q   the freight that covers the hire H, USD/t
-TCE = (F * Q - B - X) / T       the time-charter equivalent of the freight F, USD/day
+k = 1 - c / 100                 what is left of the freight once the commission is taken off it
+freight = (H * T + B + X) / (Q * k)   the freight that covers the hire H, USD/t
+TCE = (F * Q * k - B - X) / T   the time-charter equivalent of the freight F, USD/day
 ```
 
 A result is empty when one of its inputs is empty or is not a number above zero. A ballast distance of 0 needs no ballast speed
-and no ballast fuel. Port and canal days, port fuel, canal tolls and port costs may be zero. A time-charter equivalent below
+and no ballast fuel. Port and canal days, port fuel, canal tolls, port costs and the commission may be zero; a commission of
+100% or more is refused. A time-charter equivalent below
 zero is shown with a minus sign. Without a cargo size the two results are empty and the days, the fuel and the bunker cost are
 still given; without a bunker price the results are empty and the days and the fuel are still given.
 
@@ -1341,10 +1343,14 @@ and the atlas does not supply starts empty.
   taken to return in ballast by the same routing. The benchmark definitions give no ballast leg. It is wrong for a backhaul and
   differs from the Baltic's own time-charter equivalent, which counts a ballast leg from a named starting place to the loading
   port. The visitor types another distance, or 0.
-- Speeds and fuel, kn and t a day: the speed and the fuel of the Baltic Exchange's standard vessel of the class, laden and in
-  ballast, as the class page states them (`std` in `vessel-classes.json`: source, year and page there). The figures are those of
-  the speed shown: nothing is scaled when the visitor changes a speed, because the atlas holds one speed and one fuel line for
-  each standard vessel; a visitor who types another speed types the fuel that goes with it. Only the fuel-oil figure is used.
+- Speeds and fuel, kn and t a day: the block opens at the laden speed of the page, the one its "Laden days" are counted at, so
+  that the block and the page give the same days. The speed in ballast and the fuel are those the Baltic Exchange gives for the
+  standard vessel of the class at that laden speed, as the class page states them (`std` in `vessel-classes.json`: source, year
+  and page there; `more` holds the slower speeds: three for the Capesize, one for the Kamsarmax and for the Handysize, the last two from
+  a second page, `moreSrc`, that quotes the Baltic's guide; none was found for the Ultramax on a page that opens). The visitor picks
+  another speed of the standard vessel from a list, or types one. Nothing is scaled: at a speed the Baltic's page does not give,
+  that of the page included, the fuel fields start empty (the ballast speed then starts at the laden one, an Atlas estimate) and
+  the visitor types the fuel. Only the fuel-oil figure is used.
   A class that has no standard vessel of its own takes that of the class its benchmark names (Supramax: Ultramax; Panamax:
   Kamsarmax; Newcastlemax: Capesize), and the block says which. A class with none (the mid-size gas carrier, the chemical
   tanker) takes the laden speed assumed for the class, the one the page's laden days use (Atlas assumption), the same speed in
@@ -1355,16 +1361,12 @@ and the atlas does not supply starts empty.
   burns LNG: the standard vessel of the class is the Baltic's LNG carrier of 174,000 cbm, whose benchmarks are defined
   "burning LNG fuel", so the fuel fields start empty.
   All of these figures are read through one function (`standardVessel`), so that a single line switches them off.
-- No default: port and canal days, port fuel, bunker price, port costs, canal tolls, hire, freight. They are typed. The
+- No default: port and canal days, port fuel, bunker price, port costs, canal tolls, hire, freight, total commission. They are typed. The
   atlas stores no bunker price and no rate: the sources of the kind are proprietary (see "Freight rates that are not stored",
   section 7).
 
-The sea days of the block (distance over the standard vessel's speed) differ on purpose from the "Laden days" of the page
-(distance over the speed assumed for the class): the first goes with the fuel figure of the standard vessel, the second is a
-class assumption, and each says which it is.
-
-Counted as zero when empty: port and canal days, port fuel, canal tolls, port costs. The block names the ones that are empty.
-Not counted, unless the visitor puts them into the port costs: a weather allowance, commissions, insurance, demurrage and
+Counted as zero when empty: port and canal days, port fuel, canal tolls, port costs, total commission. The block names the ones that are empty.
+Not counted, unless the visitor puts them into the port costs: a weather allowance, insurance, demurrage and
 despatch, off-hire, charges for emissions or ballast water, dues of passages other than the two canals (the Turkish straits,
 for example, which some routes cross), and any gas oil that a standard vessel's description adds to its fuel oil. Port fuel is typed in tonnes and counted at the bunker price. The Baltic Exchange's own time-charter equivalent
 (Guide to Market Benchmarks, Appendix 3) counts fuel burned in port, a weather allowance and commissions, with the port costs
@@ -1402,7 +1404,7 @@ pricing data or other information that would be created in whole or in part from
 Licence; clauses 2.3.3 and 4.2 are close in wording, for a Full Baltic Data Licence and for a client of a channel partner).
 Neither page says whether the descriptions of the standard vessels are Baltic Data, or whether a reader without a licence is bound
 by the policy: that is not settled. If the owner answers that the calculator may not use them, one line (`standardVessel`) leaves
-the speed and fuel fields empty. The `baltic` entry of the registry names this use.
+the fuel fields empty and takes the list of speeds away. The `baltic` entry of the registry names this use.
 - The block says "not a Baltic Exchange assessment", and its tiles are named "Freight to cover the hire" and "Time-charter
   equivalent" of the figure typed; they cite no source because they are calculations.
 
@@ -1559,7 +1561,7 @@ does). The Baltic's Guide to Market Benchmarks keeps the year of the guide, the 
 version of an article its year, and an Atlas convention the year it was set. Every saved copy of a page that a record calls undated was opened for a
 visible date of publication or update: the Baltic Exchange's service pages show none (the saved copies of 23 November 2026), a Wikipedia article carries no date of its own and is
 labelled "read <month year>", the month the atlas read it (a rule of the atlas, listed under "Choices made without the owner" in PROGRESS.md). Laden days use the assumed laden service speed of the class, not the
-standard vessel's speed; the voyage calculator of the route pages takes the standard vessel's speed with its fuel figure ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
+standard vessel's speed; the voyage calculator of the route pages opens at the same assumed speed ("Voyage calculator" in section 3). A class page lists the routes of its class, ended benchmarks last, then, under "Also served
 by", routes of another class that it also serves (the Kamsarmax benchmarks on the Panamax page, the palm oil route on
 the chemical tanker page); choosing a class in the side panel shows both. The world fleet is UNCTADstat's count by ship type
 (oil tankers, bulk carriers, container ships), rebuilt by `pipeline/freight/fleet.py`: it covers every ship of the

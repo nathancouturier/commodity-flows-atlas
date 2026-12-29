@@ -462,7 +462,7 @@ the fixture `pipeline/tests/fixtures/eia_steo_security_tables.html` (Tables 2 to
 with the cache, so reread them and edit them by hand when the table is revised.
 
 The standard-vessel figures (speed and fuel a day, laden and in ballast, in the `std` of each class of
-`pipeline/freight/vessel_classes.json`, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,
+`pipeline/freight/vessel_classes.json`, its fastest speed first, the others in `std.more` with their page in `std.moreSrc` when it is another one, copied into `data/freight/vessel-classes.json` by `build_freight.py`) are read by hand,
 from the Baltic Exchange's dry services page for the dry classes and from its Guide to Market Benchmarks for tankers and gas
 carriers. Nothing watches them. Re-read them each January, with the circulars, and whenever a circular changes a standard vessel
 (the Capesize vessel moved to 182,000 dwt on 2 January 2026): the figure, its year (`std.y`, for the guide) or its month read (`read`, for a page that
@@ -470,9 +470,9 @@ carries no date of its own, the dry and gas service pages) and the sentence of `
 service pages) keeps `read` or `typicalRead` in place of a year: when the page is read again the month moves with the sentence of its note that says "read in
 <Month YYYY>", and `test_vessel_classes.py` fails when the two differ. The ship manager's page (Wilhelmsen) says when it was updated: when the date it shows
 changes, `updated` of its pages in `constraintsSrc` and the year `y` of the size bands (the note says "version of <year> read in <Month YYYY>") move with it. The class
-page states them, and the voyage calculator of the route pages (`web/src/lib/voyage.ts`) starts its speed and fuel fields from
-them, so a changed figure moves the defaults of the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
-a standard vessel that gives the speed or the fuel for one leg only, or whose `bench` names a class that has none.
+page states them, and the voyage calculator of the route pages (`web/src/lib/voyage.ts`) offers their speeds and takes the fuel
+of the one chosen, so a changed figure moves the calculator at the next build. `node web/scripts/validate-freight.mjs` fails
+a standard vessel that gives the speed or the fuel for one leg only, whose `more` is not in falling order of speed and fuel, or whose `bench` names a class that has none.
 
 The physical limits and the alternatives of the chokepoint pages (`limits` and `alternatives` in `pipeline/freight/chokepoints.json`) are
 read by hand each January with the Baltic figures, page by page: the pages named by `limitsSrc` and `src` (the month of a Wikipedia

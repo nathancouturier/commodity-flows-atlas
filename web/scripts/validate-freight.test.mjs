@@ -411,6 +411,37 @@ rejects('a standard vessel with speed and no fuel', withClasses((d) => delete d.
 rejects('a standard vessel with fuel and no speed', withClasses((d) => delete d.classes[0].std.speed), 'std gives fuel but no speed');
 rejects('a standard vessel whose source is not in sources.json', withClasses((d) => (d.classes[0].std.s = 'nobody')), 'std.s "nobody"');
 rejects('a standard vessel with a year that is not an integer', withClasses((d) => (d.classes[0].std.y = '2026')), 'class big: std y "2026" is not a year');
+// ---- the other speeds of a page that gives several
+const MORE = () => [{ speed: { laden: 12, ballast: 13 }, cons: { laden: 40, ballast: 35 } }, { speed: { laden: 11, ballast: 12 }, cons: { laden: 30, ballast: 25 } }];
+test('a standard vessel with other speeds, each slower than the one before it and burning less, passes', () => {
+  const { errors, status } = run(withClasses((d) => (d.classes[0].std.more = MORE())));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+const withMore = (mutate) => withClasses((d) => {
+  d.classes[0].std.more = MORE();
+  mutate(d.classes[0].std);
+});
+rejects('a list of other speeds that is empty', withMore((s) => (s.more = [])), 'class big: std.more is not a list of speeds');
+rejects('other speeds that are not a list', withMore((s) => (s.more = { ...MORE()[0] })), 'class big: std.more is not a list of speeds');
+rejects('another speed with the fuel of one leg missing', withMore((s) => delete s.more[1].cons.ballast), 'class big: std.more[1] needs a speed and a fuel figure for both legs');
+rejects('another speed with a zero', withMore((s) => (s.more[0].speed.laden = 0)), 'class big: std.more[0] needs a speed and a fuel figure for both legs');
+rejects('the same speed twice', withMore((s) => (s.more[1] = structuredClone(s.more[0]))), 'class big: std.more[1] is not slower than the speed before it');
+rejects('speeds out of order', withMore((s) => s.more.reverse()), 'class big: std.more[1] is not slower than the speed before it');
+rejects('a slower speed that burns more', withMore((s) => (s.more[1].cons.laden = 60)), 'class big: std.more[1] is not slower than the speed before it, with less fuel (laden)');
+rejects('other speeds of a vessel whose own speed is missing', withMore((s) => { delete s.speed; delete s.cons; }), 'class big: std.more needs the speed and the fuel of std first');
+// ---- the page of the other speeds, when it is another one than that of the record
+const MORE_SRC = () => ({ s: 'baltic', url: 'https://example.org/ship/', read: '2026-12' });
+test('other speeds with a page of their own pass', () => {
+  const { errors, status } = run(withClasses((d) => Object.assign(d.classes[0].std, { more: MORE(), moreSrc: MORE_SRC() })));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+const withMoreSrc = (mutate) => withMore((s) => { s.moreSrc = MORE_SRC(); mutate(s); });
+rejects('a page of the other speeds with no other speed', withMoreSrc((s) => delete s.more), 'class big: std.moreSrc without std.more');
+rejects('a page of the other speeds whose source is not in sources.json', withMoreSrc((s) => (s.moreSrc.s = 'nobody')), 'class big: std.moreSrc.s "nobody"');
+rejects('a page of the other speeds with no address', withMoreSrc((s) => delete s.moreSrc.url), 'class big: std.moreSrc needs the address of its page');
+rejects('a page of the other speeds with no month read', withMoreSrc((s) => (s.moreSrc.read = '2026')), 'class big: std.moreSrc needs the address of its page');
 rejects('a bench that names a class that does not exist', withClasses((d) => (d.classes[1].bench.id = 'nowhere')), 'bench names "nowhere"');
 rejects('a bench that names a class with no standard vessel', withClasses((d) => (d.classes[1].bench.id = 'odd')), 'bench names odd');
 rejects('a bench whose class lost the legs of its standard vessel', withClasses((d) => delete d.classes[0].std.cons.laden), 'bench names big');

@@ -196,6 +196,7 @@
 .lane-sum { display: flex; align-items: baseline; gap: 8px; }
 .lane-sum-n { font-size: var(--fs-xl); font-weight: 600; }
 .lane-sum-t { color: var(--ink-2); font-size: var(--fs-sm); }
+.std-speeds { margin: 12px 0 10px; }
 .ft-wide { grid-template-columns: 100px minmax(0, 1fr); }
 .ft-wide .num { font-size: var(--fs-sm); }
 
