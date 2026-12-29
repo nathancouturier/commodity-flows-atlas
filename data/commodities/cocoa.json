@@ -16,11 +16,11 @@
    "n": "cocoa beans (HS 1801), BACI"
   },
   "seaborne": {
-   "v": 3.06,
+   "v": 3.04,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (cocoa) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country"
+   "n": "seaborne subset of BACI flows (cocoa) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.14 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -824,7 +824,8 @@
    "s": "baci",
    "usd": 462347000,
    "uv": 6640,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "CIV",
@@ -907,7 +908,8 @@
    "s": "baci",
    "usd": 206516000,
    "uv": 4980,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "ECU",

@@ -23,11 +23,11 @@
    "n": "CEPII BACI HS92 chromium ores and concentrates (HS 2610), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 18.78,
+   "v": 18.79,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (chromium-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.0196 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (chromium-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.0196 Mt whose split between sea and land is not known are not in it"
   }
  },
  "kpis": {

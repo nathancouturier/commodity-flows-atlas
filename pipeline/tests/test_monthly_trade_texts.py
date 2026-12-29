@@ -74,7 +74,7 @@ class AboutItems(unittest.TestCase):
         self.assertLess(classes, mine)
         self.assertLess(mine, nxt)
         # a list item of its own: the bullet before it ends where it did
-        self.assertIn("Only the first two count as seaborne.\n        </li>\n        <li>\n          The latest months", method)
+        self.assertIn("known\" and no ship is drawn for it.\n        </li>\n        <li>\n          The latest months", method)
         self.assertEqual(
             item("The latest months of some lanes are the monthly customs statistics"),
             "The latest months of some lanes are the monthly customs statistics of one reporting country, as that country declares them, in net mass and all "

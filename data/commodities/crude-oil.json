@@ -41,7 +41,7 @@
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (crude-oil) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 108.0 Mt that move both by sea and overland (split not known) are not in it; 2% of this tonnage estimated from value"
+   "n": "seaborne subset of BACI flows (crude-oil) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 108.0 Mt whose split between sea and land is not known are not in it; 2% of this tonnage estimated from value"
   },
   "reserves": {
    "v": 1566.9,
@@ -2460,6 +2460,7 @@
    "usd": 21637389000,
    "uv": 733,
    "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries",
    "caveat": "hub-crude-oil-nld"
   },
   {

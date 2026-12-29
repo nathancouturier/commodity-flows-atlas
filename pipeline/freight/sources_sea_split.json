@@ -1,0 +1,12 @@
+[
+ {
+  "id": "eurostat-maritime",
+  "name": "Eurostat, gross weight of goods transported to and from main ports, by partner, type of cargo and direction, quarterly (tables mar_go_qm, one per country)",
+  "publisher": "Eurostat, European Commission",
+  "url": "https://ec.europa.eu/eurostat/databrowser/view/mar_go_qm_it/default/table",
+  "licence": "Eurostat's copyright notice authorises the reuse of these port statistics (https://ec.europa.eu/eurostat/web/main/help/copyright-notice, read on 29 December 2026): \"Reuse of statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is authorised provided the source is acknowledged.\" and \"When reuse involves translations of publications or modifications to the data or text, this must be stated clearly to the end user of the information. A disclaimer regarding the non-responsibility of Eurostat shall be included.\" Its exceptions name the data of countries outside the European Union, the European Free Trade Association and the candidates, and the trade declarations of Switzerland, Liechtenstein and Austria: none concerns the ports of the European Union and of Norway. The atlas adds the four quarters of a year and divides them by the customs tonnage. Eurostat is not responsible for the figures as converted and summed by the atlas.",
+  "update": "quarterly; the tables read on 29 December 2026 were last updated between 19 August and 18 December 2026, by country, and hold whole years from 2005 to 2025. The atlas reads them again when the yearly customs file is replaced.",
+  "access": "JSON-stat API, no key; one request per country (the 19 countries of the European Union on the mainland with a coast, and Norway), read by pipeline/trade/eu_sea.py --fetch, 2 seconds apart; the address of this entry is Italy's table, the others differ by the country code at the end of mar_go_qm. The yearly sums are in pipeline/cache/eu_sea_t.csv, the shares by sea in pipeline/cache/eu_sea_share.csv",
+  "use": "The part by sea of the trade between two mainland countries of the European Union, by type of cargo and year: the customs tonnage (CEPII BACI) is cut in two with it"
+ }
+]

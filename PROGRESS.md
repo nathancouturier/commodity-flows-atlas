@@ -36,8 +36,8 @@ The owner asked for nine blocks of corrections, committed in this order, one com
 | 5 | Owners of the mines, refineries and fields, each with a year | done |
 | 6 | Voyage calculator: the four Baltic speeds, a commission field | done |
 | 7 | Ports of the lanes: a page that names the cargo, the customs districts of the United States, "Port not known" otherwise | done |
-| 8 | Sea or land in Europe | next |
-| 9 | Texts, search, companies, previews, this file cut to one page | |
+| 8 | Sea or land in Europe: Eurostat's port statistics split the trade between mainland countries of the EU, "sea or land not known" where they say nothing | done |
+| 9 | Texts, search, companies, previews, this file cut to one page | next |
 
 **The opening view draws every layer again.** After the twenty-second release the owner asked, on 29 December 2026, that
 everything is shown by default. Done on the branch after block 6: the flows, the freight routes, the passages and the

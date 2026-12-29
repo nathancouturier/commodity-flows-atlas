@@ -23,11 +23,11 @@
    "n": "USDA PSD, Oilseed, Sunflowerseed, sunflower seed exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
-   "v": 2.1,
+   "v": 1.88,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (sunflower-seed) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.24 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (sunflower-seed) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.0337 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -3149,7 +3149,8 @@
    "s": "baci",
    "usd": 219434000,
    "uv": 464,
-   "mode": "land"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "MDA",
@@ -3173,7 +3174,8 @@
    "uv": 591,
    "mode": "mixed",
    "lane": "sunflower-seed:FRA-ESP",
-   "n": "customs total for all modes: this trade moves both by sea and overland and the split is not known"
+   "seaShare": 0.19,
+   "n": "the figure is for all modes of transport, 0.04 Mt of it by sea. Eurostat's port statistics count 552 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 19% of the 2.88 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "ROU",
@@ -3286,7 +3288,9 @@
    "s": "baci",
    "usd": 50042000,
    "uv": 491,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.02,
+   "n": "the figure is for all modes of transport, 0.00241 Mt of it by sea. Eurostat's port statistics count 125 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 2% of the 5.27 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "HUN",
@@ -3320,7 +3324,10 @@
    "s": "baci",
    "usd": 49530000,
    "uv": 552,
-   "mode": "land"
+   "mode": "mixed",
+   "lane": "sunflower-seed:FRA-DEU",
+   "seaShare": 0.16,
+   "n": "the figure is for all modes of transport, 0.01 Mt of it by sea. Eurostat's port statistics count 330 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 16% of the 2.05 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "FRA",
@@ -3331,8 +3338,10 @@
    "s": "baci",
    "usd": 35285000,
    "uv": 421,
-   "mode": "sea",
-   "lane": "sunflower-seed:FRA-NLD"
+   "mode": "mixed",
+   "lane": "sunflower-seed:FRA-NLD",
+   "seaShare": 0.13,
+   "n": "the figure is for all modes of transport, 0.01 Mt of it by sea. Eurostat's port statistics count 410 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 13% of the 3.17 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "HUN",
@@ -3354,8 +3363,8 @@
    "s": "baci",
    "usd": 69858000,
    "uv": 897,
-   "mode": "sea",
-   "lane": "sunflower-seed:BGR-DEU"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "CHN",

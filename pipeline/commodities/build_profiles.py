@@ -772,7 +772,7 @@ def main():
         # the overland part of a pair whose split is known (its row holds the part by sea): a land row, with no route, that is an estimate when its
         # pair is: the pair's tonnage in all modes is the estimate, of which the row of the pair holds the part by sea (flags 1 and 32: build_lanes.F_EST, F_VOLUME)
         by_pair = {(r["o"], r["d"]): int(r["f"]) & (1 | 32) for r in rows}
-        rows += [{"o": o, "d": d, "kt": kt, "m": 3, "load": -1, "dis": -1, "nm": 0, "cls": -1, "via": 0, "alt": 0, "f": by_pair[(o, d)]} for o, d, kt in pf.get("rest", [])]
+        rows += [{"o": o, "d": d, "kt": kt, "m": 3, "load": -1, "dis": -1, "nm": 0, "cls": -1, "via": 0, "alt": 0, "f": by_pair[(o, d)]} for o, d, kt, *_ in pf.get("rest", [])]
         df = pd.DataFrame(rows)
         df["t"] = df["kt"] * 1000.0
         df["est"] = (df["f"].astype(int) & 1).astype(bool)
@@ -886,7 +886,7 @@ def main():
                 total = float(mine["kt"].sum())
                 if total <= 0:
                     continue
-                modes = {m: float(mine.loc[mine["m"] == i, "kt"].sum()) for i, m in enumerate(("sea", "transit", "mixed", "land"))}
+                modes = {m: float(mine.loc[mine["m"] == i, "kt"].sum()) for i, m in enumerate(("sea", "transit", "mixed", "land", "unknown"))}
                 sea_rows = mine[mine["m"].isin([0, 1])]
                 sea = float(sea_rows["kt"].sum())
                 # a group that is an Atlas estimate as a whole (spodumene, read from HS 253090) is an estimate on every row and is
@@ -949,7 +949,8 @@ def main():
             if not allkt:
                 continue
             tot = {"kt": round(allkt, 1), "sea": round(sum(x["kt"] * (x["modes"].get("sea", 0) + x["modes"].get("transit", 0)) for x in rows) / allkt, 4),
-                   "mixed": round(sum(x["kt"] * x["modes"].get("mixed", 0) for x in rows) / allkt, 4)}
+                   "mixed": round(sum(x["kt"] * x["modes"].get("mixed", 0) for x in rows) / allkt, 4),
+                   "unknown": round(sum(x["kt"] * x["modes"].get("unknown", 0) for x in rows) / allkt, 4)}
             if sea:
                 low, high, ok = defaultdict(float), defaultdict(float), defaultdict(lambda: True)
                 for x in rows:

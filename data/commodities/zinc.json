@@ -23,11 +23,11 @@
    "n": "CEPII BACI HS92 zinc ores and concentrates (HS 2608), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 9.2,
+   "v": 9.17,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (zinc-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.24 Mt that move both by sea and overland (split not known) are not in it; main bulk group used: zinc-ore"
+   "n": "seaborne subset of BACI flows (zinc-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.24 Mt whose split between sea and land is not known are not in it; main bulk group used: zinc-ore"
   }
  },
  "production": {
@@ -1250,7 +1250,8 @@
    "s": "baci",
    "usd": 281921000,
    "uv": 1490,
-   "mode": "land"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "USA",

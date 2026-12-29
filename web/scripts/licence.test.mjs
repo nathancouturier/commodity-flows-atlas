@@ -56,6 +56,8 @@ const allowed = new Set([
   'census-exports',
   // Global Energy Monitor's LNG terminals workbook: its About sheet distributes it under CC BY 4.0, and the registry text begins with that permission
   'gem-ggit-lng',
+  // Eurostat's port statistics: its copyright notice authorises the reuse, and the registry text quotes it and holds the disclaimer it asks for
+  'eurostat-maritime',
 ]);
 const refused = [];
 for (const s of registry) {
@@ -91,6 +93,18 @@ assert.equal(licenceAllows(comext.licence.replace(/\(terms to be confirmed\)/g, 
 assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse|Public-Use Statement|terms of use/i.test(comext.licence), 'the Eurostat Comext text must name none of the licences or permissions of the rule');
 assert.ok(comext.licence.includes('A disclaimer regarding the non-responsibility of Eurostat shall be included.'), 'eurostat-comext: the disclaimer sentence of the page');
 assert.ok(comext.licence.includes('Eurostat is not responsible for the figures as converted and summed by the atlas.'), 'eurostat-comext: the atlas\'s own disclaimer');
+
+// Eurostat's port statistics (the part by sea between two mainland countries of the EU): the same notice, whose exceptions name no port statistics, is a permission
+const maritime = registry.find((s) => s.id === 'eurostat-maritime');
+assert.ok(maritime && licenceAllows(maritime.licence), 'eurostat-maritime: the notice authorises the reuse');
+assert.equal(licenceShort(maritime.licence), 'Eurostat reuse, source acknowledged');
+for (const q of [
+  'https://ec.europa.eu/eurostat/web/main/help/copyright-notice, read on 29 December 2026',
+  'for commercial or non-commercial purposes is authorised provided the source is acknowledged.',
+  'A disclaimer regarding the non-responsibility of Eurostat shall be included.',
+  'Eurostat is not responsible for the figures as converted and summed by the atlas.',
+]) assert.ok(maritime.licence.includes(q), `eurostat-maritime: the registry text carries ${q.slice(0, 60)}`);
+assert.ok(!/public domain|CC BY|CC0|Etalab|ODbL|open licen[cs]e|free to reuse/i.test(maritime.licence), 'the text names no other licence');
 
 // The US Census Bureau's monthly export files (the atlas's own sums by group, country and month): the pages read quote a citation statement for one's own estimates and an
 // open-data sentence, none names a licence for the trade files, so the registry says "Not settled" and "terms to be confirmed", names no permission of the list above, and

@@ -635,7 +635,9 @@ test('the map writes the counts the status line needs, from the one place that d
   assert.ok(at > 0);
   const body = controller.slice(at, controller.indexOf('\n}\n', at));
   assert.match(body, /distinctLines\(features, kind\)/);
-  assert.match(body, /lineCounts\.value = \{ \.\.\.lineCounts\.peek\(\), \[key\]: \{ n: distinctLines\(features, kind\), stamp: lineStamp\.peek\(\)\[key\] \?\? 0 \} \}/);
+  assert.match(body, /lineCounts\.value = \{ \.\.\.lineCounts\.peek\(\), \[key\]: \{ n: distinctLines\(features, kind\), stamp: lineStamp\.peek\(\)\[key\] \?\? 0, /);
+  // of the arcs over land, those whose sea or land is not known are counted apart: the status line says them with their own words
+  assert.match(body, /\(key === 'land' \? \{ unknown: distinctLines\(features\.filter\(\(f\) => f\.properties\.unknown\), kind\) \} : \{\}\)/);
   assert.match(body, /key === 'lanes' \? 'lane' : key === 'routes' \? 'route' : 'land'/);
   assert.match(controller, /import \{ distinctLines \} from '\.\.\/lib\/announce'/);
   // the effect of a layer module runs setLineSet: reading the counts there would make it depend on what it writes
@@ -644,7 +646,7 @@ test('the map writes the counts the status line needs, from the one place that d
     assert.doesNotMatch(src(f), /lineCounts|lineStamp|announce/, `${f} does not know about the counts`);
   }
   const store = src('lib/store.ts');
-  assert.match(store, /export const lineCounts = signal<Record<string, \{ n: number; stamp: number \}>>\(\{\}\);/);
+  assert.match(store, /export const lineCounts = signal<Record<string, \{ n: number; stamp: number; unknown\?: number \}>>\(\{\}\);/);
   assert.match(store, /export const lineStamp = signal<Record<string, number>>\(\{\}\);/);
 });
 

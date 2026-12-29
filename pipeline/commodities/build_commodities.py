@@ -10,7 +10,7 @@ Inputs (raw/ is read-only, untrusted data: it is only ever parsed, never execute
   raw/eia/INTL.txt                           EIA International Energy Data               (source "eia-intl")
   raw/usda/psd_csv/psd_alldata.csv           USDA PSD                                    (source "usda-psd")
   pipeline/cache/baci_flows.csv.gz           CEPII BACI HS92 bilateral trade             (source "baci")
-  pipeline/freight/modes.py, ports.py        mode of every flow (sea, sea via a transit port, mixed, land), as the lanes
+  pipeline/freight/modes.py, ports.py        mode of every flow (sea, sea via a transit port, mixed, land, not known), as the lanes
   data/freight/caveats.json                  active caveats of pipeline/trade/caveats.py (build_lanes.py)
   pipeline/cache/trade_checks.json           findings of the trade checks K1 to K12, rendered in QA.md (read only)
   pipeline/cache/baci_rice_forms.csv         paddy and husked rice per pair (extract_rice_forms.py), to put paddy on a milled basis
@@ -151,7 +151,7 @@ import monthly as MO  # noqa: E402  (monthly EIA series of the energy pages, dat
 import oil_products as OP  # noqa: E402  (products by country, data/commodities/products)
 import coal_blocks as CB  # noqa: E402  (coal by type, by pair, by port and by rank, data/commodities/coal)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freight"))
-import modes as MD  # noqa: E402  (the mode rule of the lanes: sea, transit, mixed or land)
+import modes as MD  # noqa: E402  (the mode rule of the lanes: sea, transit, mixed, land or unknown)
 import us_lpg  # noqa: E402  (United States LPG exports to Mexico and Canada: EIA volumes and the Census Bureau's export file)
 import aus_req_lng  # noqa: E402  (Australia's LNG exports by market, Resources and Energy Quarterly: the LNG page's cross-check)
 import comtrade_tin  # noqa: E402  (China's declared imports of tin ores and concentrates, UN Comtrade: the tin page's table)
@@ -1237,8 +1237,12 @@ class Baci:
                 ks = MD.known_split(r["o"], r["d"], g, BACI_YEAR)
                 f["seaShare"] = round(ks[0], 2)  # the share the note below prints
                 # the figure of the row is the pair in all modes; its lane is the part by sea (the other part is read as overland)
-                notes.append(f"the figure is for all modes of transport, {_fmts(r['t'] * ks[0] / div, u)} of it by sea (the lane) and {_fmts(r['t'] * (1 - ks[0]) / div, u)} read as overland. "
+                eu = MD.by_year(r["o"], r["d"])  # two mainland countries of the EU: the sentence of the split says what the other part is
+                notes.append(f"the figure is for all modes of transport, {_fmts(r['t'] * ks[0] / div, u)} of it by sea"
+                             + (". " if eu else f" (the lane) and {_fmts(r['t'] * (1 - ks[0]) / div, u)} read as overland. ")
                              + MD.split_note(ks[0], ks[1], BACI_YEAR, _fmts(r["t"] / div, u), (g, r["o"], r["d"])))
+            elif kind in ("land", "unknown") and not mode_all and MD.by_year(r["o"], r["d"]):
+                notes.append(MD.EU_NOTE[kind])
             elif kind == "mixed" and not mode_all:
                 notes.append("customs total for all modes: this trade moves both by sea and overland and the split is not known")
             if r["est"]:
@@ -1290,7 +1294,7 @@ class Baci:
         u = lg.get("unit") or "Mt"  # a group under 1 Mt a year is published in kt by the lanes builder
         mx = (lg.get("mixed") or [0])[-1]
         if mx and mx >= MIXED_MIN_MT * (1000 if u == "kt" else 1):
-            n += f"; {_fmts(mx, u, under=0.05)} that move both by sea and overland (split not known) are not in it"
+            n += f"; {_fmts(mx, u, under=0.05)} whose split between sea and land is not known are not in it"
         if lg.get("est") and lg["est"] >= 0.01:
             vol = lg.get("estVol") or 0  # the part made from a volume in the United States' own export statistics (rule 10)
             n += (f"; {lg['est'] * 100:.0f}% of this tonnage is an Atlas estimate: {vol * 100:.0f}% from a volume in the United States' own export statistics"
@@ -3916,6 +3920,8 @@ def met_coal_flows(baci, eia, intl_year):
                 n += "; sea through a foreign port (not specified)"
             elif kind == "mixed":
                 n += "; this trade moves both by sea and overland and the split is not known"
+            elif kind == "unknown":
+                n += "; sea or land not known"
             f["n"] = n
             flows.append(f)
     flows.sort(key=lambda f: -f["v"])

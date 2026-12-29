@@ -47,6 +47,8 @@ export interface LaneRow {
   est: boolean;
   /** source id of the volume behind an estimate made from a volume in the United States' own export statistics (not from the declared value) */
   estSrc?: string;
+  /** source id of the part by sea, for a pair of two mainland countries of the EU (`Lane.seaSrc`): the tonnage rests on it and on the customs file */
+  seaSrc?: string;
   /**
    * tonnes of the year shown minus those of the year before (`hist`; a year with no figure and no flag counts as 0, the
    * lane starts or stops), null for the first year and when either year has no customs record or a hidden figure
@@ -150,6 +152,7 @@ export function laneRows(files: LaneFile[], yr: number | null): { rows: LaneRow[
         chgCheck,
         chgGap,
         estSrc: est ? l.histSrc?.[String(at >= 0 ? yr : f.y)] : undefined,
+        seaSrc: l.seaSrc,
         allModes: !!l.histAll,
         vAllModes: !!l.histAll && at >= 0,
         kind: mixed ? 'mixed' : l.transit ? 'transit' : 'sea',
@@ -265,8 +268,8 @@ export function lanesCsv(rows: LaneRow[], rest: RestRow[]): string {
         r.v == null ? '' : r.est ? sig2(r.v) : r.v, r.u,
         r.share == null ? '' : (r.share * 100).toFixed(2),
         MODE_TEXT[r.kind], r.transit.join(' and '), r.cls ? vesselName(r.cls) : '', r.nm || '',
-        names(r.via).join('; '), r.viaAlt.map(altText).join('; '), r.est ? 'yes' : '', r.est ? (r.estSrc ? `Atlas estimate (a volume: ${sourceLabel(r.estSrc)})` : EST_SOURCE) : sourceLabel(r.s),
-        (r.est ? `${ATLAS_LICENCE}; computed from ${r.estSrc ? `${sourceLabel(r.estSrc)} (${licenceOf(r.estSrc)})` : `CEPII BACI data (${licenceOf('baci')})`}` : licenceOf(r.s)) + (r.nm ? distanceLicence : ''),
+        names(r.via).join('; '), r.viaAlt.map(altText).join('; '), r.est ? 'yes' : '', r.est ? (r.estSrc ? `Atlas estimate (a volume: ${sourceLabel(r.estSrc)})` : EST_SOURCE) : `${sourceLabel(r.s)}${r.seaSrc ? `; the part by sea: ${sourceLabel(r.seaSrc)}` : ''}`,
+        (r.est ? `${ATLAS_LICENCE}; computed from ${r.estSrc ? `${sourceLabel(r.estSrc)} (${licenceOf(r.estSrc)})` : `CEPII BACI data (${licenceOf('baci')})`}` : `${licenceOf(r.s)}${r.seaSrc ? `; the part by sea: ${licenceOf(r.seaSrc)}` : ''}`) + (r.nm ? distanceLicence : ''),
         r.nm ? distanceSource : '',
       ].map(csvCell).join(','),
     );
@@ -428,7 +431,7 @@ export default function LaneTable(props: { files: LaneFile[]; yr: number | null;
             {all ? 'Show fewer' : `Show all ${sorted.length} lanes`}
           </button>
         )}
-        <CsvAction sources={['atlas', ...sorted.map((r) => r.s), ...(rest.length ? [sorted[0]?.s ?? 'baci'] : [])]} onClick={() => download(`commodity-flows-atlas-${props.name}-lanes-${year}.csv`, lanesCsv(sorted, rest))} title="Download these lanes as a CSV file">
+        <CsvAction sources={['atlas', ...sorted.flatMap((r) => (r.seaSrc ? [r.s, r.seaSrc] : [r.s])), ...(rest.length ? [sorted[0]?.s ?? 'baci'] : [])]} onClick={() => download(`commodity-flows-atlas-${props.name}-lanes-${year}.csv`, lanesCsv(sorted, rest))} title="Download these lanes as a CSV file">
           Download CSV
         </CsvAction>
       </div>

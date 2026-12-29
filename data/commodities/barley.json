@@ -23,11 +23,11 @@
    "n": "USDA PSD, Barley, barley exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 33.1 Mt"
   },
   "seaborne": {
-   "v": 29.47,
+   "v": 29.22,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (barley) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.07 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (barley) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.79 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -1700,7 +1700,9 @@
    "s": "baci",
    "usd": 361320000,
    "uv": 263,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.02,
+   "n": "the figure is for all modes of transport, 0.03 Mt of it by sea. Eurostat's port statistics count 125 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 2% of the 5.27 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "DEU",
@@ -1711,7 +1713,10 @@
    "s": "baci",
    "usd": 300926000,
    "uv": 222,
-   "mode": "land"
+   "mode": "mixed",
+   "lane": "barley:DEU-NLD",
+   "seaShare": 0.09,
+   "n": "the figure is for all modes of transport, 0.12 Mt of it by sea. Eurostat's port statistics count 306 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 9% of the 3.45 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "UKR",
@@ -1794,8 +1799,10 @@
    "s": "baci",
    "usd": 166036000,
    "uv": 241,
-   "mode": "sea",
-   "lane": "barley:FRA-NLD"
+   "mode": "mixed",
+   "lane": "barley:FRA-NLD",
+   "seaShare": 0.13,
+   "n": "the figure is for all modes of transport, 0.09 Mt of it by sea. Eurostat's port statistics count 410 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 13% of the 3.17 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "KAZ",
@@ -1818,7 +1825,9 @@
    "s": "baci",
    "usd": 164535000,
    "uv": 302,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.16,
+   "n": "the figure is for all modes of transport, 0.09 Mt of it by sea. Eurostat's port statistics count 330 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 16% of the 2.05 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "CAN",

@@ -2,7 +2,7 @@
  * Route finder: "if I buy coal from Indonesia to China, which route and vessel class is
  * typical, and what share of that trade does it represent?"
  * Answers for every pair CEPII BACI records for the latest year (the pairs files), whether it is drawn as a
- * lane, only listed, moves overland, moves by sea and overland, or is not recorded. The question can start
+ * lane, only listed, moves overland, moves by sea and overland, moves in a way no source gives, or is not recorded. The question can start
  * from the origin or from the destination and lives in the address (`rf=`).
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -36,12 +36,13 @@ import {
   type LaneStatus,
   type Pair,
 } from '../lib/freight';
+import { UNKNOWN_MODE } from '../lib/flowMode';
 import { fmt, pct, sig2 } from '../lib/format';
 import { editionText, ladenSub, portAs, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
 import { measuredLoads } from '../lib/portSplit';
-import { SourceLine } from './ui';
+import { SourceLine, SourcesLine } from './ui';
 import { PortSource, PortsRead, RiverNotes, UnknownPorts } from './views/shared';
 import '../styles/finder.css';
 
@@ -87,7 +88,7 @@ function tonnage(kt: number, est = false, group?: string): string {
 }
 /** Groups whose pairs file holds under 1 Mt of seaborne trade (filled as the files load). */
 const SMALL_GROUPS = new Set<string>();
-const KIND_HINT: Record<Pair['kind'], string> = { sea: '', transit: '', mixed: 'sea + overland', land: 'overland' };
+const KIND_HINT: Record<Pair['kind'], string> = { sea: '', transit: '', mixed: 'sea + overland', land: 'overland', unknown: UNKNOWN_MODE };
 /** The name of a source without its description ("UN Comtrade (public preview): China's imports..." is "UN Comtrade"). */
 const shortSource = (id: string) => sourceLabel(id).split(/ \(|: /)[0];
 /** Where a row's figure comes from, for the overland sentence: a row the atlas adds from the importer's declaration is not in the customs file. */
@@ -213,7 +214,7 @@ export function RouteFinder() {
 
   const complete = !!(origin && dest && ready);
   const benchmarks = useMemo(() => {
-    if (!sel || !pf || sel.kind === 'land') return [];
+    if (!sel || !pf || sel.kind === 'land' || sel.kind === 'unknown') return [];
     return routes.filter((r) => corridorHas(r, pf.group, sel.o, sel.d));
   }, [sel, pf, routes]);
 
@@ -297,7 +298,7 @@ export function RouteFinder() {
         ? 'Loading the route…'
         : [
             `${countryName(sel.o)} to ${countryName(sel.d)}, ${multi ? (GROUP_LABEL[sel.group] ?? sel.group) : commodityLabel(k)}: ${tonnage(sel.kt, sel.est, sel.group)}`,
-            sel.kind === 'land' ? 'overland' : sel.kind === 'mixed' ? 'sea and overland' : sel.nm > 0 && sel.cls ? `${vesselName(sel.cls)} (typical class), ${fmt(sel.nm)} nautical miles` : 'sea, no route modelled',
+            sel.kind === 'land' ? 'overland' : sel.kind === 'unknown' ? UNKNOWN_MODE : sel.kind === 'mixed' ? 'sea and overland' : sel.nm > 0 && sel.cls ? `${vesselName(sel.cls)} (typical class), ${fmt(sel.nm)} nautical miles` : 'sea, no route modelled',
           ].join(', ') + '.';
 
   return (
@@ -402,7 +403,7 @@ export function RouteFinder() {
           caveats={caveats}
           benchmarks={benchmarks}
           name={multi ? (GROUP_LABEL[sel.group] ?? sel.group) : commodityLabel(k)}
-          importsKt={ready!.pairs.filter((p) => p.group === sel.group && p.d === sel.d).reduce((s, p) => s + p.kt, 0)}
+          importsKt={ready!.pairs.filter((p) => p.group === sel.group && p.d === sel.d).reduce((s, p) => s + p.kt + p.restKt, 0)}
         />
       )}
       <div class="sr-only" role="status" aria-live="polite">
@@ -452,13 +453,14 @@ function Answer({
     );
   }
 
-  // overland or pipeline: nothing to route
-  if (kind === 'land') {
+  // overland, pipeline, or a mode that no source gives: nothing to route
+  if (kind === 'land' || kind === 'unknown') {
     return (
       <div class="rf-card">
         {title}
         <p class="rf-empty">
-          Recorded as overland or pipeline trade: <span class="num">{tonnage(pair.kt, est, pair.group)}</span> ({rowSource(pair, pf.y)}).
+          {kind === 'land' ? 'Recorded as overland or pipeline trade' : 'Sea or land not known'}: <span class="num">{tonnage(pair.kt, est, pair.group)}</span> ({rowSource(pair, pf.y)}).
+          {kind === 'unknown' && " Eurostat's port statistics have no figure for this cargo between the two countries, so no ship is drawn."}
         </p>
         <Notes pair={pair} pf={pf} lane={lane} caveats={caveats} est={est} />
       </div>
@@ -548,7 +550,7 @@ function Answer({
           </dd>
           {pair.restKt > 0 && (
             <small class="rf-small">
-              Part by sea of {tonnage(kt + pair.restKt, est, pair.group)} in all modes; the source gives the part by vessel only, and the other {tonnage(pair.restKt, false, pair.group)} is read as overland (rail, road or pipeline).
+              Part by sea of {tonnage(kt + pair.restKt, est, pair.group)} in all modes; {pair.restSrc && pair.restSrc === pf.seaSrc ? <>Eurostat's port statistics give the part by sea, and the other {tonnage(pair.restKt, false, pair.group)} went overland, or by sea through a port of a third country.</> : <>the source gives the part by vessel only, and the other {tonnage(pair.restKt, false, pair.group)} is read as overland (rail, road or pipeline).</>}
             </small>
           )}
         </div>
@@ -574,7 +576,7 @@ function Answer({
           </div>
         )}
       </dl>
-      <SourceLine s={est ? 'atlas' : (shown?.flow.s ?? pf.s)} y={vy} n="flow and shares" />
+      {pair.restSrc && !est ? <SourcesLine items={[{ s: pf.s, y: vy }, { s: pair.restSrc, y: vy }]} n="flow and shares" /> : <SourceLine s={est ? 'atlas' : (shown?.flow.s ?? pf.s)} y={vy} n="flow and shares" />}
       <Notes pair={pair} pf={pf} lane={shown} caveats={caveats} est={est} />
 
       {!routed ? (

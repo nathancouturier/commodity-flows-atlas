@@ -9,11 +9,11 @@
    "n": "NPK compound fertilisers (HS 310520), BACI, product weight"
   },
   "seaborne": {
-   "v": 12.77,
+   "v": 11.55,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (npk) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.43 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (npk) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 2.73 Mt whose split between sea and land is not known are not in it"
   }
  },
  "kpis": {
@@ -1717,7 +1717,8 @@
    "s": "baci",
    "usd": 112482000,
    "uv": 479,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "BEL",
@@ -1762,8 +1763,8 @@
    "s": "baci",
    "usd": 82050000,
    "uv": 371,
-   "mode": "sea",
-   "lane": "npk:FIN-SWE"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "CHN",
@@ -1832,8 +1833,8 @@
    "s": "baci",
    "usd": 64566000,
    "uv": 403,
-   "mode": "sea",
-   "lane": "npk:BEL-ESP"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   }
  ],
  "concentration": {

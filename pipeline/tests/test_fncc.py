@@ -362,9 +362,8 @@ class C5CoverageFigures(unittest.TestCase):
         self.assertIsNotNone(m)
         listed = [(n.lower(), v) for n, v in re.findall(r"([a-z][a-z -]+?) \((\d+\.\d)%\)", re.sub(r"\s+", " ", m.group(1)), re.I)]
         names = {"unwrought tin": "tin-metal", "refined products": "refined-products", "unwrought lead": "lead-metal", "unwrought zinc": "zinc-metal", "aluminium": "aluminium",
-                 "cocoa": "cocoa", "npk": "npk", "silico-manganese": "silico-manganese", "ferro-silicon": "ferro-silicon", "dried pulses": "pulses",
-                 "ferro-chromium": "ferro-chromium", "steel": "steel", "ammonium nitrate": "ammonium-nitrate", "potassium sulphate": "potassium-sulphate",
-                 "ferro-manganese": "ferro-manganese", "and coffee": "coffee"}
+                 "cocoa": "cocoa", "npk": "npk", "silico-manganese": "silico-manganese", "and ferro-silicon": "ferro-silicon", "dried pulses": "pulses",
+                 "ferro-chromium": "ferro-chromium", "steel": "steel", "potassium sulphate": "potassium-sulphate"}
         self.assertEqual(len(listed), len(names))
         for name, pct in listed:
             with self.subTest(name):

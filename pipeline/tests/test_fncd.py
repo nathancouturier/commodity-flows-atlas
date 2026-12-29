@@ -357,7 +357,7 @@ class D7TwoSentencesOfMethodology(unittest.TestCase):
         self.assertIn("nine values that differ", meth)
 
     def test_other_ferro_alloys_sentence_is_the_cleaned_frame(self):
-        """0.58 Mt over 396 sea and transit pairs (0.69 Mt over 483 pairs in all modes), from the cleaned 2024 frame with the mode rule of the other
+        """0.53 Mt over 338 sea and transit pairs (0.69 Mt over 483 pairs in all modes), from the cleaned 2024 frame with the mode rule of the other
         ferro-alloys (the group has no lanes and no pairs file); FNCC read 393 pairs in the uncleaned cache."""
         import pandas as pd
         import clean as C
@@ -367,11 +367,11 @@ class D7TwoSentencesOfMethodology(unittest.TestCase):
         x = x[(x["group"] == "ferro-alloys-other") & (x["year"] == 2024)]
         kinds = x.apply(lambda r: (lambda m: m.kind if m else None)(MD.mode_of(r["o"], r["d"], "ferro-silicon")), axis=1)
         sea = x[kinds.isin(["sea", "transit"])]
-        self.assertEqual((len(sea), round(sea["t"].sum() / 1e6, 2), len(x), round(x["t"].sum() / 1e6, 2)), (396, 0.58, 483, 0.69))
+        self.assertEqual((len(sea), round(sea["t"].sum() / 1e6, 2), len(x), round(x["t"].sum() / 1e6, 2)), (338, 0.53, 483, 0.69))
         meth, lanes = read("METHODOLOGY.md"), read("pipeline", "freight", "build_lanes.py")
-        self.assertIn("0.58 Mt by sea or via a transit port over 396 pairs, of 0.69 Mt over 483 pairs in all modes", meth)
-        self.assertIn("0.58 Mt over 396 sea and transit pairs", lanes)
-        self.assertNotIn("0.6 Mt by sea over 396 pairs", meth)
+        self.assertIn("0.53 Mt by sea or via a transit port over 338 pairs, of 0.69 Mt over 483 pairs in all modes", meth)
+        self.assertIn("0.53 Mt over 338 sea and transit pairs", lanes)
+        self.assertNotIn("0.5 Mt by sea over 338 pairs", meth)
 
 
 class D4CokeExportersWithoutProduction(unittest.TestCase):

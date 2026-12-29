@@ -100,8 +100,8 @@ class G1PassageNotes(unittest.TestCase):
         self.assertGreater(n, 800)
         bos = next(c for c in load(DATA, "freight", "chokepoints.json") if c["id"] == "bosphorus")
         e = next(e for e in bos["estimates"] if e["p"] == "sunflower-meal")
-        self.assertEqual(e["mt"][0], 5.865)
-        self.assertTrue(e["f"]["n"].startswith("at least 5.87 Mt of "), e["f"]["n"][:50])
+        self.assertEqual(e["mt"][0], 5.673)  # 5.865 before the mainland countries of the EU: no statistic says how the meal goes from Romania to Italy or to France
+        self.assertTrue(e["f"]["n"].startswith("at least 5.67 Mt of "), e["f"]["n"][:50])
 
     def test_the_note_of_a_ship_type_is_written_once_on_the_passage(self):
         chk = load(DATA, "freight", "chokepoints.json")
@@ -316,7 +316,7 @@ class G9Methodology(unittest.TestCase):
         for f in glob.glob(os.path.join(DATA, "freight", "lanes", "*.json")):
             d = load(f)
             est[d["group"]] = 100 * (d.get("est") or 0)
-        named = {"copper-ore": "33.0%", "potassium-sulphate": "10.8%", "wheat": "8.0%", "sulphur": "2.0%", "crude-oil": "1.8%", "lpg": "4.2%", "dri": "1.2%"}  # LPG 1.3% in the released file (the seventh release)
+        named = {"copper-ore": "33.0%", "potassium-sulphate": "12.3%", "wheat": "8.1%", "sulphur": "2.0%", "crude-oil": "1.8%", "lpg": "4.2%", "dri": "1.2%"}  # LPG 1.3% in the released file (the seventh release)
         for g, share in named.items():
             self.assertEqual(f"{est[g]:.1f}%", share, g)
             self.assertIn(share, self.text)
@@ -350,7 +350,12 @@ class G9Methodology(unittest.TestCase):
         self.assertTrue(m)
         self.assertEqual(int(m.group(1)), len(gen))
         self.assertIn(f"{hand} hand-written routes name {m.group(4)}% of the {m.group(3)} Mt of 2024 seaborne tonnes of the {m.group(2)} customs groups", self.text)
-        self.assertIn(f"{len(gen)} generated routes (122, 20, 10, 10 and 6) over {m.group(2)} groups beside {hand} hand-written ones ({len(routes)} routes), and {m.group(5)}% of the seaborne tonnes named", self.text)
+        # the routes of each batch of groups, in the order of generated_routes.LATER_GROUPS (the first batch, then the four added later)
+        import generated_routes as GR
+        of = lambda r: r["corridor"][0].get("g") or r["corridor"][0]["k"]  # noqa: E731
+        later = [sum(of(r) in gs for r in gen) for gs, _ in GR.LATER_GROUPS]
+        *first, last = [len(gen) - sum(later), *later]
+        self.assertIn(f"{len(gen)} generated routes ({', '.join(map(str, first))} and {last}) over {m.group(2)} groups beside {hand} hand-written ones ({len(routes)} routes), and {m.group(5)}% of the seaborne tonnes named", self.text)
 
     @unittest.skipUnless(os.system("git -C '%s' cat-file -e 65b007f 2>/dev/null && git -C '%s' cat-file -e 518edee1 2>/dev/null" % (ROOT, ROOT)) == 0,
                          "the released commits are not in this checkout")

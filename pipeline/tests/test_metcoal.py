@@ -549,7 +549,7 @@ class NotAPartOfCustomsCoal(unittest.TestCase):
         self.assertGreater(diff / 1e6, 15, "Australia to India: customs all coal less Queensland metallurgical coal is 22.8 Mt; Australia's own thermal figure to India is 3.8 Mt")
 
     def test_the_customs_group_is_not_touched(self):
-        self.assertEqual(load("freight", "lanes", "coal.json")["seaborne"][-1], 1377.28)
+        self.assertEqual(load("freight", "lanes", "coal.json")["seaborne"][-1], 1377.61)
         for sub in ("lanes", "pairs"):
             self.assertFalse([f for f in os.listdir(os.path.join(DATA, "freight", sub)) if "metcoal" in f or "met-coal" in f], sub)
 

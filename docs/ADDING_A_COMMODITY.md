@@ -198,6 +198,9 @@ Three listed tables of the trade layer move a customs figure on the evidence of 
 - **Split known** (`modes.KNOWN_SPLIT`): a mixed pair-year whose share by sea a source measures. `modes.mode_of(o, d, group, year)` returns the share for that year;
   `build_lanes.split_known` cuts the row into a sea row and an overland row after the checks, in `build_lanes.py` and in `build_freight.frame()`, so that the lane, the
   seaborne totals, the passage estimates and the country pages read the share; the page's flow note says it (`modes.split_note`).
+- **Type of cargo in Eurostat's port statistics** (`pipeline/trade/eu_sea.py`, `TYPES`): between two mainland countries of the European Union a group is by sea,
+  overland or cut in two only when Eurostat's manual names its cargo in a type. Read the manual's list before adding a group to `TYPES`. A group left out is "sea or land not
+  known" between these countries: no ship is drawn.
 For a table of figures that another country's own statistics give beside the customs tables (the LNG page), keep the customs tables as they are, put the
 cross-check in an extra table that the country profiles leave out (`build_profiles.NO_PROFILE`), and cite the edition and the attribution the publisher asks for.
 

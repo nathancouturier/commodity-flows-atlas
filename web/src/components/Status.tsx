@@ -194,5 +194,5 @@ export function MapSummary() {
   const b = viewFacts();
   const counts = lineCounts.value;
   const stamps = lineStamp.value;
-  return <>{describe(b, { lanes: usable(counts.lanes, stamps.lanes ?? 0), routes: usable(counts.routes, stamps.routes ?? 0), land: usable(counts.land, stamps.land ?? 0) })}</>;
+  return <>{describe(b, { lanes: usable(counts.lanes, stamps.lanes ?? 0), routes: usable(counts.routes, stamps.routes ?? 0), land: usable(counts.land, stamps.land ?? 0), unknown: counts.land?.unknown })}</>;
 }

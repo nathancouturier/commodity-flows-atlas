@@ -37,7 +37,7 @@ COMMOD = os.path.join(DATA, "commodities")
 TOTALS = os.path.join(ROOT, "pipeline", "cache", "seaborne_totals.json")
 BUILT = all(os.path.exists(p) for p in (PAIRS, LANES, TOTALS, os.path.join(DATA, "freight", "caveats.json")))
 need_build = unittest.skipUnless(BUILT, "the lane and commodity builders have not written their files yet")
-M_NAME = {0: "sea", 1: "sea", 2: "mixed", 3: "land"}
+M_NAME = {0: "sea", 1: "sea", 2: "mixed", 3: "land", 4: "unknown"}
 
 _cache = {}
 
@@ -116,7 +116,7 @@ class FlowTables(unittest.TestCase):
                 r = rows.get((f["o"], f["d"]))
                 self.assertIsNotNone(r, key)
                 checked += 1
-                rest = {(o, d): k for o, d, k in pf.get("rest", [])}.get((f["o"], f["d"]))
+                rest = {(o, d): k for o, d, k, *_ in pf.get("rest", [])}.get((f["o"], f["d"]))
                 if rest is not None:  # a pair whose split is known: the row holds the part by sea, the page flow the customs total for all modes
                     self.assertEqual(f.get("mode"), "mixed", key)
                     self.assertEqual(r[ci["m"]], 0, key)

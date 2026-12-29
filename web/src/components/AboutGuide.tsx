@@ -140,6 +140,7 @@ function LegendSection(props: { section: GuideSection }) {
         </Row>
         <Row term={LEGEND.seaAndOverland}>{mixedTitle(true, true)}</Row>
         <Row term={LEGEND.overland}>{LEGEND.overlandTitle}.</Row>
+        <Row term={LEGEND.seaOrLand}>{LEGEND.seaOrLandTitle}</Row>
         <Row term={gap.term}>
           {gap.text} The reason is <Q>{LEGEND.gapTitle}</Q>.
         </Row>

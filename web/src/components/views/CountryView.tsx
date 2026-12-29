@@ -198,11 +198,13 @@ const PARTNER_ROWS = 8;
 function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows: Pair[]; caveats: CaveatsFile | null; twoGroups: boolean; src: { s: string; y: number } }) {
   const [all, setAll] = useState(false);
   const { side, id } = props;
-  const mine = props.rows.filter((r) => r[side] === id).sort((a, b) => b.kt - a.kt);
+  // the row of a pair whose split by mode is known is its part by sea: the supplier's tonnage is the whole, with the part by sea beside it
+  const whole = (r: Pair) => r.kt + r.restKt;
+  const mine = props.rows.filter((r) => r[side] === id).sort((a, b) => whole(b) - whole(a));
   if (!mine.length) return null;
   // a commodity with two customs groups (concentrate and refined copper) has two products: a share is of its own product's total
   const totals = new Map<string, number>();
-  for (const r of mine) totals.set(r.group, (totals.get(r.group) ?? 0) + r.kt);
+  for (const r of mine) totals.set(r.group, (totals.get(r.group) ?? 0) + whole(r));
   const shown = all ? mine : mine.slice(0, PARTNER_ROWS);
   const k = commodity.value;
   return (
@@ -213,7 +215,8 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
           // the transit port is the end of the route that is not in the pair's own country
           const transit = r.kind === 'transit' ? [r.load, r.dis].filter((x) => x && x.c !== (x === r.load ? r.o : r.d)).map((x) => x!.name) : [];
           const via = transit.length ? transit.join(' and ') : null;
-          const mt = r.kt / 1000;
+          const mt = whole(r) / 1000;
+          const seaShare = r.restKt > 0 ? r.kt / whole(r) : undefined;
           const cav = r.caveat ? caveatFor(props.caveats, r.group, r.o, r.d) : null;
           const lane = r.lane ? `${r.group}:${r.o}-${r.d}` : null;
           const open = lane ? () => select({ kind: 'lane', id: lane }) : isCountry(partner) ? () => select({ kind: 'country', id: partner }) : undefined;
@@ -225,10 +228,11 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
                 title={countryName(partner)}
                 sub={
                   <>
-                    <ModeBadge mode={r.kind === 'transit' ? 'sea' : r.kind} via={via ?? undefined} />
+                    <ModeBadge mode={seaShare != null ? 'mixed' : r.kind === 'transit' ? 'sea' : r.kind} via={via ?? undefined} seaShare={seaShare} />
                     {r.kind === 'transit' && <span class="mode-via"> via {via ?? 'a foreign port'}</span>}{' '}
                     {[
                       props.twoGroups ? (GROUP_LABEL[r.group] ?? r.group) : null,
+                      seaShare != null ? `${pct(seaShare, true)} by sea` : null,
                       r.cls ? `${vesselName(r.cls)} (typical)` : null,
                       r.nm ? `${r.nm.toLocaleString('en-US')} nm` : r.kind === 'sea' || r.kind === 'transit' ? 'no route modelled' : null,
                       passages || null,
@@ -238,7 +242,7 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
                     {r.est && <EstMark />}
                   </>
                 }
-                meta={<>{fmtEst(mt, r.est)} Mt<small>{pct(r.kt / totals.get(r.group)!, true)}</small></>}
+                meta={<>{fmtEst(mt, r.est)} Mt<small>{pct(whole(r) / totals.get(r.group)!, true)}</small></>}
                 tip={lane ? 'Open this lane' : isCountry(partner) ? `Open ${countryName(partner)}` : undefined}
                 onClick={open}
               />

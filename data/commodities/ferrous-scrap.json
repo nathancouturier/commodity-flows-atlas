@@ -9,7 +9,7 @@
    "n": "ferrous waste and scrap (HS 7204), BACI, gross weight"
   },
   "seaborne": {
-   "v": 67.6,
+   "v": 67.49,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
@@ -1732,7 +1732,9 @@
    "s": "baci",
    "usd": 901343000,
    "uv": 520,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.02,
+   "n": "the figure is for all modes of transport, 0.04 Mt of it by sea. Eurostat's port statistics count 42 kt of ores and scrap by sea between the two countries in 2024, 2% of the 1.76 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "FRA",
@@ -1743,7 +1745,9 @@
    "s": "baci",
    "usd": 621776000,
    "uv": 359,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.01,
+   "n": "the figure is for all modes of transport, 0.02 Mt of it by sea. Eurostat's port statistics count 20 kt of ores and scrap by sea between the two countries in 2024, 1% of the 1.74 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "GBR",
@@ -1766,7 +1770,9 @@
    "s": "baci",
    "usd": 681959000,
    "uv": 415,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.03,
+   "n": "the figure is for all modes of transport, 0.06 Mt of it by sea. Eurostat's port statistics count 56 kt of ores and scrap by sea between the two countries in 2024, 3% of the 1.66 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "DEU",
@@ -1777,8 +1783,8 @@
    "s": "baci",
    "usd": 752998000,
    "uv": 479,
-   "mode": "sea",
-   "lane": "ferrous-scrap:DEU-ITA"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "USA",
@@ -1848,7 +1854,8 @@
    "s": "baci",
    "usd": 860698000,
    "uv": 789,
-   "mode": "land"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "MEX",

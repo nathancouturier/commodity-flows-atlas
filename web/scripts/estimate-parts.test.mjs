@@ -66,6 +66,7 @@ test('country pages: a share or a tonnage of estimate and its part from a volume
   assert.ok(n >= 4, 'the profiles of the United States and Mexico carry them');
 });
 
-test('estimateParts is the difference of the two shares to four decimals', () => {
+test('estimateParts is the difference of the two shares to six decimals', () => {
   assert.deepEqual(estimateParts(0.0418, 0.0294), { volume: 0.0294, value: 0.0124 });
+  assert.deepEqual(estimateParts(0.041866, 0.02943), { volume: 0.02943, value: 0.012436 }); // 1.2%: with four decimals, 4.19 less 2.94 gave 1.3%
 });

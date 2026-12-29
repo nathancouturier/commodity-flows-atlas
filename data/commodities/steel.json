@@ -16,11 +16,11 @@
    "n": "CEPII BACI HS92 steel products (HS 72 excl. 7201-7205), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 286.95,
+   "v": 273.58,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (steel) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.42 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (steel) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.42 Mt whose split between sea and land is not known are not in it"
   }
  },
  "labels": {
@@ -2970,7 +2970,8 @@
    "s": "baci",
    "usd": 3084600000,
    "uv": 1020,
-   "mode": "land"
+   "mode": "land",
+   "n": "Eurostat's port statistics count no tonnage between the ports of the two countries"
   },
   {
    "o": "KOR",
@@ -3004,7 +3005,9 @@
    "s": "baci",
    "usd": 3097605000,
    "uv": 1130,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.02,
+   "n": "the figure is for all modes of transport, 0.05 Mt of it by sea. Eurostat's port statistics count 51 kt of iron and steel products by sea between the two countries in 2024, 2% of the 2.75 Mt in customs data; the rest went overland, or by sea through a port of a third country"
   }
  ],
  "us": {

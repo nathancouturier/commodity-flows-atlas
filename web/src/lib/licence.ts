@@ -36,6 +36,9 @@ const PERMISSION: { re: RegExp; short: (m: RegExpMatchArray) => string }[] = [
   // the Census Bureau's Public-Use Statement: an estimate of one's own made from its data, citing the Census Bureau as the source of the original
   // data. It covers an estimate made from the data and nothing more: the atlas publishes no row of the Census file (scripts/licence.test.mjs checks it)
   { re: /U\.S\. Census Bureau Public-Use Statement/, short: () => 'U.S. Census Bureau Public-Use Statement' },
+  // Eurostat's copyright notice for its port statistics: reuse with the source acknowledged, the changes stated and a disclaimer (the Comext entry, whose tables by
+  // partner the notice does not settle as a whole, has other words and is no permission)
+  { re: /Eurostat's copyright notice authorises the reuse of these port statistics/, short: () => 'Eurostat reuse, source acknowledged' },
 ];
 
 /** True when the licence text states a permission to reuse the data. */

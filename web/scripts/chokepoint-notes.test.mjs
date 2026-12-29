@@ -36,10 +36,10 @@ test('the figure of the note is the figure of the page, in every estimate', () =
   assert.ok(n > 800, `${n} figures compared`);
 });
 
-test('the example of the review: sunflower meal at the Bosphorus is 5.87 Mt in the note as on the page', () => {
+test('the example of the review: sunflower meal at the Bosphorus is 5.67 Mt in the note as on the page', () => {
   const e = chk.find((c) => c.id === 'bosphorus').estimates.find((x) => x.p === 'sunflower-meal');
-  assert.equal(nf3.format(e.mt[0]), '5.87');
-  assert.match(e.f.n, /^at least 5\.87 Mt of /);
+  assert.equal(nf3.format(e.mt[0]), '5.67');
+  assert.match(e.f.n, /^at least 5\.67 Mt of /);
 });
 
 test('the note of a ship type is on the passage and not repeated in the estimates', () => {

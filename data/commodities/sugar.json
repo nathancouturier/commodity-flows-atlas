@@ -23,11 +23,11 @@
    "n": "USDA PSD, Sugar, Centrifugal, centrifugal sugar (raw value) exports, market year 2026/27, forecast (USDA report of November 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country"
   },
   "seaborne": {
-   "v": 58.92,
+   "v": 57.06,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (sugar) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.69 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (sugar) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 4.76 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -2700,8 +2700,8 @@
    "s": "baci",
    "usd": 476033000,
    "uv": 756,
-   "mode": "sea",
-   "lane": "sugar:DEU-ITA"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "AUS",

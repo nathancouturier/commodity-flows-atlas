@@ -23,11 +23,11 @@
    "n": "CEPII BACI HS92 lead ores and concentrates (HS 2607), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 2.35,
+   "v": 2.32,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (lead-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.37 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (lead-ore) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.37 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -841,8 +841,10 @@
    "s": "baci",
    "usd": 84029000,
    "uv": 1240,
-   "mode": "sea",
-   "lane": "lead-ore:SWE-DEU"
+   "mode": "mixed",
+   "lane": "lead-ore:SWE-DEU",
+   "seaShare": 0.66,
+   "n": "the figure is for all modes of transport, 0.04 Mt of it by sea. Eurostat's port statistics count 2.84 Mt of ores and scrap by sea between the two countries in 2024 (Swedish ore loaded at Narvik, in Norway, included), 66% of the 4.33 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "USA",

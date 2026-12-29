@@ -10,7 +10,7 @@ import { loadPortSplit } from '../../lib/infra';
 import { entryFor, gatewayLine, measuredLoads } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
-import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
+import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack, shortSource } from '../ui';
 import { LaneMonthly } from '../MonthlyTrade';
 import LanePortSplit from './LanePortSplit';
 import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, UnknownPorts, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
@@ -114,7 +114,9 @@ export default function LaneView({ id }: { id: string }) {
   const share = past ? (flowV != null && seaV && !lane.histAll ? flowV / seaV : null) : laneShare(lane, file);
   const shareY = past ? yr! : file.y;
   const noFigure = !flowV;
-  const flowLabel = `Flow${mixed || (lane.histAll && past) ? ', all modes' : lane.histAll ? ', by sea' : ''} · ${flowY}`;
+  const flowLabel = `Flow${mixed || (lane.histAll && past) ? ', all modes' : lane.histAll || lane.seaSrc ? ', by sea' : ''} · ${flowY}`;
+  // two mainland countries of the EU: the tonnage is the part by sea of the port statistics, whatever the year
+  const flowPub = lane.seaSrc ? `${pub} and ${shortSource(lane.seaSrc)}` : pub;
   const caveat = lane.caveat ? caveats?.[lane.caveat] : undefined;
   // sea through a foreign port: one transit port, or two when both ends are landlocked (loading end first)
   const transits: { t: LaneTransit; end: string | null }[] = [];
@@ -173,13 +175,13 @@ export default function LaneView({ id }: { id: string }) {
         )}
         <div class="kpis">
           {flowV == null ? (
-            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={n ?? lane.histNote ?? `No figure for ${flowY}`} span s={file.s} y={flowY} />
+            <Kpi label={flowLabel} value="—" sub={`${flowPub} · ${flowY}`} note={n ?? lane.histNote ?? `No figure for ${flowY}`} span s={file.s} y={flowY} />
           ) : flowV === 0 ? (
-            <Kpi label={flowLabel} value="—" sub={`${pub} · ${flowY}`} note={`No flow recorded in ${flowY}.${lane.set === 'history' ? ' The lane is drawn on the map only in the years when it was among the largest pairs of its group.' : ''}`} span s={file.s} y={flowY} />
+            <Kpi label={flowLabel} value="—" sub={`${flowPub} · ${flowY}`} note={`No ${lane.seaSrc ? 'tonnage by sea' : 'flow'} recorded in ${flowY}.${lane.set === 'history' ? ' The lane is drawn on the map only in the years when it was among the largest pairs of its group.' : ''}`} span s={file.s} y={flowY} />
           ) : est ? (
             <Kpi label={flowLabel} value={`${fmtEst(flowV, true)} ${file.unit}`} sub={`Atlas estimate · ${flowY}`} title={`Atlas estimate, ${flowY}`} note={n ?? 'Atlas estimate: tonnage computed from the declared value (CEPII BACI).'} span s="atlas" y={flowY} />
           ) : (
-            <Kpi label={flowLabel} f={past ? { v: flowV, u: file.unit, y: flowY, s: file.s } : lane.flow} value={`${fmtFlow(flowV, file.unit)} ${file.unit}`} note={n} span={!!n} />
+            <Kpi label={flowLabel} f={past ? { v: flowV, u: file.unit, y: flowY, s: file.s } : lane.flow} sub={lane.seaSrc ? `${flowPub} · ${flowY}` : undefined} value={`${fmtFlow(flowV, file.unit)} ${file.unit}`} note={n} span={!!n} />
           )}
           {!mixed && !noFigure && !(lane.histAll && past) && (
             <Kpi label="Share of seaborne trade" value={pct(share, (flowV ?? 0) > 0)} sub={`${pub} · ${shareY}`} title={`Share of seaborne ${groupName} trade (${file.s}, ${shareY}); Atlas calc`} s={file.s} y={shareY} />
@@ -255,14 +257,14 @@ export default function LaneView({ id }: { id: string }) {
         <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (
-          <Section title={`Volume ${file.years[0]}–${file.years[file.years.length - 1]}${lane.histAll ? ', all modes' : ''}`}>
+          <Section title={`Volume ${file.years[0]}–${file.years[file.years.length - 1]}${lane.histAll ? ', all modes' : lane.seaSrc ? ', by sea' : ''}`}>
             <HistoryChart years={file.years} values={lane.hist} unit={file.unit} color={color} flags={lane.histFlags} allEst={file.s === 'atlas'} volumeYears={lane.histVolume} />
             <HistFlagNotes lane={lane} />
-            {lane.histSrc ? (
-              // the estimated years are the atlas's own figures made from other sources: they are named beside the customs file
+            {lane.histSrc || lane.seaSrc ? (
+              // the estimated years are the atlas's own figures made from other sources, and the part by sea is Eurostat's: they are named beside the customs file
               <SourcesLine
-                items={[{ s: file.s, y: `${file.years[0]}–${file.years[file.years.length - 1]}` }, ...Object.entries(lane.histSrc).map(([y, s]) => ({ s, y }))]}
-                n={`${file.unit}${lane.histAll ? ', all modes of transport' : ''}`}
+                items={[{ s: file.s, y: `${file.years[0]}–${file.years[file.years.length - 1]}` }, ...(lane.seaSrc ? [{ s: lane.seaSrc, y: `${file.years[0]}–${file.years[file.years.length - 1]}` }] : []), ...Object.entries(lane.histSrc ?? {}).map(([y, s]) => ({ s, y }))]}
+                n={`${file.unit}${lane.histAll ? ', all modes of transport' : ''}${lane.seaSrc && lane.histNote && !lane.histFlags ? ` · ${lane.histNote}` : ''}`}
               />
             ) : (
               <SourceLine s={file.s} y={`${file.years[0]}–${file.years[file.years.length - 1]}`} n={lane.histNote && !lane.histFlags ? `${file.unit} · ${lane.histNote}` : file.unit} />

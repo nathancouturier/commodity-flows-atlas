@@ -31,7 +31,7 @@ import { reportMonth } from '../CropBalance';
 import { CsvAction } from '../CsvAction';
 import { downloadFlows, flowSources } from '../../lib/blockCsv';
 import { mixedShown } from '../../lib/mixedShown';
-import { mixedModeText } from '../../lib/flowMode';
+import { UNKNOWN_MODE, mixedModeText } from '../../lib/flowMode';
 import { altKpi, exportsLabel } from '../../lib/pageFacts';
 import { allCoalTag, flowDefinitions, hasSeveralSources, showsSourceTag } from '../../lib/flowSources';
 import { KINDS, allTables, coverText, listText, pageTables, sectionTitle, shortName, type Table } from '../../lib/commodityTables';
@@ -271,7 +271,7 @@ function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean
               sub={
                 <>
                   {/* a flow with no mode is not modelled (precious metals): say so rather than leave the badge out */}
-                  {f.mode ? <ModeBadge mode={f.mode} via={via ?? undefined} /> : <span class="muted-cap">mode not modelled</span>}
+                  {f.mode ? <ModeBadge mode={f.mode} via={via ?? undefined} seaShare={f.seaShare} /> : <span class="muted-cap">mode not modelled</span>}
                   {f.transit && <span class="mode-via"> via {via}</span>}
                   {props.tag && <span class="muted-cap"> {props.tag}</span>}
                   {f.est ? <EstMark /> : showsSourceTag(f, props.flows, rows) && <span class="muted-cap"> {shortSource(f.s)}</span>}
@@ -279,7 +279,7 @@ function FlowRows(props: { id: string; flows: Flow[]; tag?: string; all: boolean
                 </>
               }
               meta={<>{fmtFlow(f.v, f.u, f.est && !f.cap)} {f.u}</>}
-              tip={`${opens ? `${opens} · ` : ''}${sourceLabel(f.s)} · ${f.y}${f.n ? ' · ' + f.n : ''}${f.mode === 'mixed' ? ` · by ${mixedModeText(f)}` : f.mode && f.mode !== 'sea' ? ' · ' + f.mode : ''}${f.transit ? ' · sea via ' + via : ''}`}
+              tip={`${opens ? `${opens} · ` : ''}${sourceLabel(f.s)} · ${f.y}${f.n ? ' · ' + f.n : ''}${f.mode === 'mixed' ? ` · by ${mixedModeText(f)}` : f.mode === 'unknown' ? ` · ${UNKNOWN_MODE}` : f.mode && f.mode !== 'sea' ? ' · ' + f.mode : ''}${f.transit ? ' · sea via ' + via : ''}`}
               onClick={open}
             />
             {/* the method of an Atlas estimate is written out under the row, not only in its tooltip */}
@@ -330,17 +330,17 @@ function seaborneAt(f: Fig | undefined, file: LaneFile | null | undefined, yr: n
   const latest = file.seaborne[file.years.indexOf(Number(f.y))];
   if (i < 0 || file.seaborne[i] == null || latest == null) return f;
   if (file.s !== f.s || file.unit !== f.u || Math.abs(latest - f.v) > 0.005 * Math.abs(f.v)) return f;
-  // the clauses of the note that are figures of the latest year (the tonnage that also moves overland, the share estimated from
+  // the clauses of the note that are figures of the latest year (the tonnage whose split between sea and land is not known, the share estimated from
   // value) are said again for the year shown, from the same lane file
   const mixed = file.mixed?.[i] ?? 0;
   const est = estimatedShare(file, yr);
   const bare = (f.n ?? '')
-    .replace(/; [\d.,]+ \S+ that move both by sea and overland \(split not known\) are not in it/, '')
+    .replace(/; [\d.,]+ \S+ whose split between sea and land is not known are not in it/, '')
     .replace(/; [\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate: [^;]*)/, '')
     .replace(/; \d{4} includes [^;]*\(split by mode known for \d{4} only[^)]*\)/, '');
   // each clause is added for the year shown, whether or not the note of the latest year had one
   const add = (base: string, clause: string) => (!clause ? base : base ? base.replace(/(\.?)$/, `; ${clause}$1`) : clause);
-  const withMixed = add(bare, mixedShown(mixed, file.unit) ? `${fmt(mixed)} ${file.unit} that move both by sea and overland (split not known) are not in it` : '');
+  const withMixed = add(bare, mixedShown(mixed, file.unit) ? `${fmt(mixed)} ${file.unit} whose split between sea and land is not known are not in it` : '');
   const estVol = est ? estimatedVolume(file, est.year) : 0;
   const withEst = add(withMixed, est ? (estVol > 0 ? `${pct(est.share)} of this tonnage is ${estimateBasis(est.share, estVol)}` : `${pct(est.share)} of this tonnage estimated from value`) : '');
   return { ...f, v: file.seaborne[i], y: yr, n: withEst || undefined };
@@ -395,7 +395,7 @@ function LaneSummary({ id, color }: { id: string; color?: string }) {
               </div>
               {(mixedShown(mixed, f.unit) || note) && (
                 <div class="lt-note" style={{ margin: '2px 0 0 0' }}>
-                  {mixedShown(mixed, f.unit) && <div>Plus {fmt(mixed)} {f.unit} by sea and overland, split not known: not in the seaborne figure.</div>}
+                  {mixedShown(mixed, f.unit) && <div>Plus {fmt(mixed)} {f.unit} whose split between sea and land is not known: not in the seaborne figure.</div>}
                   {note && <div>{note}</div>}
                 </div>
               )}

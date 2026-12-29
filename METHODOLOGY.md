@@ -213,11 +213,11 @@ The numbers 19 to 22 are not in use: the sections keep their numbers, so that ev
   file's `estY` gives that share for every year), a
   ranked table's note when it is 1% or more of world tonnage (from 10%, "includes an Atlas
   estimate", and the world total keeps three significant digits); a country row of which half or
-  more is estimated is itself labelled "Atlas estimate" (with the source id `atlas`). In 2024, 196
-  rows and 78.2 Mt of the lane groups (0.94% of their 8,298 Mt) are estimated (the sea and transit pairs of the pairs files with the flag "estimated from value"); the largest are crude
+  more is estimated is itself labelled "Atlas estimate" (with the source id `atlas`). In 2024, 194
+  rows and 78.1 Mt of the lane groups (0.94% of their 8,271 Mt) are estimated (the sea and transit pairs of the pairs files with the flag "estimated from value"); the largest are crude
   oil United Arab Emirates → Thailand (24.5 Mt), wheat Russia → Egypt (11.1 Mt) and copper
   concentrate Chile → China (8.24 Mt). The share of each lane group's 2024 seaborne tonnes that is
-  estimated is the field `est` of its lane file: 33.0% for copper concentrate, 10.8% for potassium sulphate, 8.0% for wheat, 4.2% for LPG (1.3% in the
+  estimated is the field `est` of its lane file: 33.0% for copper concentrate, 12.3% for potassium sulphate, 8.1% for wheat, 4.2% for LPG (1.3% in the
   released file: the part by sea of the United States → Mexico pair, an estimate from a volume, is now in the seaborne tonnes), 2.0% for
   sulphur, 1.8% for crude oil, 1.2% for direct-reduced iron, under 1% for every other group.
 - **History rule** (`clean.history_flags`). A year of a pair's 2005–2024 series is blanked only on
@@ -683,52 +683,57 @@ Customs data do not say how a cargo travelled. Every pair of every year gets a m
 - **sea via a transit port** (`transit`): one end is landlocked and its cargo uses a foreign
   seaport (Kazakh crude through the CPC terminal at Novorossiysk, Zambian copper through Dar es
   Salaam);
-- **sea and overland** (`mixed`): the trade moves both by sea and overland and no free source gives
-  the split;
-- **land**: overland, by pipeline, rail, road or river.
+- **sea and overland** (`mixed`): the trade moves both by sea and overland. Where a free source gives the
+  split, the part by sea is counted as sea and the rest as land; where none does, the pair stays whole;
+- **land**: overland, by pipeline, rail, road or river;
+- **sea or land not known** (`unknown`): two countries of the European Union on the mainland, in a cargo that
+  Eurostat's port statistics do not cover (below). No ship is drawn for it.
 
-**Seaborne** means sea plus transit. Mixed and land pairs are not seaborne: they are outside the
-seaborne totals, the lane shares and the chokepoint shares.
+**Seaborne** means sea plus transit, with the part by sea of a pair whose split is known. The other mixed pairs, the
+land pairs and the unknown ones are not seaborne: they are outside the seaborne totals, the lane shares and the
+chokepoint shares.
 
 **The rules, in order** (the first that matches wins):
 
-1. **Single flows** (`FLOW_OVERRIDES`): iron ore Brazil → Argentina is land (Corumbá ore by barge on
-   the Paraguay–Paraná waterway; 3.84 Mt in 2024).
+1. **Single flows** (`FLOW_OVERRIDES`): iron ore Brazil → Argentina and Brazil → Uruguay is land (Corumbá ore by barge on
+   the Paraguay–Paraná waterway; 3.84 and 1.38 Mt in 2024). In Uruguay the ore is loaded on ships for other countries.
 2. **Pseudo-places**: a pair with "Asia, not specified" at one end is seaborne by assumption and is
    never routed.
-3. **LNG** (a product rule): an end without a coast is land. Between two coastal countries that are
+3. **Two countries of the European Union on the mainland, both with a coast**: Eurostat's port statistics give the
+   part by sea of the year, or the mode is not known ("Sea or land between two countries of the European Union",
+   below). The rules that follow and their lists therefore concern the other pairs only.
+4. **LNG** (a product rule): an end without a coast is land. Between two coastal countries that are
    not land neighbours, LNG is sea. Between two coastal neighbours it is sea only when the exporter
    has a liquefaction terminal and the importer a regasification terminal (the atlas's own layer,
    `data/infrastructure/lng.geojson`, counted from each terminal's opening year; for the importers
    the layer lacks, the terminals named on the Wikipedia "List of LNG terminals"); otherwise it is
    read as pipeline gas declared under the LNG code, and is land. In 2024 Russia → China (8.28 Mt),
-   Malaysia → Thailand (1.68 Mt) and Norway → Finland (1.01 Mt) are sea; 2.16 Mt of LNG-coded trade is
+   Malaysia → Thailand (1.68 Mt) and Norway → Finland (1.01 Mt) are sea; 1.99 Mt of LNG-coded trade is
    land, among it Mozambique → South Africa (0.70 Mt, gas piped from Mozambique to Sasol's
    Sasolburg plant), the United Kingdom → Ireland and Vietnam → Cambodia (0.31 Mt each).
-4. **Sea and overland** (`MIXED`, by ordered pair and cargo family): Russia → China for every family
+5. **Sea and overland** (`MIXED`, by ordered pair and cargo family): Russia → China for every family
    but LNG and softs, China → Russia for dry bulk and metals, the United States → Mexico for refined
-   products, LPG, grain, vegetable oils and fertilisers, Mexico → the United States for refined
-   products and LPG, and grain between Spain and France both ways. 309.8 Mt in 2024 on 52 pairs:
-   Russia → China 236.2 Mt, the United States → Mexico 57.1 Mt, Mexico → the United States 10.9 Mt,
-   France → Spain 2.7 Mt, China → Russia 2.6 Mt, Spain → France 0.2 Mt; by group, crude oil 108.5 Mt,
-   coal 95.1 Mt, refined products 55.4 Mt, LPG 9.8 Mt, corn 9.1 Mt, iron ore 9.1 Mt. With the minor
-   metals, the mixed pairs hold 310.2 Mt on 63 pairs in 2024. Since November 2026 the 2024 LPG pair United States → Mexico is no longer mixed: its 9.33 Mt reported are 5.28 Mt,
+   products, LPG, grain, vegetable oils and fertilisers, and Mexico → the United States for refined
+   products and LPG. 304.4 Mt in 2024 on 83 pairs of a country pair and a group:
+   Russia → China 241.2 Mt, the United States → Mexico 49.6 Mt, Mexico → the United States 10.9 Mt,
+   China → Russia 2.7 Mt; by group, crude oil 108.5 Mt, coal 95.1 Mt, refined products 55.4 Mt, iron ore 9.1 Mt,
+   corn 7.9 Mt. Since November 2026 the 2024 LPG pair United States → Mexico is not among them: its 9.33 Mt reported are 5.28 Mt,
    of which 3.81 Mt by sea and 1.47 Mt overland (`KNOWN_SPLIT`, below). Belarus → China potash is not a mixed
    pair: it is a seaborne pair, because the pages bound the rail share: Kommersant, reported by Reform.news
    in March 2026, gives 9% of the 11.6 Mt Belarus exported through Russia in 2025 as rail to China and
    the CIS countries together. The rail fact is in the Belarusian caveat (`potash-blr`), with its
    source and year; nothing is subtracted from the 2.9 Mt of 2024.
-5. **Land neighbours** (a mainland border, see below): land, unless the pair is in `SEA_NEIGHBOURS`
+6. **Land neighbours** (a mainland border, see below): land, unless the pair is in `SEA_NEIGHBOURS`
    for the cargo family. A landlocked end with a land border is land.
-6. **Sea outlets** (`SEA_OUTLET`): a landlocked exporter whose group is listed leaves by sea through
+7. **Sea outlets** (`SEA_OUTLET`): a landlocked exporter whose group is listed leaves by sea through
    a foreign port, to a coastal buyer or to a landlocked one outside its overland blocs: Kazakh crude
    (CPC pipeline to Novorossiysk; 63.0 Mt in 2024), Azerbaijani crude (BTC pipeline to Ceyhan;
    23.3 Mt), Belarusian potash (3.6 Mt, China included), Paraguayan soy and corn (Paraná–Paraguay waterway; 2.6 Mt)
    and Zambian copper (TAZARA railway to Dar es Salaam; 1.1 Mt).
-7. **Two landlocked ends**: land.
-8. **One landlocked end**: sea via a transit port when the two countries share no overland bloc
+8. **Two landlocked ends**: land.
+9. **One landlocked end**: sea via a transit port when the two countries share no overland bloc
    (`BLOCS`), land otherwise.
-9. **Default**: sea.
+10. **Default**: sea.
 
 **Cargo families** (`FAMILY`): crude; refined products; LPG; LNG; dry bulk (iron ore, coal, bauxite,
 alumina, manganese, copper, nickel and zinc ores, spodumene concentrate, and, since the sixth release, chromium ore and coke); grain (wheat, corn,
@@ -748,19 +753,16 @@ mode, not drawn as sea routes.
 **The lists** are Atlas assumptions. Each entry carries its reason and, where a page was read, its
 URL, returned with the mode; an entry without a URL is an unsourced assumption. 2024 tonnage:
 
-- `SEA_NEIGHBOURS`: 33 pairs of neighbours that trade by sea, 223.4 Mt (the list holds one more entry,
+- `SEA_NEIGHBOURS`: 30 pairs of neighbours that trade by sea, 220.9 Mt (the list holds one more entry,
   Malaysia–Singapore, which is not a neighbour pair in the base map and so never applies). The largest: China–India
-  40.7 Mt (Himalayan border; Indian iron ore sails from the east coast), Indonesia–Malaysia 38.7 Mt,
-  Mexico → United States crude 26.5 Mt (crude only), China–Vietnam 16.8 Mt, Norway–Sweden 12.6 Mt,
-  China–Hong Kong 10.4 Mt, Colombia–Panama 8.3 Mt (no road crosses the Darién gap). Some entries are
-  limited to a family: Ecuador–Peru to crude, the United States–Mexico to crude, Spain–France and
-  Spain–Portugal to crude, refined products and LPG.
-- Land neighbours with a stated reason (`LAND_NOTES`): Netherlands–Belgium 56.4 Mt (pipeline and
-  Scheldt barges), Netherlands–Germany 35.2 Mt (Rhine barges and pipelines), France–Belgium 16.3 Mt,
-  Germany–Poland 12.5 Mt, Canada–United States crude and refined products 265.2 Mt (pipelines and
+  43.4 Mt (Himalayan border; Indian iron ore sails from the east coast), Indonesia–Malaysia 39.5 Mt,
+  Mexico → United States crude 26.5 Mt (crude only), China–Vietnam 18.8 Mt, Norway–Sweden 13.3 Mt,
+  China–Hong Kong 10.5 Mt, Colombia–Panama 8.3 Mt (no road crosses the Darién gap). Some entries are
+  limited to a family: Ecuador–Peru and the United States–Mexico to crude.
+- Land neighbours with a stated reason (`LAND_NOTES`): Canada–United States crude and refined products 265.2 Mt (pipelines and
   rail; part may sail from the Trans Mountain pipeline's Westridge terminal, in a share not known),
   India → Bangladesh refined products 1.8 Mt (India–Bangladesh Friendship Pipeline).
-- `MIXED` and `SEA_OUTLET`: rules 4 and 6 above.
+- `MIXED` and `SEA_OUTLET`: rules 5 and 7 above.
 - A mixed pair-year whose split a source measures (`KNOWN_SPLIT`): the United States → Mexico LPG pair in 2024, 72% by sea. The US Census
   Bureau's export detail file gives a shipping weight for the cargo that went by vessel only (3.81 Mt) and no weight for the other modes, which it
   does not name; the total tonnage of the pair is its quantity (10.43 million m3) times its density (cleaning rule 10), 5.28 Mt, so the share by
@@ -784,6 +786,58 @@ URL, returned with the mode; an entry without a URL is an unsourced assumption. 
   assumption), Southern, East and West Africa, South America, South Asia, mainland Southeast Asia,
   and Mongolia with China and Russia. Two countries in one bloc trade overland by default.
 
+**Sea or land between two countries of the European Union** (`pipeline/trade/eu_sea.py`). Nineteen countries of the
+European Union are on the mainland and have a coast. Two of them can trade by road, rail, river, pipeline or sea, and
+customs data do not say which. Eurostat's port statistics do for seven types of cargo: every quarter each maritime
+country declares the tonnes that its main ports loaded and unloaded, by partner country and by type (tables
+`mar_go_qm`, one per country, 2005 to 2025, read on 29 December 2026; source `eurostat-maritime`). Ireland, Malta and
+Cyprus are islands, so their trade is by sea; Austria, Czechia, Hungary, Luxembourg and Slovakia have no port and keep the
+rules above.
+
+| Type of cargo in Eurostat's tables | Groups of the atlas |
+|---|---|
+| Crude oil (`LBK_COIL`) | crude oil |
+| Oil products (`LBK_ROIL`) | refined products |
+| Liquefied gas (`LBK_LGAS`) | LPG, LNG |
+| Ores (`DBK_ORES`) | iron ore, manganese, chromium, copper, zinc, lead, nickel and tin ores, bauxite, ferrous scrap |
+| Coal (`DBK_COAL`) | coal, coke |
+| Agricultural products (`DBK_PAGR`) | wheat, corn, barley, sorghum, rice, soybeans, rapeseed, sunflower seed, pulses |
+| Iron and steel products (`OTH_IS`) | steel |
+
+Eurostat's manual (version 4.7, July 2026, pages 45 and 49, https://ec.europa.eu/eurostat/documents/d/transport/reference-manual-maritime-july-2026)
+puts bulk scrap with the ores and coke with the coal, and names grain, soya and tapioca as agricultural products. It names no
+type for meals, vegetable oils, sugar, fertilisers, alumina, the metals other than steel, or the softs.
+
+- **Tonnage by sea** of a pair, a type and a year: the larger of what the exporter's ports say they loaded for the importer
+  and what the importer's ports say they unloaded from the exporter, over the four quarters.
+- **Share by sea**: that tonnage over the customs tonnage of all the groups of the type in the pair, 100% at most. Each group of
+  the type takes the share of the type. Under 0.5% the pair is read as overland, from 99.5% as sea.
+- **Overland**: a type that at least one of the two countries declares in that year, with no tonnage for the pair. The rest of a
+  pair that sails in part is counted with it. Some of that rest can have sailed through a port of a third country.
+- **Not known**: a group with no type, or a type that neither country declares in the year. The site writes "sea or land not
+  known", draws an arc between the two countries and no ship, and leaves the tonnage out of the seaborne totals, also between
+  two neighbours.
+- **Swedish iron ore** also leaves through Narvik, in Norway (LKAB,
+  https://lkab.com/en/what-we-do/from-mine-to-port/, read on 29 December 2026): what Norway's ports loaded for a country of the
+  European Union beyond Norway's own exports of the type is added to Sweden's figure.
+
+In 2024 these pairs traded 346.5 Mt in the groups of the lanes: 110.9 Mt by sea, 187.8 Mt overland and 47.8 Mt not known (sugar 4.5 Mt,
+ammonium nitrate with limestone 4.5 Mt and soybean meal 4.3 Mt first). Italy → Germany steel (2.08 Mt) is overland: neither country's ports
+declare any. Germany → Italy steel is 29% by sea (553 kt declared by the German ports, 434 kt by the Italian ones, of 1.93 Mt), Spain → Italy
+steel 72%, Netherlands → Germany refined products 15%. By type, the part by sea is 54% for oil products, 50% for ores and scrap, 41% for liquefied
+gas, 31% for grain, 25% for coal and coke, 20% for steel and 7% for crude oil, most of which goes by pipeline.
+
+What the share cannot say: a port counts a cargo by the port where that ship loaded it, so a cargo of a third country that changes ship in
+Rotterdam is in the Dutch figure, and the share is the most that can have sailed between the two countries. Only main ports declare
+partners (a million tonnes a year or more). A blank is "no data", with nil and withheld not told apart: it counts as nothing only
+for a country that declares the type that year. Estonia declares totals only and Belgium neither crude oil nor gas since 2007: the
+partner's declaration is read. Steel in containers or on lorries is counted elsewhere. Eurostat revises its quarters. Eurostat is not
+responsible for the figures as converted and summed by the atlas.
+
+The yearly sums are in `pipeline/cache/eu_sea_t.csv` and the shares, with the customs tonnes, in `pipeline/cache/eu_sea_share.csv` (written by `build_lanes.py`).
+A lane between two of these countries carries `seaSrc`: its flow and its whole history are the part by sea, year by year. The pairs file keeps one
+row per pair, the part by sea, and lists the other part in `rest` with the source of the split.
+
 **Borders and coasts** come from the Natural Earth country topology (`pipeline/geo/adjacency.py`):
 an arc shared by two countries is a border, an arc used by one country is coast, and a Caspian
 coastline does not count as ocean access. Only mainland borders count: French Guiana's borders
@@ -797,9 +851,10 @@ These are the borders of the map's default view (see "The map: boundaries and te
 that the base map draws as a shape of its own (Kosovo, Somaliland, Northern Cyprus) has neighbours of its own and so
 changes the neighbours of the countries around it.
 
-**2024 by mode** (71 lane groups, 36,072 pairs, 9,659.0 Mt): sea 8,108.5 Mt (25,922 pairs), sea via a
-transit port 185.5 Mt (2,725 pairs), sea and overland 317.5 Mt (109 pairs), land 1,047.5 Mt (7,315
-pairs). Seaborne: 8,297.8 Mt. (In the fifth release: 42 groups, 25,847 pairs, 9,154.1 Mt and 7,923.3 Mt seaborne, before the groups of the sixth release were added:
+**2024 by mode** (71 lane groups, 36,072 pairs, 9,655.0 Mt): sea 8,037.7 Mt (23,710 pairs), sea via a
+transit port 185.5 Mt (2,725 pairs), sea and overland with the split known 179.9 Mt (625 pairs: 48.3 Mt by sea, 131.6 Mt overland), sea and
+overland with the split not known 304.4 Mt (83 pairs), land 899.8 Mt (6,591 pairs), sea or land not known 47.8 Mt (2,338
+pairs). Seaborne: 8,271.4 Mt. (Before Eurostat's port statistics were read, in release 22: 8,297.8 Mt seaborne. In the fifth release: 42 groups, 25,847 pairs, 9,154.1 Mt and 7,923.3 Mt seaborne, before the groups of the sixth release were added:
 ten of fertilisers and sulphur, eight of grains, oilseeds and pulses, nine of metal bulks and two more fertiliser groups
 (ammonium nitrate with limestone and the two-nutrient compounds). Belarusian potash to China, 2.9 Mt, is sea via a transit port.
 Since the sixth release 1.6 Mt of Mozambique's coke is out of the 2024 frame.)
@@ -858,6 +913,10 @@ soybean meal 62.5 → 61.4; rapeseed 21.0 → 20.0. Copper concentrate (28.8 →
 cleaning rule 8, not of the mode rule. The 32 groups of the earlier rule total 7,893.0 Mt before and
 7,897.9 Mt now; ferro-nickel (10.1 Mt) and spodumene concentrate (5.0 Mt) are new groups.
 
+**Change in release 23.** Two mainland countries of the European Union that are not neighbours were read as trading by sea, whatever
+the cargo (Italian steel for Germany was drawn as a voyage of 2,513 nm), and two neighbours as trading overland. Both now follow
+Eurostat's port statistics.
+
 ## 3. Lanes and routes
 
 Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freight/build_freight.py`
@@ -905,24 +964,24 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   - The map draws the main set when no year is chosen, and every lane with a figure in a chosen
     past year. The Route finder, the lane table, the lane counters and the country pages use the
     main set.
-  - 2024: 3,735 main seaborne lanes, 57 mixed lanes and 572 history lanes over 71 groups (2,617, 35 and 271 over the 42
+  - 2024: 3,653 main seaborne lanes, 48 mixed lanes and 589 history lanes over 71 groups (2,617, 35 and 271 over the 42
     groups of the fifth release); the main lanes carry 85.1% of 2024 seaborne
     tonnes. The share per group is the `coverage` of each lane file: 90% or more for iron ore, coal,
-    bauxite, LNG, soybeans, manganese, LPG, corn and cobalt, among others; lowest for unwrought tin (56.9%), refined
-    products (59.0%), unwrought lead (64.7%), unwrought zinc (65.0%), silico-manganese (65.6%), aluminium (66.1%), cocoa
-    (66.5%), NPK (66.9%), ferro-silicon (67.2%), dried pulses (68.2%), ferro-chromium (68.2%), steel (68.2%), ammonium
-    nitrate (68.9%), potassium sulphate (69.3%), ferro-manganese (69.7%) and coffee (69.9%); potash reads 81.2% (73.7% before the
+    bauxite, LNG, soybeans, manganese, LPG, corn and cobalt, among others; lowest for refined products (58.1%), unwrought
+    tin (59.8%), unwrought zinc (65.3%), unwrought lead (65.6%), cocoa (66.9%), silico-manganese (68.0%), potassium
+    sulphate (68.3%), dried pulses (68.4%), ferro-chromium (68.7%), aluminium (68.7%), steel (68.9%), NPK (69.2%) and
+    ferro-silicon (69.8%); potash reads 82.0% (73.7% before the
     Belarusian transit row). The ferro-alloys, which trade in parcels of a few thousand tonnes over hundreds of pairs, have a
     lower floor than the default 0.05 Mt (0.02 Mt for ferro-manganese and silico-manganese, 0.005 Mt for ferro-silicon, `FLOOR` of
     `build_lanes.py`) so that their main set reaches 63% of their seaborne tonnes; the other ferro-alloys (the alloys of seven
-    customs codes, 0.58 Mt by sea or via a transit port over 396 pairs, of 0.69 Mt over 483 pairs in all modes: from the cleaned frame that the lane builder reads, with the mode rule of the other ferro-alloys, since this group has no pairs file) would need more than sixty lanes for 63% and have tables and no lanes. Where trade is spread over thousands of pairs, the pairs table answers.
+    customs codes, 0.53 Mt by sea or via a transit port over 338 pairs, of 0.69 Mt over 483 pairs in all modes: from the cleaned frame that the lane builder reads, with the mode rule of the other ferro-alloys, since this group has no pairs file) would need more than sixty lanes for 63% and have tables and no lanes. Where trade is spread over thousands of pairs, the pairs table answers.
 - **The pairs table** (`data/freight/pairs/<group>.json`) holds every pair of the latest year that
   the customs extract keeps (1,000 t or USD 1 million and more), whatever its mode: 36,072 pairs in
   2024. Each row gives the tonnage (kt: whole above 1 Mt, one decimal below), the mode, the two
   ports, the distance, the primary vessel class, the passages it has to cross and those it may
   cross (bit masks over the file's list of gates), and flags: tonnage estimated from value, caveat,
   main lane, check finding. A seaborne pair "not drawn on the map" is one without a main lane
-  (1,232.9 Mt in 2024); a pair "not routed" has no route at all (73.9 Mt in 2024: 40.6 Mt because a
+  (1,228.8 Mt in 2024); a pair "not routed" has no route at all (73.9 Mt in 2024: 40.6 Mt because a
   landlocked end has no sourced transit port, 27.9 Mt because there is no sea route or it is under
   50 nm, almost all of it refined products between Malaysia and Singapore, both ways, 1.4 Mt because an end has no gateway, 4.0 Mt
   because the port of a country is on the other coast from its partner or only the nearest seaport, on a long detour, is left:
@@ -933,9 +992,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   coast"; 64.2 Mt, 47.7 Mt of it for want of a transit port, before the rows read on 23 November 2026).
 - **The Route finder** reads the pairs files of the commodity's groups, so it never says "no flow" for
   a pair that customs data record. It can start from the origin or from the destination, and
-  answers in one of six ways: a drawn lane (with its ports, passages, alternatives and caveat); a
+  answers in one of seven ways: a drawn lane (with its ports, passages, alternatives and caveat); a
   sea pair not drawn on the map (below the lanes shown for the commodity); a pair that moves by sea
-  and overland with the split not known; an overland or pipeline pair; a sea pair with no route
+  and overland with the split not known; an overland or pipeline pair; a pair whose sea or land is not known; a sea pair with no route
   modelled; or no trade recorded (flows under 1,000 t and USD 1 million are not kept). The question
   is kept in the address (`rf=` in the hash), nothing in the browser's storage.
 - **Typical ports (Atlas assumption)**. A pair is given a load and a discharge port per cargo family,
@@ -970,9 +1029,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   no source. 452 of the 3,735 main lanes have such an end.
 
   Share of 2024 pair-end tonnage as published in the pairs files (each seaborne pair counted at its
-  two ends, 16,596 Mt; a port keeps the weakest basis of its uses in the file, for each role, and a
-  transit port is one more port): page names the cargo 88.8%, general port of the country 6.7%, other direction 1.3%, page names the plant
-  0.9%, port not known 1.3%, no port (not routed) 0.9%. Before the readings of December 2026 a page named the cargo for 67.3%, and
+  two ends, 16,543 Mt; a port keeps the weakest basis of its uses in the file, for each role, and a
+  transit port is one more port): page names the cargo 89.0%, general port of the country 6.6%, other direction 1.3%, page names the plant
+  0.9%, port not known 1.2%, no port (not routed) 0.9%. Before the readings of December 2026 a page named the cargo for 67.3%, and
   24.7% rested on no page. Many rows cite a Wikipedia article; the others cite port authorities, operators, public agencies and the trade
   press. The United States crude and
   products ports of entry come from the EIA company-level imports file (2024); the crude discharge
@@ -995,7 +1054,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   exports by customs district and by country of destination ("Ports of loading and discharge from official statistics", below). When the
   file has the destination of a lane, the lane loads at a port of the district with the largest share of the tonnes; when no district has
   half of them, the page gives the ports of the two largest, each with its share, and the lane is drawn from the first (basis `measured`:
-  186 lanes, 39 of them with two ports). Wheat for Japan loads at Kalama, 4,329 nm, and no longer at New Orleans, 9,251 nm. A district is not a port:
+  187 lanes, 39 of them with two ports). Wheat for Japan loads at Kalama, 4,329 nm, and no longer at New Orleans, 9,251 nm. A district is not a port:
   the port of each district and cargo is typed in `pipeline/freight/gateways/us_districts.py` with the page that names it. It is the port of the
   district that ships most of the cargo, read twice like the other rows, and compared with the tonnages by port of the Army Corps of Engineers.
   Coal counted in the district of Seattle crosses the border by rail and loads at Roberts Bank, in British Columbia; corn of the district of Los
@@ -1040,7 +1099,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
 - **Coast options**. Where neither a single gateway nor a rule decides, a pair keeps up to three
   options per end. The main option is the principal gateway, not the shortest route ("nearest
   coast" would send Canadian wheat for Europe through Hudson Bay); the others are
-  listed with their distances, with no weight (the loading ports of the United States, above, are the exception: their shares are measured). When a coast rule chose the principal port of such a lane, the lane page says so in the same sentence (`portRule` in the lane file: 195 lanes). No other measured split is loaded (`pipeline/freight/splits/` is empty). Freight zones: 36, in
+  listed with their distances, with no weight (the loading ports of the United States, above, are the exception: their shares are measured). When a coast rule chose the principal port of such a lane, the lane page says so in the same sentence (`portRule` in the lane file: 199 lanes). No other measured split is loaded (`pipeline/freight/splits/` is empty). Freight zones: 36, in
   `data/freight/zones.json`.
 - **Geometry**: shortest sea path on Eurostat's SeaRoute maritime network, using the `searoute`
   package (version pinned in `pipeline/requirements-lock.txt`; the build records the version and the date of its
@@ -1197,7 +1256,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   date (the ship manager's page says "Updated 22. Feb 2024": its figures print 2024), a version of an article ("version of 2025 read
   in November 2026" keeps 2025) and an Atlas convention keep their year (section 4).
 - **Generated corridors** (`pipeline/freight/generated_routes.py`, called by `build_freight.py`). The 133 hand-written
-  routes name 43.5% of the 8,298 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
+  routes name 43.6% of the 8,271 Mt of 2024 seaborne tonnes of the 71 customs groups. For the rest, the pairs table
   is grouped, for each group, into corridors: the freight zone of the typical loading port and the zone of the typical
   discharge port of each routed seaborne pair (a port with no zone in the pairs file takes the zone of the nearest port
   that has one, the same country first: only the name of a corridor depends on it). The corridors that no hand-written
@@ -1221,11 +1280,11 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   batch's cap is shared by tonnes, so that the tonnes alone do not give one group ten routes and another one: sulphur ten and ammonia one, if the ten
   groups of fertilisers and sulphur shared their 20 routes that way): 20 routes for the fertilisers and sulphur, 10 for the eight groups
   of grains, oilseeds and pulses, 10 for the nine groups of metal bulks (ferrous scrap, chromium
-  ore, pig iron, direct-reduced iron, coke and four ferro-alloys), and 6 for ammonium nitrate with limestone and the two-nutrient compounds. The result for 2024 is 168
-  generated routes (122, 20, 10, 10 and 6) over 71 groups beside 133 hand-written ones (301 routes), and 64.9% of the seaborne tonnes named (all
-  groups; 43.5% by the hand-written routes alone): ten of the 71 groups reach 70% (iron
+  ore, pig iron, direct-reduced iron, coke and four ferro-alloys), and 6 for ammonium nitrate with limestone and the two-nutrient compounds. The result for 2024 is 167
+  generated routes (122, 20, 10, 10 and 5) over 71 groups beside 133 hand-written ones (300 routes), and 64.9% of the seaborne tonnes named (all
+  groups; 43.6% by the hand-written routes alone): ten of the 71 groups reach 70% (iron
   ore, coal, crude oil, corn, soybeans, bauxite, chromium ore, ferro-nickel, nickel ore and spodumene); the others stay short of
-  it, among them LPG (68.2%: the Mediterranean corridor that would take it past 70% has no place left under the cap, see the LPG paragraph of section 1),
+  it, among them LPG (68.3%: the Mediterranean corridor that would take it past 70% has no place left under the cap, see the LPG paragraph of section 1),
   steel (45%) and refined products (53%), whose trade is spread over thousands of small pairs, and the
   groups whose corridors are all smaller than those kept (aluminium, refined copper, zinc concentrate, the minor
   metals: no generated route). `pipeline/freight/QA_routes.md`, written at each build, gives each
@@ -1644,7 +1703,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   a country pair show the same tonnes, and the figures of such routes are not additive.
   - A customs group is counted once per country pair and route (thermal and metallurgical coal
     are one group, "coal").
-  - Pairs that move both by sea and overland are not counted; the note gives their tonnage. A
+  - A pair that moves both by sea and overland counts for its part by sea when a source gives the split, and is not counted
+    when none does; the note gives the tonnage left out. A
     corridor with no seaborne tonnage at all but a mixed one (Russian crude to China, route
     `kozmino-china-espo`: 108.5 Mt in 2024, all modes) gets no share: its page gives the all-modes
     volume, and its history is labelled "All modes".
@@ -1674,7 +1734,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     load or discharge on another coast (the note names the largest origins);
   - both are shares of the group's seaborne tonnes, the figure of the commodity page, not of the
     routed tonnes. Where the two agree, one figure is shown. An entry is written when the "up to" figure
-    that the page prints (after the PortWatch cap below) is at least 2% of the group or 1 Mt: 969
+    that the page prints (after the PortWatch cap below) is at least 2% of the group or 1 Mt: 961
     entries over 20 passages in 2024 (Hormuz: 36 groups).
   - **What is missing**, stated in each note: the seaborne tonnage of the group that could not be
     routed, the mixed pairs that would cross the passage by sea (not counted), and the origins
@@ -1687,21 +1747,21 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     cotton), dry bulk (the rest). Where the passage has its own counter, the published "up to"
     figure of a group is capped at PortWatch's volume of its type in the same year less the "at
     least" tonnage of the other groups of that type, and never below the group's own "at least"
-    (Taiwan Strait iron ore: no cargo has to cross it, up to 64.9%, capped at PortWatch's 1,061 Mt of dry bulk
+    (Taiwan Strait iron ore: no cargo has to cross it, up to 65.0%, capped at PortWatch's 1,061 Mt of dry bulk
     in 2024). That subtraction is used only while the 'at least' tonnage of the type is at most 85% of
     PortWatch's volume (`PW_NEAR` in `build_freight.py`). Above that the two sides are too close
     to compare: the atlas's groups are not all the cargo these ships carry, and with the two sides this
     close the room left for each group is only the margin of the assumed ports and routes (the groups
     added in 2026 took the dry-bulk 'at least' tonnage at the Bosphorus from 88% of PortWatch's
     volume (179 against 203 Mt) to 102% (207 against 203 Mt) and at Gibraltar from 85% to 103% (394 against 384 Mt), which had emptied the 'up to' figure of every dry
-    group there and removed three estimates of the fifth release). The ports read again for the twenty-third release moved these sums. In 2024 Gibraltar is at 94% and the Bosphorus is at 86%. Hormuz's tankers (83%)
+    group there and removed three estimates of the fifth release). The ports read again for the twenty-third release moved these sums. In 2024 Gibraltar is at 92%. The Bosphorus (84%) and Hormuz's tankers (83%)
     are back under the subtraction (Hormuz crude oil: up to 663.1 Mt, 751 Mt without the cap). Panama's dry bulk went up, from 84% to 139%: the
     customs records of the United States load the soybeans, the sorghum and the wheat for China on the Gulf coast, and the canal is the shortest way from there. The rule is then one of two:
     - **Whole volume** (`cap_regime` "whole" in `build_freight.py`): the 'up to' figure of a group is
       capped at PortWatch's whole volume of the type in the year, never below the group's own 'at
       least', without subtracting the other groups. A group cannot exceed the whole volume of its
-      ship type. In 2024 this is the rule for dry bulk at the Bosphorus (86%), Gibraltar (94%), Lombok (90%), Makassar (93%) and Panama (139%); for tankers at the Torres Strait (99%),
-      the percentage being the share of PortWatch's volume that the 'at least' tonnage makes. It binds on four groups of 144 estimates:
+      ship type. In 2024 this is the rule for dry bulk at Gibraltar (92%), Lombok (90%), Makassar (93%) and Panama (139%); for tankers at the Torres Strait (99%),
+      the percentage being the share of PortWatch's volume that the 'at least' tonnage makes. It binds on four groups of 115 estimates:
       iron ore at Lombok (up to 950.3 Mt), iron ore at Makassar (up to 1,084.7 Mt) and LNG and refined products at the Torres Strait (up to 13.5 Mt). The note of such a
       figure says "capped at IMF PortWatch's estimate of the cargo of all ... ships ..., which this
       cargo cannot exceed" and does not speak of the other groups; the note of the ship type, on the passage, says the rule (a group's
@@ -1720,7 +1780,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     list of estimates, and the reason folds. A type has a note where its 'at least' tonnage is above PortWatch's volume of the year, or from 85% of it. PortWatch's
     volume is an estimate made from ship movements, and the atlas's groups are not all the cargo these ships carry: where the atlas's own sum is above it, the ports,
     routes or ship types the atlas assumes probably overstate the passage (Panama, dry bulk, 2024: 84.1 against 60.1 Mt); for Suez and Bab el-Mandeb in 2024 the note quotes the atlas's Red Sea alert instead; from 85% of that volume the note says how close the sum is
-    (Gibraltar, dry bulk, 2024: 94%, 364 against 384 Mt; the assumed ports or routes may overstate it). The interface tags a figure "capped at PortWatch volume" exactly where
+    (Gibraltar, dry bulk, 2024: 92%, 356 against 384 Mt; the assumed ports or routes may overstate it). The interface tags a figure "capped at PortWatch volume" exactly where
     its note says it was capped (a figure whose cap is its own 'at least' has no 'up to' to tag). A tonnage that a note and the page both print is the same figure: the
     note is written from the figure the file stores, to three significant digits with a half rounded up (5.865 Mt is 5.87 in the headline and in the note). Both figures are
     estimates, and the note names both ("IMF PortWatch, data adapted").
@@ -1781,7 +1841,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     Strait of Malacca, the Danish Straits, the Turkish Straits and the Panama Canal) and the LNG rows of Tables 3 to 5 and 7 to 10 are
     described in section 24.
   - 2024 examples: Hormuz crude oil at least 27.2% (509 Mt) and up to 35.4% (663 Mt: PortWatch's 915 Mt of tankers less the 252 Mt of the other
-    tanker groups; 751 Mt without that cap, since Saudi crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.3% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
+    tanker groups; 751 Mt without that cap, since Saudi crude for westbound buyers and Emirati crude may load outside the strait); Hormuz LPG 31.4% (32.3% in the released file: its 40.6 Mt are the same, the seaborne LPG total grows by 3.8 Mt);
     Malacca crude 31.0% to 41.8%.
   - The cargo table of a chokepoint page lists these pairs one by one (commodity, origin,
     destination, Mt), from the pairs files, with the pairs that may use the passage marked "may
@@ -2155,7 +2215,7 @@ totals of the series by year are the same for every country: they are in one fil
   them.
 - **Freight** is read from the pairs tables of the engine (section 5) for the latest customs year: the
   share of the country's tonnes by mode (sea, sea through a port of another country, sea and overland
-  with the split not known, overland), the typical ports of its seaborne pairs with their basis (an
+  with the split not known, overland, sea or land not known), the typical ports of its seaborne pairs with their basis (an
   Atlas assumption), and for each passage the share of its seaborne tonnes whose assumed route has to
   cross it ("at least") or may cross it ("up to"), with the routing rules of the chokepoint estimates.
   The "up to" follows the chokepoint page: where the page caps its own "up to" for that cargo at IMF
@@ -2937,7 +2997,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   "port not known"; the discharge port is the general port of the country (Mexican phosphoric acid for Canada lands at Montreal and not at Vancouver through Panama). For France, one page names ammonia
   (Montoir-de-Bretagne, "a berth reserved for liquid bulk lets acids, ammonia, molasses, diester and carbon dioxide transit"); no page read names UAN,
   phosphoric acid, sulphur, vegetable oils or dry fertiliser at a French port, so the general ports answer, Fos and Le Havre, by the coast rule. The groups have lanes under their page (`COMMODITY` in `build_lanes.py`); SOP, whose trade is spread over
-  193 small seaborne pairs, has a lower floor (0.01 Mt, `FLOOR` of `build_lanes.py`): its lanes cover 69% of its seaborne tonnes (the `coverage` of its lane file;
+  193 small seaborne pairs, has a lower floor (0.01 Mt, `FLOOR` of `build_lanes.py`): its lanes cover 68% of its seaborne tonnes (the `coverage` of its lane file;
   the default floor of 0.05 Mt kept 21%). Generated corridors: the new groups have a cap of their own, 20
   routes (`LATER_GROUPS` in `generated_routes.py`), so that the routes of the earlier groups do not depend on them (since the sixth release the ports of
   France have changed nine of the routes of the fifth release and ended two: see the generated corridors, section 3).
@@ -2979,13 +3039,12 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   outside the Mediterranean, the Americas other than Mexico, Colombia and the United States, the Middle East, the rest of Asia and Oceania); and Fos stays the port
   of the Mediterranean and Black Sea partners, Russia included (its grain port, Novorossiysk, is on the Black Sea). No page says that a partner is served by
   one of the two ports only, so the other port is an option of every one of these partners: the lane page prints both distances and says that no source gives the
-  split (24 of the 24 lanes of French grain, oilseeds and meal that load at Rouen or La Pallice, 17 and 7, carry the other port as an option;
-  fifteen of them have a partner near the Channel or the Atlantic such as the Netherlands, the United Kingdom, Portugal or Senegal: these fifteen lanes gained the option, and no
-  passage and no estimate changed with it, the two ports being on the same seaboard). The page's tonnages for China, Morocco and Algeria (2.48, 2.07 and 1.15 Mt) are those of the whole port's trade with each country, not of grain,
+  split (27 of the 27 lanes of French grain, oilseeds and meal that load at Rouen or La Pallice, 20 and 7, carry the other port as an option;
+  the two ports are on the same seaboard, so that no passage and no estimate depends on the choice). The page's tonnages for China, Morocco and Algeria (2.48, 2.07 and 1.15 Mt) are those of the whole port's trade with each country, not of grain,
   and the atlas does not use them: the eight "less common destinations" have no tonnage on the page, and what is assumed is the principal port of their pairs, not a quantity. Adding the eight to the named set moved the principal port of 11 of the 202 pairs with France as exporter in these twelve groups
   (barley to Colombia, India, Mexico and South Africa; pulses and rapeseed to the United States; wheat to Madagascar, Mexico, Mauritania, Thailand and the United States) from La Pallice to Rouen, 0.93 Mt in all
   (the distances are 52 to 282 nm longer; no passage, no class and no estimate changed, and no pair without France as its exporter moved). The split between the two
-  ports is the atlas's rule, not a measured share. In 2024 the atlas loads 12.3 Mt of French wheat, barley, corn, sorghum and rice by sea at Rouen, 2.5 Mt at La Pallice and 0.9 Mt
+  ports is the atlas's rule, not a measured share. In 2024 the atlas loads 9.9 Mt of French wheat, barley, corn, sorghum and rice by sea at Rouen, 2.5 Mt at La Pallice and 1.7 Mt
   at Fos (Rouen's page gives 12.7 Mt of cereals for the whole port, and the page of La Pallice 3.0 to 3.5 Mt a year,
   so that the atlas's principal-port tonnage of La Pallice is now below the range of its page: the other port of every pair stays an option, and the page gives no split); the lanes of La Pallice carry
   no river leg (the leg of the Seine is for Rouen). Generated corridors: the eight groups of lanes share a cap of

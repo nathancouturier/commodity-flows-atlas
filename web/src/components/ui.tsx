@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Alert, Chokepoint, Fig, HistTable, InfraType, PageRef, Ranked, StatusNote } from '../types';
 import { commodityMeta, countryName, isCountry, load, sourceLabel, sources } from '../lib/data';
+import { UNKNOWN_MODE } from '../lib/flowMode';
 import { trendOf } from '../lib/tableYears';
 import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
 import { BRAND, ON_NAVY, UI } from '../lib/palette';
@@ -133,6 +134,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'giignl-2026': 'GIIGNL',
   'census-exports': 'US Census Bureau',
   'eurostat-comext': 'Eurostat',
+  'eurostat-maritime': 'Eurostat',
   'census-trade-monthly': 'US Census Bureau',
   comtrade: 'UN Comtrade',
   'comtrade-monthly': 'UN Comtrade',
@@ -1014,22 +1016,24 @@ export function StatusBadge(props: { status?: string; asOf?: string }) {
   return <span class={`badge ${cls}`}>{statusText(props.status, props.asOf)}</span>;
 }
 
-const MODE_LABEL: Record<string, string> = { sea: 'sea', land: 'land', mixed: 'sea + land', pipeline: 'pipeline' };
+const MODE_LABEL: Record<string, string> = { sea: 'sea', land: 'land', mixed: 'sea + land', pipeline: 'pipeline', unknown: UNKNOWN_MODE };
 const MODE_TITLE: Record<string, string> = {
   sea: 'Seaborne',
   land: 'Overland',
   mixed: 'By sea and overland; the split is not known',
   pipeline: 'Pipeline',
+  unknown: "Eurostat's port statistics have no figure for this cargo between the two countries",
 };
 
 /**
- * How a flow moves: SEA, LAND, SEA + LAND (both, split not known) or PIPELINE. `via` is the transit port of a
- * landlocked country's sea cargo ("sea via Dar es Salaam"): the badge stays SEA and its title names the port.
+ * How a flow moves: SEA, LAND, SEA + LAND (both), PIPELINE or SEA OR LAND NOT KNOWN. `via` is the transit port of a
+ * landlocked country's sea cargo ("sea via Dar es Salaam"): the badge stays SEA and its title names the port. `seaShare` is the
+ * part by sea of a flow whose split a source measures: the title says it.
  */
-export function ModeBadge(props: { mode?: string; via?: string }) {
+export function ModeBadge(props: { mode?: string; via?: string; seaShare?: number }) {
   const m = props.mode;
   if (!m) return null;
-  const title = m === 'sea' && props.via ? `Sea via ${props.via}` : (MODE_TITLE[m] ?? m);
+  const title = m === 'sea' && props.via ? `Sea via ${props.via}` : m === 'mixed' && props.seaShare != null ? `By sea and overland: ${pct(props.seaShare, true)} by sea` : (MODE_TITLE[m] ?? m);
   return (
     <span class={`badge badge-mode mode-${m}`} title={title}>
       {MODE_LABEL[m] ?? m}

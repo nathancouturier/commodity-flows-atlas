@@ -8,7 +8,7 @@ import { FAMILY_COLOR, FAMILY_LABEL, fmt, pct, rampColor } from '../lib/format';
 import { statusRingSvg } from '../lib/palette';
 import { RouteSwatch } from './RouteSwatch';
 import { LANE_PX, laneGap, laneScale, laneWidthPx, mixedLanesShown } from '../map/modules/lanes';
-import { mixedArcsShown } from '../map/modules/landflows';
+import { mixedArcsShown, unknownArcsShown } from '../map/modules/landflows';
 import { ROUTE_W, routeSegments } from '../map/modules/routes';
 import { MIN_TINT_SHARE } from '../map/modules/choropleth';
 
@@ -77,6 +77,7 @@ export function Legend() {
   const infraOn = layers.value.infrastructure;
   const land = landFlowsShown.value;
   const mixedArcs = mixedArcsShown.value;
+  const unknownArcs = unknownArcsShown.value;
 
   const flowsOn = layers.value.flows && (!!k || fam !== 'freight') && !mapNotice.value;
   // the routes drawn, not the switch: a commodity may have none, and a selected route is drawn with the layer off
@@ -150,10 +151,16 @@ export function Legend() {
           {LEGEND.seaAndOverland}
         </span>
       )}
-      {land - mixedArcs > 0 && (
+      {land - mixedArcs - unknownArcs > 0 && (
         <span class="legend-item" title={LEGEND.overlandTitle}>
           <span class="legend-swatch legend-dash" style={{ color: legendColor }} />
           {LEGEND.overland}
+        </span>
+      )}
+      {unknownArcs > 0 && (
+        <span class="legend-item" title={LEGEND.seaOrLandTitle}>
+          <span class="legend-swatch legend-dash" style={{ color: legendColor }} />
+          {LEGEND.seaOrLand}
         </span>
       )}
       {gap && (

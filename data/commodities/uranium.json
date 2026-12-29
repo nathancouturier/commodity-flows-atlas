@@ -588,7 +588,8 @@
    "s": "baci",
    "usd": 187343000,
    "uv": 195000,
-   "mode": "sea"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   }
  ],
  "concentration": {

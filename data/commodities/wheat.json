@@ -23,11 +23,11 @@
    "n": "USDA PSD, Wheat, wheat exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 209.0 Mt"
   },
   "seaborne": {
-   "v": 167.27,
+   "v": 165.72,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (wheat) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 5.37 Mt that move both by sea and overland (split not known) are not in it; 8% of this tonnage estimated from value"
+   "n": "seaborne subset of BACI flows (wheat) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 4.32 Mt whose split between sea and land is not known are not in it; 8% of this tonnage estimated from value"
   }
  },
  "production": {
@@ -3952,7 +3952,9 @@
    "s": "baci",
    "usd": 581083000,
    "uv": 229,
-   "mode": "land"
+   "mode": "mixed",
+   "seaShare": 0.02,
+   "n": "the figure is for all modes of transport, 0.06 Mt of it by sea. Eurostat's port statistics count 125 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 2% of the 5.27 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "UKR",

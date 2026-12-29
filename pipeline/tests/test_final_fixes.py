@@ -228,7 +228,7 @@ class ChokepointNotes(unittest.TestCase):
                          ["40.6 Mt", "126 Mt", "0.906 Mt", "6.27 Mt", "1,874 Mt", "10 Mt", "22.1 Mt"])
         chk = {c["id"]: c for c in load("freight/chokepoints.json")}
         lpg = next(e for e in chk["hormuz"]["estimates"] if e["p"] == "lpg")
-        self.assertTrue(lpg["f"]["n"].startswith("at least 40.6 Mt of 130 Mt of seaborne LPG"), lpg["f"]["n"][:80])
+        self.assertTrue(lpg["f"]["n"].startswith("at least 40.6 Mt of 129 Mt of seaborne LPG"), lpg["f"]["n"][:80])
         self.assertEqual(lpg["mt"][0], 40.6)  # the page prints the same figure
 
     def test_the_floor_applies_to_the_up_to_figure_the_page_prints(self):
@@ -252,7 +252,9 @@ class ChokepointNotes(unittest.TestCase):
         # package FNCF: Mozambique's coke is left out of the frame (clean.DROP), and its Hormuz entry of coke goes under the floor: 967
         # block 7 of December 2026: the ports read again on their own pages move the estimates of several groups over or under the floor (test_fncb.py,
         # MOVED_ESTIMATES, names those that left): 969
-        self.assertEqual((n, passages), (969, 20))
+        # block 8: between two mainland countries of the European Union only the tonnes that port statistics count sail, and a trade that no port statistic
+        # splits has no ship: 961
+        self.assertEqual((n, passages), (961, 20))
         # These four were under the floor on the released site because the PortWatch cap had emptied their "up to" figure (Suez and Bab el-Mandeb
         # dry bulk and tankers, Torres Strait tankers: the atlas's "at least" tonnage is above PortWatch's volume there). Since package FNCB the cap by
         # subtraction is not applied above 85% of PortWatch's volume (FNCD: the whole volume of the type caps it there, no cap under an alert) and the floor reads the

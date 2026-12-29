@@ -1,10 +1,11 @@
 /**
  * Overland and pipeline flows of the selected commodity, from data/commodities/<id>.json
- * (flows with mode land / pipeline / rail / mixed; customs data, no route geometry).
+ * (flows with mode land / pipeline / rail / mixed / unknown; customs data, no route geometry).
  * Drawn as curved, dashed great-circle arcs between the two countries' anchor points, in the
  * commodity's family colour and slightly fainter than the seaborne lanes. Click selects the
  * destination country. A mixed (sea and overland) flow that has a lane is not drawn here: the
- * lanes layer draws it, dashed, on its sea route.
+ * lanes layer draws it, dashed, on its sea route. A flow whose mode is not known (`unknown`: sea or land) is an arc
+ * too, never a route: no ship is drawn for it.
  */
 import { effect, signal } from '@preact/signals';
 import type { Feature, LineString } from 'geojson';
@@ -14,20 +15,23 @@ import { setLineSet, type LineFeatureProps } from '../controller';
 import { commodity, landFlowsShown, layers, mapNotice, selection, year } from '../../lib/store';
 import { commodities, commodityMeta, countries, countryName, loadOptional, sourceLabel, sources } from '../../lib/data';
 import { LANE_GROUPS, loadLaneFile } from '../../lib/freight';
+import { UNKNOWN_MODE, mixedModeText } from '../../lib/flowMode';
 import { customsMark } from '../../lib/flowSources';
 import { FAMILY_COLOR, escapeHtml as esc, fmtEst } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 
-const LAND_MODES = new Set(['land', 'pipeline', 'rail', 'mixed']);
+const LAND_MODES = new Set(['land', 'pipeline', 'rail', 'mixed', 'unknown']);
 /** Arcs now drawn that stand for a mixed (sea and overland) flow, for the legend. */
 export const mixedArcsShown = signal(0);
+/** Arcs now drawn that stand for a flow whose mode, sea or land, is not known, for the legend. */
+export const unknownArcsShown = signal(0);
 
 /** What the tooltip calls a flow: its own mode word (the data say `land` for rail, road and pipeline alike). */
 const MODE_WORD: Record<string, string> = {
   land: 'overland or pipeline',
   pipeline: 'pipeline',
   rail: 'rail',
-  mixed: 'by sea and overland, split not known',
+  unknown: UNKNOWN_MODE,
 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -71,7 +75,7 @@ export function arc(a: [number, number], b: [number, number], bow = 0.14, n = 48
 function label(f: Flow, name: string): string {
   return (
     `<div><b>${esc(countryName(f.o))} → ${esc(countryName(f.d))}</b> · ${esc(name)}</div>` +
-    `<div class="num">${fmtEst(f.v, f.est)} ${esc(f.u)}${f.est ? ' · Atlas estimate' : ''} · ${MODE_WORD[f.mode ?? 'land'] ?? 'overland'}${customsMark(f)}</div>` +
+    `<div class="num">${fmtEst(f.v, f.est)} ${esc(f.u)}${f.est ? ' · Atlas estimate' : ''} · ${f.mode === 'mixed' ? `by ${mixedModeText(f)}` : (MODE_WORD[f.mode ?? 'land'] ?? 'overland')}${customsMark(f)}</div>` +
     `<div class="src-line">${esc(sourceLabel(f.s))} · ${esc(String(f.y))}</div>`
   );
 }
@@ -90,6 +94,7 @@ registerLayerModule(() => {
       setLineSet('land', []);
       landFlowsShown.value = 0;
       mixedArcsShown.value = 0;
+      unknownArcsShown.value = 0;
       mapNotice.value = null;
     };
     if (!on || !k) return clear();
@@ -117,13 +122,17 @@ registerLayerModule(() => {
       const max = Math.max(...flows.map((f) => f.v), 1e-9);
       const features: Feature<LineString, LineFeatureProps>[] = [];
       let mixedArcs = 0;
+      let unknownArcs = 0;
       for (const f of flows.sort((a, b) => b.v - a.v)) {
         const a = countries.value[f.o]?.at;
         const b = countries.value[f.d]?.at;
         if (!a || !b) continue;
         // a selected country is isolated: only its own overland / pipeline flows
         if (sel?.kind === 'country' && f.o !== sel.id && f.d !== sel.id) continue;
-        if (f.mode === 'mixed') mixedArcs++;
+        // the legend's "Sea and overland" says that no source gives the split: a flow whose share by sea is known (two countries of the EU, below the lanes drawn) is
+        // not one of them, and its tooltip gives the share
+        if (f.mode === 'mixed' && f.seaShare == null) mixedArcs++;
+        if (f.mode === 'unknown') unknownArcs++;
         features.push({
           type: 'Feature',
           geometry: { type: 'LineString', coordinates: arc(a, b) },
@@ -133,6 +142,7 @@ registerLayerModule(() => {
             to: f.d,
             soft: true,
             dash: true,
+            ...(f.mode === 'unknown' ? { unknown: true as const } : {}),
             color,
             w: Math.sqrt(f.v / max),
             // a selected lane stands out from the overland flows too
@@ -144,6 +154,7 @@ registerLayerModule(() => {
       setLineSet('land', features);
       landFlowsShown.value = features.length;
       mixedArcsShown.value = mixedArcs;
+      unknownArcsShown.value = unknownArcs;
       const hasLanes = laneInfo.some((i) => i.n > 0);
       const cur = selection.peek();
       // A commodity outside the lane model (uranium, gold...) has no sea routes: its sea flows are listed on

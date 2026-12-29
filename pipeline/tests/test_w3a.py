@@ -167,7 +167,7 @@ class A1Data(unittest.TestCase):
         doc = load("freight", "pairs", "lpg.json")
         rows = [r for r in doc["rows"] if r[0] == "USA" and r[1] == "MEX"]
         self.assertEqual([(r[2], r[3]) for r in rows], [(3810, 0)])  # one row per pair, the part by sea, mode sea
-        self.assertEqual(doc["rest"], [["USA", "MEX", 1473]])  # the overland part: the country pages count it as land
+        self.assertEqual([r for r in doc["rest"] if r[0] == "USA"], [["USA", "MEX", 1473, "census-exports"]])  # the overland part: the country pages count it as land
         self.assertAlmostEqual(3810 + 1473, 5284, delta=2)
 
     def test_the_world_total_and_the_seaborne_total_follow(self):

@@ -28,6 +28,8 @@ const WORDS = {
   chokepoint: 'Chokepoint',
   seaAndOverland: 'Sea and overland',
   overland: 'Overland / pipeline',
+  // added with Eurostat's split of the trade between two mainland countries of the EU: a cargo with no figure there
+  seaOrLand: 'Sea or land not known',
   widthIsVolume: 'Width = volume',
   width: 'Width',
   perYear: 'a year',
@@ -45,6 +47,8 @@ const WORDS = {
   historyNote: 'History: dimmed = not open yet; no opening year = drawn at every year',
   widthRule: 'Lane width follows the square root of the annual volume',
   overlandTitle: 'Customs flows by land or pipeline, drawn between country anchor points (no route geometry)',
+  seaOrLandTitle:
+    "Trade between two mainland countries of the European Union in a cargo that Eurostat's port statistics do not cover: the arc joins the two countries and is not a route. The tonnage is the customs total for all modes. It is not in the seaborne totals.",
   gapTitle: 'Hidden as unreliable (the declared value does not fit the tonnage) or no customs record for that year',
   routesWidthTitle:
     "Freight routes have a fixed width: it does not show a volume. Benchmark routes are drawn thicker than the other routes, and the atlas's generated corridors (built from the customs pairs table, not market benchmarks) thinner still.",

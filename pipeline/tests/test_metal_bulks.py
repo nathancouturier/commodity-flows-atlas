@@ -289,9 +289,11 @@ class EngineTests(unittest.TestCase):
         ids = [r["id"] for r in gen if r["id"].startswith(tuple(f"gen-{g}-" for g in LANES))]
         self.assertTrue(1 <= len(ids) <= 10, ids)
         # the first package: the cap of 120, or the routes of the last release when they are more (they stay whatever the cap: generated_routes.select_group);
-        # + the 6 routes of package FNCB (ammonium nitrate with limestone, the two-nutrient compounds)
+        # + the routes of package FNCB (ammonium nitrate with limestone, the two-nutrient compounds): at most 6
         first = max(GR.TOTAL_CAP, len([i for i in GR.released_routes() if not GR.is_later_route(i)]))
-        self.assertEqual(len(gen), first + 20 + 10 + len(ids) + 6)
+        fncb = [r["id"] for r in gen if r["id"].startswith(("gen-ammonium-nitrate-limestone-", "gen-npk-two-nutrient-"))]
+        self.assertTrue(1 <= len(fncb) <= 6, fncb)
+        self.assertEqual(len(gen), first + 20 + 10 + len(ids) + len(fncb))
         self.assertEqual(len({r["id"] for r in routes}), len(routes))
 
 

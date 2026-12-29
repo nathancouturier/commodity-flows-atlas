@@ -20,6 +20,7 @@ for sub in ("trade", "freight", "commodities"):
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
 import comtrade_tin  # noqa: E402
+import eu_sea  # noqa: E402
 import modes as MD  # noqa: E402
 import us_lpg  # noqa: E402
 
@@ -180,9 +181,9 @@ class PartsOfAnEstimate(unittest.TestCase):
 
     def test_the_lane_file_carries_the_shares_the_footer_computes_its_two_parts_from(self):
         f = load("freight", "lanes", "lpg.json")
-        # the value part is 1.61 Mt of 129.65 Mt, 1.2%: the four-decimal shares of the latest year give it, the three-decimal ones of the year lists gave 1.3%
+        # the value part is 1.61 Mt of 129.46 Mt, 1.2%: the six-decimal shares of the latest year give it, those of three decimals and then of four gave 1.3%
         i = f["years"].index(f["y"])
-        self.assertAlmostEqual(f["est"] - f["estVol"], 0.0124, places=4)
+        self.assertAlmostEqual(f["est"] - f["estVol"], 0.01244, places=4)
         self.assertEqual(f"{(f['est'] - f['estVol']) * 100:.1f}", "1.2")
         note = f["yearNotes"][str(f["y"])]
         mt = float(re.search(r"from declared value \(([\d.]+) Mt\)", note).group(1))
@@ -330,27 +331,36 @@ class SeaShareOfAKnownSplit(unittest.TestCase):
     """A flow of mode mixed carries the share by sea (`seaShare`) only where the pairs file knows the split of its pair, and the share is the one its note prints."""
 
     def test_the_field_is_the_share_of_the_note_and_exists_only_for_a_pair_the_pairs_file_cuts(self):
-        seen = []
+        seen = {}
         for path in sorted(glob.glob(os.path.join(DATA, "commodities", "*.json"))):
             with open(path, encoding="utf-8") as fh:
                 doc = json.load(fh)
-            for f in (doc.get("flows") or []) if isinstance(doc, dict) else []:
-                group = f["lane"].split(":")[0] if f.get("lane") else None
+            if not isinstance(doc, dict):
+                continue
+            # the cargo group of a flow: that of its lane, else the one that the page's seaborne figure names
+            page = re.search(r"seaborne subset of BACI flows \(([\w-]+)\)", ((doc.get("summary") or {}).get("seaborne") or {}).get("n") or "")
+            for f in doc.get("flows") or []:
+                group = f["lane"].split(":")[0] if f.get("lane") else page.group(1) if page else None
                 rest = set()
                 if group and os.path.exists(os.path.join(DATA, "freight", "pairs", f"{group}.json")):
-                    rest = {(o, d) for o, d, _ in load("freight", "pairs", f"{group}.json").get("rest", [])}
+                    rest = {(o, d) for o, d, *_ in load("freight", "pairs", f"{group}.json").get("rest", [])}
                 cut = (f["o"], f["d"]) in rest
                 self.assertEqual("seaShare" in f, cut, f"{os.path.basename(path)} {f['o']}-{f['d']}")
                 if cut:
-                    seen.append((os.path.basename(path), f["o"], f["d"]))
+                    seen.setdefault(os.path.basename(path), []).append((f["o"], f["d"]))
                     self.assertEqual(f["mode"], "mixed")
-                    self.assertIn(f"{f['seaShare']:.0%} of the pair's", f["n"])  # the sentence of the split note
+                    # the sentence of the split note: the share of the pair for the customs offices' own split, that of the type of cargo for Eurostat's
+                    said = f"{f['seaShare']:.0%} of the " if eu_sea.applies(f["o"], f["d"]) else f"{f['seaShare']:.0%} of the pair's"
+                    self.assertIn(said, f["n"])
                     self.assertGreater(f["seaShare"], 0)
                     self.assertLess(f["seaShare"], 1)
-        self.assertEqual(seen, [("lpg.json", "USA", "MEX")])
+        self.assertEqual(seen.pop("lpg.json"), [("USA", "MEX")])
+        self.assertGreater(len(seen), 5)
+        self.assertEqual([p for ps in seen.values() for p in ps if not eu_sea.applies(*p)], [])  # every other one is two mainland countries of the EU
 
     def test_the_other_mixed_flows_have_no_share(self):
-        mixed = [f for f in load("commodities", "lpg.json")["flows"] if f.get("mode") == "mixed" and f["o"] != "USA"]
+        mixed = [f for f in load("commodities", "crude-oil.json")["flows"] if f.get("mode") == "mixed" and not eu_sea.applies(f["o"], f["d"])]
+        self.assertTrue(mixed)  # Russia to China, by pipeline and by sea
         self.assertTrue(all("seaShare" not in f for f in mixed))
 
 
@@ -375,7 +385,7 @@ class TheTwoBlocksOfACountryPage(unittest.TestCase):
         self.assertGreater(checked, 1000)
 
     def test_the_two_pages_of_the_lpg_pair_count_the_overland_part(self):
-        rest = {(o, d): kt for o, d, kt in load("freight", "pairs", "lpg.json")["rest"]}
+        rest = {(o, d): kt for o, d, kt, *_ in load("freight", "pairs", "lpg.json")["rest"]}
         kt = rest[("USA", "MEX")]
         usa = next(x for x in load("countries", "profiles", "USA.json")["freight"]["exports"] if x["g"] == "lpg")
         mex = next(x for x in load("countries", "profiles", "MEX.json")["freight"]["imports"] if x["g"] == "lpg")

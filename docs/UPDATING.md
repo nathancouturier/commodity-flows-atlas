@@ -284,6 +284,19 @@ download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
 
+**Before a new BACI year**, read Eurostat's port statistics again: they split the trade between two mainland countries of the European Union into sea and land
+(METHODOLOGY, section 3), and no job reads them.
+
+```bash
+.venv/bin/python pipeline/trade/eu_sea.py --fetch
+```
+
+It asks Eurostat for twenty tables, one request each, two seconds apart, into `raw/eurostat-maritime/` (not in git) and writes `pipeline/cache/eu_sea_t.csv`; it needs no
+key. The tables must hold the four quarters of the new BACI year: the file read on 29 December 2026 goes to 2025, so the BACI year 2025 can be built
+without it. A pair of a year that the cache lacks reads "sea or land not known". `build_lanes.py` then writes the shares (`pipeline/cache/eu_sea_share.csv`)
+from the customs tonnes. Commit the two caches with the lanes, and change the day of the reading in the registry entry `eurostat-maritime`
+(`pipeline/freight/sources_sea_split.json` and `data/sources.json`) and in METHODOLOGY. `pipeline/tests/test_eu_sea.py` checks the caches and the published files.
+
 After a new BACI year, download the matching December export file of the US Census Bureau (`EXDB<yy>12.ZIP`) into `raw/census/exdb<yy>12` (the archive and its
 unpacked folder `extracted`, with `EXP_DETL.txt` and `DOCUMENTATION__EXP_DETL.STR`) and run `.venv/bin/python -I pipeline/trade/us_crude_districts.py`, which
 rewrites `pipeline/cache/us_crude_districts.json` (crude oil exports by customs district). The name of the file and its year are typed by hand in

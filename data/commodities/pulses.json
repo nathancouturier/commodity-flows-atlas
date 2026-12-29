@@ -9,11 +9,11 @@
    "n": "dried pulses, shelled (HS 0713), BACI, gross weight"
   },
   "seaborne": {
-   "v": 18.47,
+   "v": 18.41,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (pulses) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.99 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (pulses) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.96 Mt whose split between sea and land is not known are not in it"
   }
  },
  "exports": {

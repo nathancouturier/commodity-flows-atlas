@@ -77,7 +77,7 @@ function laneLabel(lane: Lane, file: LaneFile, v: number | null, yr: number | nu
       : `<div class="num">No figure for ${shown}</div>`) +
     transit +
     `<div class="muted">${vessel}${fmt(lane.days)} days${via}</div>` +
-    `<div class="src-line">${esc(est ? (volSrc ? `${sourceLabel(volSrc)}, volume` : `${sourceLabel(file.s)}, declared value`) : sourceLabel(past ? file.s : lane.flow.s))} · ${esc(String(shown))}${edition}</div>`
+    `<div class="src-line">${esc(est ? (volSrc ? `${sourceLabel(volSrc)}, volume` : `${sourceLabel(file.s)}, declared value`) : lane.seaSrc ? `${sourceLabel(file.s)}; ${sourceLabel(lane.seaSrc)}` : sourceLabel(past ? file.s : lane.flow.s))} · ${esc(String(shown))}${edition}</div>`
   );
 }
 

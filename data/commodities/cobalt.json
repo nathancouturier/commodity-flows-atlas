@@ -23,11 +23,11 @@
    "n": "Gross weight of cobalt intermediate products and metal (ores are a small part): not comparable with mine production, which is in tonnes of contained cobalt."
   },
   "seaborne": {
-   "v": 712.6,
+   "v": 709.4,
    "u": "kt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (cobalt) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 5.71 kt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (cobalt) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 12.7 kt whose split between sea and land is not known are not in it"
   }
  },
  "kpis": {
@@ -766,7 +766,8 @@
    "s": "baci",
    "usd": 5732000,
    "uv": 2970,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "IDN",

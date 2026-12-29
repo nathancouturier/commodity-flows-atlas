@@ -6174,8 +6174,8 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "lpg",
-     "wheat"
+     "steel",
+     "lpg"
     ],
     "c": "FRA",
     "locode": "FRFOS",
@@ -6393,8 +6393,8 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "steel",
-     "refined-products"
+     "refined-products",
+     "thermal-coal"
     ],
     "c": "POL",
     "locode": "PLGDN",
@@ -7757,7 +7757,7 @@
     "k": [
      "wheat",
      "barley",
-     "corn"
+     "rapeseed"
     ],
     "c": "FRA",
     "locode": "FRURO",

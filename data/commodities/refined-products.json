@@ -16,11 +16,11 @@
    "n": "This ranks customs trade, not refinery output: countries that store, blend and re-export products may rank high, which the atlas does not measure."
   },
   "seaborne": {
-   "v": 960.59,
+   "v": 973.39,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (refined-products) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 55.4 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (refined-products) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 55.4 Mt whose split between sea and land is not known are not in it"
   }
  },
  "kpis": {
@@ -6210,7 +6210,9 @@
    "s": "baci",
    "usd": 12511646000,
    "uv": 734,
-   "mode": "land",
+   "mode": "mixed",
+   "seaShare": 0.15,
+   "n": "the figure is for all modes of transport, 2.48 Mt of it by sea. Eurostat's port statistics count 2.48 Mt of oil products by sea between the two countries in 2024, 15% of the 17.1 Mt in customs data; the rest went overland, or by sea through a port of a third country",
    "caveat": "hub-refined-products-nld"
   },
   {
@@ -6323,7 +6325,9 @@
    "s": "baci",
    "usd": 7289336000,
    "uv": 750,
-   "mode": "land",
+   "mode": "mixed",
+   "seaShare": 0.06,
+   "n": "the figure is for all modes of transport, 0.63 Mt of it by sea. Eurostat's port statistics count 627 kt of oil products by sea between the two countries in 2024, 6% of the 9.71 Mt in customs data; the rest went overland, or by sea through a port of a third country",
    "caveat": "hub-refined-products-bel"
   },
   {
@@ -6347,7 +6351,9 @@
    "s": "baci",
    "usd": 6396299000,
    "uv": 703,
-   "mode": "land",
+   "mode": "mixed",
+   "seaShare": 0.09,
+   "n": "the figure is for all modes of transport, 0.84 Mt of it by sea. Eurostat's port statistics count 845 kt of oil products by sea between the two countries in 2024, 9% of the 9.1 Mt in customs data; the rest went overland, or by sea through a port of a third country",
    "caveat": "hub-refined-products-nld"
   },
   {

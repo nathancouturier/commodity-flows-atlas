@@ -260,13 +260,15 @@ class F3FrenchGrainPorts(unittest.TestCase):
         self.assertIn(f"loads {tot['FRURO'] / 1000:.1f} Mt of French wheat, barley, corn, sorghum and rice by sea at Rouen, {tot['FRLPE'] / 1000:.1f} Mt at La Pallice and {tot['FRFOS'] / 1000:.1f} Mt at Fos", text)
         self.assertIn(f"moved the principal port of {moved} of the", text)
         self.assertIn(f"{kt / 1000:.2f} Mt in all", text)
-        n = {"FRURO": 0, "FRLPE": 0}
+        n, both = {"FRURO": 0, "FRLPE": 0}, 0
         for g in P_GRAIN:
             for lane in load(DATA, "freight", "lanes", g + ".json")["lanes"]:
                 if lane["id"].split(":")[1].startswith("FRA-") and lane["load"][0] in n:
                     n[lane["load"][0]] += 1
-        self.assertIn(f"(24 of the 24 lanes of French grain, oilseeds and meal that load at Rouen or La Pallice, {n['FRURO']} and {n['FRLPE']}, carry the other port as an option", text)
-        self.assertEqual(sum(n.values()), 24)
+                    both += set(n) <= {o["load"] for o in lane["opts"]} | set(lane["load"])
+        self.assertIn(f"({both} of the {sum(n.values())} lanes of French grain, oilseeds and meal that load at Rouen or La Pallice, {n['FRURO']} and {n['FRLPE']}, carry the other port as an option", text)
+        self.assertEqual(both, sum(n.values()))
+        self.assertGreater(both, 20)
 
 
 class F4TurkishScrap(unittest.TestCase):
@@ -318,8 +320,9 @@ class F4TurkishScrap(unittest.TestCase):
         self.assertIn("allocation", fr["note"])
 
 
-# the two fields of a hand-written route that follow the pairs: the largest pair as the Route finder runs it, and the share of the tonne-miles of its vessel class
-FOLLOW_THE_PAIRS = ("finder", "shareClass")
+# the fields of a hand-written route that follow the pairs: the largest pair as the Route finder runs it, the share of the tonne-miles of its vessel class, and the
+# tonnes of its corridor by year with their share of the seaborne trade of the cargo (test_the_shares_and_the_years_of_a_route_are_those_of_the_pairs_files adds them up again)
+FOLLOW_THE_PAIRS = ("finder", "shareClass", "shareCommodity", "shares", "shareNa", "history")
 
 
 def without(route, fields):
@@ -344,10 +347,12 @@ def _released_routes():
 
 class F5ReleasedRoutes(unittest.TestCase):
     # the generated routes of the twenty-second release that end, with the reason: the ports of the largest pair moved to another zone when they were read again on
-    # their own pages (December 2026), so the trade has a route under another id
-    ENDED = {
-        "gen-ferrous-scrap-us-gulf-med": "the customs of the United States load the scrap for Turkey first in the New York district: gen-ferrous-scrap-us-atlantic-med",
-        "gen-nickel-fe-sea-n-china": "the page of the port of Ningde names the ferro-nickel of Indonesia: gen-nickel-fe-sea-e-china",
+    # their own pages (December 2026), so the trade has a route under another id; or the mode of the pairs is no longer known
+    ENDED = {  # {released id: (why the corridor is gone, the corridor that the trade goes on under, None where no corridor took its place)}
+        "gen-ferrous-scrap-us-gulf-med": ("the customs of the United States load the scrap for Turkey first in the New York district", "gen-ferrous-scrap-us-atlantic-med"),
+        "gen-nickel-fe-sea-n-china": ("the page of the port of Ningde names the ferro-nickel of Indonesia", "gen-nickel-fe-sea-e-china"),
+        "gen-rapeseed-oil-nw-europe-nw-europe": ("between two mainland countries of the EU, no statistic says what part of the oil sails", "gen-rapeseed-oil-nw-europe-r-europe"),
+        "gen-ammonium-nitrate-limestone-baltic-r-europe": ("most of its pairs are two mainland countries of the EU, where no statistic says what part sails", None),
     }
 
     def test_every_released_route_is_there_but_those_that_ended_with_their_ports(self):
@@ -356,7 +361,8 @@ class F5ReleasedRoutes(unittest.TestCase):
             if rid in self.ENDED:
                 self.assertNotIn(rid, now, rid)
                 self.assertTrue(e["generated"], rid)
-                self.assertIn(self.ENDED[rid].rsplit(": ", 1)[1], now, rid)  # the trade goes on under another corridor
+                if self.ENDED[rid][1]:
+                    self.assertIn(self.ENDED[rid][1], now, rid)  # the trade goes on under another corridor
             else:
                 self.assertIn(rid, now, rid)
         self.assertEqual(set(self.ENDED) & set(_released_routes()), set(self.ENDED))
@@ -429,6 +435,35 @@ class F5ReleasedRoutes(unittest.TestCase):
                 self.assertEqual(" pair whose" in m.group(0), m.group(1) == "1", r["id"])
                 n += m.group(1) == "1"
         self.assertGreater(n, 5)
+
+    def test_the_shares_and_the_years_of_a_route_are_those_of_the_pairs_files(self):
+        """The tonnes of a corridor in the latest year are the sum of its seaborne pairs, and each share is that sum over the seaborne trade of the cargo."""
+        import build_freight as BF
+        cache = {}
+
+        def rows(g):
+            if g not in cache:
+                cache[g] = pairs(g)
+            return cache[g]
+        n = 0
+        for r in load(DATA, "freight", "routes.json"):
+            h = {x["y"]: x["v"] for x in r.get("history") or []}
+            if not r.get("corridor") or not h or "All modes" in (r.get("historyNote") or ""):
+                continue
+            seen = {(g, o, d): x["kt"] / 1e3 for c in r["corridor"] for g in BF.corridor_groups(c) for (o, d), x in rows(g)[0].items()
+                    if o in c["o"] and d in c["d"] and x["m"] in (0, 1)}
+            y = rows(BF.corridor_groups(r["corridor"][0])[0])[1]["y"]
+            self.assertAlmostEqual(h[y], sum(seen.values()), delta=0.012 + 0.0005 * len(seen), msg=r["id"])  # the files round each pair
+            for s in r.get("shares") or []:
+                groups = BF.corridor_groups(s)
+                total = sum(rows(g)[1]["seaborne"] for g in groups) / 1e3
+                ends = [c for c in r["corridor"] if (c["k"], c.get("g")) == (s["k"], s.get("g"))]
+                mt = sum(v for (g, o, d), v in seen.items() if g in groups and any(o in c["o"] and d in c["d"] for c in ends))
+                self.assertAlmostEqual(s["f"]["v"], 100 * mt / total, delta=0.06, msg=(r["id"], s["k"]))
+                printed = re.search(r" Mt of ([\d.,]+) Mt seaborne", s["f"]["n"]).group(1)
+                self.assertAlmostEqual(float(printed.replace(",", "")), total, delta=0.51 if total >= 10 else 0.051, msg=(r["id"], s["k"]))
+            n += 1
+        self.assertGreater(n, 250)
 
     def test_the_pairs_are_those_that_were_recorded(self):
         """The ports, class, distance, passages and tonnes of every pair are those of the files recorded with the twenty-third release, when every port was read

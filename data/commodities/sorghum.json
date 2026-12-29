@@ -23,11 +23,11 @@
    "n": "USDA PSD, Sorghum, sorghum exports, market year 2026/27, forecast (USDA report of December 2026); world = sum of reporting countries; EU counted as one entity (intra-EU trade excluded); local marketing years, which start in different months by country; on the trade-year basis (PSD 'TY Exports') the world total is 10.1 Mt"
   },
   "seaborne": {
-   "v": 9.54,
+   "v": 9.55,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (sorghum) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.10 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (sorghum) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.0158 Mt whose split between sea and land is not known are not in it"
   }
  },
  "production": {
@@ -1412,8 +1412,8 @@
    "usd": 21861000,
    "uv": 250,
    "mode": "mixed",
-   "lane": "sorghum:FRA-ESP",
-   "n": "customs total for all modes: this trade moves both by sea and overland and the split is not known"
+   "seaShare": 0.19,
+   "n": "the figure is for all modes of transport, 0.02 Mt of it by sea. Eurostat's port statistics count 552 kt of grain, oilseeds and pulses by sea between the two countries in 2024, 19% of the 2.88 Mt in customs data, and the share is given to each cargo of the type; the rest went overland, or by sea through a port of a third country"
   },
   {
    "o": "USA",

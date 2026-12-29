@@ -143,7 +143,44 @@ test('a valid folder passes and the command exits 0', () => {
 });
 rejects('a port index out of range', (d) => (d.pairs.rows[0][4] = 9), 'load = 9');
 rejects('a class index out of range', (d) => (d.pairs.rows[0][7] = 3), 'cls = 3');
-rejects('a mode out of range', (d) => (d.pairs.rows[0][3] = 4), 'm = 4');
+rejects('a mode out of range', (d) => (d.pairs.rows[0][3] = 5), 'm = 5');
+// ---- a pair that goes overland (3) or whose mode is not known (4) has no ship
+test('a pair whose sea or land is not known passes with no port, no distance and no lane', () => {
+  const { errors } = run((d) => (d.pairs.rows[1][3] = 4));
+  assert.deepEqual(errors, []);
+});
+for (const [mode, said] of [[3, 'overland'], [4, 'sea or land not known']])
+  for (const [col, v] of [[4, 0], [5, 1], [6, 120], [7, 0], [8, 1], [9, 1], [10, 4]])
+    rejects(`mode ${mode} with a value in column ${col}`, (d) => { d.pairs.rows[1][3] = mode; d.pairs.rows[1][col] = v; }, `mode ${mode} (${said}) and a route or a lane`);
+// ---- two mainland countries of the EU: the mode of Eurostat's port statistics, named in the file and on the lane
+const eu = (over = {}) => (d) => {
+  d.countries.push({ c: 'SWE' }, { c: 'DEU' });
+  d.sources = [...(d.sources ?? []), { id: 'baci' }, { id: 'wikipedia' }, { id: 'atlas' }, { id: 'eurostat-maritime' }];
+  d.pairs.ports.push(['AAAAS', 'S', 'SWE', 'z'], ['AAAAD', 'D', 'DEU', 'z']);
+  d.pairs.rows.push(['SWE', 'DEU', 100, 0, 2, 3, 389, 0, 0, 0, 4]);
+  d.pairs.seaborne = 1300;
+  d.pairs.seaSrc = 'eurostat-maritime';
+  d.pairs.rest = [['SWE', 'DEU', 40, 'eurostat-maritime']];
+  d.lane.ports.AAAAS = { id: 'AAAAS', name: 'S', c: 'SWE', at: [2, 2], zone: 'z', s: 'wikipedia', url: 'https://example.org' };
+  d.lane.ports.AAAAD = { id: 'AAAAD', name: 'D', c: 'DEU', at: [3, 3], zone: 'z', s: 'wikipedia', url: 'https://example.org' };
+  d.lane.lanes.push({ ...d.lane.lanes[0], id: 'coal:SWE-DEU', o: 'SWE', d: 'DEU', load: ['AAAAS'], discharge: ['AAAAD'], portBasis: 'single', opts: undefined, distanceNm: 389, via: [], viaAlt: [], flow: { v: 0.1, u: 'Mt', y: 2024, s: 'atlas', n: 'x' }, share: 0.01, hist: [0.1, 0.1], seaSrc: 'eurostat-maritime', ...over });
+};
+const euErrors = (mutate) => run(mutate).errors.filter((e) => /mainland countries|seaSrc|rest entry/.test(e));
+test('a lane by sea between two mainland countries of the EU passes with the source of its split', () => assert.deepEqual(euErrors(eu()), []));
+test('two mainland countries of the EU: every other way is refused', () => {
+  for (const [mutate, text] of [
+    [eu({ seaSrc: undefined }), 'seaSrc goes with a lane between two mainland countries of the EU'],
+    [eu({ seaSrc: 'nowhere' }), 'seaSrc "nowhere" is a source of sources.json'],
+    [eu({ histAll: true }), 'whose history is by sea'],
+    [(d) => { eu()(d); d.lane.lanes[0].seaSrc = 'eurostat-maritime'; }, 'seaSrc goes with a lane between two mainland countries of the EU'],
+    [(d) => { eu()(d); delete d.pairs.seaSrc; }, 'the file names no source for it'],
+    [(d) => { eu()(d); d.pairs.seaSrc = 'nowhere'; }, 'seaSrc "nowhere" is not in sources.json'],
+    [(d) => { eu()(d); d.pairs.rows[2][3] = 2; }, 'have the mode of Eurostat'],
+    [(d) => { eu()(d); d.pairs.rows[2][3] = 1; }, 'have the mode of Eurostat'],
+    [(d) => { eu()(d); d.pairs.rest = [['SWE', 'DEU', 40, 'nowhere']]; }, 'rest entry'],
+    [(d) => { eu()(d); d.pairs.rest = [['SWE', 'DEU', 40]]; }, 'rest entry'],
+  ]) assert.ok(euErrors(mutate).some((e) => e.includes(text)), text);
+});
 rejects('a mask wider than the gate list', (d) => (d.pairs.rows[0][8] = 8), 'via = 8');
 rejects('a row shorter than the columns', (d) => d.pairs.rows[0].pop(), 'values for 11 columns');
 rejects('bits of f above 5', (d) => (d.pairs.rows[0][10] = 64), 'f = 64');
@@ -152,13 +189,14 @@ test('a row added from a declaration, with its source, and a rest list pass', ()
   const { errors } = run((d) => {
     d.pairs.rows[1][10] = 16;
     d.pairs.added = { 'MNG-CHN': 'comtrade' };
-    d.pairs.rest = [['AUS', 'CHN', 300]];
+    d.pairs.rest = [['AUS', 'CHN', 300, 'census-exports']];
   });
   assert.deepEqual(errors, []);
 });
 rejects('a row flagged as added with no source', (d) => (d.pairs.rows[1][10] = 16), 'has no source in added');
 rejects('an added source for a row that is not flagged', (d) => (d.pairs.added = { 'MNG-CHN': 'comtrade' }), 'no flagged row for that pair');
-rejects('a rest entry for a pair with no row', (d) => (d.pairs.rest = [['AUS', 'MNG', 3]]), 'rest entry');
+rejects('a rest entry for a pair with no row', (d) => (d.pairs.rest = [['AUS', 'MNG', 3, 'census-exports']]), 'rest entry');
+rejects('a rest entry with no source of the split', (d) => (d.pairs.rest = [['AUS', 'CHN', 3]]), 'rest entry');
 // ---- the note of a ship type, written once on the passage (GV6D.1)
 const withTypeNote = (extra = {}) => (d) => {
   d.chokepoints[0].estimates = [{ k: 'coal', p: 'coal', f: { v: 1, u: '%', y: 2024, s: 'atlas', n: 'at least 1 Mt of 2 Mt of seaborne coal' }, mt: [1, 1] }];

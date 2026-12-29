@@ -69,9 +69,10 @@ class ModeTests(unittest.TestCase):
         self.assertMt("lng", "RUS", "CHN", 8.284, 0.01)
         for o, d in (("IRN", "TUR"), ("IRN", "IRQ"), ("MMR", "THA"), ("GBR", "IRL")):
             self.assertEqual(kind(o, d, "lng"), "land", (o, d))
-        # two coastal countries that are not land neighbours: never land
+        # two coastal countries that are not land neighbours: never land, except between two mainland countries of the European Union whose
+        # ports count no liquefied gas between them (Lithuania to Estonia: gas that crossed Latvia)
         for o, d in set(zip(y.o, y.d)):
-            if o in modes.NEIGHBOURS.get(d, ()) or not modes.coastal(o) or not modes.coastal(d):
+            if o in modes.NEIGHBOURS.get(d, ()) or not modes.coastal(o) or not modes.coastal(d) or modes.by_year(o, d):
                 continue
             self.assertNotEqual(kind(o, d, "lng"), "land", (o, d))
         self.assertLessEqual(y[y.kind == "land"].t.sum() / 1e6, 2.2)
@@ -79,11 +80,15 @@ class ModeTests(unittest.TestCase):
             s = df[(df.group == "lng") & (df.year == year) & df.kind.isin(["sea", "transit"])].t.sum() / 1e6
             self.assertAlmostEqual(s, expected, delta=3, msg=f"seaborne LNG {year}")
 
-    def test_M03_benelux_rhine_land(self):
-        for g, o, d, v in (("crude-oil", "NLD", "BEL", 29.52), ("refined-products", "NLD", "DEU", 17.06),
-                           ("wheat", "FRA", "BEL", 2.54), ("steel", "DEU", "POL", 3.03)):
+    def test_M03_benelux_and_the_rhine(self):
+        # Eurostat's port statistics decide between two mainland countries of the European Union (test_eu_sea.py)
+        for g, o, d, v in (("crude-oil", "NLD", "BEL", 29.52), ("steel", "DEU", "POL", 3.03), ("steel", "ITA", "DEU", 2.08)):
             self.assertEqual(kind(o, d, g), "land", (g, o, d))
             self.assertMt(g, o, d, v, 0.02)
+        for g, o, d, v, share in (("refined-products", "NLD", "DEU", 17.06, 0.146), ("wheat", "FRA", "BEL", 2.54, 0.024)):
+            self.assertEqual(kind(o, d, g), "mixed", (g, o, d))
+            self.assertMt(g, o, d, v, 0.02)
+            self.assertAlmostEqual(modes.known_split(o, d, g, 2024)[0], share, delta=0.001, msg=(g, o, d))
 
     def test_M04_russia_china_mixed(self):
         self.assertEqual(kind("RUS", "CHN", "crude-oil"), "mixed")
@@ -149,9 +154,12 @@ class ModeTests(unittest.TestCase):
         # + W3M1, see below; + 153.8 Mt of the ten groups of fertilisers and sulphur of package NC1
         # + 88.8 Mt sea and transit, 5.0 mixed and 38.6 land of the eight groups of grains, oilseeds and pulses of package NC2 (M-023)
         # + 142.9 Mt sea and transit, 0.3 mixed and 61.2 land of the nine groups of metal bulks of package NC3 (A-010)
-        self.assertAlmostEqual(tot.get("sea", 0) + tot.get("transit", 0), 7873 + 24 + 153.8 + 88.8 + 142.9, delta=40)
-        self.assertAlmostEqual(tot.get("mixed", 0), 309.8 + 5.0 + 0.3, delta=5)
-        self.assertAlmostEqual(tot.get("land", 0), 935 + 38.6 + 61.2, delta=40)
+        # the twenty-third release: the 346.5 Mt traded between two mainland countries of the European Union follow Eurostat's port statistics:
+        # 66.4 Mt by sea, 57.7 overland, 174.6 cut by a known share (mixed) and 47.8 of cargoes the statistics do not tell apart (unknown)
+        self.assertAlmostEqual(tot["sea"] + tot["transit"], 7873 + 24 + 153.8 + 88.8 + 142.9 - 58.0 - 1.4, delta=1)  # - 1.4: ore of Corumba for Uruguay, by barge
+        self.assertAlmostEqual(tot["mixed"], 309.8 + 5.0 + 0.3 + 169.1, delta=1)
+        self.assertAlmostEqual(tot["land"], 935 + 38.6 + 61.2 - 136.4 + 1.4, delta=1)
+        self.assertAlmostEqual(tot["unknown"], 47.8, delta=0.1)
         # 9,117.8 Mt before package W3M1, which adds 9.0 Mt of Chilean copper concentrate (clean.py rule 8) and the
         # groups nickel-fe (10.1 Mt) and spodumene (5.6 Mt); review GR1.1 takes 1.5 Mt of the Chilean estimate back
         # (Peru's unit value times Chile's usual ratio to it)
@@ -166,12 +174,12 @@ class ModeTests(unittest.TestCase):
         # the seventh release: cleaning rule 10 takes 4.05 Mt off the United States to Mexico LPG pair (9.33 Mt reported, 5.28 Mt) and rule 11 adds 0.08 Mt
         # of tin concentrate from Myanmar to China (test_w3a.py)
         self.assertAlmostEqual(tot.sum(), 9140.4 + 13.7 + 149.5 + 132.4 + 204.5 + 20.1 - 1.6 - 4.05 + 0.08, delta=1)
-        self.assertEqual(set(tot.index), {"sea", "transit", "mixed", "land"})
+        self.assertEqual(set(tot.index), {"sea", "transit", "mixed", "land", "unknown"})
 
     def test_M11_seaborne_by_group(self):
         y = frame()[lambda d: d.year == 2024]
         sb = y[y.kind.isin(["sea", "transit"])].groupby("group").t.sum() / 1e6
-        self.assertGreaterEqual(sb["iron-ore"], 1630)
+        self.assertGreaterEqual(sb["iron-ore"], 1629)  # 1,630 and more before Eurostat's port statistics took the overland part out of the trade between mainland EU countries
         self.assertTrue(365 <= sb["lng"] <= 375, sb["lng"])
         self.assertLessEqual(sb["wheat"], 170)
         self.assertLessEqual(sb["steel"], 290)
@@ -323,7 +331,9 @@ class ModeTests(unittest.TestCase):
         self.assertEqual(modes.mode_of("RUS", "CHN", "crude-oil").basis, "pair")
         self.assertEqual(modes.mode_of("MNG", "CHN", "coal").kind, "land")
         self.assertIn(modes.mode_of("IND", "CHN", "iron-ore").basis, ("pair", "flow", "product"))
-        self.assertEqual(modes.mode_of("BRA", "ARG", "iron-ore").kind, "land")
+        for d in ("ARG", "URY"):  # the ore of Corumba, by barge
+            self.assertEqual(modes.mode_of("BRA", d, "iron-ore").kind, "land")
+        self.assertEqual(modes.mode_of("BRA", "URY", "steel").kind, "sea")
 
     def test_places_extra_matches_adjacency(self):
         adj = load_json("pipeline", "cache", "adjacency.json")

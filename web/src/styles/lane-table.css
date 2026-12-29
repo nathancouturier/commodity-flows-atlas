@@ -15,6 +15,7 @@
 
 .badge-mode.mode-mixed { color: var(--freight-ink); border-style: dashed; border-color: var(--freight-line); }
 .badge-mode.mode-pipeline { color: var(--ink-1); }
+.badge-mode.mode-unknown { color: var(--ink-1); border-style: dashed; }
 .mode-via { color: var(--ink-2); }
 
 /* sort controls and rows of the lane table */

@@ -30,11 +30,11 @@
    "n": "CEPII BACI HS92 lithium carbonate, oxide and hydroxide (HS 283691, 282520), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 485.0,
+   "v": 482.8,
    "u": "kt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (lithium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country"
+   "n": "seaborne subset of BACI flows (lithium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 5.16 kt whose split between sea and land is not known are not in it"
   }
  },
  "production": {

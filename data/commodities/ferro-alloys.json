@@ -9,11 +9,11 @@
    "n": "ferro-chromium (HS 720241, 720249), BACI, gross weight"
   },
   "seaborne": {
-   "v": 5.3,
+   "v": 5.05,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (ferro-chromium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.0242 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (ferro-chromium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.35 Mt whose split between sea and land is not known are not in it"
   }
  },
  "kpis": {
@@ -3667,8 +3667,8 @@
    "s": "baci",
    "usd": 82041000,
    "uv": 1140,
-   "mode": "sea",
-   "lane": "ferro-chromium:FIN-SWE"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "KAZ",
@@ -3691,8 +3691,8 @@
    "s": "baci",
    "usd": 74069000,
    "uv": 1040,
-   "mode": "sea",
-   "lane": "ferro-chromium:FIN-NLD"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "KAZ",

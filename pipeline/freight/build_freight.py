@@ -198,19 +198,20 @@ def load_pairs(path=None):
             x["cls"] = classes[x["cls"]] if x["cls"] >= 0 else None
             rows.append(x)
         out[p["group"]] = {"k": p["k"], "y": p["y"], "seaborne": p["seaborne"] / 1e3, "rows": rows, "ports": p["ports"],
-                           "rest": {(o, d) for o, d, _ in p.get("rest", [])}}
+                           "rest": {(o, d) for o, d, *_ in p.get("rest", [])}}
     return out
 
 
 def frame():
-    """The cleaned customs frame of build_lanes.py with the mode of every pair (sea, transit, mixed or land)."""
+    """The cleaned customs frame of build_lanes.py with the mode of every pair (sea, transit, mixed, land or unknown), the pairs of two mainland
+    countries of the EU year by year (Eurostat's part by sea)."""
     df = pd.read_csv(os.path.join(BL.CACHE, "baci_flows.csv.gz"))
     df = BL.clean_baci(df[df["group"].isin(BL.GROUPS)]).reset_index(drop=True)
-    kinds = {}
-    for k in set(zip(df["o"], df["d"], df["group"])):
+    kinds, keys = {}, [(o, d, g, int(y) if BL.MD.by_year(o, d) else None) for o, d, g, y in zip(df["o"], df["d"], df["group"], df["year"])]
+    for k in set(keys):
         m = BL.MD.mode_of(*k)
         kinds[k] = m.kind if m else "land"
-    df["mode"] = [kinds[k] for k in zip(df["o"], df["d"], df["group"])]
+    df["mode"] = [kinds[k] for k in keys]
     return BL.split_known(df)
 
 

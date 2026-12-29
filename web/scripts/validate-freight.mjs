@@ -6,11 +6,13 @@
  *    exists) every port has an `s` (a source id, or null for a port of the older tables that no gateway row sources;
  *    those are counted in a warning), every `caveat` exists in caveats.json, an estimated flow carries the source id `atlas`;
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
- *    mode in 0..3, port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
+ *    mode in 0..4 (4: sea or land not known, never routed), port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
  *    (countries/index.json and places.json), bit 2 of `f` set exactly when the group's lane file has a main lane for the pair,
  *    sea and transit tonnes adding up to `seaborne` (within 0.1%), the optional `bases` and `notes` well formed, `f` below 64 (bit 4: a row
  *    added from the importer's own declaration, which `added` then names with its source id; bit 5: an estimate made from a volume),
- *    the optional `rest` (the overland part of a pair whose split by mode is known) naming pairs that have a row.
+ *    the optional `rest` (the part that did not go by sea, of a pair whose split by mode is known) naming pairs that have a row and the source of the split;
+ *  - two mainland countries of the European Union (EU_MAINLAND, the list of pipeline/trade/eu_sea.py): a lane or a sea row between them rests on Eurostat's port
+ *    statistics (`seaSrc` of the lane and of the pairs file), so that no ship is drawn for a trade whose mode is not known;
  *  - the header of every lane file names the month the pages of its ports were read (`portsRead`, "YYYY-MM": the constant of ports.py);
  *  - routes (freight/routes.json): unique ids, every passage named in `via` and `viaAlt` is a chokepoint; a generated corridor
  *    route (`generated`: id "gen-...", never a benchmark, source "atlas", a note that says how it was made, corridor entries
@@ -82,6 +84,9 @@ import { fileURLToPath } from 'node:url';
 const SETS = ['main', 'history'];
 const MODES = ['mixed'];
 const BASES = ['single', 'rule', 'measured', 'open'];
+/** The mainland countries of the European Union that have a coast (pipeline/trade/eu_sea.py, MAINLAND; the Python test of that module compares the two lists). */
+export const EU_MAINLAND = ['BEL', 'BGR', 'DEU', 'DNK', 'ESP', 'EST', 'FIN', 'FRA', 'GRC', 'HRV', 'ITA', 'LTU', 'LVA', 'NLD', 'POL', 'PRT', 'ROU', 'SVN', 'SWE'];
+const euPair = (o, d) => o !== d && EU_MAINLAND.includes(o) && EU_MAINLAND.includes(d);
 /** Why a port is used (pipeline/freight/ports.py, PUBLIC_BASES): the values of a pairs file's `bases` and of a lane file's port `basis`. */
 const PORT_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo', 'general port of the country', 'port not known'];
 /** An end that no page names a port for (ports.py, public_code): its code is this mark and the code of a point of the coast, its name says that the port is not known. */
@@ -267,7 +272,7 @@ export function validateFreight(root, errors) {
         const v = r[ix[c]];
         if (!Number.isInteger(v) || v < lo || v > hi) bad(file, `${at}: ${c} = ${v} is not an integer from ${lo} to ${hi}`);
       };
-      int('m', 0, 3);
+      int('m', 0, 4);
       int('load', -1, doc.ports.length - 1);
       int('dis', -1, doc.ports.length - 1);
       int('cls', -1, doc.classes.length - 1);
@@ -280,6 +285,11 @@ export function validateFreight(root, errors) {
       if (typeof r[ix.o] !== 'string' || typeof r[ix.d] !== 'string') bad(file, `${at}: origin and destination must be country codes`);
       else if (knownCountries) for (const c of [r[ix.o], r[ix.d]]) if (!knownCountries.has(c)) unknownCodes.add(c);
       if (r[ix.m] === 0 || r[ix.m] === 1) seaKt += typeof kt === 'number' ? kt : 0;
+      // a pair that goes overland, or whose mode is not known, has no ship: no port, no distance, no class, no passage, no lane
+      if ((r[ix.m] === 3 || r[ix.m] === 4) && (r[ix.load] !== -1 || r[ix.dis] !== -1 || r[ix.nm] !== 0 || r[ix.cls] !== -1 || r[ix.via] !== 0 || r[ix.alt] !== 0 || Number(r[ix.f]) & 4))
+        bad(file, `${at}: mode ${r[ix.m]} (${r[ix.m] === 3 ? 'overland' : 'sea or land not known'}) and a route or a lane`);
+      if (euPair(r[ix.o], r[ix.d]) && ![0, 3, 4].includes(r[ix.m])) bad(file, `${at}: two mainland countries of the EU have the mode of Eurostat's port statistics (0, 3 or 4), not ${r[ix.m]}`);
+      if (euPair(r[ix.o], r[ix.d]) && r[ix.m] === 0 && !doc.seaSrc) bad(file, `${at}: by sea between two mainland countries of the EU, and the file names no source for it (seaSrc)`);
     }
     for (const c of unknownCodes) bad(file, `country code "${c}" is not in countries/index.json or places.json`);
     // the shares are taken over `seaborne`: it must be the tonnes of the sea and transit rows. `seaborne` is the unrounded
@@ -303,8 +313,9 @@ export function validateFreight(root, errors) {
     if (doc.rest !== undefined) {
       const keys = new Set(doc.rows.map((r) => `${r?.[ix.o]}-${r?.[ix.d]}`));
       if (!Array.isArray(doc.rest)) bad(file, 'rest is not a list');
-      else for (const x of doc.rest) if (!Array.isArray(x) || x.length !== 3 || !keys.has(`${x[0]}-${x[1]}`) || typeof x[2] !== 'number' || !(x[2] >= 0)) bad(file, `rest entry ${JSON.stringify(x)} is not [origin, destination, kt] of a pair that has a row`);
+      else for (const x of doc.rest) if (!Array.isArray(x) || x.length !== 4 || !keys.has(`${x[0]}-${x[1]}`) || typeof x[2] !== 'number' || !(x[2] >= 0) || (registryIds ? !registryIds.has(x[3]) : typeof x[3] !== 'string')) bad(file, `rest entry ${JSON.stringify(x)} is not [origin, destination, kt, source of the split] of a pair that has a row`);
     }
+    if (doc.seaSrc !== undefined && registryIds && !registryIds.has(doc.seaSrc)) bad(file, `seaSrc "${doc.seaSrc}" is not in sources.json`);
     pairDocs.set(f.replace(/\.json$/, ''), { file, doc, ix });
     if (errors.length > 200) return;
   }
@@ -393,6 +404,9 @@ export function validateFreight(root, errors) {
       for (const t of [lane.transit, lane.transit2]) if (t && (!PORT_BASES.includes(t.basis) || t.basis === UNKNOWN_BASIS)) bad(file, `${at}: the transit port's basis "${t.basis}" is not one of a named port`);
       for (const t of [lane.transit, lane.transit2]) if (t?.read !== undefined && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(t.read) || t.read === doc.portsRead)) bad(file, `${at}: the transit port's read "${t.read}" is not a month (YYYY-MM) other than the file's portsRead`);
       if (lane.caveat !== undefined && !(caveats && lane.caveat in caveats)) bad(file, `${at}: caveat "${lane.caveat}" is not in freight/caveats.json`);
+      // two mainland countries of the EU: the flow and the history of the lane are the part by sea of Eurostat's port statistics
+      if (euPair(lane.o, lane.d) !== (lane.seaSrc !== undefined)) bad(file, `${at}: seaSrc goes with a lane between two mainland countries of the EU, and with no other`);
+      if (lane.seaSrc !== undefined && ((registryIds && !registryIds.has(lane.seaSrc)) || lane.histAll || lane.mode !== undefined || lane.transit)) bad(file, `${at}: seaSrc "${lane.seaSrc}" is a source of sources.json, on a sea lane whose history is by sea`);
       if (lane.flow?.est && lane.flow.s !== 'atlas') bad(file, `${at}: an estimated flow must carry the source id "atlas", not "${lane.flow.s}"`);
     }
   }

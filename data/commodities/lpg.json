@@ -23,11 +23,11 @@
    "n": "CEPII BACI HS92 LPG: propane and butanes (HS 271112, 271113), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 5% of world tonnage estimated: 4% from the volume in the United States' own export statistics, 1% from value where missing or inconsistent"
   },
   "seaborne": {
-   "v": 129.65,
+   "v": 129.46,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (lpg) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.42 Mt that move both by sea and overland (split not known) are not in it; 4% of this tonnage is an Atlas estimate: 3% from a volume in the United States' own export statistics, 1% from value; 2024 includes 3.81 Mt from the United States to Mexico, read as sea (split by mode known for 2024 only: the earlier years hold the pair in the mixed series)"
+   "n": "seaborne subset of BACI flows (lpg) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.44 Mt whose split between sea and land is not known are not in it; 4% of this tonnage is an Atlas estimate: 3% from a volume in the United States' own export statistics, 1% from value; 2024 includes 3.81 Mt from the United States to Mexico, read as sea (split by mode known for 2024 only: the earlier years hold the pair in the mixed series)"
   }
  },
  "consumption": {

@@ -504,7 +504,7 @@ class Flows(unittest.TestCase):
         for cid in commodities():
             for f in commodity(cid).get("flows", []):
                 if "mode" in f:
-                    self.assertIn(f["mode"], ("sea", "land", "mixed", "pipeline"), (cid, f["o"], f["d"]))
+                    self.assertIn(f["mode"], ("sea", "land", "mixed", "pipeline", "unknown"), (cid, f["o"], f["d"]))
                 if "transit" in f:
                     self.assertEqual(f["mode"], "sea", (cid, f["o"], f["d"]))
                     self.assertEqual(set(f["transit"]) - {"url"}, {"port", "c", "s"})

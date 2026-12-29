@@ -1,5 +1,5 @@
 """
-The mode of a trade flow: sea, transit (sea through a foreign port), mixed (sea and overland, split not known) or land.
+The mode of a trade flow: sea, transit (sea through a foreign port), mixed (sea and overland), land, or unknown (sea or land not known).
 
     modes.mode_of(o, d, group, year=None) -> Mode(kind, basis, note, url)   None when the group has no cargo family
                                                                           (gold, silver, PGM)
@@ -7,18 +7,21 @@ The mode of a trade flow: sea, transit (sea through a foreign port), mixed (sea 
 The rules apply in this order and the first that matches wins (PLAN.md 2.1):
   1. FLOW_OVERRIDES   single flows, keyed by (group, origin, destination)
   2. pseudo-places    an end such as "Asia, not specified" is seaborne by assumption and is never routed
-  3. LNG              product rule: sea between coastal countries; between land neighbours only when the exporter has
+  3. European Union   two mainland countries of the EU with a coast: Eurostat's port statistics give the part by sea of each year, for the
+                      cargoes that have a type of their own there (pipeline/trade/eu_sea.py): sea, land, or mixed with the share by sea,
+                      cut in two like KNOWN_SPLIT. The other cargoes are "unknown" (sea or land not known) and are never routed
+  4. LNG              product rule: sea between coastal countries; between land neighbours only when the exporter has
                       a liquefaction terminal and the importer a regasification terminal, else pipeline gas declared
                       as LNG (land)
-  4. MIXED            ordered country pairs whose cargo family moves both by sea and overland (KNOWN_SPLIT: the share by sea of a
+  5. MIXED            ordered country pairs whose cargo family moves both by sea and overland (KNOWN_SPLIT: the share by sea of a
                       pair-year that a source measures; mode_of() then gives it, and the builders cut the pair's row in two)
-  5. land neighbours  mainland border: land, unless the pair is in SEA_NEIGHBOURS for the cargo family
-  6. sea outlet       a landlocked exporter in SEA_OUTLET for the group: transit, to a coastal or a landlocked buyer
+  6. land neighbours  mainland border: land, unless the pair is in SEA_NEIGHBOURS for the cargo family
+  7. sea outlet       a landlocked exporter in SEA_OUTLET for the group: transit, to a coastal or a landlocked buyer
                       (Kazakh crude to Austria leaves by the CPC pipeline and sails), unless the buyer is landlocked and
                       in one of its overland blocs (land)
-  7. two landlocked   land
-  8. one landlocked   transit when the two countries share no overland bloc (BLOCS), else land
-  9. default          sea
+  8. two landlocked   land
+  9. one landlocked   transit when the two countries share no overland bloc (BLOCS), else land
+  10. default         sea
 
 Every list entry (SEA_NEIGHBOURS, LAND_NOTES, MIXED, SEA_OUTLET, BLOCS, FLOW_OVERRIDES) is an Atlas assumption: it
 carries a reason and, where a page was read, its URL (Wikipedia, read on 22 November 2026), returned as Mode.url. An
@@ -38,6 +41,7 @@ from collections import namedtuple
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
+import eu_sea  # noqa: E402  (the tonnage by sea between two mainland countries of the EU: the cache of Eurostat's port statistics)
 import us_lpg  # noqa: E402  (the share by vessel of the pair United States to Mexico: the cache of the Census Bureau's export file)
 
 # share: for a mixed pair-year whose split a source measures (KNOWN_SPLIT), the share of its tonnage that went by sea
@@ -178,10 +182,15 @@ FLOW_OVERRIDES = {
         "Corumba ore goes down the Paraguay-Parana waterway on barges to Argentina; the atlas draws no ocean lane for it",
         "https://en.wikipedia.org/wiki/Paran%C3%A1%E2%80%93Paraguay_Waterway",
     ),
+    ("iron-ore", "BRA", "URY"): FlowOverride(
+        "land",
+        "Corumba ore goes down the Paraguay-Parana waterway on barges to Nueva Palmira in Uruguay, where it is loaded on ships for other countries",
+        "https://www.semadesc.ms.gov.br/hidrovia-viabiliza-exportacao-de-minerio-conecta-ms-ao-uruguai-e-garante-desenvolvimento-regional",
+    ),
     # LNG Mozambique to South Africa: the LNG rule (LNG_PIPELINE) reads it as pipeline gas.
 }
 
-# ------------------------------------------------------------------ 5. neighbours whose trade sails
+# ------------------------------------------------------------------ 6. neighbours whose trade sails
 # unordered pair -> families ("*" = every family). Pairs that share a land border but trade by sea.
 _SEA_PAIRS = [
     # kept from the previous list, for every family
@@ -207,7 +216,6 @@ _SEA_PAIRS = [
     (("CHN", "PAK"), ALL, "Karakoram border with a single pass; trade sails from Chinese ports to Karachi"),
     (("COL", "PAN"), ALL, "No road crosses the Darien gap; Colombian crude sails to Panama"),
     (("NOR", "FIN"), ALL, "Far-north border with few crossings; crude and LNG sail from Norwegian terminals"),
-    (("SWE", "FIN"), ALL, "Iron ore and products sail across the Gulf of Bothnia from Lulea and Swedish ports"),
     (("BRA", "COL"), ALL, "Amazon border with no road trade; coal sails from the Colombian Caribbean coast"),
     (("BRA", "PER"), ALL, "Amazon border with no road trade; Peruvian cargo sails from Pacific ports"),
     (("BRA", "VEN"), ALL, "Jungle border; Venezuelan cargo sails from Caribbean ports"),
@@ -220,8 +228,6 @@ _SEA_PAIRS = [
     (("CHN", "HKG"), ALL, "Hong Kong is a port; trade with mainland China moves by sea and river"),
     # narrowed to the cargo that sails
     (("USA", "MEX"), {"crude"}, "Mexican crude sails to US Gulf refineries; other cargo is mixed or overland (see MIXED)"),
-    (("ESP", "FRA"), {"crude", "products", "lpg"}, "Liquid cargo sails between ports of the two coasts; grain is mixed (see MIXED)"),
-    (("ESP", "PRT"), {"crude", "products", "lpg"}, "Liquid cargo sails between ports; other cargo is overland"),
 ]
 SEA_NEIGHBOURS = {
     _pair(*e[0]): Entry(ALL if e[1] == ALL else frozenset(e[1]), e[2], e[3] if len(e) > 3 else None) for e in _SEA_PAIRS
@@ -230,10 +236,6 @@ SEA_NEIGHBOURS = {
 # Land neighbours whose overland route has a note (returned as the Mode note): pairs that were "sea" in the previous
 # list (audit entries C-004, SOFT-05, MET-02), and pairs whose trade is partly or newly overland.
 LAND_NOTES = {
-    _pair("NLD", "BEL"): Entry(ALL, "Rotterdam-Antwerp pipeline (RAPL) and Scheldt barges"),
-    _pair("NLD", "DEU"): Entry(ALL, "Rhine barges and the RRP and RMR pipelines"),
-    _pair("FRA", "BEL"): Entry(ALL, "Barge, rail and road across a short land border"),
-    _pair("DEU", "POL"): Entry(ALL, "Rail, road and Oder barges"),
     _pair("CAN", "USA"): Entry(
         frozenset({"crude", "products"}),
         "Pipelines and rail across the border; the Trans Mountain pipeline also feeds tankers at its Westridge terminal "
@@ -248,7 +250,7 @@ LAND_NOTES = {
     ),
 }
 
-# ------------------------------------------------------------------ 4. mixed pairs
+# ------------------------------------------------------------------ 5. mixed pairs
 # ordered (exporter, importer) -> cargo families that move both by sea and overland; the atlas has no source for the split
 _MIXED = [
     (("RUS", "CHN"), {"crude", "products", "lpg", "drybulk", "fert", "metal", "grain", "vegoil"},
@@ -258,14 +260,23 @@ _MIXED = [
     (("USA", "MEX"), {"products", "lpg", "grain", "vegoil", "fert"},
      "Rail, truck and pipeline across the border, and Gulf ports; the split is not known", None),
     (("MEX", "USA"), {"products", "lpg"}, "Pipeline, rail and truck across the border, and Gulf and Pacific ports; the split is not known", None),
-    (("ESP", "FRA"), {"grain"}, "Road and rail through the Pyrenees, and sea from Spanish to French ports; the split is not known", None),
-    (("FRA", "ESP"), {"grain"}, "Road and rail through the Pyrenees, and sea from French to Spanish ports; the split is not known", None),
 ]
 MIXED = {e[0]: Entry(frozenset(e[1]), e[2], e[3]) for e in _MIXED}
 
+# ------------------------------------------------------------------ 3. two mainland countries of the European Union
+# kind -> the note of the mode. A cargo that Eurostat's port statistics count by sea in part is cut in two by the builders (known_split).
+EU_NOTE = {
+    "sea": "Eurostat's port statistics count at least the customs tonnage between the ports of the two countries",
+    "land": "Eurostat's port statistics count no tonnage between the ports of the two countries",
+    "mixed": "Eurostat's port statistics count part of the tonnage between the ports of the two countries",
+    "unknown": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries",
+}
+
+
 # ------------------------------------------------------------------ 4b. mixed pairs whose split a source measures
 # (group, exporter, importer) -> (country key of the cache of us_lpg.py, what the share is, source id of the figure). The year is that of
-# the source's file (us_lpg.load()["census"]["year"]): the other years of the pair stay mixed, split not known.
+# the source's file (us_lpg.load()["census"]["year"]): the other years of the pair stay mixed, split not known. For two mainland countries
+# of the EU the key is the pair and Eurostat's type of cargo, and every year has its own share.
 KnownSplit = namedtuple("KnownSplit", "key what source url")
 KNOWN_SPLIT = {
     ("lpg", "USA", "MEX"): KnownSplit(
@@ -277,6 +288,12 @@ KNOWN_SPLIT = {
 
 def known_split(o, d, group, year):
     """(share by sea, KnownSplit) of a pair-year whose split a source measures, else None."""
+    eu = eu_sea.split(o, d, group, year)
+    if eu:
+        if eu.kind != "mixed":
+            return None
+        typ = eu_sea.TYPE_OF[group]
+        return eu.share, KnownSplit((o, d, typ), eu_sea.TYPES[typ][0], eu_sea.SOURCE_ID, eu_sea.URL)
     k = KNOWN_SPLIT.get((group, o, d))
     if k is None or year != us_lpg.load()["census"]["year"]:
         return None
@@ -305,15 +322,28 @@ def other_years(group, o, d, year):
             f"{_years_text(est)}; in none of those years is the split by mode known")
 
 
+def _tonnes(t):
+    """1,926,000 -> "1.93 Mt"; 553,000 -> "553 kt"; 310 -> "under 1 kt"."""
+    return f"{t / 1e6:.3g} Mt" if t >= 999.5e3 else f"{t / 1e3:,.0f} kt" if t >= 1e3 else "under 1 kt"
+
+
 def split_note(share, k, year, total, pair):
     """The sentence of the lane, the page and the notes for a pair-year whose split is known; total: the pair's tonnage in all modes, as text;
     pair: (group, exporter, importer)."""
+    if k.source == eu_sea.SOURCE_ID:
+        s = eu_sea.split(pair[1], pair[2], pair[0], year)
+        several = len(eu_sea.TYPES[k.key[2]][1]) > 1
+        port = eu_sea.THROUGH.get((k.key[0], k.key[2]))
+        return (f"Eurostat's port statistics count {_tonnes(s.sea_t)} of {k.what} by sea between the two countries in {year}"
+                + (f" ({port[2]} included)" if port else "")
+                + f", {share:.0%} of the {_tonnes(s.trade_t)} in customs data" + (", and the share is given to each cargo of the type" if several else "")
+                + "; the rest went overland, or by sea through a port of a third country")
     return (f"In {year}, {share:.0%} of the pair's {total} in all modes went by sea: {k.what}. {other_years(*pair, year)}")
 
 
-# ------------------------------------------------------------------ 7. landlocked ends
+# ------------------------------------------------------------------ 7 to 9. landlocked ends
 # landlocked exporter -> groups that it ships by sea through a foreign port, also to a coastal buyer of its own bloc and to
-# a landlocked buyer outside its blocs; neighbours (rule 5) and landlocked buyers of its blocs stay land (rule 6)
+# a landlocked buyer outside its blocs; neighbours (rule 6) and landlocked buyers of its blocs stay land (rule 7)
 SEA_OUTLET = {
     "KAZ": Entry(frozenset({"crude-oil"}), "Kazakh crude leaves by the CPC pipeline to the Novorossiysk marine terminal, where tankers load",
                  "https://en.wikipedia.org/wiki/Caspian_Pipeline_Consortium"),
@@ -371,12 +401,18 @@ def coastal(c):
     return c in COASTAL
 
 
+def by_year(o, d):
+    """Whether the mode of the pair is that of one year (two mainland countries of the EU): a caller that reads a series asks year by year."""
+    return eu_sea.applies(o, d)
+
+
 def _in(entry, family):
     return entry.families == ALL or family in entry.families
 
 
 def mode_of(o, d, group, year=None):
-    """year (optional): LNG terminals of the layer count only from their opening year."""
+    """year (optional): LNG terminals of the layer count only from their opening year, and two mainland countries of the EU have the split of
+    that year (without it, that of the last year of the customs file)."""
     fam = FAMILY.get(group)
     if fam is None:
         return None
@@ -385,6 +421,9 @@ def mode_of(o, d, group, year=None):
         return Mode(ov.kind, "flow", ov.reason, ov.url)
     if o in PSEUDO or d in PSEUDO:
         return Mode("sea", "default", "country not specified in customs data: seaborne by assumption, not routed")
+    eu = eu_sea.split(o, d, group, year)
+    if eu:
+        return Mode(eu.kind, "eurostat", EU_NOTE[eu.kind], eu_sea.URL, eu.share if eu.kind == "mixed" else None)
     pair = _pair(o, d)
     neighbours = d in NEIGHBOURS.get(o, ()) and pair not in OVERSEAS_BORDERS
     lo, ld = not coastal(o), not coastal(d)

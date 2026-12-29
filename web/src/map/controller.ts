@@ -28,6 +28,8 @@ export interface LineFeatureProps {
   kind: 'lane' | 'route' | 'pipeline' | 'alt' | 'land';
   /** destination country selected by a click on an overland / pipeline arc */
   to?: string;
+  /** an arc of a flow whose mode, sea or land, is not known */
+  unknown?: true;
   /** softer dashed line (overland / pipeline arcs) */
   soft?: boolean;
   dim?: boolean;
@@ -425,7 +427,7 @@ export function setLineSet(key: string, features: Feature<LineString, LineFeatur
     (m.getSource(`ls-${key}`) as GeoJSONSource).setData(fc);
     const kind = key === 'lanes' ? 'lane' : key === 'routes' ? 'route' : 'land';
     // peek: a layer module calls this inside its effect, which must not depend on the counts it writes
-    lineCounts.value = { ...lineCounts.peek(), [key]: { n: distinctLines(features, kind), stamp: lineStamp.peek()[key] ?? 0 } };
+    lineCounts.value = { ...lineCounts.peek(), [key]: { n: distinctLines(features, kind), stamp: lineStamp.peek()[key] ?? 0, ...(key === 'land' ? { unknown: distinctLines(features.filter((f) => f.properties.unknown), kind) } : {}) } };
     // feature ids are re-assigned: drop any stale hover tooltip from the previous data
     if (lineHover()) {
       hoverLayers.clear();

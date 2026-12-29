@@ -14,7 +14,8 @@ Outputs
   data/freight/caveats.json          caveat texts of the active entries of pipeline/trade/caveats.py
   data/freight/zones.json            freight zones and their gateways (pipeline/freight/gateways/)
   pipeline/cache/sea_flows.csv.gz    seaborne pairs of every year (mode sea or transit)
-  pipeline/cache/mixed_flows.csv.gz  pairs that move both by sea and overland (split not known)
+  pipeline/cache/mixed_flows.csv.gz  pairs whose split between sea and land is not known (mode mixed or unknown)
+  pipeline/cache/eu_sea_share.csv    two mainland countries of the EU: tonnes by sea (Eurostat) and customs tonnes, by type of cargo and year
   pipeline/cache/seaborne_totals.json  seaborne, mixed and all-modes tonnage per group and year
   pipeline/cache/trade_checks.json   findings of the checks (single writer; build_freight.py adds K9)
   pipeline/cache/route_cache.json    plans of every routed pair (no geometry), versioned (routing.VERSION)
@@ -23,7 +24,7 @@ Outputs
 Method (METHODOLOGY.md, sections 1 to 3; trade-engine plan, sections 2.1 to 2.8):
   * clean() repairs the customs table (pipeline/trade/clean.py); a tonnage estimated from value is an
     Atlas estimate (source id "atlas") wherever it is shown on its own.
-  * modes.mode_of() classes every pair: sea, transit (sea through a foreign port), mixed or land.
+  * modes.mode_of() classes every pair: sea, transit (sea through a foreign port), mixed, land or unknown (sea or land not known: no lane).
   * ports.assign() gives the gateways of a pair per cargo family and coast; a landlocked end (or a coast with no
     port of its own) uses its sourced transit port (gateways/energy.py TRANSIT), at either end or both, or the pair
     is "sea, not routed". Each port is published with its basis (ports.basis_of) and the source of that cargo's row.
@@ -54,6 +55,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "trade"))
 import caveats as CV  # noqa: E402
 import checks as K  # noqa: E402
 import comtrade_tin  # noqa: E402  (the rows that clean.py rule 11 adds, and their source id)
+import eu_sea  # noqa: E402  (the split by sea and by land of the pairs of two mainland countries of the EU)
 import us_lpg  # noqa: E402  (the volumes behind rule 10 of clean.py, and the words that say what is and is not known of them)
 sys.path.insert(0, os.path.join(HERE, ".."))
 from common import constants as CN  # noqa: E402  (the Earth radius and the nautical mile, with the page that gives each)
@@ -180,7 +182,7 @@ FLOOR = {"coffee": 0.02, "cocoa": 0.02, "cotton": 0.02, "nickel-int": 0.02, "cop
          "sunflower-seed": 0.01, "rapeseed-oil": 0.01,
          # the ferro-alloys (A-010) trade in parcels of a few thousand tonnes: ferro-manganese and silico-manganese (1.6 and 2.7 Mt by sea over
          # 146 and 217 pairs) and ferro-silicon (1.8 Mt over 266 pairs) kept 39%, 45% and 31% of their seaborne tonnes in the main set at the
-         # default floor; ferro-silicon, more scattered, needs a lower floor than the other two. The other ferro-alloys (0.58 Mt over 396 sea and transit pairs, seven
+         # default floor; ferro-silicon, more scattered, needs a lower floor than the other two. The other ferro-alloys (0.53 Mt over 338 sea and transit pairs, seven
          # codes of different alloys) reach no coverage at a floor that leaves a readable set: they have tables and no lanes
          "ferro-manganese": 0.02, "silico-manganese": 0.02, "ferro-silicon": 0.005}
 FLOOR_DEFAULT = 0.05
@@ -221,7 +223,7 @@ EST_NOTE_MIN = 0.005  # a year whose seaborne total is at least this share Atlas
 MIN_NM = 50  # a route shorter than this is not drawn (same port area)
 
 # pairs table: m codes and f bits (plan 2.3)
-M_CODE = {"sea": 0, "transit": 1, "mixed": 2, "land": 3}
+M_CODE = {"sea": 0, "transit": 1, "mixed": 2, "land": 3, "unknown": 4}
 F_EST, F_CAVEAT, F_LANE, F_CHECK, F_ADDED, F_VOLUME = 1, 2, 4, 8, 16, 32
 # F_ADDED: the row is added from the importer's own declaration (clean.py rule 11); F_VOLUME: with F_EST, the tonnage is made from a volume (rule 10), not from the declared value
 PAIR_CHECKS = ("K2", "K8")  # checks whose finding on a pair of the latest year sets bit 3
@@ -396,15 +398,15 @@ def mode_of(o, d, group):
 
 
 def split_known(df):
-    """A pair-year of mode "mixed" whose split a source measures (modes.KNOWN_SPLIT) becomes two rows: its tonnage by sea (mode "sea",
+    """A pair-year of mode "mixed" whose split a source measures (modes.known_split) becomes two rows: its tonnage by sea (mode "sea",
     `split` = "sea", the lane and the seaborne totals read it) and the rest (mode "land", `split` = "rest"), each with its share of the
     declared value. The two rows add up to the pair's tonnage, so every total over all modes stays as it was. The rows of the other
     pair-years are untouched (`split` empty). The checks of K and the caveats read the frame before this cut."""
     df = df.assign(split="", t_all=float("nan"), sea_share=float("nan"))
     if df["mode"].eq("mixed").any():
         keys = [(o, d, g, int(y)) for o, d, g, y in zip(df["o"], df["d"], df["group"], df["year"])]
-        sh = pd.Series([MD.known_split(o, d, g, y)[0] if m == "mixed" and MD.known_split(o, d, g, y) else None
-                        for (o, d, g, y), m in zip(keys, df["mode"])], index=df.index, dtype=float)
+        known = [MD.known_split(*k) if m == "mixed" else None for k, m in zip(keys, df["mode"])]
+        sh = pd.Series([k[0] if k else None for k in known], index=df.index, dtype=float)
         hit = sh.notna()
         if hit.any():
             sea, rest = df[hit].copy(), df[hit].copy()
@@ -694,7 +696,7 @@ def flow_notes(r, kind, pc, f2, pipelines=()):
     if r is not None and (r.imputed or r.flag == "added"):
         out.append(r.enote)
     if r is not None and getattr(r, "split", "") == "sea":
-        out.append("The tonnage of this lane is its share by sea. " + MD.split_note(r.sea_share, MD.known_split(r.o, r.d, r.group, int(r.year))[1],
+        out.append("The tonnage of this lane is the part by sea. " + MD.split_note(r.sea_share, MD.known_split(r.o, r.d, r.group, int(r.year))[1],
                                                                                    int(r.year), _mt(r.t_all / 1e6), (r.group, r.o, r.d)))
     if kind == "mixed":
         out.append("Customs total for all modes: this trade moves both by sea and overland and the split is not known"
@@ -714,8 +716,10 @@ def main():
     print("tonnage estimated from value:", int(df["imputed"].sum()), "flows")
     customs = customs_frame(df)  # the file as CEPII BACI has it, for the checks (rule 11 of clean.py adds rows from another source)
     df = df.reset_index(drop=True)
+    # two mainland countries of the EU: Eurostat's tonnage by sea over the customs tonnage of the type, before any mode is asked
+    print("pairs of two mainland EU countries, type and year, with the split written:", eu_sea.write_shares(df))
 
-    # mode of every pair in every year (an LNG terminal counts from its opening year)
+    # mode of every pair in every year (an LNG terminal counts from its opening year; two mainland EU countries have the split of the year)
     mcache = {}
 
     def kind_of(o, d, group, year):
@@ -731,7 +735,7 @@ def main():
     latest = int(df["year"].max())
     years = list(range(LATEST_MIN_YEAR, latest + 1))
     sea = df[df["mode"].isin(["sea", "transit"])]
-    mixed = df[df["mode"] == "mixed"]
+    mixed = df[df["mode"].isin(["mixed", "unknown"])]  # the split between sea and land is not known: in no seaborne total
     cols = ["year", "group", "o", "d", "t", "imputed", "mode"]
     # mtime 0: the gzip header carries no clock time, so an unchanged frame gives an unchanged file
     gz = {"method": "gzip", "mtime": 0}
@@ -834,9 +838,12 @@ def main():
                     hist_t[(r.o, r.d)], hist_y[(r.o, r.d)] = r.t, y
 
         def lane_kind(o, d):
-            """Mode of a lane: that of the latest year, or of its history year when the pair has no seaborne row then."""
-            k = kind_of(o, d, group, latest)
-            return k if k != "land" or (o, d) not in hist_y else kind_of(o, d, group, hist_y[(o, d)])
+            """Mode of a lane: that of the latest year, or of its history year when the pair has no seaborne row then. A pair cut by
+            split_known is a sea lane: its tonnage is the part by sea."""
+            y = latest
+            if (o, d) in hist_y and kind_of(o, d, group, latest) in ("land", "unknown"):
+                y = hist_y[(o, d)]
+            return "sea" if MD.known_split(o, d, group, y) else kind_of(o, d, group, y)
 
         for (o, d), t in sorted(hist_t.items(), key=lambda x: (-x[1], x[0])):
             rec = routed.get((o, d))
@@ -851,9 +858,10 @@ def main():
         for (o, d), lset in [(k, "main") for k in main + mixed_l] + [(k, "history") for k in history]:
             rec = routed[(o, d)]
             r_latest = rows.get((o, d, latest))
-            # a pair cut by split_known is a sea lane in the year of the split: its tonnage is the share by sea
-            kind = "sea" if r_latest is not None and r_latest.split == "sea" else lane_kind(o, d)
-            vlat = float(r_latest.t) if r_latest is not None else 0.0
+            kind = lane_kind(o, d)
+            # two mainland countries of the EU: the split is known year by year, so the lane's history is by sea like its flow
+            eu = eu_sea.applies(o, d)
+            vlat = float(r_latest.t) if r_latest is not None and not (eu and r_latest.mode in ("land", "unknown")) else 0.0
             a, b = rec["at"][rec["opts"][0][0]], rec["at"][rec["opts"][0][1]]
             s = plan_summary(a, b, rec["classes"], geometry=True)
             speed = VR.speed(rec["classes"][0])
@@ -862,11 +870,16 @@ def main():
             tonnes = [(float(x.t_all) if x.split == "sea" else float(x.t)) / 1e6 if x is not None else 0.0 for x in series]
             values = [(float(x.usd) / x.sea_share if x.split == "sea" else float(x.usd)) if x is not None else 0.0 for x in series]
             hflags = [x.flag if x is not None else "" for x in series]
+            if eu:
+                tonnes = [0.0 if x is None or x.mode == "land" else None if x.mode == "unknown" else float(x.t) / 1e6 for x in series]
+                values = [float(x.usd) if x is not None else 0.0 for x in series]
             if first:
                 tonnes = [None if y < first[0] else t for y, t in zip(years, tonnes)]
             hist, marks = history_flags(tonnes, values, hflags)
             if first:
                 marks.update({i: "nodata" for i, y in enumerate(years) if y < first[0]})
+            if eu:
+                marks.update({i: "nodata" for i, x in enumerate(series) if x is not None and x.mode == "unknown"})
             flags, notes = {}, {}
             for i, code in marks.items():
                 flags[str(years[i])] = code
@@ -875,6 +888,8 @@ def main():
                     notes[str(years[i])] = x.enote
                 elif code == "nodata" and first and years[i] < first[0]:
                     notes[str(years[i])] = f"{years[i]}: no figure, the reading of the customs code starts in {first[0]} (see the lane note)"
+                elif code == "nodata" and eu and x is not None:
+                    notes[str(years[i])] = f"{years[i]}: sea or land not known, Eurostat's port statistics have no figure for this cargo"
                 elif code == "nodata":
                     notes[str(years[i])] = f"No customs record for {years[i]}"
                 elif code == "suspect" and x is not None:
@@ -890,6 +905,8 @@ def main():
             est = bool(r_latest is not None and r_latest.imputed)
             if est:
                 flow["s"], flow["est"] = "atlas", True
+            elif eu and r_latest is not None and r_latest.split == "sea":
+                flow["s"] = "atlas"  # the customs tonnage times the share by sea of Eurostat's port statistics: the note gives both
             fn = flow_notes(r_latest, kind, pair_check.get((group, o, d)), k2.get((group, o, d, latest)),
                             pipelines_on(o, d, group) if kind == "mixed" else ())
             if group in EST_GROUP:
@@ -947,7 +964,9 @@ def main():
                 # the years estimated from a volume (not the declared value), and the source of each volume: the chart's source line names them
                 lane["histVolume"] = vol_years
                 lane["histSrc"] = {y: us_lpg.SOURCE_ID[us_lpg.estimate(d, int(y))["source"]] for y in vol_years}
-            if r_latest is not None and r_latest.split == "sea":
+            if eu:
+                lane["seaSrc"] = eu_sea.SOURCE_ID  # the flow and the history are the part by sea of each year, from this source and the customs file
+            elif r_latest is not None and r_latest.split == "sea":
                 lane["histAll"] = True  # the history is the pair in all modes: the lane's own tonnage is its share by sea
             hn = hist_note({k: v for k, v in flags.items() if v != "kept" and not (first and int(k) < first[0])}, years,
                            {str(y) for y, x in zip(years, series) if x is not None and x.flag == "est-volume"})
@@ -1025,7 +1044,7 @@ def main():
         for (o_, d_), z in add.groupby(["o", "d"], sort=True):
             for r in z.itertuples():
                 # the seaborne figure holds the row only when the pair is by sea: an overland pair is in the all-modes total, and the note says so
-                where = {"land": "overland", "mixed": "sea and overland, split not known"}.get(r.mode)
+                where = {"land": "overland", "mixed": "sea and overland, split not known", "unknown": "sea or land not known"}.get(r.mode)
                 c_ = customs[(customs["group"] == group) & (customs["o"] == o_) & (customs["d"] == d_) & (customs["year"] == r.year)]["t"]
                 txt =((f"All modes: includes {K._name(o_)} to {K._name(d_)}, {_mt(r.t / 1e6)} ({where}: not in the seaborne figure)" if where
                         else f"Includes {K._name(o_)} to {K._name(d_)}, {_mt(r.t / 1e6)}")
@@ -1037,7 +1056,7 @@ def main():
                 yn[str(int(r.year))] = (yn[str(int(r.year))] + ". " if str(int(r.year)) in yn else "") + txt
         # a pair whose split by mode is known for some years only (split_known) enters the seaborne series in those years: said once, for the table and the figure
         brk = []
-        for (o_, d_), z in g[g["split"] == "sea"].groupby(["o", "d"], sort=True):
+        for (o_, d_), z in g[(g["split"] == "sea") & ~(g["o"].isin(eu_sea.MAINLAND) & g["d"].isin(eu_sea.MAINLAND))].groupby(["o", "d"], sort=True):
             ys_ = sorted(int(y) for y in z["year"])
             tl = float(z[z["year"] == ys_[-1]]["t"].sum())
             brk.append(f"{ys_[-1]} includes {_mt(tl / 1e6)} from {K._name(o_)} to {K._name(d_)}, read as sea (split by mode known "
@@ -1071,10 +1090,10 @@ def main():
             "mixed": [None if first and y < first[0] else float(f"{mtot.get((group, y), 0) / div:.3g}") for y in years],
             "world": [None if first and y < first[0] else round(world.get((group, y), 0) / div, nt) for y in years],
             "yearNotes": dict(sorted(yn.items())),
-            "est": round(est_t / tot_latest, 4),
+            "est": round(est_t / tot_latest, 6),  # six decimals: the page prints the difference of the two shares of the latest year as well
             "estY": est_y,
             # the part of the estimated tonnes that is made from a volume in the United States' own export statistics, not from the declared value
-            **({"estVol": round(estv_t / tot_latest, 4), "estVolY": [None if v is None else e for v, e in zip(est_y, estv_y)]} if estv_t > 0 else {}),
+            **({"estVol": round(estv_t / tot_latest, 6), "estVolY": [None if v is None else e for v, e in zip(est_y, estv_y)]} if estv_t > 0 else {}),
             **({"breakNote": "; ".join(brk)} if brk else {}),
             "coverage": {"lanes": len(main), "share": round(main_t / tot_latest, 4)},
             "rest": [{"o": o, "v": round(v / div, nd), "n": n, **({"est": float(f"{e / div:.3g}")} if e > 0 else {})}
@@ -1092,9 +1111,9 @@ def main():
         added = {}  # the pairs added from another source than the customs file: "<o>-<d>" -> source id
         for r in gy.itertuples(index=False):
             if r.split == "rest":
-                rest_rows.append([r.o, r.d, kt(r.t)])
+                rest_rows.append([r.o, r.d, kt(r.t), MD.known_split(r.o, r.d, group, latest)[1].source])
                 continue
-            rec = routed.get((r.o, r.d)) if r.mode != "land" else None
+            rec = routed.get((r.o, r.d)) if r.mode not in ("land", "unknown") else None
             f = (F_EST if r.imputed else 0) | (F_VOLUME if r.imputed and r.flag == "est-volume" else 0) | (F_CAVEAT if CV.lookup(active, group, r.o, r.d) else 0)
             f |= (F_LANE if (r.o, r.d) in lane_pairs else 0) | (F_CHECK if (group, r.o, r.d) in pair_check else 0)
             if r.flag == "added":
@@ -1150,8 +1169,11 @@ def main():
             "gates": gates,
             "cols": ["o", "d", "kt", "m", "load", "dis", "nm", "cls", "via", "alt", "f"],
             "rows": prow,
-            # a pair whose split by mode is known has its row for the part by sea; the rest of its tonnage went overland (the file's country pages count it so)
+            # a pair whose split by mode is known has its row for the part by sea; the rest did not go by sea between the two countries (the country pages count it
+            # as land), with the source of the split
             **({"rest": rest_rows} if rest_rows else {}),
+            # the source of the split of two mainland EU countries (their rows above), when the file has one
+            **({"seaSrc": eu_sea.SOURCE_ID} if group in eu_sea.TYPE_OF and any(eu_sea.applies(r[0], r[1]) for r in prow) else {}),
             "notes": pnotes,
             # the rows that the atlas adds from the importer's own declaration (bit 4 of `f`): the source of each, which is not the file's
             **({"added": added} if added else {}),
@@ -1161,7 +1183,7 @@ def main():
         write_json(os.path.join(PAIRS_OUT, f"{group}.json"), pdoc)
         n_main = len(main)
         print(f"{group:18s} main={n_main:3d} mixed={len(mixed_l):2d} history={len(history):2d} seaborne {latest}={sea_tot[latest] / 1e6:8.1f} Mt  "
-              f"covered={main_t / tot_latest:.1%}  pairs={len(prow)}  not routed={sum(1 for k in why if kind_of(k[0], k[1], group, latest) != 'mixed')}  "
+              f"covered={main_t / tot_latest:.1%}  pairs={len(prow)}  not routed={sum(1 for k in why if kind_of(k[0], k[1], group, latest) != 'mixed' or MD.known_split(k[0], k[1], group, latest))}  "
               f"{time.time() - t_group:.0f}s", flush=True)
         save_geom_cache()
         RT._routes.clear()  # in-process memo of raw routes: the plans are in the caches

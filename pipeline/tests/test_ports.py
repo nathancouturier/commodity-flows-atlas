@@ -307,6 +307,17 @@ class G03(unittest.TestCase):
                 seen += 1
         self.assertGreater(seen, 150)
 
+    def test_the_methodology_counts_the_measured_lanes_of_the_files(self):
+        n = two = 0
+        for name in os.listdir(os.path.join(ROOT, "data", "freight", "lanes")):
+            with open(os.path.join(ROOT, "data", "freight", "lanes", name), encoding="utf-8") as f:
+                for lane in json.load(f)["lanes"]:
+                    if lane.get("portBasis") == "measured":
+                        n += 1
+                        two += len({lane["load"][0], *(o["load"] for o in lane.get("opts") or [] if o["w"] is not None)}) > 1
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            self.assertIn(f"(basis `measured`: {n} lanes, {two} of them with two ports)", " ".join(f.read().split()))
+
     def test_soybeans_for_china_stay_on_the_gulf(self):
         a = ports.assign("USA", "CHN", "soybeans")
         self.assertEqual(ports.zone_of(a.main.load), "us-gulf")

@@ -112,7 +112,8 @@ class Selection(unittest.TestCase):
             f = lane_file(g)
             cov = f["coverage"]["share"]
             s = sum(ln["flow"]["v"] for ln in main_lanes(g) if ln.get("mode") != "mixed") / seaborne(g)
-            self.assertAlmostEqual(cov, s, delta=0.002, msg=g)
+            # the seaborne total of the file is printed with two decimals: on a group of 1.3 Mt the rounding alone moves the share by 0.003
+            self.assertAlmostEqual(cov, s, delta=max(0.002, 0.006 / seaborne(g)), msg=g)
             if cov < want.get(g, 0.63):
                 low[g] = round(cov, 3)
         self.assertEqual(low, {}, "groups below their coverage floor")
@@ -179,20 +180,32 @@ class Selection(unittest.TestCase):
         """B3: a released main lane stays in the main set while its pair is a routed seaborne pair at or above the floor, whatever the cap (the pair
         that moved from the mixed lanes to the sea lanes had pushed lpg:QAT-PHL out of the 80 of the LPG cap)."""
         import build_lanes as BL
+        import eu_sea
         ENDED_SINCE_RELEASE = {  # {lane id: why its pair no longer qualifies}
             "refined-products:SGP-MYS": "the pages read in December 2026 name Pengerang, across the strait from Singapore: a route under 50 nm is not drawn",
             "silico-manganese:NOR-ESP": "the port read for Norway is Kvinesdal, and the general port of Spain is on its other coast: not routed (COAST_CHECK)",
         }
-        n = 0
+
+        def ended_by_the_port_statistics(g, o, d):
+            """Release 23: between two mainland countries of the EU the mode is read in Eurostat's port statistics. The pair went overland, its mode is not known,
+            or its part by sea is under the floor of the group."""
+            if not eu_sea.applies(o, d):
+                return False
+            r = row(g, o, d)
+            return r["m"] in (3, 4) or (r["m"] == 0 and r["kt"] / 1e3 < FLOOR.get(g, 0.05) and any(x[:2] == [o, d] for x in pairs_file(g).get("rest", [])))
+
+        n = ended = 0
         for g in groups():
             ids = {ln["id"] for ln in main_lanes(g)}
             for od in BL.released_main_lanes(g):
                 n += 1
-                if f"{g}:{od}" not in ENDED_SINCE_RELEASE:
-                    self.assertIn(f"{g}:{od}", ids, f"{g}:{od}")
-                else:
+                if f"{g}:{od}" in ENDED_SINCE_RELEASE:
                     self.assertNotIn(f"{g}:{od}", ids, "a lane that is drawn again leaves the list")
+                elif f"{g}:{od}" not in ids:
+                    self.assertTrue(ended_by_the_port_statistics(g, *od.split("-")), f"{g}:{od}")
+                    ended += 1
         self.assertGreater(n, 3000)
+        self.assertLess(ended, 0.04 * n, "the port statistics of the EU end a small part of the lanes")
         self.assertIn("lpg:QAT-PHL", {ln["id"] for ln in main_lanes("lpg")})
 
     def test_S07c_select_main(self):
@@ -215,7 +228,7 @@ class Selection(unittest.TestCase):
         # package NC2 added eight groups of grains, oilseeds and pulses: 3,317 / 469 / 57
         self.assertTrue(3500 <= main <= 3800, main)  # 3,317 before the nine groups of metal bulks of package NC3 (A-010)
         self.assertTrue(520 <= hist_ <= 640, hist_)  # 469 before the nine groups of metal bulks of package NC3 (A-010)
-        self.assertTrue(50 <= mixed <= 65, mixed)
+        self.assertTrue(45 <= mixed <= 65, mixed)  # 57 until the port statistics of the EU split the pairs between two mainland countries (release 23), then 48
 
 
 @need_build
@@ -278,7 +291,7 @@ class Pairs(unittest.TestCase):
             gz += len(gzip.compress(b, 9))
             big = max(big, len(b))
         print(f"\nP05: pairs folder {raw / 1024:.0f} KB raw, {gz / 1024:.0f} KB gzip, largest file {big / 1024:.0f} KB")
-        self.assertLessEqual(raw, 1.75 * 1024 * 1024)  # 1.5 MB before package NC2 added eight groups (1.6 MB with them)
+        self.assertLessEqual(raw, 1.8 * 1024 * 1024)  # 1.5 MB before package NC2 added eight groups (1.6 MB with them); 1.75 MB with the overland part of the EU's pairs and its source
         self.assertLessEqual(big, 230 * 1024)
         self.assertLessEqual(gz, 640 * 1024)  # 380 KB before package L1 added eight groups (406 KB with them), 466 KB with the ten groups of package NC1, 519 KB with the eight of NC2, 570 KB with the nine of NC3
 
@@ -293,7 +306,9 @@ class Pairs(unittest.TestCase):
             for r in p["rows"]:
                 self.assertTrue(-1 <= r[4] < n and -1 <= r[5] < n and -1 <= r[7] < nc, r)
                 self.assertTrue(0 <= r[8] < top and 0 <= r[9] < top, r)
-                self.assertIn(r[3], (0, 1, 2, 3), r)
+                self.assertIn(r[3], (0, 1, 2, 3, 4), r)
+                if r[3] in (3, 4):  # overland, or sea or land not known (two mainland countries of the EU): no port and no route
+                    self.assertEqual((r[4], r[5], r[6]), (-1, -1, 0), r)
                 self.assertEqual(r[8] & r[9], 0, r)
 
     def test_P07_main_lanes_match_their_rows(self):
@@ -334,12 +349,21 @@ class ModeLanes(unittest.TestCase):
         self.assertAlmostEqual(ln["flow"]["v"], 35.243, delta=0.01)
 
     def test_M03_land_pairs(self):
-        for g, o, d, kt in (("crude-oil", "NLD", "BEL", 29520), ("refined-products", "NLD", "DEU", 17060),
-                            ("wheat", "FRA", "BEL", 2540), ("steel", "DEU", "POL", 3030)):
+        for g, o, d, kt in (("crude-oil", "NLD", "BEL", 29520), ("steel", "DEU", "POL", 3030), ("steel", "ITA", "DEU", 2077)):
             r = row(g, o, d)
             self.assertEqual(r["m"], 3, (g, o, d))
             self.assertAlmostEqual(r["kt"], kt, delta=20, msg=(g, o, d))
             self.assertIsNone(lane(f"{g}:{o}-{d}"))
+
+    def test_M03b_the_part_by_sea_between_two_countries_of_the_EU(self):
+        """The row of a pair that the port statistics cut in two is the part by sea; the rest is overland, with the source of the split."""
+        for g, o, d, sea, kt in (("refined-products", "NLD", "DEU", 2482, 17060), ("wheat", "FRA", "BEL", 60, 2540)):
+            r = row(g, o, d)
+            self.assertEqual(r["m"], 0, (g, o, d))
+            self.assertAlmostEqual(r["kt"], sea, delta=20, msg=(g, o, d))
+            rest = [x for x in pairs_file(g)["rest"] if x[:2] == [o, d]]
+            self.assertEqual([x[3] for x in rest], ["eurostat-maritime"], (g, o, d))
+            self.assertAlmostEqual(r["kt"] + rest[0][2], kt, delta=20, msg=(g, o, d))
 
     def test_M04_mixed_lanes(self):
         for lid, v in (("crude-oil:RUS-CHN", 108.47), ("coal:RUS-CHN", 95.07)):
@@ -580,6 +604,9 @@ class CustomsLanes(unittest.TestCase):
                 if x["flow"].get("est") or g in BL.EST_GROUP:
                     self.assertEqual(x["flow"]["s"], "atlas", x["id"])
                     self.assertTrue(x["flow"]["n"].startswith("Atlas estimate"), x["id"])
+                elif x["flow"]["s"] == "atlas":  # the part by sea that a statistic gives: two sources, so the figure is the atlas's and its note says how it is made
+                    self.assertIn("seaSrc", x, x["id"])
+                    self.assertIn("The tonnage of this lane is the part by sea", x["flow"]["n"], x["id"])
                 else:
                     self.assertEqual(x["flow"]["s"], "baci", x["id"])
 
@@ -838,8 +865,11 @@ class ReviewGE5(unittest.TestCase):
         f = lane_file("lng")
         for y in (2008, 2010, 2019, 2024):
             q = z[z.year == y]
-            kinds = [modes.mode_of(o, d, "lng", y).kind for o, d in zip(q.o, q.d)]
-            s = q.t[[k in ("sea", "transit") for k in kinds]].sum() / 1e6
+            s = 0
+            for o, d, t in zip(q.o, q.d, q.t):
+                cut = modes.known_split(o, d, "lng", y)  # two mainland countries of the EU: the part by sea of the port statistics
+                s += t * cut[0] if cut else t if modes.mode_of(o, d, "lng", y).kind in ("sea", "transit") else 0
+            s /= 1e6
             self.assertAlmostEqual(f["seaborne"][f["years"].index(y)], s, delta=0.01, msg=y)
 
     def test_F2_pairs_ports_carry_their_basis(self):

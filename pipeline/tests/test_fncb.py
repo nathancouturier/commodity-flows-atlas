@@ -120,7 +120,6 @@ RELEASED_ESTIMATES = {
 # under the floor of the estimates (1 Mt, or 2% of the group)
 MOVED_ESTIMATES = {
     ("bosphorus", "alumina"): "the alumina of Russia lands at Vanino, on the Pacific, or in the Gulf of Finland, not at Novorossiysk",
-    ("suez", "alumina"): "the same alumina, from Indonesia and India",
     ("lombok", "alumina"): "the same alumina, from Indonesia",
     ("sunda", "alumina"): "the same alumina, from Indonesia",
     ("bosphorus", "bauxite"): "the bauxite of Turkey loads at Gulluk, on the Aegean, not at Samsun",
@@ -128,6 +127,14 @@ MOVED_ESTIMATES = {
     ("hormuz", "coal"): "the coal of the United Arab Emirates lands at Fujairah, outside the strait",
     ("korea-strait", "nickel-ore"): "the nickel ore of New Caledonia lands at Gwangyang, not at Pohang",
     ("panama", "cotton"): "the cotton of the United States for China and Vietnam loads at Los Angeles, in the customs record",
+    # two mainland countries of the European Union whose trade in the metal no port statistic splits: sea or land not known, so no ship and no passage
+    ("bosphorus", "copper-refined"): "refined copper between mainland countries of the European Union",
+    ("danish-straits", "aluminium"): "aluminium between mainland countries of the European Union",
+    ("danish-straits", "copper-refined"): "refined copper between mainland countries of the European Union",
+    ("danish-straits", "lead-metal"): "lead metal between mainland countries of the European Union",
+    ("danish-straits", "rare-earths"): "rare earths between mainland countries of the European Union",
+    ("danish-straits", "zinc-metal"): "zinc metal between mainland countries of the European Union",
+    ("dover", "lead-metal"): "lead metal between mainland countries of the European Union",
 }
 
 
@@ -191,7 +198,8 @@ class B1CapAgainstPortWatch(unittest.TestCase):
     def test_the_passages_and_types_above_the_threshold(self):
         """The passages and vessel types above PW_NEAR of PortWatch's volume in the files, and the regime of each. The ports read again in December 2026
         took the tankers of Hormuz and of Panama under the threshold and the dry bulk of Panama above it (the soybeans and the sorghum of the United
-        States for China load on the Gulf coast in the customs records)."""
+        States for China load on the Gulf coast in the customs records). The split of the trade between mainland countries of the European Union took the
+        dry bulk of the Bosphorus under it too (172 against 203 Mt)."""
         import build_freight as BF
         alerts = load(DATA, "freight", "alerts.json")
         chk = {c["id"]: c for c in load(DATA, "freight", "chokepoints.json")}
@@ -203,7 +211,7 @@ class B1CapAgainstPortWatch(unittest.TestCase):
                     got[(r["chokepoint"], r["type"])] = BF.cap_regime(r["value"], r["reference"], BF.alert_reason(alerts, r["chokepoint"], r["year"]))
         self.assertEqual(got, {("bab-el-mandeb", "dry"): "none", ("suez", "dry"): "none", ("bab-el-mandeb", "tanker"): "none",
                                ("suez", "tanker"): "none", ("bab-el-mandeb", "cargo"): "none", ("gibraltar", "dry"): "whole",
-                               ("bosphorus", "dry"): "whole", ("torres", "tanker"): "whole", ("panama", "dry"): "whole",
+                               ("torres", "tanker"): "whole", ("panama", "dry"): "whole",
                                ("makassar", "dry"): "whole", ("lombok", "dry"): "whole"})
 
     def test_the_four_released_estimates_that_exceeded_their_ship_type(self):
@@ -683,11 +691,15 @@ class B6MixedKeepsThreeDigits(unittest.TestCase):
                     self.assertEqual(float(f"{v:.3g}"), v, (os.path.basename(f), v))
         self.assertGreater(n, 100)
 
-    def test_dap_mixed_24_kt_reads_0_0238(self):
-        """GNC1.9: 23,849 t of DAP from the United States to Mexico read "Plus 0.020 Mt"."""
+    def test_dap_with_the_split_not_known_keeps_three_digits(self):
+        """GNC1.9: 23,849 t of DAP from the United States to Mexico read "Plus 0.020 Mt". Since the twenty-third release the series also counts the pairs of
+        two mainland countries of the EU whose mode is not known."""
         d = load(DATA, "freight", "lanes", "dap.json")
         self.assertEqual(d["unit"], "Mt")
-        self.assertEqual(d["mixed"][d["years"].index(2024)], 0.0238)
+        rows = [r for r in load(DATA, "freight", "pairs", "dap.json")["rows"] if r[3] in (2, 4)]
+        self.assertIn(["USA", "MEX", 23.8, 2], [r[:4] for r in rows])
+        self.assertEqual(d["mixed"][d["years"].index(2024)], 0.307)
+        self.assertAlmostEqual(sum(r[2] for r in rows), 307, delta=1)
 
 
 if __name__ == "__main__":

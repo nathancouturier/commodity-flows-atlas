@@ -133,9 +133,12 @@ export interface Plan {
 export interface Entry {
   n: number;
   stamp: number;
+  /** of the set `land`: the flows whose mode, sea or land, is not known */
+  unknown?: number;
 }
 
-export type Counts = Partial<Record<LineKey, number | null>>;
+/** `unknown`: of the flows of `land`, those whose mode is not known (none when the caller does not say). */
+export type Counts = Partial<Record<LineKey, number | null>> & { unknown?: number };
 
 /**
  * The part of the view that each line set depends on: the signals that the effect of `map/modules/lanes.ts` reads
@@ -204,6 +207,7 @@ const flowNeeds = (b: ViewFacts): LineKey[] => (landDrawn(b) ? ['lanes', 'land']
 
 const LANE_WORD = 'seaborne lane';
 const LAND_WORD = 'overland or pipeline flow';
+const UNKNOWN_WORD = ['flow with sea or land not known', 'flows with sea or land not known'] as const;
 
 const sameColourOf = (b: ViewFacts) => b.colour != null && b.colour.metric === b.measure && b.colour.commodity === b.commodityName;
 
@@ -248,14 +252,20 @@ const end = (s: string) => (s.endsWith('.') ? s : `${s}.`);
 /** "a, b and c" */
 const list = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? ''));
 
+/** The arcs in words: the overland or pipeline flows, then those whose mode is not known, each when there are any. */
+function landWords(land: number | null, unknown = 0): string[] {
+  if (land == null) return [];
+  return [...(land > unknown ? [n(land - unknown, LAND_WORD)] : []), ...(unknown > 0 ? [n(unknown, ...UNKNOWN_WORD)] : [])];
+}
+
 /**
- * What a sentence and the map's description call the lines the Legend names "Seaborne lanes" and "Overland / pipeline": the
- * seaborne lanes always (when counted), the overland or pipeline flows when there are any. '' when the lanes were not counted.
+ * What a sentence and the map's description call the lines the Legend names "Seaborne lanes", "Overland / pipeline" and "Sea or land
+ * not known": the seaborne lanes always (when counted), the others when there are any. '' when the lanes were not counted.
  */
-function flowWords(lanes: number | null, land: number | null): string[] {
+function flowWords(lanes: number | null, land: number | null, unknown = 0): string[] {
   const out: string[] = [];
   if (lanes != null) out.push(n(lanes, LANE_WORD));
-  if (land != null && land > 0) out.push(n(land, LAND_WORD));
+  out.push(...landWords(land, unknown));
   return out;
 }
 
@@ -271,6 +281,7 @@ export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): strin
   const lanes = whole.lanes ?? null;
   const routes = whole.routes ?? null;
   const land = whole.land ?? null;
+  const unknown = land == null ? 0 : (whole.unknown ?? 0);
   switch (p.kind) {
     case 'vessels':
       return `Routes by vessel class: ${b.vesselNames.join(', ')}.${routes != null ? ` ${n(routes, 'route')} shown.` : ''}`;
@@ -287,7 +298,7 @@ export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): strin
       // with none drawn it says that there are none
       const top = lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
       const parts = [
-        ...(lanesDrawn(b) && lanes != null ? (top ? ['the largest lanes of each commodity group'] : flowWords(lanes, land)) : []),
+        ...(lanesDrawn(b) && lanes != null ? (top ? ['the largest lanes of each commodity group'] : flowWords(lanes, land, unknown)) : []),
         ...(routes != null ? [n(routes, 'route')] : []),
       ];
       return parts.length ? `${who} isolated: ${list(parts)} ${top ? 'are ' : ''}shown.` : `${who} isolated.`;
@@ -304,7 +315,7 @@ export function render(p: Plan | null, b: ViewFacts, counts: Counts = {}): strin
       if (lanes == null) return `${name}.`;
       // with nothing drawn the sentence says so, as the Legend would show an empty map
       if (lanes === 0 && land === 0) return `${name}: no ${LANE_WORD}s and no ${LAND_WORD}s shown.`;
-      return `${name}: ${list(flowWords(lanes, land))} shown.`;
+      return `${name}: ${list(flowWords(lanes, land, unknown))} shown.`;
     }
     case 'family':
       return b.familyCount > 0 ? `${b.familyLabel}: ${n(b.familyCount, 'commodity', 'commodities')}.` : `${b.familyLabel}.`;
@@ -324,6 +335,7 @@ export function gather(p: Plan, b: ViewFacts, entries: Record<string, Entry>, re
     if (need === 'lanes' || need === 'routes' || need === 'land') {
       const k = usable(entries[need], required[need] ?? 0);
       counts[need] = k;
+      if (need === 'land' && k != null) counts.unknown = entries.land?.unknown ?? 0;
       if (k == null) complete = false;
     } else if (need === 'colour') {
       if (!colourLoaded(b)) complete = false;
@@ -356,7 +368,7 @@ export function describe(b: ViewFacts, counts: Counts = {}): string {
   const top = b.isolated != null && lanesDrawn(b) && b.commodity == null && lanes != null && lanes > 0;
   const drawn = [
     b.flows ? (lanes == null ? `${LANE_WORD}s` : top ? 'the largest lanes of each commodity group' : n(lanes, LANE_WORD)) : '',
-    b.flows && land != null && land > 0 ? n(land, LAND_WORD) : '',
+    ...(b.flows ? landWords(land, counts.unknown) : []),
     b.routes ? (routes == null ? 'routes' : n(routes, 'route')) : '',
     b.chokepoints ? 'chokepoints' : '',
     b.infrastructure ? 'infrastructure' : '',

@@ -16,11 +16,11 @@
    "n": "CEPII BACI HS92 unwrought aluminium (HS 7601), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 22.12,
+   "v": 20.91,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (aluminium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.49 Mt that move both by sea and overland (split not known) are not in it"
+   "n": "seaborne subset of BACI flows (aluminium) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 4.07 Mt whose split between sea and land is not known are not in it"
   }
  },
  "labels": {
@@ -3975,7 +3975,8 @@
    "s": "baci",
    "usd": 1174570000,
    "uv": 2630,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "ARE",

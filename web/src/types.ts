@@ -181,15 +181,16 @@ export interface Flow {
   u: string;
   y: number | string;
   s: string;
-  /** how the flow moves: `sea` includes cargo that sails through a foreign port (`transit`); `mixed` = by sea and overland, split not known */
-  mode?: 'sea' | 'land' | 'mixed' | 'pipeline';
+  /** how the flow moves: `sea` includes cargo that sails through a foreign port (`transit`); `mixed` = by sea and overland, split not known unless `seaShare` gives it;
+   * `unknown` = sea or land not known (two mainland countries of the EU and a cargo that Eurostat's port statistics do not cover) */
+  mode?: 'sea' | 'land' | 'mixed' | 'pipeline' | 'unknown';
   /** sea through a foreign port (landlocked end), mode `sea` only */
   transit?: LaneTransit;
   /** the tonnage is an Atlas estimate (computed from the declared value), source id `atlas` */
   est?: boolean;
   /** the estimate is made from a volume in the United States' own export statistics, not from the declared value */
   estBy?: 'volume';
-  /** share by sea (0 to 1) of a mixed flow whose split by mode a source measures for the year `y` (the note gives the source); the other part is read as overland */
+  /** share by sea (0 to 1) of a mixed flow whose split by mode a source measures for the year `y` (the note gives the source and says what the other part is) */
   seaShare?: number;
   /** the estimate was above the customs gross weight and is capped there: `v` is the cap, printed as it is */
   cap?: boolean;
@@ -658,7 +659,7 @@ export interface FreightProduct {
   k: string;
   kt: number;
   /** shares of the tonnes by mode */
-  modes: Partial<Record<'sea' | 'transit' | 'mixed' | 'land', number>>;
+  modes: Partial<Record<'sea' | 'transit' | 'mixed' | 'land' | 'unknown', number>>;
   est?: boolean;
   /** kt of `kt` that are an Atlas estimate from the declared value, when only a part of the group's tonnes is */
   estKt?: number;
@@ -682,8 +683,9 @@ export interface ProfileFreight {
   note?: string;
   exports: FreightProduct[];
   imports: FreightProduct[];
-  exportsTotal?: { kt: number; sea: number; mixed: number; seaKt?: number; via?: Passage[] };
-  importsTotal?: { kt: number; sea: number; mixed: number; seaKt?: number; via?: Passage[] };
+  /** `mixed`: the share by sea and overland, split not known; `unknown`: the share whose mode, sea or land, is not known */
+  exportsTotal?: { kt: number; sea: number; mixed: number; unknown?: number; seaKt?: number; via?: Passage[] };
+  importsTotal?: { kt: number; sea: number; mixed: number; unknown?: number; seaKt?: number; via?: Passage[] };
 }
 
 export interface ProfileEntry {
@@ -1372,6 +1374,9 @@ export interface Lane {
   histSrc?: Record<string, string>;
   /** `hist` is the pair in all modes, while the lane's own tonnage is its share by sea (a pair whose split by mode is known) */
   histAll?: boolean;
+  /** source id of the tonnage by sea of a pair of two mainland countries of the EU: the flow and every year of `hist` are the part by sea (0: none that year; null with the
+   * flag `nodata`: sea or land not known that year) */
+  seaSrc?: string;
   /** id in data/freight/caveats.json */
   caveat?: string;
   /** geometry [lon, lat][]; longitudes are unwrapped (may exceed ±180) */
@@ -1397,7 +1402,7 @@ export interface LaneFile {
   years: number[];
   /** seaborne total per year (unit): sea and transit pairs, after cleaning */
   seaborne: number[];
-  /** tonnage of the mixed (sea and overland) pairs per year */
+  /** tonnage per year of the pairs whose split between sea and land is not known (they are in no seaborne total) */
   mixed?: number[];
   /** all-modes world trade per year (unit) */
   world: number[];
@@ -1422,7 +1427,7 @@ export interface LaneFile {
 /**
  * data/freight/pairs/<group>.json: every recorded pair of the latest year, one row each, whatever its mode.
  * `cols` names the columns of `rows`: o, d, kt (customs tonnes, thousands), m (mode: 0 sea, 1 sea via a
- * transit port, 2 mixed, 3 land), load and dis (index in `ports`, -1 when not routed), nm (distance of the
+ * transit port, 2 mixed, 3 land, 4 sea or land not known), load and dis (index in `ports`, -1 when not routed), nm (distance of the
  * main route), cls (index in `classes`, -1 none), via and alt (bit masks over `gates`: passages every option
  * has to cross, and passages only some options cross), f (bit 0 tonnage estimated from value, bit 1 a caveat
  * applies, bit 2 a main lane exists, bit 3 a check flags the pair, bit 4 the row is added from the importer's declaration, bit 5 with bit 0:
@@ -1446,8 +1451,10 @@ export interface PairsFile {
   notes?: Record<string, string>;
   /** the pairs the atlas adds from the importer's own declaration (bit 4 of `f`), keyed "<o>-<d>": the source id of the row, which is not the file's */
   added?: Record<string, string>;
-  /** a pair whose split by mode is known has its row for the part by sea; the rest of its tonnage went overland: [o, d, kt] */
-  rest?: [Iso3, Iso3, number][];
+  /** a pair whose split by mode is known has its row for the part by sea; the rest of its tonnage did not go by sea between the two countries: [o, d, kt, source id of the split] */
+  rest?: [Iso3, Iso3, number, string?][];
+  /** source id of the tonnage by sea of the pairs of two mainland countries of the EU, when the file has one */
+  seaSrc?: string;
   classes: string[];
   /** chokepoint ids, bit order of the `via` and `alt` masks (at most 31) */
   gates: string[];

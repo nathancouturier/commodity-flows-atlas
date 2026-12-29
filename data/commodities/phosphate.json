@@ -23,11 +23,11 @@
    "n": "CEPII BACI HS92 natural phosphates (HS 2510), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)"
   },
   "seaborne": {
-   "v": 34.28,
+   "v": 34.23,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (phosphate-rock) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; main bulk group used: phosphate-rock"
+   "n": "seaborne subset of BACI flows (phosphate-rock) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.50 Mt whose split between sea and land is not known are not in it; main bulk group used: phosphate-rock"
   }
  },
  "kpis": {
@@ -2999,7 +2999,8 @@
    "s": "baci",
    "usd": 117036000,
    "uv": 304,
-   "mode": "land"
+   "mode": "unknown",
+   "n": "sea or land not known: Eurostat's port statistics have no figure for this cargo between the two countries"
   },
   {
    "o": "MAR",

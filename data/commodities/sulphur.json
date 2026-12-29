@@ -16,11 +16,11 @@
    "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent"
   },
   "seaborne": {
-   "v": 42.49,
+   "v": 42.22,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (sulphur) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 0.64 Mt that move both by sea and overland (split not known) are not in it; 2% of this tonnage estimated from value"
+   "n": "seaborne subset of BACI flows (sulphur) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.48 Mt whose split between sea and land is not known are not in it; 2% of this tonnage estimated from value"
   }
  },
  "kpis": {

@@ -66,8 +66,8 @@ class H4MixedTonnageNote(unittest.TestCase):
             u = lg.get("unit") or "Mt"
             n = sb["n"]
             if mx and mx >= 0.005 * (1000 if u == "kt" else 1):
-                self.assertIn("that move both by sea and overland (split not known) are not in it", n, f)
-                x = re.search(r"; ([\d.,]+) (Mt|kt) that move both", n)
+                self.assertIn("whose split between sea and land is not known are not in it", n, f)
+                x = re.search(r"; ([\d.,]+) (Mt|kt) whose split", n)
                 self.assertEqual(x.group(2), u, f)
                 # three significant digits under the old threshold (0.05 Mt, 50 kt), the figures of the note as they were above it
                 self.assertEqual(x.group(1), B._fmts(mx, u, under=0.05).split(" ")[0], f)
@@ -75,17 +75,17 @@ class H4MixedTonnageNote(unittest.TestCase):
                     self.assertAlmostEqual(float(x.group(1)), mx, delta=mx * 0.005, msg=f)
                 said += 1
             else:
-                self.assertNotIn("move both by sea and overland", n, f)
+                self.assertNotIn("whose split between sea and land", n, f)
                 silent += 1
         self.assertGreater(said, 20)
-        self.assertGreater(silent, 5)
+        self.assertGreater(silent, 3)
 
     def test_the_pages_below_the_old_threshold_have_the_sentence_now(self):
         """Six pages had a mixed tonnage between 0.005 and 0.05 Mt (5 and 50 kt) and said nothing: chromium, cobalt, ferro-alloys, manganese, palm oil, urea."""
-        for k, expected in (("palm-oil", "0.0102 Mt"), ("urea", "0.0385 Mt"), ("cobalt", "5.71 kt"), ("chromium", "0.0196 Mt"), ("ferro-alloys", "0.0242 Mt"),
+        for k, expected in (("palm-oil", "1.14 Mt"), ("urea", "2.93 Mt"), ("cobalt", "12.7 kt"), ("chromium", "0.0196 Mt"), ("ferro-alloys", "0.35 Mt"),
                             ("manganese", "0.047 Mt")):
             n = load(DATA, "commodities", k + ".json")["summary"]["seaborne"]["n"]
-            self.assertIn(f"; {expected} that move both by sea and overland (split not known) are not in it", n, k)
+            self.assertIn(f"; {expected} whose split between sea and land is not known are not in it", n, k)
 
 
 class H3FreightNote(unittest.TestCase):

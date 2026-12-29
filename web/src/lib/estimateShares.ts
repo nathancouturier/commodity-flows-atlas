@@ -15,7 +15,7 @@ export interface EstimateFile {
 
 /**
  * The share of a file's seaborne tonnes that is an Atlas estimate in the year shown (the latest year, or the History year when the file has it),
- * when it is 1% or more. The year's list `estY` holds three decimals, `est` of the latest year four: the latest year is read from `est`, so that
+ * when it is 1% or more. The year's list `estY` holds three decimals, `est` of the latest year six: the latest year is read from `est`, so that
  * its two parts (`estimatedVolume` and the rest) are taken from figures of the same precision.
  */
 export function estimatedShare(f: EstimateFile, yr: number | null): { share: number; year: number } | null {
@@ -35,6 +35,6 @@ export function estimatedVolume(f: EstimateFile, year: number): number {
 
 /** The two bases of an estimated share, from shares that add up: the part made from a volume and the part made from the declared value. */
 export function estimateParts(share: number, volume: number): { volume: number; value: number } {
-  const r = (x: number) => Math.round(x * 1e4) / 1e4;
+  const r = (x: number) => Math.round(x * 1e6) / 1e6;
   return { volume: r(volume), value: r(share - volume) };
 }

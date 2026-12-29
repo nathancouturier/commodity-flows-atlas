@@ -39,6 +39,7 @@ ZONE_OCEAN = {"us-lakes": "atlantic"}
 
 RENAME = {
     "USNYC": "New York and New Jersey",  # searoute: "New York"; the port has terminals on both banks
+    "USFPO": "Freeport (Texas)",  # searoute: "Freeport", the name of a port of the Bahamas as well
 }
 
 
@@ -127,6 +128,8 @@ DISTRICTS = {
          "Department of Agriculture, figures of 2017: 1,855,704 t of rice, 68% of the country's exports by sea, left from the river ports of New Orleans"),
         ("28", "USOAK", "us-west", "public-agencies", AMS + "OaklandPort.pdf",
          "Department of Agriculture, figures of 2017: 372,871 t of rice left from Oakland, mostly for Japan, China and South Korea"),
+        ("53", "USFPO", "us-gulf", "public-agencies", USACE + "2/location/2408",
+         "Army Corps of Engineers, 2024: 58,212 short tons of rice shipped abroad from Port Freeport, against 52,473 from Houston (which led from 2020 to 2023 and in 2025)"),
     ]),
     **_rows("sorghum", [
         ("29", "USKAM", "us-pnw", "operator-reports", TEMCO, "CHS, 2023: sorghum among the grains of the export terminal of TEMCO at Kalama"),

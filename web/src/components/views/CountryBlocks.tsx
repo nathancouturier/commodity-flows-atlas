@@ -287,6 +287,7 @@ function modeText(x: { modes: FreightProduct['modes'] }): string {
     sea ? `${pct(sea, true)} by sea${m.transit ? ` (${pct(m.transit, true)} through a port of another country)` : ''}` : null,
     m.mixed ? `${pct(m.mixed, true)} by sea and overland, split not known` : null,
     m.land ? `${pct(m.land, true)} overland` : null,
+    m.unknown ? `${pct(m.unknown, true)} sea or land not known` : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -403,7 +404,7 @@ function FreightSide({ p, side, split }: { p: CountryProfile; side: 'exports' | 
     <div class="cp-fr-side">
       <h4 class="route-sub">{side === 'exports' ? 'Exports' : 'Imports'}</h4>
       <div class="cp-sub">
-        {fmt(tot.kt / 1000)} Mt over the atlas's customs groups: <b>{pct(tot.sea, true)}</b> by sea{tot.mixed ? `, ${pct(tot.mixed, true)} by sea and overland` : ''}
+        {fmt(tot.kt / 1000)} Mt over the atlas's customs groups: <b>{pct(tot.sea, true)}</b> by sea{tot.mixed ? `, ${pct(tot.mixed, true)} by sea and overland` : ''}{tot.unknown ? `, ${pct(tot.unknown, true)} sea or land not known` : ''}
       </div>
       {tot.via && tot.via.length > 0 && (
         <div class="cp-sub">
