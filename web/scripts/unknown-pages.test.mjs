@@ -36,7 +36,7 @@ test('the status board shows its heading only for its own id: an unknown board i
   assert.ok(!line.includes('{head}'), 'the unknown board does not carry the heading of the status board');
   assert.ok(!/This page is not in the atlas catalogue/.test(src), 'no page of the atlas says "This page is not in the atlas catalogue"');
   // the heading of the status board is that of the id "chokepoints" and of no other
-  assert.ok(src.includes('<h2 class="detail-title">All passages: traffic against 2023</h2>'));
+  assert.ok(src.includes('<h2 class="detail-title">All passages: ships seen on AIS against 2023</h2>'));
 });
 
 test('the two real boards are routed as before: the market page for freight-now, the status board for any other id', () => {

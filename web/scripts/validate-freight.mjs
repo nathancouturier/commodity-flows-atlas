@@ -35,7 +35,8 @@
  *  - the pages a sentence of a chokepoint page rests on (chokepoints.json): a passage with `limits` has a non-empty `limitsSrc`, and every page of
  *    `limitsSrc` and of `alternatives[].src` has a source id of sources.json, its own address (starting https://), a label (the name of its article) and
  *    exactly one date: `y` (an integer year), `published` or `updated` (an ISO day) or `read` ("YYYY-MM"); the old `limitsS` is gone; the pages of a
- *    `summary` (`summarySrc`) are held to the same rules and are never empty;
+ *    `summary` (`summarySrc`) are held to the same rules and are never empty; a passage that many ships cross with AIS off (`ais`) has the sentence the
+ *    site prints with its count, the reason and the pages it rests on, held to the same rules;
  *  - events (freight/events.json): unique ids, a date, every chokepoint, commodity, country and asset an event names
  *    exists in the atlas (the commodity catalogue, the country index, the infrastructure files); an optional date of
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
@@ -44,7 +45,8 @@
  *    passage of the catalogue, holding that passage's rows of the whole table (an empty list where no lane crosses it);
  *  - alerts (freight/alerts.json): unique ids, an optional date of check (`checked`: only a text that was read against its
  *    source carries one), an event that exists (and, when it lists several in `events`, events that exist, the main one first), passages that exist, a severity from the list, a PortWatch figure per
- *    passage with its date, derived commodities and countries that exist, and a reason on every override;
+ *    passage with its date, derived commodities and countries that exist, and a reason on every override; the oil flow of a figure (`flow`) is two of the
+ *    passage's own published flows, and a figure carries the sentence of its passage on ships with AIS off (`ais`) when there is one;
  *  - the freight market digest (freight/market-now.json, written by pipeline/freight/build_market_now.py): its shape only, which is never
  *    stricter than the builder, which is the guard (a rule here discards the whole weekly update): exactly the keys the page reads, the source
  *    id of the registry, two ISO dates 364 days apart, five rows of distinct ids for each of the two ship types, every figure a finite number
@@ -158,6 +160,12 @@ export function validateFreight(root, errors) {
     pages(c.limitsSrc, 'limitsSrc');
     pages(c.summarySrc, 'summarySrc');
     if (c.summarySrc !== undefined && !(Array.isArray(c.summarySrc) && c.summarySrc.length)) errors.push(`freight/chokepoints.json: ${c.id} has an empty summarySrc`);
+    if (c.ais !== undefined) {
+      const said = (t) => typeof t === 'string' && /[a-z0-9"]\.$/.test(t);
+      if (!said(c.ais?.text) || !said(c.ais?.why)) errors.push(`freight/chokepoints.json: ${c.id} has "ais" without its two sentences (text and why, each with its full stop)`);
+      if (!(Array.isArray(c.ais?.src) && c.ais.src.length)) errors.push(`freight/chokepoints.json: ${c.id} has "ais" and no page it rests on (ais.src)`);
+      pages(c.ais?.src, 'ais.src');
+    }
     (c.alternatives ?? []).forEach((a, j) => pages(a?.src, `alternatives[${j}].src`));
     for (const e of c.estimates ?? []) {
       if (/PortWatch's (?:volume|estimate for all)/.test(e.f?.n ?? '')) errors.push(`freight/chokepoints.json: ${c.id} ${e.p ?? e.k}: the note of the ship type is repeated in the estimate (it belongs to typeNotes)`);
@@ -349,7 +357,7 @@ export function validateFreight(root, errors) {
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
   validateRoutingEdition(read('sources.json'), bad);
   validateLanesMonthly(root, errors);
-  validateEvents(root, errors, { read, list, chokepoints, knownCountries });
+  validateEvents(root, errors, { read, list, chokepoints, passages: new Map(chk.map((c) => [c.id, c])), knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
   // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
@@ -947,7 +955,7 @@ const EVENT_DATE = /^\d{4}-\d{2}(-\d{2})?$/;
 const SEVERITIES = ['low', 'medium', 'high'];
 
 /** Events and alerts (see the header). Checked only when the files exist; a link to a catalogue is checked only when that catalogue is there. */
-function validateEvents(root, errors, { read, list, chokepoints, knownCountries }) {
+function validateEvents(root, errors, { read, list, chokepoints, passages, knownCountries }) {
   const events = read('freight/events.json');
   const alerts = read('freight/alerts.json');
   const bad = (file, msg) => errors.push(`freight/${file}: ${msg}`);
@@ -1024,6 +1032,13 @@ function validateEvents(root, errors, { read, list, chokepoints, knownCountries 
         if (!ISO_DATE.test(m.to ?? '')) bad('alerts.json', `${at}: the figure of ${m.chokepoint} has no date of last observation`);
         if (typeof m.transits?.now !== 'number') bad('alerts.json', `${at}: the figure of ${m.chokepoint} has no transits`);
         if (m.s !== 'portwatch') bad('alerts.json', `${at}: the figure of ${m.chokepoint} must credit portwatch`);
+        const passage = passages.get(m.chokepoint);
+        if (m.ais !== passage?.ais?.text) bad('alerts.json', `${at}: the figure of ${m.chokepoint} must carry the sentence of the passage on what the count misses (ais.text of chokepoints.json), and only there`);
+        if (m.flow !== undefined) {
+          const rows = (passage?.shares ?? []).filter((x) => x.k === m.flow?.k).map((x) => x.f);
+          const isRow = (f) => f && rows.some((r) => r.v === f.v && r.u === f.u && String(r.y) === String(f.y) && r.s === f.s);
+          if (!isRow(m.flow?.now) || !isRow(m.flow?.ref)) bad('alerts.json', `${at}: the oil flow of ${m.chokepoint} is not two of the passage's published flows`);
+        }
       }
       if (a.override !== undefined && !a.override?.reason) bad('alerts.json', `${at}: an override needs a reason`);
       if (a.override !== undefined) ids('alerts.json', at, a.override.addCountries, knownCountries, 'override.addCountries');

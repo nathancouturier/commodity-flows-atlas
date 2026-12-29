@@ -12,7 +12,7 @@ import type { Family } from '../types';
 export const LAYERS = [
   { id: 'flows', label: 'Physical flows', desc: 'What is traded: country-to-country volumes (customs data; metallurgical coal from official statistics); width = tonnage' },
   { id: 'routes', label: 'Freight routes', desc: "How it ships: Baltic benchmark routes, main routes and the atlas's generated corridors, by vessel class" },
-  { id: 'chokepoints', label: 'Chokepoints', desc: 'Straits, canals and passages, with IMF PortWatch traffic' },
+  { id: 'chokepoints', label: 'Chokepoints', desc: 'Straits, canals and passages, with the ships IMF PortWatch sees on AIS' },
   { id: 'infrastructure', label: 'Infrastructure', desc: 'Mines, fields, refineries, LNG terminals, pipelines, ports' },
 ] as const;
 

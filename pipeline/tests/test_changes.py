@@ -222,6 +222,7 @@ class PassageMoves(unittest.TestCase):
         with tempfile.TemporaryDirectory() as data:
             os.makedirs(os.path.join(data, "freight", "portwatch"))
             chk = [{"id": c, "name": c.upper() + " (long name)"} for c in ("a", "b", "c", "d")]
+            chk[1]["ais"] = {"text": "Some ships are not counted.", "why": "x", "src": []}
             json.dump(chk, open(os.path.join(data, "freight", "chokepoints.json"), "w"))
             series = os.path.join(data, "freight", "portwatch")
             write(series, "a", {"compare": {"to": "2026-11-15", "perDay": {"week": 50.0, "prior28": 100.0, "prior365": 100.0}}})   # -50%
@@ -238,6 +239,12 @@ class PassageMoves(unittest.TestCase):
             self.assertEqual(out["moves"][0]["name"], "A")
             self.assertEqual((out["moves"][0]["gap28"], out["moves"][0]["gap365"]), (-50.0, -50.0))
             self.assertEqual(out["to"], "2026-11-15")
+            # the count is never given as the whole traffic: every line says "seen on AIS", and the passage whose record says what the count misses says it too
+            self.assertNotIn("ais", out["moves"][0])
+            self.assertEqual(out["moves"][1]["ais"], "Some ships are not counted.")
+            a, b = C.lines_passages(out)
+            self.assertIn("A: 50.0 vessels a day seen on AIS in the last week, ", a)
+            self.assertTrue(b.endswith("(IMF PortWatch, to 15 Nov 2026). Some ships are not counted."), b)
 
 
 class Sources(unittest.TestCase):
@@ -480,7 +487,8 @@ class Digest(unittest.TestCase):
                 {"id": "2026-11-18-monthly", "kind": "monthly", "t": "2026-11-18T22:00:00Z", "title": "Monthly prices for Oct 2026",
                  "lines": ["Pink: +1.0% in Oct 2026 (1 to 1.01 USD; wb-pink)", "Index: +2.0% in Oct 2026 (1 to 1.02 USD; EIA, source: Refinitiv)"]},
                 {"id": "2026-11-18-passages", "kind": "passages", "t": "2026-11-18T22:00:00Z", "title": "Chokepoint traffic to 15 Nov 2026",
-                 "lines": ["Suez Canal: 40.0 vessels a day in the last week, +5% on the 4 weeks before and +2% on the 365 days before (IMF PortWatch, to 15 Nov 2026)"]}]}
+                 "lines": ["Suez Canal: 40.0 vessels a day in the last week, +5% on the 4 weeks before and +2% on the 365 days before (IMF PortWatch, to 15 Nov 2026)",
+                           "Strait of Hormuz: 2.3 vessels a day in the last week, −40% on the 4 weeks before and −90% on the 365 days before (IMF PortWatch, to 15 Nov 2026)"]}]}
             now = datetime(2026, 11, 25, 18, 0, tzinfo=timezone.utc)
             doc, _ = C.build(prices_dir=prices, series_dir=empty, now=now, previous=old, updates={"sources": {}}, registry=[])
             lines = {e["id"]: e["lines"] for e in doc["entries"]}
@@ -488,7 +496,12 @@ class Digest(unittest.TestCase):
                                                           "Copper: -1.0% in the week to 17 Nov 2026 (5 to 4.95 USD/t; x-id)"])     # a source without words keeps its id
             self.assertEqual(lines["2026-11-18-monthly"], ["Pink: +1.0% in Oct 2026 (1 to 1.01 USD; World Bank)",
                                                            "Index: +2.0% in Oct 2026 (1 to 1.02 USD; EIA, source: Refinitiv)"])    # a line already in words is unchanged
-            self.assertEqual(lines["2026-11-18-passages"], old["entries"][2]["lines"])
+            # a count of PortWatch is that of the ships seen on AIS: a line stored before it said so is written again with the words, and a passage
+            # that many ships cross with AIS off carries its sentence
+            note = C.ais_notes()["Strait of Hormuz"]
+            self.assertEqual(lines["2026-11-18-passages"], [
+                "Suez Canal: 40.0 vessels a day seen on AIS in the last week, +5% on the 4 weeks before and +2% on the 365 days before (IMF PortWatch, to 15 Nov 2026)",
+                f"Strait of Hormuz: 2.3 vessels a day seen on AIS in the last week, −40% on the 4 weeks before and −90% on the 365 days before (IMF PortWatch, to 15 Nov 2026). {note}"])
             feed = C.atom(doc)
             self.assertIn("; EIA, source: Refinitiv)", feed)
             self.assertIn("; World Bank)", feed)

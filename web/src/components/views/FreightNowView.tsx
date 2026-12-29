@@ -18,13 +18,13 @@ import { useLoaded } from './shared';
 const NO_FIGURES = 'No traffic figures are available.';
 const NO_INDICATORS = 'No indicator figures are available.';
 
-/** The digest, and the atlas's name of each passage (data/freight/chokepoints.json: a passage that the catalogue lacks keeps its id and has no page to open). */
-async function loadPage(): Promise<{ digest: MarketNow | null; names: Map<string, string> }> {
+/** The digest, and the catalogue's record of each passage (data/freight/chokepoints.json: a passage that the catalogue lacks keeps its id and has no page to open). */
+async function loadPage(): Promise<{ digest: MarketNow | null; passages: Map<string, Chokepoint> }> {
   const [digest, catalogue] = await Promise.all([
     load<unknown>('freight/market-now.json').then(readMarketNow, () => null),
     loadChokepoints().catch(() => [] as Chokepoint[]),
   ]);
-  return { digest, names: new Map((Array.isArray(catalogue) ? catalogue : []).map((c) => [c.id, c.name])) };
+  return { digest, passages: new Map((Array.isArray(catalogue) ? catalogue : []).map((c) => [c.id, c])) };
 }
 
 /** The indicators of the price files, each with the value of the same month a year earlier (found by its date). A series that fails to load has no row. */
@@ -42,7 +42,8 @@ async function loadIndicators(): Promise<Indicator<PriceMeta>[]> {
   return rows.filter((r): r is Indicator<PriceMeta> => r !== null);
 }
 
-function PassageRow({ row, name, src, y }: { row: MarketNowRow; name?: string; src: string; y: string }) {
+/** One passage. `ais` says what the count misses there (chokepoints.json): the row prints it under the count. */
+function PassageRow({ row, name, ais, src, y }: { row: MarketNowRow; name?: string; ais?: string; src: string; y: string }) {
   const lines = rowLines(row);
   const body = (
     <>
@@ -53,6 +54,7 @@ function PassageRow({ row, name, src, y }: { row: MarketNowRow; name?: string; s
             {l.text}: <b title={l.title}>{l.change}</b>
           </span>
         ))}
+        {ais && <span>{ais}</span>}
       </span>
     </>
   );
@@ -150,7 +152,7 @@ export default function FreightNowView() {
                         The five are the passages with the most cargo of {noun} over the {digest.rankWeeks} weeks to {digest.yearAgoTo}, by PortWatch's estimate: a rule of the atlas, not of PortWatch.
                       </p>
                       {rows.map((r) => (
-                        <PassageRow key={r.id} row={r} name={page?.names.get(r.id)} src={digest.s} y={dates} />
+                        <PassageRow key={r.id} row={r} name={page?.passages.get(r.id)?.name} ais={page?.passages.get(r.id)?.ais?.text} src={digest.s} y={dates} />
                       ))}
                       <SourceLine
                         s={digest.s}

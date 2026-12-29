@@ -1743,7 +1743,11 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     use" (one file for every passage of the catalogue, `data/freight/chokepoint-lanes/<id>.json`, with no rows for a passage that no recorded pair crosses).
 - **Chokepoint traffic** is IMF PortWatch's daily count of tankers, dry bulk, container, general
   cargo and ro-ro vessels, and PortWatch's estimate of the trade volume they carry (tonnes of
-  cargo, not deadweight). Both are shown as weekly averages (calendar weeks starting on Monday,
+  cargo, not deadweight). It counts the ships whose AIS signal was received, not every ship: every count of the site is
+  labelled "seen on AIS", and none is given as the whole traffic of a passage. Where many ships cross with AIS off, the passage carries a
+  record of its own (`ais` in `pipeline/freight/chokepoints.json`; the Strait of Hormuz today): one sentence, printed wherever its count is
+  shown (the banners, the freight market page, the list of passages, the map card, the update window and the feed), and the reason, quoted from
+  the EIA's page with its date, on the page of the passage. Both are shown as weekly averages (calendar weeks starting on Monday,
   `pipeline/freight/build_portwatch.py`) and as the average of the last 28 days. These averages
   are a transformation of PortWatch's daily data ("Atlas weekly averages of IMF PortWatch daily
   counts"); the counts are aggregated, no vessel position or track is used. PortWatch counts the Oresund but not the Great Belt, so the Danish Straits series is
@@ -1876,11 +1880,14 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   for each passage, the transits and PortWatch's estimated tonnes over the last 28 days, over the same 28 days a year earlier (364 days back, the same
   weekdays) and the 2023 average scaled to 28 days (2023 is the last full year before every
   disruption listed), with the gap in per cent and the date of the last observation; these are
-  arithmetic on a published series, credited to IMF PortWatch without the "Atlas estimate" mark. The
-  **severity** comes from the gap of the transits against the 2023 average at the worst passage of
+  arithmetic on a published series, credited to IMF PortWatch without the "Atlas estimate" mark. Before this count the banner prints the
+  **oil flow** through the passage: the EIA's latest quarter and the period that the alert names by hand to compare it with (`flows` in
+  `pipeline/freight/alerts.json`: the last full quarter before the strikes for Hormuz, the year 2023 for the Red Sea, the same quarter a year
+  earlier for the Turkish Straits). Both are rows of the passage's published flows, never typed in the alert, and the build stops when one
+  is missing. The **severity** comes from the gap of the transits seen on AIS against the 2023 average at the worst passage of
   the alert: **high** at 60% or more below, **medium** at 25% or more below, **low** otherwise (the
-  thresholds are `SEVERITY_LEVELS` in `build_alerts.py`; the banner shows the rule applied in visible
-  text, "High: 64% below 2023", and the whole rule behind "Details"). The **commodities** of an alert
+  thresholds are `SEVERITY_LEVELS` in `build_alerts.py`; the banner shows the word beside the count that gave it, "High" then "Ships seen on
+  AIS 3% of the 2023 average", names the passage when another one decided, and keeps the whole rule behind "Details"). The **commodities** of an alert
   are those whose "at least" share of seaborne trade through one of its passages is 10% or more
   (`SHARE_MIN`), or whose "at least" tonnage is 50 Mt or more (`TONNES_MIN`; the estimates above).
   The **countries** are, for each of those commodities, the exporters and the importers that carry
@@ -1900,7 +1907,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   and the build prints the change.
 - **Freight market now** (the page `#sel=board:freight-now`, opened from the row of that name under "Routes by vessel class" while the
   Freight view is open; `pipeline/freight/build_market_now.py`, `data/freight/market-now.json`). For dry bulk carriers and for tankers the page
-  lists five passages each, with the vessel transits and IMF PortWatch's estimate of the cargo over the last four complete weeks (28 days)
+  lists five passages each, with the vessel transits seen on AIS and IMF PortWatch's estimate of the cargo over the last four complete weeks (28 days)
   against the same four weeks a year earlier, and the change; below them it shows two indicators from the price files and five links. It
   shows no freight rate, no Baltic Exchange value and no gas carrier figure, and no world total. The digest is arithmetic on the weekly chokepoint series
   of IMF PortWatch, credited to it (source id `portwatch`, "data adapted") and not marked "Atlas estimate": the totals and the changes are sums and ratios of PortWatch's own

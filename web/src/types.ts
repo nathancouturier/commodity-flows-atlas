@@ -1032,6 +1032,10 @@ export interface AlertMeasure {
   gapMtYear: number | null;
   gapMt2023: number | null;
   s: string;
+  /** the oil flow through the passage (EIA): the latest quarter and the period the alert compares it with; `name` when the EIA's row is not the passage alone */
+  flow?: { k: string; name?: string; now: Fig; ref: Fig };
+  /** what the count misses at this passage, one sentence: printed wherever its PortWatch count is */
+  ais?: string;
 }
 
 /** data/freight/alerts.json entry: an active disruption (text by hand, figures and lists from the data: build_alerts.py). */
@@ -1130,6 +1134,8 @@ export interface Chokepoint {
   traffic?: Fig;
   /** PortWatch's estimated trade volume of the vessels counted, last 28 days (Mt/day) */
   trafficVol?: Fig;
+  /** a passage many ships cross with AIS off: `text` is printed wherever its PortWatch count is, `why` once on its page with the pages it rests on */
+  ais?: { text: string; why: string; src: PageRef[] };
   /** reference traffic figure from the operator (e.g. Panama Canal Authority fiscal-year transits) */
   trafficRef?: Fig;
   /** typical extra distance and days of the main alternative route on mapped lanes (Atlas estimate) */

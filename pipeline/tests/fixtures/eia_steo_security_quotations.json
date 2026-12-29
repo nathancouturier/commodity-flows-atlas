@@ -31,6 +31,20 @@
    "quotation": "U.S. Energy Information Administration analysis based on Vortexa tanker tracking data"
   },
   {
+   "key": "page-ais-turned-off",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text, under Global Chokepoints, read on 2026-12-29",
+   "quotation": "However, this data may be incomplete if the AIS signal has been manipulated or turned off for some part of the journey, whether for illicit reasons, such as to obscure the origin of the cargo in order to evade sanctions, or for security reasons when transiting hazardous areas."
+  },
+  {
+   "key": "page-hormuz-ais-unreliable",
+   "registry": "eia-steo-security",
+   "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+   "kind": "page text, under Global Chokepoints, read on 2026-12-29",
+   "quotation": "Since the end of February 2026, AIS signal data for ships transiting the Strait of Hormuz have become especially unreliable."
+  },
+  {
    "key": "page-hormuz-revised",
    "registry": "eia-steo-security",
    "address": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",

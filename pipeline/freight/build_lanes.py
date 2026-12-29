@@ -392,9 +392,9 @@ def split_known(df):
 # lanes crossing a currently disrupted chokepoint carry a status note (event ids in events.json)
 DISRUPTIONS = [
     ({"bab-el-mandeb", "suez"}, "red-sea-houthi-2023",
-     "Drawn on the normal routing. Since December 2023 most of this traffic has diverted around the Cape of Good Hope because of attacks in the Red Sea; Suez transits were recovering in late 2026."),
+     "Drawn on the normal routing. Since December 2023 many ships have sailed around the Cape of Good Hope instead, because of attacks in the Red Sea."),
     ({"hormuz"}, "iran-war-hormuz-2026",
-     "The Strait of Hormuz has been largely closed to commercial traffic since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline."),
+     "Traffic through the Strait of Hormuz has been severely reduced since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline."),
 ]
 # added to a status note when the passage is only one of the options of the lane (viaAlt)
 PARTIAL = {

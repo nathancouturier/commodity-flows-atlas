@@ -18,6 +18,8 @@ interface Row {
   /** the counter's own name when the page borrows another passage's series */
   counter?: string;
   partial?: string;
+  /** what the count misses at this passage, one sentence (chokepoints.json) */
+  ais?: string;
   transits: number | null;
   transits2023: number | null;
   mt: number | null;
@@ -123,6 +125,7 @@ export default function BoardView({ id }: { id: string }) {
         name: c.name,
         counter: c.seriesFrom ? pw.name ?? sid ?? undefined : undefined,
         partial: c.portwatchLabel,
+        ais: c.ais?.text,
         ...m,
         gap: gapOf(m.transits, m.transits2023),
         gapMt: gapOf(m.mt, m.mt2023),
@@ -148,7 +151,7 @@ export default function BoardView({ id }: { id: string }) {
   const head = (
     <div class="detail-head" style={{ '--kicker': 'var(--chokepoint-ink)' }}>
       <div class="detail-kicker">Chokepoints</div>
-      <h2 class="detail-title">All passages: traffic against 2023</h2>
+      <h2 class="detail-title">All passages: ships seen on AIS against 2023</h2>
     </div>
   );
   // the page of an id that is not a board says what every other unknown page says, under no heading of another page
@@ -160,7 +163,7 @@ export default function BoardView({ id }: { id: string }) {
       {head}
       <div class="panel-scroll">
         <p class="prose" style={{ margin: '8px 0 0' }}>
-          Vessel transits and PortWatch's estimated trade volume over the last {DAYS} days{to ? ` (to ${to})` : ''}, against the average of 2023 over the same number of days. 2023 is the reference year of the comparison: it comes before the closure of Hormuz in 2026 and, but for its last six weeks, before the Red Sea attacks on shipping, which began on 19 November 2023.
+          Transits of the ships seen on AIS and PortWatch's estimate of their cargo over the last {DAYS} days{to ? ` (to ${to})` : ''}, against the average of 2023 over the same number of days. 2023 is the reference year of the comparison: it comes before the disruption of Hormuz in 2026 and, but for its last six weeks, before the Red Sea attacks on shipping, which began on 19 November 2023.
           {rows.none.length > 0 ? ` The list has ${rows.rows.length} of the ${rows.rows.length + rows.none.length} passages of the atlas: ${rows.none.join(', ')} has no PortWatch counter of its own.` : ''}
         </p>
         <Section title="Passages">
@@ -201,6 +204,7 @@ export default function BoardView({ id }: { id: string }) {
               <span class="muted small num" style={{ gridColumn: '1 / -1' }}>
                 <span style={{ display: 'block' }}>Transits {r.transits != null ? fmt(r.transits) : '—'} vs {r.transits2023 != null ? fmt(r.transits2023) : '—'} in 2023: <b>{signed(r.gap)}</b></span>
                 <span style={{ display: 'block' }}>Tonnes {mtText(r.mt)} vs {mtText(r.mt2023)} in 2023: <b>{gapMtText(r)}</b></span>
+                {r.ais && <span style={{ display: 'block' }}>{r.ais}</span>}
               </span>
             </button>
           ))}

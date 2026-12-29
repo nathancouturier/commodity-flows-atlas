@@ -23,6 +23,18 @@
 "read": "2026-12"
 }
 ],
+"ais": {
+"text": "Many ships cross with AIS off and are not counted.",
+"why": "PortWatch counts the ships seen on AIS. The EIA writes that such data \"may be incomplete if the AIS signal has been manipulated or turned off\", and that the signals of ships in the strait \"have become especially unreliable\" since the end of February 2026.",
+"src": [
+{
+"s": "eia-steo-security",
+"url": "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+"label": "EIA, Global Energy Security Data",
+"published": "2026-11-16"
+}
+]
+},
 "shares": [
 {
 "k": "petroleum-liquids",
@@ -149,7 +161,7 @@
 "hormuz-memorandum-2026",
 "hormuz-collapse-2026"
 ],
-"summary": "Ships leaving the Persian Gulf for the open sea have no other way out than the Strait of Hormuz. In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption. The strait carried 20% of the world's LNG each year from 2023 to 2025. The strait was not shut for any long period during Middle East conflicts before the 2026 Iran war. Iranian blockades closed the strait during that war, and the closure became a major focus.",
+"summary": "Ships leaving the Persian Gulf for the open sea have no other way out than the Strait of Hormuz. In the first half of 2025, total oil flows through the strait were the equivalent of about 20% of global petroleum liquids consumption. The strait carried 20% of the world's LNG each year from 2023 to 2025. The strait was not shut for any long period during Middle East conflicts before the 2026 Iran war. Iranian blockades cut the traffic through the strait during that war, though a few ships still passed.",
 "summarySrc": [
 {
 "s": "eia-chokepoints",
@@ -6520,6 +6532,16 @@
 "y": 2024,
 "s": "eia-chokepoints"
 }
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 8.8,
+"u": "mb/d",
+"y": 2023,
+"s": "eia-chokepoints",
+"n": "Suez Canal and SUMED pipeline together. Atlas note: attacks on ships in the Red Sea began in November 2023"
+}
 }
 ],
 "alternatives": [
@@ -7819,6 +7841,16 @@
 "u": "mb/d",
 "y": 2024,
 "s": "eia-chokepoints"
+}
+},
+{
+"k": "petroleum-liquids",
+"f": {
+"v": 9.3,
+"u": "mb/d",
+"y": 2023,
+"s": "eia-chokepoints",
+"n": "Atlas note: attacks on ships in the Red Sea began in November 2023"
 }
 }
 ],

@@ -273,6 +273,29 @@ rejects('an alert with a severity outside the list', bad((d) => (d.alerts[0].sev
 rejects('an alert without a PortWatch figure', bad((d) => (d.alerts[0].measures = [])), 'no PortWatch figure');
 rejects('an alert figure without a date', bad((d) => delete d.alerts[0].measures[0].to), 'no date of last observation');
 rejects('an alert figure that does not credit PortWatch', bad((d) => (d.alerts[0].measures[0].s = 'atlas')), 'must credit portwatch');
+// the count of a passage that many ships cross with AIS off goes with its sentence, and an oil flow is two of the passage's own published flows
+const AIS = { text: 'Many ships are not counted.', why: 'The page says so.', src: [{ s: 'baci', url: 'https://example.org/ais', label: 'A page', read: '2026-12' }] };
+const flowRow = (v, y) => ({ v, u: 'mb/d', y, s: 'baci' });
+const withFlow = (d) => {
+  const suez = d.chokepoints.find((c) => c.id === 'suez');
+  suez.ais = structuredClone(AIS);
+  suez.shares = [{ k: 'petroleum-liquids', f: flowRow(9.1, '3Q26') }, { k: 'petroleum-liquids', f: flowRow(21.6, '4Q25') }];
+  Object.assign(d.alerts[0].measures[0], { ais: AIS.text, flow: { k: 'petroleum-liquids', now: flowRow(9.1, '3Q26'), ref: flowRow(21.6, '4Q25') } });
+};
+test('an alert figure with the oil flow of its passage and the sentence on ships with AIS off passes', () => {
+  const r = run((d) => {
+    withAlerts(d);
+    withFlow(d);
+  });
+  assert.deepEqual(r.errors, []);
+});
+const badFlow = (f) => bad((d) => { withFlow(d); f(d, d.chokepoints.find((c) => c.id === 'suez')); });
+rejects('an oil flow typed on the alert that the passage does not publish', badFlow((d) => (d.alerts[0].measures[0].flow.now.v = 9.2)), 'the oil flow of suez');
+rejects('an oil flow with no period to compare with', badFlow((d) => delete d.alerts[0].measures[0].flow.ref), 'the oil flow of suez');
+rejects('a count without the sentence of its passage on ships with AIS off', badFlow((d) => delete d.alerts[0].measures[0].ais), 'what the count misses');
+rejects('a count with a sentence its passage does not have', badFlow((d, suez) => delete suez.ais), 'what the count misses');
+rejects('a passage whose sentence on AIS rests on no page', badFlow((d, suez) => (suez.ais.src = [])), 'no page it rests on');
+rejects('a passage whose sentence on AIS has no reason', badFlow((d, suez) => delete suez.ais.why), 'two sentences');
 rejects('an alert on a derived commodity that does not exist', bad((d) => (d.alerts[0].commodities = ['lng', 'x-ore'])), '"x-ore"');
 rejects('an alert override without a reason', bad((d) => (d.alerts[0].override = { commodities: ['lng'] })), 'override needs a reason');
 rejects('an alert on a passage that does not exist', bad((d) => (d.alerts[0].chokepoints = ['atlantis'])), '"atlantis"');

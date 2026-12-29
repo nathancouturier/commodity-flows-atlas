@@ -1605,7 +1605,7 @@
  {
   "id": "iran-war-hormuz-2026",
   "date": "2026-02-28",
-  "title": "US-Israeli strikes on Iran; Hormuz effectively closed",
+  "title": "US-Israeli strikes on Iran; Hormuz traffic severely reduced",
   "kind": "conflict",
   "chokepoints": [
    "hormuz",
@@ -1625,7 +1625,7 @@
    "USA"
   ],
   "summary": "The United States and Israel began air strikes on Iran on 28 February 2026, and Iran responded by blocking trade through the Strait of Hormuz, which led to what Wikipedia calls the largest ever supply disruption to the global oil market.",
-  "impact": "Per IMF PortWatch, daily transits of the strait fell from about 78 in February 2026 to about 3 in March (atlas calculation from the daily table). The EIA's Global Energy Security Data (16 November 2026) put oil flows through Hormuz, crude oil and petroleum products together, at 21.6 million barrels a day in the fourth quarter of 2025, 5.1 in the second quarter of 2026 and 9.1 in the third, and LNG flows at 10.5, 0.8 and 1.4 billion cubic feet a day.",
+  "impact": "The transits that IMF PortWatch sees on AIS fell from about 78 a day in February 2026 to about 3 in March (atlas calculation from the daily table); ships that cross with AIS off are not in that count. The EIA's Global Energy Security Data (16 November 2026) put oil flows through Hormuz, crude oil and petroleum products together, at 21.6 million barrels a day in the fourth quarter of 2025, 5.1 in the second quarter of 2026 and 9.1 in the third, and LNG flows at 10.5, 0.8 and 1.4 billion cubic feet a day.",
   "src": "https://en.wikipedia.org/wiki/2026_Iran_war",
   "also": [
    {
@@ -1653,7 +1653,7 @@
    "USA"
   ],
   "summary": "The United States and Iran agreed a two-week ceasefire on 8 April 2026, mediated by Pakistan. By 9 April ships were again being prevented from moving through the strait. The Islamabad talks failed on 12 April, and the United States declared a naval blockade of ships entering or leaving Iranian ports, which CENTCOM said would not impede transits of the strait to and from non-Iranian ports; on 21 April the United States announced an indefinite ceasefire.",
-  "impact": "The Guardian described a 'dual blockade': the US Navy could blockade Iranian ports but could not stop Iran's blockade of the strait. IMF PortWatch (atlas calculation from the daily table): Hormuz transits averaged about 7 vessels a day in April 2026, against about 78 in February.",
+  "impact": "The Guardian described a 'dual blockade': the US Navy could blockade Iranian ports but could not stop Iran's blockade of the strait. IMF PortWatch (atlas calculation from the daily table): the Hormuz transits seen on AIS averaged about 7 a day in April 2026, against about 78 in February.",
   "src": "https://en.wikipedia.org/wiki/2026_Iran_war_ceasefire",
   "checked": "2026-11-23",
   "also": [
@@ -1680,7 +1680,7 @@
    "USA"
   ],
   "summary": "On 14 June 2026 the United States and Iran announced an agreement to end the war and reopen the strait; the Islamabad Memorandum was signed on 17 June, and on 18 June CENTCOM announced that it had removed the naval blockade. Wikipedia reports that on 28 June the two sides agreed to resume the ceasefire.",
-  "impact": "IMF PortWatch (atlas calculation from the weekly series; the February figure from the daily table): Hormuz transits rose from about 2 vessels a day in the week of 8 June to about 30 in the week of 22 June, against about 78 in February, and were back to about 4 in the week of 20 July.",
+  "impact": "IMF PortWatch (atlas calculation from the weekly series; the February figure from the daily table): the Hormuz transits seen on AIS rose from about 2 a day in the week of 8 June to about 30 in the week of 22 June, against about 78 in February, and were back to about 4 in the week of 20 July.",
   "src": "https://en.wikipedia.org/wiki/2026_Iran_war",
   "checked": "2026-11-23",
   "also": [
@@ -1746,7 +1746,7 @@
    "USA"
   ],
   "summary": "The ceasefire collapsed on 8 July 2026, after Iran attacked three commercial vessels passing through the Strait of Hormuz; President Trump declared the agreement over. US Central Command struck 80 targets in Iran and reinstated the naval blockade of Iranian ports.",
-  "impact": "IMF PortWatch (atlas calculation from the daily table): Hormuz transits averaged about 3.8 a day in October 2026 against about 78 in February. The EIA reported that Brent averaged USD 124 a barrel in October 2026, the highest since July 2022 in inflation-adjusted terms, and estimated oil flows through the strait at 9.1 million barrels a day in the third quarter of 2026 against 21.6 in the fourth quarter of 2025.",
+  "impact": "IMF PortWatch (atlas calculation from the daily table): the Hormuz transits seen on AIS averaged about 3.8 a day in October 2026, against about 78 in February. The EIA reported that Brent averaged USD 124 a barrel in October 2026, the highest since July 2022 in inflation-adjusted terms, and estimated oil flows through the strait at 9.1 million barrels a day in the third quarter of 2026 against 21.6 in the fourth quarter of 2025.",
   "src": "https://en.wikipedia.org/wiki/2026_Iran_war",
   "also": [
    {

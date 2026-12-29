@@ -199,8 +199,11 @@ def passage_moves(series_dir=os.path.join(DATA, "freight", "portwatch")):
             continue
         last = max(last or c["to"], c["to"])
         g28, g365 = 100 * (wk / p28 - 1), 100 * (wk / p365 - 1)
-        rows.append({"id": cid, "name": chk[cid]["name"].split(" (")[0], "to": c["to"], "week": wk, "prior28": p28, "prior365": p365,
-                     "gap28": round(g28, 1), "gap365": round(g365, 1)})
+        row = {"id": cid, "name": chk[cid]["name"].split(" (")[0], "to": c["to"], "week": wk, "prior28": p28, "prior365": p365,
+               "gap28": round(g28, 1), "gap365": round(g365, 1)}
+        if chk[cid].get("ais"):
+            row["ais"] = chk[cid]["ais"]["text"]   # what the count misses there: printed with it, here and in the feed
+        rows.append(row)
     rows.sort(key=lambda r: (-max(abs(r["gap28"]), abs(r["gap365"])), r["id"]))
     return {"to": last, "moves": rows[:TOP]}
 
@@ -300,8 +303,23 @@ def lines_prices(block, label):
 
 
 def lines_passages(block):
-    return [f"{r['name']}: {r['week']:.1f} vessels a day in the last week, {signed(r['gap28'], 0)} on the 4 weeks before and "
-            f"{signed(r['gap365'], 0)} on the 365 days before (IMF PortWatch, to {day_label(r['to'])})" for r in block["moves"]]
+    return [f"{r['name']}: {r['week']:.1f} vessels a day seen on AIS in the last week, {signed(r['gap28'], 0)} on the 4 weeks before and "
+            f"{signed(r['gap365'], 0)} on the 365 days before (IMF PortWatch, to {day_label(r['to'])})" + (f". {r['ais']}" if r.get("ais") else "")
+            for r in block["moves"]]
+
+
+def ais_notes(chk=None):
+    """{name: sentence} of the passages whose record says what PortWatch's count misses (``ais`` of chokepoints.json)."""
+    chk = chk if chk is not None else load(DATA, "freight", "chokepoints.json", default=[])
+    return {c["name"].split(" (")[0]: c["ais"]["text"] for c in chk if c.get("ais")}
+
+
+def as_ais_count(line, notes):
+    """A stored passage line in today's words: the count is that of the ships seen on AIS, and a passage of ``notes`` carries its sentence. A line
+    already in these words, and any other line, comes back as it is."""
+    line = line.replace(" vessels a day in the last week, ", " vessels a day seen on AIS in the last week, ")
+    note = notes.get(line.split(": ", 1)[0])
+    return f"{line}. {note}" if note and not line.endswith(note) else line
 
 
 # Names that a source carried in the registry before it was renamed, with its id. A line of the feed stored under one of them is written again
@@ -375,7 +393,9 @@ def build(prices_dir=os.path.join(DATA, "prices"), series_dir=os.path.join(DATA,
                     return now_named + line[len(was):]
         return line
 
-    entries = [{**e, "lines": [under_its_name(e, reword(l)) for l in e.get("lines") or []]} for e in prev.get("entries") or []]
+    notes = ais_notes()
+    entries = [{**e, "lines": [as_ais_count(l, notes) if e.get("kind") == "passages" else under_its_name(e, reword(l)) for l in e.get("lines") or []]}
+               for e in prev.get("entries") or []]
     add = []
     s = seen or {}
     if weekly["moves"] and weekly["to"] != s.get("weekly"):

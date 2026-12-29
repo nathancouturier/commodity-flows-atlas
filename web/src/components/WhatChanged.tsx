@@ -62,9 +62,10 @@ export function WhatChanged({ changes }: { changes: Changes | null | undefined }
               <ul class="chg-list">
                 {changes.passages.moves.map((m) => (
                   <li key={m.id}>
-                    <b>{m.name}</b> <span class="num">{m.week.toFixed(1)} vessels a day in the last week</span>{' '}
+                    <b>{m.name}</b> <span class="num">{m.week.toFixed(1)} vessels a day seen on AIS in the last week</span>{' '}
                     <span class="chg-when num">
                       {fmtPct(m.gap28)} on the 4 weeks before · {fmtPct(m.gap365)} on the 365 days before · IMF PortWatch
+                      {m.ais && <>. {m.ais}</>}
                     </span>
                   </li>
                 ))}

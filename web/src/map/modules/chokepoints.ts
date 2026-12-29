@@ -15,7 +15,7 @@ import { nearestCopyLng } from '../copies';
 import { registerLayerModule } from '../layers';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
 import { sourceLabel, sources } from '../../lib/data';
-import { chokepointDescription } from '../../lib/announce';
+import { SEEN_ON_AIS, chokepointDescription } from '../../lib/announce';
 import { MAJOR_CHOKEPOINTS, chokepointList, laneGroup, loadLaneFile, loadRoutes } from '../../lib/freight';
 import { escapeHtml as esc, fmt } from '../../lib/format';
 import '../../styles/lane-engine.css';
@@ -39,7 +39,7 @@ function tooltip(c: Chokepoint): string {
     (mayCross.has(c.id) ? `<div class="muted">A passage the selected lane may use, not on every option</div>` : '') +
     // a counter that covers only part of the chokepoint is named next to its figure
     (t && c.portwatchLabel ? `<div class="src-line">${esc(c.portwatchLabel)}</div>` : '') +
-    (t ? `<div class="num">${fmt(t.v)} ${esc(t.u)}</div><div class="src-line">${esc(sourceLabel(t.s))} · ${esc(String(t.y))}</div>` : '')
+    (t ? `<div class="num">${fmt(t.v)} ${esc(t.u)} ${SEEN_ON_AIS}</div>${c.ais ? `<div>${esc(c.ais.text)}</div>` : ''}<div class="src-line">${esc(sourceLabel(t.s))} · ${esc(String(t.y))}</div>` : '')
   );
 }
 
@@ -56,7 +56,8 @@ function describeMarker({ c, desc }: Entry) {
     // the card names a partial counter only next to its figure
     label: t ? c.portwatchLabel : undefined,
     value: t ? fmt(t.v) : undefined,
-    unit: t?.u,
+    unit: t ? `${t.u} ${SEEN_ON_AIS}` : undefined,
+    ais: t ? c.ais?.text : undefined,
     source,
     year: t ? String(t.y) : undefined,
   });

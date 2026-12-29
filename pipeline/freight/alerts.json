@@ -1,14 +1,20 @@
 [
  {
   "id": "hormuz-2026",
-  "title": "Strait of Hormuz largely closed",
+  "title": "Strait of Hormuz: traffic severely reduced",
   "since": "2026-02-28",
-  "text": "Commercial transits through Hormuz have collapsed since the US-Israeli air strikes on Iran on 28 February 2026 and Iran's blocking of the strait. Gulf crude, LNG, LPG, petroleum product and fertiliser shipments are disrupted; flows shown for 2024 are a pre-disruption baseline.",
+  "text": "Traffic through Hormuz has been severely reduced since the US-Israeli air strikes on Iran on 28 February 2026 and Iran's blocking of the strait. Gulf crude, LNG, LPG, petroleum product and fertiliser shipments are disrupted; flows shown for 2024 are a pre-disruption baseline.",
   "chokepoints": [
    "hormuz"
   ],
+  "flows": [
+   {
+    "chokepoint": "hormuz",
+    "ref": "4Q25"
+   }
+  ],
   "event": "iran-war-hormuz-2026",
-  "checked": "2026-11-23",
+  "checked": "2026-12-29",
   "override": {
    "addCountries": [
     "IRN"
@@ -25,12 +31,23 @@
    "bab-el-mandeb",
    "suez"
   ],
+  "flows": [
+   {
+    "chokepoint": "bab-el-mandeb",
+    "ref": 2023
+   },
+   {
+    "chokepoint": "suez",
+    "ref": 2023,
+    "name": "Suez Canal and SUMED pipeline"
+   }
+  ],
   "event": "red-sea-houthi-2023",
   "events": [
    "red-sea-houthi-2023",
    "houthi-saudi-2026"
   ],
-  "checked": "2026-11-23",
+  "checked": "2026-12-29",
   "override": {
    "addCountries": [
     "YEM"
@@ -46,11 +63,18 @@
   "chokepoints": [
    "bosphorus"
   ],
+  "flows": [
+   {
+    "chokepoint": "bosphorus",
+    "ref": "3Q25",
+    "name": "Turkish Straits"
+   }
+  ],
   "event": "black-sea-attacks-2026",
   "events": [
    "black-sea-attacks-2026",
    "black-sea-tankers-2025"
   ],
-  "checked": "2026-11-23"
+  "checked": "2026-12-29"
  }
 ]

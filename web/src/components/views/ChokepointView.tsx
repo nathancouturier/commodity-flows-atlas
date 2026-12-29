@@ -66,10 +66,10 @@ function periodEnd(y: number | string): number {
   return m ? Number(m[1]) + 1 : 0;
 }
 
-/** "Traffic, last 28 days" only for a figure that is one; a counter that is not the chokepoint itself is named. */
+/** "Ships seen on AIS, last 28 days" only for a figure that is one; a counter that is not the chokepoint itself is named. */
 function trafficLabel(f: Fig, what: string, counter?: string): string {
   const recent = String(f.y).startsWith('28 days');
-  const head = counter ? `${counter}: ${what.toLowerCase()}` : what;
+  const head = counter ? `${counter}: ${what[0].toLowerCase()}${what.slice(1)}` : what;
   return recent ? `${head}, last 28 days` : head;
 }
 
@@ -297,7 +297,7 @@ function weeklyCsv(pw: PortwatchSeries, id: string, name: string, counter?: stri
   const source = () => src(sourceName(pw.s), publisherOf(pw.s));
   const lic = licenceColumn();
   const licence = () => lic(...licenceTexts([pw.s]));
-  const measures = [{ what: 'vessel transits', unit: pw.unit, src: pw as Pick<PortwatchSeries, 'tanker' | 'dry' | 'container' | 'other' | 'total'> }];
+  const measures = [{ what: 'vessel transits seen on AIS', unit: pw.unit, src: pw as Pick<PortwatchSeries, 'tanker' | 'dry' | 'container' | 'other' | 'total'> }];
   if (pw.vol) measures.push({ what: 'estimated trade volume', unit: pw.vol.unit, src: pw.vol });
   const rows: (string | number | null)[][] = [];
   for (const m of measures)
@@ -430,23 +430,23 @@ export default function ChokepointView({ id }: { id: string }) {
       </div>
       <div class="panel-scroll">
         <div class="chips" style={{ marginTop: '8px' }}>
-          <button class="chip" onClick={() => select({ kind: 'board', id: 'chokepoints' })} title="Every passage: traffic of the last 28 days against the 2023 average">All passages</button>
+          <button class="chip" onClick={() => select({ kind: 'board', id: 'chokepoints' })} title="Every passage: the ships seen on AIS over the last 28 days against the 2023 average">All passages</button>
         </div>
         <AlertBanners chokepoints={[cp.id]} />
         <p class="prose" style={{ margin: '8px 0 0' }}>{cp.summary}</p>
         <PagesLine pages={cp.summarySrc} />
         {(traffic || trafficVol || cp.trafficRef) && (
           <div class="kpis">
-            {traffic && <Kpi label={trafficLabel(traffic, 'Traffic', counter)} f={traffic} note={traffic.n} span />}
-            {trafficVol && <Kpi label={trafficLabel(trafficVol, 'Estimated trade volume', counter)} f={trafficVol} note={trafficVol.n} span />}
+            {traffic && <Kpi label={trafficLabel(traffic, 'Ships seen on AIS', counter)} f={traffic} note={traffic.n} span />}
+            {trafficVol && <Kpi label={trafficLabel(trafficVol, 'Estimated cargo of these ships', counter)} f={trafficVol} note={trafficVol.n} span />}
             {cp.trafficRef && <Kpi label="Transits, official statistics" f={cp.trafficRef} note={cp.trafficRef.n} span />}
           </div>
         )}
         {pw === undefined ? (
-          <Section title="Weekly traffic"><Skeleton lines={5} /></Section>
+          <Section title="Ships seen on AIS each week"><Skeleton lines={5} /></Section>
         ) : pw && chart ? (
           <Section
-            title="Weekly traffic by ship type"
+            title="Ships seen on AIS each week"
             aside={
               pw.vol && (
                 <span class="tc-ranges" role="group" aria-label="Measure">
@@ -458,6 +458,13 @@ export default function ChokepointView({ id }: { id: string }) {
           >
             {seriesLabel && <div class="small" style={{ marginBottom: '6px', color: 'var(--ink-0)' }}>{seriesLabel}</div>}
             {cp.portwatchNote && <div class="muted small" style={{ marginBottom: '6px' }}>{cp.portwatchNote}</div>}
+            {/* why the count is not the whole traffic here, with its page; the banner above has the short sentence */}
+            {cp.ais && (
+              <div style={{ marginBottom: '6px' }}>
+                <div class="small">{cp.ais.why}</div>
+                <PagesLine pages={cp.ais.src} />
+              </div>
+            )}
             <TimeChart
               x={chart.x}
               series={chart.series}
@@ -470,11 +477,11 @@ export default function ChokepointView({ id }: { id: string }) {
               markers={markers}
               height={190}
               datePrefix="week of "
-              ariaLabel={`${seriesLabel ?? cp.name} weekly ${chart.vol ? 'estimated trade volume' : 'vessel transits'}`}
+              ariaLabel={`${seriesLabel ?? cp.name} weekly ${chart.vol ? 'estimated trade volume of the ships seen on AIS' : 'transits seen on AIS'}`}
             />
             {lastYears.length > 0 && (
               <div class="ft" style={{ margin: '4px 0 6px' }}>
-                <div class="muted small">Calendar years: transits and estimated trade volume</div>
+                <div class="muted small">Calendar years: transits seen on AIS and their estimated trade volume</div>
                 {lastYears.map((r) => (
                   <div class="ft-row" key={r.y}>
                     <span class="ft-k num">{r.y}</span>

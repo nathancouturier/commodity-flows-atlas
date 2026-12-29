@@ -298,12 +298,38 @@ function inSentence(name: string): string {
   return /^(Bab |Cape Horn)/.test(short) ? short : `the ${short}`;
 }
 
-/** The figure line of one passage: "Bab el-Mandeb: transits 36% of the 2023 average, 28 days to 15 Nov 2026". */
+/** A passage's name without the part in brackets. */
+const shortName = (name: string) => name.replace(/ \(.*\)$/, '');
+
+/**
+ * The oil flow through one passage, "Strait of Hormuz: oil flow 9.1 mb/d in 3Q26, 21.6 mb/d in 4Q25 · EIA". It comes before the count of
+ * ships, which misses those that cross with AIS off.
+ */
+function FlowLine({ m }: { m: Alert['measures'][number] }) {
+  const f = m.flow;
+  if (!f) return null;
+  const at = (x: Fig) => `${fmt(x.v)} ${x.u}`;
+  return (
+    <div class="alert-pass-fig" data-srcs={JSON.stringify([f.now, f.ref].map((x) => [x.s, [String(x.y)]]))}>
+      <b>{f.name ?? shortName(m.name)}:</b> oil flow <b class="num">{at(f.now)}</b> in {f.now.y}, <span class="num">{at(f.ref)}</span> in {f.ref.y}
+      <span class="alert-pass-sub" title={f.now.n}>
+        {' '}
+        · {shortSource(f.now.s)}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The count of one passage, "Bab el-Mandeb: ships seen on AIS 36% of the 2023 average · 28 days to 15 Nov 2026 · IMF PortWatch". It never stands
+ * as the whole traffic: the line says "seen on AIS", and `m.ais` adds what the count misses where many ships cross unseen. Under the passage's
+ * own flow line the name is not written twice.
+ */
 function PassageFigure(props: { m: Alert['measures'][number]; full?: boolean; chip?: { text: string; title: string } | null }) {
   const { m, full, chip } = props;
   const ref = ofReference(m);
   const yr = againstYear(m);
-  const short = m.name.replace(/ \(.*\)$/, '');
+  const named = !full && m.flow != null && (m.flow.name ?? shortName(m.name)) === shortName(m.name);
   const mt = m.mt.now != null ? ` · about ${fmt(m.mt.now)} Mt of cargo` : '';
   // data-src: read by "Copy citation" (lib/cite.ts), like a source line
   return (
@@ -315,25 +341,27 @@ function PassageFigure(props: { m: Alert['measures'][number]; full?: boolean; ch
           </span>{' '}
         </>
       )}
+      {!named && <b>{shortName(m.name)}: </b>}
+      {named ? 'Ships' : 'ships'} seen on AIS{' '}
       {ref ? (
         <>
-          <b>{short}:</b> transits <b class="num">{ref}</b>
+          <b class="num">{ref}</b>
           {full && yr && <> · {yr}</>}
         </>
       ) : (
-        <>
-          <b>{short}:</b> {yr ?? 'no comparison available'}
-        </>
+        (yr ?? 'no comparison available')
       )}
       <span
         class="alert-pass-sub"
-        title="Transits and estimated cargo of the vessels IMF PortWatch counts at the passage, summed over the window. Data adapted from IMF PortWatch."
+        title="Transits and estimated cargo of the vessels IMF PortWatch counts from their AIS signals at the passage, summed over the window. Data adapted from IMF PortWatch."
       >
         {' '}
         · {m.days} days to {dayLabel(m.to)}
         {full && m.transits.now != null && <> · {fmt(m.transits.now)} transits</>}
         {full && mt} · {shortSource(m.s)}
       </span>
+      {/* once in a banner: the line above "Details" says it, the full lines under it do not */}
+      {!full && m.ais && <>. {m.ais}</>}
     </div>
   );
 }
@@ -352,22 +380,24 @@ function ExposureLine(props: { k: string; m: Alert['measures'][number]; e: NonNu
   );
 }
 
-/** "High: 64% below 2023" (the severity word and the rule that gave it), with the passage when it is not the one shown. */
+/**
+ * The severity word. The count beside it is the figure that gave it; when another passage decided, its count is written with the word, "High: AIS
+ * count 64% below 2023 at Bab el-Mandeb".
+ */
 function severityLine(a: Alert, shownPassage: string): string | null {
   if (!a.severity) return null;
   const word = SEVERITY_WORD[a.severity];
   const d = a.decidedBy;
-  if (!d) return word;
+  if (!d || d.chokepoint === shownPassage) return word;
   const g = Math.round(Math.abs(d.gap));
-  const rule = g === 0 ? `level with ${d.refYear}` : `${g}% ${d.gap < 0 ? 'below' : 'above'} ${d.refYear}`;
-  return `${word}: ${rule}${d.chokepoint !== shownPassage ? ` at ${d.name.replace(/ \(.*\)$/, '')}` : ''}`;
+  return `${word}: AIS count ${g === 0 ? 'level with' : `${g}% ${d.gap < 0 ? 'below' : 'above'}`} ${d.refYear} at ${shortName(d.name)}`;
 }
 
 /**
  * Dated disruption banners. Alerts are matched by commodity, country, or chokepoint ids;
  * `status` are lane/route-specific notes, de-duplicated against the alerts by event id.
- * A banner is compact: the title, the severity with its rule ("High: 64% below 2023"), the worst passage in one line with the
- * date of its last observation (IMF PortWatch) and, on a commodity page, the commodity's exposure to that passage. "Details"
+ * A banner is compact: the title, the oil flow through the worst passage (EIA), then the severity and the count of ships it comes from, with
+ * the date of its last observation (IMF PortWatch) and, on a commodity page, the commodity's exposure to that passage. "Details"
  * unfolds the rest: the text, the other passages and their windows, the date the text was checked against its source, how the
  * commodities and countries of the banner were derived, and the reason of any country added by hand.
  * The events of a commodity, route or country are a section of their own further down the page (EventList).
@@ -438,6 +468,7 @@ function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: C
           </a>
         </span>
       </div>
+      {first && <FlowLine m={first} />}
       {first && <PassageFigure m={first} chip={sev ? { text: sev, title: a.severityNote } : null} />}
       {lead && <ExposureLine k={k!} m={lead.m} e={lead.e} />}
       {open && (
@@ -447,7 +478,10 @@ function AlertCard(props: { a: Alert; cps: string[]; commodity?: string; chks: C
             Since {sinceLabel(a.since)}. {a.severityNote}
           </p>
           {a.measures.map((m) => (
-            <PassageFigure key={m.chokepoint} m={m} full />
+            <div key={m.chokepoint}>
+              {m !== first && <FlowLine m={m} />}
+              <PassageFigure m={m} full />
+            </div>
           ))}
           {rest.length > 0 && (
             <>

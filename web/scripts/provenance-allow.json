@@ -62,8 +62,8 @@
   {
     "file": "components/views/BoardView.tsx",
     "kind": "year-literal",
-    "text": "closure of Hormuz in 2026",
-    "reason": "A sentence of the page that explains the reference year of its comparison: 2026 is the year of an event (the closure of Hormuz), not the year of a figure or of a reading. No source line is built from it."
+    "text": "disruption of Hormuz in 2026",
+    "reason": "A sentence of the page that explains the reference year of its comparison: 2026 is the year of an event (the disruption of Hormuz), not the year of a figure or of a reading. No source line is built from it."
   },
   {
     "file": "components/LaneTable.tsx",

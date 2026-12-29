@@ -313,13 +313,25 @@ class F4TurkishScrap(unittest.TestCase):
         self.assertIn("allocation", fr["note"])
 
 
-# the note of a corridor share was reworded after the fifth release (an instruction became a statement of fact): a record is compared in the words it was released in
-_SHARE_REWORD = ("Routes that share a country pair show the same tonnes; the figures of such routes are not additive",
-                 "Routes that share a country pair show the same tonnes: do not add them up")
+# notes that many routes share and that were reworded after the fifth release (now, released): a record is compared in the words it was released in
+_REWORDED = [
+    # the note of a corridor share: an instruction became a statement of fact
+    ("Routes that share a country pair show the same tonnes; the figures of such routes are not additive",
+     "Routes that share a country pair show the same tonnes: do not add them up"),
+    # the two status notes of build_lanes.DISRUPTIONS: the count of the ships seen on AIS is not the whole traffic of a passage, so neither note reads it as such
+    ("Drawn on the normal routing. Since December 2023 many ships have sailed around the Cape of Good Hope instead, because of attacks in the Red Sea.",
+     "Drawn on the normal routing. Since December 2023 most of this traffic has diverted around the Cape of Good Hope because of attacks in the Red Sea; Suez transits "
+     "were recovering in late 2026."),
+    ("Traffic through the Strait of Hormuz has been severely reduced since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline.",
+     "The Strait of Hormuz has been largely closed to commercial traffic since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline."),
+]
 
 
 def as_released(obj):
-    return json.loads(json.dumps(obj).replace(*_SHARE_REWORD))
+    text = json.dumps(obj)
+    for now, released in _REWORDED:
+        text = text.replace(now, released)
+    return json.loads(text)
 
 
 def _released_routes():

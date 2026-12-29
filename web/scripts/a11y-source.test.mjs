@@ -748,7 +748,7 @@ test('a chokepoint marker keeps its name and is described by what its hover card
   // the pieces are the card's own, and the raw id of a source is never written
   const fn = t.slice(t.indexOf('function describeMarker('), t.indexOf('registerLayerModule('));
   assert.match(fn, /chokepointDescription\(\{/);
-  for (const piece of ['mayCross.has(c.id)', 'c.portwatchLabel', 'fmt(t.v)', 't?.u', 'String(t.y)', 'sources.peek()[t.s]?.name']) assert.ok(fn.includes(piece), piece);
+  for (const piece of ['mayCross.has(c.id)', 'c.portwatchLabel', 'fmt(t.v)', '`${t.u} ${SEEN_ON_AIS}`', 'c.ais?.text', 'String(t.y)', 'sources.peek()[t.s]?.name']) assert.ok(fn.includes(piece), piece);
   assert.match(fn, /t\.s === 'atlas' \? sourceLabel\(t\.s\) : sources\.peek\(\)\[t\.s\]\?\.name/);
   // the hover card still prints the same note: the description holds the same words
   const note = src('lib/announce.ts').match(/export const MAY_USE_NOTE = '([^']+)'/)[1];

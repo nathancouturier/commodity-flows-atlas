@@ -379,6 +379,8 @@ export interface PassageMove {
   week: number;
   gap28: number;
   gap365: number;
+  /** what the count misses at this passage, one sentence (chokepoints.json) */
+  ais?: string;
 }
 export interface SourceNews {
   id: string;

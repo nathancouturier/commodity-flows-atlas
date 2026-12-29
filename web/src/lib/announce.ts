@@ -392,10 +392,15 @@ export interface ChokepointParts {
   unit?: string | null;
   source?: string | null;
   year?: string | null;
+  /** what the count misses at this passage, one sentence with its full stop */
+  ais?: string | null;
 }
+
+/** The words after the unit of a PortWatch count: it holds the ships whose AIS signal was received, not every ship. */
+export const SEEN_ON_AIS = 'seen on AIS';
 
 /** The description of a chokepoint marker: what its hover card says besides its name, as text. A figure needs all four of its parts. */
 export function chokepointDescription(p: ChokepointParts): string {
   const figure = p.value && p.unit && p.source && p.year ? `${p.value} ${p.unit} · ${p.source} · ${p.year}` : '';
-  return [p.may ? MAY_USE_NOTE : '', p.label ?? '', figure].filter(Boolean).join('. ');
+  return [p.may ? MAY_USE_NOTE : '', p.label ?? '', figure, figure && p.ais ? p.ais : ''].filter(Boolean).join('. ');
 }

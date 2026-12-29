@@ -342,8 +342,9 @@ class TheRegistryEntry(unittest.TestCase):
     def test_the_licence_text_holds_every_quotation_with_its_address_and_the_day_it_was_read(self):
         licence = self.entry["licence"]
         for q in self.fixture["quotations"]:
-            if q["key"] in ("page-hormuz-revised", "page-danish-straits-kiel-canal", "page-chokepoints-vortexa-estimates", "page-panama-previous-publications"):
-                continue  # they belong to the notes of the rows and to METHODOLOGY, tested with them
+            if q["key"] in ("page-hormuz-revised", "page-ais-turned-off", "page-hormuz-ais-unreliable", "page-danish-straits-kiel-canal",
+                            "page-chokepoints-vortexa-estimates", "page-panama-previous-publications"):
+                continue  # they belong to the notes of the rows, to the reason of the passage's `ais` and to METHODOLOGY, tested with them
             self.assertIn(f'"{q["quotation"]}"', licence, q["key"])
         self.assertIn(self.fixture["quotations"][0]["address"], licence)
         self.assertIn("https://www.eia.gov/about/copyrights_reuse.php", licence)

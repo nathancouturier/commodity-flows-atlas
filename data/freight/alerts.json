@@ -1,10 +1,10 @@
 [
 {
 "id": "hormuz-2026",
-"title": "Strait of Hormuz largely closed",
+"title": "Strait of Hormuz: traffic severely reduced",
 "since": "2026-02-28",
 "severity": "high",
-"text": "Commercial transits through Hormuz have collapsed since the US-Israeli air strikes on Iran on 28 February 2026 and Iran's blocking of the strait. Gulf crude, LNG, LPG, petroleum product and fertiliser shipments are disrupted; flows shown for 2024 are a pre-disruption baseline.",
+"text": "Traffic through Hormuz has been severely reduced since the US-Israeli air strikes on Iran on 28 February 2026 and Iran's blocking of the strait. Gulf crude, LNG, LPG, petroleum product and fertiliser shipments are disrupted; flows shown for 2024 are a pre-disruption baseline.",
 "event": "iran-war-hormuz-2026",
 "events": [
 "iran-war-hormuz-2026"
@@ -35,10 +35,28 @@
 "gap2023": -96.8,
 "gapMtYear": -96.5,
 "gapMt2023": -97.9,
-"s": "portwatch"
+"s": "portwatch",
+"flow": {
+"k": "petroleum-liquids",
+"now": {
+"v": 9.1,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The EIA writes: \"For 2026 Hormuz volumes, tanker tracking data are being revised frequently based on the best available information.\""
+},
+"ref": {
+"v": 21.6,
+"u": "mb/d",
+"y": "4Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. Atlas note: 4Q25 is the last full quarter before the strikes of 28 February 2026"
+}
+},
+"ais": "Many ships cross with AIS off and are not counted."
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Strait of Hormuz: 97% below.",
+"severityNote": "Severity from the transits seen on AIS over 28 days (IMF PortWatch) against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Strait of Hormuz: 97% below.",
 "commodities": [
 "sulphur",
 "lpg",
@@ -108,7 +126,7 @@
 "url": "https://portwatch.imf.org/"
 }
 ],
-"checked": "2026-11-23",
+"checked": "2026-12-29",
 "decidedBy": {
 "chokepoint": "hormuz",
 "name": "Strait of Hormuz",
@@ -160,7 +178,24 @@
 "gap2023": -62.7,
 "gapMtYear": -26.4,
 "gapMt2023": -73.6,
-"s": "portwatch"
+"s": "portwatch",
+"flow": {
+"k": "petroleum-liquids",
+"now": {
+"v": 6.3,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2"
+},
+"ref": {
+"v": 9.3,
+"u": "mb/d",
+"y": 2023,
+"s": "eia-chokepoints",
+"n": "Atlas note: attacks on ships in the Red Sea began in November 2023"
+}
+}
 },
 {
 "chokepoint": "suez",
@@ -183,10 +218,28 @@
 "gap2023": -40.5,
 "gapMtYear": 12.6,
 "gapMt2023": -45.0,
-"s": "portwatch"
+"s": "portwatch",
+"flow": {
+"k": "petroleum-liquids",
+"now": {
+"v": 7.1,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. Suez Canal and SUMED pipeline together, as the table's row reads"
+},
+"ref": {
+"v": 8.8,
+"u": "mb/d",
+"y": 2023,
+"s": "eia-chokepoints",
+"n": "Suez Canal and SUMED pipeline together. Atlas note: attacks on ships in the Red Sea began in November 2023"
+},
+"name": "Suez Canal and SUMED pipeline"
+}
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 63% below.",
+"severityNote": "Severity from the transits seen on AIS over 28 days (IMF PortWatch) against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Bab el-Mandeb: 63% below.",
 "commodities": [
 "phosphate",
 "sunflower",
@@ -312,7 +365,7 @@
 "PHL"
 ],
 "derived": "Commodities: at least 10% of their seaborne trade, or 50 Mt, has to cross Bab el-Mandeb or Suez Canal (Atlas estimate, 2024). Countries: for each of those commodities, the exporters and importers with at least 15% of its tonnage through the passage, and every country with at least 20 Mt of cargo, of any kind, that has to cross it.",
-"checked": "2026-11-23",
+"checked": "2026-12-29",
 "decidedBy": {
 "chokepoint": "bab-el-mandeb",
 "name": "Bab el-Mandeb",
@@ -363,10 +416,28 @@
 "gap2023": -53.3,
 "gapMtYear": -54.2,
 "gapMt2023": -49.1,
-"s": "portwatch"
+"s": "portwatch",
+"flow": {
+"k": "petroleum-liquids",
+"now": {
+"v": 3.4,
+"u": "mb/d",
+"y": "3Q26",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The table's row for the Turkish Straits (Dardanelles)"
+},
+"ref": {
+"v": 3.7,
+"u": "mb/d",
+"y": "3Q25",
+"s": "eia-steo-security",
+"n": "EIA, Global Energy Security Data, 16 November 2026, Table 2. The table's row for the Turkish Straits (Dardanelles)"
+},
+"name": "Turkish Straits"
+}
 }
 ],
-"severityNote": "Severity from the 28-day transits against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Turkish Straits (Bosphorus and Dardanelles): 53% below.",
+"severityNote": "Severity from the transits seen on AIS over 28 days (IMF PortWatch) against the 2023 average: high when 60% or more below, medium when 25% or more below, otherwise low. Decided by Turkish Straits (Bosphorus and Dardanelles): 53% below.",
 "commodities": [
 "sunflower",
 "wheat",
@@ -430,7 +501,7 @@
 "url": "https://en.wikipedia.org/wiki/Russo-Ukrainian_war"
 }
 ],
-"checked": "2026-11-23",
+"checked": "2026-12-29",
 "decidedBy": {
 "chokepoint": "bosphorus",
 "name": "Turkish Straits (Bosphorus and Dardanelles)",

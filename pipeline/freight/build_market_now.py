@@ -62,7 +62,7 @@ WEEKS = 4                   # the window: four complete weeks, 28 days
 YEAR_BACK = 52              # weeks between the window and the same window a year earlier (364 days)
 RANK_WEEKS = 52             # the weeks that decide which passages are shown, ending with the year-earlier window
 # the words of the status board and of the alert banners for their own 28-day figures (BoardView.tsx, ui.tsx)
-UNIT = "vessel transits in 28 days"
+UNIT = "vessel transits seen on AIS in 28 days"
 MT_UNIT = "Mt of estimated cargo in 28 days"
 
 # the decimals the weekly files carry (build_portwatch.py rounds the counts to one decimal and the cargo, in Mt a day, to four): a value

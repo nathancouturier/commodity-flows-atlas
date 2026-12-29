@@ -6,11 +6,15 @@ Build data/freight/alerts.json: the disruption banners of the site, with figures
 Written by hand, in pipeline/freight/alerts.json: the title, the text, the start, the event it links to (``event``: the
 main one, the source of the banner and its "also" links; ``events``, optional: the list of all the events it links to, the
 main one first), the passages it is about and, when it was done, the date the text was checked against its source (``checked``: only a text that was read
-against the page it cites carries a date). Everything else is computed here (METHODOLOGY.md, section 5):
+against the page it cites carries a date). ``flows`` names, for each passage, the period the oil flow is compared with (``ref``) and, where the EIA's row
+is not the passage alone, the row's own name (``name``): no figure is written there. Everything else is computed here (METHODOLOGY.md, section 5):
 
+  * the oil flow through each passage, from the EIA rows of data/freight/chokepoints.json (``shares``): the latest quarter and the period named by hand.
+    The banner prints it first, because the count below misses ships;
   * transits and estimated tonnes of each passage over the last 28 days, over the same days a year earlier, and the 2023
     average, from the ``compare`` block of data/freight/portwatch/<passage>.json (IMF PortWatch, written by
-    build_portwatch.py), with the gap in per cent and the date of the last observation;
+    build_portwatch.py), with the gap in per cent and the date of the last observation. PortWatch counts the ships seen on AIS, so a banner
+    never gives this count as the whole traffic: a passage whose record says that many ships cross with AIS off (``ais``) carries that sentence;
   * the severity, from the gap of the transits against the 2023 average at the worst of the alert's passages, with the
     thresholds below (the only place they are written);
   * the commodities: those whose "at least" share of seaborne trade through a passage of the alert is SHARE_MIN % or
@@ -30,6 +34,7 @@ With --strict (the annual job, which records its own steps) the exit code is 1 o
 """
 import json
 import os
+import re
 import sys
 import traceback
 from datetime import date
@@ -54,6 +59,8 @@ COUNTRY_MIN = 15.0   # % of the tonnage of one commodity through the passages, f
 COUNTRY_MT_MIN = 20.0  # Mt of cargo, all commodities, that has to cross the passages: a country with this much is in as well
 
 MEASURE_SOURCE = "portwatch"
+FLOW_KEY = "petroleum-liquids"   # the row of the passages' published flows that the banner prints: crude oil and petroleum products together
+QUARTER = re.compile(r"^([1-4])Q(\d{2})$")
 
 
 def load(*parts):
@@ -81,7 +88,7 @@ def severity_of(gap):
 def severity_note(worst):
     """The rule in words (the title attribute of the severity on the banner), then the passage that decided it."""
     (hi, hl), (me, ml) = SEVERITY_LEVELS
-    rule = (f"Severity from the 28-day transits against the 2023 average: {hi} when {abs(hl):.0f}% or more below, "
+    rule = (f"Severity from the transits seen on AIS over 28 days (IMF PortWatch) against the 2023 average: {hi} when {abs(hl):.0f}% or more below, "
             f"{me} when {abs(ml):.0f}% or more below, otherwise {LOWEST}.")
     if worst:
         rule += f" Decided by {worst['name']}: {abs(worst['gap2023']):.0f}% {'below' if worst['gap2023'] < 0 else 'above'}."
@@ -101,6 +108,20 @@ def measure(cid, name, series):
         "gapMtYear": gap_pct(m["now"], m["yearAgo"]), "gapMt2023": gap_pct(m["now"], m["avg2023"]),
         "s": MEASURE_SOURCE,
     }
+
+
+def oil_flow(chk, spec):
+    """The EIA's oil flow through one passage: the latest quarter of its published flows and the period ``ref`` that the alert names by hand, each
+    with its unit, its period, its source and its note. A period the passage has no row for stops the build: no figure is typed in an alert."""
+    rows = [s["f"] for s in chk.get("shares", []) if s["k"] == FLOW_KEY and "f" in s]
+    quarters = sorted((f for f in rows if QUARTER.match(str(f["y"]))), key=lambda f: (str(f["y"])[2:], str(f["y"])[0]))
+    ref = next((f for f in rows if str(f["y"]) == str(spec["ref"])), None)
+    if not quarters or ref is None:
+        raise ValueError(f"{chk['id']}: no oil flow for {'its latest quarter' if not quarters else spec['ref']} among its published flows")
+    out = {"k": FLOW_KEY, "now": dict(quarters[-1]), "ref": dict(ref)}
+    if spec.get("name"):
+        out["name"] = spec["name"]
+    return out
 
 
 def exposed_commodities(chk_by_id, cids):
@@ -182,11 +203,19 @@ def build_alert(hand, events, chk_by_id, lanes, series_dir):
         if i not in events:
             raise ValueError(f"alert {hand['id']} points to unknown event {i}")
     ev = events[ids[0]]
+    flows = {f["chokepoint"]: f for f in hand.get("flows", [])}
+    for cid in flows:
+        if cid not in cids:
+            raise ValueError(f"alert {hand['id']}: an oil flow for {cid}, which is not one of its passages")
     measures = []
     for cid in cids:
         path = os.path.join(series_dir, cid + ".json")
         m = measure(cid, chk_by_id[cid]["name"], load(path)) if os.path.exists(path) else None
         if m:
+            if cid in flows:
+                m["flow"] = oil_flow(chk_by_id[cid], flows[cid])
+            if chk_by_id[cid].get("ais"):
+                m["ais"] = chk_by_id[cid]["ais"]["text"]
             measures.append(m)
     # the worst passage decides: the lowest gap against the 2023 average (the year earlier when 2023 is missing)
     key = lambda m: m["gap2023"] if m["gap2023"] is not None else (m["gapYear"] if m["gapYear"] is not None else 1e9)  # noqa: E731

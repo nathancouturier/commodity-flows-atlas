@@ -450,7 +450,8 @@ a cell is missing (a cell added to that file is kept by reading the page again).
 passage that shows a row of the table: a passage whose rows stop before the last quarter of the table would be tagged "latest" on a
 quarter the table has passed, and a test fails (`web/scripts/chokepoint-flows.test.mjs`); when a quarter moves, the build stops naming the cell the cache lacks
 (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), and a new quarter is two lines for each passage (the latest quarter and the same quarter a year earlier,
-so that the "Before" line compares like with like) in `pipeline/freight/chokepoints.json`, with the notes of the Danish, Turkish, Panama and Suez rows kept. The texts typed by hand that name the
+so that the "Before" line compares like with like) in `pipeline/freight/chokepoints.json`, with the notes of the Danish, Turkish, Panama and Suez rows kept. The alert banners take the latest quarter
+by themselves; the period each compares it with (`flows` in `pipeline/freight/alerts.json`) keeps its row in that file, or the build of the banners stops. The texts typed by hand that name the
 supplement are read whole by tests: the registry entry (`licence`, `use`, `released`: `data/sources.json` and `pipeline/freight/sources_chokepoints.json`, identical), the quotations of
 `pipeline/tests/fixtures/eia_steo_security_quotations.json` (the sentences, with the address and the day read, compared with the saved page where it is on the machine),
 the fixture `pipeline/tests/fixtures/eia_steo_security_tables.html` (Tables 2 to 10 cut from the saved page: cut it again from the new page, in the page's order), the bullet of `NOTICE.md`
@@ -1129,7 +1130,7 @@ the revisions, are in METHODOLOGY.md (section 5, "Port traffic").
 ### Freight market digest: a build step of the PortWatch job
 
 `pipeline/freight/build_market_now.py` writes `data/freight/market-now.json` (about 1 kB): for tankers and for dry bulk carriers, the five
-passages with the most estimated cargo of that ship type over the 52 weeks that end a year back, with the vessel transits and PortWatch's
+passages with the most estimated cargo of that ship type over the 52 weeks that end a year back, with the vessel transits seen on AIS and PortWatch's
 estimated cargo (Mt) over the last four complete weeks (28 days) and over the same four weeks 364 days earlier, the window of the alert banners,
 and the change between the two in per cent, which the builder computes on the sums before rounding (the page prints it and computes none).
 The method is in METHODOLOGY.md. **It uses no network and reads nothing but `data/freight/portwatch/*.json`**: no download, no request to

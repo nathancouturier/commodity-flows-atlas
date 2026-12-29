@@ -8,6 +8,7 @@ import glob
 import gzip
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -173,6 +174,97 @@ class Severity(unittest.TestCase):
                         {"events": []}, {"events": "e"}):
                 with self.assertRaises(ValueError, msg=str(bad)):
                     BA.build_alert({**hand, **bad}, events, chk, lanes, tmp)
+
+
+class OilFlowAndAis(unittest.TestCase):
+    """The banner prints the EIA's oil flow before the count of ships, and says what the count misses (METHODOLOGY.md, section 5, Alerts)."""
+
+    @staticmethod
+    def row(v, y, k="petroleum-liquids"):
+        return {"k": k, "f": {"v": v, "u": "mb/d", "y": y, "s": "eia-steo-security", "n": f"note {y}"}}
+
+    def build(self, chk, **hand):
+        with tempfile.TemporaryDirectory() as tmp:
+            for c in chk:
+                json.dump({"compare": {"to": "2026-11-15", "days": 28, "yearAgoTo": "x", "refYear": 2023, "transits": {"now": 1, "yearAgo": 1, "avg2023": 1},
+                                       "mt": {"now": 1, "yearAgo": 1, "avg2023": 1}}}, open(os.path.join(tmp, c["id"] + ".json"), "w"))
+            alert = {"id": "x", "title": "t", "since": "2026-01", "text": "x", "event": "e", "chokepoints": [c["id"] for c in chk], **hand}
+            return BA.build_alert(alert, {"e": {"src": "u"}}, {c["id"]: c for c in chk}, {"groups": {}, "chokepoints": {}, "y": 2024}, tmp)["measures"]
+
+    def test_the_flow_is_the_latest_quarter_of_the_passage_and_the_period_named_by_hand(self):
+        a = {"id": "a", "name": "A", "shares": [self.row(9.1, "3Q26"), self.row(5.1, "2Q26"), self.row(21.6, "4Q25"), self.row(1.4, "3Q27", "lng"), self.row(20.7, 2024)]}
+        b = {"id": "b", "name": "B", "shares": [self.row(4.0, "1Q26"), self.row(8.8, 2023)]}
+        got = self.build([a, b], flows=[{"chokepoint": "a", "ref": "4Q25"}, {"chokepoint": "b", "ref": 2023, "name": "B and its pipeline"}])
+        self.assertEqual([(x["v"], x["y"]) for x in (got[0]["flow"]["now"], got[0]["flow"]["ref"])], [(9.1, "3Q26"), (21.6, "4Q25")])
+        self.assertEqual(got[0]["flow"]["now"], a["shares"][0]["f"])   # the whole figure: its unit, its source and its note
+        self.assertNotIn("name", got[0]["flow"])
+        self.assertEqual((got[1]["flow"]["name"], got[1]["flow"]["now"]["y"], got[1]["flow"]["ref"]["v"]), ("B and its pipeline", "1Q26", 8.8))
+        # no flow is asked for: none is written
+        self.assertNotIn("flow", self.build([a])[0])
+
+    def test_a_flow_with_no_row_or_of_another_passage_stops_the_build(self):
+        a = {"id": "a", "name": "A", "shares": [self.row(9.1, "3Q26"), self.row(20.7, 2024)]}
+        for bad in ([{"chokepoint": "a", "ref": "4Q25"}], [{"chokepoint": "b", "ref": 2024}]):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                self.build([a], flows=bad)
+        with self.assertRaises(ValueError):
+            self.build([{"id": "a", "name": "A"}], flows=[{"chokepoint": "a", "ref": 2024}])
+
+    def test_the_sentence_on_ships_with_ais_off_follows_the_passage_that_has_it(self):
+        a = {"id": "a", "name": "A", "ais": {"text": "Many ships are not counted.", "why": "w", "src": []}}
+        got = self.build([a, {"id": "b", "name": "B"}])
+        self.assertEqual(got[0]["ais"], "Many ships are not counted.")
+        self.assertNotIn("ais", got[1])
+
+    def test_the_severity_says_that_it_rests_on_the_ships_seen_on_ais(self):
+        self.assertTrue(BA.severity_note({"name": "A", "gap2023": -97.0}).startswith("Severity from the transits seen on AIS over 28 days (IMF PortWatch) against the 2023 average: "))
+
+
+@unittest.skipUnless(HAVE_DATA, "the freight files are not built")
+class HormuzIsNotCalledClosed(unittest.TestCase):
+    """Ships still cross the strait, many with AIS off: no title, banner or lane note says that it is closed, and no count is given as the whole traffic."""
+
+    CLOSED = r"(?i)\bclos(?:ed|ure)\b"
+
+    def test_no_title_banner_or_lane_note_says_closed(self):
+        texts = [t for a in load(FREIGHT, "alerts.json") if "hormuz" in a["chokepoints"] for t in (a["title"], a["text"])]
+        texts += [e["title"] for e in load(FREIGHT, "events.json") if "hormuz" in e.get("chokepoints", []) and e["date"] >= "2026-02-28"]
+        for path in [os.path.join(FREIGHT, "routes.json"), *glob.glob(os.path.join(FREIGHT, "lanes", "*.json"))]:
+            rows = load(path)
+            texts += {s["text"] for r in (rows["lanes"] if isinstance(rows, dict) else rows) for s in r.get("status") or [] if "Hormuz" in s["text"]}
+        self.assertTrue(any(t.startswith("Traffic through the Strait of Hormuz has been severely reduced") for t in texts), "the lane note is among the texts read")
+        for t in texts:
+            self.assertNotRegex(t, self.CLOSED)
+        self.assertEqual(next(a["title"] for a in load(FREIGHT, "alerts.json") if a["id"] == "hormuz-2026"), "Strait of Hormuz: traffic severely reduced")
+
+    def test_every_portwatch_count_of_the_hormuz_events_says_seen_on_ais(self):
+        seen = 0
+        for e in load(FREIGHT, "events.json"):
+            for sentence in re.split(r"(?<=[a-z)])\. (?=[A-Z])", e.get("impact", "")):
+                if "PortWatch" in sentence and "hormuz" in e.get("chokepoints", []):
+                    seen += 1
+                    self.assertRegex(sentence, r"\bon AIS\b", e["id"])
+        self.assertGreaterEqual(seen, 4)
+
+    def test_the_banner_of_hormuz_carries_the_rows_of_the_eia_and_the_sentence_on_ais(self):
+        chk = {c["id"]: c for c in load(FREIGHT, "chokepoints.json")}
+        for a in load(FREIGHT, "alerts.json"):
+            for m in a["measures"]:
+                rows = [s["f"] for s in chk[m["chokepoint"]]["shares"] if s["k"] == "petroleum-liquids"]
+                self.assertIn(m["flow"]["now"], rows, m["chokepoint"])
+                self.assertIn(m["flow"]["ref"], rows, m["chokepoint"])
+                self.assertEqual(m.get("ais"), (chk[m["chokepoint"]].get("ais") or {}).get("text"), m["chokepoint"])
+        hormuz = next(a for a in load(FREIGHT, "alerts.json") if a["id"] == "hormuz-2026")["measures"][0]
+        self.assertEqual(hormuz["flow"]["ref"]["y"], "4Q25")           # the last full quarter before the strikes (the row's own note)
+        self.assertIn("AIS off", hormuz["ais"])
+
+    def test_the_reason_on_the_passage_page_quotes_the_eia(self):
+        why = next(c for c in load(FREIGHT, "chokepoints.json") if c["id"] == "hormuz")["ais"]["why"]
+        quotations = [q["quotation"] for q in load(ROOT, "pipeline", "tests", "fixtures", "eia_steo_security_quotations.json")["quotations"]]
+        said = re.findall(r'"([^"]+)"', why)
+        self.assertEqual(len(said), 2)
+        for s in said:
+            self.assertTrue(any(s in q for q in quotations), s)
 
 
 @unittest.skipUnless(HAVE_DATA, "the freight files are not built")
@@ -551,7 +643,7 @@ class EventLinks(unittest.TestCase):
             self.assertIn("https://portwatch.imf.org/", [x["url"] for x in ev[k].get("also", [])], k)
             text = ev[k]["summary"] + ev[k].get("impact", "")
             self.assertNotIn("about 77", text, k)                                   # one February baseline: 78 (the daily table)
-            self.assertIn("about 78 in February", text, k)
+            self.assertRegex(text, r"about 78 (?:a day )?in February", k)
 
     def test_the_episodes_of_the_four_gaps(self):
         """M-068 to M-071: the agricultural restrictions, the energy episodes, the metals measures and the freight milestones are on the
@@ -590,7 +682,7 @@ class EventLinks(unittest.TestCase):
             self.assertEqual(a["events"][0], a["event"])
             for i in a["events"]:
                 self.assertIn(i, self.by_id)
-            self.assertEqual(a["checked"], "2026-11-23")
+            self.assertEqual(a["checked"], "2026-12-29")
 
     def test_price_series_of_an_event_are_series_of_its_commodity(self):
         for e in self.events:
