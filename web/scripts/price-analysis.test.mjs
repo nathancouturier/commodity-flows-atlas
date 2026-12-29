@@ -895,7 +895,8 @@ test('the average has no chip, no tile, no statistics, no source line and no CSV
   const uses = [...drawer.matchAll(/avgList/g)].length;
   assert.ok(uses >= 4 && uses <= 10, 'avgList is read in the few places that draw or read out the lines');
   assert.doesNotMatch(drawer, /allStats[^\n]*avg|windowStats\([^)]*avg/i, 'no statistics of an average');
-  assert.match(drawer, /data\.length >= 2 \? ' pd-tall'/, 'the height rules read the charted series');
+  // the height of the drawer follows the box of its chart, not the number of series (the layout is in scripts/price-foot.test.mjs)
+  assert.doesNotMatch(drawer, /pd-tall/);
 });
 
 test('the switch: its label and its title come from the module, and it is disabled for annual series', () => {

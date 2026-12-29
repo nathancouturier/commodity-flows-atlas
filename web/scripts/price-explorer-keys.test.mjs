@@ -1,7 +1,7 @@
 /**
  * The keyboard and the focus of the price explorer's windows (source tests; the browser runs are the groups `escape`, `pricetool` and
  * `pricefocus` of scripts/guide-run.cjs): `node web/scripts/price-explorer-keys.test.mjs`.
- * The Units window takes the focus only where the visitor has not moved it; it closes with the row of buttons it hangs from; the
+ * A window (Options, the notes) takes the focus only where the visitor has not moved it; it closes with the row of buttons it hangs from; the
  * two small tables are asked for when the explorer opens; a row of the price board chosen with Enter gives the focus to the explorer;
  * and one Escape closes one layer when the explorer was open at load.
  */
@@ -14,24 +14,41 @@ import { restoreFocus } from '../src/lib/focusOpeners.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, rel), 'utf8');
-const units = read('../src/components/PriceUnits.tsx');
+const pop = read('../src/components/PricePop.tsx');
 const drawer = read('../src/components/PriceDrawer.tsx');
 const app = read('../src/App.tsx');
 
-test('the Units window gives the focus to its first button only where the visitor has not moved it, by the rule of the pages', () => {
-  assert.match(units, /import \{ focusIdle \} from '\.\.\/lib\/pageFocus';/, 'one rule: the pages\'');
-  const effect = units.slice(units.indexOf('const ready = open'), units.indexOf('return (\n    <span class="pd-pick pd-units"'));
+test('a window gives the focus to its first control, or to itself when it holds none, only where the visitor has not moved it, by the rule of the pages', () => {
+  assert.match(pop, /import \{ focusIdle \} from '\.\.\/lib\/pageFocus';/, 'one rule: the pages\'');
+  const effect = pop.slice(pop.indexOf('const ready = open'), pop.indexOf('return (\n    <span class="pd-pick pd-popper"'));
   assert.ok(effect.length > 100, 'the effect is found');
   assert.match(effect, /if \(!ready\) return;/);
-  assert.match(effect, /if \(focusIdle\(\) \|\| a === button\.current \|\| pop\.current\?\.contains\(a\)\) pop\.current\?\.querySelector<HTMLElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\);/, 'the Units button, the window, nothing or the body');
+  assert.match(effect, /if \(focusIdle\(\) \|\| a === button\.current \|\| pop\.current\?\.contains\(a\)\) \(pop\.current\?\.querySelector<HTMLElement>\('button:not\(:disabled\)'\) \?\? pop\.current\)\?\.focus\(\{ preventScroll: true \}\);/, 'its button, the window, nothing or the body');
   assert.doesNotMatch(effect, /document\.body/, 'the rule of the body is the pages\', not a second copy');
-  assert.equal(units.match(/\.focus\(/g)?.length, 2, 'two places give the focus: the first button when ready, the Units button when Escape closes');
+  assert.equal(pop.match(/\.focus\(/g)?.length, 2, 'two places give the focus: the window when it is placed, its button when Escape closes it');
+  assert.match(pop, /role="dialog"\s*\n\s*aria-label=\{props\.name\}\s*\n\s*tabIndex=\{-1\}/, 'the window can take the focus');
 });
 
-test('the Units window closes when the board covers its row of buttons or the explorer closes, as it does when it has nothing to offer', () => {
-  assert.match(units, /\/\*\* the row of buttons it hangs from is covered \(the price board\) or the explorer is closed: the window closes with it \*\/\s*\n\s*covered: boolean;/);
-  assert.match(units, /useEffect\(\(\) => \{\s*if \(props\.disabled \|\| props\.covered\) setOpen\(false\);\s*\}, \[props\.disabled, props\.covered\]\);/);
-  assert.match(drawer, /disabled=\{unitsDisabled\}\s*\n\s*covered=\{board \|\| !open\}/);
+test('one window at a time, which closes when the board covers the row of buttons or the explorer closes', () => {
+  assert.match(drawer, /const \[pop, setPop\] = useState<'options' \| 'notes' \| null>\(null\);/);
+  assert.match(drawer, /useEffect\(\(\) => \{\s*if \(board \|\| !open\) setPop\(null\);\s*\}, \[board, open\]\);/);
+  for (const w of ['options', 'notes']) assert.match(drawer, new RegExp(`open=\\{pop === '${w}'\\}\\s*\\n\\s*onToggle=\\{\\(on\\) => setPop\\(on \\? '${w}' : null\\)\\}`), w);
+});
+
+test('the button of the options shows, while its window is closed, that something in it differs from how the explorer opens', () => {
+  assert.match(drawer, /const optionsOn = \(indexed && !allDeviation\) \|\| !showEvents \|\| realOn \|\| logOn \|\| avgOn \|\| Object\.keys\(unitsOn\)\.length > 0 \|\| ccyOn;/);
+  assert.match(drawer, /active=\{optionsOn\}/);
+  assert.match(pop, /data-active=\{props\.active \? 'true' : undefined\}/);
+  assert.match(read('../src/styles/drawers.css'), /\.pd-opts-btn\[data-active\] \{/);
+});
+
+test('the full height button is a toggle that a closed explorer forgets, and a phone, whose explorer already has that height, has none', () => {
+  assert.match(drawer, /class="pd-close pd-size"\s*\n\s*aria-label="Full height"\s*\n\s*aria-pressed=\{tall\}/);
+  assert.match(drawer, /if \(open\) return;\s*setBoard\(false\);\s*setTall\(false\);/);
+  assert.match(drawer, /\$\{tall \? ' pd-full' : ''\}/);
+  const css = read('../src/styles/drawers.css');
+  assert.match(css, /\.app \.pd\.pd-full \{\s*top: calc\(var\(--top-h\) \+ var\(--gap\) \* 2\);/, 'from the top bar down');
+  assert.match(css, /@media \(max-width: 760px\), \(max-height: 500px\) \{\s*\.pd-size \{\s*display: none;/);
 });
 
 test('the two small tables are asked for when the explorer opens, and nowhere before it: the first view asks for neither', () => {
@@ -39,8 +56,7 @@ test('the two small tables are asked for when the explorer opens, and nowhere be
   for (const f of ['../src/main.tsx', '../src/App.tsx', '../src/lib/store.ts', '../src/lib/data.ts', '../src/lib/view.ts']) assert.doesNotMatch(read(f), /price-tools\//, `${f} asks for neither table`);
   assert.equal(drawer.match(/price-tools\/units\.json/g)?.length, 1, 'one request for the units');
   assert.equal(drawer.match(/price-tools\/fx-monthly\.json/g)?.length, 1, 'one request for the rates');
-  // the button is greyed, with its statement as its title, as soon as the table says there is nothing to offer
-  assert.match(drawer, /const unitsDisabled = realOn \|\| \(!unitsOffered && !ccyAny\);/);
+  // the window says so in a sentence as soon as the table says there is nothing to offer
   assert.match(drawer, /'No charted series has another unit or another currency'/);
 });
 

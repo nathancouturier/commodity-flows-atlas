@@ -482,8 +482,8 @@ function instructionsIn(src, file, allowed = new Set()) {
 }
 
 test('no sentence that the price explorer prints, in a label, a title, a message or a line of text, tells the visitor what to do', () => {
-  const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
-  // the four are the components of the explorer: a component added to it is named Price... or Seasonal... and joins the list (PriceFigure.tsx is the
+  const files = ['PriceDrawer.tsx', 'PriceBoard.tsx', 'PricePop.tsx', 'PriceUnits.tsx', 'SeasonalFold.tsx'];
+  // these are the components of the explorer: a component added to it is named Price... or Seasonal... and joins the list (PriceFigure.tsx is the
   // key figure of a commodity page, outside the explorer)
   const inFolder = fs.readdirSync(new URL('../src/components/', import.meta.url)).filter((n) => /^(Price|Seasonal).*\.tsx$/.test(n) && n !== 'PriceFigure.tsx');
   assert.deepEqual([...files].sort(), inFolder.sort(), 'every component of the explorer is read');
@@ -499,14 +499,14 @@ test('no sentence that the price explorer prints, in a label, a title, a message
   const drawer = read('../src/components/PriceDrawer.tsx');
   for (const n of ['Add series', 'Close price explorer', 'Remove ${d.meta.name}', 'Search price series']) assert.ok(drawer.includes(n), `${n} is a name in PriceDrawer.tsx`);
   assert.ok(read('../src/components/PriceBoard.tsx').includes('Back to chart'));
-  // the lines under the chart are printed once, in the two elements under the chart, and nowhere else in the four files
+  // the lines under the chart are printed once, in their two elements in the notes, and nowhere else in these files
   for (const line of CHART_LINES) {
     assert.equal(drawer.split(line).length - 1, 1, `"${line}" is in PriceDrawer.tsx once, whatever the quotes or the tags around it`);
     assert.equal(drawer.split(line === EVENTS_LINE ? `<span>${line}</span>` : `'${line}'`).length - 1, 1, `"${line}" is printed in its element under the chart`);
     for (const f of files.slice(1)) assert.ok(!read(`../src/components/${f}`).includes(line), `${f} does not print "${line}"`);
   }
-  assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the line under the chart, as the thirteenth release shows it');
-  assert.match(drawer, /<div class="pd-hint pd-kinds">\s*<span>Events:<\/span>[\s\S]{0,400}?<span>· click a marker to open the event<\/span>\s*<\/div>/, 'the line of the kinds of events, under the chart');
+  assert.match(drawer, /<div class="pd-hint">\{TOUCH \? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'\}<\/div>/, 'the last line of the notes, in the words of the thirteenth release');
+  assert.match(drawer, /<div class="pd-hint pd-kinds">\s*<span>Events:<\/span>[\s\S]{0,400}?<span>· click a marker to open the event<\/span>\s*<\/div>/, 'the line of the kinds of events, in the notes');
   // the sentences the explorer used to print, and the rule that finds them
   for (const old of ['Use "Add series" to chart another commodity.', 'Not a date. Try 2008, Q3 2008, Mar 2008 or 14 Mar 2008', 'Hover the chart, or type a year, a quarter, a month or a day to read the exact value.', 'Pick a price series to begin.', 'Click to remove from the chart', 'Show statistics for this series']) {
     assert.ok(breaks(old, { digits: true }).length > 0, `the rule sees: ${old}`);
@@ -1031,12 +1031,15 @@ test('every switch of the price explorer is named by the entry on the switches, 
 });
 
 test('every button, field and block of the price explorer that has a name is named by an entry', () => {
-  const tools = priceDrawer.slice(priceDrawer.indexOf('<div class="pd-tools">'), priceDrawer.indexOf('{!noSeries && openedFor'));
+  const tools = priceDrawer.slice(priceDrawer.indexOf('<div class="pd-tools">'), priceDrawer.indexOf('<div class="pd-chart"'));
   const buttons = [...tools.matchAll(/>\s*(Price board|Go)\s*<\/button>/g)].map((m) => m[1]);
   assert.deepEqual(buttons, ['Price board', 'Go']);
-  for (const w of ['Add series', 'Price board', 'CSV', 'Units', 'Date', 'Go', 'Close price explorer', 'Seasonal pattern', 'Volatility', 'Quoted at', 'What the price measures']) assert.ok(allPriceText.includes(w), `an entry names "${w}"`);
+  for (const w of ['Add series', 'Price board', 'CSV', 'Options', 'Date', 'Go', 'Full height', 'notes on the chart', 'Close price explorer', 'Seasonal pattern', 'Volatility', 'Quoted at', 'What the price measures']) assert.ok(allPriceText.includes(w), `an entry names "${w}"`);
   for (const w of ['last value', 'change', 'low', 'high']) assert.ok(priceText['prices:stats'].includes(w), `the entry on the statistics names the tile "${w}"`);
   assert.match(priceDrawer, /aria-label="Close price explorer"/);
+  assert.match(priceDrawer, /aria-label="Full height"/);
+  assert.match(priceDrawer, /name="Options"\s*\n\s*label="Options"/);
+  assert.match(priceDrawer, /name="Notes on the chart"\s*\n\s*icon/, 'the icon carries the name of its window');
   assert.match(priceDrawer, /Quoted at\{' '\}/);
   assert.match(priceDrawer, /<span>\{`What the \$\{word\} measures`\}<\/span>/);
   assert.match(priceDrawer, /const word = data\.some\(\(d\) => d\.meta\.kind\) \? 'series' : 'price';/);
@@ -1051,14 +1054,15 @@ test('every button, field and block of the price explorer that has a name is nam
   assert.ok(priceText['prices:drawer'].includes('R'), 'and the entry says so');
 });
 
-test('the Units window: its sections, its "as published" and its button are the words of the entry; the button is greyed as the entry says', () => {
+test('the Options window: its sections and its "as published" are the words of the entries; a sentence takes the place of the sections as the entry says', () => {
   assert.match(priceUnitsSource, /<div class="pdu-h">Unit<\/div>/);
   assert.match(priceUnitsSource, /<div class="pdu-h">Currency<\/div>/);
   assert.match(priceUnitsSource, /\{r\.from\}, as published/);
   assert.match(priceUnitsSource, /USD, as published/);
-  for (const w of ['Unit section', 'Currency section', 'as published', 'As published', 'Units button']) assert.ok((priceText['prices:units'] + priceText['prices:currency']).includes(w), `the entries name "${w}"`);
-  assert.match(priceDrawer, /const unitsDisabled = realOn \|\| \(!unitsOffered && !ccyAny\);/, 'greyed while Real prices is on (and, once the unit table is read, while nothing has another unit or currency: the entry says the first only)');
-  assert.ok(priceText['prices:units'].includes('The button is greyed while Real prices is on.'));
+  for (const w of ['Unit section', 'Currency section', 'as published', 'As published', 'Options window']) assert.ok((priceText['prices:units'] + priceText['prices:currency']).includes(w), `the entries name "${w}"`);
+  assert.match(priceDrawer, /const unitsNone = realOn\s*\? 'Real prices are in constant 2010 dollars; units and currencies apply to nominal series'\s*: unitsOffered \|\| ccyAny\s*\? null/, 'a sentence while Real prices is on, and once nothing has another unit or currency');
+  assert.match(priceDrawer, /\{unitsNone \? \(\s*<div class="pdu-note">\{unitsNone\}<\/div>\s*\) : \(/, 'in the place of the two sections');
+  assert.ok(priceText['prices:units'].includes('A sentence takes the place of the Unit and Currency sections while Real prices is on, and when no charted series has another unit or a currency to offer'));
   // the three kinds of a factor, and the sentence that an assumption carries
   const kinds = /KIND_WORD: Record<FactorKind, string> = \{([^}]*)\}/.exec(stripComments(read('../src/lib/priceUnits.ts')))?.[1] ?? '';
   assert.match(kinds, /definition: 'definition'/);
@@ -1091,12 +1095,19 @@ test('the Price board: its buttons, its field and its columns are the entry\'s w
   assert.match(priceBoardSource, /not listed here: they open from the search/, 'the line under the table says where the left-out series open');
 });
 
-test('the CSV button and the line that takes its place, and the word late, are the words of the entries', () => {
+test('the CSV button, the line of the notes when no file is offered, and the word late, are the words of the entries', () => {
   assert.match(csvActionSource, /No download: terms of/);
+  // no file to offer: the button of the row is greyed and the notes hold the line
+  assert.match(csvActionSource, /if \(props\.greyed\)\s*return \(\s*<button class=\{props\.class \?\? 'act-btn'\} title=\{line\} disabled>\s*CSV/);
+  assert.match(priceDrawer, /sources=\{fileSources\}\s*\n\s*greyed/);
+  assert.match(priceDrawer, /\{noFile && \(\s*<div class="pd-hint">\s*<CsvAction sources=\{fileSources\}/);
+  assert.ok(priceText['prices:csv'].includes('the button is greyed, and a line of the notes that begins No download names the source'));
   assert.match(priceDrawer, /`CSV · \$\{fileOf\.offered\.length\} of \$\{data\.length\}`/);
   assert.ok(priceText['prices:csv'].includes('No download') && priceText['prices:csv'].includes('CSV with the number offered and the number charted'));
   // the words are the module's, and the drawer calls it with the series' lateness and the day it was fetched, when it has one
-  assert.match(priceDrawer, /\{lateLine\(isLate\(publishedMeta\(d\.meta\)\), d\.meta\.read && fmtDate\(d\.meta\.read\)\)\}/);
+  assert.match(priceDrawer, /const stateOf = \(m: PriceMeta\): string => lateLine\(isLate\(publishedMeta\(m\)\), m\.read && fmtDate\(m\.read\)\)/);
+  assert.match(priceDrawer, /late: stateOf\(d\.meta\)/, 'the line under the chart');
+  assert.match(priceDrawer, /\{stateOf\(d\.meta\)\}\s*<\/span>/, 'the line of each series in the notes');
   assert.equal(lateLine(true), ' · late: no new value yet');
   assert.ok(lateLine(true, 'D').includes('not fetched again since D'));
   assert.ok(priceText['prices:late'].includes('when they were fetched and, once late, that they have not been fetched again since that day'));

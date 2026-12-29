@@ -2306,7 +2306,7 @@ totals of the series by year are the same for every country: they are in one fil
   the sources). A unit change is not a change of basis: the basis of a series, on its source line, is the source's own. The file is written by `pipeline/prices/units.py`
   from `pipeline/common/constants.py` and the price index, by hand, when a constant or the unit of a series changes; it is not part of the weekly job, so that a fault in a
   file that depends on nothing which changes from week to week cannot turn the prices update red. A test holds that the file is what the script writes, the data validator
-  holds its groups against the index, and no digit of a factor is typed in a builder or in the script of the site: the text of each alternative, which the popover and the
+  holds its groups against the index, and no digit of a factor is typed in a builder or in the script of the site: the text of each alternative, which the window and the
   source line print, is written by the script from the factors.
   *The three kinds of factor*, each with its page and the day it was read in `pipeline/common/constants.py` (and, from there, in the file). A **definition**: the pound
   (0.45359237 kilogram, exact by the agreement of 1959: Wikipedia, "International yard and pound", which the window credits; NIST SP 811 appendix B.8 prints the pound to seven digits), the metric ton (NIST B.8, printed in boldface,
@@ -2325,7 +2325,7 @@ totals of the series by year are the same for every country: they are in one fil
   million Btu to a megawatt hour is a definition: the international table Btu (to the seven digits NIST prints) and the exact kilowatt hour give 3.412141 million Btu to the megawatt
   hour, which EIA's 3,412 Btu to the kilowatthour matches within 0.01% (3.412141 / 3.412 = 1.0000414). What the factor does not settle is the heating value: the atlas converts on the
   heating-value basis of the series and does not convert between gross and net, and EIA says that "the Btu content of fuels varies slightly from country to country because the fuels
-  come from different places", so the atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis; the sentence of the Units window for the megawatt hour prints the two rows of NIST (the joules of a kilowatt hour and of a Btu), not their quotient, and says that no conversion is made between gross and net heating value. Each sentence of the window prints the factors that the pages give, each followed by the name of its source (NIST SP 811, EIA, Wikipedia or the handbook; the 100 US cents of the dollar name no page, and the two sentences of an assumption name the data they rest on), and no product or quotient of two of them: the arithmetic of the atlas stays in the factor `k`.
+  come from different places", so the atlas does not say that the Btu of a series and the megawatt hour of a hub are on one basis; the sentence of the Options window for the megawatt hour prints the two rows of NIST (the joules of a kilowatt hour and of a Btu), not their quotient, and says that no conversion is made between gross and net heating value. Each sentence of the window prints the factors that the pages give, each followed by the name of its source (NIST SP 811, EIA, Wikipedia or the handbook; the 100 US cents of the dollar name no page, and the two sentences of an assumption name the data they rest on), and no product or quotient of two of them: the arithmetic of the atlas stays in the factor `k`.
   *The recorded search for a ratio of barrels to tonnes of a named crude or of propane* (2 December 2026; the EIA page is the copy saved on 1 December): EIA's "Units and
   calculators explained" gives the 42 gallons of a barrel and the 3,412 Btu of a kilowatthour and no number of barrels per tonne. Wikipedia, "Barrel (unit)"
   (https://en.wikipedia.org/wiki/Barrel_(unit)): "Since different varieties of petroleum have different densities, however, there is not a single conversion between mass and
@@ -2343,13 +2343,13 @@ totals of the series by year are the same for every country: they are in one fil
   claimed); fish meal; rice; the vegetable oils other than soybean oil; the rare earths and the USGS molybdenum price (the file does not say what the kilogram is of: contained
   metal, oxide or alloy); the USGS import unit values of bauxite, alumina, sulphur and graphite (the value of a unit of imports, with no trading convention) and the other USGS
   annual series; the indices and the two deviation series, which are not prices; and a spread, which the browser builds from two legs.
-  *In the drawer.* A "Units" button, after the CSV button, opens one popover: for each charted series that has other units, a line with the published unit first and marked
+  *In the drawer.* The Unit section of the "Options" window holds, for each charted series that has other units, a line with the published unit first and marked
   as published, then its alternatives, and under the selected one the sentence of the file that states the factor and, for a definition or a convention, its kind. A
   converted price is the published price times a constant, made in the browser when the series is loaded: the value, the unit on the chip, on the axis and on the tiles, the
   readout and the lookup, and the source line ("converted by the Atlas from" the published unit, with the sentence of the factor) all follow, and the source of a figure in
   the readout, the lookup and the statistics reads "Atlas conversion" (for an assumption, "Atlas conversion, assumption"). The percentage change, the index to 100 and the
-  log scale are not changed by a conversion, which only multiplies. The button is not available while "Real prices" is on, which are constant 2010 dollars and not in a unit of
-  the table, nor when no charted series has another unit; the table of units is read when the price explorer opens, not at the first page load, and a table that
+  log scale are not changed by a conversion, which only multiplies. A sentence takes the place of the section while "Real prices" is on, which are constant 2010 dollars and not in a unit of
+  the table, and when no charted series has another unit or another currency; the table of units is read when the price explorer opens, not at the first page load, and a table that
   cannot be read leaves the chart in the published units. The CSV of the drawer holds the values as published, never the converted ones, and says so. The number of decimals
   of a converted figure is the smaller of the decimals that give its significant digits (four, or two for an assumption) and the decimals the source's own step allows once
   scaled (the step of the last published decimal, times the factor; none where the series has no `dp`, and then the digits alone decide); the figure is rounded once, at the
@@ -2389,20 +2389,26 @@ totals of the series by year are the same for every country: they are in one fil
   refusal leaves the cache and the data file as they were, and the converted series end at the last month that has a rate. The job asks for the file only when the cache does not
   hold the month before the current one: once a month when the file already holds a rate of the new month, and again at the next weekly run when it does not (a file with no rate
   of the new month yet is not a failure: the cache stays as it is). A failure of the rates is recorded for the rates alone: the price series and the sources they come from are
-  neither held back nor marked late by it. *In the drawer.* The "Units" button opens one popover; its second section, Currency, offers US dollars as published and the
+  neither held back nor marked late by it. *In the drawer.* The Currency section of the "Options" window, under the units, offers US dollars as published and the
   currencies of the rate file (the buttons are the codes the file holds a rate for). A currency applies to a monthly series whose unit starts with USD/, after the unit chosen in
-  the first section when there is one: a series in US cents, an index, a daily series and an annual series stay as they are, and the popover names the charted series that stay.
+  the first section when there is one: a series in US cents, an index, a daily series and an annual series stay as they are, and the window names the charted series that stay.
   A converted series is trimmed to the months that have a rate: it starts at the first month of the currency (or of the series, if that is later) and stops at the last month of
   the rate file, a month with no rate is not shown, nothing is carried forward, and a series with no month that has a rate is not drawn (its chip stays, reads "no rate" and gives
   the first month of the currency in its title). The value is the published value times the month's rate, the unit is the code and the rest of the unit (EUR/t), and the digits
   follow the rule of the units: four significant digits at most, and no decimal finer than the source's last decimal scaled by the largest rate of the months shown. Each line says
   what was done: the chip's title, the source line ("EUR/t, converted by the Atlas from USD/t at the ECB's monthly average rates"), the readout and the lookup, which give the rate or
   rates of the month next to the figure ("Atlas conversion: ECB average of Oct 2026, 1 EUR = 1.1202 USD", and for another currency "1 EUR = 176.91 JPY and 1 EUR = 1.1202 USD", the
-  numbers the file holds), and one closing line under the chart names the European Central Bank, says that the rates are monthly averages of the daily rates and that the atlas
+  numbers the file holds). The line under the chart ends with "rates: ECB, modified by the Atlas", and a line of the notes names the European Central Bank, says that the rates are monthly averages of the daily rates and that the atlas
   modified them. A date before the first month, or after the last month, of the converted series reads "no exchange rate before ..." or "no exchange rate after ..., the latest
   month of the ECB's average" while the published series goes on. A 12-month average is of the converted values. The "Real prices" switch turns the currency off (the real series
   are in constant 2010 dollars). The CSV is of the series as published, in US dollars, and says so. The address carries the currency as `pc=` (one of the six codes, only
   while it is applied); the rate file is read when the price explorer opens, with the table of units, not at the first page load.
+- **Layout of the price drawer.** The plot is at least 240 px high on a screen of 768 px or more (the owner's choice of 29 December 2026): the box of the chart is 318 px, or
+  37% of the height of the window up to 440 px, the plot is about 68 px shorter than its box, and the drawer is as tall as the lines around the chart make it, whatever the
+  number of series. The switches, the units and the currency are in one window, "Options", whose button is coloured while something in it differs from how the drawer
+  opens. One line under the chart names the source or sources, the period of a single series and any series that is late (`web/src/lib/priceFoot.ts`); the information icon
+  beside it opens the notes: what the series of the commodity cover, the full source line of each series, the rates, the base of an index and the kinds of events. "Full height"
+  gives the drawer the room from the top bar to the bottom edge; a phone has no such button, since its drawer already takes that room.
 - **Analysis options.** *Log scale.* The "Log scale" switch of the price drawer draws the vertical scale, or both scales when two units are charted, on a base 10
   logarithm, so that equal steps on the axis are equal percentage changes. The axis is labelled at 1, 2 and 5 times a power of ten; when fewer than four of those fall
   in the window, at 1, 1.5, 2, 3, 5 and 7 times a power of ten; and when a window of a few per cent holds fewer than two of these, at an even step of 1, 2 or 5 times a power of ten, so that a close zoom never leaves the axis without a label. A label is written with as few decimals as it takes for no two ticks to carry the same label and for none to stand more than half a percent from its tick. The scale is padded by a factor of 1.08 above the highest and below the lowest value in view
@@ -2412,7 +2418,7 @@ totals of the series by year are the same for every country: they are in one fil
   with "Index to 100", whose rebased values are above zero when the series is. The address carries it as the flag `l` in `pf` (the flags come in the order `i`, `r`, `l`);
   a link that asks for it where it is not available is read as if it did not, and the address is not written back with it. *Unit on the axis.* Each vertical axis is
   labelled with the unit of the series drawn against it, `index (start = 100)` when the chart is indexed, and a deviation series kept on the right axis of an indexed chart
-  keeps its own unit. The line under an indexed chart names the observation each series is set to 100 at: one date when the series share it, else each series with its date. That observation is the first one in view that has a value and is not zero.
+  keeps its own unit. The notes of an indexed chart name the observation each series is set to 100 at: one date when the series share it, else each series with its date. That observation is the first one in view that has a value and is not zero.
   *12-month average.* The "12-month average" switch draws, for each charted series that is monthly or daily, a dashed line in the colour of its series, on the same axis;
   it has no chip, tile, statistic or source line of its own. Monthly series: the simple mean of the 12 monthly values of the 12 consecutive calendar months ending at
   the month, a trailing window counted by the calendar, so that a month the series does not carry is a hole; a month has no average when any of its 12 values is missing,
@@ -4471,9 +4477,9 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
   with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
   earlier page left, and a panel that has closed keeps none. **A limit of the heading's focus.** The heading of a page that Enter or Space opened takes the focus only while the button that held the focus is still the focused element when the page arrives. A button that is part of the page that the new page replaces (a row of "Top exporters" of a commodity page, the name of a reporter or of a partner in a "Latest months" block) is removed with that page: the focus is then on the body, `keyboardActivated` reads it as a focus that has moved elsewhere, and the heading of the new page does not take it, so the next Tab starts from the top of the document. A button that stays (the share label of a country on the map) hands the focus to the heading. `web/src/lib/pageFocus.ts` holds the one rule that every page follows; it does not tell the two cases apart. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
-  or the Units window of the price explorer, the price board, the explorer, the page and the History timeline; the picker and the Units window leave the
+  or the Options or notes window of the price explorer (one at a time), the price board, the explorer, the page and the History timeline; the picker and these windows leave the
   press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`). The explorer takes its own press when it closes
-  (it hears the key before the page's handler when it was open at load), so that an address with a page and an explorer closes one of them for each press; the Units window closes with the
+  (it hears the key before the page's handler when it was open at load), so that an address with a page and an explorer closes one of them for each press; the Options and notes windows close with the
   explorer and when the Price board opens, and a row of the board chosen with Enter closes the board and gives the focus to the explorer, by the rule of a price chosen in the Search.
 - **Hidden text.** The texts that only assistive technology reads are: the summary of a chart, the table of an annual chart, the
   description of the map and of the chokepoint markers, the status line, and the words "against the <year> average" before a

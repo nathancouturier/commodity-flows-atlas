@@ -158,8 +158,9 @@
     border-radius: var(--r-lg);
     z-index: 13;
   }
+  /* its height is the one of the desktop: the box of the chart and the lines around it (drawers.css) */
   html .app .pd {
-    height: clamp(330px, 39vh, 470px);
+    height: auto;
   }
   html .app .pd.pd-board-open {
     height: min(76vh, 660px);

@@ -409,7 +409,7 @@ test('the drawer reads the rates late, the CSV stays on the published values, an
   assert.match(drawer, /load<RatesFile>\('price-tools\/fx-monthly\.json'\)/);
   assert.match(drawer, /if \(!wantFx \|\| fxFile\) return;/, 'only when wanted');
   assert.match(drawer, /if \(req\.ccy\) setWantFx\(true\);/, 'an address that names a currency wants the rates');
-  assert.match(drawer, /setWantFx\(true\);\s*\}\}/, 'the first opening of the popover wants them');
+  assert.match(drawer, /if \(!open\) return;\s*setWantUnits\(true\);\s*setWantFx\(true\);\s*\}, \[open\]\);/, 'and so does the opening of the explorer');
   // the CSV: the series as published, never the converted ones
   assert.match(drawer, /offeredPrices\(loaded\)/);
   assert.doesNotMatch(drawer, /offeredPrices\((data|priced|staged)/);
@@ -430,9 +430,10 @@ test('the drawer reads the rates late, the CSV stays on the published values, an
   assert.match(drawer, /const rates = at != null && m\.conv\?\.ccy \? rateNote\(m\.conv\.ccy, at\) : null;/);
   assert.match(drawer, /post: notes\.length \? notes\.join\(' · '\) : null, source: sourceOf\(d\.meta, d\.x\[o\.i\]\)/, 'the cursor and the day');
   assert.match(drawer, /num: st\.avg, post, source: sourceOf\(d\.meta, d\.x\[st\.min\.i\]\)/, 'a month');
-  // the closing line, with the ECB named, while a currency is on
+  // the closing line of the notes, with the ECB named, while a currency is on, and the ECB in the line under the chart
   assert.match(drawer, /const fxLine = !!fxFile && data\.some\(\(d\) => d\.meta\.conv\?\.ccy\);/);
   assert.match(drawer, /\{fxLine && <div class="pd-hint">\{fxClosingLine\(fxFile\)\}<\/div>\}/);
+  assert.match(drawer, /fxLine \? 'rates: ECB, modified by the Atlas' : ''/);
   // the unit step comes before the currency step, and the unit rows are of the series after the unit step
   assert.ok(drawer.indexOf('convertUnit(d, alt)') < drawer.indexOf('convertCurrency(d, ccy!'), 'the unit, then the currency');
   assert.match(drawer, /const unitRows: UnitRow\[\] = unitsFile\s*\? staged\.flatMap/);

@@ -175,8 +175,8 @@ function snapshot(p) {
     const dd = [...document.querySelectorAll('details.dd[open]')];
     if (dd.length) open.push('dropdown');
     if (input && (input.value || q('.sr-chip') || input.getAttribute('aria-expanded') === 'true' || q('.search.over'))) open.push('search');
-    if (q('.pd-pop:not(.pdu-pop)')) open.push('picker');
-    if (q('.pdu-pop')) open.push('units');
+    if (q('.pd-pop:not(.pdo-pop)')) open.push('picker');
+    if (q('.pdo-pop')) open.push('window');
     if (q('.pb')) open.push('board');
     if (q('.pd.open')) open.push('explorer');
     if (q('aside.detail-panel.open')) open.push('page');
@@ -1624,14 +1624,15 @@ GROUPS.push([
       ['4', 'Search with a kind chosen (a chip)', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(700); }, [[]]],
       ['4b', 'x: a kind chosen and a query typed', '', async (p) => { await p.click('.search input'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]]],
       ['5', 'the price explorer with its series picker open', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); }, [['explorer'], []]],
-      ['5b', 'the price explorer with the Units window open (the focus on a button in it)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['explorer'], []]],
-      ['5c', 'x: a page and the price explorer with the Units window open', PAGE, async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['page', 'explorer'], ['page'], []]],
-      ['5e', 'x: the series picker and the Units window both open (the second opened with the keyboard)', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); await p.evaluate(() => document.querySelector('.pd-units-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); }, [['units', 'explorer'], ['explorer'], []]],
-      ['5f', 'x: the Units window open and a Controls dropdown opened with the keyboard, the focus in the dropdown', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.focus('details.dd >> nth=1 >> summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); }, [['units', 'explorer'], ['explorer'], []]],
-      ['5g', 'x: the Units window open and the Search field holding the focus with a query', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.focus('.search input'); await p.keyboard.type('cop'); await p.waitForTimeout(900); }, [['units', 'explorer'], ['explorer'], []]],
+      ['5b', 'the price explorer with the Options window open (the focus on a switch in it)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); }, [['explorer'], []]],
+      ['5c', 'x: a page and the price explorer with the Options window open', PAGE, async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); }, [['page', 'explorer'], ['page'], []]],
+      ['5e', 'x: the series picker and the Options window both open (the second opened with the keyboard)', '#c=copper&m=production', async (p) => { await prices(p); await picker(p); await p.evaluate(() => document.querySelector('.pd-opts-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); }, [['window', 'explorer'], ['explorer'], []]],
+      ['5f', 'x: the Options window open and a Controls dropdown opened with the keyboard, the focus in the dropdown', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); await p.focus('details.dd >> nth=1 >> summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); }, [['window', 'explorer'], ['explorer'], []]],
+      ['5g', 'x: the Options window open and the Search field holding the focus with a query', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); await p.focus('.search input'); await p.keyboard.type('cop'); await p.waitForTimeout(900); }, [['window', 'explorer'], ['explorer'], []]],
+      ['5h', 'the price explorer with the notes on the chart open (the focus on the window)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-info'); await p.waitForTimeout(600); }, [['explorer'], []]],
       ['6', 'the price explorer with the price board open', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['explorer'], []]],
       ['6c', 'x: a page and the price explorer with the price board open', PAGE, async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); }, [['page', 'explorer'], ['page'], []]],
-      ['6d', 'x: the Units window left open and the price board opened with the keyboard (the window closes with the opening)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.pd-board-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1200); }, [['explorer'], []]],
+      ['6d', 'x: the Options window left open and the price board opened with the keyboard (the window closes with the opening)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('.pd-board-btn')?.focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(1200); }, [['explorer'], []]],
       ['6b', 'x: the price board open, the focus on a button of the board', '#c=copper&m=production', async (p) => { await prices(p); await p.click('button:has-text("Price board")'); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('.pb button')?.focus()); await p.waitForTimeout(200); }, [['explorer'], []]],
       ['7', 'the price explorer alone', '#c=copper&m=production', async (p) => prices(p), [[]]],
       ['8', 'a page alone, opened by the address', PAGE, async () => {}, [[]]],
@@ -1647,7 +1648,7 @@ GROUPS.push([
       ['14', 'phone: the search overlay, the focus in its field', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(800); }, [[]], true],
       ['14b', 'phone: the overlay with a query', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.keyboard.type('cop'); await p.waitForTimeout(700); }, [[]], true],
       ['14c', 'phone: the overlay, the focus on Cancel', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('.sr-cancel')?.focus()); await p.waitForTimeout(200); }, [[]], true],
-      ['14e', 'phone: the price explorer with the Units window open (it spans the drawer)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-units-btn'); await p.waitForTimeout(1500); }, [['explorer'], []], true],
+      ['14e', 'phone: the price explorer with the Options window open (it spans the drawer)', '#c=copper&m=production', async (p) => { await prices(p); await p.click('.pd-opts-btn'); await p.waitForTimeout(1500); }, [['explorer'], []], true],
       ['14d', 'phone: the overlay with a kind chosen, the focus on the chip', '', async (p) => { await p.click('button[aria-label=Search]'); await p.waitForTimeout(700); await p.click('.sr-kind >> nth=0'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('.sr-chip')?.focus()); await p.waitForTimeout(200); }, [[]], true],
     ];
     for (const phone of [false, true]) {
@@ -1670,7 +1671,7 @@ GROUPS.push([
   },
 ]);
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-// The price explorer's own controls and words (the entries of the Guide on the explorer, its statistics, switches, Units window, currency, board, CSV,
+// The price explorer's own controls and words (the entries of the Guide on the explorer, its statistics, the Options window with its switches, units and currency, the notes, the board, the CSV,
 // basis, late series and price units), the address it writes, the name of its chart, what the status line says of it, and the focus after a price
 // series chosen in the Search
 GROUPS.push([
@@ -1688,7 +1689,22 @@ GROUPS.push([
     const metaOf = (id) => priceIndex.find((m) => m.id === id);
     const MONTH_WORDS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const monthWords = (ym) => `${MONTH_WORDS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
-    const switches = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked') + (e.disabled ? ' (greyed)' : '')])));
+    // the switches, the units and the currency are in the Options window, the full lines of the sources in the notes: each is opened where it is closed
+    const options = async (p) => {
+      if (await p.$('.pd-opts')) return;
+      await p.click('.pd-opts-btn');
+      await p.waitForSelector('.pd-opts');
+      await p.waitForTimeout(400);
+    };
+    const notes = async (p) => {
+      if (!(await p.$('.pd-notes'))) {
+        await p.click('.pd-info');
+        await p.waitForSelector('.pd-notes');
+        await p.waitForTimeout(300);
+      }
+      return txt(p, '.pd-notes');
+    };
+    const switches = async (p) => (await options(p), p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked') + (e.disabled ? ' (greyed)' : '')]))));
     const chartName = (p) => p.evaluate(() => document.querySelector('.pd-chart [role=img]')?.getAttribute('aria-label') ?? null);
     const spoken = (p) =>
       p.evaluate(() => {
@@ -1773,20 +1789,21 @@ GROUPS.push([
     const h0 = await hashNow(p);
     const pf = async () => (/pf=([a-z]*)/.exec(await hashNow(p)) || [])[1] || '';
     const click = async (label, wait = 1000) => {
+      await options(p);
       await p.click(`.pd-toggle:has-text("${label}")`);
       await p.waitForTimeout(wait);
     };
     const flags = {};
     await click('Index to 100');
     flags.index = await pf();
-    flags.baseLine = await txt(p, '.pd-sources .pd-hint');
+    flags.baseLine = await notes(p);
     await click('Index to 100');
     flags.indexOff = await pf();
-    // Real prices replaces the series by its annual real twin: the Units button and the average go grey
+    // Real prices replaces the series by its annual real twin: the average goes grey, and a sentence takes the place of the units and of the currency
     await click('Real prices', 1500);
     flags.real = await pf();
     flags.realSwitches = await switches(p);
-    flags.realUnitsButton = await p.evaluate(() => document.querySelector('.pd-units-btn')?.disabled);
+    flags.realUnits = await p.evaluate(() => ({ rows: document.querySelectorAll('.pd-opts .pdu-row, .pd-opts .pdu-cur').length, note: document.querySelector('.pd-opts .pdu-note')?.textContent ?? null }));
     await click('Real prices', 1500);
     await click('Log scale');
     flags.log = await pf();
@@ -1804,7 +1821,7 @@ GROUPS.push([
       { before: sw0, hashBefore: h0, flags, chartName: nameLog },
       Object.keys(sw0).join() === 'Index to 100,Events,Real prices,Log scale,12-month average' &&
         flags.index === 'i' && /start of the visible range/.test(flags.baseLine) && !!range0 && flags.baseLine.includes(`(${monthWords(range0[1])})`) && flags.indexOff === '' &&
-        flags.real === 'r' && flags.realSwitches['12-month average'].includes('greyed') && flags.realUnitsButton === true &&
+        flags.real === 'r' && flags.realSwitches['12-month average'].includes('greyed') && flags.realUnits.rows === 0 && /^Real prices are in constant 2010 dollars/.test(flags.realUnits.note ?? '') &&
         flags.log === 'l' && flags.avg === 'la' && flags.events === 'la' && flags.eventsOff === 'false' && !/Events/.test(await hashNow(p)),
     );
     // Index to 100 is on by itself and greyed when the units are more than the axes; greyed for a deviation; Log scale greyed for a value at or below zero
@@ -1832,7 +1849,7 @@ GROUPS.push([
     );
     say('prices:drawer', 'read the name of the chart with the units forced to an index', forcedName, /^Price chart: Copper, USD\/t, indexed; Brent crude, USD\/bbl, indexed; Gold, USD\/troy oz, indexed\. Lines indexed to 100/.test(forcedName));
 
-    // ---- the Units window and the currency, at three sizes
+    // ---- the Options window, its units and its currency, at three sizes
     for (const [w, h] of [
       [1440, 900],
       [820, 1180],
@@ -1841,13 +1858,12 @@ GROUPS.push([
       const size = `${w}x${h}`;
       const t = await scene(browser, w, h, '#p=copper-m,brent-m', { wait: 5000 });
       await waitOpen(t.p);
-      await t.p.click('.pd-units-btn');
-      await t.p.waitForSelector('.pdu-pop');
-      await t.p.waitForTimeout(1500);
+      await options(t.p);
+      await t.p.waitForTimeout(1100);
       const win = await t.p.evaluate(() => {
-        const r = document.querySelector('.pdu-pop').getBoundingClientRect();
+        const r = document.querySelector('.pd-opts').getBoundingClientRect();
         const d = document.querySelector('.pd').getBoundingClientRect();
-        return { role: document.querySelector('.pdu-pop').getAttribute('role'), label: document.querySelector('.pdu-pop').getAttribute('aria-label'), left: Math.round(r.left), width: Math.round(r.width), inside: r.left >= 0 && r.right <= innerWidth, drawerWidth: Math.round(d.width), heads: [...document.querySelectorAll('.pdu-h')].map((e) => e.textContent), published: [...document.querySelectorAll('.pdu-opt[aria-pressed=true]')].map((e) => e.textContent.trim()) };
+        return { role: document.querySelector('.pd-opts').getAttribute('role'), label: document.querySelector('.pd-opts').getAttribute('aria-label'), left: Math.round(r.left), width: Math.round(r.width), inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, drawerWidth: Math.round(d.width), heads: [...document.querySelectorAll('.pdu-h')].map((e) => e.textContent), published: [...document.querySelectorAll('.pdu-opt[aria-pressed=true]')].map((e) => e.textContent.trim()) };
       });
       await t.p.click('.pdu-opt:has-text("USD/lb")');
       await t.p.waitForTimeout(800);
@@ -1858,42 +1874,45 @@ GROUPS.push([
       const hashU = await hashNow(t.p);
       say(
         'prices:units',
-        `${size}: opened the Units window on copper and Brent, chose USD/lb for copper and USD/t for Brent, read the window, the factor and the kinds`,
+        `${size}: opened the Options window on copper and Brent, chose USD/lb for copper and USD/t for Brent, read the window, the factor and the kinds`,
         { win, factor, assumption: assumption?.slice(0, 120), hash: hashU },
-        win.role === 'dialog' && win.label === 'Units' && win.heads.join() === 'Unit,Currency' && win.published.some((x) => /as published/.test(x)) && win.inside && /definition/.test(factor) && /assumption/.test(assumption ?? '') && /pu=/.test(hashU) && (w >= 500 || win.width >= w * 0.9),
+        win.role === 'dialog' && win.label === 'Options' && win.heads.join() === 'Unit,Currency' && win.published.some((x) => /as published/.test(x)) && win.inside && /definition/.test(factor) && /assumption/.test(assumption ?? '') && /pu=/.test(hashU) && (w >= 500 || win.width >= w * 0.9),
       );
       if (w === 1440) {
         await t.p.click('.pdu-cur .pdu-opt:has-text("EUR")');
         await t.p.waitForTimeout(1500);
-        const cur = await t.p.evaluate(() => ({ codes: [...document.querySelectorAll('.pdu-cur .pdu-opt')].map((e) => e.textContent.trim()), source: document.querySelector('.pdu-cur .pdu-text')?.innerText, chips: [...document.querySelectorAll('.pd-chip-unit')].map((e) => e.textContent), closing: [...document.querySelectorAll('.pd-hint')].map((e) => e.innerText).find((x) => /^Exchange rates:/.test(x)) ?? null }));
+        const cur = await t.p.evaluate(() => ({ codes: [...document.querySelectorAll('.pdu-cur .pdu-opt')].map((e) => e.textContent.trim()), source: document.querySelector('.pdu-cur .pdu-text')?.innerText, chips: [...document.querySelectorAll('.pd-chip-unit')].map((e) => e.textContent) }));
+        cur.closing = /Exchange rates:.*modified by the Atlas/.exec((await notes(t.p)) ?? '')?.[0] ?? null;
+        cur.foot = await txt(t.p, '.pd-source');
         const hashC = await hashNow(t.p);
         await t.p.keyboard.press('Escape');
         await t.p.waitForTimeout(300);
         const nameEur = await chartName(t.p);
         say(
           'prices:currency',
-          'chose EUR in the Currency section on copper and Brent; read the codes, the sentence of the source, the chips, the closing line and the address',
-          { codes: cur.codes.join(' '), source: cur.source?.slice(0, 90), chips: cur.chips, closing: cur.closing?.slice(0, 120), hash: hashC, chartName: nameEur },
-          cur.codes.join() === 'USD, as published,EUR,CNY,JPY,INR,AUD,BRL' && /European Central Bank/.test(cur.source) && cur.chips.every((c) => /^EUR\//.test(c)) && /modified by the Atlas/.test(cur.closing) && /pc=EUR/.test(hashC) && /EUR\/lb/.test(nameEur),
+          'chose EUR in the Currency section on copper and Brent; read the codes, the sentence of the source, the chips, the line under the chart, the closing line of the notes and the address',
+          { codes: cur.codes.join(' '), source: cur.source?.slice(0, 90), chips: cur.chips, foot: cur.foot, closing: cur.closing?.slice(0, 120), hash: hashC, chartName: nameEur },
+          cur.codes.join() === 'USD, as published,EUR,CNY,JPY,INR,AUD,BRL' && /European Central Bank/.test(cur.source) && cur.chips.every((c) => /^EUR\//.test(c)) && /modified by the Atlas/.test(cur.closing ?? '') && /rates: ECB, modified by the Atlas/.test(cur.foot ?? '') && /pc=EUR/.test(hashC) && /EUR\/lb/.test(nameEur),
         );
         // an annual series and a daily series stay as they are and are listed as not converted; with no monthly price in US dollars the codes are greyed
         await go(t, '#p=wti-d', 5000);
         await waitOpen(t.p);
-        await t.p.click('.pd-units-btn');
-        await t.p.waitForTimeout(1500);
+        await options(t.p);
+        await t.p.waitForTimeout(1100);
         const daily = await t.p.evaluate(() => ({ codes: [...document.querySelectorAll('.pdu-cur .pdu-opt')].map((e) => e.textContent.trim() + (e.disabled ? ' (greyed)' : '')), note: [...document.querySelectorAll('.pdu-cur .pdu-text')].map((e) => e.innerText).find((x) => /^Not converted/.test(x)) ?? null }));
         say('prices:currency', 'opened a daily series alone and read the Currency section', daily, daily.codes.every((c) => /greyed/.test(c)) && /daily series/.test(daily.note ?? ''));
         await go(t, '#p=copper-m', 5000);
         await waitOpen(t.p);
+        await options(t.p);
         await t.p.click('.pd-toggle:has-text("Real prices")');
         await t.p.waitForTimeout(1500);
-        const real = await t.p.evaluate(() => ({ disabled: document.querySelector('.pd-units-btn').disabled, title: document.querySelector('.pd-units-btn').title }));
-        say('prices:units', 'opened copper with Real prices on: read the Units button', { realPrices: real }, real.disabled && /Real prices/.test(real.title));
+        const real = await t.p.evaluate(() => ({ units: document.querySelectorAll('.pd-opts .pdu-row, .pd-opts .pdu-cur').length, note: document.querySelector('.pd-opts .pdu-note')?.textContent ?? null }));
+        say('prices:units', 'opened copper with Real prices on: read what stands in the place of the units', { realPrices: real }, real.units === 0 && /^Real prices/.test(real.note ?? ''));
       }
       await t.ctx.close();
     }
 
-    // ---- what the fold says when it has nothing, the picker's list, the fold's readout, the Units button greyed from the start, the board's row, the sentences
+    // ---- what the fold says when it has nothing, the picker's list, the fold's readout, the sentence in the place of the units, the board's row, the sentences
     s = await scene(browser, 1440, 900, '#p=copper-m', { wait: 5000 });
     p = s.p;
     await waitOpen(p);
@@ -1959,24 +1978,25 @@ GROUPS.push([
     );
     await go(s, '#p=igrea-m', 4000);
     await waitOpen(p);
-    const grey = await p.evaluate(() => ({ disabled: document.querySelector('.pd-units-btn').disabled, title: document.querySelector('.pd-units-btn').title }));
+    await options(p);
+    const none = await p.evaluate(() => ({ units: document.querySelectorAll('.pd-opts .pdu-row, .pd-opts .pdu-cur').length, note: document.querySelector('.pd-opts .pdu-note')?.textContent ?? null }));
     await go(s, '#p=copper-m', 4000);
     await waitOpen(p);
-    await p.click('.pd-units-btn');
-    await p.waitForTimeout(1200);
+    await options(p);
+    await p.waitForTimeout(800);
     await p.evaluate(() => document.querySelector('.pd-board-btn')?.focus());
     await p.keyboard.press('Enter');
     await p.waitForTimeout(1000);
-    const covered = await p.evaluate(() => ({ board: !!document.querySelector('.pb'), window: !!document.querySelector('.pdu-pop') }));
+    const covered = await p.evaluate(() => ({ board: !!document.querySelector('.pb'), window: !!document.querySelector('.pd-opts') }));
     await p.focus('.pb-name >> nth=1');
     await p.keyboard.press('Enter');
     await p.waitForTimeout(1500);
     const rowFocus = await p.evaluate(() => ({ board: !!document.querySelector('.pb'), focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName, open: !!document.querySelector('.pd.open') }));
     say(
       'prices:units',
-      'opened a deviation series and read the Units button before pressing it; opened Units on copper and the Price board with the keyboard; chose a row of the board with Enter',
-      { deviation: grey, windowWhenTheBoardOpens: covered, afterRow: rowFocus },
-      grey.disabled && /No charted series has another unit or another currency/.test(grey.title) && covered.board && !covered.window && !rowFocus.board && rowFocus.focus === 'Price explorer' && rowFocus.open,
+      'opened a deviation series and read the Options window; opened Options on copper and the Price board with the keyboard; chose a row of the board with Enter',
+      { deviation: none, windowWhenTheBoardOpens: covered, afterRow: rowFocus },
+      none.units === 0 && /No charted series has another unit or another currency/.test(none.note ?? '') && covered.board && !covered.window && !rowFocus.board && rowFocus.focus === 'Price explorer' && rowFocus.open,
     );
     await go(s, '#p=copper-m', 4000);
     await waitOpen(p);
@@ -2032,11 +2052,12 @@ GROUPS.push([
       board.families.length >= 4 && board.families[0] === 'All' && board.sortBy === 'Sort by' && board.cols.join() === 'Series,Last,1 week,1 month,3 months,Year to date,1 year,52 weeks' && board.rows > 20 && !!board.foot && board.close === 'Close the price board' && board.back === 'Back to chart' && energyRows < board.rows && afterRow.chips === 1 && !afterRow.board && backed && closed,
     );
     await p.click('.pd-close');
-    // the CSV: offered, offered in part, and replaced by its line
+    // the CSV: offered, offered in part, and greyed with its line in the notes
     const csv = async (hash) => {
       await go(s, hash, 5000);
       await waitOpen(p);
-      return p.evaluate(() => ({ button: [...document.querySelectorAll('.pd-tools button')].find((b) => /^CSV/.test(b.textContent.trim()))?.textContent.trim() ?? null, line: document.querySelector('.no-download')?.textContent.trim() ?? null }));
+      await notes(p);
+      return p.evaluate(() => { const b = [...document.querySelectorAll('.pd-tools button')].find((x) => /^CSV/.test(x.textContent.trim())); return { button: b?.textContent.trim() ?? null, greyed: !!b?.disabled, line: document.querySelector('.pd-notes .no-download')?.textContent.trim() ?? null }; });
     };
     const csvAll = await csv('#p=copper-m');
     const csvPart = await csv('#p=wti-d,copper-m');
@@ -2050,7 +2071,7 @@ GROUPS.push([
       'prices:csv',
       'read the CSV button with copper, with the EIA daily price and copper together, and with the EIA price alone; pressed it on copper',
       { copper: csvAll, together: csvPart, alone: csvNone, download: file ? file.suggestedFilename() : null },
-      csvAll.button === 'CSV' && /^CSV · 1 of 2$/.test(csvPart.button ?? '') && !csvNone.button && /^No download/.test(csvNone.line ?? '') && !!file,
+      csvAll.button === 'CSV' && !csvAll.greyed && !csvAll.line && /^CSV · 1 of 2$/.test(csvPart.button ?? '') && csvNone.greyed && /^No download/.test(csvNone.line ?? '') && !!file,
     );
 
     // ---- what each price measures, where a price is quoted, a late series
@@ -2060,10 +2081,10 @@ GROUPS.push([
     await p.click('.pd-bs-at .port-link');
     await p.waitForTimeout(2500);
     const quoted = await p.evaluate(() => ({ hash: decodeURIComponent(location.hash), page: !!document.querySelector('aside.detail-panel.open'), title: document.querySelector('aside.detail-panel .detail-title')?.textContent ?? null }));
-    const src = await txt(p, '.pd-sources');
+    const src = await notes(p);
     say(
       'prices:basis',
-      'opened the EIA daily price of WTI, read the block, pressed the place named after Quoted at',
+      'opened the EIA daily price of WTI, read the block, pressed the place named after Quoted at, read the notes on the chart',
       { block: basis?.slice(0, 200), quoted, sourceLine: src?.slice(0, 120) },
       /WHAT THE PRICE MEASURES/i.test(basis) && /Quoted at Cushing/.test(basis) && /sel=infra:/.test(quoted.hash) && quoted.page && /daily/.test(src) && /USD\/bbl/.test(src),
     );
@@ -2075,7 +2096,7 @@ GROUPS.push([
     const clockAt = (day) => `${dueMonth.getUTCFullYear()}-${String(dueMonth.getUTCMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T12:00:00Z`;
     const late = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: clockAt(17) });
     await waitOpen(late.p);
-    const lateLine = await txt(late.p, '.pd-sources');
+    const lateLine = await txt(late.p, '.pd-source');
     await late.p.click('button:has-text("Price board")');
     await late.p.waitForSelector('.pb');
     await late.p.waitForTimeout(1200);
@@ -2085,7 +2106,7 @@ GROUPS.push([
     const figure = await late.p.evaluate(() => [...document.querySelectorAll('.detail-panel *')].filter((e) => e.children.length === 0 && /\blate\b/.test(e.textContent) && /IMF/.test(e.parentElement?.textContent ?? '')).map((e) => e.parentElement.textContent.replace(/\s+/g, ' ').slice(0, 120)).slice(0, 2));
     const early = await scene(browser, 1440, 900, '#p=imf-uranium-m', { wait: 5000, date: clockAt(2) });
     await waitOpen(early.p);
-    const notLate = await txt(early.p, '.pd-sources');
+    const notLate = await txt(early.p, '.pd-source');
     say(
       'prices:late',
       `with the clock at ${clockAt(17).slice(0, 10)} opened the IMF uranium price (its last month is ${uraniumEnd}), its row on the Price board and the key figure of the uranium page; with the clock at ${clockAt(2).slice(0, 10)} opened the series again`,
@@ -2105,7 +2126,7 @@ GROUPS.push([
     const tab = await g.p.evaluate(() => {
       const h = [...document.querySelectorAll('dialog.about .guide-sub')].find((e) => e.textContent === 'Prices per');
       const dl = h?.nextElementSibling;
-      return { heading: !!h, items: dl ? [...dl.querySelectorAll('div')].map((d) => d.innerText.replace(/\s+/g, ' ')) : [], entry: [...document.querySelectorAll('dialog.about .guide-dl dt')].map((e) => e.textContent).filter((x) => /price unit|Price board|Switches|Currency|Late/.test(x)) };
+      return { heading: !!h, items: dl ? [...dl.querySelectorAll('div')].map((d) => d.innerText.replace(/\s+/g, ' ')) : [], entry: [...document.querySelectorAll('dialog.about .guide-dl dt')].map((e) => e.textContent).filter((x) => /price unit|Price board|Options|Currency|Late/.test(x)) };
     });
     say('units-prices', 'opened the Guide tab of the About window and read the table of the quantities of a price unit', tab, tab.heading && tab.items.some((x) => /bbl\s*barrel/.test(x)) && tab.items.some((x) => /lb\s*pound/.test(x)) && tab.entry.length >= 4);
     for (const id of ['prices:stats', 'prices:switches', 'prices:units', 'prices:currency', 'prices:board', 'prices:csv', 'prices:basis', 'prices:late']) named.add(id);
@@ -2114,6 +2135,7 @@ GROUPS.push([
     // ---- the address: a state written, reloaded, and read again
     const a = await scene(browser, 1440, 900, '#p=copper-m,brent-m&pu=copper-m.lb&pc=EUR&pf=la', { wait: 5000 });
     await waitOpen(a.p);
+    await options(a.p);
     const restored = await a.p.evaluate(() => ({ chips: [...document.querySelectorAll('.pd-chip-unit')].map((e) => e.textContent), sw: Object.fromEntries([...document.querySelectorAll('.pd-toggle')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked')])), hash: decodeURIComponent(location.hash) }));
     say(
       'page:link',
@@ -2135,11 +2157,11 @@ GROUPS.push([
     };
     await act('opened with a click', async () => { await p.click('button[aria-label=Prices]'); await p.waitForSelector('.pd.open'); });
     await act('a series added', async () => { await p.click('.pd-add[aria-haspopup]'); await p.waitForTimeout(500); await p.fill('.pd-pop input', 'brent'); await p.waitForTimeout(400); await p.click('.pd-pop [role=option] >> nth=0'); });
-    await act('a unit chosen', async () => { await p.click('.pd-units-btn'); await p.waitForTimeout(1500); await p.click('.pdu-opt:has-text("USD/lb")'); });
+    await act('a unit chosen', async () => { await options(p); await p.waitForTimeout(1100); await p.click('.pdu-opt:has-text("USD/lb")'); });
     await act('a currency chosen', async () => { await p.click('.pdu-cur .pdu-opt:has-text("EUR")'); });
     await act('the window closed', async () => { await p.keyboard.press('Escape'); });
-    await act('the log scale', async () => { await p.click('.pd-toggle:has-text("Log scale")'); });
-    await act('Real prices', async () => { await p.click('.pd-toggle:has-text("Real prices")'); });
+    await act('the log scale', async () => { await options(p); await p.click('.pd-toggle:has-text("Log scale")'); });
+    await act('Real prices', async () => { await options(p); await p.click('.pd-toggle:has-text("Real prices")'); });
     await act('the board opened', async () => { await p.click('button:has-text("Price board")'); await p.waitForSelector('.pb'); });
     await act('the board closed with Escape', async () => { await p.keyboard.press('Escape'); });
     await act('the explorer closed with Escape', async () => { await p.keyboard.press('Escape'); });
@@ -2158,13 +2180,14 @@ GROUPS.push([
     p = s.p;
     await waitOpen(p);
     const names = [['one series', await chartName(p)]];
-    await p.click('.pd-units-btn');
-    await p.waitForTimeout(1500);
+    await options(p);
+    await p.waitForTimeout(1100);
     await p.click('.pdu-opt:has-text("USD/lb")');
     await p.click('.pdu-cur .pdu-opt:has-text("EUR")');
     await p.keyboard.press('Escape');
     await p.waitForTimeout(800);
     names.push(['pounds and euros', await chartName(p)]);
+    await options(p);
     await p.click('.pd-toggle:has-text("Log scale")');
     await p.click('.pd-toggle:has-text("12-month average")');
     await p.waitForTimeout(1000);

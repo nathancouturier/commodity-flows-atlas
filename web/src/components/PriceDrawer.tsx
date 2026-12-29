@@ -14,11 +14,13 @@ import { canLog } from '../lib/logAxis';
 import { priceChartName } from '../lib/chartText';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
 import { AVERAGE_DASH, EVENT_COLOR, HUES, INK, PRICE_PALETTE as PALETTE, UI } from '../lib/palette';
+import { termsNotConfirmed } from '../lib/csv';
 import { downloadPrices, offeredPrices, priceSources } from '../lib/pricesCsv';
 import { altsOf, convLabel, convLine, convertCurrency, convertUnit, convTitle, currencyEligible, firstRateMonth, fxClosingLine, monthLabel, rateNote, type RatesFile, type UnitsFile } from '../lib/priceUnits';
 import { AVG_DEFINITION, AVG_LABEL, AVG_NOT_ANNUAL, SEASON_LABEL, SEASON_NOT_ANNUAL, SEASON_NOT_DEVIATION, VOL_LABEL, VOL_TITLE, VOL_UNIT, averageOf, fmtVolatility, volatilityOf } from '../lib/priceAnalysis';
 import { baseIndexes, baseNote as baseNoteOf, baseValues } from '../lib/priceBase';
 import { lateLine, priceWords } from '../lib/priceWords';
+import { footLine } from '../lib/priceFoot';
 import { fmtDate } from '../lib/status';
 import { CsvAction } from './CsvAction';
 import { loadEvents } from '../lib/freight';
@@ -64,7 +66,8 @@ import {
 } from '../lib/prices';
 import { TimeChart, fmtTime, parseDate, parseEnd, type TimeMarker, type TimeSeries } from './charts/TimeChart';
 import { PriceBoard, PriceStatusLine } from './PriceBoard';
-import { PriceCurrency, PriceUnits, type UnitRow } from './PriceUnits';
+import { PricePop } from './PricePop';
+import { PriceCurrency, PriceUnitRows, type UnitRow } from './PriceUnits';
 import { CloseIcon } from './ui';
 import type { FreightEvent } from '../types';
 import '../styles/drawers.css';
@@ -163,21 +166,23 @@ export function PriceDrawer() {
   const [openedFor, setOpenedFor] = useState<string | null>(null);
   const [h, setH] = useState(160);
   const [board, setBoard] = useState(false);
+  // the full height button: the explorer runs from the top bar to the bottom edge, until it is pressed again or the explorer closes
+  const [tall, setTall] = useState(false);
+  // the window that is open: the options or the notes, one at a time
+  const [pop, setPop] = useState<'options' | 'notes' | null>(null);
   const [real, setReal] = useState(false);
   const [log, setLog] = useState(false);
   const [avg, setAvg] = useState(false);
-  // the unit chosen for a series ({ 'copper-m': 'lb' }); the table of units is read when the Units button is first used or an address names one
+  // the unit chosen for a series ({ 'copper-m': 'lb' }); the table of units is read when the explorer opens or an address names one
   const [units, setUnits] = useState<Record<string, string>>({});
   const [unitsFile, setUnitsFile] = useState<UnitsFile | null>(null);
   const [unitsFail, setUnitsFail] = useState(false);
   const [wantUnits, setWantUnits] = useState(false);
-  // the currency the prices are shown in, and the ECB's rates, read when the Units popover is first opened or an address names a currency
+  // the currency the prices are shown in, and the ECB's rates, read when the explorer opens or an address names a currency
   const [ccy, setCcy] = useState<string | null>(null);
   const [fxFile, setFxFile] = useState<RatesFile | null>(null);
   const [fxFail, setFxFail] = useState(false);
   const [wantFx, setWantFx] = useState(false);
-  // with three series the source lines fold under one line, so that the plot keeps its height
-  const [srcOpen, setSrcOpen] = useState(false);
   const boardOpen = useRef(false);
   boardOpen.current = board;
   const chartBox = useRef<HTMLDivElement>(null);
@@ -285,15 +290,21 @@ export function PriceDrawer() {
   }, [loadIds.join()]);
 
   useEffect(() => {
-    if (!open) setBoard(false);
+    if (open) return;
+    setBoard(false);
+    setTall(false);
   }, [open]);
+  // the board covers the buttons the two windows hang from: they close with it, and with the explorer
+  useEffect(() => {
+    if (board || !open) setPop(null);
+  }, [board, open]);
 
   useEffect(() => {
     if (open && !events.length) loadEvents().then(setEvents).catch(() => undefined);
   }, [open]);
 
-  // the two small tables (units, rates) are asked for when the explorer opens, so that the Units button knows before it is pressed whether
-  // it has anything to offer; the first view of the atlas asks for neither
+  // the two small tables (units, rates) are asked for when the explorer opens, so that the Options window has them when it opens;
+  // the first view of the atlas asks for neither
   useEffect(() => {
     if (!open) return;
     setWantUnits(true);
@@ -763,27 +774,33 @@ export function PriceDrawer() {
         return alts.length ? [{ id: d.meta.id, name: d.meta.name, color: stagedColors[j], from: d.meta.conv?.from ?? d.meta.unit, alts, chosen: unitsOn[d.meta.id] ?? null }] : [];
       })
     : [];
-  // before the table is read nothing says which series have other units, so the button is offered unless no series could have (a spread has none)
+  // before the table is read nothing says which series have other units, so the section is there unless no series could have (a spread has none)
   const unitsOffered = unitsFile ? unitRows.length > 0 : !unitsFail && ids.some((id) => !id.startsWith('spread:'));
-  const unitsDisabled = realOn || (!unitsOffered && !ccyAny);
-  const unitsTitle = realOn
+  // what the window says in place of the units and the currencies when neither applies
+  const unitsNone = realOn
     ? 'Real prices are in constant 2010 dollars; units and currencies apply to nominal series'
-    : unitsDisabled
-      ? unitsFail
+    : unitsOffered || ccyAny
+      ? null
+      : unitsFail
         ? 'The unit table could not be loaded'
-        : 'No charted series has another unit or another currency'
-      : 'The unit and the currency of the charted series: as published, or another unit of its market, or one of six currencies, with the factor or the rates and where they come from';
+        : 'No charted series has another unit or another currency';
+  // something the visitor chose differs from how the explorer opens: the Options button shows it while its window is closed
+  const optionsOn = (indexed && !allDeviation) || !showEvents || realOn || logOn || avgOn || Object.keys(unitsOn).length > 0 || ccyOn;
 
   const meta = priceIndex.value;
   const shown = RANGES.filter((r) => !r.dailyOnly || hasDaily);
   const lookupBlock: Row[] | null = hoverRows ?? lookupRows;
-  // while a currency is on, the sources carry the ECB's line (and longer lines for each series): the sheet is as much taller on a desktop
+  // while a currency is on, the line under the chart and the notes name the ECB
   const fxLine = !!fxFile && data.some((d) => d.meta.conv?.ccy);
+  const stateOf = (m: PriceMeta): string => lateLine(isLate(publishedMeta(m)), m.read && fmtDate(m.read)) + (m.closed ? ' · closed: no new values' : '');
+  // the terms of every charted source leave no file to offer: the button is greyed, and the notes say why
+  const fileSources = priceSources(fileOf.offered.length ? fileOf.offered : data);
+  const noFile = data.length > 0 && termsNotConfirmed(fileSources).length > 0;
 
   return (
     <section
       ref={rootRef}
-      class={`pd glass${open ? ' open' : ''}${data.length >= 2 ? ' pd-tall' : ''}${data.length > 2 ? ' pd-tall3' : ''}${fxLine ? ' pd-fx' : ''}${board ? ' pd-board-open' : ''}`}
+      class={`pd glass${open ? ' open' : ''}${tall ? ' pd-full' : ''}${board ? ' pd-board-open' : ''}`}
       aria-label="Price explorer"
       aria-hidden={!open}
       tabIndex={-1}
@@ -847,6 +864,15 @@ export function PriceDrawer() {
                   );
                 })}
               </div>
+              <button
+                class="pd-close pd-size"
+                aria-label="Full height"
+                aria-pressed={tall}
+                title={tall ? 'The explorer takes the whole height under the top bar' : 'Gives the explorer the whole height under the top bar'}
+                onClick={() => setTall(!tall)}
+              >
+                <HeightIcon on={tall} />
+              </button>
               <button class="pd-close" aria-label="Close price explorer" onClick={closePrices}>
                 <CloseIcon />
               </button>
@@ -859,7 +885,8 @@ export function PriceDrawer() {
               </button>
               <CsvAction
                 class="pd-add pd-board-btn"
-                sources={priceSources(fileOf.offered.length ? fileOf.offered : data)}
+                sources={fileSources}
+                greyed
                 disabled={!merged || !win}
                 onClick={() => merged && win && downloadPrices(fileOf.offered, win.min, win.max)}
                 title={
@@ -870,32 +897,106 @@ export function PriceDrawer() {
               >
                 {fileOf.withheld.length ? `CSV · ${fileOf.offered.length} of ${data.length}` : undefined}
               </CsvAction>
-              <PriceUnits
-                rows={unitRows}
-                onChoose={chooseUnit}
-                active={Object.keys(unitsOn).length > 0 || ccyOn}
-                disabled={unitsDisabled}
-                covered={board || !open}
-                title={unitsTitle}
-                loading={wantUnits && !unitsFile && !unitsFail}
-                busy={wantFx && !fxFile && !fxFail}
-                failed={unitsFail}
-                onOpen={() => {
-                  setWantUnits(true);
-                  setWantFx(true);
-                }}
+              <PricePop
+                name="Options"
+                label="Options"
+                title="Index, events, real prices, log scale, average, unit and currency of the chart"
+                buttonClass="pd-add pd-board-btn pd-opts-btn"
+                popClass="pd-opts"
+                active={optionsOn}
+                open={pop === 'options'}
+                onToggle={(on) => setPop(on ? 'options' : null)}
               >
-                <PriceCurrency
-                  file={fxFile}
-                  loading={wantFx && !fxFile && !fxFail}
-                  failed={fxFail}
-                  applied={ccyOn ? ccy : null}
-                  onChoose={chooseCcy}
-                  eligible={ccyAny}
-                  stays={staged.filter((d) => !currencyEligible(d.meta)).map((d) => ({ name: d.meta.name, why: d.meta.freq === 'D' ? 'daily series' : d.meta.freq === 'A' ? 'annual series' : d.meta.unit }))}
-                  firstMonth={(code: string) => (fxFile ? firstRateMonth(fxFile, code) : null)}
-                />
-              </PriceUnits>
+                <div class="pdo-switches">
+                  <button
+                    class="pd-toggle"
+                    role="switch"
+                    aria-checked={idxOn}
+                    disabled={forcedIndex || allDeviation}
+                    onClick={() => setIndexed(!indexed)}
+                    title={
+                      allDeviation
+                        ? `${data.length > 1 ? 'These series are deviations' : 'This series is a deviation'} from a trend or an average: ${data.length > 1 ? 'they cross' : 'it crosses'} zero and cannot be indexed to 100`
+                        : forcedIndex
+                          ? `${unitCount} different units cannot share two axes: the series are shown as an index`
+                          : 'Rebases every series to 100 at the start of the visible range, to compare series in different units'
+                    }
+                  >
+                    <span class="switch" aria-hidden="true" />
+                    Index to 100
+                  </button>
+                  <button class="pd-toggle" role="switch" aria-checked={showEvents} onClick={() => setShowEvents(!showEvents)} title="Freight and market events from the Atlas timeline. An event that names commodities is shown when one of them is charted, or when an alert that covers one points to it; general events always">
+                    <span class="switch" aria-hidden="true" />
+                    Events
+                  </button>
+                  <button
+                    class="pd-toggle"
+                    role="switch"
+                    aria-checked={realOn}
+                    disabled={!realOk}
+                    onClick={() => setReal(!real)}
+                    title={
+                      realOk
+                        ? 'Annual averages in constant 2010 US dollars, deflated by the World Bank MUV index (monthly and daily prices stay in current dollars)'
+                        : 'Real prices exist for the World Bank price series (and Brent, WTI and Henry Hub through them), not for the other series or for spreads'
+                    }
+                  >
+                    <span class="switch" aria-hidden="true" />
+                    Real prices
+                  </button>
+                  <button
+                    class="pd-toggle"
+                    role="switch"
+                    aria-checked={logOn}
+                    disabled={!logOk}
+                    onClick={() => {
+                      // the chart is built again: it opens on the window in view, not on the last one a button or the address set
+                      if (win) setView({ min: win.min, max: win.max });
+                      setLog(!log);
+                    }}
+                    title={
+                      logOk
+                        ? 'Equal steps on the axis are equal percentage changes'
+                        : 'Equal steps on the axis are equal percentage changes. Not available while a charted value is zero or negative'
+                    }
+                  >
+                    <span class="switch" aria-hidden="true" />
+                    Log scale
+                  </button>
+                  <button
+                    class="pd-toggle"
+                    role="switch"
+                    aria-checked={avgOn}
+                    disabled={!avgOk}
+                    onClick={() => {
+                      // the chart is built again: it opens on the window in view, not on the last one a button or the address set
+                      if (win) setView({ min: win.min, max: win.max });
+                      setAvg(!avg);
+                    }}
+                    title={avgOk ? `Dashed line: ${AVG_DEFINITION}. Not drawn where a month is missing` : AVG_NOT_ANNUAL}
+                  >
+                    <span class="switch" aria-hidden="true" />
+                    {AVG_LABEL}
+                  </button>
+                </div>
+                {unitsNone ? (
+                  <div class="pdu-note">{unitsNone}</div>
+                ) : (
+                  <>
+                    <PriceUnitRows rows={unitRows} onChoose={chooseUnit} loading={wantUnits && !unitsFile && !unitsFail} failed={unitsFail} />
+                    <PriceCurrency
+                      file={fxFile}
+                      loading={wantFx && !fxFile && !fxFail}
+                      failed={fxFail}
+                      applied={ccyOn ? ccy : null}
+                      onChoose={chooseCcy}
+                      eligible={ccyAny}
+                      stays={staged.filter((d) => !currencyEligible(d.meta)).map((d) => ({ name: d.meta.name, why: d.meta.freq === 'D' ? 'daily series' : d.meta.freq === 'A' ? 'annual series' : d.meta.unit }))}
+                      firstMonth={(code: string) => (fxFile ? firstRateMonth(fxFile, code) : null)}
+                    />
+                  </>
+                )}
+              </PricePop>
               <div class="tc-ranges" role="group" aria-label="Time range">
                 {shown.map((r) => (
                   <button
@@ -938,81 +1039,8 @@ export function PriceDrawer() {
                 </button>
                 {queryErr && <em role="alert">Not a date: the lookup reads a year, a quarter, a month or a day, as 2008, Q3 2008, Mar 2008 or 14 Mar 2008</em>}
               </form>
-              <button
-                class="pd-toggle"
-                role="switch"
-                aria-checked={idxOn}
-                disabled={forcedIndex || allDeviation}
-                onClick={() => setIndexed(!indexed)}
-                title={
-                  allDeviation
-                    ? `${data.length > 1 ? 'These series are deviations' : 'This series is a deviation'} from a trend or an average: ${data.length > 1 ? 'they cross' : 'it crosses'} zero and cannot be indexed to 100`
-                    : forcedIndex
-                      ? `${unitCount} different units cannot share two axes: the series are shown as an index`
-                      : 'Rebases every series to 100 at the start of the visible range, to compare series in different units'
-                }
-              >
-                <span class="switch" aria-hidden="true" />
-                Index to 100
-              </button>
-              <button class="pd-toggle" role="switch" aria-checked={showEvents} onClick={() => setShowEvents(!showEvents)} title="Freight and market events from the Atlas timeline. An event that names commodities is shown when one of them is charted, or when an alert that covers one points to it; general events always">
-                <span class="switch" aria-hidden="true" />
-                Events
-              </button>
-              <button
-                class="pd-toggle"
-                role="switch"
-                aria-checked={realOn}
-                disabled={!realOk}
-                onClick={() => setReal(!real)}
-                title={
-                  realOk
-                    ? 'Annual averages in constant 2010 US dollars, deflated by the World Bank MUV index (monthly and daily prices stay in current dollars)'
-                    : 'Real prices exist for the World Bank price series (and Brent, WTI and Henry Hub through them), not for the other series or for spreads'
-                }
-              >
-                <span class="switch" aria-hidden="true" />
-                Real prices
-              </button>
-              <button
-                class="pd-toggle"
-                role="switch"
-                aria-checked={logOn}
-                disabled={!logOk}
-                onClick={() => {
-                  // the chart is built again: it opens on the window in view, not on the last one a button or the address set
-                  if (win) setView({ min: win.min, max: win.max });
-                  setLog(!log);
-                }}
-                title={
-                  logOk
-                    ? 'Equal steps on the axis are equal percentage changes'
-                    : 'Equal steps on the axis are equal percentage changes. Not available while a charted value is zero or negative'
-                }
-              >
-                <span class="switch" aria-hidden="true" />
-                Log scale
-              </button>
-              <button
-                class="pd-toggle"
-                role="switch"
-                aria-checked={avgOn}
-                disabled={!avgOk}
-                onClick={() => {
-                  // the chart is built again: it opens on the window in view, not on the last one a button or the address set
-                  if (win) setView({ min: win.min, max: win.max });
-                  setAvg(!avg);
-                }}
-                title={avgOk ? `Dashed line: ${AVG_DEFINITION}. Not drawn where a month is missing` : AVG_NOT_ANNUAL}
-              >
-                <span class="switch" aria-hidden="true" />
-                {AVG_LABEL}
-              </button>
             </div>
 
-            {!noSeries && openedFor && PRICE_COVERAGE_NOTE[openedFor] && data.some((d) => d.meta.k === openedFor) && (
-              <div class="pd-note" role="status">{PRICE_COVERAGE_NOTE[openedFor]}</div>
-            )}
             <div class="pd-chart" ref={chartBox}>
               {/* the status region is in the page, empty, before a file fails: a region that arrives with its text is announced unreliably */}
               <div role="status" class={error ? 'pd-msg' : undefined}>
@@ -1064,52 +1092,72 @@ export function PriceDrawer() {
               {loading && merged && <span class="pd-loading">Loading…</span>}
             </div>
 
-            <div class="pd-sources">
-              {/* first, so that it stays in view when the source lines scroll */}
-              {idxOn && (
-                <div class={forcedIndex || roles.includes('off') ? 'pd-hint pd-warn' : 'pd-hint'}>
-                  {forcedIndex ? `${unitCount} different units cannot share two axes, so the chart is indexed: ` : 'Index: '}
-                  each series = 100 at the start of the visible range{baseNote}; readouts and statistics stay in native units.
-                  {devHint(data.find((_, i) => roles[i] === 'own')?.meta, data.find((_, i) => roles[i] === 'off')?.meta)}
-                </div>
-              )}
-              {fxLine && <div class="pd-hint">{fxClosingLine(fxFile)}</div>}
-              {data.length > 2 && (
-                <button class="pd-src-fold" aria-expanded={srcOpen} onClick={() => setSrcOpen(!srcOpen)}>
-                  {srcOpen ? '▾' : '▸'} Sources of the {data.length} series
-                </button>
-              )}
-              {(data.length <= 2 || srcOpen) && data.map((d, i) => (
-                <div key={d.meta.id} class="pd-src" style={{ '--c': colors[i] }}>
-                  <i />
-                  <span>
-                    {d.meta.name}: {sourceLabel(d.meta.s)}
-                    {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
-                    {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? convLine(d.meta.unit, d.meta.conv) : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
-                    {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} ${d.meta.freq === 'M' ? 'with a month that has no value' : 'of more than 7 days without a quote'} left blank` : ''}
-                    {lateLine(isLate(publishedMeta(d.meta)), d.meta.read && fmtDate(d.meta.read))}
-                    {d.meta.closed ? ' · closed: no new values' : ''}
+            <div class="pd-foot">
+              {merged && (
+                <>
+                  <span class="pd-source">
+                    {footLine(
+                      data.map((d) => ({ name: d.meta.name, source: sourceOf(d.meta), freq: FREQ_WORD[d.meta.freq], start: d.meta.start, end: d.meta.end, late: stateOf(d.meta) })),
+                      fxLine ? 'rates: ECB, modified by the Atlas' : '',
+                    )}
                   </span>
-                </div>
-              ))}
-              {realOn && (
-                <div class="pd-hint">
-                  Real prices: annual averages in constant 2010 US dollars, deflated by the World Bank MUV index (workbook CMO-Historical-Data-Annual, sheet "Annual Prices (Real)").
-                </div>
+                  <PricePop
+                    name="Notes on the chart"
+                    icon
+                    label={<InfoIcon />}
+                    title="Sources, units and marks of the chart"
+                    buttonClass="pd-info"
+                    popClass="pd-notes"
+                    open={pop === 'notes'}
+                    onToggle={(on) => setPop(on ? 'notes' : null)}
+                  >
+                    {openedFor && PRICE_COVERAGE_NOTE[openedFor] && data.some((d) => d.meta.k === openedFor) && <div class="pd-note">{PRICE_COVERAGE_NOTE[openedFor]}</div>}
+                    {data.map((d, i) => (
+                      <div key={d.meta.id} class="pd-src" style={{ '--c': colors[i] }}>
+                        <i />
+                        <span>
+                          {d.meta.name}: {sourceLabel(d.meta.s)}
+                          {d.meta.basis ? ` · ${shortBasis(withoutCredit(d.meta.basis, sources.value[d.meta.s]))}` : ''}
+                          {d.meta.note ? ` · ${d.meta.note}` : ''} · {d.meta.conv ? convLine(d.meta.unit, d.meta.conv) : d.meta.unit} · {FREQ_WORD[d.meta.freq]} {d.meta.start.slice(0, 7)} to {d.meta.end.slice(0, 7)}
+                          {d.gaps?.length ? ` · ${d.gaps.length} stretch${d.gaps.length === 1 ? '' : 'es'} ${d.meta.freq === 'M' ? 'with a month that has no value' : 'of more than 7 days without a quote'} left blank` : ''}
+                          {stateOf(d.meta)}
+                        </span>
+                      </div>
+                    ))}
+                    {fxLine && <div class="pd-hint">{fxClosingLine(fxFile)}</div>}
+                    {realOn && (
+                      <div class="pd-hint">
+                        Real prices: annual averages in constant 2010 US dollars, deflated by the World Bank MUV index (workbook CMO-Historical-Data-Annual, sheet "Annual Prices (Real)").
+                      </div>
+                    )}
+                    {noFile && (
+                      <div class="pd-hint">
+                        <CsvAction sources={fileSources} onClick={() => undefined} title="" />
+                      </div>
+                    )}
+                    {idxOn && (
+                      <div class={forcedIndex || roles.includes('off') ? 'pd-hint pd-warn' : 'pd-hint'}>
+                        {forcedIndex ? `${unitCount} different units cannot share two axes, so the chart is indexed: ` : 'Index: '}
+                        each series = 100 at the start of the visible range{baseNote}; readouts and statistics stay in native units.
+                        {devHint(data.find((_, i) => roles[i] === 'own')?.meta, data.find((_, i) => roles[i] === 'off')?.meta)}
+                      </div>
+                    )}
+                    {showEvents && events.length > 0 && (
+                      <div class="pd-hint pd-kinds">
+                        <span>Events:</span>
+                        {EVENT_KINDS.map((k) => (
+                          <span key={k} style={{ '--c': EVENT_COLOR[k] }}>
+                            <i />
+                            {k}
+                          </span>
+                        ))}
+                        <span>· click a marker to open the event</span>
+                      </div>
+                    )}
+                    <div class="pd-hint">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'}</div>
+                  </PricePop>
+                </>
               )}
-              {showEvents && merged && events.length > 0 && (
-                <div class="pd-hint pd-kinds">
-                  <span>Events:</span>
-                  {EVENT_KINDS.map((k) => (
-                    <span key={k} style={{ '--c': EVENT_COLOR[k] }}>
-                      <i />
-                      {k}
-                    </span>
-                  ))}
-                  <span>· click a marker to open the event</span>
-                </div>
-              )}
-              <div class="pd-hint">{TOUCH ? 'Touch the chart to read values · the range buttons zoom' : 'Drag to zoom · double-click resets · Esc closes'}</div>
             </div>
           </div>
 
@@ -1290,6 +1338,24 @@ export function PriceDrawer() {
         />
       )}
     </section>
+  );
+}
+
+/** Two arrows away from each other, or towards each other while the full height is on. */
+function HeightIcon({ on }: { on: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d={on ? 'M7 1v4.4M4.6 3.3L7 5.7l2.4-2.4M7 13V8.6M4.6 10.7L7 8.3l2.4 2.4' : 'M7 6V1.4M4.6 3.7L7 1.3l2.4 2.4M7 8v4.6M4.6 10.3L7 12.7l2.4-2.4'} />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <circle cx="8" cy="8" r="6.6" />
+      <path d="M8 7.4v3.8M8 4.9v.1" />
+    </svg>
   );
 }
 
@@ -1682,7 +1748,7 @@ function Picker(props: { meta: PriceMeta[]; ids: string[]; onPick: (id: string) 
     const key = (e: KeyboardEvent) => {
       // a layer the focus is in (a Controls dropdown, the Search, the About window) takes its own press
       if (e.key === 'Escape' && !e.defaultPrevented && !holdsOwnEscape(e.target as Element)) {
-        // the press is taken: the Units window, whose own handler may run after this one, leaves it (the DOM no longer shows the picker by then)
+        // the press is taken: the Options or notes window, whose own handler may run after this one, leaves it (the DOM no longer shows the picker by then)
         e.preventDefault();
         e.stopPropagation();
         setOpen(false);

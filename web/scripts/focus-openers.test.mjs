@@ -90,9 +90,9 @@ test('holdsOwnEscape: the Search, the About window and an open Controls dropdown
   assert.equal(holdsOwnEscape(inside()), false, 'the body');
   assert.equal(holdsOwnEscape(null), false);
   assert.equal(holdsOwnEscape(undefined), false);
-  // the two popovers of the explorer ask it before they take the press, and the Units window also leaves it to the series picker when that is open
-  const units = read('../src/components/PriceUnits.tsx');
-  assert.match(units, /holdsOwnEscape\(e\.target as Element\)/);
-  assert.match(units, /document\.querySelector\('\.pd-pop:not\(\.pdu-pop\)'\)/);
+  // the popovers of the explorer ask it before they take the press, and the Options and notes windows also leave it to the series picker when that is open
+  const pop = read('../src/components/PricePop.tsx');
+  assert.match(pop, /holdsOwnEscape\(e\.target as Element\)/);
+  assert.match(pop, /document\.querySelector\('\.pd-pop:not\(\.pdo-pop\)'\)/);
   assert.match(read('../src/components/PriceDrawer.tsx'), /holdsOwnEscape\(e\.target as Element\)/);
 });

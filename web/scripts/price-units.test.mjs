@@ -263,22 +263,22 @@ test('no digit of a factor is written in web/src: the numbers come from the tabl
 });
 
 test('the files of the units hold no browser storage, no colour and, for the pure module, no import', () => {
-  for (const rel of ['../src/lib/priceUnits.ts', '../src/components/PriceUnits.tsx']) {
+  for (const rel of ['../src/lib/priceUnits.ts', '../src/components/PriceUnits.tsx', '../src/components/PricePop.tsx']) {
     const src = read(rel);
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/, rel);
     assert.doesNotMatch(src, /#[0-9a-fA-F]{3,8}\b/, `${rel} holds a colour: the series colour comes in as a prop, the rest are CSS variables`);
   }
   assert.doesNotMatch(read('../src/lib/priceUnits.ts'), /^\s*import\s/m, 'a test loads the module as it is');
   const css = read('../src/styles/drawers.css');
-  const from = css.indexOf('the Units button and its popover');
-  const to = css.indexOf('phones: the popover is as wide as');
-  assert.ok(from > 0 && to > from, 'the rules of the popover are in drawers.css');
-  assert.doesNotMatch(css.slice(from, to), /#[0-9a-fA-F]{3,8}\b|\brgba?\(/, 'the rules of the popover use the CSS variables only (the fill tokens replace the white wash)');
+  const from = css.indexOf('the two windows of the explorer, Options and the notes');
+  const to = css.indexOf('phones: a window is as wide as');
+  assert.ok(from > 0 && to > from, 'the rules of the windows are in drawers.css');
+  assert.doesNotMatch(css.slice(from, to), /#[0-9a-fA-F]{3,8}\b|\brgba?\(/, 'the rules of the windows use the CSS variables only (the fill tokens replace the white wash)');
 });
 
 test('the drawer reads the table late, and the CSV reads the series as published', () => {
   const drawer = read('../src/components/PriceDrawer.tsx');
-  // the table is read by the drawer when the Units button is first used or an address names a unit, nowhere else
+  // the table is read by the drawer when it opens or an address names a unit, nowhere else
   const readers = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -292,7 +292,7 @@ test('the drawer reads the table late, and the CSV reads the series as published
   assert.match(drawer, /load<UnitsFile>\('price-tools\/units\.json'\)/);
   assert.doesNotMatch(read('../index.html'), /price-tools/, 'not part of the first page');
   assert.match(drawer, /if \(!wantUnits \|\| unitsFile\) return;/, 'only when wanted');
-  assert.match(drawer, /onOpen=\{\(\) => \{\s*setWantUnits\(true\);\s*setWantFx\(true\);\s*\}\}/, 'the tables of units and of rates are read when the popover is first opened');
+  assert.match(drawer, /if \(!open\) return;\s*setWantUnits\(true\);\s*setWantFx\(true\);/, 'the tables of units and of rates are read when the explorer opens');
   assert.match(drawer, /if \(Object\.keys\(req\.units\)\.length\) setWantUnits\(true\)/);
   // the file of the CSV is made of `loaded`, never of `data`
   assert.match(drawer, /offeredPrices\(loaded\)/);
@@ -314,17 +314,20 @@ test('the words of a converted figure: the chip, the source line, the readout an
   assert.match(drawer, /convTitle\(d\.meta\.conv\)/, 'the chip');
   assert.match(drawer, /convLine\(d\.meta\.unit, d\.meta\.conv\)/, 'the source line');
   assert.match(drawer, /sourceLabel\(m\.s\) \+ \(m\.conv \? ` · \$\{convLabel\(m\.conv\)\}\$\{rates \? `: \$\{rates\}` : ''\}` : ''\)/, 'one source text for the readout, the lookup and the statistics');
-  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 7, 'the head of the statistics, the statistics of several series, the blank row, the latest value, the row of an average, the row of a day and the row of a month (the last three name the rate of their month)');
+  assert.equal((drawer.match(/sourceOf\(/g) ?? []).length, 8, 'the line under the chart, the head of the statistics, the statistics of several series, the blank row, the latest value, the row of an average, the row of a day and the row of a month (the last three name the rate of their month)');
   const comp = read('../src/components/PriceUnits.tsx');
-  const title = drawer.slice(drawer.indexOf('const unitsTitle'), drawer.indexOf('const meta = priceIndex.value'));
+  const title = drawer.slice(drawer.indexOf('const unitsNone'), drawer.indexOf('const meta = priceIndex.value'));
   for (const s of ["'Real prices are in constant 2010 dollars; units and currencies apply to nominal series'", "'The unit table could not be loaded'", "'No charted series has another unit or another currency'"]) assert.ok(title.includes(s), s);
   for (const t of [...title.matchAll(/'([^']{12,})'/g)].map((m) => m[1]).concat([...comp.matchAll(/>\s*([A-Z][^<>{}]{8,})\s*</g)].map((m) => m[1]))) {
     assert.doesNotMatch(t, /^(Click|Choose|Pick|Select|Press|Use|Try|Tap|Hover|Drag|See|Open|Close)\b/, t);
   }
-  assert.match(comp, /aria-haspopup="dialog"/);
-  assert.match(comp, /role="dialog" aria-label="Units"/);
-  assert.match(comp, /data-active=/);
-  assert.doesNotMatch(comp, /aria-pressed=\{props\.active/, 'the button that opens a popover is not a toggle');
-  assert.match(comp, /e\.key !== 'Escape'/);
-  assert.match(comp, /\{props\.children\}/, 'the slot for the currency section');
+  // the window both sections are in: a dialog with a name, opened by a button that is not a toggle
+  const pop = read('../src/components/PricePop.tsx');
+  assert.match(pop, /aria-haspopup="dialog"/);
+  assert.match(pop, /aria-expanded=\{open\}/);
+  assert.match(pop, /role="dialog"\s*\n\s*aria-label=\{props\.name\}/);
+  assert.match(pop, /data-active=/);
+  assert.doesNotMatch(pop, /aria-pressed/, 'the button that opens a window is not a toggle');
+  assert.match(pop, /e\.key !== 'Escape'/);
+  assert.match(drawer, /<PriceUnitRows rows=\{unitRows\}[^>]*\/>\s*<PriceCurrency/, 'the unit, then the currency');
 });

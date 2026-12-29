@@ -293,7 +293,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:drawer',
         term: 'Price explorer',
-        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen. A chip above the chart names each series with its unit as shown, and the chip of a series drawn against the right axis carries an R. The chip pressed marks the series that the Seasonal pattern fold describes, and the cross on a chip, present while another series is charted, removes its series. The Add series button opens a picker with a search field, up to a limit that the button shows when it is reached. A series in the picker’s list is added to the chart, and one already marked is removed. The group Spreads and ratios holds series that the atlas computes from published series, with the series and the operation in the line that describes them. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. The Date field and its Go button take a year, a quarter, a month or a day and read that date in the readout. The Close price explorer button, at the top right, closes the drawer.',
+        text: 'The price explorer is a drawer along the bottom edge with a chart of the series chosen. A chip above the chart names each series with its unit as shown, and the chip of a series drawn against the right axis carries an R. The chip pressed marks the series that the Seasonal pattern fold describes, and the cross on a chip, present while another series is charted, removes its series. The Add series button opens a picker with a search field, up to a limit that the button shows when it is reached. A series in the picker’s list is added to the chart, and one already marked is removed. The group Spreads and ratios holds series that the atlas computes from published series, with the series and the operation in the line that describes them. The range buttons and a drag across the chart zoom it, and a double-click shows the whole series. The Date field and its Go button take a year, a quarter, a month or a day and read that date in the readout. The line under the chart names the source, and the information icon at its end opens the notes on the chart. The Full height button gives the explorer the room from the top bar to the bottom edge, and a second press gives its height back; a phone has no such button, as the explorer already takes that room. The Close price explorer button, at the top right, closes the drawer.',
         covers: 'prices:drawer',
       },
       {
@@ -304,20 +304,20 @@ export const GUIDE: GuideSection[] = [
       },
       {
         id: 'prices:switches',
-        term: 'Switches',
-        text: 'Index to 100 gives every series the same value at the start of the range in view, names that date under the chart so that series in different units share one axis, and leaves the readout and the statistics in the native units. It is on by itself, and greyed, when the series have more units than the chart has axes, and greyed for a deviation from a trend. Log scale spaces the vertical axis by percentage change and is greyed while a charted value is zero or negative. Real prices replaces each series by its annual average in constant dollars of a base year, and is greyed unless every charted series has one; while it is on the Units button and the 12-month average are greyed. 12-month average draws, as a dashed line for each series, the mean of its values over the twelve months ending at each date (for a daily series, over the 365 days ending there), and is greyed for annual series. Events shows or hides the markers of the freight and market events, and a marker opens the page of its event. The address carries every switch but Events.',
+        term: 'Options',
+        text: 'The Options button opens a window with the switches and, under them, the unit and the currency; the button is coloured while something in the window differs from how the explorer opens. Index to 100 gives every series the same value at the start of the range in view, names that date in the notes on the chart so that series in different units share one axis, and leaves the readout and the statistics in the native units. It is on by itself, and greyed, when the series have more units than the chart has axes, and greyed for a deviation from a trend. Log scale spaces the vertical axis by percentage change and is greyed while a charted value is zero or negative. Real prices replaces each series by its annual average in constant dollars of a base year, and is greyed unless every charted series has one; while it is on the 12-month average is greyed and the window offers no unit and no currency. 12-month average draws, as a dashed line for each series, the mean of its values over the twelve months ending at each date (for a daily series, over the 365 days ending there), and is greyed for annual series. Events shows or hides the markers of the freight and market events, and a marker opens the page of its event. The address carries every switch but Events.',
         covers: 'prices:switches',
       },
       {
         id: 'prices:units',
         term: 'Units',
-        text: 'The Units button opens a window with a Unit section and a Currency section. The Unit section shows, for each charted series that has other units of its market, the unit as published and the alternatives; a choice converts the series and prints under the row the factor, with the source that gives it, and its kind, a definition or a convention, or for an assumption the sentence that says so. As published means the unit and the currency of the source, with no conversion by the atlas. The button is greyed while Real prices is on. It is also greyed when no charted series has another unit or a currency to offer, as a deviation from a trend has none: the explorer asks for the unit table and the rate table as it opens, so the button is greyed or not before it is pressed, and its title says why. The window closes when the Price board opens. On a phone the window spans the drawer under the row of buttons. The address carries the unit chosen for a series.',
+        text: 'The Unit section of the Options window shows, for each charted series that has other units of its market, the unit as published and the alternatives; a choice converts the series and prints under the row the factor, with the source that gives it, and its kind, a definition or a convention, or for an assumption the sentence that says so. As published means the unit and the currency of the source, with no conversion by the atlas. A sentence takes the place of the Unit and Currency sections while Real prices is on, and when no charted series has another unit or a currency to offer, as a deviation from a trend has none. The window closes when the Price board opens. On a phone the window spans the drawer. The address carries the unit chosen for a series.',
         covers: 'prices:units',
       },
       {
         id: 'prices:currency',
         term: 'Currency',
-        text: 'The Currency section of the Units window offers USD, as published, and EUR, CNY, JPY, INR, AUD and BRL. A code converts each monthly series in US dollars on the chart at the monthly average rates of the European Central Bank, with the sentence of the source under the codes and, under the chart, a closing line that names the bank and says that the atlas modified the rates. A daily series, an annual series and a series whose unit is not a US dollar price stay as they are, and are listed under the codes as not converted. The codes are greyed while no charted series is a monthly price in US dollars. The address carries the currency.',
+        text: 'The Currency section of the Options window offers USD, as published, and EUR, CNY, JPY, INR, AUD and BRL. A code converts each monthly series in US dollars on the chart at the monthly average rates of the European Central Bank, with the sentence of the source under the codes; the line under the chart and the notes name the bank and say that the atlas modified the rates. A daily series, an annual series and a series whose unit is not a US dollar price stay as they are, and are listed under the codes as not converted. The codes are greyed while no charted series is a monthly price in US dollars. The address carries the currency.',
         covers: 'prices:currency',
       },
       {
@@ -329,19 +329,19 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'prices:csv',
         term: 'CSV',
-        text: 'The CSV button downloads the series charted, over the range in view, with the source and the licence of each, as published: never indexed and never converted. Where the licence of a source states no permission to reuse its data, the button leaves that series out and reads CSV with the number offered and the number charted. When no charted series may be offered, a line that begins No download and names the source takes the place of the button.',
+        text: 'The CSV button downloads the series charted, over the range in view, with the source and the licence of each, as published: never indexed and never converted. Where the licence of a source states no permission to reuse its data, the button leaves that series out and reads CSV with the number offered and the number charted. When no charted series may be offered, the button is greyed, and a line of the notes that begins No download names the source.',
         covers: 'prices:csv',
       },
       {
         id: 'prices:basis',
         term: 'What the price measures',
-        text: 'Under the readout, the block What the price measures (What the series measures when a charted series is a unit value or an index, which is not a price) describes each charted series: what it is, the changes of basis that thin lines on the chart mark, the years whose monthly values are all identical that grey bands mark, and the months that the source estimates, amber bands. Where a price is quoted at a place that has a page of its own, a line Quoted at names the place, and its name opens the page of the asset. A line under the chart gives each series its source, unit, frequency and first and last month.',
+        text: 'Under the readout, the block What the price measures (What the series measures when a charted series is a unit value or an index, which is not a price) describes each charted series: what it is, the changes of basis that thin lines on the chart mark, the years whose monthly values are all identical that grey bands mark, and the months that the source estimates, amber bands. Where a price is quoted at a place that has a page of its own, a line Quoted at names the place, and its name opens the page of the asset. The notes on the chart give each series its source, unit, frequency and first and last month.',
         covers: 'prices:basis',
       },
       {
         id: 'prices:late',
         term: 'Late series',
-        text: 'A series whose source has published nothing new by the date it is due is marked late: the line under the chart ends with “late: no new value yet”, and its row on the Price board and the key figure of its commodity page carry the word late. No scheduled job reads the monthly prices of the IMF: their line says when they were fetched and, once late, that they have not been fetched again since that day.',
+        text: 'A series whose source has published nothing new by the date it is due is marked late: the line under the chart says “late: no new value yet”, and its row on the Price board and the key figure of its commodity page carry the word late. No scheduled job reads the monthly prices of the IMF: their line says when they were fetched and, once late, that they have not been fetched again since that day.',
         covers: 'prices:late',
       },
       {
@@ -402,8 +402,8 @@ export const GUIDE: GuideSection[] = [
         steps: [
           'In the Search field it clears the field and the kind chosen, closes the list and leaves the field. A page or a price explorer behind it stays open. On a phone it closes the search from the field, from Cancel and from the kind chip alike.',
           'In the About window it closes the window and nothing behind it. On the Quality tab an open reason closes first and the window with the next press.',
-          'In a Controls dropdown it folds that dropdown. A series picker, a Units window, a price explorer or a page behind it stays open.',
-          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, the Units window, the price board, the price explorer, the page, the History timeline.',
+          'In a Controls dropdown it folds that dropdown. A series picker, a window of the price explorer, the explorer itself or a page behind it stays open.',
+          'Anywhere else it closes the layers one for each press, in this order: the series picker of the price explorer, its Options or notes window, the price board, the price explorer, the page, the History timeline.',
         ],
       },
       {

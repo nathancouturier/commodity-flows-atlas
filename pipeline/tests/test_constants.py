@@ -241,7 +241,7 @@ class UnitFactors(unittest.TestCase):
         short = self.fixture["pages"]["wikipedia_short_ton"]
         self.assertEqual(CN.CONSTANTS["LB_PER_SHORT_TON"]["url"], short["url"])
         self.assertIn(f"is a measurement unit equal to {CN.LB_PER_SHORT_TON:,} pounds", short["quotations"]["equal"])
-        # the troy ounce: Wikipedia's article prints its grams to the nine digits that the Units window shows, and the grain and the 480 grains that
+        # the troy ounce: Wikipedia's article prints its grams to the nine digits that the Options window shows, and the grain and the 480 grains that
         # give them (480 x 0.06479891 = 31.1034768)
         troy = self.fixture["pages"]["wikipedia_troy"]
         self.assertEqual(CN.CONSTANTS["GRAINS_PER_TROY_OZ"]["url"], troy["url"])

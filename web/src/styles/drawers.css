@@ -27,11 +27,21 @@
 
 /* ---------------------------------------------------------------- price drawer */
 
+/* The height of the drawer follows from the box of its chart, whatever the number of series, of lines of buttons or the currency. The plot is
+   about 68 px shorter than that box (the line of the event marks above it, the dates under it): at least 240 px on a screen 768 px high. */
 .pd {
-  height: clamp(330px, 39vh, 470px);
+  --pd-chart-h: clamp(318px, 37vh, 440px);
+  --pd-max: calc(100vh - var(--top-h) - var(--gap) * 3);
+  max-height: var(--pd-max);
   display: flex;
   container-type: inline-size;
   container-name: pd;
+}
+/* the full height button: from the top bar to the bottom edge */
+.app .pd.pd-full {
+  top: calc(var(--top-h) + var(--gap) * 2);
+  height: auto;
+  max-height: none;
 }
 .pd-grid {
   flex: 1;
@@ -60,6 +70,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    /* the column scrolls beside the chart and never makes the drawer taller */
+    contain: size;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -67,10 +79,16 @@
     border-left: 1px solid var(--hairline);
     padding-left: 14px;
   }
+  .app .pd.pd-full .pd-chart {
+    flex: 1 1 auto;
+  }
 }
-/* narrow drawers: the side column folds under the chart and the sheet scrolls */
+/* narrow drawers (a page is open beside it, a tablet, a phone): the side column folds under the chart and the sheet scrolls. The sheet shows the
+   buttons, on two lines, the whole chart and the line under it; the statistics are under them */
 @container pd (max-width: 859px) {
   .pd-grid {
+    height: calc(var(--pd-chart-h) + 146px);
+    max-height: var(--pd-max);
     overflow-y: auto;
     grid-template-rows: auto;
     align-content: start;
@@ -78,7 +96,18 @@
     scrollbar-color: var(--scroll-thumb) transparent;
   }
   .pd-main {
-    min-height: 360px;
+    height: max-content;
+  }
+  .pd-main .pd-chart {
+    flex: none;
+    height: var(--pd-chart-h);
+  }
+  .app .pd.pd-full .pd-grid {
+    height: auto;
+    max-height: none;
+  }
+  .app .pd.pd-full .pd-chart {
+    height: max(var(--pd-chart-h), calc(100vh - 290px));
   }
   .pd-side {
     display: flex;
@@ -87,9 +116,6 @@
     margin-top: 6px;
     padding-top: 8px;
     border-top: 1px solid var(--hairline);
-  }
-  .pd-main .pd-chart {
-    min-height: 150px;
   }
 }
 
@@ -187,7 +213,11 @@
   font-size: var(--fs-sm);
   color: var(--ink-1);
 }
-.pd-add:hover,
+.pd-add:disabled {
+  opacity: 0.55;
+  color: var(--ink-3);
+}
+.pd-add:hover:not(:disabled),
 .pd-add[aria-expanded='true'] {
   color: var(--ink-0);
   border-color: var(--ink-3);
@@ -204,6 +234,10 @@
 .pd-close:hover {
   color: var(--ink-0);
   background: var(--fill-2);
+}
+.pd-size[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .pd-pick {
@@ -295,26 +329,44 @@
   color: var(--accent);
 }
 
-/* the Units button and its popover: a line of choices for each charted series that has other units */
-.pd-units-btn[data-active] {
+/* the two windows of the explorer, Options and the notes (components/PricePop.tsx places them), and the unit and currency choices in the first */
+.pd-opts-btn[data-active] {
   background: var(--accent-soft);
   color: var(--accent);
   border-color: var(--accent-line);
 }
-.pd-units-btn:disabled {
-  opacity: 0.55;
-  color: var(--ink-3);
-}
-.pd-pop.pdu-pop {
+.pd-pop.pdo-pop {
   display: block;
-  left: var(--pdu-shift, 0px);
-  width: min(320px, 86vw);
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: var(--pop-shift, 0px);
+  /* wide enough for the row of the currencies, and never wider than the drawer */
+  width: min(480px, 86vw, calc(100cqw - 28px));
   min-height: 0;
-  max-height: min(340px, 50vh);
-  padding: 4px 10px 10px;
+  max-height: min(var(--pop-max, 50vh), 460px);
+  padding: 8px 12px 12px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
+}
+.pd-pop.pdo-pop.below {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+.pd-pop.pd-notes {
+  width: min(520px, 86vw, calc(100cqw - 28px));
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.pd-notes > * + * {
+  margin-top: 6px;
+}
+/* switches side by side, so that the unit and the currency under them are seen without a scroll */
+.pdo-switches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 0 10px;
 }
 .pdu-h {
   padding: 6px 0 4px;
@@ -324,8 +376,20 @@
   font-weight: 650;
   color: var(--ink-2);
 }
+/* the name of a series and its units share a line where both fit; the sentence of the factor is under them */
 .pdu-row {
-  padding: 6px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 6px 0;
+}
+.pdu-row .pdu-opts {
+  margin-top: 0;
+}
+.pdu-row .pdu-text {
+  flex-basis: 100%;
+  margin-top: 0;
 }
 .pdu-row + .pdu-row {
   border-top: 1px solid var(--hairline);
@@ -377,6 +441,7 @@
   line-height: 1.4;
   color: var(--ink-2);
 }
+.pdu-unit,
 .pdu-cur {
   margin-top: 6px;
   border-top: 1px solid var(--hairline);
@@ -391,7 +456,8 @@
 .pdu-opt[aria-pressed='true']:disabled {
   color: var(--ink-inverse);
 }
-.pd-tools {
+.pd-tools,
+.pd-foot {
   position: relative;
 }
 @media (pointer: coarse) {
@@ -399,18 +465,19 @@
     min-height: 34px;
   }
 }
-/* phones: the popover is as wide as the drawer's controls and sits under the row of its button; it scrolls when it is taller than the screen */
+/* phones: a window is as wide as the drawer's controls and hangs from the row of its button; it scrolls when it is taller than the room */
 @media (max-width: 760px) {
-  .pd-units {
+  .pd-source {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .pd-popper {
     position: static;
   }
-  .pd-pop.pdu-pop {
-    top: var(--pdu-top, calc(100% + 6px));
-    bottom: auto;
+  .pd-pop.pdo-pop {
     left: 0;
     right: 0;
     width: auto;
-    max-height: min(60vh, 420px);
   }
 }
 
@@ -418,27 +485,34 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 6px 8px;
 }
 .pd-tools .tc-btn:disabled {
   opacity: 0.55;
   color: var(--ink-3);
 }
+/* the date takes what the line of buttons leaves, or a line of its own */
 .pd-lookup {
-  display: inline-flex;
+  flex: 1 1 172px;
+  max-width: 290px;
+  display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 .pd-lookup label {
-  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
   color: var(--ink-2);
 }
 .pd-lookup input {
-  width: 214px;
+  flex: 1;
+  min-width: 0;
+  width: 60px;
   padding: 3px 8px;
   border-radius: 7px;
   border: 1px solid var(--hairline-strong);
@@ -465,19 +539,22 @@
   padding: 3px 11px;
 }
 .pd-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  font-size: 11px;
+  gap: 9px;
+  width: 100%;
+  font-size: 11.5px;
   color: var(--ink-1);
-  padding: 3px 4px;
+  padding: 5px 2px;
+  text-align: left;
 }
 
 .pd-chart {
   position: relative;
-  flex: 1;
-  /* the plot is never drawn shorter than 120 px: under three chips and long source lines, the lines scroll instead */
+  /* the layers of the chart stay under the windows that open over it */
+  isolation: isolate;
+  flex: 0 1 var(--pd-chart-h);
+  /* a window too short for the whole box: the plot is never drawn shorter than 120 px */
   min-height: 140px;
 }
 .pd-chart .tc {
@@ -498,17 +575,39 @@
   color: var(--ink-2);
 }
 
-.pd-sources {
+/* the line under the chart: where the figures come from, and the icon of the notes */
+.pd-foot {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
-  gap: 1px;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
   font-size: 10.5px;
   color: var(--ink-2);
   line-height: 1.35;
+}
+/* two lines at most: the notes give each series a line of its own */
+.pd-source {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.pd-info {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink-1);
+}
+.pd-info:hover,
+.pd-info[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .pd-src {
   display: flex;
@@ -896,10 +995,6 @@
   .app.detail-open .tl {
     right: 0;
   }
-  .pd {
-    height: 68vh;
-    min-height: 0;
-  }
   .pd-grid {
     padding: 10px 12px 8px;
   }
@@ -908,13 +1003,7 @@
   }
   .pd-lookup {
     flex: 1 1 100%;
-  }
-  .pd-lookup label {
-    flex: 1;
-  }
-  .pd-lookup input {
-    width: 100%;
-    flex: 1;
+    max-width: none;
   }
   .pd-pop {
     max-height: 52vh;
@@ -945,14 +1034,15 @@
   text-overflow: ellipsis;
 }
 
-/* ---- review fixes: wrap long source lines; the Go button reads as active */
-.pd-src {
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.pd-src > * {
+/* ---- review fixes: long source lines wrap beside their mark; the Go button reads as active */
+.pd-src > span {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.pd-src > i {
+  align-self: flex-start;
+  margin-top: 0.6em;
 }
 .pd-go {
   color: var(--ink-0);
@@ -1057,43 +1147,7 @@
   font-size: 10px;
 }
 
-/* three series: a taller sheet, so that the plot keeps its height under three chips and three source lines */
-@media (min-width: 1025px) {
-  .pd.pd-tall {
-    height: clamp(390px, 46vh, 530px);
-  }
-  .pd.pd-tall3 {
-    height: clamp(440px, 50vh, 560px);
-  }
-}
-/* a currency is on: the sources carry the ECB's line and longer lines for each series, and the sheet is as much taller as they are */
-@media (min-width: 1025px) {
-  .pd.pd-fx {
-    height: calc(clamp(330px, 39vh, 470px) + 32px);
-  }
-  .pd.pd-fx.pd-tall {
-    height: calc(clamp(390px, 46vh, 530px) + 52px);
-  }
-  .pd.pd-fx.pd-tall3 {
-    height: calc(clamp(440px, 50vh, 560px) + 30px);
-  }
-}
-/* three series: the plot keeps at least 180 px (its box less the axis); the source lines fold under one line and scroll when opened */
-.pd.pd-tall3 .pd-main .pd-chart {
-  min-height: 200px;
-}
-.pd-src-fold {
-  align-self: flex-start;
-  padding: 0;
-  text-align: left;
-  font: inherit;
-  color: var(--ink-1);
-}
-.pd-src-fold:hover {
-  color: var(--ink-0);
-}
-
-/* the fold "Seasonal pattern" in the side column: a muted summary like the sources fold; closed it is one line, open it holds the drawing and its caption */
+/* the fold "Seasonal pattern" in the side column: a muted summary; closed it is one line, open it holds the drawing and its caption */
 .pd-fold {
   flex: none;
   font-size: 10.5px;
@@ -1170,8 +1224,8 @@
   overflow-wrap: anywhere;
 }
 
-/* notes in the main column: no series for the commodity, partial coverage */
-.pd-main > .pd-note {
+/* the first note of the window: what the series of this commodity cover */
+.pd-notes > .pd-note {
   padding: 4px 8px;
   border-radius: var(--r-sm);
   border: 1px solid var(--energy-line);
@@ -1254,16 +1308,13 @@
 }
 
 /* narrow drawer on a desktop (detail panel open): the sheet scrolls, so the picker opens downward
-   (upward it was clipped by the sheet), and the plot keeps a readable height under three chips */
+   (upward it was clipped by the sheet) */
 @container pd (max-width: 859px) {
   .pd-pop {
     bottom: auto;
     top: calc(100% + 6px);
     min-height: 0;
-    max-height: 230px;
-  }
-  .pd-main .pd-chart {
-    min-height: 190px;
+    max-height: 300px;
   }
 }
 /* ---------------------------------------------------------------- touch and small screens (QA fixes) */
@@ -1336,6 +1387,7 @@
      pills grow their tap area with padding that margins take back, so the layout does not move */
   .pd-chip-main,
   .pd-add,
+  .pd-info,
   .pd-lookup input,
   .app .tl-range,
   .app .dd > summary {
@@ -1503,29 +1555,26 @@
   }
 }
 
-/* ---------------------------------------------------------------- price drawer on phones and tablets: the chart gets the room */
+/* ---------------------------------------------------------------- price drawer on phones */
 
-/* stacked layout (drawer narrower than 860 px): the chart has its own tall box, the statistics and sources
-   scroll under it. It used to share a 360 px column with the controls and kept about 100 px.
-   The column is as tall as its content, so that the sources never run over the statistics below. */
-@media (max-width: 1024px) and (min-height: 501px) {
+/* the drawer opens nearly full height, so it has no full height button; the top bar stays so that Prices can be toggled */
+@media (max-width: 760px) and (min-height: 501px) {
+  .pd {
+    --pd-chart-h: clamp(300px, 40dvh, 380px);
+    height: calc(100vh - 64px);
+    height: calc(100dvh - 64px);
+    max-height: none;
+  }
   @container pd (max-width: 859px) {
-    .pd-main {
-      min-height: 0;
-      height: max-content;
-    }
-    .pd-main .pd-chart {
-      flex: none;
-      height: clamp(230px, 38dvh, 360px);
-      min-height: 0;
+    .pd-grid {
+      height: auto;
+      max-height: none;
     }
   }
 }
-/* phones: the drawer opens nearly full height; the top bar stays so that Prices can be toggled */
-@media (max-width: 760px) and (min-height: 501px) {
-  .pd {
-    height: calc(100vh - 64px);
-    height: calc(100dvh - 64px);
+@media (max-width: 760px), (max-height: 500px) {
+  .pd-size {
+    display: none;
   }
 }
 /* a vertical drag on the chart scrolls the drawer; a horizontal one moves the cursor */
@@ -1560,11 +1609,13 @@
   html .app .pd,
   html .app.detail-open .pd,
   html .app.tl-open .pd {
+    --pd-chart-h: clamp(180px, 56dvh, 240px);
     top: 62px;
     left: var(--gap);
     right: var(--gap);
     bottom: calc(var(--tl-h, 0px) + var(--gap));
     height: auto;
+    max-height: none;
     border-radius: var(--r-lg);
   }
   .app.detail-open .side-panel,
@@ -1607,21 +1658,13 @@
   .pd-lookup {
     flex: 1 1 180px;
   }
-  .pd-lookup label {
-    flex: 1;
-  }
   .pd-lookup label span {
     display: none;
   }
   @container pd (max-width: 859px) {
-    .pd-main {
-      min-height: 0;
-      height: max-content;
-    }
-    .pd-main .pd-chart {
-      flex: none;
-      height: clamp(180px, 56dvh, 240px);
-      min-height: 0;
+    .pd-grid {
+      height: auto;
+      max-height: none;
     }
   }
 }
@@ -1641,7 +1684,8 @@
   .app .badge-mode,
   .app .strip-k,
   .app .code-badge.sm,
-  .app .pd-sources,
+  .app .pd-foot,
+  .app .pd-notes,
   .app .pd-stats-head,
   .app .pd-loading,
   .app .pd-st-cols,
