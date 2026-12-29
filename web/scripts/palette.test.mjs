@@ -301,7 +301,7 @@ test('the routes are drawn with the module\'s patterns, and no other pattern is 
   assert.match(routes, /\bpat\b[^\n]*knownSegmentOf|knownSegmentOf[^\n]*\bpat\b/, 'routes.ts sets pat from the segment of the class');
   assert.match(routes, /\.\.\.\(pat \? \{ pat \} : \{\}\)/, 'a route without a known class carries no pat');
   const ctl = byRel['map/controller.ts'];
-  assert.match(ctl, /\bpat\?: string/, 'LineFeatureProps documents pat');
+  assert.match(ctl, /\bpat\?: Segment;/, 'LineFeatureProps documents pat');
   assert.match(ctl, /id: `\$\{src\}-pat`/, 'a layer of patterned routes');
   const pat = ctl.slice(ctl.indexOf('id: `${src}-pat`'), ctl.indexOf('id: `${src}-alt`'));
   assert.match(pat, /'line-cap': 'butt'/, 'the patterned routes have butt caps (round caps stretch every dash by the width)');

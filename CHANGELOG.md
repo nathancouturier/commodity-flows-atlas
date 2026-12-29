@@ -9,8 +9,8 @@ releases: the About window's "What changed" lists them. What is open is in
 ### Added
 - A new logo, the dividers: the tool that measures a distance on a chart, which also draws the A of Atlas. It stands in the top bar,
   in the browser tab, on the home screen of a phone and on the picture of a shared link.
-- Six short animations. When the site opens, the logo draws itself and takes its place in the bar. The lanes are then drawn from port
-  to port, the largest first, and the freight routes come in after them. Only the passages under alert pulse, twice. When a lane is
+- Six short animations. When the site opens, the logo draws itself and takes its place in the bar. Every lane and every freight
+  route on the map is then drawn from port to port. Only the passages under alert pulse, twice. When a lane is
   chosen, a ship runs it once while the days at sea count up: a drawing, not a live position. The line of a price is drawn from left
   to right. While a page loads, the logo repeats its movement. A click or a key ends each of them at once, and none plays on a device
   that asks for less motion.

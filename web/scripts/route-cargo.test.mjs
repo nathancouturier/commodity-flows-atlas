@@ -58,7 +58,7 @@ test('a route whose corridor names no group answers by its cargoes', () => {
 
 test('the map asks this rule, unless "Show all routes" is on, and a selected route is drawn whatever it carries', () => {
   const text = src('map/modules/routes.ts');
-  assert.match(text, /const k = allRoutes\.value \? null : commodity\.value;/);
+  assert.match(text, /const chosen = commodity\.value;\s+const k = allRoutes\.value \? null : chosen;/);
   const unselected = text.slice(text.indexOf('if (!isSel) {'), text.indexOf('features.push({'));
   assert.ok(unselected.includes('if (k && !routeCarries(r, k)) continue;'));
   // the legend lists the vessel segments of the routes drawn

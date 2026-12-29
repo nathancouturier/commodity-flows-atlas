@@ -9,7 +9,7 @@ import type { Feature, LineString } from 'geojson';
 import type { Route, Segment } from '../../types';
 import { registerLayerModule } from '../layers';
 import { flyToBounds, setLineSet, flyToLine, type LineFeatureProps } from '../controller';
-import { routesWait } from '../laneDrawRules';
+import { linesGrow, routesWait } from '../laneDrawRules';
 import { allRoutes, commodity, layers, routeVia, selection, vesselClasses } from '../../lib/store';
 import { commodities, commodityMeta, sourceLabel, sources } from '../../lib/data';
 import { GROUP_LABEL, LANE_GROUPS, SEGMENT_COLOR, loadLaneFile, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
@@ -46,13 +46,16 @@ registerLayerModule(() => {
   let seq = 0;
   let flown: string | null = null;
   let framed = '';
+  // the commodity that was chosen when routes were last put on the map (null: none); undefined until routes have been on the map
+  let drawnFor: string | null | undefined;
 
   effect(() => {
     const vc = vesselClasses.value;
     // the Freight routes switch decides (Freight and a vessel-class pick switch it on)
     const on = layers.value.routes;
     // with a commodity chosen, only the routes that carry it, unless the visitor asked for all of them
-    const k = allRoutes.value ? null : commodity.value;
+    const chosen = commodity.value;
+    const k = allRoutes.value ? null : chosen;
     const sel = selection.value;
     const selId = sel?.kind === 'route' ? sel.id : null;
     const iso = sel?.kind === 'country' ? sel.id : null;
@@ -68,7 +71,7 @@ registerLayerModule(() => {
       if (iso) routeVia.value = new Set();
       return;
     }
-    // the routes of a commodity come with its lanes, where these are about to be drawn
+    // the routes of a commodity are drawn with its lanes, where these are about to be drawn
     const lanesFirst = routesWait({ commodity: k, flows: layers.value.flows, page: sel?.kind ?? null }) ? (LANE_GROUPS[k!] ?? []) : [];
     Promise.all([loadRoutes(), loadRouteGeo(), ...lanesFirst.map((g) => loadLaneFile(g).catch(() => null))])
       .then(([routes, geo]) => {
@@ -108,7 +111,9 @@ registerLayerModule(() => {
             },
           });
         }
-        setLineSet('routes', features);
+        // "Show all routes" keeps the routes that are there when a commodity is chosen: none of them is drawn again
+        setLineSet('routes', features, linesGrow({ before: drawnFor, commodity: k, page: sel?.kind ?? null }));
+        if (features.length || drawnFor !== undefined) drawnFor = chosen;
         routeSegments.value = new Set(features.map((f) => segmentOf(byId.get(f.properties.id.replace(/:alt$/, ''))!.vclass)));
         if (iso) routeVia.value = new Set(features.flatMap((f) => byId.get(f.properties.id.replace(/:alt$/, ''))?.via ?? []));
         // a new vessel-class selection frames all its routes

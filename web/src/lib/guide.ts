@@ -482,7 +482,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:moving',
         term: 'While something moves',
-        text: 'The mark of the atlas draws itself as the atlas opens, and again and again while a page loads. Other movements play once and stop: the lanes of the map are drawn from port to port when they first appear and when a commodity is chosen, the drawing of a ship runs a lane whose page opens, the passages with an active disruption pulse, and the lines of the price explorer are drawn from left to right. Any key ends a movement at once, as a click, a touch and the wheel do, and does what it does at any other time.',
+        text: 'The mark of the atlas draws itself as the atlas opens, and again and again while a page loads. Other movements play once and stop: the lanes and the freight routes of the map are drawn from port to port when they first appear and when a commodity is chosen, the drawing of a ship runs a lane whose page opens, the passages with an active disruption pulse, and the lines of the price explorer are drawn from left to right. Any key ends a movement at once, as a click, a touch and the wheel do, and does what it does at any other time.',
         covers: 'key:moving',
         anyKey: true,
       },

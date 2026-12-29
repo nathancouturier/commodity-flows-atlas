@@ -4957,15 +4957,15 @@ without a split by grade.
 ### What moves on the map and in the price window
 
 Four movements play once and stop. They are the owner's choice. When the atlas opens they come one after the other: the opening (see "The
-opening and the waiting sign"), the lanes, the freight routes, then the passages under alert.
+opening and the waiting sign"), the lanes and the freight routes together, then the passages under alert.
 
-- **Lanes drawn from port to port.** When the seaborne lanes first appear on the opening map, and when a commodity is chosen, each lane is
-  drawn from its loading port to its discharge port in 0.9 seconds, the largest first, and the whole set in 2 seconds at most whatever their
-  number (`web/src/map/laneDrawRules.ts`). A layer of its own draws them, in the colour, the width and the place of the map's lines, which
-  are out of sight meanwhile; the particles run on the part that is drawn. The freight routes follow the same seas and lie over the lanes:
-  they come in when the lanes are drawn, in 0.4 seconds, and the pointer does not find them before. The routes of a commodity arrive with its
-  lanes. Where routes are on the map before the first lanes (a slow connection, an atlas opened on the Freight tab), they stay. Another year,
-  another zoom, another number of lanes or a page that closes draws nothing again. Infrastructure and passages appear whole.
+- **Lanes and freight routes drawn from port to port.** When they first appear on the opening map, and when a commodity is chosen, all the
+  lanes and all the freight routes that the map shows are drawn: each line goes from its loading port to its discharge port in 0.9 seconds,
+  the largest lanes and the Baltic routes first, and each of the two sets in 2 seconds at most whatever their number
+  (`web/src/map/laneDrawRules.ts`). A layer of its own draws each set, in the colour, the width, the dashes and the place of the map's lines,
+  which are out of sight meanwhile; the particles run on the part that is drawn. The two sets start together. On a slow connection each of
+  them starts when its file is there; the routes of a commodity wait for its lanes. Another year, another zoom, another number of lanes,
+  "Show all routes" or a page that closes draws nothing again. Infrastructure and passages appear whole.
 - **One voyage.** When a seaborne lane is selected a small ship runs it once, in 3 seconds, after the camera has arrived. Its label names the
   voyage, counts the days at sea, and ends on the distance, the days and the speed that the lane's page prints: both take them from one
   function (`web/src/lib/laneVoyage.ts`). It is a drawing, and its label says so the whole time: the atlas shows the position of no ship.
@@ -4980,9 +4980,9 @@ opening and the waiting sign"), the lanes, the freight routes, then the passages
   value between two prices (`web/src/lib/priceLine.ts`). The axes, the grid and the legend stand from the start. A change of the period, the
   scale or the series draws nothing again.
 
-None of them runs where it cannot be seen: the lanes and the passages wait until the land of the map is drawn, and each movement waits while
+None of them runs where it cannot be seen: the lines and the passages wait until the land of the map is drawn, and each movement waits while
 the opening of the atlas covers the page. After two seconds of waiting the final state comes without the movement. The passages also wait
-while lanes are drawn and the routes come in, six seconds in all at most; they do not wait for lanes that have not arrived.
+while the lanes and the routes are drawn, six seconds in all at most; they do not wait for lines that have not arrived.
 
 A press, a key, the wheel or a touch ends a movement at once and reaches the page as if nothing moved. So do a tab that is hidden, a print, a
 device that starts to ask for less motion and, on a device that draws slowly, three frames in a row of more than 120 milliseconds or one gap

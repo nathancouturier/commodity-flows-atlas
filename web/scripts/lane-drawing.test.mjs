@@ -1,8 +1,8 @@
 /**
- * The lanes drawn from port to port: `node --test web/scripts/lane-drawing.test.mjs`.
+ * The lanes and the freight routes drawn from port to port: `node --test web/scripts/lane-drawing.test.mjs`.
  *
- * The rules (src/map/laneDrawRules.ts) are run as they are: when the lanes are drawn, in what order and how fast, that the lines have the look
- * of the map's own, and the shape of the lines over every lane of the atlas. What the drawing does to the map (src/map/laneDrawing.ts) is run
+ * The rules (src/map/laneDrawRules.ts) are run as they are: when the lines are drawn, in what order and how fast, that they have the look of
+ * the map's own, and their shape over every lane and every route of the atlas. What the drawing does to the map (src/map/laneDrawing.ts) is run
  * on a map of stand-ins: the map's own lines are out of sight while it runs, they show in the step in which it leaves, and it always leaves.
  * What only a browser shows (the pixels) is not run in this file.
  */
@@ -11,7 +11,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANES_MS, LANE_LOOK, LANE_MS, LANE_STEP_MS, MESH, MESH_STRIDE, PACE_GLSL, ROUTES_IN_MS, laneMesh, laneShare, laneStep, lanesGrow, lanesMs, mercator, ribbon, routesShare, routesWait } from '../src/map/laneDrawRules.ts';
+import { LANES_MS, LANE_LOOK, LANE_MS, LANE_STEP_MS, MESH, MESH_STRIDE, PACE_GLSL, ROUTES_EDGE, dashStretch, laneMesh, laneShare, laneStep, lanesMs, linesGrow, mercator, ribbon, routesEdge, routesWait } from '../src/map/laneDrawRules.ts';
+import { ALT_DASH, ROUTE_DASH } from '../src/lib/palette.ts';
 import { paceInOut } from '../src/lib/playRules.ts';
 import { fakePage, inPage, lanesPage, target } from './fake-page.mjs';
 
@@ -60,8 +61,8 @@ test('the graphics card works out the end of a line with the same pace', () => {
   for (let i = 0; i <= 1000; i++) near(pace(i / 1000), paceInOut(i / 1000), `at ${i / 1000}`);
 });
 
-test('the lanes are drawn when they first come on the map and when another commodity is chosen, and by nothing else', () => {
-  const grow = (before, commodity, page = null) => lanesGrow({ before, commodity, page });
+test('the lines are drawn when they first come on the map and when another commodity is chosen, and by nothing else', () => {
+  const grow = (before, commodity, page = null) => linesGrow({ before, commodity, page });
   assert.equal(grow(undefined, null), true, 'the opening view');
   assert.equal(grow(undefined, 'iron-ore', 'commodity'), true, 'an address with a commodity');
   assert.equal(grow(null, 'iron-ore'), true, 'a commodity chosen on the opening view');
@@ -73,7 +74,7 @@ test('the lanes are drawn when they first come on the map and when another commo
   assert.equal(grow(null, null), false);
   // the commodity is left for the opening view
   assert.equal(grow('iron-ore', null), false);
-  // a page that keeps some lanes and fades or drops the rest
+  // a page that keeps some lines and fades or drops the rest
   for (const page of ['country', 'chokepoint', 'lane', 'route', 'infra', 'vessel', 'event', 'board']) {
     assert.equal(grow(undefined, null, page), false, page);
     assert.equal(grow(null, 'iron-ore', page), false, page);
@@ -86,7 +87,7 @@ test('the routes of a commodity wait for its lane files only where its lanes are
   // the opening view, the flows switched off, and every other page: the routes come as soon as their own files are there
   assert.deepEqual([wait(null), wait(null, 'commodity'), wait('iron-ore', null, false)], [false, false, false]);
   for (const page of ['country', 'chokepoint', 'lane', 'route', 'infra', 'vessel', 'event', 'board']) {
-    assert.deepEqual([wait('iron-ore', page), lanesGrow({ before: null, commodity: 'iron-ore', page })], [false, false], page);
+    assert.deepEqual([wait('iron-ore', page), linesGrow({ before: null, commodity: 'iron-ore', page })], [false, false], page);
   }
   const routes = read('map/modules/routes.ts');
   assert.ok(routes.includes("const lanesFirst = routesWait({ commodity: k, flows: layers.value.flows, page: sel?.kind ?? null }) ? (LANE_GROUPS[k!] ?? []) : [];"));
@@ -160,16 +161,16 @@ test('the dots keep to the part of a lane that is drawn', async () => {
   assert.match(read('map/controller.ts'), /reach: reach && \(\(\) => reach\(i\)\),/);
 });
 
-test('only the seaborne lanes are drawn from port to port', () => {
+test('the lanes and the freight routes are drawn from port to port, and no other line', () => {
   const calls = sourceFiles(src)
     .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('controller.ts'))
     .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/\bsetLineSet\('(\w+)', [^;]*;/g)].map((m) => ({ key: m[1], call: m[0] })));
   assert.ok(calls.length >= 5, `${calls.length} calls`);
   assert.deepEqual([...new Set(calls.map((c) => c.key))].sort(), ['land', 'lanes', 'routes']);
-  const grown = calls.filter((c) => /lanesGrow\(/.test(c.call));
-  assert.equal(grown.length, 1);
-  assert.equal(grown[0].key, 'lanes');
-  for (const c of calls) if (c !== grown[0]) assert.match(c.call, /^setLineSet\('\w+', (\[\]|[\w.]+)\);$/, c.call);
+  const grown = calls.filter((c) => /linesGrow\(/.test(c.call));
+  assert.deepEqual(grown.map((c) => c.key).sort(), ['lanes', 'routes']);
+  for (const c of grown) assert.match(c.call, /, linesGrow\(\{ before: drawnFor, commodity: k, page: sel\?\.kind \?\? null \}\)\);$/, c.call);
+  for (const c of calls) if (!grown.includes(c)) assert.match(c.call, /^setLineSet\('\w+', (\[\]|[\w.]+)\);$/, c.call);
   assert.match(read('map/controller.ts'), /export function setLineSet\(key: string, features: [^)]*, grow = false\) \{/);
 });
 
@@ -192,11 +193,31 @@ test('the lines are drawn with the widths, the opacity and the blur of the map\'
   // the layer that draws the freight routes takes its paint from the lines
   assert.match(controller, /paint: \{ \.\.\.linePaint, 'line-dasharray': dashOf \},/);
   assert.match(controller, /const shown: ExpressionSpecification = \['-', 1, \['number', \['feature-state', 'away'\], 0\]\];/);
-  // the edge is white and the dashes are the ones of the layer
+  // the edge is white, and the edge of the routes grows between two zooms
   const drawing = read('map/laneDrawing.ts');
-  assert.match(drawing, /pass\(0, mesh\.solid, \{ \.\.\.casing, color: rgb\(UI\.white\) \}\);\s+pass\(0, mesh\.solid, line\);/);
-  assert.match(drawing, /dash: \[ALT_DASH\[0\] \* longer, \(ALT_DASH\[0\] \+ ALT_DASH\[1\]\) \* longer\]/);
+  assert.match(drawing, /pass\(0, mesh\.edged, \{ \.\.\.casing, opacity: casing\.opacity \* this\.edge\(zoom\), color: rgb\(UI\.white\) \}\);\s+pass\(0, mesh\.edged, \{ \.\.\.line, dash \}\);\s+pass\(mesh\.edged, mesh\.soft, /);
+  assert.match(drawing, /new LinesLayer\(`\$\{src\}-draw`, lines, src === 'ls-routes' \? routesEdge : \(\) => 1\)/);
+  const { share, from, to } = ROUTES_EDGE;
+  assert.ok(controller.includes(`key === 'routes' ? ['interpolate', ['linear'], ['zoom'], ${from}, ['*', shown, ['case', isHl, 1, ['*', casingOp, ${share}]]], ${to}, ['*', shown, casingOp]] : ['*', shown, casingOp]`));
+  assert.deepEqual([0, from, to, 9].map(routesEdge), [share, share, 1, 1]);
+  near(routesEdge((from + to) / 2), (1 + share) / 2, 'half of the way');
+  // the dashes are the ones of the layers: a mixed lane, and each vessel segment
+  assert.match(drawing, /dash: p\.dash \? ALT_DASH : p\.pat && ROUTE_DASH\[p\.pat\], soft: p\.dash \}/);
   assert.match(controller, /'line-dasharray': ALT_DASH,/);
+  assert.match(drawing, /const dash = dashStretch\(zoom\);/);
+  // a phone opens under the zoom 0, where the map library keeps the dashes of the level 0
+  assert.deepEqual([0, 1, 5].map(dashStretch), [1, 1, 1]);
+  for (const [zoom, power] of [[-0.31, -0.31], [0.4, 0.4], [1.49, 0.49], [2.9, 0.9]]) near(dashStretch(zoom), 2 ** power, `zoom ${zoom}`);
+});
+
+test('the lines lie on one another as on the map: the solid ones, the ones with a pattern, the soft ones, each with its own dashes', () => {
+  const line = (dash, soft) => ({ coords: [[0, 0], [10, 0]], color: '#3d5cc4', w: 0.5, dash, soft });
+  const { data, edged, soft } = laneMesh([line(ALT_DASH, true), line(ROUTE_DASH.tanker), line(), line(ROUTE_DASH.dry)]);
+  // a straight line is four points, and the first and the last one twice
+  assert.deepEqual([edged, soft], [18, 6]);
+  const from = MESH.slice(0, MESH.findIndex(([n]) => n === 'a_dash')).reduce((n, [, size]) => n + size, 0);
+  const dashOf = (i) => [...data.slice(i * 6 * MESH_STRIDE + from, i * 6 * MESH_STRIDE + from + 4)].map((v) => Math.round(v * 1e6) / 1e6);
+  assert.deepEqual([0, 1, 2, 3].map(dashOf), [[0, 0, 0, 0], [6, 2, 1, 2], [6, 3, 6, 3], [2, 2, 2, 2]]);
 });
 
 test('a straight line is a ribbon of four points, longer by half its width at the ends that are round', () => {
@@ -237,12 +258,16 @@ test('a corner is round on its outer side, at half a width from the line, and ne
   assert.equal(ribbon([[0, 0], [1, 0], [2, 0.1]], false).edge.length, 6);
 });
 
-test('every lane of the atlas becomes a ribbon: whole, in the order of the list, and small enough to be sent at once', () => {
+test('every lane and every freight route of the atlas becomes a ribbon: whole, in the order of the list, and small enough to be sent at once', () => {
   let most = 0;
-  for (const file of files) {
-    const lanes = file.lanes.filter((l) => l.set !== 'history');
-    const { data, solid, dashed, west, east } = laneMesh(lanes.map((l) => ({ coords: l.g, color: '#3d5cc4', w: 0.5, dash: l.mode === 'mixed' })));
-    assert.equal(data.length, (solid + dashed) * MESH_STRIDE, file.group);
+  const geo = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/routes.geo.json'), 'utf8')).features;
+  const sets = files.map((f) => ({ group: f.group, lines: f.lanes.filter((l) => l.set !== 'history').map((l) => ({ g: l.g, ...(l.mode === 'mixed' ? { dash: ALT_DASH, soft: true } : {}) })) }));
+  sets.push({ group: 'the freight routes', lines: geo.filter((f) => f.properties.kind !== 'alt').map((f, i) => ({ g: f.geometry.coordinates, dash: Object.values(ROUTE_DASH)[i % 4] })) });
+  assert.ok(sets.at(-1).lines.length > 290);
+  for (const file of sets) {
+    const lanes = file.lines;
+    const { data, edged, soft, west, east } = laneMesh(lanes.map(({ g, ...look }) => ({ coords: g, color: '#3d5cc4', w: 0.5, ...look })));
+    assert.equal(data.length, (edged + soft) * MESH_STRIDE, file.group);
     assert.ok(data.every(Number.isFinite), file.group);
     most = Math.max(most, data.byteLength);
     const lngs = lanes.flatMap((l) => l.g.map((c) => c[0]));
@@ -257,7 +282,7 @@ test('every lane of the atlas becomes a ribbon: whole, in the order of the list,
       return [];
     };
     const starts = new Map();
-    for (let i = 0; i < solid + dashed; i++) {
+    for (let i = 0; i < edged + soft; i++) {
       const [, start, length] = at(i, 'a_lane');
       const [along] = at(i, 'a_line');
       assert.ok(along <= length * (1 + 1e-6));
@@ -266,7 +291,7 @@ test('every lane of the atlas becomes a ribbon: whole, in the order of the list,
     assert.equal(starts.size, lanes.length, `${file.group}: one start for each lane`);
     for (const [, reached] of starts) near(reached, 1, file.group, 1e-6);
   }
-  assert.ok(most < 2_000_000, `${most} bytes at most`);
+  assert.ok(most < 3_000_000, `${most} bytes at most`);
 });
 
 test('the places are those of the map: the web Mercator plane, one wide', () => {
@@ -279,17 +304,15 @@ test('the places are those of the map: the web Mercator plane, one wide', () => 
 
 // ---------------------------------------------------------------- on a map
 
-/** A map of stand-ins: the order of its layers, the lines that are out of sight, and what it is asked for. */
+/** A map of stand-ins: the order of its layers, the lines of each set that are out of sight, and what it is asked for. */
 function fakeMap() {
   const heard = [];
   const map = {
-    order: ['sea', 'ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'names'],
-    /** the lanes that are out of sight, and how much of each freight route is */
-    away: new Set(),
-    routes: new Map(),
-    /** whether the land is drawn, and whether the lines are cut */
+    order: ['sea', 'ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'ls-routes-casing', 'ls-routes-pat', 'names'],
+    away: { 'ls-lanes': new Set(), 'ls-routes': new Set() },
+    /** whether the land is drawn, and which lines are still being cut */
     land: true,
-    loaded: true,
+    late: new Set(),
     repaints: 0,
     fails: false,
     heard,
@@ -307,12 +330,10 @@ function fakeMap() {
     getLayersOrder: () => [...map.order],
     getLayer: (id) => (map.order.includes(id) ? { id } : undefined),
     setFeatureState({ source, id }, { away }) {
-      if (source === 'ls-routes') return map.routes.set(id, away);
-      assert.equal(source, 'ls-lanes');
-      assert.ok(away === 0 || away === 1, 'a lane is there or it is not');
-      return away ? map.away.add(id) : map.away.delete(id);
+      assert.ok(away === 0 || away === 1, 'a line is there or it is not');
+      return away ? map.away[source].add(id) : map.away[source].delete(id);
     },
-    isSourceLoaded: (source) => (source === 'countries' ? map.land : map.loaded),
+    isSourceLoaded: (source) => (source === 'countries' ? map.land : !map.late.has(source)),
     triggerRepaint: () => map.repaints++,
     on: (type, fn) => heard.push({ type, fn }),
     off: (type, fn) => heard.splice(heard.findIndex((h) => h.type === type && h.fn === fn), 1),
@@ -323,35 +344,40 @@ function fakeMap() {
 const DRAW = 'ls-lanes-draw';
 const lines = (n, id = 'x', label = '') =>
   Array.from({ length: n }, (_, i) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[0, 0], [10 + i, 5], [30, i]] }, properties: { id: `${id}${i}`, kind: 'lane', color: '#3d5cc4', w: 0.5, dash: i === 1, label } }));
+const routeLines = (n, id = 'r') => lines(n, id).map((f, i) => ({ ...f, properties: { ...f.properties, kind: 'route', dash: false, pat: Object.keys(ROUTE_DASH)[i % 4] } }));
 const ids = (n) => Array.from({ length: n }, (_, i) => i + 1);
 async function drawingOn() {
   const page = fakePage();
   const map = fakeMap();
-  const { growLines, comeAfter, lanesDrawing } = await inPage('map/laneDrawing.ts', page);
+  const { growLines, linesDrawing } = await inPage('map/laneDrawing.ts', page);
   /** Frames of 16 ms until this time after the first one. */
   const until = (ms, from = 0) => {
     for (let t = from; t < ms; t += 16) page.frame();
   };
-  return { page, map, until, lanesDrawing, grow: (set, before, on = true) => growLines(map, 'ls-lanes', set, before, on), routes: (n) => comeAfter(map, 'ls-routes', n) };
+  const grow = (set, before, on = true) => growLines(map, 'ls-lanes', set, before, on);
+  const routes = (set, before, on = true) => growLines(map, 'ls-routes', set, before, on);
+  return { page, map, until, linesDrawing, grow, routes, away: () => [...map.away['ls-lanes']], routesAway: () => [...map.away['ls-routes']] };
 }
 /** The map is as it would be without a drawing. */
 function asBefore(page, map) {
-  assert.deepEqual(map.order, ['sea', 'ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'names']);
-  assert.deepEqual([...map.away], []);
+  assert.deepEqual(map.order, ['sea', 'ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'ls-routes-casing', 'ls-routes-pat', 'names']);
+  assert.deepEqual([...map.away['ls-lanes'], ...map.away['ls-routes']], []);
   assert.deepEqual([map.heard.length, map.stage.heard.length, page.frames.size, page.timers.size, page.listeners()], [0, 0, 0, 0, 0]);
 }
 
 test('while the lanes are drawn the map\'s own lines are out of sight, and they show in the step in which the drawing leaves', async () => {
-  const { page, map, until, grow } = await drawingOn();
+  const { page, map, until, grow, away, linesDrawing } = await drawingOn();
+  assert.equal(linesDrawing(), false);
   const reach = grow(lines(3), 0);
   assert.equal(map.order.indexOf(DRAW), map.order.indexOf('ls-lanes-casing') - 1, 'in the place of the lanes in the order of the layers');
-  assert.deepEqual([...map.away], ids(3));
+  assert.deepEqual([away(), linesDrawing()], [ids(3), true]);
   assert.equal(reach(0), 0);
   page.frame();
   until(450);
   assert.ok(reach(0) > 0.45 && reach(0) < 0.65 && reach(1) < reach(0) && reach(2) < reach(1));
   until(lanesMs(3) + 40, 450);
   asBefore(page, map);
+  assert.equal(linesDrawing(), false);
   assert.deepEqual(ids(3).map((i) => reach(i - 1)), [1, 1, 1], 'the dots have the whole lane');
 });
 
@@ -377,18 +403,18 @@ test('on a map that opens the lanes wait for the land they leave from, and stand
 
 test('lines that are still on their way when the drawing is over are waited for, four seconds at most', async () => {
   for (const arrive of [true, false]) {
-    const { page, map, until, grow } = await drawingOn();
+    const { page, map, until, grow, away } = await drawingOn();
     const reach = grow(lines(3), 0);
-    map.loaded = false;
+    map.late.add('ls-lanes');
     until(lanesMs(3) + 60);
     assert.ok(map.order.includes(DRAW), 'the drawing stands in for them');
     assert.equal(reach(2), 1, 'whole');
-    assert.deepEqual([...map.away], ids(3));
+    assert.deepEqual(away(), ids(3));
     assert.equal(page.frames.size, 0, 'and nothing moves any more');
     map.render();
     assert.ok(map.order.includes(DRAW));
     if (arrive) {
-      map.loaded = true;
+      map.late.clear();
       map.render();
     } else page.pass(4000);
     asBefore(page, map);
@@ -409,251 +435,125 @@ test('the same lanes put again leave the drawing as it is, and other ones end it
 });
 
 test('a commodity chosen while the lanes of another one are drawn starts its own drawing, and no line of either shows meanwhile', async () => {
-  const { page, map, until, grow } = await drawingOn();
+  const { page, map, until, grow, away } = await drawingOn();
   grow(lines(5), 0);
   page.frame();
   until(300);
   const reach = grow(lines(3, 'y'), 5);
   assert.equal(map.order.filter((l) => l === DRAW).length, 1);
-  assert.deepEqual([...map.away].sort(), ids(5), 'the five lines of before are still on the map until the new ones are cut');
+  assert.deepEqual(away().sort(), ids(5), 'the five lines of before are still on the map until the new ones are cut');
   assert.equal(reach(0), 0);
   page.frame();
   until(lanesMs(3) + 40);
   asBefore(page, map);
 });
 
-test('an act of the visitor ends the drawing at once', async () => {
-  const { page, map, until, grow } = await drawingOn();
+// ---------------------------------------------------------------- the freight routes, which lie over the lanes
+
+test('the freight routes are drawn with the lanes: both start in one frame, each in its own place, and the passages wait for both', async () => {
+  const { page, map, until, grow, routes, away, routesAway, linesDrawing } = await drawingOn();
+  page.cover = {};
+  const lane = grow(lines(3), 0);
+  until(700);
+  // the file of the routes comes later, still under the opening
+  const route = routes(routeLines(9), 0);
+  until(1500, 700);
+  assert.deepEqual([lane(0), route(0), away(), routesAway(), map.repaints], [0, 0, ids(3), ids(9), 0], 'nothing moves under the cover');
+  assert.deepEqual(map.order, ['sea', DRAW, 'ls-lanes-casing', 'ls-lanes-line', 'ls-lanes-alt', 'ls-routes-draw', 'ls-routes-casing', 'ls-routes-pat', 'names']);
+  page.cover = null;
+  page.frame();
+  until(450);
+  assert.ok(lane(0) > 0.45 && lane(0) < 0.65);
+  assert.equal(route(0), lane(0), 'the first line of each set is as far');
+  assert.ok(route(8) < route(0) && route(8) > 0, 'and every route is on its way');
+  until(lanesMs(3) + 20, 450);
+  assert.deepEqual([away(), routesAway(), linesDrawing()], [[], ids(9), true], 'a larger set takes longer');
+  until(lanesMs(9) + 40, lanesMs(3) + 20);
+  asBefore(page, map);
+  assert.equal(linesDrawing(), false);
+});
+
+test('a set that comes when the other one is drawn, or whose file is late, has its own two seconds', async () => {
+  for (const when of [300, lanesMs(3) + 200]) {
+    const { page, map, until, grow, routes, routesAway } = await drawingOn();
+    const lane = grow(lines(3), 0);
+    page.frame();
+    until(when);
+    const before = lane(0);
+    const route = routes(routeLines(6), 0);
+    assert.deepEqual([route(0), lane(0), routesAway()], [0, before, ids(6)], `${when} ms: the lanes go on as they were`);
+    page.frame();
+    until(lanesMs(6) - 40);
+    assert.ok(route(5) < 1);
+    until(lanesMs(6) + 40, lanesMs(6) - 40);
+    asBefore(page, map);
+  }
+});
+
+test('other lines of one set leave the drawing of the other one as it is', async () => {
+  const { page, map, until, grow, routes, routesAway } = await drawingOn();
   grow(lines(3), 0);
+  const route = routes(routeLines(6), 0);
+  page.frame();
+  until(300);
+  // another year: the lanes are other ones, and the routes have no year
+  assert.equal(grow(lines(2, 'y'), 3, false), undefined);
+  assert.deepEqual([map.order.includes(DRAW), map.order.includes('ls-routes-draw'), routesAway()], [false, true, ids(6)]);
+  assert.ok(route(0) > 0 && route(0) < 1);
+  until(lanesMs(6) + 40, 300);
+  asBefore(page, map);
+});
+
+test('an act of the visitor ends the drawing at once, of the lanes and of the routes', async () => {
+  const { page, map, until, grow, routes } = await drawingOn();
+  grow(lines(3), 0);
+  routes(routeLines(6), 0);
   page.frame();
   until(100);
   page.window.fire('wheel');
   asBefore(page, map);
 });
 
-// ---------------------------------------------------------------- the freight routes, which lie over the lanes
-
-/** How much of each of the first `n` routes is out of sight, when it is the same for all of them. */
-const routesAway = (map, n) => {
-  const all = ids(n).map((id) => map.routes.get(id) ?? 0);
-  assert.equal(new Set(all).size, 1, 'the same for every route');
-  return all[0];
-};
-
-test('the freight routes come in within 0.4 seconds, by steps that only go up', () => {
-  assert.equal(ROUTES_IN_MS, 400);
-  assert.deepEqual([routesShare(0), routesShare(200), routesShare(400), routesShare(9999)], [0, 0.5, 1, 1]);
-  const steps = new Set(Array.from({ length: 401 }, (_, at) => routesShare(at)));
-  assert.equal(steps.size, 9);
-  for (let at = 1; at <= 400; at++) assert.ok(routesShare(at) >= routesShare(at - 1));
-  // the set that waits is the one of the freight routes, and no other
-  assert.match(read('map/controller.ts'), /const reach = key === 'routes' \? comeAfter\(m, `ls-\$\{key\}`, features\.length\) : growLines\(/);
-});
-
-test('the freight routes are out of sight while the lanes are drawn, then come in, and their dots come back with them', async () => {
-  const { page, map, until, grow, routes, lanesDrawing } = await drawingOn();
-  const dots = routes(4);
-  assert.deepEqual([routesAway(map, 4), dots(), lanesDrawing()], [0, 1, false], 'without a drawing they stand');
-  // a commodity is chosen: lanes were on the map before
-  grow(lines(3), 3);
-  assert.deepEqual([routesAway(map, 4), dots(), lanesDrawing()], [1, 0, true]);
-  page.frame();
-  until(lanesMs(3) - 40);
-  assert.equal(routesAway(map, 4), 1, 'until the last lane is drawn');
-  until(lanesMs(3) + 20, lanesMs(3) - 40);
-  assert.deepEqual([map.order.includes(DRAW), lanesDrawing()], [false, true], 'the passages come after the routes');
-  const seen = [];
-  for (let t = 0; t < 480; t += 16) {
-    page.frame();
-    seen.push(routesAway(map, 4));
-    assert.equal(dots(), seen.at(-1) === 0 ? 1 : 0);
-    assert.equal(lanesDrawing(), seen.at(-1) > 0);
-  }
-  assert.ok(seen.some((v) => v > 0 && v < 1) && seen.every((v, i) => i === 0 || v <= seen[i - 1]), seen.join(' '));
-  assert.equal(seen.at(-1), 0);
-  asBefore(page, map);
-});
-
-test('freight routes that arrive while the lanes are drawn wait too, and each one of them is there at the end', async () => {
-  const { page, map, until, grow, routes } = await drawingOn();
-  grow(lines(3), 3);
-  page.frame();
-  until(200);
-  routes(6);
-  assert.equal(routesAway(map, 6), 1);
-  // another set meanwhile, a smaller one and then a larger one
-  routes(2);
-  routes(9);
-  assert.equal(routesAway(map, 9), 1);
-  routes(1);
-  until(lanesMs(3) + 40, 200);
-  until(480);
-  assert.equal(routesAway(map, 9), 0);
-  asBefore(page, map);
-});
-
-test('under the opening the freight routes wait for the first lanes, and routes that the visitor saw before the first lanes stay', async () => {
-  const { page, map, until, grow, routes, lanesDrawing } = await drawingOn();
-  page.cover = {};
-  routes(4);
-  grow(lines(3), 0);
-  until(1500);
-  assert.deepEqual([routesAway(map, 4), [...map.away], lanesDrawing()], [1, ids(3), true], 'nothing moves under the cover');
-  page.cover = null;
-  page.frame();
-  until(lanesMs(3) + 40);
-  until(480);
-  assert.equal(routesAway(map, 4), 0);
-  asBefore(page, map);
-
-  const slow = await drawingOn();
-  slow.routes(4);
-  slow.grow(lines(3), 0);
-  assert.equal(routesAway(slow.map, 4), 0, 'they are not taken away');
-  for (let t = 0; t < lanesMs(3) + 560; t += 16) {
-    slow.page.frame();
-    assert.equal(routesAway(slow.map, 4), 0, `nor when the lanes are drawn: ${t} ms`);
-  }
-  asBefore(slow.page, slow.map);
-});
-
-test('lanes that come back after a page without lanes are not the first ones: the freight routes wait for them', async () => {
-  const { page, map, until, grow, routes } = await drawingOn();
-  routes(4);
-  grow(lines(3), 0);
-  page.frame();
-  until(lanesMs(3) + 600);
-  grow([], 3, false); // the Freight tab, or a commodity without lanes
-  routes(2);
-  grow(lines(5, 'y'), 0);
-  assert.equal(routesAway(map, 2), 1);
-  page.frame();
-  until(lanesMs(5) + 40);
-  until(480);
-  assert.equal(routesAway(map, 4), 0);
-  asBefore(page, map);
-});
-
-test('freight routes switched on while the first lanes are drawn wait too, and the passages wait for a drawing that stands in', async () => {
-  const { page, map, until, grow, routes, lanesDrawing } = await drawingOn();
-  routes(0);
-  grow(lines(3), 0);
-  page.frame();
-  until(200);
-  routes(4);
-  assert.equal(routesAway(map, 4), 1);
-  map.loaded = false;
-  until(lanesMs(3) + 60, 200);
-  assert.deepEqual([routesAway(map, 4), lanesDrawing()], [1, true], 'the lanes of the map are still on their way');
-  map.loaded = true;
-  map.render();
-  until(480);
-  assert.deepEqual([routesAway(map, 4), lanesDrawing()], [0, false]);
-  asBefore(page, map);
-});
-
-test('a set of freight routes put while they come in, a larger one or a smaller one, leaves no route half seen', async () => {
-  const { page, map, until, grow, routes } = await drawingOn();
-  routes(4);
-  grow(lines(3), 3);
-  page.frame();
-  until(lanesMs(3) + 200);
-  const half = routesAway(map, 4);
-  assert.ok(half > 0 && half < 1);
-  routes(9);
-  assert.equal(routesAway(map, 9), half);
-  routes(2);
-  until(480);
-  assert.equal(routesAway(map, 9), 0);
-  asBefore(page, map);
-});
-
-test('an act of the visitor puts the freight routes on the map at once, whether the lanes are being drawn or the routes are coming in', async () => {
-  for (const when of [300, lanesMs(3) + 150]) {
-    const { page, map, until, grow, routes } = await drawingOn();
-    routes(4);
-    grow(lines(3), 3);
-    page.frame();
-    until(when);
-    assert.ok(routesAway(map, 4) > 0, `${when} ms`);
-    page.window.fire('pointerdown');
-    assert.equal(routesAway(map, 4), 0, `${when} ms`);
-    asBefore(page, map);
-  }
-});
-
-test('lanes that waited too long for their place stand whole, and the freight routes with them', async () => {
-  const { page, map, until, grow, routes } = await drawingOn();
-  map.land = false;
-  routes(4);
-  grow(lines(3), 3);
-  until(1900);
-  assert.equal(routesAway(map, 4), 1);
-  until(2100, 1900);
-  assert.equal(routesAway(map, 4), 0);
-  asBefore(page, map);
-});
-
-test('another commodity chosen meanwhile keeps the freight routes away until its own lanes are drawn', async () => {
-  for (const when of [300, lanesMs(3) + 150]) {
-    const { page, map, until, grow, routes } = await drawingOn();
-    routes(4);
-    grow(lines(3), 3);
-    page.frame();
-    until(when);
-    grow(lines(5, 'y'), 3);
-    assert.equal(routesAway(map, 4), 1, `${when} ms`);
-    page.frame();
-    until(lanesMs(5) - 40);
-    assert.equal(routesAway(map, 4), 1, `${when} ms`);
-    until(600);
-    assert.equal(routesAway(map, 4), 0, `${when} ms`);
-    asBefore(page, map);
-  }
-});
-
 test('a graphics context that is lost ends the drawing before the map library lets go of its layers', async () => {
-  for (const loaded of [true, false]) {
+  for (const late of [[], ['ls-lanes', 'ls-routes']]) {
     const { page, map, until, grow, routes } = await drawingOn();
-    routes(4);
     grow(lines(3), 3);
+    routes(routeLines(6), 6);
     page.frame();
     until(300);
-    map.loaded = loaded;
-    assert.equal(map.stage.heard.length, 1);
-    assert.equal(map.stage.heard[0].options.capture, true, 'heard on the way to the canvas');
+    for (const set of late) map.late.add(set);
+    assert.equal(map.stage.heard.length, 2);
+    for (const h of map.stage.heard) assert.equal(h.options.capture, true, 'heard on the way to the canvas');
     map.stage.fire('webglcontextlost');
-    assert.equal(routesAway(map, 4), 0);
     asBefore(page, map);
   }
 });
 
 test('the drawing keeps its place when the layers of the map are put in another order', async () => {
-  const { page, map, grow } = await drawingOn();
+  const { page, map, grow, routes } = await drawingOn();
   grow(lines(3), 0);
+  routes(routeLines(2), 0);
   page.frame();
-  map.order = ['sea', DRAW, 'icons', 'ls-lanes-casing', 'ls-lanes-line', 'names'];
+  map.order = ['sea', DRAW, 'ls-routes-draw', 'icons', 'ls-lanes-casing', 'ls-lanes-line', 'ls-routes-casing', 'ls-routes-pat', 'names'];
   page.frame();
-  assert.deepEqual(map.order, ['sea', 'icons', DRAW, 'ls-lanes-casing', 'ls-lanes-line', 'names']);
+  assert.deepEqual(map.order, ['sea', 'icons', DRAW, 'ls-lanes-casing', 'ls-lanes-line', 'ls-routes-draw', 'ls-routes-casing', 'ls-routes-pat', 'names']);
 });
 
 test('without lines, without a movement or without a program the map\'s own lines stand from the first moment', async (t) => {
   t.mock.method(console, 'warn', () => {});
   for (const change of [(p) => (p.query.matches = true), (p) => (p.document.hidden = true), (_p, m) => (m.fails = true)]) {
-    const { page, map, grow, routes, lanesDrawing } = await drawingOn();
+    const { page, map, grow, routes, linesDrawing } = await drawingOn();
     change(page, map);
-    routes(4);
     assert.equal(grow(lines(3), 2), undefined);
-    assert.deepEqual([routesAway(map, 4), routes(5)(), lanesDrawing()], [0, 1, false], 'and so do the freight routes');
+    assert.equal(routes(routeLines(4), 2), undefined);
+    assert.equal(linesDrawing(), false);
     asBefore(page, map);
   }
   // a second drawing that finds no program, in the place of the first one
   const second = await drawingOn();
-  second.routes(4);
   second.grow(lines(3), 3);
   second.map.fails = true;
   assert.equal(second.grow(lines(2, 'y'), 3), undefined);
-  assert.equal(routesAway(second.map, 4), 0);
   asBefore(second.page, second.map);
 
   const { page, map, grow } = await drawingOn();

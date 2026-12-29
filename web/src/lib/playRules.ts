@@ -1,5 +1,5 @@
 /**
- * The rules of the movements that play once and stop (the lanes drawn from port to port, the ship of a selected lane, the passages under
+ * The rules of the movements that play once and stop (the lines drawn from port to port, the ship of a selected lane, the passages under
  * alert, the price line), as values and pure functions: when one may start, what the clock says of it at each frame, when it is over, and
  * the pace of a movement. `playOnce.ts` carries them out on the page. No import, so that a node test runs this file as it is.
  */
@@ -48,7 +48,7 @@ export function runFrame(run: Run, now: number, ms: number, inSight = true, wait
 /** A number held between 0 and 1. */
 export const unit = (x: number): number => Math.min(1, Math.max(0, x));
 
-/** The pace of a lane that is drawn: slow at both ends and fast between them (cubic). 0 gives 0, 1 gives 1. */
+/** The pace of a line that is drawn: slow at both ends and fast between them (cubic). 0 gives 0, 1 gives 1. */
 export function paceInOut(x: number): number {
   return x < 0.5 ? 4 * x * x * x : 1 - 4 * (1 - x) * (1 - x) * (1 - x);
 }

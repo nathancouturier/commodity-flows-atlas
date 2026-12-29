@@ -61,7 +61,7 @@ test('the store builds the state from its own signals, and the map asks the stor
 test('"Show all routes" is under Freight routes once a commodity is chosen: until then every route is drawn', () => {
   const switches = src('components/LayerSwitches.tsx');
   assert.match(switches, /\{l\.id === 'routes' && commodity\.value && \(\n\s*<div class="toggle-sub">\n\s*<Switch label=\{ALL_ROUTES\.label\}/);
-  assert.match(src('map/modules/routes.ts'), /const k = allRoutes\.value \? null : commodity\.value;/, 'with no commodity there is nothing to filter on');
+  assert.match(src('map/modules/routes.ts'), /const chosen = commodity\.value;\s+const k = allRoutes\.value \? null : chosen;/, 'with no commodity there is nothing to filter on');
 });
 
 test('a selected lane fades the other lanes, the routes and the overland flows', () => {

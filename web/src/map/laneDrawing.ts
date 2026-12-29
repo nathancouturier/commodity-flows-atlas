@@ -1,22 +1,21 @@
 /**
- * The lanes drawn from port to port: for two seconds a layer of the map draws them itself, each from its loading port to its discharge
- * port, in the place of the lanes in the order of the layers (names, icons and routes stay over them) and with the look of the map's own
- * lines, which wait hidden under it (the feature state `away`, see `ensureLineSet`) and can be pointed at and clicked from the first moment.
- * At the end the drawing leaves and they show, in one frame. The lines follow a camera that moves, as they are places on the map.
+ * The lanes and the freight routes drawn from port to port: for two seconds a layer of the map draws the lines of a set itself, each from its
+ * loading port to its discharge port, in the place of the set in the order of the layers (names and icons stay over it, and the routes over
+ * the lanes) and with the look of the map's own lines, which wait hidden under it (the feature state `away`, see `ensureLineSet`) and can be
+ * pointed at and clicked from the first moment. At the end the drawing leaves and they show, in one frame. The lines follow a camera that
+ * moves, as they are places on the map. Each set has its own drawing: the two start in one frame, or each when its file is there.
  *
- * One buffer holds every line and does not change: the program works out where each line ends from the time alone, so a frame costs one
- * more layer. What is drawn when, and the shape of the lines, are the rules of `laneDrawRules.ts`.
- *
- * The freight routes follow the same seas and lie over the lanes: they are out of sight while the lanes are drawn, then come in (`comeAfter`).
+ * One buffer holds every line of a set and does not change: the program works out where each line ends from the time alone, so a frame costs
+ * one more layer. What is drawn when, and the shape of the lines, are the rules of `laneDrawRules.ts`.
  */
 import type { Feature, LineString } from 'geojson';
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap } from 'maplibre-gl';
 import type { LineFeatureProps } from './controller';
-import { canPlay, covered, playOnce } from '../lib/playOnce';
-import { ALT_DASH, UI } from '../lib/palette';
+import { canPlay, playOnce } from '../lib/playOnce';
+import { ALT_DASH, ROUTE_DASH, UI } from '../lib/palette';
 import { copyShifts } from './copies';
 import { lngRange } from './overlayRules';
-import { LANE_LOOK, LANE_MS, MESH, MESH_STRIDE, PACE_GLSL, ROUTES_IN_MS, laneMesh, laneShare, lanesMs, routesShare } from './laneDrawRules';
+import { LANE_LOOK, LANE_MS, MESH, MESH_STRIDE, PACE_GLSL, dashStretch, laneMesh, laneShare, lanesMs, routesEdge } from './laneDrawRules';
 
 type GL = WebGLRenderingContext | WebGL2RenderingContext;
 type Line = Feature<LineString, LineFeatureProps>;
@@ -29,43 +28,47 @@ uniform float u_copy;
 uniform float u_at;
 uniform vec2 u_width;
 uniform float u_edge;
+uniform float u_dash;
 attribute vec2 a_place;
 attribute vec2 a_out;
 attribute vec3 a_line;
 attribute vec3 a_color;
 attribute vec3 a_lane;
+attribute vec4 a_dash;
 varying vec3 v_color;
 varying vec4 v_px;
-varying float v_width;
+varying vec4 v_dash;
 float pace(float x) { return ${PACE_GLSL}; }
 void main() {
   float x = clamp((u_at - a_lane.y) / ${LANE_MS.toFixed(1)}, 0.0, 1.0);
-  v_width = mix(u_width.x, u_width.y, a_lane.x);
-  float reach = v_width * 0.5 + u_edge;
+  float width = mix(u_width.x, u_width.y, a_lane.x);
+  float reach = width * 0.5 + u_edge;
   v_color = a_color;
+  v_dash = a_dash * width * u_dash;
   v_px = vec4(a_line.x * u_world + a_line.z * reach, pace(x) * a_lane.z * u_world, a_line.y * reach, reach);
   gl_Position = x > 0.0 ? u_matrix * vec4(a_place + vec2(u_copy, 0.0) + a_out * reach / u_world, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
 // v_px, all in px: how far along the line, where the line ends now, how far from its middle, where its edge is. The edge fades as in the
-// map's own program: over one pixel of the screen, and over the blur of the layer
+// map's own program: over one pixel of the screen, and over the blur of the layer. v_dash, in px: drawn, empty, drawn, empty (zeros: no dash)
 const FRAGMENT = `
 precision highp float;
 uniform vec4 u_color;
 uniform float u_opacity;
 uniform float u_fade;
-uniform vec2 u_dash;
 varying vec3 v_color;
 varying vec4 v_px;
-varying float v_width;
+varying vec4 v_dash;
 void main() {
   float past = max(v_px.x - v_px.y, -v_px.x);
   float away = abs(v_px.z);
   float alpha = u_opacity;
-  if (u_dash.y > 0.0) {
+  if (v_dash.x > 0.0) {
     if (past > 0.0) discard;
-    float at = mod(v_px.x, u_dash.y * v_width);
-    alpha *= clamp(min(at, u_dash.x * v_width - at) / u_fade + 0.5, 0.0, 1.0);
+    float second = v_dash.x + v_dash.y;
+    float at = mod(v_px.x, second + v_dash.z + v_dash.w);
+    float inside = max(min(at, v_dash.x - at), min(at - second, second + v_dash.z - at));
+    alpha *= clamp(inside / u_fade + 0.5, 0.0, 1.0);
   } else {
     away = length(vec2(max(past, 0.0), away));
   }
@@ -100,8 +103,8 @@ interface Look {
   blur?: number;
   /** a colour for every line (r, g, b), in place of their own */
   color?: number[];
-  /** the length that is drawn and the length after which it starts again, in widths of the line */
-  dash?: number[];
+  /** the lines with dashes are drawn with them, this many times as long as in their pattern; without it every line is drawn whole */
+  dash?: number;
 }
 
 /** The layer that draws the lines as they are `at` ms after their start (Infinity: all of them, whole). */
@@ -115,8 +118,11 @@ class LinesLayer implements CustomLayerInterface {
   private uniforms: Uniforms | null = null;
   private mesh: ReturnType<typeof laneMesh>;
 
-  constructor(readonly id: string, lines: readonly Line[]) {
-    this.mesh = laneMesh(lines.map(({ geometry, properties: p }) => ({ coords: geometry.coordinates, color: p.color, w: p.w, dash: p.dash })));
+  /** `edge`: how much of the white edge shows at a zoom */
+  constructor(readonly id: string, lines: readonly Line[], private edge: (zoom: number) => number) {
+    this.mesh = laneMesh(
+      lines.map(({ geometry, properties: p }) => ({ coords: geometry.coordinates, color: p.color, w: p.w, dash: p.dash ? ALT_DASH : p.pat && ROUTE_DASH[p.pat], soft: p.dash })),
+    );
   }
 
   onAdd(map: MLMap, gl: GL) {
@@ -163,24 +169,22 @@ class LinesLayer implements CustomLayerInterface {
       gl.uniform1f(u.u_opacity, look.opacity ?? 1);
       gl.uniform1f(u.u_fade, (look.blur ?? 0) + pixel);
       gl.uniform4fv(u.u_color, look.color ? [...look.color, 1] : [0, 0, 0, 0]);
-      gl.uniform2fv(u.u_dash, look.dash ?? [0, 0]);
+      gl.uniform1f(u.u_dash, look.dash ?? 0);
       for (const shift of copies) {
         gl.uniform1f(u.u_copy, shift / 360);
         gl.drawArrays(gl.TRIANGLE_STRIP, from, count);
       }
     };
     const { casing, line, dashed } = LANE_LOOK;
-    pass(0, mesh.solid, { ...casing, color: rgb(UI.white) });
-    pass(0, mesh.solid, line);
-    // the map draws the dashes of a zoom level longer as the camera comes closer, until the next level
-    const longer = 2 ** (zoom - Math.floor(zoom));
-    pass(mesh.solid, mesh.dashed, { width: dashed.width.map((v) => v * dashed.soft), dash: [ALT_DASH[0] * longer, (ALT_DASH[0] + ALT_DASH[1]) * longer] });
+    const dash = dashStretch(zoom);
+    pass(0, mesh.edged, { ...casing, opacity: casing.opacity * this.edge(zoom), color: rgb(UI.white) });
+    pass(0, mesh.edged, { ...line, dash });
+    pass(mesh.edged, mesh.soft, { width: dashed.width.map((v) => v * dashed.soft), dash });
   }
 }
 
-/** The drawing that is on the map, if there is one. */
+/** The drawing of a set of lines. */
 interface Drawing {
-  src: string;
   /** what tells its lines from others: everything about them but their labels */
   lines: string;
   /** the map's own lines that it hides: the first so many of the source */
@@ -192,67 +196,23 @@ interface Drawing {
   /** out of the way of another drawing: the map's own lines stay hidden */
   drop: () => void;
 }
-let drawing: Drawing | null = null;
-/** Whether lanes are being drawn or wait to be, or the lines that come after them are coming in: another movement of the map comes after both. */
-export const lanesDrawing = (): boolean => drawing !== null || (above?.shown ?? 1) < 1;
+/** The drawings that are on the map, each by the source of its set. */
+const drawings = new Map<string, Drawing>();
+/** Whether lanes or routes are being drawn or wait to be: another movement of the map comes after them. */
+export const linesDrawing = (): boolean => drawings.size > 0;
 
 /** At the end the map's own lines may still be on their way (they are cut in tiles aside): the drawing stands in for them this long at most, ms. */
 const STAND_IN_MS = 4000;
 
-/** Puts the first `n` lines of a source out of sight (1), shows them again (0) or anything between: a state that the next frame reads, so that nothing is laid out again. */
-function setAway(m: MLMap, src: string, n: number, away: number) {
+/** Puts the first `n` lines of a source out of sight (1) or shows them again (0): a state that the next frame reads, so that nothing is laid out again. */
+function setAway(m: MLMap, src: string, n: number, away: 0 | 1) {
   for (let id = 1; id <= n; id++) m.setFeatureState({ source: src, id }, { away });
 }
 
-/** The lines that lie over the lanes: how many the set has had since it was last whole on the map (each of them keeps its state), and how much of them shows. */
-let above: { m: MLMap; src: string; n: number; shown: number } | null = null;
-let stopComing = () => {};
-/** Whether lanes have been drawn since the atlas opened: only before that can the routes have been on the map alone because the lanes were slow to come. */
-let begun = false;
-
-/** Whether the lines above the lanes are out of sight: the pointer does not find them then. */
-export const aboveAway = (): boolean => above?.shown === 0;
-
-function showAbove(shown: number) {
-  if (!above || above.shown === shown) return;
-  above.shown = shown;
-  setAway(above.m, above.src, above.n, 1 - shown);
-}
-
-/**
- * The lines that come after the lanes, each time they are put on the map: `n` of them. While lanes are drawn they are out of sight, and the
- * pointer does not find them. Returns how much of a line is drawn at the moment, for the dots that move on it: they come back with the whole line.
- */
-export function comeAfter(m: MLMap, src: string, n: number): () => number {
-  const shown = above?.shown ?? (drawing ? 0 : 1);
-  above = { m, src, n: shown < 1 ? Math.max(n, above?.n ?? 0) : n, shown };
-  if (shown < 1) setAway(m, src, above.n, 1 - shown);
-  return () => (above?.shown === 1 ? 1 : 0);
-}
-
-/** The lanes are drawn: the lines above them come in, or stand at once when the drawing was ended before its time. */
-function comeIn(whole: boolean) {
-  // routes that stood while the lanes were drawn (see `first`) have nowhere to come in from
-  if (!whole || above?.shown !== 0) return showAbove(1);
-  // as in `startDrawing`: a lost graphics context is heard before the map library lets go of the lines
-  const stage = above.m.getCanvasContainer();
-  const onLost = () => stopComing();
-  stage.addEventListener('webglcontextlost', onLost, { capture: true });
-  stopComing = playOnce({
-    ms: ROUTES_IN_MS,
-    draw: (at) => showAbove(routesShare(at)),
-    end: () => {
-      stage.removeEventListener('webglcontextlost', onLost, { capture: true });
-      showAbove(1);
-    },
-  });
-}
-
-/** `first`: no lane is on the map and none has been drawn before these. */
-function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string, hidden: number, first: boolean): Drawing {
-  const layer = new LinesLayer(`${src}-draw`, lines);
+function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string, hidden: number): Drawing {
+  const layer = new LinesLayer(`${src}-draw`, lines, src === 'ls-routes' ? routesEdge : () => 1);
   const casing = `${src}-casing`;
-  // another set of lines, the icons or the names may move the lanes in the order of the layers: the drawing goes with them
+  // another set of lines, the icons or the names may move the set in the order of the layers: the drawing goes with it
   const place = () => {
     const order = m.getLayersOrder();
     if (order[order.indexOf(layer.id) + 1] !== casing) m.moveLayer(layer.id, casing);
@@ -260,7 +220,6 @@ function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string
   // a lost graphics context is heard here on its way to the canvas, before the map library hears of it and lets go of every layer
   const stage = m.getCanvasContainer();
   let gone = false;
-  let whole = false;
   let timer = 0;
   const leave = () => {
     gone = true;
@@ -268,13 +227,12 @@ function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string
     m.off('render', handOver);
     stage.removeEventListener('webglcontextlost', onLost, { capture: true });
     m.removeLayer(layer.id);
-    if (drawing === self) drawing = null;
+    if (drawings.get(src) === self) drawings.delete(src);
   };
   const show = () => {
     if (gone) return;
     setAway(m, src, hidden, 0);
     leave();
-    comeIn(whole);
   };
   const handOver = () => {
     if (m.isSourceLoaded(src)) show();
@@ -282,12 +240,10 @@ function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string
   };
   // the library puts its own layers back when the graphics card answers again, and never this one
   const onLost = () => {
-    whole = false;
     show();
     self.stop();
   };
   const self: Drawing = {
-    src,
     lines: key,
     hidden,
     reach: (i) => laneShare(i, lines.length, layer.at),
@@ -300,22 +256,17 @@ function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string
   m.addLayer(layer, casing);
   stage.addEventListener('webglcontextlost', onLost, { capture: true });
   setAway(m, src, hidden, 1);
-  stopComing();
-  // on a slow connection the routes may come before the first lanes: what the visitor has seen is not taken away
-  if (!first || covered() || !above?.n) showAbove(0);
-  begun = true;
   self.stop = playOnce({
     ms: lanesMs(lines.length),
-    // on a map that opens, the lanes leave ports of a land that is there
+    // on a map that opens, the lines leave ports of a land that is there
     inSight: () => m.isSourceLoaded('countries'),
     draw: (at) => {
       layer.at = at;
       place();
       m.triggerRepaint();
     },
-    end: (all) => {
+    end: () => {
       if (gone) return;
-      whole = all;
       layer.at = Infinity;
       m.triggerRepaint();
       timer = window.setTimeout(show, STAND_IN_MS);
@@ -334,24 +285,24 @@ function startDrawing(m: MLMap, src: string, lines: readonly Line[], key: string
  */
 export function growLines(m: MLMap, src: string, lines: readonly Line[], before: number, grow: boolean): ((i: number) => number) | undefined {
   const key = JSON.stringify(lines.map(({ properties: { label: _label, ...look } }) => look));
-  if (drawing?.src === src && drawing.lines === key) return drawing.reach;
-  const starts = grow && lines.length > 0 && canPlay();
-  if (!starts) {
-    if (drawing?.src === src) drawing.stop();
+  const running = drawings.get(src);
+  if (running?.lines === key) return running.reach;
+  if (!grow || !lines.length || !canPlay()) {
+    running?.stop();
     return undefined;
   }
-  const hidden = Math.max(before, lines.length, drawing?.hidden ?? 0);
+  const hidden = Math.max(before, lines.length, running?.hidden ?? 0);
   try {
-    drawing?.drop();
-    drawing = startDrawing(m, src, lines, key, hidden, before === 0 && !begun);
+    running?.drop();
+    const drawing = startDrawing(m, src, lines, key, hidden);
+    drawings.set(src, drawing);
     return drawing.reach;
   } catch (e) {
     // a graphics card that does not take the program: the map's own lines stand
-    console.warn('the lanes are not drawn from port to port', e);
+    console.warn('the lines are not drawn from port to port', e);
     if (m.getLayer(`${src}-draw`)) m.removeLayer(`${src}-draw`);
     setAway(m, src, hidden, 0);
-    drawing = null;
-    showAbove(1);
+    drawings.delete(src);
     return undefined;
   }
 }

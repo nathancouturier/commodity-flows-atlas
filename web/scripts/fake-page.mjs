@@ -167,7 +167,7 @@ function markerElement() {
 /**
  * The module of the passages (src/map/modules/chokepoints.ts), as `layerModule` runs it, on a page that is `hidden` or asks for less motion
  * (`reduced`) where the test says so. `alerts` are the alerts of the site for the time of the test, `map.land` says whether the land is drawn,
- * `map.drawing` whether lanes are being drawn and `map.routes` whether the lines of the routes are there. `pulsing` is every passage that
+ * `map.drawing` whether lines are being drawn and `map.routes` whether the lines of the routes are there. `pulsing` is every passage that
  * pulses at the moment, by its id, with the time after which its first ring opens.
  */
 export async function passagesPage({ alerts, hidden = false, reduced = false, land = true, hash }) {
@@ -194,7 +194,7 @@ export async function passagesPage({ alerts, hidden = false, reduced = false, la
     site: { map, markers },
     stubs: {
       '../controller': 'export const setMarkerHover = () => {};',
-      '../laneDrawing': 'export const lanesDrawing = () => site.map.drawing;',
+      '../laneDrawing': 'export const linesDrawing = () => site.map.drawing;',
       'maplibre-gl':
         'export default { Marker: class { constructor({ element }) { site.markers.push(element); } setLngLat(at) { this.at = at; return this; } addTo() { return this; } getLngLat() { return this.at; } } };',
     },

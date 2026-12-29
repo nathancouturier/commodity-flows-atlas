@@ -874,7 +874,7 @@ test('a line at rest is opaque: the contrast floors are measured on the colour a
   };
   const linePaintAt = fn.indexOf('const linePaint');
   const linePaint = fn.slice(linePaintAt, fn.indexOf('};', linePaintAt));
-  // `shown` is 1 but while the lanes are drawn from port to port (map/laneDrawing.ts)
+  // `shown` is 1 but while the lines are drawn from port to port (map/laneDrawing.ts)
   assert.ok(fn.includes("const shown: ExpressionSpecification = ['-', 1, ['number', ['feature-state', 'away'], 0]];"), 'a line shows whole unless it is told to be away');
   const rest = (expr) => expr.match(/^\['\*', shown, \['case', .*, ([\d.]+)\]\]$/)?.[1];
   assert.equal(rest(linePaint.match(/'line-opacity': (\[[^\n]*\]),/)[1]), '1', 'the -line and -pat layers (they share linePaint): the last value of the case is 1');

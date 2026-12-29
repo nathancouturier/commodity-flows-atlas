@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SIGHT_WAIT_MS, SLOW_FRAMES, SLOW_FRAME_MS, START_WAIT_MS, askRun, mayStart, paceInOut, paceOut, paceShip, runFrame, unit } from '../src/lib/playRules.ts';
 import { PRICE_LINE_MS } from '../src/lib/priceLine.ts';
-import { LANE_MS, ROUTES_IN_MS, lanesMs } from '../src/map/laneDrawRules.ts';
+import { LANE_MS, lanesMs } from '../src/map/laneDrawRules.ts';
 import { PULSE, PULSE_WAIT_MS } from '../src/map/markerRules.ts';
 import { VOYAGE } from '../src/map/voyageRules.ts';
 import { fakePage, inPage } from './fake-page.mjs';
@@ -316,13 +316,12 @@ test('METHODOLOGY gives the times of the movements as the code has them', () => 
   const md = fs.readFileSync(path.join(here, '../../METHODOLOGY.md'), 'utf8').replace(/\s+/g, ' ');
   const s = (ms) => `${ms / 1000} seconds`;
   for (const sentence of [
-    `each lane is drawn from its loading port to its discharge port in ${s(LANE_MS)}, the largest first, and the whole set in ${s(lanesMs(10_000))} at most`,
+    `each line goes from its loading port to its discharge port in ${s(LANE_MS)}, the largest lanes and the Baltic routes first, and each of the two sets in ${s(lanesMs(10_000))} at most`,
     `a small ship runs it once, in ${s(VOYAGE.run)}, after the camera has arrived`,
     `pulse ${['', 'once', 'twice'][PULSE.rings]}, once, when the passages first stand on the opening map`,
     `its curves are drawn from left to right in ${s(PRICE_LINE_MS)}`,
     `After ${['', 'one second', 'two seconds'][SIGHT_WAIT_MS / 1000]} of waiting the final state comes without the movement`,
-    `they come in when the lanes are drawn, in ${s(ROUTES_IN_MS)}`,
-    `The passages also wait while lanes are drawn and the routes come in, ${['', '', '', '', '', '', 'six'][PULSE_WAIT_MS / 1000]} seconds in all at most`,
+    `The passages also wait while the lanes and the routes are drawn, ${['', '', '', '', '', '', 'six'][PULSE_WAIT_MS / 1000]} seconds in all at most`,
     `${['', '', '', 'three'][SLOW_FRAMES]} frames in a row of more than ${SLOW_FRAME_MS} milliseconds`,
   ])
     assert.ok(md.includes(sentence), sentence);

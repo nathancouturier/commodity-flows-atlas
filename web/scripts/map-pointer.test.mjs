@@ -44,7 +44,7 @@ test("the mousemove handler of a line's hit layer yields to the line drawn above
 
 test('the topmost line is read from the rendered features of the hit layers of every line set', () => {
   assert.match(topLine, /queryRenderedFeatures\(e\.point, \{ layers: ids \}\)\[0\]\?\.layer\.id/);
-  assert.match(topLine, /lineHitLayers\.filter\(\(l\) => m\.getLayer\(l\) && !\(l === 'ls-routes-hit' && aboveAway\(\)\)\)/);
+  assert.match(topLine, /lineHitLayers\.filter\(\(l\) => m\.getLayer\(l\)\);/);
   assert.match(ensure, /lineHitLayers\.push\(hit\)/);
 });
 

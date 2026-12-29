@@ -11,13 +11,14 @@ import { ResetViewControl } from './resetControl';
 import { installLabels, orderNames } from './labels';
 import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
-import { aboveAway, comeAfter, growLines } from './laneDrawing';
+import { growLines } from './laneDrawing';
 import { load, countryName, countries } from '../lib/data';
 import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
 import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
 import { ALT_DASH, ROUTE_DASH, UI } from '../lib/palette';
+import type { Segment } from '../types';
 import type { LineLayerSpecification } from 'maplibre-gl';
 
 export interface LineFeatureProps {
@@ -39,7 +40,7 @@ export interface LineFeatureProps {
   /** drawn dashed (alternative routing); no particles */
   dash?: boolean;
   /** vessel segment of a freight route: the dash pattern that tells it from a lane of the same colour (none: drawn solid) */
-  pat?: string;
+  pat?: Segment;
   label?: string;
 }
 
@@ -282,8 +283,7 @@ const lineHitLayers: string[] = [];
  * them all, one after the other, in the order they were registered, which is the order the files arrived in: only the topmost set answers.
  */
 function topLineHit(m: MLMap, e: MapMouseEvent): string | null {
-  // a line that is out of sight while the lanes are drawn does not answer for the ones that are seen
-  const ids = lineHitLayers.filter((l) => m.getLayer(l) && !(l === 'ls-routes-hit' && aboveAway()));
+  const ids = lineHitLayers.filter((l) => m.getLayer(l));
   return m.queryRenderedFeatures(e.point, { layers: ids })[0]?.layer.id ?? null;
 }
 
@@ -296,7 +296,7 @@ function ensureLineSet(m: MLMap, key: string) {
   const isHl: ExpressionSpecification = ['boolean', ['get', 'hl'], false];
   const isSoft: ExpressionSpecification = ['boolean', ['get', 'soft'], false];
   const isHover: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
-  // how much of the line shows while the lanes are drawn from port to port (laneDrawing.ts): from 0, out of sight, to 1
+  // 0 while the lines of the set are drawn from port to port (laneDrawing.ts): these are out of sight then
   const shown: ExpressionSpecification = ['-', 1, ['number', ['feature-state', 'away'], 0]];
   m.addSource(src, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   // the overland flows lie under the icons and over the names: when the icons are there already they are added under them (see `NAME_STACK`)
@@ -427,8 +427,7 @@ const lineTotals = new Map<string, number>();
 export function setLineSet(key: string, features: Feature<LineString, LineFeatureProps>[], grow = false) {
   onMapReady((m) => {
     ensureLineSet(m, key);
-    // the freight routes lie over the lanes and follow the same seas: they come after them
-    const reach = key === 'routes' ? comeAfter(m, `ls-${key}`, features.length) : growLines(m, `ls-${key}`, features, lineTotals.get(key) ?? 0, grow);
+    const reach = growLines(m, `ls-${key}`, features, lineTotals.get(key) ?? 0, grow);
     lineTotals.set(key, features.length);
     const fc: FeatureCollection<LineString, LineFeatureProps> = {
       type: 'FeatureCollection',

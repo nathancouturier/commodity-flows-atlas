@@ -13,7 +13,7 @@ import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import type { Alert, Chokepoint } from '../../types';
 import { setMarkerHover } from '../controller';
 import { nearestCopyLng } from '../copies';
-import { lanesDrawing } from '../laneDrawing';
+import { linesDrawing } from '../laneDrawing';
 import { PULSE, PULSE_WAIT_MS, nearestIndex, passagesUnderAlert, pulseMs, tapReach } from '../markerRules';
 import { registerLayerModule } from '../layers';
 import { canPlay, playOnce } from '../../lib/playOnce';
@@ -216,8 +216,8 @@ registerLayerModule((m: MLMap) => {
         playOnce({
           ms: pulseMs(under.length),
           // the markers are there before the land: a ring that opens over an empty sea says nothing. And one movement after the other: the lanes
-          // first, then the routes, which may still be on their way when the drawing of the lanes was ended before its time
-          inSight: () => m.isSourceLoaded('countries') && !lanesDrawing() && (!m.getSource('ls-routes') || m.isSourceLoaded('ls-routes')),
+          // and the routes first, which may still be on their way when their drawing was ended before its time
+          inSight: () => m.isSourceLoaded('countries') && !linesDrawing() && (!m.getSource('ls-routes') || m.isSourceLoaded('ls-routes')),
           wait: PULSE_WAIT_MS,
           draw: () => ring(true),
           end: () => ring(false),

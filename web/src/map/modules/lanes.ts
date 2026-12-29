@@ -19,7 +19,7 @@ import { commodity, family, laneVia, layers, selection, vesselClasses, year } fr
 import { commodities, commodityMeta, countries, countryName, loadFailed, sourceLabel, sources } from '../../lib/data';
 import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, laneVoyage, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
 import { LANE_OVERVIEW_FILE } from '../../lib/firstViewPlan';
-import { lanesGrow } from '../laneDrawRules';
+import { linesGrow } from '../laneDrawRules';
 import { voyageText } from '../voyageRules';
 import { endVoyage, sailLane } from '../voyageShip';
 import { drawFromOverview, isPastYear, overviewItems, overviewUsable, type OverviewEntry } from '../../lib/laneOverview';
@@ -261,7 +261,7 @@ registerLayerModule(() => {
       }
       mixedLanesShown.value = mixed;
       laneGap.value = gap > 0 && gapYear != null ? { year: gapYear, n: gap } : null;
-      setLineSet('lanes', features, lanesGrow({ before: drawnFor, commodity: k, page: sel?.kind ?? null }));
+      setLineSet('lanes', features, linesGrow({ before: drawnFor, commodity: k, page: sel?.kind ?? null }));
       // a commodity without lanes counts too: the lanes of the next one replace nothing, and are drawn
       if (features.length || drawnFor !== undefined) drawnFor = k;
 
