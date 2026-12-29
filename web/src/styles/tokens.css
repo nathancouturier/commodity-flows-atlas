@@ -32,9 +32,8 @@
   --scrim: rgba(20, 38, 74, 0.4);
   --scroll-thumb: rgba(20, 38, 74, 0.5);
   --cursor: rgba(20, 38, 74, 0.45);
-  /* the shimmer of a loading block: two cream tints */
-  --skeleton-a: #ece6d6;
-  --skeleton-b: #f5f0e3;
+  /* a block on its way */
+  --skeleton: #ece6d6;
 
   /* text */
   --ink-0: #14264a;

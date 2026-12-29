@@ -6,7 +6,8 @@ import { commodityMeta, countryName, isCountry, load, sourceLabel, sources } fro
 import { UNKNOWN_MODE } from '../lib/flowMode';
 import { trendOf } from '../lib/tableYears';
 import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
-import { BRAND, ON_NAVY, UI } from '../lib/palette';
+import { MARK_BOX, markSvg } from '../lib/brandMark';
+import { ON_NAVY, UI } from '../lib/palette';
 import { GROUP_LABEL, loadChokepoints, loadEvents } from '../lib/freight';
 import { select, year } from '../lib/store';
 import { sourceText, statusClassOf, statusText } from '../lib/infra';
@@ -20,6 +21,7 @@ import { openAbout } from './AboutHost';
 import { checkedLabel } from '../lib/events';
 import { SOURCE_SHORT_NAME, factSource } from '../lib/pageFacts';
 import { sourceCredit } from '../lib/sourceCredit';
+import { startSign } from '../lib/waiting';
 import '../styles/lane-table.css';
 import '../styles/tables-by-year.css';
 import '../styles/section-fold.css';
@@ -903,10 +905,17 @@ export function WayBack(props: { onClick: () => void; children: string }) {
   );
 }
 
-export function Skeleton(props: { lines?: number }) {
+/**
+ * What stands where something is on its way. With `page` it stands for a page, or for the body of a page whose head is there: the mark of the atlas, which draws itself again and again,
+ * over the words that say it. Without, it stands for one block of a page that is open: grey lines that do not move, so that a page never holds two things that move while they wait.
+ * Both take the same room for the same number of lines: which of the two stands there moves nothing else of the page.
+ */
+export function Skeleton(props: { lines?: number; page?: boolean }) {
+  const lines = props.lines ?? 4;
+  if (props.page) return <WaitingSign height={lines * 20 - 8} />;
   return (
     <div style={{ display: 'grid', gap: '8px' }}>
-      {Array.from({ length: props.lines ?? 4 }, (_, i) => (
+      {Array.from({ length: lines }, (_, i) => (
         <div class="skeleton" key={i} style={{ width: `${90 - i * 12}%` }} />
       ))}
     </div>
@@ -918,6 +927,18 @@ export function FoldWait(props: { lines?: number; wrapped?: number }) {
   return <div class="fold-wait" style={{ '--fold-lines': String(props.lines ?? 1), '--fold-wrapped': String(props.wrapped ?? 0) }} aria-hidden="true" />;
 }
 
+/** The sign of a page on its way; it shows after a moment (lib/markRules.ts) and keeps its room from the start. */
+function WaitingSign(props: { height: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => startSign(box.current!), []);
+  return (
+    <div class="waiting" ref={box} style={{ height: `${props.height}px` }}>
+      <BrandMark />
+      <span>Loading the page</span>
+    </div>
+  );
+}
+
 export function CloseIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -926,14 +947,9 @@ export function CloseIcon() {
   );
 }
 
+/** The mark of the atlas (lib/brandMark.ts). */
 export function BrandMark() {
-  return (
-    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="22" fill="none" stroke={BRAND.ring} stroke-width="3" />
-      <path d="M12 39 C 23 15, 42 15, 53 27" fill="none" stroke={BRAND.arc} stroke-width="4" stroke-linecap="round" />
-      <circle cx="53" cy="27" r="5" fill={BRAND.dot} />
-    </svg>
-  );
+  return <svg class="brand-mark" viewBox={MARK_BOX} aria-hidden="true" dangerouslySetInnerHTML={{ __html: markSvg() }} />;
 }
 
 // ---------------------------------------------------------------- infrastructure icons

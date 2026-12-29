@@ -3,6 +3,7 @@
  * a list of files: a file that handles keys must be mapped, in KEY_FILES below, to the entries of the Guide that describe it, so a new key handler fails
  * the test until the Guide has said what it does. The key names each mapped file compares must all be listed by its entries, and every key an entry
  * lists must be compared by a file mapped to it, unless the entry is `native` (the browser or the map library gives those keys: the Year slider, the map).
+ * An entry may be about any key (`anyKey`: any key ends a movement and is taken from nobody): it lists none, and a file mapped to it compares none.
  * A test shows that a key is described, not that the sentence is still true: what Escape closes, in which order, was tried in the browser case by case
  * when the sentences were written, and an order that changes in the source fails the case that reads it, as a reminder to try it again.
  * guide.ts imports nothing at run time, so Node runs it as it is; every other file is read as text.
@@ -105,11 +106,13 @@ export const KEY_FILES = {
   'components/DetailPanel.tsx': ['key:sheet'],
   'components/Status.tsx': ['key:status'],
   'lib/pageFocus.ts': ['key:page-focus'],
+  'lib/playOnce.ts': ['key:moving'],
   'components/PriceDrawer.tsx': ['key:escape'],
   'components/PricePop.tsx': ['key:escape'],
   'components/Coverage.tsx': ['key:escape'],
   'components/Timeline.tsx': ['key:year'],
   'map/modules/chokepoints.ts': ['key:chokepoint'],
+  'lib/markRules.ts': ['key:moving'],
 };
 
 /** Files that handle keys and need no entry: the file and the reason. */
@@ -209,6 +212,8 @@ test('the checker sees what it is for: a new file with a key handler, a key an e
   assert.deepEqual(unmapped({ 'a.tsx': 'const keydownCount = 1;' }), [], 'a word that only holds keydown is not a handler');
   assert.deepEqual(stale({ ...sources, 'components/Timeline.tsx': 'nothing here' }), ['components/Timeline.tsx']);
   assert.deepEqual(stale({}), Object.keys(KEY_FILES), 'a file that is gone is stale');
+  const asks = { ...sources, 'lib/playOnce.ts': `${sources['lib/playOnce.ts']}\nif (e.key === 'F8') go();` };
+  assert.ok(undeclared(asks).some((p) => p.includes('"F8"')), 'a file whose entry is about any key asks for one of them');
   const home = { ...sources, 'components/SidePanel.tsx': `${sources['components/SidePanel.tsx']}\nif (e.key === 'Home') go();` };
   assert.ok(undeclared(home).some((p) => p.includes('"Home"')), 'a Home that no entry of the file lists');
   const space = { ...sources, 'components/SidePanel.tsx': `${sources['components/SidePanel.tsx']}\nif (e.key === ' ') go();` };
@@ -241,6 +246,8 @@ test('the checker sees what it is for: a new file with a key handler, a key an e
   assert.deepEqual([...keysOf({ 'x.tsx': 'go();', 'lib/announce.ts': act['lib/announce.ts'] }, 'x.tsx')], [], 'a file that does not ask is not given the set');
   const widened = { ...sources, 'lib/announce.ts': sources['lib/announce.ts'].replace("'Escape']);", "'Escape', 'F9']);") };
   assert.ok(undeclared(widened).some((p) => p.includes('"F9"')), 'a key added to the set that the status line listens to is found');
+  const choosy = { ...sources, 'lib/markRules.ts': `${sources['lib/markRules.ts']}\nif (e.key === 'F8') go();` };
+  assert.ok(undeclared(choosy).some((p) => p.includes('"F8"')), 'a file whose entry is about any key asks for one');
   assert.deepEqual([...comparedKeys(stripComments(`// if (e.key === 'Q')\nconst x = 1;`))], []);
 });
 
@@ -249,10 +256,15 @@ test('the Guide has a keyboard section with the entries of the list, each with i
   assert.equal(GUIDE[GUIDE.length - 1].id, 'keyboard', 'it comes last');
   assert.deepEqual(
     entries.map((e) => e.id),
-    ['key:slash', 'key:escape', 'key:search', 'key:about-tabs', 'key:sheet', 'key:chokepoint', 'key:year', 'key:map', 'key:tab', 'key:page-focus', 'key:status'],
+    ['key:slash', 'key:escape', 'key:search', 'key:about-tabs', 'key:sheet', 'key:chokepoint', 'key:year', 'key:map', 'key:tab', 'key:page-focus', 'key:status', 'key:moving'],
   );
+  assert.deepEqual(entries.filter((e) => e.anyKey).map((e) => e.id), ['key:moving'], 'the one entry that is about any key');
   for (const e of entries) {
     assert.equal(e.covers, e.id, `${e.id} covers what its id says`);
+    if (e.anyKey) {
+      assert.ok(e.keys === undefined && !e.native && /\bAny key\b/.test(e.text), `${e.id} says that it is any key, and lists none`);
+      continue;
+    }
     assert.ok(Array.isArray(e.keys) && e.keys.length > 0, `${e.id} lists its keys`);
     assert.equal(new Set(e.keys).size, e.keys.length, `${e.id} lists a key once`);
     for (const k of e.keys) {
@@ -294,7 +306,7 @@ test('the two monthly blocks use the keys of the browser alone: the scan reads t
 
 test('the "?" key is not handled anywhere, and no entry lists it', () => {
   for (const [f, src] of Object.entries(sources)) assert.ok(!/\bkey\s*[!=]==\s*'\?'/.test(src), `${f} does not compare the "?" key`);
-  for (const e of entries) assert.ok(!e.keys.includes('?'), `${e.id} does not list "?"`);
+  for (const e of entries) assert.ok(!e.keys?.includes('?'), `${e.id} does not list "?"`);
   assert.ok(!entries.some((e) => /\bthe question mark\b/i.test(e.text)), 'no sentence gives a key for the Guide');
 });
 

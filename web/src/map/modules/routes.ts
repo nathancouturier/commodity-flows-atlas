@@ -9,9 +9,10 @@ import type { Feature, LineString } from 'geojson';
 import type { Route, Segment } from '../../types';
 import { registerLayerModule } from '../layers';
 import { flyToBounds, setLineSet, flyToLine, type LineFeatureProps } from '../controller';
+import { routesWait } from '../laneDrawRules';
 import { allRoutes, commodity, layers, routeVia, selection, vesselClasses } from '../../lib/store';
 import { commodities, commodityMeta, sourceLabel, sources } from '../../lib/data';
-import { GROUP_LABEL, SEGMENT_COLOR, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
+import { GROUP_LABEL, LANE_GROUPS, SEGMENT_COLOR, loadLaneFile, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
 import { escapeHtml as esc, fmt, pctText } from '../../lib/format';
 import { lowerName } from '../../lib/prices';
 import { routeCarries } from '../../lib/routeCargo';
@@ -67,7 +68,9 @@ registerLayerModule(() => {
       if (iso) routeVia.value = new Set();
       return;
     }
-    Promise.all([loadRoutes(), loadRouteGeo()])
+    // the routes of a commodity come with its lanes, where these are about to be drawn
+    const lanesFirst = routesWait({ commodity: k, flows: layers.value.flows, page: sel?.kind ?? null }) ? (LANE_GROUPS[k!] ?? []) : [];
+    Promise.all([loadRoutes(), loadRouteGeo(), ...lanesFirst.map((g) => loadLaneFile(g).catch(() => null))])
       .then(([routes, geo]) => {
         if (my !== seq) return;
         const byId = new Map(routes.map((r) => [r.id, r]));

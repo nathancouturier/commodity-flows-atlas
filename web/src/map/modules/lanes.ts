@@ -17,8 +17,11 @@ import { registerLayerModule } from '../layers';
 import { setLineSet, flyToLine, type LineFeatureProps } from '../controller';
 import { commodity, family, laneVia, layers, selection, vesselClasses, year } from '../../lib/store';
 import { commodities, commodityMeta, countries, countryName, loadFailed, sourceLabel, sources } from '../../lib/data';
-import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
+import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, laneVoyage, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
 import { LANE_OVERVIEW_FILE } from '../../lib/firstViewPlan';
+import { lanesGrow } from '../laneDrawRules';
+import { voyageText } from '../voyageRules';
+import { endVoyage, sailLane } from '../voyageShip';
 import { drawFromOverview, isPastYear, overviewItems, overviewUsable, type OverviewEntry } from '../../lib/laneOverview';
 import { FAMILY_COLOR, escapeHtml as esc, fmt, fmtEst, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
@@ -87,6 +90,8 @@ const COUNTRY_TOP = 12;
 registerLayerModule(() => {
   let seq = 0;
   let flown: string | null = null;
+  // the commodity that the lanes on the map are for (null: the opening view); undefined until lanes have been on the map
+  let drawnFor: string | null | undefined;
   let overviewDown = false;
 
   effect(() => {
@@ -101,6 +106,12 @@ registerLayerModule(() => {
 
     const my = ++seq;
     const selLane0 = sel?.kind === 'lane' ? sel.id : null;
+    // a lane that is left takes its ship with it at once: the lanes that come next may be slow to load, or may not be drawn at all (Physical
+    // flows off), and a lane that is selected again later has its ship again
+    if (flown !== null && flown !== selLane0) {
+      endVoyage();
+      flown = null;
+    }
     // with Physical flows off (e.g. on the Freight tab) a selected lane is still drawn
     if (!on && !selLane0) {
       setLineSet('lanes', []);
@@ -250,9 +261,26 @@ registerLayerModule(() => {
       }
       mixedLanesShown.value = mixed;
       laneGap.value = gap > 0 && gapYear != null ? { year: gapYear, n: gap } : null;
-      setLineSet('lanes', features);
+      setLineSet('lanes', features, lanesGrow({ before: drawnFor, commodity: k, page: sel?.kind ?? null }));
+      // a commodity without lanes counts too: the lanes of the next one replace nothing, and are drawn
+      if (features.length || drawnFor !== undefined) drawnFor = k;
 
-      if (selLane && picked && flown !== selLane) flyToLine(picked.lane.g);
+      if (selLane && picked && flown !== selLane) {
+        const { lane, file } = picked;
+        flyToLine(lane.g);
+        // once per selection, when the camera has arrived: a ship runs the lane, a drawing that ends on the figures of the lane's page
+        sailLane(lane.g, () =>
+          voyageText({
+            cargo: file.label ?? commodityMeta(lane.k)?.name ?? file.group,
+            from: countryName(lane.o),
+            to: countryName(lane.d),
+            mixed: lane.mode === 'mixed',
+            points: lane.g.length,
+            days: lane.days,
+            figures: laneVoyage(lane),
+          }),
+        );
+      }
       flown = selLane;
     };
     if (!fromOverview) {

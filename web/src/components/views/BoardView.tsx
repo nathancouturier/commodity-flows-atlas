@@ -156,7 +156,7 @@ export default function BoardView({ id }: { id: string }) {
   );
   // the page of an id that is not a board says what every other unknown page says, under no heading of another page
   if (id !== 'chokepoints' || rows === null) return (<><div class="detail-head"><div class="detail-kicker">Board</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This board is not in the atlas catalogue.</Placeholder></div></>);
-  if (rows === undefined) return (<>{head}<div class="panel-scroll"><Skeleton lines={8} /></div></>);
+  if (rows === undefined) return (<>{head}<div class="panel-scroll"><Skeleton page lines={8} /></div></>);
   const to = rows.rows[0]?.to;
   return (
     <>

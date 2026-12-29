@@ -24,13 +24,36 @@ export function pathCopies(coords: readonly (readonly number[])[], west: number,
   return copyShifts(coords, west, east).map((shift) => coords.map((c): [number, number] => [c[0] + shift, c[1]]));
 }
 
-/** A path as the screen shows it, on one copy of the world: the projected points, the length up to each and the whole length. */
-export interface Projected<P> {
-  path: P;
+/** A list of places as the screen shows it: the projected points, the length up to each and the whole length. */
+export interface ScreenPath {
   xs: Float32Array;
   ys: Float32Array;
   cum: Float32Array;
   len: number;
+}
+
+/** A path as the screen shows it, on one copy of the world. */
+export interface Projected<P> extends ScreenPath {
+  path: P;
+}
+
+type Project = (point: [number, number]) => { x: number; y: number };
+
+/** The places of `coords` on the screen, as `project` gives the pixel of each. */
+export function screenPath(coords: readonly [number, number][], project: Project): ScreenPath {
+  const n = coords.length;
+  const xs = new Float32Array(n);
+  const ys = new Float32Array(n);
+  const cum = new Float32Array(n);
+  let len = 0;
+  for (let i = 0; i < n; i++) {
+    const p = project(coords[i]);
+    xs[i] = p.x;
+    ys[i] = p.y;
+    if (i > 0) len += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
+    cum[i] = len;
+  }
+  return { xs, ys, cum, len };
 }
 
 /**
@@ -39,28 +62,14 @@ export interface Projected<P> {
  */
 export function projectPaths<P extends { coords: readonly (readonly number[])[] }>(
   paths: readonly P[],
-  project: (point: [number, number]) => { x: number; y: number },
+  project: Project,
   west: number,
   east: number,
 ): Projected<P>[] {
   const out: Projected<P>[] = [];
   for (const path of paths) {
-    const n = path.coords.length;
-    if (n < 2) continue;
-    for (const copy of pathCopies(path.coords, west, east)) {
-      const xs = new Float32Array(n);
-      const ys = new Float32Array(n);
-      const cum = new Float32Array(n);
-      let len = 0;
-      for (let i = 0; i < n; i++) {
-        const p = project(copy[i]);
-        xs[i] = p.x;
-        ys[i] = p.y;
-        if (i > 0) len += Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
-        cum[i] = len;
-      }
-      out.push({ path, xs, ys, cum, len });
-    }
+    if (path.coords.length < 2) continue;
+    for (const copy of pathCopies(path.coords, west, east)) out.push({ path, ...screenPath(copy, project) });
   }
   return out;
 }

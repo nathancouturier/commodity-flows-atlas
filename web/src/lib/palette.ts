@@ -272,8 +272,10 @@ export function onNavyOf(colour: string): string {
 /** The ink of the badge of a status ring (outline and glyph), on the status fill. */
 export const BADGE_INK = '#ffffff';
 
-/** The mark of the brand (the ring, the arc and the dot of the logo); `public/favicon.svg` copies it. Not data colours. */
-export const BRAND = { ring: '#14264a', arc: '#0a8fa8', dot: '#c77700' } as const;
+/** The mark of the brand (lib/brandMark.ts draws it): the legs and the head of the dividers, the arc between the legs and the pin of the hinge. `public/404.html` copies them. Not data colours. */
+export const BRAND = { leg: '#14264a', arc: '#0a8fa8', pin: '#f0a53a' } as const;
+/** The same mark on a ground of `UI.navy`, for the icon of a home screen: cream legs, a lighter arc, the same pin. */
+export const BRAND_ON_NAVY = { leg: '#fdfbf5', arc: '#4cc3d9', pin: '#f0a53a' } as const;
 
 /** The share of navy in a bead: a bead is its line's colour darkened by this much. */
 export const BEAD_MIX = 0.6;

@@ -558,7 +558,7 @@ test('nothing is put above something on screen: the first part waits for the nam
   assert.match(page, /const ready = catalogueSettled\.value && d !== undefined && prices\.settled && !!alerts && yearRead;/);
   // the notes are read once, when the page can be drawn: on a slow phone they take time, and each file that came before would have them read again
   assert.match(page, /const said = useMemo\(\s+\(\) =>\s+ready &&\s+commodityNotes\(\{/);
-  assert.match(page, /if \(d === undefined \|\| !said\)\s+return \(\s+<>\s+\{head\}\s+<div class="panel-scroll">\{catalogueSettled\.value && <Skeleton lines=\{8\} \/>\}<\/div>/);
+  assert.match(page, /if \(d === undefined \|\| !said\)\s+return \(\s+<>\s+\{head\}\s+<div class="panel-scroll">\{catalogueSettled\.value && <Skeleton page lines=\{8\} \/>\}<\/div>/);
   // with a History year, the line above the key figures, the seaborne figure and the tables wait for the series by year
   assert.match(page, /const yearRead = yr == null \|\| \(hist !== undefined && seaFile !== undefined\);/);
   // a file that cannot be read does not hold the page: a failure settles it too

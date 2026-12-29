@@ -406,8 +406,10 @@ export default function ChokepointView({ id }: { id: string }) {
     [related],
   );
 
+  // one sign for both waits, that of the passage's record and that of what the first part holds: it keeps its place, and its movement, when the name arrives
+  const wait = <div class="panel-scroll"><Skeleton page lines={7} /></div>;
   if (cp === undefined)
-    return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Skeleton lines={7} /></div></>);
+    return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div>{wait}</>);
   if (cp === null)
     return (<><div class="detail-head"><div class="detail-kicker">Chokepoint</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This chokepoint is not in the atlas catalogue.<WayBack onClick={() => select({ kind: 'board', id: 'chokepoints' })}>All passages</WayBack></Placeholder></div></>);
 
@@ -415,7 +417,7 @@ export default function ChokepointView({ id }: { id: string }) {
   // borrows. Nothing is then put above something that is on screen. The notices title a folded block under the lanes, far below the screen: only a short page,
   // whose blocks are open, waits for them
   if (!catalogueSettled.value || !alerts || (cp.seriesFrom && pw === undefined) || (!cp.estimates?.length && notices === undefined))
-    return (<>{head(cp)}<div class="panel-scroll"><Skeleton lines={7} /></div></>);
+    return (<>{head(cp)}{wait}</>);
 
   const FlowRow = ({ k, f, before }: { k: string; f: Fig; before?: Fig[] }) => (
     // data-src and data-y: what "Copy citation" reads; a source that gives its release date (the EIA asks for the publication date) adds it

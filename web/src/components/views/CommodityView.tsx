@@ -486,7 +486,7 @@ export default function CommodityView({ id }: { id: string }) {
     return (
       <>
         {head}
-        <div class="panel-scroll">{catalogueSettled.value && <Skeleton lines={8} />}</div>
+        <div class="panel-scroll">{catalogueSettled.value && <Skeleton page lines={8} />}</div>
       </>
     );
   const tableEl = (t: Table, opts: { fold?: boolean; limit?: number; wait?: boolean } = {}) => (

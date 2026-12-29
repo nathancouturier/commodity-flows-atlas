@@ -6,6 +6,7 @@
  * "jump to date" month input.
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ReadonlySignal } from '@preact/signals';
 import type uPlot from 'uplot';
 import { fmt, fmtEst, TOUCH } from '../../lib/format';
 import { summary, summaryEach, tableOf, windowOf, type TextInput } from '../../lib/chartText';
@@ -111,6 +112,10 @@ export interface TimeChartProps {
   logY?: boolean;
   /** the unit written along each vertical axis (y: the left one, y2: the right one) */
   axisLabels?: { y?: string; y2?: string };
+  /** the share of the plot, from its left edge, on which the series are drawn (default 1, all of it), for a caller that draws them once from left to right; the axes, the grid and the markers are whole at every moment, and the cursor reads every point */
+  drawn?: ReadonlySignal<number>;
+  /** called each time the chart has been built, before it is drawn, with the x values it holds */
+  onBuilt?: (x: number[]) => void;
 }
 
 export const DAY = 86400;
@@ -232,8 +237,8 @@ export function TimeChart(props: TimeChartProps) {
   const [win, setWin] = useState<{ x: number[]; w: [number, number] } | null>(null);
   const markersRef = useRef<TimeMarker[]>([]);
   markersRef.current = markers ?? [];
-  const cbRef = useRef({ onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view });
-  cbRef.current = { onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view };
+  const cbRef = useRef({ onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view, drawn: props.drawn, onBuilt: props.onBuilt });
+  cbRef.current = { onRange: props.onRange, onCursor: props.onCursor, onMarker: props.onMarker, view: props.view, drawn: props.drawn, onBuilt: props.onBuilt };
   const yZero = props.yZero !== false;
   const hasY2 = series.some((s) => s.scale === 'y2');
   const logY = !!props.logY && !bars && !stacked;
@@ -291,6 +296,7 @@ export function TimeChart(props: TimeChartProps) {
       // on a log axis uPlot hands null ticks to `values`: tickLabels lets them through
       const logAxis = logY ? { splits: (_u: uPlot, _ai: number, mn: number, mx: number) => logSplits(mn, mx), filter: (_u: uPlot, sp: number[]) => sp, space: 20 } : {};
       const stepGuess = x.length > 1 ? (xMax - xMin) / (x.length - 1) : YEAR;
+      let cut = false;
       const opts: uPlot.Options = {
         width: Math.max(220, el.clientWidth),
         height,
@@ -415,9 +421,22 @@ export function TimeChart(props: TimeChartProps) {
               setActive(null);
             },
           ],
+          // between the axes and the series: the series are cut where the caller has drawn them to, and `draw` takes the cut away
+          drawAxes: [
+            (u) => {
+              const share = cbRef.current.drawn?.peek() ?? 1;
+              cut = share < 1;
+              if (!cut) return;
+              u.ctx.save();
+              u.ctx.beginPath();
+              u.ctx.rect(0, 0, u.bbox.left + u.bbox.width * share, u.ctx.canvas.height);
+              u.ctx.clip();
+            },
+          ],
           draw: [
             (u) => {
               const ctx = u.ctx;
+              if (cut) ctx.restore();
               const { left, top, width, height: h } = u.bbox;
               const dpr = devicePixelRatio || 1;
               ctx.save();
@@ -507,6 +526,7 @@ export function TimeChart(props: TimeChartProps) {
         const r = ranges?.find((r) => r.label === initial);
         if (r) window_(u, r.seconds);
       }
+      cbRef.current.onBuilt?.(x);
       const ro = new ResizeObserver(() => {
         const w = el.clientWidth;
         if (w > 0 && Math.abs(w - u.width) > 1) u.setSize({ width: w, height });
@@ -544,6 +564,9 @@ export function TimeChart(props: TimeChartProps) {
     u.setScale('x', { min: vmin, max: vmax });
     setActive(null);
   }, [vmin, vmax]);
+
+  // the caller draws the series further: the same lines, drawn again up to another place
+  useEffect(() => props.drawn?.subscribe(() => uref.current?.redraw(false)), [props.drawn]);
 
   // redraw when markers change (e.g. loaded after the chart)
   useEffect(() => {

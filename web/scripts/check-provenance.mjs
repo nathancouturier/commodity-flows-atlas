@@ -393,7 +393,7 @@ async function main() {
       page.evaluate(() => {
         const d = document.querySelector('.detail-panel');
         if (!d) return true;
-        if (d.querySelector('.skeleton')) return true;
+        if (d.querySelector('.skeleton, .waiting')) return true;
         const h = d.querySelector('.detail-title');
         if (h && /^Loading/.test(h.textContent.trim())) return true;
         return [...d.querySelectorAll('p, span, div')].some((e) => e.children.length === 0 && /^Loading[^a-z]*$/.test(e.textContent.trim()));

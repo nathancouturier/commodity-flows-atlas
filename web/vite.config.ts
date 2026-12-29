@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { opening } from './scripts/opening.mjs';
 import { searchFile } from './scripts/search-file.mjs';
 import { INTRO_WHILE_LOADING, siteBuild } from './scripts/site-build.mjs';
 
@@ -31,7 +32,7 @@ const RELEASE = release();
 // and are exposed through web/public/data (a symlink), copied as-is into dist.
 export default defineConfig({
   base: './',
-  plugins: [preact(), siteBuild({ whileLoading: INTRO_WHILE_LOADING }), searchFile()],
+  plugins: [preact(), siteBuild({ whileLoading: INTRO_WHILE_LOADING }), opening(), searchFile()],
   define: {
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),

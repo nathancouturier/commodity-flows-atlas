@@ -213,7 +213,7 @@ export default function InfraView({ id, layer }: { id: string; layer?: InfraType
     return (
       <>
         <div class="detail-head"><div class="detail-kicker">Infrastructure</div><h2 class="detail-title">Loading…</h2></div>
-        <div class="panel-scroll"><Skeleton lines={6} /></div>
+        <div class="panel-scroll"><Skeleton page lines={6} /></div>
       </>
     );
   if (f === null)

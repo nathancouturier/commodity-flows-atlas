@@ -31,7 +31,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACCENT_FILL, ALT_DASH, BADGE_INK, BRAND, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, INK, NEUTRAL_LINE, ON_NAVY, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, UI, beadOf, dashDistinct, inkOf, isDashed, onNavyOf, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
+import { ACCENT_FILL, ALT_DASH, BADGE_INK, BRAND, BRAND_ON_NAVY, C, DASH_VOCABULARY, EVENT_COLOR, FAMILY_COLOR, HUES, INK, NEUTRAL_LINE, ON_NAVY, PIPELINE_COLOR, PIPELINE_DASH, PRICE_PALETTE, PW_COLORS, PW_DASH, ROUTE_DASH, SEGMENT_COLOR, STATUS_COLOR, UI, beadOf, dashDistinct, inkOf, isDashed, onNavyOf, statusDecoration, statusRingSvg } from '../src/lib/palette.ts';
 import { contrast } from './cvd.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -75,7 +75,7 @@ const literalsOf = (text) => (text.match(HEX) ?? []).map((h) => h.toLowerCase())
 
 const hexOf = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? [v.toLowerCase()] : []);
 const CODE_HUES = new Set(
-  [HUES, FAMILY_COLOR, SEGMENT_COLOR, STATUS_COLOR, PIPELINE_COLOR, EVENT_COLOR, PW_COLORS, PRICE_PALETTE, [NEUTRAL_LINE], C, UI, ON_NAVY, INK, BRAND].flatMap((o) => Object.values(o).flatMap(hexOf)),
+  [HUES, FAMILY_COLOR, SEGMENT_COLOR, STATUS_COLOR, PIPELINE_COLOR, EVENT_COLOR, PW_COLORS, PRICE_PALETTE, [NEUTRAL_LINE], C, UI, ON_NAVY, INK, BRAND, BRAND_ON_NAVY].flatMap((o) => Object.values(o).flatMap(hexOf)),
 );
 
 // ---------------------------------------------------------------- 1. the stylesheet

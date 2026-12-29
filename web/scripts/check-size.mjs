@@ -19,7 +19,9 @@ export const BUDGET = {
   // measure of 578 kB plus a fifth (it measured 697 kB at the release of 4 December 2026, the light style). The budget is now 800 kB, the next
   // multiple of 100 kB above that measure, and the room is for the energy pages that follow, which add scripts on purpose (new blocks of the
   // energy pages). What a visitor waits for at the start is guarded by the first-view measures, not by this total.
-  otherJs: 800 * KB,
+  // The twenty-third release took it from 744 kB to 793 kB with the top exporters and importers of the passages, the folded pages and the search in French, and to
+  // 813 kB with the logo that draws itself and the movements of the map and of the price line. The budget is again the next multiple of 100 kB above the measure.
+  otherJs: 900 * KB,
   css: 220 * KB,
   // The font files of dist/assets (Inter Tight and Source Serif 4, `woff2`; a browser fetches the Latin subsets, about 96 kB, and the other subsets only
   // for a character the first does not hold). Measured at the build of release 17: 404 kB; the budget is that plus a fifth, rounded up to 100 kB.

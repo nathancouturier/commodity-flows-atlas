@@ -11,6 +11,7 @@ import { ResetViewControl } from './resetControl';
 import { installLabels, orderNames } from './labels';
 import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
+import { aboveAway, comeAfter, growLines } from './laneDrawing';
 import { load, countryName, countries } from '../lib/data';
 import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
 import { distinctLines } from '../lib/announce';
@@ -281,7 +282,8 @@ const lineHitLayers: string[] = [];
  * them all, one after the other, in the order they were registered, which is the order the files arrived in: only the topmost set answers.
  */
 function topLineHit(m: MLMap, e: MapMouseEvent): string | null {
-  const ids = lineHitLayers.filter((l) => m.getLayer(l));
+  // a line that is out of sight while the lanes are drawn does not answer for the ones that are seen
+  const ids = lineHitLayers.filter((l) => m.getLayer(l) && !(l === 'ls-routes-hit' && aboveAway()));
   return m.queryRenderedFeatures(e.point, { layers: ids })[0]?.layer.id ?? null;
 }
 
@@ -294,6 +296,8 @@ function ensureLineSet(m: MLMap, key: string) {
   const isHl: ExpressionSpecification = ['boolean', ['get', 'hl'], false];
   const isSoft: ExpressionSpecification = ['boolean', ['get', 'soft'], false];
   const isHover: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
+  // how much of the line shows while the lanes are drawn from port to port (laneDrawing.ts): from 0, out of sight, to 1
+  const shown: ExpressionSpecification = ['-', 1, ['number', ['feature-state', 'away'], 0]];
   m.addSource(src, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   // the overland flows lie under the icons and over the names: when the icons are there already they are added under them (see `NAME_STACK`)
   const before = key === 'land' ? landFlowBefore(m) : undefined;
@@ -313,14 +317,14 @@ function ensureLineSet(m: MLMap, key: string) {
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
       'line-color': ['case', isHl, UI.navy, UI.white],
-      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['case', isHl, 1, ['*', casingOp, 0.2]], 3, casingOp] : casingOp,
+      'line-opacity': key === 'routes' ? ['interpolate', ['linear'], ['zoom'], 2, ['*', shown, ['case', isHl, 1, ['*', casingOp, 0.2]]], 3, ['*', shown, casingOp]] : ['*', shown, casingOp],
       'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 3.8, 1, 7.5], hlK],
       'line-blur': 0.5,
     },
   });
   const linePaint: NonNullable<LineLayerSpecification['paint']> = {
     'line-color': ['get', 'color'],
-    'line-opacity': ['case', isHover, 1, isHl, 1, isDim, 0.1, 1],
+    'line-opacity': ['*', shown, ['case', isHover, 1, isHl, 1, isDim, 0.1, 1]],
     'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 0.8, 1, 4.5], hoverK],
   };
   // the routes that carry a pattern are drawn by the next layer: round caps would stretch every dash by the line's width
@@ -354,7 +358,7 @@ function ensureLineSet(m: MLMap, key: string) {
     layout: { 'line-cap': 'butt', 'line-join': 'round' },
     paint: {
       'line-color': ['get', 'color'],
-      'line-opacity': ['case', isHover, 1, isDim, 0.1, 1],
+      'line-opacity': ['*', shown, ['case', isHover, 1, isDim, 0.1, 1]],
       // a soft dashed line (overland and pipeline arcs, a mixed lane that is not selected) is told by its width
       'line-width': ['*', ['interpolate', ['linear'], ['get', 'w'], 0, 1.2, 1, 3], ['case', isSoft, 0.8, 1]],
       'line-dasharray': ALT_DASH,
@@ -412,14 +416,20 @@ function ensureLineSet(m: MLMap, key: string) {
   });
 }
 
+/** The number of lines each set holds on the map. */
+const lineTotals = new Map<string, number>();
+
 /**
  * Replace the lines (and animated particles) of one named line set.
  * Each feature's `id` must be unique; tooltips come from `label` (HTML, already escaped).
- * Pass an empty array to hide the set.
+ * Pass an empty array to hide the set. `grow` draws the lines from their first point to their last, once (laneDrawing.ts).
  */
-export function setLineSet(key: string, features: Feature<LineString, LineFeatureProps>[]) {
+export function setLineSet(key: string, features: Feature<LineString, LineFeatureProps>[], grow = false) {
   onMapReady((m) => {
     ensureLineSet(m, key);
+    // the freight routes lie over the lanes and follow the same seas: they come after them
+    const reach = key === 'routes' ? comeAfter(m, `ls-${key}`, features.length) : growLines(m, `ls-${key}`, features, lineTotals.get(key) ?? 0, grow);
+    lineTotals.set(key, features.length);
     const fc: FeatureCollection<LineString, LineFeatureProps> = {
       type: 'FeatureCollection',
       features: features.map((f, i) => ({ ...f, id: i + 1 })),
@@ -433,15 +443,18 @@ export function setLineSet(key: string, features: Feature<LineString, LineFeatur
       hoverLayers.clear();
       hovered.value = null;
     }
-    const paths: FlowPath[] = features
-      .filter((f) => !f.properties.dash)
-      .map((f) => ({
-        id: f.properties.id,
-        coords: f.geometry.coordinates as [number, number][],
-        color: f.properties.color,
-        weight: f.properties.w,
-        dim: f.properties.dim,
-      }));
+    const paths: FlowPath[] = features.flatMap((f, i) =>
+      f.properties.dash
+        ? []
+        : [{
+            id: f.properties.id,
+            coords: f.geometry.coordinates as [number, number][],
+            color: f.properties.color,
+            weight: f.properties.w,
+            dim: f.properties.dim,
+            reach: reach && (() => reach(i)),
+          }],
+    );
     overlay?.setPaths(key, paths);
   });
 }

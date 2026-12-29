@@ -702,18 +702,35 @@ button {
   font-size: var(--fs-sm);
 }
 
+/* one block of an open page on its way: grey lines that do not move */
 .skeleton {
   height: 12px;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--skeleton-a) 0%, var(--skeleton-b) 50%, var(--skeleton-a) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  background: var(--skeleton);
 }
 
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
+/* a page on its way: the mark over its words, near the top of the room that its lines of blocks take, so that the words show above the fold of a phone's sheet.
+   Not seen before it is due (data-on, lib/waiting.ts) */
+.waiting {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  font-size: var(--fs-md);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.waiting:not([data-on]) {
+  visibility: hidden;
+}
+
+/* closed, the legs of the mark reach a little below its box */
+.waiting .brand-mark {
+  width: 56px;
+  height: 56px;
+  overflow: visible;
 }
 
 /* ---------------------------------------------------------------- maplibre overrides */
@@ -1013,14 +1030,30 @@ button {
   background: var(--chokepoint-soft);
 }
 
-.cp-ring::after {
+/* a passage under alert, once, for the time of its pulse (PULSE in map/markerRules.ts): two rings that open one after the other and take no
+   pointer. Every other passage, and this one afterwards, stands still. */
+.cp-alert .cp-ring::after {
   content: '';
   position: absolute;
-  inset: -5px;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
   border-radius: 50%;
-  border: 1px solid var(--chokepoint);
+  border: 2px solid var(--chokepoint);
   opacity: 0;
-  animation: cp-pulse 2.8s var(--ease) infinite;
+  pointer-events: none;
+  animation: cp-alert 1500ms ease-out var(--cp-wait, 0ms) 2;
+}
+/* on the small map of a phone the passages lie closer together: a smaller ring keeps clear of the next one */
+@media (max-width: 760px) {
+  .cp-alert .cp-ring::after {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-width: 1.5px;
+  }
 }
 
 .cp-sel .cp-ring {
@@ -1055,19 +1088,19 @@ button {
   z-index: 2;
 }
 
-@keyframes cp-pulse {
+@keyframes cp-alert {
   0% {
-    transform: scale(0.6);
-    opacity: 0.7;
+    transform: scale(0.7);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(1.5);
+    transform: scale(4.5);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cp-ring::after {
+  .cp-alert .cp-ring::after {
     animation: none;
   }
 }

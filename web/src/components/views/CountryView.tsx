@@ -404,7 +404,7 @@ export default function CountryView({ id }: { id: string }) {
         <AlertBanners country={id} />
         <PartnerTables key={id} id={id} />
         {p === undefined ? (
-          <Skeleton lines={6} />
+          <Skeleton page lines={6} />
         ) : p === null ? (
           <Placeholder>The atlas has no data for this code.</Placeholder>
         ) : p.none ? (

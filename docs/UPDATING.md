@@ -1779,9 +1779,10 @@ What a release does today, in this order:
      Exit code 2: Playwright or the server could not be reached.
 
    **The icons and the share image.** `web/scripts/make-icons.mjs` writes the six small files of `web/public` and, with `--og`, `og.png`.
-   Run it by hand after a change of the brand colours or of the look of the world view (`BASE=... node web/scripts/make-icons.mjs --og`
+   Run it by hand after a change of the mark (`web/src/lib/brandMark.ts`), of the brand colours or of the look of the world view (`BASE=... node web/scripts/make-icons.mjs --og`
    on a served build); Playwright must resolve; no check runs it. `web/scripts/shell-files.test.mjs` reads the pixel sizes and the
-   weights of the PNG files and the colours of `favicon.svg`; it does not look inside a PNG, so open `og.png` after writing it.
+   weights of the PNG files and the colours of `favicon.svg`, and `web/scripts/brand-mark.test.mjs` reads the pixels of the icons (the ground, the
+   room around the mark, its light edge, the pin, the feet, the arc); no check looks inside `og.png`, so open it after writing it.
 6. **The push.** A push to `main` runs `deploy.yml`, which builds the site and publishes it on GitHub Pages.
 
 ### What the build also writes
@@ -1823,6 +1824,9 @@ The build makes files that are not in the repository and writes them into the bu
   `pages` and `pageFile` lines of `web/scripts/check-size.mjs`, set from the build that holds every kind of page plus a fifth of room, rounded up: a
   new route, event or country page, or a longer list, raises the total, and a jump past the budget is a page to look at (the budget is changed
   there, with the reason, when the growth is wanted).
+- The opening, in the root document itself: the cover with the mark, its style and its small script (`web/scripts/opening.mjs`; what it does is in METHODOLOGY.md,
+  section 18). If a part of the page that it needs is missing (the element of the app, the name, a colour of `tokens.css`), the build prints
+  `::warning::opening: <reason>` and the atlas opens without it. `web/scripts/opening.test.mjs` makes the same page from the same files and fails in a pull request in that case.
 
 The build itself never fails for any of this: its plugins catch everything and print a warning. What catches a page that was lost is
 `web/scripts/validate-pages.mjs <build folder>`, which `ci.yml` runs in the step "Production build and size budget", after `npm run check-size`. It

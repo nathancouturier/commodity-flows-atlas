@@ -170,7 +170,7 @@ export default function VesselView({ id }: { id: string }) {
   const v = useLoaded<VesselClass>(() => loadVesselClasses().then((l) => l.find((c) => c.id === id) ?? null), [id]);
   const routes = useLoaded<Route[]>(() => loadRoutes(), []);
   if (v === undefined)
-    return (<><div class="detail-head"><div class="detail-kicker">Vessel class</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Skeleton lines={6} /></div></>);
+    return (<><div class="detail-head"><div class="detail-kicker">Vessel class</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Skeleton page lines={6} /></div></>);
   if (v === null)
     return (<><div class="detail-head"><div class="detail-kicker">Vessel class</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This vessel class is not in the atlas catalogue.<FreightWayBack /></Placeholder></div></>);
   const u = v.size.u === 'teu' ? 'TEU' : v.size.u;

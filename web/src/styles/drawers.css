@@ -682,6 +682,28 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* the last price while the curves are drawn: the price at the end of its curve stands in its place, on the same right edge, so that the unit
+   and everything around keep theirs; a price with one more digit reaches into the padding on its left */
+.pd-tile-v:has(.pd-count) {
+  overflow: visible;
+}
+.pd-count {
+  position: relative;
+  white-space: nowrap;
+}
+.pd-count > :first-child {
+  opacity: 0;
+}
+.pd-count > :last-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+/* in the rows of several series no unit follows the figure: it counts from the left edge of its column */
+.pd-st-g .pd-count > :last-child {
+  right: auto;
+  left: 0;
+}
 /* the unit goes to a line of its own when it does not fit beside the figure (US cents/lb) rather than being cut */
 .pd-tile-v small {
   font-family: var(--font-ui);

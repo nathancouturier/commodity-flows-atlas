@@ -4,7 +4,7 @@ import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, PortSplitFile,
 import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portAs, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
-import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
+import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortSplit } from '../../lib/infra';
 import { entryFor, gatewayLine, measuredLoads } from '../../lib/portSplit';
@@ -79,7 +79,7 @@ export default function LaneView({ id }: { id: string }) {
     </div>
   );
   if (d === undefined)
-    return (<>{head('Seaborne lane')}<div class="panel-scroll"><Skeleton lines={7} /></div></>);
+    return (<>{head('Seaborne lane')}<div class="panel-scroll"><Skeleton page lines={7} /></div></>);
   // the page of the lane's commodity, when its id names one: the way back from a lane that the files no longer have
   const group = id.split(':')[0];
   const page = commodityMeta(group) ? group : Object.keys(LANE_GROUPS).find((k) => LANE_GROUPS[k].includes(group) && commodityMeta(k));
@@ -133,6 +133,8 @@ export default function LaneView({ id }: { id: string }) {
   // undefined until the registry has loaded: the tile then prints the label without version and year
   const edition = sources.value['eurostat-searoute'];
   const noSpeed = !classSpeed && lacksSpeed(lane.vclass[0]);
+  // the same three figures end the label of the ship that runs the lane on the map (map/voyageShip.ts)
+  const voyage = laneVoyage(lane);
   // coast options: "9,251 nm from New Orleans, or 4,352 nm from Kalama"
   const opts = lane.opts ?? [];
   const loadsDiffer = opts.some((o) => !lane.load.includes(o.load));
@@ -189,11 +191,11 @@ export default function LaneView({ id }: { id: string }) {
           {lane.shareDest != null && !noFigure && !lane.flow.est && (
             <Kpi label={`Share of ${countryName(lane.d)} imports${past ? ` · ${file.y}` : ''}`} value={pct(lane.shareDest, lane.flow.v > 0)} sub={`${pub} · ${file.y}`} title={`Share of ${countryName(lane.d)}'s imports of ${groupName} (${file.s}, ${file.y}); Atlas calc`} s={file.s} y={file.y} />
           )}
-          <Kpi label="Distance" value={`${fmt(lane.distanceNm)} nm`} sub={routingSub(edition, { mainPorts: opts.length > 0 })} title={`${mixed ? 'Along the sea route the atlas draws; this trade also moves overland' : 'Along the mapped sea route'}. ${routingTitle(edition)}`} s="eurostat-searoute" y={editionYear(edition) ?? undefined} />
+          <Kpi label="Distance" value={`${voyage.nm} nm`} sub={routingSub(edition, { mainPorts: opts.length > 0 })} title={`${mixed ? 'Along the sea route the atlas draws; this trade also moves overland' : 'Along the mapped sea route'}. ${routingTitle(edition)}`} s="eurostat-searoute" y={editionYear(edition) ?? undefined} />
           <Kpi
             label="Laden days"
-            value={lane.days != null && !noSpeed ? `${fmt(lane.days)} d` : '—'}
-            sub={classSpeed ? ladenSub(fmt(classSpeed.v), classSpeed.y) : noSpeed ? 'No assumed speed for this class' : 'Atlas estimate'}
+            value={voyage.days != null ? `${voyage.days} d` : '—'}
+            sub={classSpeed ? ladenSub(voyage.kn!, classSpeed.y) : noSpeed ? 'No assumed speed for this class' : 'Atlas estimate'}
             s={classSpeed ? 'atlas' : undefined}
             y={classSpeed?.y}
             title={

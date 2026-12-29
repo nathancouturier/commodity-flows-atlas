@@ -939,6 +939,36 @@ GROUPS.push([
       });
     }
     say('page:source', 'opened the page of a commodity, a country, a route, a chokepoint and a vessel class; counted the source lines and those that name a year (the full check of every page is web/scripts/check-provenance.mjs)', res, Object.values(res).every((r) => r.sourceLines > 0 && r.withAYear > 0));
+    // the first part of a page is open and every block under it is folded; the title of a folded block is the button that opens and closes it
+    const SECTION = 'aside.detail-panel.open section.section';
+    const folded = {};
+    for (const [name, hash, last] of [
+      ['a commodity', '#sel=commodity:copper', 'Seaborne lanes'],
+      ['a commodity with no lanes', '#sel=commodity:natural-gas', 'Pipeline pairs'],
+      ['a passage with cargo', '#sel=chokepoint:hormuz', 'Main lanes'],
+    ]) {
+      await go(s, hash, 7000);
+      await s.p.waitForSelector(`${SECTION}.sec-fold`, { timeout: 30000 }).catch(() => null);
+      await s.p.waitForTimeout(1500);
+      const blocks = await s.p.evaluate((sel) => {
+        const kpi = document.querySelector('aside.detail-panel.open .kpi');
+        return [...document.querySelectorAll(sel)].filter((e) => !e.parentElement.closest('section.section')).map((e) => {
+          const button = e.querySelector(':scope > h3.section-title button.sec-fold-btn');
+          return { title: (button ?? e.querySelector(':scope > h3.section-title span'))?.textContent.trim() ?? '', folded: button ? button.getAttribute('aria-expanded') === 'false' : false, afterTheKeyFigures: !!kpi && !!(kpi.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) };
+        });
+      }, SECTION);
+      const open = blocks.filter((x) => !x.folded).map((x) => x.title);
+      const at = blocks.findIndex((x) => x.title.startsWith(last));
+      const button = s.p.locator(`${SECTION}.sec-fold > h3.section-title button.sec-fold-btn`).last();
+      const states = [await button.getAttribute('aria-expanded')];
+      for (let i = 0; i < 2; i++) {
+        await button.click();
+        await s.p.waitForTimeout(300);
+        states.push(await button.getAttribute('aria-expanded'));
+      }
+      folded[name] = { open, folded: blocks.length - open.length, theRestIsFolded: at >= 0 && blocks.slice(at + 1).length > 0 && blocks.slice(at + 1).every((x) => x.folded), afterTheKeyFigures: blocks.every((x) => x.afterTheKeyFigures), theLastTitlePressedTwice: states };
+    }
+    say('page:folds', 'opened the page of a commodity, of a commodity with no lanes and of a passage with cargo; listed the blocks that are open, then pressed the title of the last folded block twice', folded, Object.values(folded).every((f) => f.theRestIsFolded && f.afterTheKeyFigures && f.open.length === 3 && /^Top exporters/.test(f.open[0]) && /^Top importers/.test(f.open[1]) && f.theLastTitlePressedTwice.join() === 'false,true,false'));
     // the two monthly blocks: a lane that two countries declare, a commodity page with its fold, and a country's name
     const BLOCK = 'aside.detail-panel.open section.section:has(h3.section-title:has-text("Latest months"))';
     const blockOf = async (hash) => {
@@ -1497,6 +1527,15 @@ GROUPS.push([
     const tlClosed = await p.evaluate(() => !document.querySelector('.app.tl-open'));
     say('key:year', 'in History: focused the Year slider; pressed the arrow keys, Page Down, Page Up, Home, End, then Escape', { yearChangeByKey: deltas, home, end, range: bounds, addressAtHome: hHome, timelineClosedByEscape: tlClosed, addressAfter: await hashOf(p) }, deltas.ArrowLeft === -1 && deltas.ArrowRight === 1 && deltas.ArrowDown === -1 && deltas.ArrowUp === 1 && deltas.PageDown < -1 && deltas.PageUp > 1 && home === bounds[0] && end === bounds[1] && new RegExp('y=' + bounds[0]).test(hHome) && tlClosed);
 
+    // any key while something moves: the last price counts as the price explorer opens; what the key left of it is read after the press
+    await go(s, '', 5000);
+    await p.evaluate(() => { location.hash = '#p=brent-d'; });
+    // on a machine that draws slowly the movement ends by itself, and there is nothing for the key to end
+    const counted = await p.waitForFunction(() => document.querySelector('.pd-count'), null, { timeout: 15000, polling: 'raf' }).then(() => true, () => false);
+    await p.keyboard.press('Tab');
+    const counting = await p.evaluate(() => document.querySelectorAll('.pd-count').length);
+    say('key:moving', '1440x900: opened the price explorer, pressed Tab while its last price counted', { counted, stillCountingAfterTheKey: counting, focus: await focusOf(p) }, counted ? counting === 0 && (await focusOf(p)) !== 'body' : null);
+
     // the map's own keys
     await go(s, '', 7000);
     const A = await mapInfo(p);
@@ -1584,6 +1623,30 @@ GROUPS.push([
     const idx = want.map((x) => groups.indexOf(x));
     say('key:tab', '1440x900: with a page and the price explorer open, pressed Tab until the end of the page, noted each change of group', groups, idx.every((i) => i >= 0) && idx.every((v, i) => i === 0 || v > idx[i - 1]));
     await s.ctx.close();
+
+    // any key while something moves: the figures of a page are held back, so that its mark draws itself; what is left of the movement is read in the same press
+    const t = await scene(browser, 1440, 900, '', { wait: 6000 });
+    let free;
+    const held = new Promise((r) => (free = r));
+    await t.p.route('**/data/commodities/iron-ore.json', async (route) => {
+      await held;
+      await route.continue().catch(() => {});
+    });
+    await t.p.evaluate(() => {
+      window.__moving = () => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.waiting')).length;
+      addEventListener('keydown', () => { window.__left = window.__moving(); });
+      location.hash = '#sel=commodity:iron-ore';
+    });
+    await t.p.waitForSelector('.waiting[data-on]', { timeout: 30000 });
+    // on a machine that draws slowly the movement ends by itself, and there is nothing for the key to end
+    const moved = await t.p.waitForFunction(() => window.__moving(), null, { timeout: 8000, polling: 'raf' }).then(() => true, () => false);
+    await t.p.keyboard.press('Tab');
+    const left = await t.p.evaluate(() => window.__left);
+    const on = await focusOf(t.p);
+    free();
+    await t.p.waitForFunction(() => !document.querySelector('.waiting'), null, { timeout: 30000 });
+    say('key:moving', '1440x900: held back the figures of a page, pressed Tab while its mark drew itself, then let the figures come', { moved, piecesStillMovingAfterTheKey: left, focus: on, signGoneWithThePage: true }, moved ? left === 0 && on !== 'body' : null);
+    await t.ctx.close();
   },
 ]);
 

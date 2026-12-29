@@ -18,6 +18,8 @@ export interface GuideEntry {
   keys?: string[];
   /** true when no handler of the atlas holds these keys: the browser or the map library gives them (guide-keys.test.mjs checks every other key against the source) */
   native?: boolean;
+  /** true when the entry is about any key, whichever it is: it lists none, and the file that hears the key compares none (guide-keys.test.mjs) */
+  anyKey?: boolean;
   /** sentences printed as an ordered list under the text: what a key does first, second, and so on */
   steps?: string[];
 }
@@ -476,6 +478,13 @@ export const GUIDE: GuideSection[] = [
         text: 'A line that is not drawn on the screen tells a screen reader what a choice did: the commodity or the family chosen, the Freight view, the vessel classes chosen, a country isolated or released, a change of the colouring of the countries, and a page that a click opened. It speaks after a click, after a press on the screen, after a move back or forward through the browser’s history and after Enter, Space, an arrow key or Escape, and only for a change that follows within a moment. It says nothing when the page loads, and nothing for the year, a hover, the closing of a page other than a country’s, a choice made in the price explorer, or a page opened with Enter or Space, whose heading takes the focus and is read.',
         covers: 'key:status',
         keys: ['Enter', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape'],
+      },
+      {
+        id: 'key:moving',
+        term: 'While something moves',
+        text: 'The mark of the atlas draws itself as the atlas opens, and again and again while a page loads. Other movements play once and stop: the lanes of the map are drawn from port to port when they first appear and when a commodity is chosen, the drawing of a ship runs a lane whose page opens, the passages with an active disruption pulse, and the lines of the price explorer are drawn from left to right. Any key ends a movement at once, as a click, a touch and the wheel do, and does what it does at any other time.',
+        covers: 'key:moving',
+        anyKey: true,
       },
     ],
   },

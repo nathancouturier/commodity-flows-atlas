@@ -28,6 +28,24 @@ export function nearestIndex(points: readonly { x: number; y: number }[], x: num
   return best;
 }
 
+/**
+ * The pulse of the passages under alert, once, when the passages first stand on the opening map: how long one ring takes to open, how many
+ * rings follow each other on a marker, and how much later than the marker before it a marker starts, ms. The styles hold the first two.
+ */
+export const PULSE = { ms: 1500, rings: 2, step: 90 } as const;
+/** The passages pulse after the lanes, which wait two seconds at most to be seen and are drawn in two: they wait this long at most, ms. After that they do not pulse. */
+export const PULSE_WAIT_MS = 6000;
+
+/** How long the pulse of `n` passages takes, from the first ring of the first one to the last ring of the last one, ms. */
+export function pulseMs(n: number): number {
+  return PULSE.ms * PULSE.rings + Math.max(0, n - 1) * PULSE.step;
+}
+
+/** The passages under alert: the ones that an alert of the site names (data/freight/alerts.json), whose page shows its banner. */
+export function passagesUnderAlert(alerts: readonly { chokepoints: readonly string[] }[]): Set<string> {
+  return new Set(alerts.flatMap((a) => a.chokepoints));
+}
+
 /** A label on the screen: its centre and its size, in px. */
 export interface LabelBox {
   x: number;

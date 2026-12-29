@@ -874,7 +874,9 @@ test('a line at rest is opaque: the contrast floors are measured on the colour a
   };
   const linePaintAt = fn.indexOf('const linePaint');
   const linePaint = fn.slice(linePaintAt, fn.indexOf('};', linePaintAt));
-  const rest = (expr) => expr.replace(/\]$/, '').split(',').pop().trim();
+  // `shown` is 1 but while the lanes are drawn from port to port (map/laneDrawing.ts)
+  assert.ok(fn.includes("const shown: ExpressionSpecification = ['-', 1, ['number', ['feature-state', 'away'], 0]];"), 'a line shows whole unless it is told to be away');
+  const rest = (expr) => expr.match(/^\['\*', shown, \['case', .*, ([\d.]+)\]\]$/)?.[1];
   assert.equal(rest(linePaint.match(/'line-opacity': (\[[^\n]*\]),/)[1]), '1', 'the -line and -pat layers (they share linePaint): the last value of the case is 1');
   assert.equal(rest(opacityOf('id: `${src}-alt`')), '1', 'the -alt layer: the last value of the case is 1');
   assert.ok(/'line-opacity': \['get', 'op'\], 'line-width': selWidth/.test(infraSrc), 'the solid pipelines are drawn at their own opacity, with no factor');
@@ -888,7 +890,7 @@ test('the selected line has a navy edge at full strength: every line at rest is 
   assert.ok(at > 0 && casing.includes("'line-color': ['case', isHl, UI.navy, UI.white],"), 'the edge of a line set is navy under the selected line, white under the others');
   assert.ok(fn.includes("const casingOp: ExpressionSpecification = ['case', isDim, 0, isHl, 1, isHover, 0.75, 0.55];"), 'the edge of the selected line is opaque, and a dimmed line has none');
   // the edge of the routes fades in between zoom 2 and 3, but not under the selected route (the zoom stays at the top of the expression)
-  assert.ok(casing.includes("['interpolate', ['linear'], ['zoom'], 2, ['case', isHl, 1, ['*', casingOp, 0.2]], 3, casingOp]"), 'the selected route keeps its edge at the world view');
+  assert.ok(casing.includes("['interpolate', ['linear'], ['zoom'], 2, ['*', shown, ['case', isHl, 1, ['*', casingOp, 0.2]]], 3, ['*', shown, casingOp]]"), 'the selected route keeps its edge at the world view');
   const pipesAt = infraSrc.indexOf("id: 'infra-lines-casing'");
   const pipes = infraSrc.slice(pipesAt, infraSrc.indexOf('});', pipesAt));
   assert.ok(pipesAt > 0 && pipes.includes("'line-color': ['case', isSel, UI.navy, UI.white],"), 'the selected pipeline has the same edge');

@@ -48,7 +48,7 @@ export default function EventView({ id }: { id: string }) {
   const ev = useLoaded<FreightEvent>(() => loadEvents().then((l) => l.find((e) => e.id === id) ?? null), [id]);
   const byAlert = useAlertEvents();
   if (ev === undefined)
-    return (<><div class="detail-head"><div class="detail-kicker">Event</div><h2 class="detail-title">…</h2></div><div class="panel-scroll"><Skeleton lines={6} /></div></>);
+    return (<><div class="detail-head"><div class="detail-kicker">Event</div><h2 class="detail-title">…</h2></div><div class="panel-scroll"><Skeleton page lines={6} /></div></>);
   if (ev === null)
     return (<><div class="detail-head"><div class="detail-kicker">Event</div><h2 class="detail-title">{id}</h2></div><div class="panel-scroll"><Placeholder>This event is not in the atlas catalogue.</Placeholder></div></>);
   const color = EVENT_COLOR[ev.kind];

@@ -7,8 +7,9 @@
  * written here: the four the block needs are read from `src/styles/tokens.css`.
  *
  * Two forms, chosen by one constant:
- *  - default (`INTRO_WHILE_LOADING` false): the block sits inside `<noscript>` in the body, with a `<noscript><style>` in the head, so a visitor who runs
- *    scripts never sees it and a visitor or crawler who does not, reads it;
+ *  - default (`INTRO_WHILE_LOADING` false): the block sits inside `<noscript>` in the body, with a `<noscript><style>` in the head, so a visitor or crawler
+ *    who runs no scripts reads it, and a visitor who runs them does not see it. One exception: when the application does not start, the script of the
+ *    opening (`scripts/opening.mjs`) takes the block out of the `<noscript>` and puts it into the page;
  *  - `INTRO_WHILE_LOADING` true: the block is an ordinary `<div id="intro">` under the app, invisible for the first half second, visible until the
  *    app has painted. It is the owner's to accept (a sentence on the first screen) and is off.
  *

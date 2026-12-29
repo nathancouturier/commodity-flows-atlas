@@ -131,7 +131,7 @@ export default function FreightNowView() {
       <div class="panel-scroll">
         {indicators !== undefined && <p class="prose" style={{ margin: '8px 0 0' }}>{leadText(indicators?.length ?? 0)}</p>}
         {page === undefined ? (
-          <Skeleton lines={6} />
+          <Skeleton page lines={6} />
         ) : !digest ? (
           <p class="muted small fn-none">{NO_FIGURES}</p>
         ) : (

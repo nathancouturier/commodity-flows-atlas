@@ -20,6 +20,8 @@ export interface FlowPath {
   /** relative weight 0..1, drives particle density and size */
   weight: number;
   dim?: boolean;
+  /** the share of the path that is drawn at the moment, while it is drawn from port to port (laneDrawing.ts): the dots keep to it */
+  reach?: () => number;
 }
 
 type Projected = ProjectedPath<FlowPath>;
@@ -126,9 +128,10 @@ export class FlowOverlay {
       const r = 1.1 + 1.9 * path.weight;
       ctx.fillStyle = beadOf(path.color);
       const phase = particlePhase(this.reduced, t, speed, spacing);
+      const end = path.reach ? path.reach() * pr.len : pr.len;
       for (let k = 0; k < count; k++) {
         const d = k * spacing + phase;
-        if (d > pr.len) break;
+        if (d > end) break;
         // comet: head + two fading tail dots
         for (let tail = 0; tail < 3; tail++) {
           const dd = d - tail * r * 2.2;

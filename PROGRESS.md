@@ -30,7 +30,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 | 8 | Sea or land inside the European Union, from Eurostat's port statistics | 23 |
 | 9 | Shorter pages, search by tonnage and in French, brokers and charterers, this page | 23 |
 
-- Asked by the owner on 29 December 2026: every layer drawn when the site opens; a new logo and six animations follow.
+- Asked by the owner on 29 December 2026: every layer drawn when the site opens, a new logo (the dividers) and six short animations.
 
 ## Open
 
@@ -60,7 +60,7 @@ questions of the full record.
 
 ## Where to resume
 
-1. Next, on the branch `claude/eager-johnson-tl8h4g`: the logo, the animations, release 23.
+1. Next, on the branch `claude/eager-johnson-tl8h4g`: release 23.
 2. A rebuild of the lanes needs `raw/usda`, `raw/eia` and `raw/usgs`: `python pipeline/annual/restore_raw.py` takes them from the last
    monthly job. Without them, the notes that compare a lane with the USDA's totals are lost.
 3. The next yearly file of CEPII is due in January 2027: "CEPII BACI (once a year, usually January)" in [`docs/UPDATING.md`](docs/UPDATING.md).

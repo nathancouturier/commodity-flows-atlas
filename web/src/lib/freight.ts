@@ -7,6 +7,7 @@ import type { CaveatEntry, CaveatsFile, Chokepoint, FreightEvent, Lane, LaneFile
 import { load } from './data';
 import { groupChipLabels, routeChipLabels } from './cargoChips';
 import { atlasKind } from './format';
+import { voyageFigures, type VoyageFigures } from './laneVoyage';
 import { commodity, family, layers, select, selection, setFamily, toggleLayer, vesselClasses } from './store';
 
 // the two tables of customs groups are in a file with no import, so the route pages and their test read the same ones
@@ -209,6 +210,12 @@ export function lacksSpeed(vclass: string | null | undefined): boolean {
   if (!vclass || !vesselClassList.value.length) return false;
   const v = vesselById.value[vclass];
   return !(v?.speed?.v ?? v?.speedKn);
+}
+
+/** The distance, the laden days and the speed of a lane as its page prints them (`voyageFigures`), at the speed of its primary class. */
+export function laneVoyage(lane: Lane): VoyageFigures {
+  const speed = lane.vclass[0] ? vesselById.value[lane.vclass[0]]?.speed : undefined;
+  return voyageFigures(lane, speed, !speed && lacksSpeed(lane.vclass[0]));
 }
 
 // ---------------------------------------------------------------- passages that are crossed together

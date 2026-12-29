@@ -78,28 +78,30 @@ function colourFailures({ t, brand, ui, index, manifest, notFound, favicon }) {
   const hover = prop(rule(css, 'a:hover, a:focus-visible'), 'background');
   if (squash(hover) !== squash(t['--accent-soft'])) f.push(`404.html link hover is ${hover}, the token --accent-soft says ${t['--accent-soft']}`);
 
-  // the logo of the 404 page: ring, arc, dot; the favicon: tile, ring, arc, dot
-  const logo = /<svg[\s\S]*?<\/svg>/.exec(notFound)?.[0] ?? '';
-  const strokes = [...logo.matchAll(/stroke="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
-  const fills = [...logo.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
-  eq('404.html logo ring', strokes[0], brand.ring);
-  eq('404.html logo arc', strokes[1], brand.arc);
-  eq('404.html logo dot', fills[0], brand.dot);
-  const fs_ = [...favicon.matchAll(/fill="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
-  const ss = [...favicon.matchAll(/stroke="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
-  eq('favicon tile', fs_[0], ui.panel);
-  eq('favicon ring', ss[0], brand.ring);
-  eq('favicon arc', ss[1], brand.arc);
-  eq('favicon dot', fs_[1], brand.dot);
+  // the mark, in the order it is drawn in: the west leg, the east leg, the arc, the head, the pin. The favicon has its light edge under them
+  const coloursOf = (svg) => [...svg.matchAll(/<(?:path|circle|g)\b[^>]*?\b(?:stroke|fill)="(#[0-9a-fA-F]{6})"/g)].map((m) => m[1]);
+  const mark = (what, [west, east, arc, head, pin]) => {
+    eq(`${what} west leg`, west, brand.leg);
+    eq(`${what} east leg`, east, brand.leg);
+    eq(`${what} arc`, arc, brand.arc);
+    eq(`${what} head`, head, brand.leg);
+    eq(`${what} pin`, pin, brand.pin);
+  };
+  mark('404.html logo', coloursOf(/<svg[\s\S]*?<\/svg>/.exec(notFound)?.[0] ?? ''));
+  const [, inside, line] = /<g fill="([^"]+)" stroke="([^"]+)"/.exec(favicon) ?? [];
+  eq('favicon edge', inside, ui.panel);
+  eq('favicon edge line', line, ui.panel);
+  mark('favicon', coloursOf(favicon).slice(1));
   return f;
 }
 
 /** A set of small files that agree with the fixture tokens below (typed here for the rule's two directions). */
 const FT = { '--ocean-0': '#c9dbe6', '--land-0': '#f6efdf', '--ink-0': '#14264a', '--ink-1': '#2b3d62', '--accent': '#0f6b7a', '--accent-soft': 'rgba(15, 107, 122, 0.12)' };
-const FB = { ring: '#14264a', arc: '#0a8fa8', dot: '#c77700' };
+const FB = { leg: '#14264a', arc: '#0a8fa8', pin: '#f0a53a' };
 const FU = { panel: '#fdfbf5' };
 const F_INDEX = '<meta name="theme-color" content="#c9dbe6" />\n<style>html{background:#c9dbe6}</style>';
 const F_MANIFEST = { background_color: '#c9dbe6', theme_color: '#c9dbe6' };
+const F_MARK = '<svg><path class="west" fill="#14264a"/><path class="east" fill="#14264a"/><path class="arc" fill="none" stroke="#0a8fa8"/><circle class="head" fill="#14264a"/><circle class="pin" fill="#f0a53a"/></svg>';
 const F_404 = `<meta name="theme-color" content="#f6efdf" />
 <style>
   body { background: #f6efdf; color: #14264a; }
@@ -108,8 +110,8 @@ const F_404 = `<meta name="theme-color" content="#f6efdf" />
   a:hover,
   a:focus-visible { background: rgba(15, 107, 122, 0.12); }
 </style>
-<svg><circle stroke="#14264a"/><path stroke="#0a8fa8"/><circle fill="#c77700"/></svg>`;
-const F_FAVICON = '<svg><rect fill="#fdfbf5"/><circle fill="none" stroke="#14264a"/><path fill="none" stroke="#0a8fa8"/><circle fill="#c77700"/></svg>';
+${F_MARK}`;
+const F_FAVICON = F_MARK.replace('<svg>', '<svg><g fill="#fdfbf5" stroke="#fdfbf5"><path d=""/></g>');
 const fixture = (over = {}) => ({ t: FT, brand: FB, ui: FU, index: F_INDEX, manifest: F_MANIFEST, notFound: F_404, favicon: F_FAVICON, ...over });
 
 test('shell colours: fixtures (each file drifted from the token or the brand) are refused, the agreeing set is accepted', () => {
@@ -126,13 +128,18 @@ test('shell colours: fixtures (each file drifted from the token or the brand) ar
     '404.html link colour': { notFound: F_404.replace('color: #0f6b7a', 'color: #3ee6ff') },
     '404.html link border': { notFound: F_404.replace('1px solid #0f6b7a', '1px solid #3ee6ff') },
     '404.html link hover': { notFound: F_404.replace('rgba(15, 107, 122, 0.12)', 'rgba(62, 230, 255, 0.14)') },
-    '404.html logo ring': { notFound: F_404.replace('stroke="#14264a"', 'stroke="#2a3a4f"') },
+    '404.html logo west leg': { notFound: F_404.replace('west" fill="#14264a"', 'west" fill="#2a3a4f"') },
+    '404.html logo east leg': { notFound: F_404.replace('east" fill="#14264a"', 'east" fill="#2a3a4f"') },
     '404.html logo arc': { notFound: F_404.replace('stroke="#0a8fa8"', 'stroke="#3ee6ff"') },
-    '404.html logo dot': { notFound: F_404.replace('fill="#c77700"', 'fill="#ffb547"') },
-    'favicon tile': { favicon: F_FAVICON.replace('fill="#fdfbf5"', 'fill="#05080d"') },
-    'favicon ring': { favicon: F_FAVICON.replace('stroke="#14264a"', 'stroke="#2a3a4f"') },
+    '404.html logo head': { notFound: F_404.replace('head" fill="#14264a"', 'head" fill="#2a3a4f"') },
+    '404.html logo pin': { notFound: F_404.replace('fill="#f0a53a"', 'fill="#c77700"') },
+    'favicon edge': { favicon: F_FAVICON.replace('fill="#fdfbf5"', 'fill="#05080d"') },
+    'favicon edge line': { favicon: F_FAVICON.replace('stroke="#fdfbf5"', 'stroke="#05080d"') },
+    'favicon west leg': { favicon: F_FAVICON.replace('west" fill="#14264a"', 'west" fill="#2a3a4f"') },
+    'favicon east leg': { favicon: F_FAVICON.replace('east" fill="#14264a"', 'east" fill="#2a3a4f"') },
     'favicon arc': { favicon: F_FAVICON.replace('stroke="#0a8fa8"', 'stroke="#3ee6ff"') },
-    'favicon dot': { favicon: F_FAVICON.replace('fill="#c77700"', 'fill="#ffb547"') },
+    'favicon head': { favicon: F_FAVICON.replace('head" fill="#14264a"', 'head" fill="#2a3a4f"') },
+    'favicon pin': { favicon: F_FAVICON.replace('fill="#f0a53a"', 'fill="#c77700"') },
   };
   for (const [what, over] of Object.entries(refused)) {
     const f = colourFailures(fixture(over));
@@ -314,7 +321,7 @@ test('the icon script is a hand run: fixtures are refused (a test name, an npm s
     'named like a test': { file: 'make-icons.test.mjs' },
     'npm script "icons"': { scripts: { ...good.scripts, icons: 'node scripts/make-icons.mjs' } },
     'workflow deploy.yml': { workflows: { ...good.workflows, 'deploy.yml': 'run: node web/scripts/make-icons.mjs' } },
-    'does not import BRAND': { source: "const BRAND = { ring: '#14264a' };" },
+    'does not import BRAND': { source: "const BRAND = { leg: '#14264a' };" },
   };
   for (const [what, over] of Object.entries(refused)) {
     const f = handRunFailures({ ...good, ...over });

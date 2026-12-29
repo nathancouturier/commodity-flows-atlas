@@ -178,7 +178,7 @@ export function DetailPanel() {
             <CloseIcon />
           </button>
           <DetailActions panel={ref} />
-          <Suspense fallback={<div style={{ padding: '18px' }}><Skeleton lines={6} /></div>}>
+          <Suspense fallback={<div style={{ padding: '18px' }}><Skeleton page lines={6} /></div>}>
             {unknown ? (
               <UnknownView kind={unknown} id={s.id} />
             ) : s.kind === 'country' ? (

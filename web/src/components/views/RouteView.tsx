@@ -41,7 +41,7 @@ export default function RouteView({ id }: { id: string }) {
     return (
       <>
         <div class="detail-head"><div class="detail-kicker">Freight route</div><h2 class="detail-title">{id}</h2></div>
-        <div class="panel-scroll"><Skeleton lines={7} /></div>
+        <div class="panel-scroll"><Skeleton page lines={7} /></div>
       </>
     );
   if (route === null)

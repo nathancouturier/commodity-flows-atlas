@@ -24,5 +24,7 @@ loadCatalogue().catch((e) => console.error('catalogue failed', e));
 loadFreightCatalogue().catch((e) => console.error('freight catalogue failed', e));
 prefetchFirstView();
 render(<App />, document.getElementById('app')!);
-// the block that shows while the app starts (scripts/site-build.mjs) leaves once the app has painted; the default build has none
+// the words of the page (scripts/site-build.mjs) leave once the app has painted. In the default build they are on the screen only when the app comes late (scripts/opening.mjs)
 requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('intro')?.remove()));
+// the opening (scripts/opening.mjs) hears in the frame that paints the app that the bar is there: the mark can take its place in it. Without an opening there is no one to tell
+requestAnimationFrame(() => document.getElementById('opening')?.dispatchEvent(new Event('ready')));

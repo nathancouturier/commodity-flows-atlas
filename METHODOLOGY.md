@@ -4180,6 +4180,9 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
 - **Passage markers.** A marker answers a pointer or a finger on 24 px, and on up to 32 px on a touch screen where its neighbours leave room
   (`web/src/map/markerRules.ts`); its ring is drawn 10 px wide, 6 for a minor passage at the world view. Where two areas overlap (Malacca
   and Singapore are 10 px apart at the world view), the passage whose centre is nearest answers.
+- **What moves.** The particles run along the lines all the time, except under the reduced-motion setting (below). What moves once besides them
+  (the lanes when they first appear and when a commodity is chosen, the ship of a selected lane, the passages under alert) is in section 18,
+  "What moves on the map and in the price window".
 - **The Pacific.** A line that crosses the antimeridian continues past 180 degrees so that it is drawn in one piece;
   the map draws the world again on each side, so a line is seen whole when the screen shows the world twice. On a
   screen that shows about one turn of the world (a 1440 by 900 screen shows 358 degrees at its first view, which the
@@ -4188,7 +4191,8 @@ vocabulary and the review routine are in [`pipeline/companies/README.md`](pipeli
 - **Reduced motion.** Under the system's reduced-motion setting the camera moves without animation and the
   particles stand still: the overlay is drawn when something changes (a move, a resize, a new set of lines, the
   setting itself) and not on every frame. The Route finder's scroll to its result is not the camera and does not
-  follow the setting.
+  follow the setting. There is no opening, and the mark that stands for a page on its way does not move (section 18,
+  "The opening and the waiting sign").
 - **Country names.** The names are those of the country index (`data/countries/index.json`), the same as on the pages:
   Natural Earth's `NAME`, except where the atlas writes the name itself in `NAME_FIX` of `pipeline/geo/build_countries.mjs`
   (36 entries; some of them repeat Natural Earth's own spelling). The abbreviations that are not in that list are
@@ -4693,7 +4697,7 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   notes it just before it applies the address, so that the line knows of the act when it judges the change that the move causes; the first
   address, applied at load, is not a move and notes nothing), or one of the keys Enter, Space, the four arrows and Escape (the other keys, Tab among them, are not choices), so
   that a key pressed while the page loads does not make the atlas's own choices the visitor's; a year change alone is silent, because the History caption says it;
-  hovers and loading skeletons are not announced; the Search, the Route finder, the History caption, the price readout, the
+  hovers and what stands for a page or a block on its way are not announced; the Search, the Route finder, the History caption, the price readout, the
   copy feedback and the map notice keep their own regions and are not repeated. The same sentence twice is written twice: the node
   is emptied and the text set in the next frame.
 - **Focus.** A dropdown of the Controls hands the focus to its own button when a choice closes it under the focus, or when its "x"
@@ -4735,8 +4739,8 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
 - **What is left on purpose.** Tables for the weekly and price charts (a few hundred to thousands of rows, past the guard; their
   CSV file is the full table); a chart with a keyboard cursor; the ticks of the History bar, which stay in the tab order beside
   its Previous and Next event buttons; names on the sections of the pages (naming each would make a landmark of each); a CSV of the
-  annual history of lanes and routes (the table is on the page); an announcement of the hover cards, of the loading skeletons and
-  of a year change; a text for the shape of the small line charts of the rows; the keys of the map and any instruction; a person's test with a screen reader, and runs in Firefox and Safari.
+  annual history of lanes and routes (the table is on the page); an announcement of the hover cards, of a page on its way (its sign says
+  "Loading the page" in words that can be read) and of a year change; a text for the shape of the small line charts of the rows; the keys of the map and any instruction; a person's test with a screen reader, and runs in Firefox and Safari.
 
 These are choices made without the owner, listed in PROGRESS.md.
 
@@ -4810,7 +4814,8 @@ link is left as it was unless the measure shows that it is not delayed.
 
 ### What the page shows before the script runs
 
-The document that the site serves is an empty `<div id="app">` until the script runs. For a visitor who runs no script, and for a
+The document that the site serves is an empty `<div id="app">` until the script runs, with the cover of the opening beside it (see "The
+opening and the waiting sign"), which stays hidden without scripts. For a visitor who runs no script, and for a
 program that reads the document as it is served, the build writes into it, at the marker `<!--static-intro-->` of `web/index.html`
 (`web/scripts/site-build.mjs`, a step of the build that reads the page's own files and writes none):
 
@@ -4825,19 +4830,59 @@ program that reads the document as it is served, the build writes into it, at th
   until the build is given a list.
 
 The block holds no figure and no image, asks for no font and no file, and its colours are read from the stylesheet of the atlas's own
-design tokens (`web/src/styles/tokens.css`), not typed. It is written inside a `<noscript>` element: a visitor who runs scripts never
-has it on the screen and never has it in the page's elements, and one who does not run them reads it as a short page in a column, in the
-system fonts. The build never fails for it: if the marker, the name or a token cannot be read, the build prints a warning and leaves the
-page as it was.
+design tokens (`web/src/styles/tokens.css`), not typed. It is written inside a `<noscript>` element: a visitor who does not run scripts
+reads it as a short page in a column, in the system fonts. One who runs them has it on the screen in one case only, when the application
+does not start: the script of the opening then puts the same block in the page, after 6 seconds, or at once when the application's own
+script cannot be fetched. The block leaves again if the application comes after all. The build never fails for it: if the marker, the
+name or a token cannot be read, the build prints a warning and leaves the page as it was.
 
 A second form exists and is off: the same block as an ordinary element under the app, invisible for half a second and then shown until
-the app has painted its first screen, which then removes it. It would put a sentence on the first screen of the visitors who run
+the app has painted its first screen, which then removes it. The paper of the opening would cover it: it would be seen under reduced
+motion, or once the opening has left. It would put a sentence on the first screen of the visitors who run
 scripts, so it is the owner's to accept, and it is built behind one constant (`INTRO_WHILE_LOADING` in `site-build.mjs`) and tested in both
 forms. Its measure is given to the owner with the question. This is a choice made without the owner, listed in PROGRESS.md: the block is
 inside `<noscript>`.
 
 *Assumption, named as such.* Whether a search engine reads the links of a `<noscript>` block in the first document, and whether it
 indexes what they lead to, is not known and is not claimed: it is its decision. The sitemap is the second route.
+
+### The opening and the waiting sign
+
+The mark of the atlas is a pair of dividers, the tool that measures a distance on a chart: its legs and the arc between them also draw
+the A of Atlas. Its drawing and its movement, about one second long, are written once, in `web/src/lib/brandMark.ts`: the top bar, the
+opening, the waiting sign and the icons (`web/scripts/make-icons.mjs`) take them from there.
+
+- **The opening.** When the atlas opens or is loaded again, the mark draws itself on a sheet of paper, with the name of the atlas under it.
+  It then flies to its place in the top bar while the paper fades: 1.6 seconds in all (`OPENING` in `web/src/lib/markRules.ts`). The build
+  writes it into the document (`web/scripts/opening.mjs`), so that it starts before the application's own script has arrived. Nothing waits
+  for it: the map and its files load under it. If the top bar is not there after 1.1 seconds, the mark draws itself again every 1.5 seconds
+  and leaves as soon as the bar is there. A mark that leaves in the middle of its drawing opens its legs on the way, and its arc fades in:
+  the script of the page makes the map in that time, and the line of the arc would come too late. After 6 seconds the mark leaves in any
+  case: a page that is there is shown, and an empty one has the words described above. A page that comes back from the browser's own cache
+  does not play the opening again.
+- **The waiting sign.** Where a page is on its way, the same mark stands over the words "Loading the page" once the wait has lasted 150
+  milliseconds. It draws itself every 1.5 seconds and leaves when the page is there (`web/src/lib/waiting.ts`). Where one block of an
+  open page is on its way there are grey lines that do not move, so that a page never holds two things that move while they wait. Both
+  take the same room. The blocks of a page arrive one after the other and each moves down what stands under it: the sign adds nothing to
+  that.
+- **What ends them.** A press, a key, the wheel or a touch ends a movement at once and reaches the page as if nothing moved; so do a tab
+  that is hidden, a page that is left and, on a device that draws slowly, three frames in a row of more than 120 milliseconds. Before
+  the application is there, there is no page under the opening: the mark then stands still until the page comes. The movements follow the
+  clock and not the frames. They change the transform and the opacity, and the dash of the line that draws the arc, and move nothing else of
+  the page. A press during the waiting sign stops the movement in course; the next one begins at its time while the page is still on its way.
+- **Under reduced motion** there is no opening, and the mark of the waiting sign stands still.
+- **For assistive technology** the opening is hidden and takes no focus; the title of the page and the first focus are as they would be
+  without it.
+
+On the audit's profile (see "The first view") something stands on the screen after 0.9 to 1.0 s, without the opening after 3.0 to 3.8 s.
+The top bar, the first drawing call of the map, the lanes, the country shapes and the last asset file came when they came before: the
+medians of the two builds are at most 0.15 s apart, and two loads of the same build up to 1.5 s. The layout shift was the same. The
+mark leaves for the bar 0.1 to 0.2 s after the bar is there, and the paper is gone 0.6 to 1.0 s later. The opening adds 8.4 kB to the
+document, 2.5 kB as it is sent. Measured on 29 December 2026, the two builds in turn, twelve loads of each at 1440 by 900 and nine at
+412 by 915, with the map's own drawing calls switched off: they keep a machine without a graphics card busy for longer than the whole
+load. The mark had another drawing at that time; the two drawings, loaded in turn, gave their first picture at the same moment.
+
+The mark, the opening and the waiting sign are the owner's choice.
 
 ### The overview lanes
 
@@ -4908,6 +4953,43 @@ regions of the freight routes (ECSA, WAF, MEG).
 same file, with the pages nearest to them where one helps. The search says that the atlas has no page for them, as it does for any text
 that it does not find. The marine fuels (VLSFO, HSFO, MGO) lead to the refined products, whose customs code, HS 2710, holds them
 without a split by grade.
+
+### What moves on the map and in the price window
+
+Four movements play once and stop. They are the owner's choice. When the atlas opens they come one after the other: the opening (see "The
+opening and the waiting sign"), the lanes, the freight routes, then the passages under alert.
+
+- **Lanes drawn from port to port.** When the seaborne lanes first appear on the opening map, and when a commodity is chosen, each lane is
+  drawn from its loading port to its discharge port in 0.9 seconds, the largest first, and the whole set in 2 seconds at most whatever their
+  number (`web/src/map/laneDrawRules.ts`). A layer of its own draws them, in the colour, the width and the place of the map's lines, which
+  are out of sight meanwhile; the particles run on the part that is drawn. The freight routes follow the same seas and lie over the lanes:
+  they come in when the lanes are drawn, in 0.4 seconds, and the pointer does not find them before. The routes of a commodity arrive with its
+  lanes. Where routes are on the map before the first lanes (a slow connection, an atlas opened on the Freight tab), they stay. Another year,
+  another zoom, another number of lanes or a page that closes draws nothing again. Infrastructure and passages appear whole.
+- **One voyage.** When a seaborne lane is selected a small ship runs it once, in 3 seconds, after the camera has arrived. Its label names the
+  voyage, counts the days at sea, and ends on the distance, the days and the speed that the lane's page prints: both take them from one
+  function (`web/src/lib/laneVoyage.ts`). It is a drawing, and its label says so the whole time: the atlas shows the position of no ship.
+  There is no ship on a lane that goes partly by land, on one without days at sea or without an assumed speed, and on one that does not lie
+  whole in the part of the map that the panels leave free, which happens on a phone and where the price window is open. The ship may pass
+  under the edge of the Legend and under the zoom buttons, as the line of its lane does; its label never does. The ship leaves with its lane,
+  when another page opens or this one closes, and when the window changes its size.
+- **Passages under alert.** The passages that `data/freight/alerts.json` names, whose pages carry the banner of an active disruption, pulse
+  twice, once, when the passages first stand on the opening map or beside a commodity's page. The other passages do not move.
+- **The price line.** When the price window opens its curves are drawn from left to right in 1.1 seconds, and the last price of each series
+  follows the end of its curve. What it shows on the way is always a price of the series, written with the decimals of the last one, never a
+  value between two prices (`web/src/lib/priceLine.ts`). The axes, the grid and the legend stand from the start. A change of the period, the
+  scale or the series draws nothing again.
+
+None of them runs where it cannot be seen: the lanes and the passages wait until the land of the map is drawn, and each movement waits while
+the opening of the atlas covers the page. After two seconds of waiting the final state comes without the movement. The passages also wait
+while lanes are drawn and the routes come in, six seconds in all at most; they do not wait for lanes that have not arrived.
+
+A press, a key, the wheel or a touch ends a movement at once and reaches the page as if nothing moved. So do a tab that is hidden, a print, a
+device that starts to ask for less motion and, on a device that draws slowly, three frames in a row of more than 120 milliseconds or one gap
+as long as three of them (`web/src/lib/playRules.ts`): the final state then stands at once. The movements follow the clock and not the frames,
+and nothing of the page changes its place for them. In a tab that is hidden, and where the device asks for less motion, the final state stands
+from the start and nothing plays later. Assistive technology is not told of them: the ship, its label and the counted price are hidden from
+it, and the last price is read as it stands at the end.
 
 ### Which figures a static page prints
 

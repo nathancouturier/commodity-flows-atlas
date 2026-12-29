@@ -1,5 +1,6 @@
 /**
- * Chokepoints layer: HTML markers (coral ring with a soft pulse and a short label).
+ * Chokepoints layer: HTML markers (a coral ring that stands still, and a short label). The passages under alert pulse twice, once, when the
+ * passages first stand on the opening map.
  * Labels are HTML on purpose: the base map has no glyph server, so symbol layers cannot draw text.
  *
  * Visible when the layer is on or the Freight tab is active; when a route / lane /
@@ -9,13 +10,15 @@
  */
 import { effect, signal } from '@preact/signals';
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
-import type { Chokepoint } from '../../types';
+import type { Alert, Chokepoint } from '../../types';
 import { setMarkerHover } from '../controller';
 import { nearestCopyLng } from '../copies';
-import { nearestIndex, tapReach } from '../markerRules';
+import { lanesDrawing } from '../laneDrawing';
+import { PULSE, PULSE_WAIT_MS, nearestIndex, passagesUnderAlert, pulseMs, tapReach } from '../markerRules';
 import { registerLayerModule } from '../layers';
+import { canPlay, playOnce } from '../../lib/playOnce';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
-import { sourceLabel, sources } from '../../lib/data';
+import { load, sourceLabel, sources } from '../../lib/data';
 import { SEEN_ON_AIS, chokepointDescription } from '../../lib/announce';
 import { MAJOR_CHOKEPOINTS, chokepointList, laneGroup, loadLaneFile, loadRoutes } from '../../lib/freight';
 import { escapeHtml as esc, fmt } from '../../lib/format';
@@ -192,6 +195,36 @@ registerLayerModule((m: MLMap) => {
     }
   });
 
+  // The passages under alert pulse the first time that the passages stand on the opening map or beside a commodity's page. Where the movement
+  // may not start at that moment (a hidden tab, less motion) it does not come later. The alerts are no request of their own: the page has asked
+  // for the file at its first render, and the loader keeps the answer.
+  let pulsed = false;
+  const onOpeningMap = () => ['commodity', undefined].includes(selection.peek()?.kind);
+  const pulse = () => {
+    if (pulsed || !onOpeningMap() || !visible().length) return;
+    pulsed = true;
+    if (!canPlay()) return;
+    load<Alert[]>('freight/alerts.json')
+      .then((alerts) => {
+        const named = passagesUnderAlert(alerts);
+        // a page opened in the meantime narrows the passages to its own
+        if (!onOpeningMap()) return;
+        const under = visible().filter(({ c }) => named.has(c.id)).sort((a, b) => a.c.at[0] - b.c.at[0]); // from west to east
+        if (!under.length) return;
+        under.forEach(({ el }, i) => el.style.setProperty('--cp-wait', `${i * PULSE.step}ms`));
+        const ring = (on: boolean) => under.forEach(({ el }) => el.classList.toggle('cp-alert', on));
+        playOnce({
+          ms: pulseMs(under.length),
+          // the markers are there before the land: a ring that opens over an empty sea says nothing. And one movement after the other: the lanes first
+          inSight: () => m.isSourceLoaded('countries') && !lanesDrawing(),
+          wait: PULSE_WAIT_MS,
+          draw: () => ring(true),
+          end: () => ring(false),
+        });
+      })
+      .catch(() => undefined);
+  };
+
   // which chokepoints are crossed by the current selection
   let seq = 0;
   effect(() => {
@@ -241,6 +274,7 @@ registerLayerModule((m: MLMap) => {
         .catch(() => undefined);
     } else {
       apply(null, null);
+      pulse();
     }
   });
 });

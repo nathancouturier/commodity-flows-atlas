@@ -5,7 +5,7 @@
 //                                                          og.png only: a capture of the world view of a built, served site
 //                                                          (npm run build, then a static server on dist), with a brand card
 //   --out=<folder>   writes into that existing folder instead of web/public (for trial runs)
-// Colours are imported from src/lib/palette.ts, never typed here. Playwright is not a dependency of the project: it is
+// The drawing of the mark comes from src/lib/brandMark.ts and the colours from src/lib/palette.ts, never typed here. Playwright is not a dependency of the project: it is
 // loaded if it can be found (NODE_PATH may point to it) and the script stops, writing nothing, if it cannot.
 // Same geometry and same Chromium give the same bytes; for each file the script prints its pixel size (read from the PNG
 // header), its byte length and its sha256, and it writes nothing at all if one size is not the one expected.
@@ -14,7 +14,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { BRAND, UI } from '../src/lib/palette.ts';
+import { MARK_BOX, MARK_SIZE, markEdge, markSvg } from '../src/lib/brandMark.ts';
+import { BRAND, BRAND_ON_NAVY, UI } from '../src/lib/palette.ts';
 
 let chromium;
 try {
@@ -33,30 +34,31 @@ if (!existsSync(OUT) || !statSync(OUT).isDirectory()) {
   process.exit(1);
 }
 
-// The mark, in the 64-unit box of the favicon.
-const RING = { cx: 32, cy: 32, r: 19, w: 3 };
-const ARC = { d: 'M14 38 C 24 18, 40 18, 50 28', w: 4 };
-const DOT = { cx: 50, cy: 28, r: 4.5 };
-const TILE_RX = 14; // of 64
+// What stands under the mark, in its box of 64 units:
+// - in a browser's tab it stands bare, with a thin light edge: on a light tab bar the edge is hardly seen, on a dark one it keeps the shape of the navy legs, which melt into the bar without it;
+// - on a home screen it stands on a full navy ground in its colours for the navy, at 44/64 of its size and a little above the middle, where the eye puts a shape with a narrow head and
+//   wide feet. Its points are then inside the circle of 80% of the width that a round or a rounded mask leaves whole.
+const EDGE = 4;
+const MID = MARK_SIZE / 2;
+const ground = (rx) => `<rect width="${MARK_SIZE}" height="${MARK_SIZE}" rx="${rx}" fill="${UI.navy}"/>`;
+const TILE_RX = 14;
+const ON_TILE = { scale: 44 / 64, y: 34 };
+// the mark and its edge are 67.5 units high: made smaller, they fit in the box
+const IN_TAB = { scale: 0.94, y: 32.25 };
 
-const mark = () =>
-  `<circle cx="${RING.cx}" cy="${RING.cy}" r="${RING.r}" fill="none" stroke="${BRAND.ring}" stroke-width="${RING.w}"/>` +
-  `<path d="${ARC.d}" fill="none" stroke="${BRAND.arc}" stroke-width="${ARC.w}" stroke-linecap="round"/>` +
-  `<circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r}" fill="${BRAND.dot}"/>`;
+const svg = (size, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_BOX}" width="${size}" height="${size}">${inner}</svg>`;
+/** `inner` at a scale, the height `y` of the drawing in the middle of the box. */
+const at = ({ scale, y }, inner) => `<g transform="translate(${MID} ${MID}) scale(${scale}) translate(${-MID} ${-y})">${inner}</g>`;
+const tab = (size) => svg(size, at(IN_TAB, markEdge(UI.panel, EDGE) + markSvg(BRAND)));
+const home = (size, rx) => svg(size, ground(rx) + at(ON_TILE, markSvg(BRAND_ON_NAVY)));
 
-/** An SVG of the tile and the mark; `scale` shrinks the mark about the centre, `rx` rounds the tile (0: full bleed). */
-const svg = (size, rx, scale) => {
-  const m = scale === 1 ? mark() : `<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${mark()}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}"><rect width="64" height="64" rx="${rx}" fill="${UI.panel}"/>${m}</svg>`;
-};
-
-// file, size, rounded tile, scale of the mark
+// file, size, drawing. The full square is for the systems that cut the corners themselves (the Apple icon and the maskable one).
 const PNGS = [
-  ['favicon-32.png', 32, TILE_RX, 1],
-  ['apple-touch-icon.png', 180, 0, 1],
-  ['icon-192.png', 192, TILE_RX, 1],
-  ['icon-512.png', 512, TILE_RX, 1],
-  ['icon-maskable-512.png', 512, 0, 0.62],
+  ['favicon-32.png', 32, tab(32)],
+  ['apple-touch-icon.png', 180, home(180, 0)],
+  ['icon-192.png', 192, home(192, TILE_RX)],
+  ['icon-512.png', 512, home(512, TILE_RX)],
+  ['icon-maskable-512.png', 512, home(512, 0)],
 ];
 
 const pngSize = (buf) => {
@@ -78,14 +80,14 @@ const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable
 try {
   if (!OG) {
     const files = [];
-    // the favicon: the favicon's own size is 64 units; no width or height attribute, as before
-    const fav = svg(64, TILE_RX, 1).replace(' width="64" height="64"', '');
+    // the favicon: it has no size of its own, a browser gives it one
+    const fav = tab(MARK_SIZE).replace(` width="${MARK_SIZE}" height="${MARK_SIZE}"`, '');
     files.push(['favicon.svg', Buffer.from(fav + '\n', 'utf8')]);
     let total = 0;
-    for (const [name, size, rx, scale] of PNGS) {
+    for (const [name, size, drawing] of PNGS) {
       const ctx = await browser.newContext({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
-      await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">${svg(size, rx, scale)}</body></html>`);
+      await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">${drawing}</body></html>`);
       const buf = await page.screenshot({ omitBackground: true, type: 'png', clip: { x: 0, y: 0, width: size, height: size } });
       await ctx.close();
       report(name, buf, [size, size]);
@@ -111,19 +113,19 @@ try {
       hairline: 'rgba(30, 50, 90, 0.30)',
     };
     await page.evaluate(
-      ({ markSvg, card, colours }) => {
+      ({ mark, card, colours }) => {
         const el = document.createElement('div');
         el.id = 'og-card';
         el.setAttribute('style',
           `position:absolute;left:48px;bottom:48px;z-index:99999;display:flex;align-items:center;gap:28px;padding:28px 40px 28px 28px;` +
           `background:${card.plate};border:1px solid ${card.hairline};border-radius:12px;`);
         el.innerHTML =
-          `<div style="width:96px;height:96px;flex:none">${markSvg}</div>` +
+          `<div style="width:96px;height:96px;flex:none">${mark}</div>` +
           `<div><div style="font:700 64px/1.05 'Source Serif 4 Variable','Source Serif 4','Iowan Old Style','Palatino Linotype',Georgia,serif;color:${colours.navy}">Commodity Flows Atlas</div>` +
           `<div style="margin-top:10px;font:400 26px/1.25 'Inter Tight Variable','Inter Tight',system-ui,sans-serif;color:${colours.ink2}">Raw materials, trade routes, freight and chokepoints on one map</div></div>`;
         document.body.appendChild(el);
       },
-      { markSvg: svg(96, TILE_RX, 1), card, colours: { navy: UI.navy, ink2: UI.ink2 } },
+      { mark: svg(96, markSvg(BRAND)), card, colours: { navy: UI.navy, ink2: UI.ink2 } },
     );
     await page.evaluate(async () => {
       await document.fonts.load("700 64px 'Source Serif 4 Variable'");

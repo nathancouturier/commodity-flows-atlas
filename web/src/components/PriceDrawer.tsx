@@ -4,12 +4,16 @@
  * "14 Mar 2008"), key stats for the visible window and toggleable, clickable freight-event markers.
  * Every number carries its date and source.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { commodity, priceDrawer, priceSeries, priceView, select } from '../lib/store';
 import { commodityMeta, load, sourceLabel, sources } from '../lib/data';
 import { withoutCredit } from '../lib/credit';
 import { focusIdle, focusWhenVisible, keyboardActivated, takePageFocus } from '../lib/pageFocus';
 import { holdsOwnEscape, restoreFocus } from '../lib/focusOpeners';
+import { canPlay, playOnce } from '../lib/playOnce';
+import { PRICE_LINE_MS, countText, lineShare, priceAtShare } from '../lib/priceLine';
 import { canLog } from '../lib/logAxis';
 import { priceChartName } from '../lib/chartText';
 import { FAMILY_COLOR, TOUCH } from '../lib/format';
@@ -194,6 +198,8 @@ export function PriceDrawer() {
   const [rangeTick, setRangeTick] = useState(0);
   const rootRef = useRef<HTMLElement>(null);
   const reqKey = req?.nonce ?? 0;
+  // the last request whose series are the ones chosen now
+  const appliedReq = useRef(0);
 
   if (open && !everOpen) setEverOpen(true);
 
@@ -203,6 +209,7 @@ export function PriceDrawer() {
     let alive = true;
     loadPriceIndex().then(() => {
       if (!alive) return;
+      appliedReq.current = reqKey;
       const cur = priceSeries.peek();
       const k = req.commodity ?? commodity.peek();
       let next = cur;
@@ -657,6 +664,36 @@ export function PriceDrawer() {
     return m;
   }, [events, byAlert, showEvents, lookup, merged, xMin, xMax, data, colors]);
 
+  // ---- the price line: each time the window opens, once, the curves are drawn from left to right (lib/priceLine.ts). It waits for the chart of
+  // the series that the request names; a period, a scale or a series that is changed later draws nothing again, and a chart that is built
+  // again meanwhile goes on where the clock is
+  const lineDue = useRef(false);
+  const chartOf = useRef<number[] | null>(null);
+  const stopLine = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    lineDue.current = open;
+    if (!open) stopLine.current?.();
+  }, [open]);
+  const playLine = () => {
+    if (!lineDue.current || appliedReq.current !== reqKey) return;
+    const waits = loadIds.length > 0 && (!merged || chartOf.current !== merged.x || loaded.map((d) => d.meta.id).join() !== loadIds.join());
+    if (waits) return;
+    lineDue.current = false;
+    // a window without a series has no curve
+    if (!merged || !canPlay()) return;
+    drawnShare.value = 0;
+    stopLine.current = playOnce({
+      ms: PRICE_LINE_MS,
+      draw: (at) => {
+        drawnShare.value = lineShare(at);
+      },
+      end: () => {
+        drawnShare.value = 1;
+      },
+    });
+  };
+  useLayoutEffect(playLine);
+
   // ---- chart height follows its box
   useEffect(() => {
     const el = chartBox.current;
@@ -1068,6 +1105,11 @@ export function PriceDrawer() {
                   summary={false}
                   logY={logOn}
                   axisLabels={axisLabels}
+                  drawn={drawnShare}
+                  onBuilt={(x) => {
+                    chartOf.current = x;
+                    playLine();
+                  }}
                   ariaLabel={priceChartName({
                     series: data.map((d, i) => ({ name: d.meta.name, unit: d.meta.unit, role: roles[i] as 'own' | 'index' | 'off' })),
                     real: realOn,
@@ -1179,7 +1221,7 @@ export function PriceDrawer() {
                   </div>
                   {stats && fs && (
                     <div class="pd-tiles">
-                      <Tile label="Last" value={fmtSeriesValue(fs.meta, stats.last.v)} unit={fs.meta.unit} sub={stats.last.d} />
+                      <Tile label="Last" value={<LastPrice d={fs} win={win} last={stats.last.v} />} unit={fs.meta.unit} sub={stats.last.d} />
                       <Tile
                         label="Change"
                         value={stats.change == null ? '—' : fmtPct(stats.change)}
@@ -1225,7 +1267,7 @@ export function PriceDrawer() {
                         {st ? (
                           <div class="pd-st-g">
                             <span>
-                              <b class="num">{fmtSeriesValue(d.meta, st.last.v)}</b>
+                              <b class="num"><LastPrice d={d} win={win} last={st.last.v} /></b>
                               <small>{st.last.d}</small>
                             </span>
                             <span>
@@ -1718,7 +1760,27 @@ function BasisBlock({ data, colors, avg }: { data: LoadedSeries[]; colors: strin
   );
 }
 
-function Tile(props: { label: string; value: string; unit?: string; sub: string; tone?: 'up' | 'down'; title?: string; wide?: boolean }) {
+/** The share of the plot on which the curves are drawn at the moment: 1 but for the second after the window has opened. */
+const drawnShare = signal(1);
+
+/**
+ * The last price of a series in view. While the curves are being drawn, the price at the end of its own curve stands in its place; the last
+ * price keeps its width from the first moment, so that nothing moves, and is the only one that assistive technology reads.
+ */
+function LastPrice({ d, win, last }: { d: LoadedSeries; win: Win | null; last: number }) {
+  const share = drawnShare.value;
+  const text = fmtSeriesValue(d.meta, last);
+  const price = share < 1 && win ? priceAtShare(d, win, share) : null;
+  if (price == null) return <>{text}</>;
+  return (
+    <span class="pd-count">
+      <span>{text}</span>
+      <span aria-hidden="true">{countText(text, price)}</span>
+    </span>
+  );
+}
+
+function Tile(props: { label: string; value: ComponentChildren; unit?: string; sub: string; tone?: 'up' | 'down'; title?: string; wide?: boolean }) {
   return (
     <div class={props.wide ? 'pd-tile pd-tile-wide' : 'pd-tile'} title={props.title}>
       <div class="pd-tile-l">{props.label}</div>
