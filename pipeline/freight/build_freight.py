@@ -659,9 +659,9 @@ ROUTE_PORTS = {
     "S9_63": ("BRSSZ", "NLRTM"), "S15_63": ("ZARCB", "CNTAO"),
     # partial overrides (None = use the port matched from the route definition)
     "uspnw-asia-grain": ("USKAM", None), "brazil-china-vloc-iron-ore": ("BRPMA", "CNNGB"), "TD34": ("OMMFH", None),
-    # TD6 loads at the CPC terminal, not at the port of Novorossiysk; Kaarsto, Port Jerome and "the Thames" (TC26, TD31,
-    # TC25) are not in the port table: the notes name the port drawn instead
-    "TD6": ("KZCPC", None), "TC26": ("NOSVG", None), "TD31": ("FRLEH", None), "TC25": (None, "GBTIL"),
+    # TD6 loads at the CPC terminal, not at the port of Novorossiysk; the table writes Kaarsto (TC26) as Karsto; Port Jerome and "the Thames"
+    # (TD31, TC25) are not in the port table: the notes name the port drawn instead
+    "TD6": ("KZCPC", None), "TC26": ("NOKAR", None), "TD31": ("FRLEH", None), "TC25": (None, "GBTIL"),
 }
 
 # Route port names the name match resolves to another place (Portland, Oregon is not Portland, Maine; Huelva is not
@@ -807,7 +807,8 @@ def corridor_groups(c):
 
 def finder_pair(cor, pairs, a, b):
     """The largest recorded seaborne pair of a corridor, as the Route finder runs it, when its ports are not the route's own
-    (`a`, `b`: port codes): the route page and the finder then give two distances, and the page says why."""
+    (`a`, `b`: port codes): the route page and the finder then give two distances, and the page says why. An end whose port is
+    not known has a null name (the page then names the country)."""
     best = None
     for c in cor:
         for g in corridor_groups(c):
@@ -821,7 +822,8 @@ def finder_pair(cor, pairs, a, b):
     lo, di = p["ports"][r["load"]], p["ports"][r["dis"]]
     if (lo[0], di[0]) == (a, b):
         return None
-    return {"g": g, "o": r["o"], "d": r["d"], "mt": round(r["t"], 1), "y": p["y"], "from": lo[1], "to": di[1], "nm": r["nm"]}
+    name = lambda row: None if P.is_unknown(row[0]) else row[1]  # noqa: E731
+    return {"g": g, "o": r["o"], "d": r["d"], "mt": round(r["t"], 1), "y": p["y"], "from": name(lo), "to": name(di), "nm": r["nm"]}
 
 
 def cargo_names(g):
@@ -830,18 +832,25 @@ def cargo_names(g):
     return GR.CARGO_NAME.get(g) or what[0].upper() + what[1:], what
 
 
+# first words that ports of one country share: a name is not found by them alone ("Ras Tanura" is not Ras Al-Khair)
+COMMON_FIRST_WORDS = {"ras", "port", "point", "puerto", "mina", "new", "san", "santa", "saint", "st", "ust", "north", "south", "east", "west", "el", "la", "anchorage"}
+
+
 def find_port(name, iso3, group):
     """Match a port name from the route definitions to the port table; fall back to the country gateway."""
     if (name, iso3) in PORT_CODE:
         return PORT_CODE[(name, iso3)]
     a2 = BL.A2.get(iso3)
     n = name.lower().replace("ã", "a").replace("é", "e")
-    for code, (pn, c, x, y) in P.MANUAL.items():
-        # a terminal named for its cargo is not the port that its name mentions for another cargo ("Qingdao" is not
-        # the Dongjiakou LNG terminal on the Qingdao coast: it is the port the Route finder uses for ore, coal and grain)
-        if "lng" in pn.lower() and group != "lng":
-            continue
-        if c == iso3 and (n in pn.lower() or pn.lower().split(" ")[0] in n):
+    # a terminal named for its cargo is not the port that its name mentions for another cargo ("Qingdao" is not
+    # the Dongjiakou LNG terminal on the Qingdao coast: it is the port the Route finder uses for ore, coal and grain)
+    manual = [(code, pn.lower()) for code, (pn, c, x, y) in P.MANUAL.items() if c == iso3 and ("lng" not in pn.lower() or group == "lng")]
+    for code, pn in manual:
+        if pn == n:
+            return code
+    for code, pn in manual:
+        first = pn.split(" ")[0]
+        if n in pn or (first in n and first not in COMMON_FIRST_WORDS):
             return code
     best = None
     for code, (pn, _) in P._sr.items():

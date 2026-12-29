@@ -1151,24 +1151,6 @@
    "pilot": "Yes",
    "tideRes": "Yes"
   },
-  "helsinki": {
-   "n": 28190,
-   "name": "Helsinki",
-   "lc": "FIHEL",
-   "by": "code",
-   "km": 4.9,
-   "size": "Large",
-   "type": "Coastal (Breakwater)",
-   "tide": 1,
-   "chan": 7.9,
-   "anch": 11,
-   "pier": 3.4,
-   "oil": 9.4,
-   "loa": 315.7,
-   "beam": 37.6,
-   "pilot": "Yes",
-   "tideRes": "No"
-  },
   "hong-kong": {
    "n": 57840,
    "name": "Hong Kong",
@@ -2271,23 +2253,6 @@
    "pilot": "Yes",
    "tideRes": "No"
   },
-  "pointe-noire": {
-   "n": 46470,
-   "name": "Pointe Noire",
-   "lc": "CGPNR",
-   "by": "code",
-   "km": 0.4,
-   "size": "Small",
-   "type": "Coastal (Breakwater)",
-   "tide": 1.3,
-   "chan": 11.5,
-   "anch": 14,
-   "loa": 366.5,
-   "beam": 51.2,
-   "draft": 16,
-   "pilot": "Yes",
-   "tideRes": "No"
-  },
   "pontianak": {
    "n": 51941,
    "name": "Pontianak",
@@ -2718,21 +2683,6 @@
    "draft": 6,
    "pilot": "Yes"
   },
-  "samsun": {
-   "n": 44450,
-   "name": "Samsun",
-   "lc": "TRSSX",
-   "by": "code",
-   "km": 7,
-   "size": "Large",
-   "type": "Coastal (Breakwater)",
-   "tide": 1,
-   "chan": 11,
-   "anch": 23.2,
-   "pier": 4.9,
-   "pilot": "Yes",
-   "tideRes": "No"
-  },
   "san-lorenzo": {
    "n": 13610,
    "name": "San Lorenzo",
@@ -2917,22 +2867,6 @@
    "chan": 15.5,
    "anch": 17.1,
    "pier": 9.4,
-   "pilot": "Yes",
-   "tideRes": "No"
-  },
-  "southampton": {
-   "n": 35580,
-   "name": "Southampton",
-   "lc": "GBSOU",
-   "by": "code",
-   "km": 2.1,
-   "size": "Large",
-   "type": "River (Basins)",
-   "tide": 5,
-   "chan": 12.5,
-   "anch": 21.6,
-   "pier": 14,
-   "oil": 12.5,
    "pilot": "Yes",
    "tideRes": "No"
   },
@@ -3155,24 +3089,6 @@
    "anch": 7.9,
    "pier": 11,
    "oil": 9.4,
-   "pilot": "Yes",
-   "tideRes": "No"
-  },
-  "thevenard": {
-   "n": 54410,
-   "name": "Thevenard",
-   "lc": "AUTHE",
-   "by": "code",
-   "km": 2,
-   "size": "Small",
-   "type": "Coastal (Natural)",
-   "tide": 1,
-   "chan": 7.9,
-   "anch": 6.4,
-   "pier": 9.4,
-   "loa": 190,
-   "beam": 32.2,
-   "draft": 9.3,
    "pilot": "Yes",
    "tideRes": "No"
   },

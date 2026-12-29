@@ -32,7 +32,7 @@ const base = () => ({
     world: [1, 2],
     ports: {
       AAAAA: { id: 'AAAAA', name: 'A', c: 'AUS', at: [0, 0], zone: 'z', s: 'wikipedia', url: 'https://example.org' },
-      BBBBB: { id: 'BBBBB', name: 'B', c: 'CHN', at: [1, 1], zone: null, s: null },
+      BBBBB: { id: 'BBBBB', name: 'B', c: 'CHN', at: [1, 1], zone: null, s: 'wikipedia', url: 'https://example.org' },
     },
     lanes: [
       {
@@ -186,6 +186,81 @@ rejects('a lane without a set once the pairs table exists', (d) => delete d.lane
 rejects('a main lane under the floor of its group', (d) => (d.lane.lanes[0].flow.v = 0.01), 'floor');
 rejects('a portBasis outside its list', (d) => (d.lane.lanes[0].portBasis = 'guess'), 'portBasis "guess"');
 rejects('a portRule on a lane whose ports are not an open choice', (d) => ((d.lane.lanes[0].portBasis = 'single'), (d.lane.lanes[0].portRule = true)), 'portRule');
+// ---- the source of a port, an end whose port is not known, and the shares of the customs districts (block 7)
+const UNKNOWN = { id: '?CCCCC', name: 'Port not known', c: 'AUS', at: [130, -12], zone: null, basis: 'port not known', s: null, unknown: true };
+const withUnknown = (over = {}) => (d) => {
+  d.lane.ports['?CCCCC'] = { ...UNKNOWN, ...over };
+  d.lane.lanes[0].load = ['?CCCCC'];
+  d.pairs.bases = ['page names the cargo', 'port not known'];
+  d.pairs.ports.push(['?CCCCC', 'Port not known', 'AUS', null, 1, null]);
+};
+test('an end whose port is not known passes, in the lane file and in the pairs file', () => {
+  const { errors, status } = run(withUnknown());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a named port with no source page', (d) => (d.lane.ports.AAAAA.s = null), 'no source page');
+rejects('a port that is not known and has a name', withUnknown({ name: 'Darwin' }), 'do not say the same');
+rejects('a port that is not known without the mark "unknown"', (d) => { withUnknown()(d); delete d.lane.ports['?CCCCC'].unknown; }, 'do not say the same');
+rejects('a port that is not known with a source', withUnknown({ s: 'wikipedia', url: 'https://en.wikipedia.org/wiki/Darwin' }), 'has no source and no zone');
+rejects('a named port whose basis is "port not known"', (d) => (d.lane.ports.AAAAA.basis = 'port not known'), 'do not say the same');
+rejects('a pairs port that is not known and has a name', (d) => { withUnknown()(d); d.pairs.ports.at(-1)[1] = 'Darwin'; }, 'do not say the same');
+rejects('a pairs port that is not known and has a zone', (d) => { withUnknown()(d); d.pairs.ports.at(-1)[3] = 'n-australia'; }, 'has no zone');
+rejects('a pairs port that is not known with the basis of a page', (d) => { withUnknown()(d); d.pairs.ports.at(-1)[4] = 0; }, 'its port is not known');
+rejects('a named pairs port with the basis "port not known"', (d) => { withUnknown()(d); d.pairs.ports[0][4] = 1; }, 'it is named');
+test('a port whose page was read in another month than the file says carries that month', () => {
+  const { errors } = run((d) => (d.lane.ports.AAAAA.read = '2031-02'));
+  assert.deepEqual(errors, []);
+});
+// a port that loads some lanes of a file and discharges others: one record for each role where the two are not the same
+const PAGE = { basis: 'page names the cargo', s: 'wikipedia', url: 'https://example.org' };
+const bothEnds = (change = () => {}) => (d) => {
+  const p = d.lane.ports.AAAAA;
+  Object.assign(p, PAGE, { basis: 'page names the cargo in the other direction' });
+  p.as = { load: { ...PAGE }, discharge: { ...PAGE, basis: p.basis } };
+  change(p);
+};
+test('a port of both ends passes with the page and the basis of each role', () => {
+  const { errors, status } = run(bothEnds());
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a port of both ends with the record of one role only', bothEnds((p) => delete p.as.load), 'is not one record for "load" and one for "discharge"');
+rejects('a port of both ends whose two records are the same', bothEnds((p) => (p.as.load = p.as.discharge)), 'gives the same record twice');
+rejects('a role with no source page', bothEnds((p) => (p.as.load.s = null)), 'no source page');
+rejects('a role with the basis of an unknown port', bothEnds((p) => (p.as.load.basis = 'port not known')), 'is not one of a named port');
+rejects('a port whose own record is the one of neither role', bothEnds((p) => (p.basis = 'general port of the country')), 'neither the one of "load" nor the one of "discharge"');
+rejects('a reading month that is not a month', (d) => (d.lane.ports.AAAAA.read = 'December 2026'), 'is not a month');
+rejects('a reading month that repeats the one of the file', (d) => (d.lane.ports.AAAAA.read = d.lane.portsRead), 'other than the file');
+const through = (basis) => (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS', s: 'wikipedia', url: 'https://example.org', ...(basis ? { basis } : {}) });
+rejects('a transit port without its basis', through(), "the transit port's basis \"undefined\" is not one of a named port");
+rejects('a transit port with the basis of an unknown port', through('port not known'), "the transit port's basis \"port not known\" is not one of a named port");
+rejects('a transit port whose reading month is not a month', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS', s: 'wikipedia', read: '2026' }), 'the transit port\'s read "2026" is not a month');
+rejects('a transit port that repeats the reading month of the file', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS', s: 'wikipedia', read: d.lane.portsRead }), 'other than the file');
+const measured = (w, opts = []) => (d) => {
+  const l = d.lane.lanes[0];
+  delete l.portRule;
+  Object.assign(l, { portBasis: 'measured', w, wSrc: { s: 'census', y: 2024 }, opts: opts.map((x) => ({ load: 'BBBBB', discharge: l.discharge[0], nm: 100, days: 1, via: [], w: x })) });
+  if (!opts.length) delete l.opts;
+  d.sources = [...(d.sources ?? []), { id: 'census', name: 'Census' }];
+};
+const measuredErrors = (mutate) => run(mutate).errors.filter((e) => /measured lane|shares of its loading|w and wSrc/.test(e));
+test('a measured lane: one loading port with half of the trade or more, or two with their shares, the largest first', () => {
+  for (const [w, opts] of [[0.5, []], [1, []], [0.47, [0.35]], [0.4, [0.4]]]) assert.deepEqual(measuredErrors(measured(w, opts)), [], `${w} ${opts}`);
+  for (const [w, opts, text] of [[0.47, [], 'half of the trade'], [0.6, [0.3], 'half of the trade'], [0.3, [0.4], 'the largest first'], [undefined, [], 'needs the share'], [0.4, [null], 'needs the share'], [0, [], 'needs the share']])
+    assert.ok(measuredErrors(measured(w, opts)).some((e) => e.includes(text)), `${w} ${opts}: ${text}`);
+});
+test('a measured lane with a second port of discharge: the option of the same loading port has no share, and the order of the two loading ports is that of the file', () => {
+  const second = (d) => {
+    measured(0.42, [0.41])(d);
+    const l = d.lane.lanes[0];
+    l.opts.push({ load: l.load[0], discharge: 'BBBBB', nm: 100, days: 1, via: [], w: null });
+  };
+  assert.deepEqual(measuredErrors(second), []);
+});
+rejects('a measured lane that does not name its statistic', (d) => { measured(0.8)(d); delete d.lane.lanes[0].wSrc; }, 'names the statistic');
+rejects('a measured lane whose statistic is not in the registry', (d) => { measured(0.8)(d); d.lane.lanes[0].wSrc.s = 'nowhere'; }, 'names the statistic');
+rejects('a share on a lane that is not measured', (d) => (d.lane.lanes[0].w = 0.7), 'go with portBasis "measured"');
 rejects('a portRule that is not true', (d) => (d.lane.lanes[0].portRule = false), 'portRule');
 test('a portRule on an open lane is valid', () => {
   const { errors } = run((d) => (d.lane.lanes[0].portRule = true));
@@ -215,7 +290,7 @@ test('a lane port basis from ports.py passes', () => {
   assert.deepEqual(errors, []);
 });
 test('notes and a port basis that are well formed pass', () => {
-  const { errors } = run((d) => ((d.pairs.bases = ['nearest seaport']), (d.pairs.ports[0][4] = 0), (d.pairs.notes = { 'AUS-CHN': 'Atlas estimate: x' })));
+  const { errors } = run((d) => ((d.pairs.bases = ['general port of the country']), (d.pairs.ports[0][4] = 0), (d.pairs.notes = { 'AUS-CHN': 'Atlas estimate: x' })));
   assert.deepEqual(errors, []);
 });
 // ---- the river leg of a port up a river (package FNCE) and the basis "page names the plant, not the cargo"
@@ -328,6 +403,19 @@ rejects('a hand-written route with a gen- id', withRoutes((d) => d.routes.push({
 rejects("a generated route with a distance that is not its pair's", withRoutes((d) => (d.routes[0].distanceNm = 90)), 'largest pair');
 rejects("a generated route with a class that is not its pair's", withRoutes((d) => (d.routes[0].vclass = 'vlcc')), 'vessel class vlcc');
 rejects('a generated route with other ports', withRoutes((d) => (d.routes[0].to.ports = ['C'])), 'ports are not those');
+// an end of its largest pair that no page names a port for (block 7) has no port on the route either
+const routeFromUnknown = (ports) => withRoutes((d) => {
+  const row = d.pairs.rows.find((r) => r[d.pairs.cols.indexOf('o')] === 'AUS' && r[d.pairs.cols.indexOf('d')] === 'CHN');
+  d.pairs.bases = ['page names the cargo', 'port not known'];
+  d.pairs.ports[row[d.pairs.cols.indexOf('load')]] = ['?AAAAA', 'Port not known', 'AUS', null, 1, null];
+  d.routes[0].from.ports = ports;
+});
+test('a generated route from an end whose port is not known gives no port there', () => {
+  const { errors, status } = run(routeFromUnknown([]));
+  assert.deepEqual(errors, []);
+  assert.equal(status, 0);
+});
+rejects('a generated route that prints "Port not known" as the name of a port', routeFromUnknown(['Port not known']), 'ports are not those');
 rejects('a corridor entry without a customs group', withRoutes((d) => delete d.routes[0].corridor[0].g), 'names its customs group');
 rejects('a corridor entry with neither g nor gs', withRoutes((d) => d.routes.push({ id: 'hand', benchmark: false, s: 'atlas', via: [], corridor: [{ k: 'copper', o: ['AUS'], d: ['CHN'] }] })), 'neither a customs group');
 test('a hand-written corridor entry with gs passes', () => {

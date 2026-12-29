@@ -134,7 +134,7 @@ class FoodGateways(unittest.TestCase):
             self.assertNotIn(r[0], ENERGY_TERMINALS, f"{iso}: {r[0]} is an oil, gas or ore terminal")
 
     def test_g01_principal_discharge_of_priority_countries(self):
-        """Each country of point 4 either has a sourced food discharge gateway or is listed as not committed."""
+        """Each country of point 4 has a sourced food discharge gateway, here or in port_pages.py, and none at an energy terminal."""
         for iso in PRIORITY_DISCHARGE:
             if iso in self.food.G:
                 found = [principal(self.food, iso, f, {"discharge", "both"}) for f in ("grain", "fert", "vegoil", "box")]
@@ -142,7 +142,9 @@ class FoodGateways(unittest.TestCase):
                 for code in found:
                     self.assertNotIn(code, ENERGY_TERMINALS, iso)
             else:
-                self.assertIn(iso, self.food.UNSOURCED, f"{iso} has neither rows nor an entry in UNSOURCED")
+                codes = {r.code for r in ports.G.get(iso, ()) if r.role in ("discharge", "both") and r.families & ({"general", "grain", "fert", "vegoil", "box"} | set(FOOD_GROUPS))}
+                self.assertTrue(codes, f"{iso} has no page row for food")
+                self.assertFalse(codes & set(ENERGY_TERMINALS), iso)
 
     def test_g01_saudi_food_goes_to_the_red_sea_first(self):
         # The corn "through Hormuz" estimate of the audit came from Saudi grain sent to Ras Tanura. The Jeddah page
@@ -151,7 +153,6 @@ class FoodGateways(unittest.TestCase):
         self.assertEqual(principal(self.food, "SAU", "box", {"discharge", "both"}), "SAJED")
         for fam in ("grain", "vegoil", "fert"):
             self.assertIsNone(principal(self.food, "SAU", fam, {"discharge", "both"}), fam)
-            self.assertIn("SAU", self.food.UNSOURCED)
 
     def test_g01_pinned_principals(self):
         pins = [
@@ -188,7 +189,7 @@ class FoodGateways(unittest.TestCase):
 
     # ------------------------------------------------------------------ coverage of the largest traders
     def test_coverage_of_the_largest_traders(self):
-        """Every one of the 40 largest importers and exporters is covered, or listed in UNSOURCED with its candidates."""
+        """Every one of the 40 largest importers and exporters has a row of a page read, here or in another module."""
         import pandas as pd
         df = pd.read_csv(os.path.join(ROOT, "pipeline", "cache", "baci_flows.csv.gz"))
         d = df[(df["year"] == df["year"].max()) & df["group"].isin(FOOD_GROUPS + ["steel", "copper-refined", "aluminium",
@@ -196,11 +197,10 @@ class FoodGateways(unittest.TestCase):
         tot = d.groupby("d")["t"].sum().add(d.groupby("o")["t"].sum(), fill_value=0)
         top = [c for c in tot.sort_values(ascending=False).index if c in self.a2][:40]
         self.assertEqual(len(top), 40)
-        missing = [c for c in top if c not in self.food.G and c not in self.food.UNSOURCED]
-        self.assertEqual(missing, [], "countries with neither rows nor an UNSOURCED entry")
-        for iso, why in self.food.UNSOURCED.items():  # a country with rows is listed for the families it still lacks
-            self.assertIn(iso, self.a2, iso)
-            self.assertTrue(why and why.strip(), iso)
+        _, coastal, _ = ports._load_countries()
+        cargo = {"general", "grain", "sugar", "vegoil", "fert", "box"} | set(FOOD_GROUPS) | {"steel", "copper-refined", "aluminium", "coffee", "cocoa", "cotton"}
+        missing = [c for c in top if c in coastal and not any(r.families & cargo for r in ports.G.get(c, ()))]
+        self.assertEqual(missing, [], "countries with a coast and no row for these cargoes")
         self.assertGreaterEqual(len(self.food.G), 30, "number of countries with sourced rows")
 
     # ------------------------------------------------------------------ G11 and G01 against the loader of package E4b
@@ -227,9 +227,9 @@ class FoodGateways(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(ports, "assign"), "the loader of package E4b (ports.assign) has not landed")
     def test_g11_countries_without_rows_keep_the_legacy_port(self):
-        """Not committed is not hidden: the countries of UNSOURCED still answer from the legacy table, except where
-        it gives an oil, gas or ore terminal (Arzew, Basrah Oil Terminal): then the nearest seaport answers."""
-        for iso in self.food.UNSOURCED:
+        """A country without a row of a page answers from the legacy table, except where it gives an oil, gas or ore terminal: then the
+        nearest seaport answers. Both are published as "port not known" (test_ports.py)."""
+        for iso in ports.LEGACY_P:
             if iso in ports.G:
                 continue
             legacy = ports._legacy(iso, "wheat")
@@ -271,10 +271,10 @@ class FoodGateways(unittest.TestCase):
         # a family that no page names stays off the rows
         for iso, fam in (("PHL", "vegoil"), ("OMN", "fert"), ("JOR", "fert"), ("JOR", "potash"), ("NLD", "grain")):
             self.assertIsNone(principal(self.food, iso, fam, {"discharge", "both", "load"}), f"{iso} {fam}")
-        # Jordan: phosphate rock is on the row, DAP and potash keep the legacy port and say so
-        self.assertEqual(ports.basis_of("JOR", "phosphate-rock", "load", "JOAQB"), ports.BASIS_PAGE)
-        self.assertEqual(ports.basis_of("JOR", "potash", "load", "JOAQB"), ports.BASIS_LEGACY)
-        self.assertEqual(ports.basis_of("JOR", "dap", "load", "JOAQB"), ports.BASIS_LEGACY)
+        # Jordan: phosphate rock is on the row; DAP and potash, which it does not name, rest on their producers' own pages, read in December 2026
+        for group, page in (("phosphate-rock", W_AQABA), ("potash", "https://www.arabpotash.com/"), ("dap", "https://www.jpmc.com.jo/")):
+            self.assertEqual(ports.basis_of("JOR", group, "load", "JOAQB"), ports.BASIS_PAGE, group)
+            self.assertTrue(ports.source_of("JOR", group, "load", "JOAQB")[1].startswith(page), group)
 
 
 if __name__ == "__main__":

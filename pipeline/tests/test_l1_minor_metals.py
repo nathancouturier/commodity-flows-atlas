@@ -148,7 +148,9 @@ class Lanes(unittest.TestCase):
     def test_congolese_cobalt_goes_through_dar_es_salaam(self):
         ln = lane("cobalt:COD-CHN")
         self.assertEqual(ln["transit"]["port"], "TZDAR")
-        self.assertEqual(ln["transit"]["url"], "https://en.wikipedia.org/wiki/Port_of_Dar_es_Salaam")
+        # the page of December 2026 names the cobalt on its way there; the page read before named the port and not the cargo
+        self.assertEqual(ln["transit"]["url"], P.TRANSIT["COD"]["cobalt"][2])
+        self.assertIn("cobalt", P.TRANSIT["COD"]["cobalt"][3])
 
     def test_small_groups_keep_their_tonnage(self):
         # review GL1.9: a group under 1 Mt a year is published in kt with 0.1 kt, the unit its commodity page prints
@@ -227,7 +229,7 @@ class ReviewGL1(unittest.TestCase):
         for g in ("wheat", "rice", "sugar"):
             self.assertIsNone(BL.transit_row("PRY", g, "TUR"), g)
         self.assertEqual(P.port("UYNVP")["c"], "URY")
-        self.assertEqual(P.port_meta("UYNVP")["url"], "https://en.wikipedia.org/wiki/Nueva_Palmira")
+        self.assertTrue(P.port_meta("UYNVP")["url"].startswith("https://www.navioslogistics.com/"))  # the operator of the terminals, read in December 2026
         for g in ("soymeal", "soybeans", "corn", "soyoil"):
             self.assertIn("2016", P.TRANSIT["PRY"][g][3], g)
 

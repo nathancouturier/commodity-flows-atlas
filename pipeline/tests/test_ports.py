@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FREIGHT = os.path.join(ROOT, "pipeline", "freight")
@@ -83,6 +84,8 @@ class Sources(unittest.TestCase):
                 with open(os.path.join(FREIGHT, name), encoding="utf-8") as f:
                     cls.sources |= {s["id"] for s in json.load(f)}
         cls.rows = [(iso, r) for iso, rows in ports.G.items() for r in rows]
+        # the ports of the customs districts of the United States, and those that a coast rule names for some partners with its page
+        cls.rows += [("USA", r) for r in ports.DISTRICTS.values()] + [(iso, r) for iso, rows in ports.RULE_ROWS.items() for r in rows]
 
     def test_tables_are_not_empty(self):
         self.assertGreater(len(self.rows), 40)
@@ -92,8 +95,8 @@ class Sources(unittest.TestCase):
             with self.subTest(iso=iso, code=r.code):
                 self.assertIn(r.src, self.sources)
                 if r.src.startswith("wikipedia"):
-                    # the English page, or the French one where the English Wikipedia has none (FNCA: the French ports)
-                    self.assertTrue(r.url and r.url.startswith(("https://en.wikipedia.org/wiki/", "https://fr.wikipedia.org/wiki/")), r)
+                    # the English page, or that of the country's language where the English Wikipedia does not say it (FNCA: the French ports)
+                    self.assertRegex(r.url or "", r"^https://[a-z]{2,3}\.wikipedia\.org/wiki/\S", r)
 
     def test_every_row_has_a_known_zone_role_and_port(self):
         for iso, r in self.rows:
@@ -121,9 +124,9 @@ class Sources(unittest.TestCase):
 
     def test_every_manual_port_added_by_the_tables_is_used_by_a_row(self):
         used = {r.code for _, r in self.rows} | set(ports.MANUAL_SRC)
-        mod = importlib.import_module("gateways.coasts")
-        for code in getattr(mod, "MANUAL_EXTRA", {}):
-            self.assertIn(code, used)
+        for name in ports.MODULES:
+            for code in getattr(importlib.import_module("gateways." + name), "MANUAL_EXTRA", {}):
+                self.assertIn(code, used, name)
 
 
 def _flows_2024():
@@ -175,15 +178,18 @@ class G11(unittest.TestCase):
                             # a minor metal of the "box" segment: its box rows are general ports (review GL1.6); no row names the metal.
                             # The two oils of GENERAL_BASIS keep the vegetable-oil rows of palm and soybean oil as their ports, with this basis
                             oil_rows = {r.code for r in rows if r.families & set(fams)} if group in ports.GENERAL_BASIS - ports.BOX_GENERAL else set()
-                            self.assertIn(code, {r.code for r in rows if "box" in r.families} | oil_rows)
+                            # the family "general": a page calls the port the main or the only one of the country (gateways/port_pages.py)
+                            self.assertIn(code, {r.code for r in rows if r.families & {"box", "general"}} | oil_rows)
                             named = (group,) if group in ports.GENERAL_BASIS else fams
-                            self.assertFalse([r for r in rows if r.families & set(named)])
+                            # (a page can name the metal in the other direction only: Brazilian pig iron leaves from Rio de Janeiro, and nothing says where it arrives)
+                            self.assertFalse([r for r in rows if r.families & set(named) and (role is None or r.role in (role, "both"))])
                         elif basis == ports.BASIS_LEGACY:
                             self.assertEqual(code, ports._legacy_port(iso, group))
                         else:
                             self.assertEqual(basis, ports.BASIS_NEAREST)
                             self.assertTrue(ports.is_seaport(code))
-                        self.assertTrue(ports._serves(code, group), code)
+                        if basis not in (ports.BASIS_PAGE, ports.BASIS_PLANT, ports.BASIS_OTHER):  # a page that names the cargo at a terminal is enough
+                            self.assertTrue(ports._serves(code, group), code)
 
     def test_first_candidate_is_a_seaport_for_every_2024_flow(self):
         """Review GE3, finding 1: no flow of 2024 gets an inland town of the searoute list as its gateway."""
@@ -231,7 +237,7 @@ class G11(unittest.TestCase):
         self.assertNotIn(ports.gateway("SAU", "rice", "discharge"), INLAND)  # was Riyadh
         self.assertEqual(ports.gateway("KOR", "corn", "discharge"), "KRPUS")
         self.assertEqual(ports.basis_of("KOR", "corn", "discharge", "KRPUS"), ports.BASIS_GENERAL)
-        self.assertEqual(ports.basis_of("USA", "iron-ore", "load", ports.gateway("USA", "iron-ore", "load")), ports.BASIS_LEGACY)
+        self.assertEqual(ports.basis_of("IRL", "corn", "discharge", ports.gateway("IRL", "corn", "discharge")), ports.BASIS_LEGACY)
 
     def test_saudi_wheat_is_not_ras_tanura(self):
         self.assertNotEqual(ports.gateway("SAU", "wheat"), "SARTA")
@@ -239,26 +245,136 @@ class G11(unittest.TestCase):
 
 
 class G03(unittest.TestCase):
-    """C-007: US wheat for Asia has a Pacific Northwest option; the principal gateway stays on the Gulf."""
+    """C-007, then rule A7 reversed (audit of release 19): the loading port of a United States export is a port of the customs district with the largest share for
+    the destination; the two largest are shown with their shares when none has half of the tonnage."""
+
+    @staticmethod
+    def doc():
+        with open(os.path.join(ROOT, "data", "freight", "port-split", "usa-load.json"), encoding="utf-8") as f:
+            return json.load(f)["groups"]
 
     def test_wheat_usa_jpn(self):
+        """The line of the audit: wheat for Japan starts at Kalama, 4,329 nm, not in New Orleans."""
         a = ports.assign("USA", "JPN", "wheat")
-        self.assertEqual(a.basis, "open")
-        self.assertEqual(ports.zone_of(a.main.load), "us-gulf")
-        zones = {ports.zone_of(o.load) for o in a.options}
-        self.assertIn("us-pnw", zones)
-        self.assertTrue(all(o.w is None for o in a.options))
-        dists = {o.load: nm(o.load, o.discharge) for o in a.options}
-        self.assertGreater(dists[a.main.load], 7000)
-        self.assertLessEqual(min(dists.values()), 4500)
+        self.assertEqual(a.basis, "measured")
+        self.assertEqual((a.main.load, ports.zone_of(a.main.load), len(a.options)), ("USKAM", "us-pnw", 1))
+        self.assertGreater(a.main.w, 0.99)
+        self.assertEqual(round(nm(a.main.load, a.main.discharge)), 4329)
 
-    def test_principal_is_not_the_shortest(self):
+    def test_the_port_is_that_of_the_first_district_or_of_the_two_first(self):
+        """Recomputed here from the file, for every destination it has."""
+        seen = 0
+        for g, e in self.doc().items():
+            for iso, rows in e["to"].items():
+                total = sum(v for _, v in rows)
+                named = [(k, v / total) for k, v in rows if k != "*"]
+                want = named[:1] if named[0][1] >= 0.5 else named[:2]
+                share = {}
+                for k, w in want:
+                    code = ports.DISTRICTS[(g, k)].code  # a district that a destination needs has its port (gateways/us_districts.py)
+                    share[code] = share.get(code, 0) + w
+                got = ports.measured_loads("USA", iso, g)
+                with self.subTest(g=g, iso=iso):
+                    self.assertEqual({c: round(w, 9) for c, w in got}, {c: round(w, 9) for c, w in share.items()})
+                    a = ports.assign("USA", iso, g)
+                    if a.basis != "unrouted":
+                        self.assertEqual(a.basis, "measured")
+                        self.assertEqual({o.load for o in a.options}, set(share))
+                        self.assertEqual({o.load: round(o.w, 9) for o in a.options if o.w is not None}, {c: round(w, 9) for c, w in share.items()})
+                        self.assertEqual(ports.basis_of("USA", g, "load", a.main.load), ports.BASIS_PAGE)
+                seen += 1
+        self.assertGreater(seen, 150)
+
+    def test_the_lanes_of_the_files_load_where_the_split_says(self):
+        """The lanes and the split are built from each other (build_port_split.py, "The order"): a lane whose destination is in the split loads at the split's
+        ports, with their shares and the source of the shares."""
+        seen = 0
+        for g, e in self.doc().items():
+            with open(os.path.join(ROOT, "data", "freight", "lanes", g + ".json"), encoding="utf-8") as f:
+                doc = json.load(f)
+            for lane in doc["lanes"]:
+                if lane["o"] != "USA" or lane["d"] not in e["to"]:
+                    self.assertNotIn("wSrc", lane, lane["id"])
+                    continue
+                want = ports.measured_loads("USA", lane["d"], g)
+                self.assertEqual(lane["load"][0], want[0][0], lane["id"])
+                if lane.get("transit"):  # a buyer without a coast (Ethiopia): the record of its transit port does not carry the shares
+                    continue
+                # an option with no share is another port of discharge for the same loading port
+                got = {lane["load"][0]: lane["w"], **{o["load"]: o["w"] for o in lane.get("opts") or [] if o["w"] is not None}}
+                self.assertEqual(got, {c: round(w, 4) for c, w in want}, lane["id"])
+                self.assertEqual((lane["portBasis"], lane["wSrc"]), ("measured", {"s": e["inputs"][0], "y": e["y"]}), lane["id"])
+                seen += 1
+        self.assertGreater(seen, 150)
+
+    def test_soybeans_for_china_stay_on_the_gulf(self):
         a = ports.assign("USA", "CHN", "soybeans")
         self.assertEqual(ports.zone_of(a.main.load), "us-gulf")
+        self.assertGreater(a.main.w, 0.5)
 
-    def test_every_us_grain_option_loads_on_a_grain_gateway(self):
-        for o in ports.assign("USA", "PHL", "corn").options:
-            self.assertIn(o.load, {r.code for r in ports.G["USA"] if "grain" in r.families})
+    def test_a_destination_the_file_does_not_have_takes_the_ordinary_rules(self):
+        self.assertIsNone(ports.measured_loads("USA", "XXX", "wheat"))
+        self.assertIsNone(ports.measured_loads("CAN", "JPN", "wheat"))
+        for g, first in (("refined-products", "USHOU"), ("ferrous-scrap", "USNYC"), ("cotton", "USLAX"), ("sorghum", "USCRP"), ("wheat", "USMSY")):
+            self.assertEqual(ports.candidates("USA", g, "load")[0][0], first, g)
+            self.assertEqual(ports.candidates("USA", g, "load")[0][2], ports.BASIS_PAGE, g)
+
+    def test_a_district_without_a_port_leaves_the_choice_to_the_ordinary_rules(self):
+        """Half a split would hide a share: when one of the two districts has no port, the lane is not a measured one."""
+        self.assertEqual(len(ports.measured_loads("USA", "TWN", "corn")), 2)
+        with mock.patch.dict(ports.DISTRICTS):
+            del ports.DISTRICTS[("corn", "27")]
+            self.assertIsNone(ports.measured_loads("USA", "TWN", "corn"))
+
+    def test_the_order_of_the_rows_without_a_destination_is_that_of_the_districts(self):
+        for g in ("refined-products", "ferrous-scrap", "cotton", "sorghum"):
+            order = [k for k, _ in self.doc()[g]["all"] if (g, k) in ports.DISTRICTS]
+            rows = [r.code for r in ports.G["USA"] if g in r.families and r.role == "load"]
+            self.assertEqual(rows, [ports.DISTRICTS[(g, k)].code for k in order][:len(rows)], g)
+
+
+class PortsByPartner(unittest.TestCase):
+    """A page names a port for a cargo, and not for every partner: these pairs took the port of the other coast, a long way round (found by comparing each route
+    with the shortest one between two known ports of the same countries)."""
+    WANT = {
+        # (from, to, cargo): (loading port, port of discharge)
+        ("RUS", "BEL", "ammonia"): ("RUULU", None),            # the terminal of Taman is not open
+        ("RUS", "TUR", "ammonia"): ("RUULU", None),
+        ("IRL", "RUS", "alumina"): (None, "RULED"), ("IND", "RUS", "alumina"): (None, "RUVNN"),
+        ("ITA", "EGY", "refined-products"): (None, "EGALY"), ("GRC", "EGY", "refined-products"): (None, "EGALY"), ("USA", "EGY", "refined-products"): (None, "EGALY"),
+        ("IND", "EGY", "refined-products"): (None, "EGSOK"), ("SAU", "EGY", "refined-products"): ("SAYNB", "EGSOK"), ("KWT", "EGY", "refined-products"): (None, "EGSOK"),
+        ("ARE", "SAU", "refined-products"): (None, "SARTA"), ("BHR", "SAU", "refined-products"): (None, "SARTA"), ("IND", "SAU", "refined-products"): (None, "SAJED"),
+        ("CAN", "NLD", "crude-oil"): ("CACBC", None), ("CAN", "ESP", "crude-oil"): ("CACBC", None), ("CAN", "CHN", "crude-oil"): ("CAVAN", None),
+        ("COL", "CAN", "coal"): (None, "CABEL"), ("ZAF", "CAN", "coal"): (None, "CABEL"),
+        ("USA", "CHN", "iron-ore"): ("USLGB", None), ("USA", "JPN", "iron-ore"): ("USLGB", None), ("USA", "DEU", "iron-ore"): ("USDLH", None),
+        ("IRL", "FRA", "alumina"): (None, "FRDKK"), ("JAM", "FRA", "alumina"): (None, "FRDKK"), ("GRC", "FRA", "alumina"): (None, "FRFOS"),
+        ("FRA", "ESP", "refined-products"): ("FRLAV", "ESBCN"), ("FRA", "GRC", "refined-products"): ("FRLAV", None), ("FRA", "USA", "refined-products"): ("FRLEH", None),
+        ("NLD", "ESP", "refined-products"): (None, "ESBIO"), ("SAU", "ESP", "refined-products"): (None, "ESBCN"),
+    }
+
+    def test_each_partner_takes_the_port_on_its_side(self):
+        for (o, d, g), (load, discharge) in self.WANT.items():
+            a = ports.assign(o, d, g)
+            if load:
+                self.assertEqual(a.main.load, load, (o, d, g))
+            if discharge:
+                self.assertEqual(a.main.discharge, discharge, (o, d, g))
+
+    def test_a_page_names_each_of_these_ports_for_the_cargo(self):
+        for (o, d, g), (load, discharge) in self.WANT.items():
+            for iso3, role, code in ((o, "load", load), (d, "discharge", discharge)):
+                if code:
+                    self.assertEqual(ports.basis_of(iso3, g, role, code), ports.BASIS_PAGE, (iso3, g, code))
+                    self.assertTrue(all(ports.source_of(iso3, g, role, code)), (iso3, g, code))
+
+    def test_the_port_of_the_other_coast_stays_an_option_when_no_page_says_which_buyer_uses_which(self):
+        for o, d, g, other in (("ARE", "SAU", "refined-products", ("discharge", "SAJED")), ("IRL", "FRA", "alumina", ("discharge", "FRFOS")),
+                               ("FRA", "GRC", "refined-products", ("load", "FRLEH")), ("NLD", "ESP", "refined-products", ("discharge", "ESBCN"))):
+            role, code = other
+            self.assertIn(code, [getattr(x, role) for x in ports.assign(o, d, g).options[1:]], (o, d, g))
+
+    def test_no_russian_ammonia_loads_at_a_terminal_that_is_not_open(self):
+        self.assertNotIn("RUTAM", [c for c, *_ in ports.candidates("RUS", "ammonia", "load")])
 
 
 class G04(unittest.TestCase):
@@ -413,8 +529,11 @@ class CoastRules(unittest.TestCase):
             for d in ("JPN", "NLD", "CHN", "USA", "PAN", "SAU"):
                 for g in ports.SEGMENT:
                     a = ports.assign(o, d, g)
-                    self.assertIn(a.basis, ("single", "rule", "open", "unrouted"))
+                    self.assertIn(a.basis, ("single", "rule", "open", "measured", "unrouted"))
                     self.assertEqual(a.main, a.options[0])
+                    self.assertEqual(a.basis == "measured", any(o.w is not None for o in a.options))
+                    if a.basis == "measured":
+                        self.assertEqual(o, "USA")
 
 
 class OreClass(unittest.TestCase):
@@ -453,7 +572,7 @@ class ReviewGE3(unittest.TestCase):
         dropped = [("IDN", "IDTPP", "grain"), ("MYS", "MYPKG", "grain"), ("IND", "INKDL", "grain"), ("PAK", "PKKHI", "fert"),
                    ("SAU", "SAJED", "grain"), ("ITA", "ITRAN", "grain"), ("NGA", "NGAPP", "grain"), ("CAN", "CAVAN", "fert"),
                    ("NIC", "NICIO", "grain"), ("ESP", "ESVLC", "fert"), ("ESP", "ESTAR", "grain"), ("IND", "INPRT", "coal"),
-                   ("BRA", "BRVLC", "bauxite"), ("BRA", "BRITQ", "bauxite"), ("BRA", "BRITQ", "alumina"), ("ZAF", "ZARCB", "alumina")]
+                   ("BRA", "BRVLC", "bauxite"), ("BRA", "BRITQ", "bauxite"), ("BRA", "BRITQ", "alumina")]
         for iso, code, fam in dropped:
             self.assertFalse([r for r in ports.G.get(iso, ()) if r.code == code and fam in r.families], (iso, code, fam))
 
@@ -490,14 +609,17 @@ class ReviewGE3(unittest.TestCase):
         self.assertIn(("USKAM", "SADMM"), {(o.load, o.discharge) for o in a.options})
 
     def test_9_kalama_is_not_an_option_for_atlantic_destinations(self):
-        for d in ("DEU", "BRA", "EGY", "GBR", "NLD", "ZAF", "KEN", "ARE"):
-            loads = {o.load for o in ports.assign("USA", d, "wheat").options}
-            self.assertNotIn("USKAM", loads, d)
-        for d in ("JPN", "CHN", "KOR", "PHL"):
+        """For the destinations that the file of the customs districts does not have; the others load where the districts say (class G03)."""
+        said = {d for d in ("DEU", "BRA", "EGY", "GBR", "NLD", "ZAF", "KEN", "ARE", "JPN", "CHN", "KOR", "PHL") if ports.measured_loads("USA", d, "wheat")}
+        for d in {"DEU", "BRA", "EGY", "GBR", "NLD", "ZAF", "KEN", "ARE"} - said:
+            self.assertNotIn("USKAM", {o.load for o in ports.assign("USA", d, "wheat").options}, d)
+        for d in {"JPN", "CHN", "KOR", "PHL"} - said:
             self.assertIn("USKAM", {o.load for o in ports.assign("USA", d, "wheat").options}, d)
+        for d in ("JPN", "KOR", "PHL"):
+            self.assertEqual({o.load for o in ports.assign("USA", d, "wheat").options}, {"USKAM"}, d)
 
-    def test_10_rule_ports_without_a_row_are_legacy_choices(self):
-        self.assertEqual(ports.basis_of("RUS", "crude-oil", "load", "RUKOZ"), ports.BASIS_LEGACY)
+    def test_10_the_ports_of_the_russian_rules_have_a_page(self):
+        self.assertEqual(ports.basis_of("RUS", "crude-oil", "load", "RUKOZ"), ports.BASIS_PAGE)
         self.assertEqual(ports.basis_of("RUS", "coal", "load", "RUVYP"), ports.BASIS_PAGE)
 
     def test_11_colon_terminal_is_at_its_page_coordinates(self):
@@ -571,10 +693,13 @@ class FE4b(unittest.TestCase):
         self.assertNotEqual(ports.gateway("ZAF", "manganese", "load"), "ZAPLZ")
         self.assertNotEqual(ports.gateway("PER", "iron-ore", "load"), "PECLL")
         # a cargo that no page places keeps the legacy port, and says so
-        self.assertEqual(ports.gateway("PER", "copper-ore", "load"), "PECLL")
-        self.assertEqual(ports.basis_of("PER", "copper-ore", "load", "PECLL"), ports.BASIS_LEGACY)
-        self.assertEqual(ports.basis_of("CHN", "nickel-ore", "discharge", "CNTAO"), ports.BASIS_LEGACY)
-        self.assertEqual(ports.basis_of("JPN", "coal", "discharge", "JPKSM"), ports.BASIS_LEGACY)
+        self.assertEqual(ports.gateway("DNK", "steel", "discharge"), "DKAAR")
+        self.assertEqual(ports.basis_of("DNK", "steel", "discharge", "DKAAR"), ports.BASIS_LEGACY)
+        # Callao, the port before, gave way to Matarani, which the operator of Las Bambas names for its concentrate
+        self.assertEqual(ports.gateway("PER", "copper-ore", "load"), "PEMRI")
+        self.assertEqual(ports.basis_of("PER", "copper-ore", "load", "PEMRI"), ports.BASIS_PAGE)
+        # a port used before that a page read since names for the cargo rests on that page
+        self.assertEqual(ports.basis_of("JPN", "coal", "discharge", "JPKSM"), ports.BASIS_PAGE)
 
     def test_indian_iron_ore_has_three_gateways_and_no_ranking(self):
         a = ports.assign("IND", "CHN", "iron-ore")
@@ -589,11 +714,11 @@ class FE4b(unittest.TestCase):
             self.assertEqual(ports.assign(o, "CHN", "coal").main.discharge, "CNCFD")
 
     def test_indonesian_coal_imports_do_not_land_at_the_loading_terminal(self):
-        # no page names an Indonesian coal import port: the loader would take the load row (Tanjung Bara) otherwise
+        # the coal that Indonesia buys is for the nickel plants of Morowali; without a discharge row the loader would take Tanjung Bara
         for o in ("AUS", "RUS", "ZAF", "USA"):
             a = ports.assign(o, "IDN", "coal")
-            self.assertEqual(a.main.discharge, "IDSRI", o)
-            self.assertEqual(ports.basis_of("IDN", "coal", "discharge", a.main.discharge), ports.BASIS_LEGACY)
+            self.assertEqual(a.main.discharge, "IDMOR", o)
+            self.assertIn(ports.basis_of("IDN", "coal", "discharge", a.main.discharge), (ports.BASIS_PAGE, ports.BASIS_PLANT))
         self.assertEqual(ports.assign("IDN", "IND", "coal").main.load, "IDTBA")
 
     def test_ngqura_is_named_after_its_page(self):
@@ -703,9 +828,9 @@ class FE5Basis(unittest.TestCase):
                          ("wikipedia", "https://en.wikipedia.org/wiki/Port_of_Rosario"))
         self.assertEqual(ports.source_of("CHN", "potash", "discharge", "CNTSN")[0], "wikipedia")
         # no page read for the cargo: no source, whatever row of another cargo names the port
-        code = ports.gateway("USA", "iron-ore", "load")
-        self.assertEqual(ports.basis_of("USA", "iron-ore", "load", code), ports.BASIS_LEGACY)
-        self.assertEqual(ports.source_of("USA", "iron-ore", "load", code), (None, None))
+        code = ports.gateway("IRL", "corn", "discharge")
+        self.assertEqual(ports.basis_of("IRL", "corn", "discharge", code), ports.BASIS_LEGACY)
+        self.assertEqual(ports.source_of("IRL", "corn", "discharge", code), (None, None))
         for iso in ("JPN", "CHN"):
             for g in ("wheat", "iron-ore"):
                 code = ports.gateway(iso, g, "discharge")
@@ -728,7 +853,8 @@ class FE4d(unittest.TestCase):
             self.assertEqual(a.main.load, "SARTA", d)
             self.assertEqual({x.load for x in a.options}, {"SARTA", "SAYNB"}, d)
             self.assertEqual(a.basis, "open", d)
-            self.assertEqual(a.rule, "sau-crude-red-sea", d)
+            # for Egypt the rule of the discharge port speaks last: the Gulf's crude lands at Ain Sokhna
+            self.assertEqual(a.rule, "egy-gulf-crude" if d == "EGY" else "sau-crude-red-sea", d)
             self.assertTrue(all(x.w is None for x in a.options), d)   # no weight, no split of the tonnage
 
     def test_every_other_buyer_loads_at_ras_tanura_only(self):

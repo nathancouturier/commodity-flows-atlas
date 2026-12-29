@@ -322,6 +322,7 @@ def gateway(iso3, group):
 
 
 def port_iso3(code):
+    code = code.removeprefix(P.UNKNOWN_MARK)
     if code in P.MANUAL:
         return P.MANUAL[code][1]
     return ISO3_OF_A2.get(code[:2], code[:2])
@@ -332,35 +333,60 @@ _meta = {}
 
 def port_entry(code, use):
     """A port of the lane file's `ports` table: id, name, country, coordinates, freight zone, and the basis and source
-    for that file's cargo. use: (basis, source id, url) of the roles that use the port in the file, from port_use(); the
-    weakest basis wins, with its source (null when no page was read for the cargo)."""
+    for that file's cargo. use: {role: {whether as a transit port: (basis, source id, url, month read) of the ends that use the port}}, from add_use(); the
+    weakest basis wins, with its source, and the month its page was read when it is not the file's `portsRead`. The ends of the port's own country go before
+    those of a landlocked neighbour, whose page stands on the lane itself (`transit`). A port that loads some lanes of the file and
+    discharges others has one record in `as` for each role where the two are not the same, and the pages print the one of the end they name (a coal port of
+    the United States read "page names this cargo in the other direction" under Load, because other lanes land coal there). An end with no page
+    (ports.public_code) is no port the atlas can name: `unknown`, with the point the line is drawn to and no source."""
     if code not in _meta:
         _meta[code] = P.port_meta(code)
     m = _meta[code]
     p = P.port(code)
-    basis, src, url = max(use, key=lambda u: (BASIS_RANK[u[0]], u[1] or "", u[2] or ""))  # same pick on every run
-    out = {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": m.get("zone"), "basis": basis, "s": src}
-    if url:
-        out["url"] = url
+    if P.is_unknown(code):
+        return {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": None, "basis": P.BASIS_UNKNOWN, "s": None, "unknown": True}
+    weakest = lambda us: max(us, key=lambda u: (BASIS_RANK[u[0]], *(x or "" for x in u[1:])))  # noqa: E731  # same pick on every run
+    page = lambda u: {"basis": u[0], "s": u[1], **({"url": u[2]} if u[2] else {}), **({"read": u[3]} if u[3] else {})}  # noqa: E731
+    by_role = {role: weakest(ends.get(False) or ends[True]) for role, ends in use.items()}
+    out = {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": m.get("zone"), **page(weakest(by_role.values()))}
+    if len(set(by_role.values())) > 1:
+        out["as"] = {role: page(by_role[role]) for role in ("load", "discharge")}
     river = RL.public(code, p["name"])
     if river:  # a port up a river: the distance of every lane through it includes the leg (river_legs.py)
         out["river"] = river
     return out
 
 
-BASIS_RANK = {b: i for i, b in enumerate(P.BASES)}  # strongest first
+BASIS_RANK = {b: i for i, b in enumerate(P.PUBLIC_BASES)}  # strongest first
+
+
+def transit_row_at(iso3, code, transit_rows):
+    """The TRANSIT row behind a port at one end of a pair, or None when the port is one of that country's own."""
+    return next((t for t in transit_rows if t and code in t.get("ports", [t["port"]]) and t["end"] == iso3), None)
+
+
+def add_use(used, public, iso3, group, role, code, transit_rows):
+    """Adds one end of a lane to `used`, the ends that use each port of the file, as port_entry() reads them. public: the code the end is published under."""
+    through = transit_row_at(iso3, code, transit_rows) is not None
+    used.setdefault(public, {}).setdefault(role, {}).setdefault(through, set()).add(port_use(iso3, group, role, code, transit_rows))
 
 
 def port_use(iso3, group, role, code, transit_rows=()):
-    """(basis, source id, url) of a port at one end of a pair: its TRANSIT row when it is the end's transit port (a
-    family row is a page that names the cargo, a "default" row a general port of that country's trade), else the
-    gateway row behind ports.basis_of()."""
-    for t in transit_rows:
-        if t and code in t.get("ports", [t["port"]]) and t["end"] == iso3:
-            return t.get("basis") or (P.BASIS_PAGE if t["family"] else P.BASIS_GENERAL), t["s"], t["url"]
+    """(basis, source id, url, month read when it is not PORTS_READ) of a port at one end of a pair: its TRANSIT row when it is the end's transit port
+    (a family row is a page that names the cargo, a "default" row a general port of that country's trade), else the
+    gateway row behind ports.basis_of(). An end with no page has the basis "port not known"."""
+    t = transit_row_at(iso3, code, transit_rows)
+    if t:
+        return t.get("basis") or (P.BASIS_PAGE if t["family"] else P.BASIS_GENERAL), t["s"], t["url"], t.get("read")
     basis = P.basis_of(iso3, group, role, code)
-    s, url = P.source_of(iso3, group, role, code)
-    return basis, s, url
+    if basis in P.UNSOURCED:
+        return P.BASIS_UNKNOWN, None, None, None
+    return basis, *P.source_of(iso3, group, role, code), P.read_of(iso3, group, role, code)
+
+
+def public_end(iso3, group, role, code, transit_rows=()):
+    """The code an end of a pair is published under: the port's, or the pseudo id of ports.public_code when no page names the port."""
+    return P.UNKNOWN_MARK + code if port_use(iso3, group, role, code, transit_rows)[0] == P.BASIS_UNKNOWN else code
 
 
 def mode_of(o, d, group):
@@ -477,13 +503,13 @@ def transit_row(iso3, group, other=None):
     alts = [c for c, to in (extra.get("alt") or {}).items() if to is None or other is None or other in to]
     cargo = key != "default" and group in extra.get("names", {group})
     return {"port": code, "c": port_iso3(code), "s": src, "url": url, "end": iso3, "family": key != "default",
-            "ports": [code] + alts, "basis": P.BASIS_PAGE if cargo else P.BASIS_GENERAL}
+            "ports": [code] + alts, "basis": P.BASIS_PAGE if cargo else P.BASIS_GENERAL, "read": extra.get("read")}
 
 
 def public_transit(t):
-    """The `transit` of a lane: {port, c, s, url, landlocked}. `landlocked` says whether the end has no coast at all (from the
-    adjacency data, modes.coastal), or has one and still ships through this foreign port (DR Congo through Dar es Salaam)."""
-    return {**{k: t[k] for k in ("port", "c", "s", "url")}, "landlocked": not MD.coastal(t["end"])} if t else None
+    """The `transit` of a lane: {port, c, s, url, basis, landlocked} and `read`, the month its page was read when it is not PORTS_READ. `landlocked` says whether the end has no coast at all
+    (from the adjacency data, modes.coastal), or has one and still ships through this foreign port (DR Congo through Dar es Salaam)."""
+    return {**{k: t[k] for k in ("port", "c", "s", "url", "basis")}, **({"read": t["read"]} if t.get("read") else {}), "landlocked": not MD.coastal(t["end"])} if t else None
 
 
 def transit_of(o, d, group):
@@ -540,6 +566,7 @@ def route_pair(o, d, group, t, kind):
     routed between their two transit ports (`transit` for the loading end, `transit2` for the discharging end)."""
     a = P.assign(o, d, group)
     opts = [(x.load, x.discharge) for x in a.options]
+    share = {(x.load, x.discharge): x.w for x in a.options}  # the measured part of the trade of an option, or None
     basis, transit, transit2, trows = a.basis, None, None, {}
     for end in transit_ends(o, d, kind):
         row = transit_row(end, group, d if end == o else o)
@@ -552,7 +579,8 @@ def route_pair(o, d, group, t, kind):
         opts = [(lo, di) for oo, dd in opts for lo in (trows[o]["ports"] if o in trows else [oo])
                 for di in (trows[d]["ports"] if d in trows else [dd])]
         opts = list(dict.fromkeys(opts))
-        basis = "single" if len(opts) == 1 else "open"
+        share = {(lo, di): next((w for (a0, b0), w in share.items() if (o in trows or a0 == lo) and (d in trows or b0 == di)), None) for lo, di in opts}
+        basis = "measured" if a.basis == "measured" else "single" if len(opts) == 1 else "open"
         transit = public_transit(trows.get(o) or trows.get(d))
         if o in trows and d in trows:
             transit2 = public_transit(trows[d])
@@ -581,7 +609,8 @@ def route_pair(o, d, group, t, kind):
         basis = "single"
     via, via_alt = combine(summaries)
     return {"opts": kept, "plans": summaries, "classes": classes, "nm": main["nm"], "via": via, "viaAlt": via_alt,
-            "basis": basis, "rule": a.rule, "transit": transit, "transit2": transit2, "trows": list(trows.values()), "at": at}, None
+            "basis": basis, "rule": a.rule, "w": [share.get(x) for x in kept], "transit": transit, "transit2": transit2, "trows": list(trows.values()),
+            "at": at}, None
 
 
 # ------------------------------------------------------------------ notes
@@ -883,16 +912,20 @@ def main():
                 lane["transit"] = rec["transit"]
             if rec.get("transit2"):
                 lane["transit2"] = rec["transit2"]
+            ends = [(public_end(o, group, "load", lo, rec["trows"]), public_end(d, group, "discharge", di, rec["trows"])) for lo, di in rec["opts"]]
             lane.update({
-                "load": [rec["opts"][0][0]],
-                "discharge": [rec["opts"][0][1]],
+                "load": [ends[0][0]],
+                "discharge": [ends[0][1]],
                 "portBasis": rec["basis"],
             })
+            if rec["w"][0] is not None:
+                lane["w"] = round(rec["w"][0], 4)  # the part of the trade that left through the district of the main loading port
+                lane["wSrc"] = P.measured_source(group)
             if rec["basis"] == "open" and rec["rule"]:
                 lane["portRule"] = True  # the principal port of an open lane comes from a coast rule: the page says so
             if rec["basis"] in ("open", "measured") and len(rec["opts"]) > 1:
                 lane["opts"] = [{"load": x[0], "discharge": x[1], "nm": ps["nm"], "days": round(ps["nm"] / (speed * 24), 1),
-                                 "via": ps["via"], "w": None} for x, ps in zip(rec["opts"][1:], rec["plans"][1:])]
+                                 "via": ps["via"], "w": None if w is None else round(w, 4)} for x, ps, w in zip(ends[1:], rec["plans"][1:], rec["w"][1:])]
             lane.update({
                 "vclass": rec["classes"],
                 "distanceNm": rec["nm"],
@@ -940,10 +973,9 @@ def main():
             if st:
                 lane["status"] = st
             lanes.append(lane)
-            for code in lane["load"] + [o_["load"] for o_ in lane.get("opts", [])]:
-                ports_used.setdefault(code, set()).add(port_use(o, group, "load", code, rec["trows"]))
-            for code in lane["discharge"] + [o_["discharge"] for o_ in lane.get("opts", [])]:
-                ports_used.setdefault(code, set()).add(port_use(d, group, "discharge", code, rec["trows"]))
+            for (lo, di), (plo, pdi) in zip(rec["opts"], ends):
+                add_use(ports_used, plo, o, group, "load", lo, rec["trows"])
+                add_use(ports_used, pdi, d, group, "discharge", di, rec["trows"])
 
         lanes.sort(key=lambda x: (x["set"] != "main", -x["flow"]["v"], -max(v or 0 for v in x["hist"])))
         main_t = sum(rows[(o, d, latest)].t for o, d in main)
@@ -1077,18 +1109,19 @@ def main():
             m = M_CODE[r.mode]
             if rec:
                 lo, di = rec["opts"][0]
+                plo, pdi = public_end(r.o, group, "load", lo, rec["trows"]), public_end(r.d, group, "discharge", di, rec["trows"])
                 landlocked.update(t["end"] for t in rec["trows"] if not MD.coastal(t["end"]))
-                for code in (lo, di):
+                for code in (plo, pdi):
                     if code not in pport:
                         pport[code] = len(pport)
-                puse["load"][lo].add(port_use(r.o, group, "load", lo, rec["trows"])[0])
-                puse["discharge"][di].add(port_use(r.d, group, "discharge", di, rec["trows"])[0])
+                puse["load"][plo].add(port_use(r.o, group, "load", lo, rec["trows"])[0])
+                puse["discharge"][pdi].add(port_use(r.d, group, "discharge", di, rec["trows"])[0])
                 cls = rec["classes"][0]
                 if cls not in pcls:
                     pcls[cls] = len(pcls)
                 via = sum(bit[x] for x in rec["via"])
                 alt = sum(bit[x] for x in {x for lst in rec["viaAlt"] for x in lst})
-                prow.append([r.o, r.d, kt(r.t), m, pport[lo], pport[di], rec["nm"], pcls[cls], via, alt, f])
+                prow.append([r.o, r.d, kt(r.t), m, pport[plo], pport[pdi], rec["nm"], pcls[cls], via, alt, f])
                 if r.mode != "mixed":
                     a, b = rec["at"][lo], rec["at"][di]
                     detour_in.append({"group": group, "o": r.o, "d": r.d, "t": r.t, "nm": rec["nm"], "gc_nm": round(gc_nm(a, b)),
@@ -1104,11 +1137,12 @@ def main():
             "seaborne": round(sea_tot[latest] / 1e3, 1) if small else round(sea_tot[latest] / 1e3),
             # [code, name, country, zone, basis as a loading port, basis as a discharging port]: each basis indexes `bases`
             # and is null when no pair of the file uses the port in that role. A page can name a cargo at a port in one
-            # direction only, so the two differ (the weakest is kept where several countries share the port in one role).
+            # direction only, so the two differ (the weakest is kept where several countries share the port in one role). A code that starts with "?" is
+            # an end whose port is not known (ports.public_code).
             "ports": [[c, P.port(c)["name"], port_iso3(c), (_meta.get(c) or P.port_meta(c)).get("zone")]
                       + [max(BASIS_RANK[b] for b in puse[role][c]) if puse[role].get(c) else None for role in ("load", "discharge")]
                       for c in pport],
-            "bases": list(P.BASES),
+            "bases": list(P.PUBLIC_BASES),
             # the ports above that are up a river: the distance of every pair through them includes the leg (river_legs.py)
             **({"rivers": {c: RL.public(c, P.port(c)["name"]) for c, _ in sorted(pport.items(), key=lambda x: x[1]) if c in RL.RIVER_LEGS}}
                if any(c in RL.RIVER_LEGS for c in pport) else {}),

@@ -250,14 +250,22 @@ class ChokepointNotes(unittest.TestCase):
         # package FNCB: the cap of the "up to" figure is applied only below PW_NEAR (85%) of PortWatch's volume of the type, so the estimates that the new dry-bulk
         # groups had taken under the floor are back, and the two fertiliser groups (ammonium nitrate with limestone, two-nutrient compounds) add their own: 968
         # package FNCF: Mozambique's coke is left out of the frame (clean.DROP), and its Hormuz entry of coke goes under the floor: 967
-        self.assertEqual((n, passages), (967, 20))
+        # block 7 of December 2026: the ports read again on their own pages move the estimates of several groups over or under the floor (test_fncb.py,
+        # MOVED_ESTIMATES, names those that left): 969
+        self.assertEqual((n, passages), (969, 20))
         # These four were under the floor on the released site because the PortWatch cap had emptied their "up to" figure (Suez and Bab el-Mandeb
         # dry bulk and tankers, Torres Strait tankers: the atlas's "at least" tonnage is above PortWatch's volume there). Since package FNCB the cap by
         # subtraction is not applied above 85% of PortWatch's volume (FNCD: the whole volume of the type caps it there, no cap under an alert) and the floor reads the
         # figure that is published, so they are published, with their note.
-        back = {("suez", "soybeans"), ("bab-el-mandeb", "soybeans"), ("bab-el-mandeb", "soymeal"), ("torres", "palm-oil")}
+        # Block 7 of December 2026: Papua New Guinea's palm oil loads at Kimbe, the port of its plantations on New Britain, and no longer at Port Moresby,
+        # so it leaves to the north and the entry of the Torres Strait is gone.
+        back = {("suez", "soybeans"), ("bab-el-mandeb", "soybeans"), ("bab-el-mandeb", "soymeal")}
         have = {(c["id"], e["p"]) for c in load("freight/chokepoints.json") for e in c.get("estimates") or []}
         self.assertEqual(back & have, back)
+        self.assertNotIn(("torres", "palm-oil"), have)
+        png = [r for r in load("freight/pairs/palm-oil.json")["rows"] if r[0] == "PNG" and r[4] >= 0]
+        ports = load("freight/pairs/palm-oil.json")["ports"]
+        self.assertEqual({ports[r[4]][0] for r in png}, {"PGKIM"})
         self.assertEqual(BF.EST_MIN_MT, 1.0)  # Mt: the pairs table is read in Mt (kt / 1e3)
 
 

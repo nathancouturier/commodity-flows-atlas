@@ -87,7 +87,7 @@ class RoutePorts(unittest.TestCase):
         self.assertEqual([(i, n, a) for i, n, a, lng in ends if not lng and (a or "").startswith("lng-")], [])
         tianjin = {a for _, n, a, lng in ends if n == "Tianjin" and not lng}
         self.assertEqual(tianjin, {"port:tianjin"})
-        for name, asset in (("Apapa", "port:lagos"), ("Samarinda, Kalimantan", "port:samarinda"), ("Jurong", "lng-import:jurong-slng")):
+        for name, asset in (("Apapa", "port:lagos"), ("Dumai, Sumatra", "port:dumai"), ("Incheon", "lng-import:incheon-lng")):
             found = {a for _, n, a, _ in ends if n == name}
             self.assertEqual(found, {asset}, name)
 

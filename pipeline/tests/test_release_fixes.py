@@ -80,14 +80,15 @@ class Notes(unittest.TestCase):
     def test_portwatch_note_from_85_percent(self):
         import build_freight as BF
         self.assertEqual(BF.PW_NEAR, 0.85)
-        c = next(x for x in load(DATA, "chokepoints.json") if x["id"] == "panama")
-        lpg = next(e for e in c["estimates"] if e["p"] == "lpg")
+        # Gibraltar: the tankers of Panama, the first example, are under 85% since the ports were read again in December 2026
+        c = next(x for x in load(DATA, "chokepoints.json") if x["id"] == "gibraltar")
+        coal = next(e for e in c["estimates"] if e["p"] == "coal")
         # since FNCG (GV6D.1) the note of the ship type is written once on the passage record, not in each estimate
-        self.assertRegex(c["typeNotes"]["tanker"]["line"], r"is 9\d% of IMF PortWatch's \d+ Mt for all tanker ships in 2024")
-        self.assertNotIn("PortWatch's", lpg["f"]["n"])
+        self.assertRegex(c["typeNotes"]["dry"]["line"], r"is 9\d% of IMF PortWatch's \d+ Mt for all dry bulk ships in 2024")
+        self.assertNotIn("PortWatch's", coal["f"]["n"])
         # the K9 record keeps its level: under the volume of the year, a report only
         k9 = [r for r in load(ROOT, "pipeline", "cache", "trade_checks.json")["findings"]
-              if r["check"] == "K9" and r.get("kind") == "passage" and r["chokepoint"] == "panama" and r["type"] == "tanker"]
+              if r["check"] == "K9" and r.get("kind") == "passage" and r["chokepoint"] == "gibraltar" and r["type"] == "dry"]
         self.assertEqual([r["level"] for r in k9], ["qa"])
 
 

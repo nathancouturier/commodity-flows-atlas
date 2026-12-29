@@ -3,7 +3,7 @@ The port pages of the ports that the lanes name: a port of the trade engine that
 PortWatch ports table places, becomes a port asset of the atlas.
 
     .venv/bin/python -I pipeline/infrastructure/lane_ports.py --report   # prints the plan and writes nothing
-    .venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply    # inserts the planned ports into data/infrastructure/ports.geojson
+    .venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply    # settles the ports added before and inserts the planned ones in data/infrastructure/ports.geojson
 
 Input   data/freight/pairs/*.json                  the tonnage: each row of a pairs file counts at both its ends (its `load` and `dis` ports)
         data/freight/ports.json                    the ports of the lanes: `id` (the trade engine's code), `name`, `c` (ISO3), `g` (customs groups, largest
@@ -17,9 +17,10 @@ Input   data/freight/pairs/*.json                  the tonnage: each row of a pa
                                                    a position of the routing table is never written into a feature)
         pipeline/infrastructure/lane_ports_review.json   the decisions of a person: aliases, pairs, holds and the table of groups, each with a sentence
 Output  with --apply only: one feature of type `port` for each planned port, appended to the text of ports.geojson, and one `engine` array
-        in each aliased asset. The file keeps its order and its format (indent 1, no trailing newline); every other byte is unchanged. Nothing is
-        downloaded, no `portwatch` property is ever written (the weekly PortWatch job reads every port that has one, and these ports have none on
-        purpose), and the command refuses an id that exists and writes nothing when anything is wrong.
+        in each aliased asset; and, among the ports that this module added earlier (is_rule_added), the `k` of a port whose lanes changed, and the
+        features of the ports that no lane names any more taken out (settle). The file keeps its order and its format (indent 1, no trailing newline);
+        every other byte is unchanged. Nothing is downloaded, no `portwatch` property is ever written (the weekly PortWatch job reads every port that
+        has one, and these ports have none on purpose), and the command refuses an id that exists and writes nothing when anything is wrong.
 
 The rule. A port is considered when it has no asset and its pair-end tonnage is at least THRESHOLD_KT. In the order of tonnage:
   alias      the review file maps the port's code to an existing asset: the asset gets the code in an `engine` array (a part of that place: Newark is
@@ -32,7 +33,9 @@ The rule. A port is considered when it has no asset and its pair-end tonnage is 
   hold       the review file says why the port has no page (no PortWatch position within MAX_KM, a floating terminal, an offshore row);
   undecided  none of the above: listed by --report, not an error.
 A port below the threshold is never planned. A port with no position of a source with a stated status gets no page: it is not placed from the
-routing table and no position is typed.
+routing table and no position is typed. A port that has its page keeps it below the threshold, as long as a lane or a pair names the port: the page
+says "the lane pages of the atlas that name this port", so it goes when none does (its port was chosen by a rule that a page read since replaced, or
+is published as "Port not known"), and its commodities are those of the lanes of the day.
 
 The feature has the properties of the ports that PortWatch alone places, in their order, and none that holds a figure or a status: no `portwatch`,
 `output`, `capacity`, `limits`, `maxClass`. Its `locode` is the engine's code (the field means "the code of the place in the trade engine"), its
@@ -87,7 +90,7 @@ def pair_end_kt(pairs_dir=PAIRS):
         for r in d["rows"]:
             for col in ("load", "dis"):
                 i = r[c[col]]
-                if i is None or i < 0:
+                if i is None or i < 0 or d["ports"][i][0].startswith("?"):  # not routed, or a port that is not known (ports.UNKNOWN_MARK)
                     continue
                 kt[d["ports"][i][0]] += r[c["kt"]]
     return dict(kt)
@@ -306,6 +309,38 @@ def plan(index, tonnage, table, features, review, commodity_ids, position=routin
             "n_without_asset": sum(1 for p in index if not p.get("asset") and p["id"] not in have_code), "threshold": threshold}
 
 
+def settle(features, index, commodity_ids, review):
+    """The features with the ports that this module added brought in line with the lanes of today: (features, gone, moved).
+    gone: the ids of the ports that data/freight/ports.json no longer has, taken out; moved: [(id, old `k`, new `k`)]. A port added by hand or by the
+    weekly job is never touched, nor is an added port whose customs groups belong to no commodity page (it keeps its `k`)."""
+    ports = {p["id"]: p for p in index}
+    out, gone, moved = [], [], []
+    for f in features:
+        p = f["properties"]
+        if is_rule_added(p):
+            q = ports.get(p["locode"])
+            if q is None:
+                gone.append(p["id"])
+                continue
+            k = map_groups(q.get("g", []), commodity_ids, review["groups"])[0]
+            if k and k != p["k"]:
+                moved.append((p["id"], p["k"], k))
+                f = {**f, "properties": {**p, "k": k}}
+        out.append(f)
+    return out, gone, moved
+
+
+def settle_text(text, index, commodity_ids, review):
+    """The text of ports.geojson after settle(), and what changed. Raises ValueError, writing nothing, when the file is not in its own format."""
+    doc = json.loads(text)
+    feats, gone, moved = settle(doc["features"], index, commodity_ids, review)
+    if not gone and not moved:
+        return text, gone, moved
+    if json.dumps(doc, indent=1, ensure_ascii=False) != text:
+        raise ValueError("the file is not in its format (indent 1, no trailing newline)")
+    return json.dumps({**doc, "features": feats}, indent=1, ensure_ascii=False), gone, moved
+
+
 def make_feature(fid, e, k, month):
     row = e["row"]
     first = ("Position and UN/LOCODE from the IMF PortWatch ports database." if row["locode"] == e["code"] else
@@ -355,7 +390,7 @@ def country_counts(lane_c, features, entries):
     return {"lane": len(lane_c), "before": len(before), "after": len(after)}
 
 
-def report(result, cov, ctry, review, index_codes, out=None):
+def report(result, cov, ctry, review, index_codes, out=None, gone=(), moved=()):
     out = out or sys.stdout
     w = lambda s="": out.write(s + "\n")  # noqa: E731
     es = result["entries"]
@@ -365,6 +400,10 @@ def report(result, cov, ctry, review, index_codes, out=None):
     r1 = sum(1 for e in es if e["class"] == "rule" and e["rule"] == "R1")
     r2 = sum(1 for e in es if e["class"] == "rule" and e["rule"] == "R2")
     w("Planned by rule %d (R1 %d, R2 %d), by pair %d, by alias %d; held %d; undecided %d." % (r1 + r2, r1, r2, n("pair"), n("alias"), n("hold"), n("undecided")))
+    w("Ports added earlier that no lane names any more (taken out by --apply): %s." % (", ".join(gone) or "none"))
+    w("Ports added earlier whose commodities follow the lanes (`k` rewritten by --apply): %d." % len(moved))
+    for fid, old, new in moved:
+        w("  %s: %s -> %s" % (fid, ", ".join(old), ", ".join(new)))
     w()
     w("Planned features (code, name, class, PortWatch row and name, km, kt):")
     for e in es:
@@ -477,10 +516,11 @@ def build(paths=None):
     index = load_index(p["index"])
     tonnage = pair_end_kt(p["pairs"])
     table = PP.load_table(p["table"])
-    features = load_json(p["geojson"])["features"]
     review = load_review(p["review"])
     ids = load_commodity_ids(p["commodities"])
+    features, gone, moved = settle(load_json(p["geojson"])["features"], index, ids, review)
     result = plan(index, tonnage, table, features, review, ids, countries=load_country_ids(p["countries"]))
+    result.update(gone=gone, moved=moved)
     result["problems"] = check_review(review, ids) + result["problems"]
     cov = coverage({x["id"] for x in index}, tonnage, features, result["entries"])
     ctry = country_counts(lane_countries(p["lanes"]), features, result["entries"])
@@ -495,7 +535,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     result, cov, ctry, review, index, features, p = build()
     if args.report:
-        report(result, cov, ctry, review, {x["id"] for x in index})
+        report(result, cov, ctry, review, {x["id"] for x in index}, gone=result.get("gone", []), moved=result.get("moved", []))
         return 0
     if result["problems"]:
         print("lane_ports: nothing written; %d problem(s):" % len(result["problems"]), file=sys.stderr)
@@ -503,21 +543,22 @@ def main(argv=None):
             print("  " + line, file=sys.stderr)
         return 1
     todo = [e for e in result["entries"] if e["class"] in ("alias", "rule", "pair")]
-    if not todo:
-        print("lane_ports: nothing to do (every planned port is in %s already)" % os.path.relpath(p["geojson"], ROOT))
-        return 0
     with open(p["geojson"], encoding="utf-8", newline="") as fh:
         text = fh.read()
     try:
-        new = apply_text(text, result)
+        new, gone, moved = settle_text(text, index, load_commodity_ids(p.get("commodities", COMMODITIES)), review)
+        if not todo and not gone and not moved:
+            print("lane_ports: nothing to do (every planned port is in %s already)" % os.path.relpath(p["geojson"], ROOT))
+            return 0
+        new = apply_text(new, result)
     except ValueError as e:
         print("lane_ports: nothing written: %s" % e, file=sys.stderr)
         return 1
     with open(p["geojson"], "w", encoding="utf-8", newline="") as fh:
         fh.write(new)
     n = lambda cl: sum(1 for e in todo if e["class"] == cl)  # noqa: E731
-    print("lane_ports: %d ports added (%d by rule, %d by review), %d aliases (`engine`) in %s" % (n("rule") + n("pair"), n("rule"), n("pair"), n("alias"),
-                                                                                              os.path.relpath(p["geojson"], ROOT)))
+    print("lane_ports: %d ports added (%d by rule, %d by review), %d aliases (`engine`), %d ports taken out, %d with other commodities in %s" % (
+        n("rule") + n("pair"), n("rule"), n("pair"), n("alias"), len(gone), len(moved), os.path.relpath(p["geojson"], ROOT)))
     return 0
 
 

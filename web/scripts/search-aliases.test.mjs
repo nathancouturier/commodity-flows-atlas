@@ -107,7 +107,9 @@ test('a prefix of another word comes after every item that has the word whole, i
 
 // a whole word counts as a promotion only in the names, the codes and the cargo names of an item, not in its ports or regions
 test('"chi": the routes of China come before the route whose port is Ho Chi Minh City', () => {
-  const found = matchKind(tokens('chi'), routeItems, 'route');
+  // no route of the site ends at Ho Chi Minh City since the ports of the lanes were read again (release 23): a made-up one stands for it
+  const hcmc = { kind: 'route', id: 'made-up', label: 'Coal: A to B', order: '1Coal: A to B', d: prepare(['Coal: A to B'], [], ['A', 'B', 'Newcastle', 'Ho Chi Minh City', 'freight route', 'Coal'], ['Coal']) };
+  const found = matchKind(tokens('chi'), [...routeItems, hcmc], 'route');
   assert.ok(found.length > 3);
   assert.match(found[0].item.label, /^China/, found.slice(0, 5).map((m) => m.item.label).join(' | '));
   // the route of the review is still listed, after them

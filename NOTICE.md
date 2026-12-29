@@ -206,7 +206,7 @@ replaced by one from another source, it leaves this notice.
 The articles below are cited by rows of the trade engine's tables (English Wikipedia unless stated). The list is
   generated from the rows themselves (the `url` of every gateway, transit and manual-port row, the source strings of the
   draught tables, the URL of every mode-list entry) by `pipeline/common/notice_lists.py`, not typed, and
-  `pipeline/tests/test_engine.py` checks that it is complete. 197 distinct articles:
+  `pipeline/tests/test_engine.py` checks that it is complete. 202 distinct articles:
 
 - Gateway ports for grain, vegetable oil, fertiliser and general cargo (`pipeline/freight/gateways/food.py`, 71):
   [Apapa](https://en.wikipedia.org/wiki/Apapa); [Aqaba](https://en.wikipedia.org/wiki/Aqaba); [Bandar Imam
@@ -271,11 +271,10 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
   Rochelle](https://fr.wikipedia.org/wiki/Grand_port_maritime_de_La_Rochelle) (French Wikipedia); [Port de
   Nantes-Saint-Nazaire](https://fr.wikipedia.org/wiki/Port_de_Nantes-Saint-Nazaire) (French Wikipedia); [Port de
   Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia).
-- Gateway ports for dry bulk and metals, and the coast rules (`pipeline/freight/gateways/coasts.py`, 57): [Balboa,
+- Gateway ports for dry bulk and metals, and the coast rules (`pipeline/freight/gateways/coasts.py`, 56): [Balboa,
   Panama](https://en.wikipedia.org/wiki/Balboa,_Panama); [Barcarena,
   Pará](https://en.wikipedia.org/wiki/Barcarena,_Par%C3%A1); [Caofeidian](https://en.wikipedia.org/wiki/Caofeidian);
-  [Cerrejón](https://en.wikipedia.org/wiki/Cerrej%C3%B3n); [Compañía Minera del
-  Pacífico](https://en.wikipedia.org/wiki/Compa%C3%B1%C3%ADa_Minera_del_Pac%C3%ADfico); [Corinto,
+  [Cerrejón](https://en.wikipedia.org/wiki/Cerrej%C3%B3n); [Corinto,
   Nicaragua](https://en.wikipedia.org/wiki/Corinto,_Nicaragua); [Dhamra
   Port](https://en.wikipedia.org/wiki/Dhamra_Port); [Erdemir](https://en.wikipedia.org/wiki/Erdemir);
   [Europoort](https://en.wikipedia.org/wiki/Europoort); [Grasberg mine](https://en.wikipedia.org/wiki/Grasberg_mine);
@@ -318,7 +317,7 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
   Port](https://en.wikipedia.org/wiki/Vostochny_Port); [Weipa](https://en.wikipedia.org/wiki/Weipa);
   [Wilhelmshaven](https://en.wikipedia.org/wiki/Wilhelmshaven).
 - Gateway ports for crude oil, refined products, LPG and LNG, and the transit ports of landlocked countries
-  (`pipeline/freight/gateways/energy.py`, 65): [Adria oil pipeline](https://en.wikipedia.org/wiki/Adria_oil_pipeline);
+  (`pipeline/freight/gateways/energy.py`, 64): [Adria oil pipeline](https://en.wikipedia.org/wiki/Adria_oil_pipeline);
   [Al Başrah Oil Terminal](https://en.wikipedia.org/wiki/Al_Ba%C5%9Frah_Oil_Terminal); [Angra dos
   Reis](https://en.wikipedia.org/wiki/Angra_dos_Reis); [Apapa](https://en.wikipedia.org/wiki/Apapa);
   [Baku–Tbilisi–Ceyhan pipeline](https://en.wikipedia.org/wiki/Baku%E2%80%93Tbilisi%E2%80%93Ceyhan_pipeline); [Cabinda
@@ -339,10 +338,10 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
   [Kurnell Refinery](https://en.wikipedia.org/wiki/Kurnell_Refinery); [List of LNG
   terminals](https://en.wikipedia.org/wiki/List_of_LNG_terminals); [List of oil
   refineries](https://en.wikipedia.org/wiki/List_of_oil_refineries); [Mina Al
-  Fahal](https://en.wikipedia.org/wiki/Mina_Al_Fahal); [Mongstad](https://en.wikipedia.org/wiki/Mongstad);
-  [Naftoport](https://en.wikipedia.org/wiki/Naftoport); [Nueva Palmira](https://en.wikipedia.org/wiki/Nueva_Palmira);
-  [Paradip Port](https://en.wikipedia.org/wiki/Paradip_Port); [Pengerang](https://en.wikipedia.org/wiki/Pengerang);
-  [Petroleum industry in Nigeria](https://en.wikipedia.org/wiki/Petroleum_industry_in_Nigeria); [Port of
+  Fahal](https://en.wikipedia.org/wiki/Mina_Al_Fahal); [Naftoport](https://en.wikipedia.org/wiki/Naftoport); [Nueva
+  Palmira](https://en.wikipedia.org/wiki/Nueva_Palmira); [Paradip Port](https://en.wikipedia.org/wiki/Paradip_Port);
+  [Pengerang](https://en.wikipedia.org/wiki/Pengerang); [Petroleum industry in
+  Nigeria](https://en.wikipedia.org/wiki/Petroleum_industry_in_Nigeria); [Port of
   Beira](https://en.wikipedia.org/wiki/Port_of_Beira); [Port of Chiba](https://en.wikipedia.org/wiki/Port_of_Chiba);
   [Port of Constanța](https://en.wikipedia.org/wiki/Port_of_Constan%C8%9Ba); [Port of Corpus
   Christi](https://en.wikipedia.org/wiki/Port_of_Corpus_Christi); [Port of Dar es
@@ -392,8 +391,14 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
 - Passages closed to the routing (Kanmon Strait) (`pipeline/freight/routing.py`, 1):
   [関門海峡](https://ja.wikipedia.org/wiki/%E9%96%A2%E9%96%80%E6%B5%B7%E5%B3%A1) (Japanese Wikipedia).
 - River legs of the ports up a river that the sea network does not follow (Rouen, Bremen)
-  (`pipeline/freight/river_legs.py`, 2): [Weser](https://en.wikipedia.org/wiki/Weser); [Port de
-  Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia).
+  (`pipeline/freight/river_legs.py`, 9): [Convent, Louisiana](https://en.wikipedia.org/wiki/Convent,_Louisiana);
+  [Gramercy, Louisiana](https://en.wikipedia.org/wiki/Gramercy,_Louisiana); [Saguenay
+  River](https://en.wikipedia.org/wiki/Saguenay_River);
+  [Sunndalsfjorden](https://en.wikipedia.org/wiki/Sunndalsfjorden); [Weser](https://en.wikipedia.org/wiki/Weser);
+  [Ciudad Guayana](https://es.wikipedia.org/wiki/Ciudad_Guayana) (Spanish Wikipedia); [Port de
+  Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia); [Puerto
+  Ordaz](https://es.wikipedia.org/wiki/Puerto_Ordaz) (Spanish Wikipedia); [Rio
+  Trombetas](https://pt.wikipedia.org/wiki/Rio_Trombetas) (Portuguese Wikipedia).
 <!-- wikipedia-articles:end -->
 
 ## Points taken from OpenStreetMap: ODbL 1.0
@@ -712,7 +717,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,
   of the publisher's download address
   (<https://web.archive.org/web/20260929232408id_/https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv>),
-  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 210 ports, in
+  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 205 ports, in
   `pipeline/cache/wpi_ports.csv` and `data/infrastructure/wpi.json` (and, for a test, the names and positions of two further entries,
   `pipeline/tests/fixtures/wpi_ras_lanuf_entries.json`), and offers no file of the figures for download. Terms of
   the file used: not read; the file is an archived copy, and no terms of the Internet Archive's own for it were read (none is

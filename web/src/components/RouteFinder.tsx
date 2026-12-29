@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { batch } from '@preact/signals';
-import type { CaveatsFile, Lane, LaneFile, PairsFile, PortRef, Route } from '../types';
+import type { CaveatsFile, Lane, LaneFile, PairsFile, PortRef, PortRole, Route } from '../types';
 import { commodityMeta, countryName, sourceLabel, sources } from '../lib/data';
 import {
   GROUP_LABEL,
@@ -37,11 +37,12 @@ import {
   type Pair,
 } from '../lib/freight';
 import { fmt, pct, sig2 } from '../lib/format';
-import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
+import { editionText, ladenSub, portAs, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
+import { measuredLoads } from '../lib/portSplit';
 import { SourceLine } from './ui';
-import { PortSource, PortsRead, RiverNotes } from './views/shared';
+import { PortSource, PortsRead, RiverNotes, UnknownPorts } from './views/shared';
 import '../styles/finder.css';
 
 /** One "Coal" entry covers both coal commodities: customs data do not separate thermal and metallurgical coal. */
@@ -397,7 +398,6 @@ export function RouteFinder() {
           pf={pf}
           lane={lane}
           laneFile={laneFile?.group === sel.group ? laneFile : null}
-          laneSettled={!selGroup || laneSlot?.group === selGroup}
           loading={waiting}
           caveats={caveats}
           benchmarks={benchmarks}
@@ -417,7 +417,6 @@ function Answer({
   pf,
   lane,
   laneFile,
-  laneSettled,
   loading,
   caveats,
   benchmarks,
@@ -428,8 +427,6 @@ function Answer({
   pf: PairsFile;
   lane?: Lane;
   laneFile: LaneFile | null;
-  /** the lane file has loaded (or failed): port source pages are known */
-  laneSettled: boolean;
   loading: boolean;
   caveats: CaveatsFile | null;
   benchmarks: Route[];
@@ -471,17 +468,26 @@ function Answer({
   const routed = pair.nm > 0 && !!pair.load && !!pair.dis;
   const shown = lane ?? undefined;
   const portName = (id: string) => laneFile?.ports[id]?.name ?? id;
-  const loadIds = shown ? shown.load : pair.load ? [pair.load.id] : [];
+  // the loading ports of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
+  const measured = shown ? measuredLoads(shown) : [];
+  const loadIds = measured.length ? measured.map((x) => x.id) : shown ? shown.load : pair.load ? [pair.load.id] : [];
   const disIds = shown ? shown.discharge : pair.dis ? [pair.dis.id] : [];
   const pairBasis = (id: string) => [pair.load, pair.dis].find((p) => p?.id === id)?.basis;
-  const portsOf = (ids: string[]) =>
+  const loadPart = (id: string) => {
+    const w = measured.length > 1 ? measured.find((x) => x.id === id)?.w : null;
+    return w != null && <> <span class="num">{pct(w, true)}</span></>;
+  };
+  const portsOf = (ids: string[], role: PortRole) =>
     ids.map((id, i) => (
       <span key={id}>
         {i > 0 && ', '}
         {shown ? portName(id) : ([pair.load, pair.dis].find((p) => p?.id === id)?.name ?? id)}
-        <PortSource p={laneFile?.ports[id]} basis={pairBasis(id)} settled={laneSettled} cls="rf-src" />
+        {loadPart(id)}
+        <PortSource p={portAs(laneFile?.ports[id], role)} basis={pairBasis(id)} cls="rf-src" />
       </span>
     ));
+  // the ends as the card names them, for the line that says once that a port is not known
+  const ends = (ids: string[]) => ids.map((id) => laneFile?.ports[id] ?? [pair.load, pair.dis].find((p) => p?.id === id));
   const status = (shown as (Lane & { status?: LaneStatus[] }) | undefined)?.status ?? [];
   const classes = shown ? shown.vclass : pair.cls ? [pair.cls] : [];
   const typical = classes[0];
@@ -499,10 +505,13 @@ function Answer({
     kind !== 'transit' && kind !== 'sea'
       ? []
       : shown?.transit
-        ? [shown.transit, shown.transit2].filter((t): t is NonNullable<typeof t> => !!t).map((t) => ({ id: t.port, name: portName(t.port), c: t.c as string | undefined, end: t === shown.transit2 || (!shown.transit2 && !shown.load.includes(t.port)) ? pair.d : pair.o, landlocked: t.landlocked, p: { s: t.s, url: t.url, basis: t.url && laneFile?.ports[t.port]?.url === t.url ? laneFile.ports[t.port].basis : undefined } as Partial<PortRef> }))
+        ? [shown.transit, shown.transit2].filter((t): t is NonNullable<typeof t> => !!t).map((t) => {
+            const atEnd = t === shown.transit2 || (!shown.transit2 && !shown.load.includes(t.port));
+            return { id: t.port, name: portName(t.port), c: t.c as string | undefined, end: atEnd ? pair.d : pair.o, landlocked: t.landlocked, p: { s: t.s, url: t.url, basis: t.basis } as Partial<PortRef> };
+          })
         : transitPorts(pair).map((t) => ({ ...t, landlocked: pf.landlocked ? pf.landlocked.includes(t.end) : undefined, p: laneFile?.ports[t.id] }));
   // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
-  const portRefs = [...loadIds, ...disIds].map((id) => laneFile?.ports[id]);
+  const portRefs = [...loadIds.map((id) => portAs(laneFile?.ports[id], 'load')), ...disIds.map((id) => portAs(laneFile?.ports[id], 'discharge'))];
   const readAt = portsReadPlace(portRefs, transits.map((t) => t.p));
   // a class with no speed in the catalogue: the days cannot be checked against a speed, so none is printed and the card says so
   const noSpeed = !!typical && lacksSpeed(typical);
@@ -586,7 +595,7 @@ function Answer({
                   {i > 0 && ' and '}
                   {t.name}
                   {t.c ? ` (${countryName(t.c)})` : ''}
-                  <PortSource p={t.p} basis={pairBasis(t.id)} settled={laneSettled} cls="rf-src" />
+                  <PortSource p={t.p} basis={pairBasis(t.id)} cls="rf-src" />
                 </span>
               ))}
               : {transitWho(transits.map((t) => ({ end: t.end, c: t.c ?? '', landlocked: t.landlocked })), countryName)}
@@ -596,14 +605,15 @@ function Answer({
           <dl class="rf-stats rf-ports">
             <div>
               <dt>Load port{loadIds.length > 1 ? 's' : ''}</dt>
-              <dd>{loadIds.length ? portsOf(loadIds) : 'n/a'}</dd>
+              <dd>{loadIds.length ? portsOf(loadIds, 'load') : 'n/a'}</dd>
             </div>
             <div>
               <dt>Discharge port{disIds.length > 1 ? 's' : ''}</dt>
-              <dd>{disIds.length ? portsOf(disIds) : 'n/a'}</dd>
+              <dd>{disIds.length ? portsOf(disIds, 'discharge') : 'n/a'}</dd>
             </div>
           </dl>
           {readAt === 'ports' && <PortsRead month={laneFile?.portsRead} refs={[...portRefs, ...transits.map((t) => t.p)]} cls="rf-read muted small" />}
+          <UnknownPorts load={ends(loadIds)} discharge={ends(disIds)} cls="rf-read muted small" />
           <RiverNotes rivers={[...loadIds, ...disIds, ...(shown?.opts ?? []).flatMap((o) => [o.load, o.discharge])].map((id) => laneFile?.ports[id]?.river ?? [pair.load, pair.dis].find((p) => p?.id === id)?.river)} />
           {shown?.opts && shown.opts.length > 0 && (
             <>
@@ -614,8 +624,13 @@ function Answer({
                   {o.via.length > 0 && <> · via {o.via.map(chokepointName).join(', ')}</>}
                 </p>
               ))}
-              <p class="rf-small">The ports above are each country's principal gateway; customs data do not say which port the cargo used.</p>
+              {!measured.length && <p class="rf-small">The ports above are each country's principal gateway; customs data do not say which port the cargo used.</p>}
             </>
+          )}
+          {measured.length > 0 && shown?.wSrc && (
+            <p class="rf-small">
+              Loading port{measured.length > 1 ? 's' : ''} from the shares of the customs districts in this trade ({shortSource(shown.wSrc.s)}, {shown.wSrc.y}).
+            </p>
           )}
           {status.map((st) => (
             <div class="rf-status" role="note">

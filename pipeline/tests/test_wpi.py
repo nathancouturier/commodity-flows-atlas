@@ -784,17 +784,19 @@ class Meta(unittest.TestCase):
         self.assertEqual(self.meta["published"], len(self.rows))
         self.assertEqual(c["doubtful"], len(self.meta["doubtful"]))
         self.assertEqual(c["none"], len(self.meta["none"]))
+        self.assertEqual(c["pending"], len(self.meta["pending"]))  # added to the atlas since the file was read, and not looked for
         self.assertEqual(c["ports"], len(self.ports))
-        self.assertEqual(c["sure_code"] + c["sure_name"] + c["sure_review"] + c["doubtful"] + c["none"], len(self.ports))
+        self.assertEqual(c["sure_code"] + c["sure_name"] + c["sure_review"] + c["doubtful"] + c["none"] + c["pending"], len(self.ports))
 
     def test_every_port_has_one_grade_and_only_ports_of_the_atlas_are_named(self):
         ids = {p["id"] for p in self.ports}
         sure = {r["port"] for r in self.rows}
         doubtful = {d["id"] for d in self.meta["doubtful"]}
         none = {d["id"] for d in self.meta["none"]}
-        self.assertEqual(len(sure) + len(doubtful) + len(none), len(ids))
-        self.assertEqual(sure | doubtful | none, ids)
-        self.assertFalse(sure & doubtful or sure & none or doubtful & none)
+        pending = set(self.meta["pending"])
+        self.assertEqual(len(sure) + len(doubtful) + len(none) + len(pending), len(ids), "run extract_wpi.py")
+        self.assertEqual(sure | doubtful | none | pending, ids)
+        self.assertEqual(self.meta["pending"], sorted(pending))
         for d in self.meta["doubtful"] + self.meta["none"]:
             self.assertTrue(d["reason"].strip(), d["id"])
 
@@ -842,6 +844,39 @@ class Meta(unittest.TestCase):
     def test_the_meta_text_is_what_the_extractor_writes(self):
         with open(META, encoding="utf-8") as f:
             self.assertEqual(f.read(), X.meta_text(self.meta))
+
+
+class WithoutTheRawFile(unittest.TestCase):
+    """extract_wpi.settle: the port list of the atlas moved and the raw file is not here (its publisher's site did not answer on 29 December 2026)."""
+
+    META = {"file": {"rows": 9}, "rule_basis": {"farthest_kept": {"id": "far", "km": 14.0}, "nearest_refused": None},
+            "counts": {"sure_code": 2, "sure_name": 1, "sure_review": 0, "doubtful": 1, "none": 1, "ports": 5},
+            "doubtful": [{"id": "dd", "reason": "r"}], "none": [{"id": "nn", "reason": "r"}],
+            "held_vessel": [{"id": "gone", "group": "maximum", "reason": "r"}, {"id": "far", "group": "offshore", "reason": "r"}], "published": 3}
+
+    @staticmethod
+    def csv_of(*rows):
+        return X.write_csv_text([{**{k: "" for k in X.HEADER}, "port": p, "by": by} for p, by in rows])
+
+    def test_a_port_that_left_goes_and_a_new_one_is_not_looked_for_yet(self):
+        text = self.csv_of(("beta", "name"), ("far", "code"), ("gone", "code"))
+        ports = [{"id": i} for i in ("beta", "far", "dd", "nn", "new")]
+        csv_text, meta, report = X.settle(ports, text, self.META)
+        self.assertEqual([r["port"] for r in X.read_cache_csv(csv_text)], ["beta", "far"])
+        self.assertEqual(meta["counts"], {"sure_code": 1, "sure_name": 1, "sure_review": 0, "doubtful": 1, "none": 1, "pending": 1, "ports": 5})
+        self.assertEqual((meta["pending"], meta["published"], [h["id"] for h in meta["held_vessel"]]), (["new"], 2, ["far"]))
+        self.assertEqual(len(report), 1)
+        self.assertEqual(X.settle(ports, csv_text, meta), (csv_text, meta, []))  # a second run changes nothing
+
+    def test_a_port_that_measures_the_rule_cannot_leave_without_the_file(self):
+        with self.assertRaises(X.Stop):
+            X.settle([{"id": "beta"}], self.csv_of(("beta", "name"), ("far", "code")), self.META)
+
+    def test_the_tracked_cache_is_in_line(self):
+        with open(PORTS_CSV, encoding="utf-8", newline="") as f:
+            text = f.read()
+        meta = load_json("pipeline", "cache", "wpi_meta.json")
+        self.assertEqual(X.settle(X.atlas_ports(), text, meta), (text, meta, []), "run extract_wpi.py")
 
 
 class CacheAlone(unittest.TestCase):
@@ -936,7 +971,7 @@ class WithoutRaw(unittest.TestCase):
     def test_without_the_file_the_extractor_exits_cleanly_and_leaves_the_cache_byte_for_byte(self):
         with tempfile.TemporaryDirectory() as tmp:
             rels = ("pipeline/infrastructure/extract_wpi.py", "pipeline/cache/wpi_ports.csv", "pipeline/cache/wpi_meta.json")
-            for rel in rels:
+            for rel in rels + ("data/infrastructure/ports.geojson",):  # the ports of the atlas, which the cache has to follow
                 os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
                 shutil.copy(os.path.join(ROOT, rel), os.path.join(tmp, rel))
             before = {rel: read_bytes(os.path.join(tmp, rel)) for rel in rels[1:]}
@@ -1433,12 +1468,12 @@ class Documents(unittest.TestCase):
     # --- METHODOLOGY, section 11
     def test_the_counts_the_methodology_quotes_are_the_meta_files(self):
         c = self.meta["counts"]
-        m = re.search(r"Of the (\d+) ports, (\d+) have an entry \((\d+) by code, (\d+) by name and (\d+) by review\), (\d+) are doubtful and (\d+) have "
-                      r"no match; the (\d+) without an entry", self.m)
+        m = re.search(r"Of the (\d+) ports, (\d+) have an entry \((\d+) by code, (\d+) by name and (\d+) by review\), (\d+) are doubtful, (\d+) have "
+                      r"no match and (\d+), added since the file was read, have not been looked for; the (\d+) without an entry", self.m)
         self.assertIsNotNone(m, "the sentence on the counts is not there")
         got = tuple(int(x) for x in m.groups())
-        self.assertEqual(got, (c["ports"], self.meta["published"], c["sure_code"], c["sure_name"], c["sure_review"], c["doubtful"], c["none"],
-                               c["doubtful"] + c["none"]))
+        self.assertEqual(got, (c["ports"], self.meta["published"], c["sure_code"], c["sure_name"], c["sure_review"], c["doubtful"], c["none"], c["pending"],
+                               c["doubtful"] + c["none"] + c["pending"]))
         self.assertEqual(c["sure_code"] + c["sure_name"] + c["sure_review"], self.meta["published"])
         self.assertEqual(len(self.wpi["ports"]), self.meta["published"])
         self.assertEqual(int(re.search(r"Each of the (\d+) ports of the atlas", self.m).group(1)), c["ports"])

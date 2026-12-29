@@ -114,7 +114,7 @@ def build(csv_text, meta, port_ids):
     if any(len(c) != len(HEADER) for c in cells):
         raise Stop("a row of the cache has the wrong number of cells")
     rows = [dict(zip(HEADER, c)) for c in cells[1:]]
-    left_out = {d["id"] for d in meta["doubtful"]} | {d["id"] for d in meta["none"]}
+    left_out = {d["id"] for d in meta["doubtful"]} | {d["id"] for d in meta["none"]} | set(meta.get("pending", []))
     held = {h["id"] for h in meta["held_vessel"] if h["group"] == "maximum"}
     ids = [r["port"] for r in rows]
     if ids != sorted(set(ids)):

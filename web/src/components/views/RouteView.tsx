@@ -160,7 +160,7 @@ function Body({ r }: { r: Route }) {
         {r.finder && (
           <Section fold title="In the Route finder">
             <p class="prose">
-              The distance above is for this route's own ports. The Route finder shows the largest recorded pair of this corridor, {countryName(r.finder.o)} to {countryName(r.finder.d)} ({fmt(r.finder.mt)} Mt in {r.finder.y}), between that pair's typical ports, {r.finder.from} and {r.finder.to}: {fmt(r.finder.nm)} nm.
+              The distance above is for this route's own ports. The Route finder shows the largest recorded pair of this corridor, {countryName(r.finder.o)} to {countryName(r.finder.d)} ({fmt(r.finder.mt)} Mt in {r.finder.y}), between that pair's typical ports, {r.finder.from ?? `${countryName(r.finder.o)} (port not known)`} and {r.finder.to ?? `${countryName(r.finder.d)} (port not known)`}: {fmt(r.finder.nm)} nm.
               {(r.finder.nm > 1.5 * r.distanceNm || r.finder.nm < r.distanceNm / 1.5) && ' The two distances differ by more than half: that pair does not use this route\'s ports.'}
             </p>
             <DistancesNote />

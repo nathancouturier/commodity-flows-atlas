@@ -1,11 +1,15 @@
 """
-The split of the United States' exports between customs districts and terminals, per lane group: what the lane pages and the country page show beside the
-gateway port, which stays the routing point (METHODOLOGY section 3, "Ports of loading and discharge from official statistics").
+The split of the United States' exports between customs districts and terminals, per lane group: what the lane pages and the country page show, and what
+the lane builder chooses the loading port of a United States export from (ports.measured_loads(); METHODOLOGY section 3, "The loading port of a United States
+export" and "Ports of loading and discharge from official statistics").
 
     .venv/bin/python -I pipeline/freight/build_port_split.py
 
 Writes data/freight/port-split/usa-load.json and prints a report. It is a release step, not a job: nothing scheduled runs it, and it reads tracked files only
 (no raw/), so it runs on GitHub's runners and in a copy of the tree without the link.
+
+The order: build_lanes.py, then this file, then build_lanes.py again when a destination was added to the file. `to` lists the destinations of the lanes that
+exist, and a lane whose destination is in it loads at a port of the district that it puts first.
 
 It reads
   pipeline/cache/us_district_exports.csv.gz, us_district_names.csv, us_district_exports_meta.json   the Census Bureau's vessel shipping weight by group,

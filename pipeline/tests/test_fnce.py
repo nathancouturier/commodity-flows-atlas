@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import unittest
+from collections import defaultdict
 from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -65,7 +66,8 @@ class E1RiverLegTable(unittest.TestCase):
                     # no page read gives the length by river (Bremen: the page's 50 km is a distance to the north, under the straight line):
                     # the leg is the straight line itself, typed once and recomputed here from the two points
                     self.assertAlmostEqual(leg["km"], straight, delta=0.01)
-                    self.assertLess(figures[0], straight)
+                    if figures:
+                        self.assertLess(figures[0], straight)
                     self.assertIn("straight line", leg["sentence"])
                 else:
                     # the sentence of the page gives the length the table uses
@@ -92,20 +94,27 @@ class E1RiverLegTable(unittest.TestCase):
         codes = {r.code for rs in P.G.values() for r in rs} | {c for t in P.LEGACY_P.values() for c in t.values()}
         far = sorted(c for c in codes if P._known(c) and c not in P.MANUAL and P.sea_km(c) > 50)
         self.assertTrue(set(far) <= set(RL.RIVER_LEGS), far)
-        for c in RL.RIVER_LEGS:
-            self.assertGreater(P.sea_km(c), 50, c)
+        for c, leg in RL.RIVER_LEGS.items():
+            if "near" in leg:  # Convent and Gramercy: the nearest node is not on the river, the leg starts the route on it
+                self.assertLessEqual(P.sea_km(c), 50, c)
+                self.assertNotEqual(tuple(leg["mouth"]), min(RT.graph().nodes, key=lambda n: P._km(*at(c), n[0], n[1])), c)
+            else:
+                self.assertGreater(P.sea_km(c), 50, c)
 
     def test_the_ports_of_the_tables_between_20_and_50_km_are_listed_and_have_no_leg(self):
         """Ho Chi Minh City and the like: reported, not changed (FNCE). A port that comes into a table in this band is a decision for the owner:
         add it here with its distance, or give it a leg."""
         codes = {r.code for rs in P.G.values() for r in rs} | {c for t in P.LEGACY_P.values() for c in t.values()} \
-            | {row[0] for t in P.TRANSIT.values() for row in t.values()}
+            | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs}
         band = {c: round(P.sea_km(c)) for c in codes if P._known(c) and c not in P.MANUAL and 20 <= P.sea_km(c) <= 50}
-        manual = {c: round(P.sea_km(c)) for c in codes if c in P.MANUAL and 20 <= P.sea_km(c) <= 50}
-        # Calcutta (transit port of Nepal and Bhutan), Ho Chi Minh City, Campana, Kashima, Yangon, and Das Island (an island: the terminal is the island)
-        self.assertEqual(band, {"INCCU": 48, "VNSGN": 44, "ARCMP": 42, "JPKSM": 26, "MMRGN": 22, "AEDAS": 41})
-        self.assertEqual(manual, {"QAHAL": 36})  # Halul Island: an island, the terminal is the island
+        manual = {c: round(P.sea_km(c)) for c in codes if c in P.MANUAL and P.sea_km(c) >= 20 and c not in RL.RIVER_LEGS}
+        # Calcutta (transit port of Nepal and Bhutan), Ho Chi Minh City, Campana, Kashima, Yangon, and Das Island (an island: the terminal is the island);
+        # since the pages of December 2026 also Ghent (its canal), Sauda (its fjord) and Savannah (its river)
+        self.assertEqual(band, {"INCCU": 48, "VNSGN": 44, "ARCMP": 42, "JPKSM": 26, "MMRGN": 22, "AEDAS": 41, "BEGNE": 31, "NOSAU": 29, "USSAV": 21})
         self.assertFalse(set(band) & set(RL.RIVER_LEGS))
+        # typed by hand, no leg: islands, an anchorage and offshore fields, where the terminal is in open water (the network has no node nearer), and Mo i Rana
+        offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24}
+        self.assertEqual(manual, {**offshore, "QAHAL": 36, "PHHMH": 27, "PHSMR": 22, "NOMQN": 46})
 
     def test_bremen_has_a_leg_of_the_weser_and_the_distance_of_its_options_includes_it(self):
         """FNCH H2 (GV7B.1), corrected after review GV9A.1: Bremen is 55 km from the network. No page read gives the length of the Weser between
@@ -248,15 +257,13 @@ class E1DataFiles(unittest.TestCase):
         used = 0
         for f in sorted(os.listdir(d)):
             p = load("freight", "pairs", f)
-            codes = [x[0] for x in p["ports"]]
-            if "FRURO" in codes:
+            legs = {x[0] for x in p["ports"]} & set(RL.RIVER_LEGS)
+            self.assertEqual(set(p.get("rivers", {})), legs, f)
+            if "FRURO" in legs:
                 used += 1
                 riv = p["rivers"]["FRURO"]
                 self.assertEqual((riv["nm"], riv["km"], riv["river"], riv["mouth"]), (65, 120, "Seine", "Honfleur"), f)
                 self.assertIn("the line runs straight from the port to Honfleur", riv["n"])
-                self.assertEqual(set(p["rivers"]), {"FRURO"})
-            else:
-                self.assertNotIn("rivers", p, f)
         self.assertGreaterEqual(used, 10)
 
     def test_every_lane_from_rouen_starts_at_rouen_and_the_lane_file_names_the_river(self):
@@ -282,19 +289,24 @@ class E1DataFiles(unittest.TestCase):
                     pass
         self.assertGreaterEqual(n, 5)
 
-    def test_the_generated_routes_through_rouen_say_the_leg(self):
+    def test_the_generated_routes_through_a_port_with_a_leg_say_the_leg(self):
+        """Rouen, and since the twenty-third release the ports up a river or a fjord that were read then (Sunndalsora): each entry of `rivers` is the record of the
+        table for a port of the route, and a route with such a port has it."""
         routes = load("freight", "routes.json")
-        hit = [r for r in routes if r.get("rivers")]
-        self.assertTrue(hit)
-        for r in hit:
-            self.assertEqual(r["rivers"][0]["port"], "Rouen")
-            self.assertEqual(r["rivers"][0]["nm"], 65)
-            self.assertIn("the line runs straight from the port to Honfleur", r["rivers"][0]["n"])
-            self.assertIn("Rouen", [*r["from"]["ports"], *r["to"]["ports"]])
-        # and no route that does not use Rouen says it
+        name = {code: P.port(code)["name"] for code in RL.RIVER_LEGS}
+        said = {}
         for r in routes:
-            if not r.get("rivers"):
-                self.assertNotIn("Rouen", [*r["from"]["ports"], *r["to"]["ports"]], r["id"])
+            ends = [*r["from"]["ports"], *r["to"]["ports"]]
+            for x in r.get("rivers") or []:
+                code = next(c for c in RL.RIVER_LEGS if name[c] == x["port"])
+                self.assertIn(x["port"], ends, r["id"])
+                self.assertEqual(x["nm"], RL.nm_of(RL.RIVER_LEGS[code]), r["id"])
+                self.assertEqual(x["n"], RL.note(RL.RIVER_LEGS[code], x["port"]), r["id"])
+                said.setdefault(x["port"], []).append(r["id"])
+            if r["id"].startswith("gen-"):
+                self.assertEqual({x["port"] for x in r.get("rivers") or []}, {n for n in name.values() if n in ends}, r["id"])
+        self.assertIn("Rouen", said)
+        self.assertEqual(RL.nm_of(RL.RIVER_LEGS["FRURO"]), 65)
 
     def test_the_web_prints_the_note_where_the_ports_of_a_lane_a_route_and_a_pair_are_printed(self):
         for f in ("LaneView", "RouteView"):
@@ -308,11 +320,12 @@ class E2PlantBasis(unittest.TestCase):
     # FNCH H5 (GV7B.5): the loading of refined products at the refinery towns of the EIA briefs (the brief names the refinery, not the berth, and says
     # nothing of which refinery exports); FNCI adds Si Racha (Thailand), whose note says the same
     PLANT_ROWS = {("TUR", "TRERE"), ("TUR", "TRISK"), ("BRA", "BRVLC"), ("MYS", "MYPGG"), ("MYS", "MYPDI"), ("IND", "INBOM"), ("IND", "INVAD"), ("THA", "THSRI")}
+    PLANT_NOTE = "(the page names the plant, not a cargo at a port)"  # the words that end the note of such a row of port_pages.py
 
     def test_turkish_exports_of_the_three_groups_load_at_the_steel_works_by_the_coast_rule(self):
         """The page gives no direction: Iskenderun is a row for both roles (it was a discharge row, and the exports to the Mediterranean loaded at
         Izmir, the general port of the country). The Black Sea partners take Eregli, the others Iskenderun, with the basis of the row."""
-        roles = {r.code: r.role for r in P.G["TUR"] if r.code in ("TRERE", "TRISK")}
+        roles = {r.code: r.role for r in P.G["TUR"] if r.code in ("TRERE", "TRISK") and r.basis}
         self.assertEqual(roles, {"TRERE": "both", "TRISK": "both"})
         for g in ("ferrous-scrap", "pig-iron", "dri"):
             self.assertEqual(P.assign("TUR", "ESP", g).main.load, "TRISK", g)
@@ -327,8 +340,11 @@ class E2PlantBasis(unittest.TestCase):
         self.assertEqual(len(set(P.BASES)), len(P.BASES))
 
     def test_exactly_the_rows_that_say_so_carry_it(self):
-        marked = {(iso, r.code) for iso, rs in P.G.items() for r in rs if r.basis}
+        marked = {(iso, r.code) for iso, rs in P.G.items() for r in rs if r.basis and not r.note.endswith(self.PLANT_NOTE)}
         self.assertEqual(marked, self.PLANT_ROWS)
+        from gateways import port_pages
+        self.assertEqual({(iso, r.code) for iso, rs in P.G.items() for r in rs if r.basis} - self.PLANT_ROWS,
+                         {(iso, row[0]) for iso, rows in port_pages.G.items() for row in rows if row[7] == "plant"})
         self.assertEqual({r.basis for rs in P.G.values() for r in rs if r.basis}, {P.BASIS_PLANT})
 
     def test_every_note_that_says_the_page_names_a_plant_and_not_the_cargo_is_marked_or_listed_as_left(self):
@@ -338,7 +354,8 @@ class E2PlantBasis(unittest.TestCase):
                    "operates a large seaport, the Port of Erdemir, to import and export materials' (the page names no cargo)",  # Eregli
                    "That the cargo leaves from the Vila do Conde terminals is read from the two pages together",  # Alunorte
                    "and does not say which refinery exports",  # Pengerang, Port Dickson, Mumbai, Vadinar (FNCH)
-                   "or says which refinery exports")  # Si Racha (FNCI: "No page names the berth or says which refinery exports")
+                   "or says which refinery exports",  # Si Racha (FNCI: "No page names the berth or says which refinery exports")
+                   self.PLANT_NOTE)  # the rows of December 2026
         for iso, rs in P.G.items():
             for r in rs:
                 said = any(s in (r.note or "") for s in decided)
@@ -373,20 +390,24 @@ class E2PlantBasis(unittest.TestCase):
         seen = set()
         for f in sorted(os.listdir(os.path.join(DATA, "freight", "pairs"))):
             p = load("freight", "pairs", f)
-            self.assertEqual(p["bases"], list(P.BASES), f)
+            self.assertEqual(p["bases"], list(P.PUBLIC_BASES), f)
             plant = p["bases"].index(P.BASIS_PLANT)
             for port in p["ports"]:
                 if plant in port[4:6]:
                     seen.add((f[:-5], port[0]))
         groups = {g for g, _ in seen}
         self.assertTrue({"ferrous-scrap", "pig-iron", "dri", "alumina"} <= groups, seen)
-        self.assertEqual({c for _, c in seen}, {"TRERE", "TRISK", "BRVLC", "MYPGG", "THSRI"})  # MYPGG: FNCH (the products pairs of Malaysia; the other three refinery rows are in the lane files only); THSRI: FNCI
+        rows = defaultdict(set)
+        for r in (r for rs in P.G.values() for r in rs if r.basis):
+            for g in groups:
+                if set(P._fams(g)) & r.families:
+                    rows[g, r.code].add((r.src, r.url))
+        self.assertLessEqual(seen, set(rows))
+        self.assertLessEqual({"TRERE", "TRISK", "BRVLC", "MYPGG", "THSRI"}, {c for _, c in seen})
         for g, c in seen:
             lane = load("freight", "lanes", g + ".json")["ports"].get(c)
-            if lane:
-                self.assertEqual(lane["basis"], P.BASIS_PLANT, (g, c))
-                self.assertEqual(lane["s"], "eia-cab" if c in ("MYPGG", "THSRI") else "wikipedia")
-                self.assertTrue(lane["url"])
+            if lane and lane["basis"] == P.BASIS_PLANT:  # the port's own record in a lane file is the weaker of its two roles (`as` holds both)
+                self.assertIn((lane["s"], lane["url"]), rows[g, c], (g, c))
 
     def test_turkish_exports_load_at_the_steel_works_in_the_files_and_methodology_counts_them(self):
         n = 0
@@ -420,7 +441,6 @@ class E2PlantBasis(unittest.TestCase):
 
     def test_the_methodology_shares_by_basis_are_the_files(self):
         """Share of 2024 pair-end tonnage by basis (METHODOLOGY section 3), recomputed from the pairs files as the text says."""
-        from collections import defaultdict
         tot, n = defaultdict(float), 0.0
         for f in sorted(os.listdir(os.path.join(DATA, "freight", "pairs"))):
             p = load("freight", "pairs", f)
@@ -431,18 +451,20 @@ class E2PlantBasis(unittest.TestCase):
                 for idx, k in ((lo, 4), (di, 5)):
                     n += kt / 1000.0
                     tot["no port" if idx < 0 else (p["bases"][p["ports"][idx][k]] if p["ports"][idx][k] is not None else "none")] += kt / 1000.0
-        meth = read("METHODOLOGY.md")
+        meth = re.sub(r"\s+", " ", read("METHODOLOGY.md"))
         self.assertIn(f"two ends, {round(n):,} Mt", meth)
-        for key, word in (("page names the cargo", "page names the cargo"), ("port used before, no page read", "port used before"),
-                          ("general port of the country", "general port"), ("nearest seaport", "nearest seaport"),
+        self.assertLessEqual(set(tot), {*P.PUBLIC_BASES, "no port"})
+        for key, word in (("page names the cargo", "page names the cargo"), ("general port of the country", "general port of the country"),
                           ("page names the cargo in the other direction", "other direction"), (P.BASIS_PLANT, "page names the plant"),
-                          ("no port", "no port (not routed)")):
-            self.assertIn(f"{word} {100 * tot[key] / n:.1f}%", meth.replace("\n  ", " "), key)
+                          (P.BASIS_UNKNOWN, "port not known"), ("no port", "no port (not routed)")):
+            self.assertIn(f"{word} {100 * tot[key] / n:.1f}%", meth, key)
 
     def test_the_web_lists_the_basis_wherever_it_lists_the_bases(self):
         self.assertIn("'page names the plant, not the cargo'", read("web", "src", "lib", "freight.ts"))
         freight = read("web", "src", "lib", "freight.ts")
-        self.assertIn("SOURCED_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo'", freight)
+        for basis in P.PUBLIC_BASES[1:4]:  # the words printed beside the port; the first basis needs none, and an unknown port has its own sentence
+            self.assertIn(f"  '{basis}': '", freight)
+        self.assertIn("const PORT_BASES = [" + ", ".join(f"'{b}'" for b in P.PUBLIC_BASES) + "];", read("web", "scripts", "validate-freight.mjs"))
         self.assertIn("'page names the plant, not the cargo'", read("web", "scripts", "validate-freight.mjs"))
         self.assertIn("page names the plant, not the cargo", read("web", "src", "types.ts"))
         self.assertIn("page names the plant, not the cargo", read("METHODOLOGY.md"))

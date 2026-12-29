@@ -35,7 +35,9 @@ GROUP_CAP = 12
 # another group (review GL1.8: three corridors of 1.1 to 1.5 Mt had given way to corridors of 0.5 Mt of small groups).
 # The caps never drop a route of the last release (RELEASED_FILE): such a route stays as long as its corridor still exists, and the caps
 # are what is left for the new ones. Before that rule the caps were 120 and 122, and moved up with each change of ranking that pushed a
-# published route out (sugar within South-East Asia, wheat from West Canada to East Asia).
+# published route out (sugar within South-East Asia, wheat from West Canada to East Asia). A route of the last release whose corridor ended, because
+# the ports of its largest pairs moved to another zone, leaves its place to the largest corridor of its group that has none: else the first trade
+# of a group could lose its page for a change of port (ferro-nickel from Indonesia to China, 8.9 Mt, read at Ningde instead of Qingdao).
 TOTAL_CAP = 120
 # The groups that the audit's entries on named routes name (M-030: crude oil, iron ore, coal, refined products, LNG, steel,
 # sugar, rice, manganese, alumina, rapeseed; M-031: sugar, rice, rapeseed, coffee, cocoa, cotton, phosphate rock, DAP, urea,
@@ -74,6 +76,11 @@ def released_routes():
 def is_later_route(rid):
     """Whether a generated route id is of a group of LATER_GROUPS (the groups with a cap of their own)."""
     return any(rid.startswith(f"gen-{g}-") for gs, _ in LATER_GROUPS for g in gs)
+
+
+def group_of(rid, groups):
+    """The customs group of a generated route id, among `groups`: the longest name that the id opens with (`nickel-ore`, not `nickel`)."""
+    return max((g for g in groups if rid.startswith(f"gen-{g}-")), key=len, default=None)
 
 
 def route_id(group, a, b):
@@ -238,6 +245,21 @@ def _mt(v):
     return f"{v:,.0f} Mt" if v >= 10 else f"{v:.1f} Mt" if v >= 1 else f"{v:.2f} Mt"
 
 
+def _unknown(row):
+    """Whether a row of a pairs file's port table is an end whose port is not known (ports.UNKNOWN_MARK)."""
+    return row[0].startswith("?")
+
+
+def _said(row):
+    """The port of an end as a sentence names it."""
+    return "a port that is not known" if _unknown(row) else row[1]
+
+
+def _named(row):
+    """The `ports` of an end of a route: the port of its largest pair, or none when it is not known (the page then names the region alone)."""
+    return [] if _unknown(row) else [{"name": row[1], "c": row[2]}]
+
+
 def _note(p, c, big, a_label, b_label, what, hand_ids, route_names, ports, country, named):
     """How the route was derived, from which customs year, and what a hand-written route already covers of it. `named` lists
     the ends whose country names the route: (end, country, share)."""
@@ -248,7 +270,7 @@ def _note(p, c, big, a_label, b_label, what, hand_ids, route_names, ports, count
     if c["level"] == 1:
         n += f". The discharge zones are the zones of this region that no zone-to-zone corridor from {a_label} already holds"
     n += (f". Ports, vessel class, distance and passages are those of its largest pair, {country(big['o'])} to {country(big['d'])} "
-          f"({_mt(big['t'])}): {ports[big['load']][1]} to {ports[big['dis']][1]}, as the Route finder gives them. The ports are the atlas's "
+          f"({_mt(big['t'])}): {_said(ports[big['load']])} to {_said(ports[big['dis']])}, as the Route finder gives them. The ports are the atlas's "
           "typical ports (an assumption): the route stands for the corridor, not for each of its pairs")
     if named:
         n += (". The name says the country that holds at least " + f"{100 * COUNTRY_SHARE:.0f}% of the tonnes of an end: "
@@ -359,6 +381,13 @@ def generate(pairs, ports_by_group, hand, zones, at, cargo_label, route_names, c
     # left under the caps, and a group that keeps a released route no longer needs its first corridor to be kept first
     n_rel = {g: sum(1 for c in cs if c.get("released")) for g, cs in per_group.items()}
     kept = {(g, i) for g, cs in per_group.items() for i, c in enumerate(cs) if c.get("released")}
+    # a released route that ended leaves its place to the next corridor of its group (its ports moved, the trade did not end)
+    stay = dict(n_rel)
+    for g, cs in per_group.items():
+        ended = sum(1 for rid in released if group_of(rid, per_group) == g) - n_rel[g]
+        passed = min(max(0, ended), len(cs) - n_rel[g])
+        kept |= {(g, n_rel[g] + i) for i in range(passed)}
+        n_rel[g] += passed
 
     def new_only(groups):
         return {g: per_group[g][n_rel[g]:] for g in per_group if g in groups}
@@ -410,8 +439,8 @@ def generate(pairs, ports_by_group, hand, zones, at, cargo_label, route_names, c
             b_region = bare(country(end["dis"][0])) if "dis" in end else d["b_label"]
             defs.append({
                 "id": ids, "name": d["name"], "benchmark": False, "generated": True, "vclass": big["cls"], "cargoes": [p["k"]],
-                "from": {"region": a_region, "ports": [{"name": ports[big["load"]][1], "c": ports[big["load"]][2]}]},
-                "to": {"region": b_region, "ports": [{"name": ports[big["dis"]][1], "c": ports[big["dis"]][2]}]},
+                "from": {"region": a_region, "ports": _named(ports[big["load"]])},
+                "to": {"region": b_region, "ports": _named(ports[big["dis"]])},
                 "corridor": _corridor(p["k"], g, c["rows"]), "s": "atlas",
                 "notes": _note(p, c, big, d["a_label"], d["b_name"], d["what"], hand_ids, route_names, ports, country, d["named"]),
                 "_ports": (big["a"], big["b"]), "_pair": (g, big["o"], big["d"], big["t"]), "_nm": big["nm"],
@@ -428,7 +457,7 @@ def generate(pairs, ports_by_group, hand, zones, at, cargo_label, route_names, c
                 why = (f"the remaining corridors are each under {max(FLOOR_MT, FLOOR_SHARE * sea):.1f} Mt, or mostly named by "
                        "hand-written routes, or have no routed port")
         report[g] = {"seaborne": sea, "handShare": 100 * named / sea, "share": 100 * tonnes / sea, "generated": got, "left": left, "why": why,
-                     "released": n_rel[g], "ended": []}
+                     "released": stay[g], "ended": []}
     # the routes of the last release whose corridor is gone (fewer than FLOOR_MT of recorded seaborne tonnes between its two ends, or no such
     # group any more): listed with their group, the longest group name that starts the id
     made = {d["id"] for d in defs}

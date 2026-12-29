@@ -113,8 +113,8 @@ class G10Rows(unittest.TestCase):
     def test_row_shape(self):
         for iso3, lst in EN.G.items():
             for r in lst:
-                self.assertIn(len(r), (7, 8), (iso3, r))  # an eighth element is "plant" (FNCE, FNCH)
-                self.assertTrue(len(r) == 7 or r[7] == "plant", (iso3, r))
+                # after the note: "plant" (FNCE, FNCH) and the month of the reading, when it is not the module's own
+                self.assertRegex(" ".join(r[7:]), r"^(plant)?( ?\d{4}-(0[1-9]|1[0-2]))?$", (iso3, r))
                 code, zone, fams, role, src, url, note = r[:7]
                 self.assertTrue(set(fams) and set(fams) <= FAMILIES, (iso3, r))
                 self.assertIn(role, ROLES, (iso3, r))
@@ -247,7 +247,7 @@ class G09Crude(unittest.TestCase):
             RT.route
         except Exception as e:
             self.skipTest("routing.py not available: %s" % e)
-        origins = {"NGA": "NGBON", "AGO": "AOCAB", "COL": "COCTG", "GUY": "GYGEO"}
+        origins = {"NGA": "NGBON", "AGO": "AOCAB", "COL": "COCTG", "GUY": "GYLIZ"}
         for o, d in (("NGA", "CAN"), ("AGO", "CAN"), ("COL", "PAN"), ("GUY", "PAN")):
             a = coords(origins[o])
             b = coords(principal(d, "crude", "discharge")[0])
@@ -266,11 +266,12 @@ class LoaderIntegration(unittest.TestCase):
         ports.load_modules()
 
     def test_present_oil_port_is_kept_for_the_families_without_a_row(self):
-        # Norway has an LNG row only: crude, products and LPG keep Mongstad, not the nearest port of the label point
-        for g in ("crude-oil", "refined-products", "lpg"):
-            self.assertEqual(self.ports.gateway("NOR", g, "load"), "NOMON", g)
+        # Norway: crude and products load at Mongstad, LPG at the gas plant of Karsto, each named by a page
+        for g, code in (("crude-oil", "NOMON"), ("refined-products", "NOMON"), ("lpg", "NOKAR")):
+            self.assertEqual(self.ports.gateway("NOR", g, "load"), code, g)
+            self.assertEqual(self.ports.basis_of("NOR", g, "load", code), self.ports.BASIS_PAGE, g)
         self.assertEqual(self.ports.gateway("KOR", "crude-oil", "discharge"), "KRUSN")
-        self.assertEqual(self.ports.gateway("NLD", "lpg", "discharge"), "NLRTM")
+        self.assertEqual(self.ports.gateway("NLD", "lpg", "discharge"), "NLVLI")  # Vlissingen, a page read in December 2026
 
     def test_principal_gateways(self):
         P = self.ports
@@ -308,6 +309,8 @@ class M08Transit(unittest.TestCase):
         for iso3, d in EN.TRANSIT.items():
             self.assertIn("default", d.keys() | {"default"})
             for fam, t in d.items():
+                if t is None:  # loaded off the country's own coast, whatever the "default" row says of its other cargoes
+                    continue
                 code, src, url = t[:3]
                 self.assertTrue(code in m or code in SR, (iso3, fam, code))
                 self.assertIn(src, ids, (iso3, fam))
@@ -320,6 +323,13 @@ class M08Transit(unittest.TestCase):
         t = EN.transit("KAZ", "crude")
         self.assertEqual(t[0], "KZCPC")
         self.assertEqual(m["KZCPC"][1], "RUS")
+
+    def test_the_crude_of_dr_congo_loads_off_its_own_coast(self):
+        """Its copper and cobalt leave through Dar es Salaam; its crude is pumped on the Atlantic side, near Moanda."""
+        import ports
+        self.assertIsNone(ports.transit_for("COD", "crude", "crude-oil", "IND"))
+        self.assertEqual(ports.transit_for("COD", "metals", "copper-refined", "CHN")[0], "TZDAR")
+        self.assertEqual(ports.transit_for("COD", "products", "refined-products", None)[0], "TZDAR")
 
     def test_the_cases_of_the_plan(self):
         # crude KAZ-ITA and coffee UGA-ITA have a transit port; potash UZB-BRA and copper concentrate SRB-CHN have
@@ -387,7 +397,6 @@ class FE4aSourcedGateways(unittest.TestCase):
         ("VEN", "refined-products", "load"): "VEPJO",
         ("SGP", "crude-oil", "discharge"): "SGSIN",
         ("SGP", "refined-products", "load"): "SGSIN",
-        ("RUS", "refined-products", "load"): "RUPRI",
         ("FRA", "refined-products", "discharge"): "FRLEH",
         ("DEU", "refined-products", "discharge"): "DEWVN",
         ("BIH", "refined-products", "discharge"): "HRPLE",
@@ -409,7 +418,11 @@ class FE4aSourcedGateways(unittest.TestCase):
         # Saudi Arabia: Gulf first, Red Sea second; India: west coast first, east coast second
         self.assertEqual([c[0] for c in self.ports.candidates("SAU", "crude-oil", "load")], ["SARTA", "SAYNB"])
         self.assertEqual([c[0] for c in self.ports.candidates("IND", "crude-oil", "discharge")], ["INVAD", "INPRT"])
-        self.assertEqual([c[0] for c in self.ports.candidates("RUS", "refined-products", "load")], ["RUPRI", "RUNJK"])
+        # Russia loads its products by destination: the Baltic, the Black Sea (Tuapse and Novorossiysk, pages read in December 2026) or the Pacific
+        for d, code in (("NLD", "RUPRI"), ("BRA", "RUPRI"), ("TUR", "RUTUA"), ("EGY", "RUTUA"), ("KOR", "RUNJK"), ("CHN", "RUNJK")):
+            a = self.ports.assign("RUS", d, "refined-products")
+            self.assertEqual({o.load for o in a.options}, {code}, d)
+            self.assertEqual(self.ports.basis_of("RUS", "refined-products", "load", code), self.ports.BASIS_PAGE, code)
         # United States (EIA company-level imports, 2024): Gulf first, then the Pacific and the Atlantic coast
         self.assertEqual([c[0] for c in self.ports.candidates("USA", "crude-oil", "discharge")], ["USHOU", "USLGB", "USEWR"])
         self.assertEqual([c[0] for c in self.ports.candidates("USA", "refined-products", "discharge")], ["USEWR", "USHOU", "USLAX"])
@@ -467,16 +480,16 @@ class FE4aSourcedGateways(unittest.TestCase):
         self.assertEqual(EN.transit("SSD", "crude")[0], "SDPZU")
         self.assertIsNone(EN.transit("SSD", "metal"))
 
-    def test_unsourced_ports_are_listed_with_what_is_missing(self):
-        fams = {"crude", "products", "lpg", "lng"}
-        roles = {"load", "discharge"}
-        for key, why in EN.UNSOURCED_PORTS.items():
-            iso3, fam, role = key.split("/")
-            self.assertIn(fam, fams, key)
-            self.assertIn(role, roles, key)
-            self.assertTrue(why, key)
-            # a case listed as unsourced must not also have a sourced row of its family and role
-            self.assertIsNone(principal(iso3, fam, role), key)
+    def test_the_large_energy_ends_that_had_no_page_have_one(self):
+        """The 56 ends that the first modules listed without a page (the large ones here) rest on a page of port_pages.py."""
+        import ports
+        ports.load_modules()
+        for iso3, group, role in (("USA", "refined-products", "load"), ("KOR", "refined-products", "load"), ("NLD", "refined-products", "load"), ("SAU", "refined-products", "load"),
+                                  ("CHN", "refined-products", "load"), ("BRA", "crude-oil", "discharge"), ("PAK", "crude-oil", "discharge"), ("GUY", "crude-oil", "load"),
+                                  ("AUS", "crude-oil", "load"), ("CAN", "crude-oil", "load"), ("IDN", "lpg", "discharge"), ("KOR", "lpg", "discharge"), ("QAT", "lpg", "load")):
+            code, _, basis = ports.candidates(iso3, group, role)[0]
+            self.assertNotIn(basis, ports.UNSOURCED, (iso3, group, role, code))
+        self.assertFalse(hasattr(EN, "UNSOURCED_PORTS"))
 
 
 class FE4cGateways(unittest.TestCase):
@@ -495,7 +508,6 @@ class FE4cGateways(unittest.TestCase):
         c = self.ports.candidates("ITA", "crude-oil", "discharge")
         self.assertEqual([x[0] for x in c], ["ITPRI", "ITTAR", "ITAUG"])
         self.assertEqual({x[2] for x in c}, {self.ports.BASIS_PAGE})
-        self.assertNotIn("ITA/crude/discharge", EN.UNSOURCED_PORTS)
         # the landlocked buyers of the pipeline keep the port their page documents
         for iso3 in ("AUT", "CZE"):
             self.assertEqual(self.ports.candidates(iso3, "crude-oil", "discharge")[0][0], "ITTRS", iso3)
@@ -506,19 +518,20 @@ class FE4cGateways(unittest.TestCase):
         # GE4.3: the page names crude going to refining at Batumi, no refined product
         for iso3, d in EN.TRANSIT.items():
             for fam, t in d.items():
-                self.assertNotEqual(t[0], "GEBUS", (iso3, fam))
+                self.assertFalse(t and t[0] == "GEBUS", (iso3, fam))
         for iso3 in ("KAZ", "AZE"):
             self.assertIn("Batumi", EN.UNSOURCED[iso3])
             self.assertIsNone(EN.transit(iso3, "products"))
         self.assertEqual(self.ports.assign("KAZ", "NLD", "refined-products").basis, "unrouted")
 
     def test_rows_that_rested_on_history_or_existence_are_gone(self):
-        # GE4.6: Mina al-Ahmadi (first export in 1946), Esmeraldas (a pipeline terminus): the port used before answers
-        for iso3, role, code in (("KWT", "load", "KWMEA"), ("ECU", "load", "ECESM")):
+        # GE4.6: Mina al-Ahmadi (first export in 1946), Esmeraldas (a pipeline terminus): these pages give no row
+        for iso3, code in (("KWT", "KWMEA"), ("ECU", "ECESM")):
             self.assertFalse([r for r in EN.G.get(iso3, []) if r[0] == code and "crude" in r[2]], iso3)
-            self.assertIn(iso3 + "/crude/" + role, EN.UNSOURCED_PORTS)
-            c = self.ports.candidates(iso3, "crude-oil", role)
-            self.assertEqual((c[0][0], c[0][2]), (code, self.ports.BASIS_LEGACY), iso3)
+            self.assertEqual(self.ports.candidates(iso3, "crude-oil", "load")[0][0], code, iso3)
+        # another page says what the port does today
+        self.assertEqual(self.ports.basis_of("KWT", "crude-oil", "load", "KWMEA"), self.ports.BASIS_PAGE)
+        self.assertTrue(self.ports.source_of("KWT", "crude-oil", "load", "KWMEA")[1].endswith("/Economy_of_Kuwait"))
 
     def test_ras_lanuf_page_names_crude_and_products(self):
         r = [x for x in EN.G["LBY"] if x[0] == "LYRLA"][0]
@@ -560,7 +573,6 @@ class FE4cGateways(unittest.TestCase):
         a = self.ports.assign("ECU", "USA", "crude-oil")
         self.assertEqual(a.main.discharge, "USHOU")
         self.assertIn("USLGB", {o.discharge for o in a.options})
-        self.assertIn("USA/products/load", EN.UNSOURCED_PORTS)
 
     def test_taiwan_crude_ports_are_the_two_of_the_brief_that_the_list_has(self):
         rows = [x for x in EN.G["TWN"] if "crude" in x[2]]
@@ -568,14 +580,12 @@ class FE4cGateways(unittest.TestCase):
         for x in rows:
             self.assertEqual((x[3], x[4]), ("discharge", "eia-cab"))
         self.assertIn("55%", rows[0][6])
-        self.assertNotIn("TWN/crude/discharge", EN.UNSOURCED_PORTS)
 
-    def test_indonesian_refineries_are_the_crude_rows_and_products_stay_unsourced(self):
-        # GE6.3, answered in FE4d: a refinery is evidence (the EIA brief lists the refineries by place and capacity); the brief
-        # says nothing of exports of products or of LPG at a port
-        self.assertNotIn("IDN/crude/discharge", EN.UNSOURCED_PORTS)
-        for key in ("IDN/products/load", "IDN/lpg/discharge"):
-            self.assertIn(key, EN.UNSOURCED_PORTS)
+    def test_indonesian_refineries_are_the_crude_rows(self):
+        # GE6.3, answered in FE4d: a refinery is evidence (the EIA brief lists the refineries by place and capacity); the brief says nothing
+        # of exports of products or of LPG at a port: other pages do (port_pages.py)
+        self.assertTrue([x for x in EN.G["IDN"] if "crude" in x[2] and x[3] == "discharge"])
+        self.assertFalse([x for x in EN.G["IDN"] if x[2] & {"products", "lpg"} and x[4] == "eia-cab"])
 
     def test_fujairah_products_row_is_gone(self):
         # GE6.6: the Fujairah page names a bunkering hub and crude storage, not UAE refined products loaded for export
@@ -688,10 +698,9 @@ class FE4dRefineries(unittest.TestCase):
         self.assertNotIn("MYPEN", EN.MANUAL_EXTRA)
         self.assertNotIn("MYPEN", [r[0] for r in EN.G["MYS"]])
 
-    # Codes that the atlas gives on purpose to a place other than the one the searoute list names under them.
-    STAND_INS = {
-        "GYGEO": "the Liza floating production ships stand 183 km off Georgetown; Guyana's crude leaves from there",
-    }
+    # Codes that the atlas gives on purpose to a place other than the one the searoute list names under them: none. The Liza production
+    # ships, 183 km off Georgetown, had the code of Georgetown until release 23; they have their own (GYLIZ), and GYGEO is Georgetown.
+    STAND_INS = {}
 
     def test_no_manual_port_takes_a_searoute_code_for_another_place(self):
         """A port defined by hand under a code of the searoute list must be the place that list names (within 50 km: a

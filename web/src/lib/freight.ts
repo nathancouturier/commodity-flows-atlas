@@ -64,6 +64,8 @@ export interface PairPort {
   basis?: string;
   /** the port is up a river: the distance of the pair includes the leg */
   river?: PortRiver;
+  /** no page read names the port of this end (PortRef.unknown) */
+  unknown?: true;
 }
 
 /** One row of a pairs file, decoded. */
@@ -137,7 +139,7 @@ export function decodePairs(file: PairsFile): Pair[] {
     const p = i >= 0 ? file.ports[i] : undefined;
     if (!p) return null;
     const b = discharge && p.length > 5 ? p[5] : p[4];
-    return { id: p[0], name: p[1], c: p[2], zone: p[3] ?? null, basis: b != null ? file.bases?.[b] : undefined, river: file.rivers?.[p[0]] };
+    return { id: p[0], name: p[1], c: p[2], zone: p[3] ?? null, basis: b != null ? file.bases?.[b] : undefined, river: file.rivers?.[p[0]], ...(p[0].startsWith('?') ? { unknown: true as const } : {}) };
   };
   return file.rows.map((r) => {
     const f = Number(r[ix.f] ?? 0);
@@ -257,9 +259,6 @@ export function altLists(flat: string[]): string[][] {
   for (const id of flat) if (!PARALLEL_GROUPS.some((g) => g.includes(id))) out.push([id]);
   return out;
 }
-
-/** A port's source link is printed for these bases of a port (the page was read); the others read "no source page yet". */
-export const SOURCED_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo', 'general port of the country'];
 
 /** What a sourced port's basis adds to its source link, where it matters. */
 export const BASIS_QUALIFIER: Record<string, string> = {

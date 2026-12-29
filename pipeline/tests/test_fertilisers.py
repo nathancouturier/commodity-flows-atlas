@@ -171,9 +171,19 @@ class EngineTests(unittest.TestCase):
             self.assertIn(g, ports.OWN_FAMILY)
         for g in ("npk", "monoammonium-phosphate", "superphosphates", "ammonium-sulphate", "ammonium-nitrate", "potassium-sulphate"):
             self.assertNotIn(g, ports.OWN_FAMILY)
-        # a fertiliser berth that a page names for fertilisers is no ammonia terminal: Ust-Luga (a "fert" row of Russia)
-        self.assertEqual(ports.candidates("RUS", "urea", "load")[0][2], ports.BASIS_PAGE)
-        self.assertNotEqual(ports.candidates("RUS", "ammonia", "load")[0][2], ports.BASIS_PAGE)
+        # a fertiliser berth that a page names for fertilisers is no terminal for the liquids: Jubail (its urea) for the UAN of Saudi Arabia
+        self.assertEqual(ports.candidates("SAU", "urea", "load")[0][2], ports.BASIS_PAGE)
+        self.assertNotEqual(ports.candidates("SAU", "uan", "load")[0][2], ports.BASIS_PAGE)
+        # and in every country: a port is "named" for one of these groups by a row that names the group itself
+        n = 0
+        for g in LIQUIDS + ("sulphur",):
+            for iso in ports.G:
+                for role in ("load", "discharge"):
+                    for c in ports.candidates(iso, g, role):
+                        if c[2] == ports.BASIS_PAGE:
+                            self.assertIn(g, ports.row_of(iso, g, role, c[0]).families, (g, iso, role, c))
+                            n += 1
+        self.assertGreater(n, 30)  # Point Lisas, Jorf Lasfar, Ras Al-Khair and the others read in December 2026
 
     def test_ammonia_is_not_dry_bulk(self):
         for o, d in (("TTO", "USA"), ("SAU", "IND"), ("RUS", "TUR")):

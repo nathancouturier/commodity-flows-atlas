@@ -286,7 +286,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "m",
-    "assets": "m",
+    "assets": "p",
     "companies": "m"
    }
   },
@@ -776,7 +776,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "p",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "p",
     "pace": "m"
@@ -972,7 +972,6 @@
   "pig-iron": [
    "consumption",
    "price",
-   "assets",
    "companies"
   ],
   "sorghum": [
@@ -1004,7 +1003,6 @@
    "routes"
   ],
   "sunflower": [
-   "assets",
    "companies",
    "pace"
   ],

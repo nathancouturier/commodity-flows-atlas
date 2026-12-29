@@ -217,7 +217,9 @@ cross-check in an extra table that the country profiles leave out (`build_profil
   segment straight, and the lane, route and Route finder pages say so. `test_ports.py` fails for a port of a flow's gateway that is farther than 50 km and has no leg.
 - A gateway row whose page names the plant that the port serves (a steel works, a refinery of alumina) and not the cargo takes an eighth element,
   `"plant"`: its basis reads "page names the plant, not the cargo" in both directions, and the source link stays. Read the note of every row you add:
-  a row whose own note says the page names no cargo is such a row.
+  a row whose own note says the page names no cargo is such a row. The last element of a row can be the month its page was read (`"2026-12"`), when it is not the month of the module.
+- A cargo with no row, in a country with no general port on a page, is published as "Port not known": the atlas names no port that it has no page for. Read a page that names the port, with a
+  second reading by someone who has not seen the first, and add a row, or leave it so.
 - Adding groups to `AUDIT_GROUPS` of `generated_routes.py` shares the cap of the first batch with the groups already there and leaves the new groups with the places that the published routes do not hold: use `LATER_GROUPS`, a cap of their own.
 - `GROUPS_OF` in `build_freight.py` also sums the volumes of the hand-written routes: leave the new groups out of it.
 - The "up to" figures of the chokepoint estimates of earlier groups move a little when a group is added (PortWatch caps are

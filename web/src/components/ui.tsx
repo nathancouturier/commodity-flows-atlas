@@ -126,6 +126,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'portwatch-port-traffic': 'IMF PortWatch',
   atlas: 'Atlas estimate',
   'port-authorities': 'port authorities',
+  'public-agencies': 'public agencies',
   'company-reports': 'company reports',
   'operator-reports': 'operator reports',
   'eia-refinery-capacity': 'EIA',

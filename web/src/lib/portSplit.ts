@@ -124,17 +124,30 @@ export function basisPhrase(basis: string): string {
   return basis === 'barrels' ? 'share in barrels, all destinations' : `share of the ${basis}`;
 }
 
+/** The loading ports of a lane whose shares are measured, each with its share of the trade: the main one, then those of the other options. Empty for any other lane. */
+export function measuredLoads(lane: { portBasis?: string; load: string[]; w?: number; opts?: { load: string; w: number | null }[] }): { id: string; w: number | null }[] {
+  if (lane.portBasis !== 'measured') return [];
+  const out = lane.load.map((id) => ({ id, w: lane.w ?? null }));
+  for (const o of lane.opts ?? []) if (!out.some((x) => x.id === o.load)) out.push({ id: o.load, w: o.w });
+  return out;
+}
+
 const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));
 
 /**
- * The sentence that says how the lane relates to the shares above it. `basis` is the lane's `portBasis`: a lane whose cargo a page names at the gateway
- * ("single") is drawn through that port, `names` being the gateway ports; every other lane is drawn through its principal gateway, the first port listed.
- * A lane that moves overland too (`mixed`) is told that the weight is the sea part only.
+ * The sentence that says how the lane relates to the shares above it. `basis` is the lane's `portBasis`: a lane whose loading port comes from the shares
+ * ("measured") says so, `names` being its loading ports, one or two; a lane whose cargo a page names at the gateway ("single") is drawn through that port;
+ * every other lane is drawn through its principal gateway, the first port listed. A lane that moves overland too (`mixed`) is told that the weight is
+ * the sea part only.
  */
 export function gatewayLine(basis: string | undefined, names: string[], mixed: boolean): string {
   const base =
-    basis === 'single' && names.length > 0
-      ? `The lane is drawn through ${list(names)}, the port a page names for this cargo (Atlas assumption); the shares above are a statistic of the whole country's exports.`
-      : "The split above is a statistic of the whole country's exports, not of this lane's cargo; the lane is drawn through its principal gateway, the first port listed, the atlas's choice.";
+    basis === 'measured' && names.length > 1
+      ? `No district has half of the shipments: the lane is drawn from ${names[0]}, a port of the first district above, and its page also gives ${names[1]}, a port of the second.`
+      : basis === 'measured' && names.length > 0
+        ? `The lane is drawn from ${names[0]}, a port of the first district above.`
+        : basis === 'single' && names.length > 0
+          ? `The lane is drawn through ${list(names)}, the port a page names for this cargo (Atlas assumption); the shares above are a statistic of the whole country's exports.`
+          : "The split above is a statistic of the whole country's exports, not of this lane's cargo; the lane is drawn through its principal gateway, the first port listed, the atlas's choice.";
   return mixed ? `${base} The weight is the sea part only; this trade also moves overland.` : base;
 }

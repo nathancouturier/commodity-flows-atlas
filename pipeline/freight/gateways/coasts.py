@@ -21,7 +21,7 @@ COAST_RULES the geographic rules that choose a gateway from the other end of the
 How a row was admitted. Each page was read on 22 November 2026 (English Wikipedia). A family is on a row only when
 the page names that cargo or a cargo of that family ("bulk cargoes" or "dry bulk" alone names none; a "container
 terminal" or "container port" is general cargo, `box`). A row whose page does not say what the port ships is not
-committed: the candidates are in UNSOURCED, with the reason. Nothing here comes from memory.
+committed; UNSOURCED keeps the cargoes that are still without a port, with the reason. Nothing here comes from memory.
 
 Sourcing pass FE4b (pages read on 23 November 2026, English Wikipedia): the rows of iron ore, coal, bauxite and manganese
 that follow the first passes (China, Indonesia, India, Peru, South Africa, Guinea, Canada, Sierra Leone, Mauritania,
@@ -31,6 +31,7 @@ coal imports off the Tanjung Bara loading terminal.
 """
 
 W = "https://en.wikipedia.org/wiki/"
+CMP = "https://www.cmp.cl/reporte-sostenibilidad/assets/img/pdfs/Reporte-de-Sostenibilidad-CMP-2025.pdf"
 
 ZONES = {
     "us-gulf": "US Gulf",
@@ -88,6 +89,8 @@ MANUAL_EXTRA = {
     "IDTBA": ("Tanjung Bara Coal Terminal", "IDN", 117.704, 0.586),    # Tanjung_Bara: 0.5860222 N 117.7037056 E
     # Dhamra is not in the searoute list. Private code (the UN/LOCODE was not read); coordinates of the Dhamra_Port page
     "INDHA": ("Dhamra", "IND", 86.963, 20.823),                        # Dhamra_Port: 20.82333 N 86.96278 E
+    # the ore terminal stands 23 km north of the searoute point of Caldera, in the same commune
+    "CLCLD": ("Punta Totoralillo (Caldera)", "CHL", -70.8157, -26.8544),
 }
 
 # Display names: the searoute list names this point after one terminal.
@@ -126,11 +129,13 @@ G = {
          "Diario do Comercio (6 February 2024, read on 23 November 2026): about 22,000 t of Sigma Lithium's 'green lithium' from the Grota do Cirilo complex 'were shipped to the Port of Vitoria, in Espirito Santo, bound for China' (translated from Portuguese)"),
     ],
     "CHL": [
-        # The page does not rank the two ports, so both are options of Chilean iron ore.
-        ("CLGYC", "wcsa", ("iron-ore",), "load", "wikipedia", W + "Compa%C3%B1%C3%ADa_Minera_del_Pac%C3%ADfico",
-         "CMP, 99% of Chilean iron exports in 2022: its El Romeral mine 'uses the port of Guayacan in Coquimbo'"),
-        ("CLHSO", "wcsa", ("iron-ore",), "load", "wikipedia", W + "Compa%C3%B1%C3%ADa_Minera_del_Pac%C3%ADfico",
-         "CMP, 99% of Chilean iron exports in 2022: 'at the port of Huasco it operates the Planta de Pellets', supplied from the Los Colorados mine"),
+        # The order is that of the tonnes that CMP shipped in 2025 (it makes almost all the iron ore that Chile exports).
+        ("CLCLD", "wcsa", ("iron-ore",), "load", "company-reports", CMP,
+         "CMP, sustainability report 2025: 7.5 million t shipped from Punta Totoralillo, in the commune of Caldera", "2026-12"),
+        ("CLHSO", "wcsa", ("iron-ore",), "load", "company-reports", CMP,
+         "The same report: 5.8 million t through Guacolda II, in Huasco; 150,000 to 200,000 t a ship (page 22)", "2026-12"),
+        ("CLGYC", "wcsa", ("iron-ore",), "load", "company-reports", CMP,
+         "The same report: 2.0 million t of the El Romeral mine shipped from Guayacan (Coquimbo)", "2026-12"),
     ],
     "PER": [
         ("PESNX", "wcsa", ("iron-ore",), "load", "wikipedia", W + "Mineral_industry_of_Peru",
@@ -173,7 +178,7 @@ G = {
     ],
     # ------------------------------------------------------------------ Asia
     "IND": [
-        # Iron-ore gateways: Paradip, the legacy port, is named for bulk cargoes and crude oil, no ore (UNSOURCED). The
+        # Iron-ore gateways: Paradip, the legacy port, is named for bulk cargoes and crude oil, no ore. The
         # order is not a ranking: no page gives shares, so the three ports are options, Odisha first.
         ("INDHA", "ec-india", ("iron-ore",), "load", "wikipedia", W + "Dhamra_Port",
          "Dhamra: berths built for 'import of coking coal, steam coal, thermal coal and limestone, and export of iron ore and steel'; 'the port will be used to export iron ore from a nearby mineral belt'"),
@@ -206,9 +211,9 @@ G = {
     ],
     "IDN": [
         ("IDTBA", "sea", ("coal",), "load", "wikipedia", W + "Tanjung_Bara",
-         "Tanjung Bara Coal Terminal: 'a coal loading port', four concrete wharves, owned by Kaltim Prima Coal; 'Taboneo (Banjarmasin) and Tanjung Bara (TBCT) are among the largest coal loading ports of Indonesia'. Replaces Samarinda, whose page names a container port and 'abandoned coal mines'. One port among many (the page gives no share): Taboneo has no coordinates on the page read (UNSOURCED)"),
+         "Tanjung Bara Coal Terminal: 'a coal loading port', four concrete wharves, owned by Kaltim Prima Coal; 'Taboneo (Banjarmasin) and Tanjung Bara (TBCT) are among the largest coal loading ports of Indonesia'. Replaces Samarinda, whose page names a container port and 'abandoned coal mines'. One port among many (the page gives no share): Taboneo has no coordinates on the page read"),
         ("IDAMA", "sea", ("copper-ore",), "load", "wikipedia", W + "Grasberg_mine",
-         "Grasberg: the copper-gold concentrate slurry goes by pipeline to the seaport of Amamapare, is dried and shipped. Batu Hijau (Benete, Sumbawa) is the second concentrate port and is not committed: no coordinates were read (UNSOURCED)"),
+         "Grasberg: the copper-gold concentrate slurry goes by pipeline to the seaport of Amamapare, is dried and shipped. Batu Hijau (Benete, Sumbawa) is the second concentrate port and is not committed: no coordinates were read"),
     ],
     # ------------------------------------------------------------------ Africa
     # FNCA (review GNC3.2): the steel works of Turkey sit on three coasts and the groups that feed them (scrap, pig iron, direct-reduced iron) had only the
@@ -313,35 +318,14 @@ G = {
     ],
 }
 
-# Candidate rows for which no page was read that supports them: not committed (audit entries C-007, C-010, C-020).
+# Cargoes for which the pages read name no port of the country (audit entries C-007, C-010, C-020): their port is published as "port not known", and the pages are listed so
+# that nobody reads them again for it.
 UNSOURCED = {
-    "USA": "copper and zinc concentrate (USA-JPN loads at Houston via Panama in the lane files): Red Dog zinc ships from the DeLong Mountain Port on the Chukchi Sea (Wikipedia, Red Dog mine, read) but the page gives no coordinates of the port; no page was read for US copper concentrate",
-    "CAN": "potash by port: Canpotex ships the majority through Neptune Terminals, North Vancouver, and since 1997 also through Portland, Oregon (Wikipedia, Canpotex, read); no page names an Atlantic potash terminal except Saint John's Barrack Point Potash Terminal (Wikipedia, Port of Saint John), and it was not added because the Pacific side would then lose its potash row; Canadian grain by port needs the Canadian Grain Commission statistics (follow-up F3); copper, zinc and nickel ore at Sept-Iles: the page names iron ore only, so the legacy entry stays for them",
-    "MEX": "zinc and lead concentrate exports (audit MET-20): no page read names a port (Port of Guaymas: 'dry bulk cargoes'; Port of Manzanillo: zinc concentrate among imports); the Topolobampo and Port of Mazatlan pages read on 23 November: no cargo (an infobox only at Mazatlan); the Manzanillo row covers copper only, because the page names copper among the principal exports. The legacy table keeps Coatzacoalcos for the other ores. Gulf and Pacific rows for general cargo are in food.py (Manzanillo, Veracruz)",
-    "BRA": "bauxite: Porto Trombetas (MRN, searoute code BRTMT) and Juruti: no page read names them (Wikipedia: Mineracao Rio do Norte, Porto Trombetas not found; Oriximina read: an airport only); the Barcarena page names bauxite only as the town's economy and the Itaqui page names aluminium ingots, so neither is a bauxite row. Alumina at Itaqui (Alumar): the page does not name alumina",
-    "PER": "San Nicolas is a row, read from two pages together (Mineral industry of Peru, San Juan de Marcona); no page says in one sentence that the ore is loaded there. Copper and zinc concentrate: the Mineral industry page lists Callao, Ilo, Matarani among the mineral ports without a cargo, so they keep the legacy entry (Callao). No page read gives the ship size at San Nicolas, so BIG_ORE is not extended to PER",
-    "CHL": "Caldera / Punta Totoralillo (CAP iron ore): no page read. Guayacan and Huasco are rows (Compania Minera del Pacifico page), but no page read gives the ship size at those terminals, so BIG_ORE is not extended to CHL",
-    "IDN": "Benete (Batu Hijau copper concentrate, Sumbawa): the page names the port, not its coordinates; Morowali stays the legacy ore entry for the other ores (the Morowali Industrial Park page says only 'served by a seaport'; nickel-ore imports and alumina there have no page). Taboneo (Banjarmasin), named with Tanjung Bara as one of the largest coal loading ports: no coordinates on the page read. Coal imports (17 Mt in 2024): no page read names a port that receives coal in Indonesia (Suralaya and Paiton power station pages, Cilacap: no port statement). The loader gives a country with no discharge row for a family the port of its load row (ports.candidates, 'a page that names the cargo names a port for it, whatever the direction'), which would send Indonesian coal imports to the Tanjung Bara loading terminal under 'page names the cargo'; the rule idn-coal-imports keeps the legacy entry for them",
-    "AUS": "manganese (Groote Eylandt): the Groote Eylandt page names the GEMCO manganese mine, 'about a quarter of the world's total', and 'the mine's port' (a carrier damaged it in 2024), with no name or coordinates of the port, so there is no port to give a row; the legacy chain answers. Dampier page: iron ore, LNG and salt. Spodumene at Geraldton (named by the route definition australia-china-spodumene until 23 November 2026, then taken out of it): no page read names lithium at Geraldton; the Wikipedia pages Bunbury, Esperance, Port Hedland and Port of Port Hedland name no lithium cargo at the port (Port Hedland: lithium deposits south of the town), so the spodumene rows rest on the mine and press pages",
+    "USA": "zinc, copper and lead concentrate exports: the zinc of Red Dog leaves from the DeLong Mountain Port on the Chukchi Sea (Wikipedia, Red Dog mine, read) but the page gives no coordinates of the port; no page was read for the copper and lead concentrate",
+    "CAN": "potash by port: Canpotex ships the majority through Neptune Terminals, North Vancouver, and since 1997 also through Portland, Oregon (Wikipedia, Canpotex, read); Saint John's Barrack Point Potash Terminal (Wikipedia, Port of Saint John) is the one Atlantic terminal that a page names, and it was not added because the Pacific side would then lose its potash row",
+    "MEX": "zinc and iron ore exports by the Gulf coast: the pages read name Manzanillo and Lazaro Cardenas, both on the Pacific (port yearbooks of the Secretaria de Marina)",
+    "COL": "steel, coffee, soybean meal and fertiliser by the Caribbean coast: the pages read name Buenaventura, on the Pacific, for these cargoes",
     "ZWE": "spodumene: the Reuters report cited by the lithium page (Kitco, 3 February 2026) says most of the concentrate is exported to China and names no port or corridor; no page read documents the corridor, so the transit row of Zimbabwe (Beira, a general row in gateways/energy.py) answers",
-    "ZAF": "Alumina imports at Richards Bay: the page names the two aluminium smelters, not alumina. Manganese: Port Elizabeth, the legacy port, is named for containers only; the Ngqura row rests on a page that speaks of the port's purpose in the future tense",
-    "IND": "coal imports at Paradip: the Paradip Port page names bulk cargoes and crude oil, not coal (the legacy entry is not used: Krishnapatnam and Mundra have coal rows); the same page names no iron ore either, so Paradip, the legacy iron-ore port, is replaced by the three ports whose pages name iron ore (Dhamra, Visakhapatnam, Mormugao). Gangavaram: its page lists 'iron ore sidings' only (not a row). Manganese loads at Mormugao are on its page; no page names Indian manganese imports apart from Visakhapatnam",
-    "FRA": "wheat and grain: Rouen and La Rochelle (La Pallice) are rows of food.py since 24 November 2026 (FNCA); see UNSOURCED of food.py for what no page names at a French port",
-    "CRI": "Limon-Moin (Caribbean) and Caldera (Pacific): the Port of Limon and Port of Moin pages name a seaport and a container terminal operated by APM Terminals, no cargo; Caldera: page not found",
-    "COL": "Cartagena, Barranquilla, Santa Marta, Buenaventura: pages not found under the titles tried (also in food.py); the Pacific gateway of Colombia is therefore missing and the rule by ocean falls back on the principal gateway",
-    "CHN": "Zhanjiang (CNZHA, kept as a manual port): the Port of Zhanjiang page names a 250,000-ton iron ore terminal and a crude oil terminal, no coal, so the South China coal rule now uses Guangzhou (Huangpu); the Guangzhou page lists coal among the products shipped through the port without a direction. Nickel, copper and zinc ore discharge (59 Mt): the Qingdao and Rizhao pages name iron ore (and bauxite, nickel for Rizhao: 'other products passing through the harbor include cement, nickel, bauxite') but no ore concentrate by port, so those groups keep Qingdao as the legacy entry. Manganese (28.5 Mt): Qingdao, Rizhao, Qinzhou and Fangchenggang pages read, none names manganese. Soybeans: the Dalian, Nantong, Zhangjiagang, Qingdao and Tianjin pages name no grain; the Chinese coast has no coast rule for grain",
-    "JPN": "coal and ore (Kashima, 265 Mt of 2024 pair-ends): the Port of Kashima page names 'petrochemical and steel plants, for importing a quantity of raw materials' without a cargo; Chiba, Nagoya, Kobe, Tokyo, Yokohama pages read (containers, oil, steel exports; no coal or ore); Hekinan (largest coal-fired power station, no port named), Kimitsu, Muroran, Kurashiki, Nippon Steel and JFE Steel pages read: no port and cargo statement. The legacy port Kashima stays",
-    "KOR": "coal (Gwangyang, 120 Mt) and ore (Pohang, 74 Mt): the Gwangyang, Pohang, POSCO and Ulsan pages name the POSCO steel works, not what the ports unload; Taean, Dangjin, Boryeong, Hadong and Samcheok pages read: no port cargo. Legacy ports stay",
-    "VNM": "coal (54 Mt) and iron ore (17 Mt): Cai Mep page names containers and 'a general port'; Haiphong and Duyen Hai pages read: no coal or ore statement. Ho Chi Minh City, the legacy port, is a river port 44 km from the sea and stays for coal and ore",
-    "TWN": "coal (51 Mt) and ore (20 Mt): Kaohsiung, Taichung and Keelung pages read: containers and 'bulk and sundry goods docks', no coal or ore; the Taichung and Mailiao power station pages name no port",
-    "MYS": "coal (44 Mt) and iron ore (26 Mt imports, 14 Mt exports): the Kuantan Port, Manjung, Lumut, Tanjung Bin and Port Dickson pages read: no cargo statement",
-    "PHL": "coal imports (39 Mt) and exports (17.5 Mt, Semirara): the Semirara Island page names the mines and no port (and no coordinates of a terminal); the Pagbilao, Masinloc, Calaca, Sual and Mariveles pages name power stations, not ports. Nickel ore (Surigao, 45 Mt): the Surigao City page says that nickel ore was exported from Nonoc Island from 1969 and that the mine has been mothballed since 1986, so it is no page for 2024 shipments; the Claver page (23 November) names 'the nickel ore loading port at Taganito', 10 km from the town on the Taganito river, with no coordinates of the port (the page's point is the town, and the legacy Surigao point is about 35 km from that town), so no manual port can be given; the Semirara Mining and Power page says Semirara coal has been exported to China, India, Hong Kong, Japan, Taiwan and Thailand since 2007 and names no port",
-    "TUR": "coal (38 Mt, Izmir) and iron ore, bauxite (Samsun): Izmir, Samsun, Iskenderun, Zonguldak, Bandirma and Karadeniz Eregli pages read; Mersin page says that coal was its main import in the 19th century. None names a cargo for the port today. Scrap, pig iron and direct-reduced iron (FNCA, 24 November 2026): the Erdemir page names the steel plants of Karadeniz Eregli and Iskenderun, which are rows; the Aliaga page names a port 'mainly for oil and bulk cargo' and ship-breaking (no steel works, no scrap import), the Derince page names vehicles, so no Marmara row and the Aegean has only the Izmir general row. Chromite: no page read names a Turkish chromite port, so it keeps Samsun, the nearest seaport (1.5 Mt at the Bosphorus). The ferro-alloys have no page for Turkey either",
-    "DEU": "iron ore and coal by port beyond Wilhelmshaven's coal jetties: the Hamburg and HHLA pages name Hansaport as 'Germany's largest terminal for bulk cargo' without a cargo, so iron ore stays on Wilhelmshaven's legacy entry",
-    "UKR": "Pivdennyi (iron ore, 18 Mt): the Pivdennyi Port and Chornomorsk pages read: no cargo statement",
-    "OMN": "iron ore (Sohar, 12.8 Mt imports and 12.5 Mt exports): the Sohar page names jetties for Valemax 'Very Large Ore Carriers' and aluminium and steel plants, not iron ore",
-    "BHR": "iron ore (Mina Sulman, 13 Mt): the Mina Salman, Khalifa Bin Salman Port pages read: no cargo statement",
-    "KHM": "coal (Kompong Som): no page read",
 }
 
 # ------------------------------------------------------------------ coast rules
@@ -474,12 +458,6 @@ COAST_RULES = [
         "src": "atlas", "url": "https://www.eia.gov/international/content/analysis/countries_long/Saudi_Arabia/",
     },
     {
-        "id": "idn-coal-imports", "kind": "origin", "country": "IDN", "role": "discharge", "groups": {"coal"},
-        "when_other_in": _Anyone(), "port": "IDSRI",
-        "reason": "No page names a port that receives coal in Indonesia. Without this rule the loader gives a country with no discharge row the port of its load row (Tanjung Bara, a coal loading terminal), and Indonesian coal imports would read 'page names the cargo' at a loading port. The rule keeps the entry used before, published as 'port used before, no page read'",
-        "src": "atlas", "url": None,
-    },
-    {
         "id": "chn-south-coal", "kind": "origin", "country": "CHN", "role": "discharge", "groups": {"coal"},
         "when_other_in": {"IDN", "PHL", "VNM", "MYS"}, "port": "CNHUA",
         "reason": "South-East Asian coal is discharged in South China (Guangdong and Guangxi), not in the north (rule moved from build_lanes.gateway_pair). The port is Guangzhou (Huangpu), whose page names coal among the products shipped through the port; the rule used Zhanjiang before, a port whose page names iron ore only",
@@ -543,6 +521,28 @@ COAST_RULES = [
                   "which the atlas moves through the general port of a country) takes Le Havre for the countries of the Atlantic, the North Sea "
                   "and the Baltic and the Americas, and Fos for the Mediterranean and the Black Sea, Russia (whose general port is Novorossiysk) and every other "
                   "partner (Asia, the Gulf, Africa, Oceania), which reach France through Suez or Gibraltar",
+        "src": "atlas", "url": None,
+    },
+    {
+        # Exports only: the page of Lavera says that the refinery ships its products by water, and no page read names a Mediterranean port for the imports.
+        "id": "fra-products-coast", "kind": "basin", "country": "FRA", "role": "load", "groups": {"refined-products"},
+        "basins": {"med": FRA_MED_SIDE, "rest": _Anyone()}, "ports": {"med": ["FRLAV", "FRLEH"], "rest": ["FRLEH", "FRLAV"]}, "zones": {},
+        "reason": "France ships refined products from Le Havre and from Lavera, near Fos, and no page gives the split: Lavera is the principal port for the countries of the "
+                  "Mediterranean and the Black Sea, Le Havre for the others, and the other port is the option",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "esp-products-coast", "kind": "basin", "country": "ESP", "role": "discharge", "groups": {"refined-products"},
+        "basins": {"atlantic": FRA_ATLANTIC_FERT, "rest": _Anyone()}, "ports": {"atlantic": ["ESBIO", "ESBCN"], "rest": ["ESBCN", "ESBIO"]}, "zones": {},
+        "reason": "Spain has an Atlantic and a Mediterranean seaboard, and the port statistics read name Bilbao and Barcelona for the refined products landed: Bilbao is the "
+                  "principal port for the countries of the Atlantic, the North Sea, the Baltic and the Americas, Barcelona for the others, and the other port is the option",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "fra-alumina-coast", "kind": "basin", "country": "FRA", "role": "discharge", "groups": {"alumina"},
+        "basins": {"med": FRA_MED_SIDE - {"ESP"}, "rest": _Anyone()}, "ports": {"med": ["FRFOS", "FRDKK"], "rest": ["FRDKK", "FRFOS"]}, "zones": {},
+        "reason": "The pages read name Dunkirk, where the smelter imports 550,000 tonnes a year, and Fos: Fos is the principal port for the countries of the Mediterranean and "
+                  "the Black Sea, Dunkirk for the others, and the other port is the option",
         "src": "atlas", "url": None,
     },
     {

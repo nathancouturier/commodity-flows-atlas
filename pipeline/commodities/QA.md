@@ -572,81 +572,71 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 - qa: LNG exports of Spain: 0.671 Mt in 2024, no LNG export terminal for it in data/infrastructure/lng.geojson
 - qa: LNG exports of Singapore: 0.522 Mt in 2024, no LNG export terminal for it in data/infrastructure/lng.geojson
 
-### K12: main route against the great-circle distance of its ports (QA only) (86)
+### K12: main route against the great-circle distance of its ports (QA only) (76)
 
 - qa: Coal from Indonesia to Brunei (IDTBA to BNMUA): main route 805 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Corn from Argentina to Peru (ARUPR to PECLL): main route 4,434 nm, 2.9 times the great-circle distance; check the gateways
 - qa: Corn from Ukraine to the Netherlands (UAODS to NLRTM): main route 3,526 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Corn from Croatia to Italy (HRSEN to ITGOA): main route 1,117 nm, 4.3 times the great-circle distance; check the gateways
+- qa: Corn from Croatia to Italy (HRRJK to ITGOA): main route 1,117 nm, 4.6 times the great-circle distance; check the gateways
 - qa: Corn from Ukraine to Germany (UAODS to DEHAM): main route 3,780 nm, 4.2 times the great-circle distance; check the gateways
 - qa: Corn from Romania to Iran (ROCND to IRBIK): main route 4,387 nm, 3.5 times the great-circle distance; check the gateways
-- qa: Corn from Ukraine to Belgium (UAODS to BEANR): main route 3,507 nm, 3.3 times the great-circle distance; check the gateways
+- qa: Corn from Ukraine to Belgium (UAODS to BEGNE): main route 3,488 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Crude oil from Russia to India (RUPRI to INVAD): main route 7,570 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Crude oil from the United States to South Korea (USCRP to KRUSN): main route 15,622 nm, 2.5 times the great-circle distance; check the gateways
 - qa: Crude oil from Saudi Arabia to Poland (SARTA to PLGDN): main route 12,142 nm, 5.6 times the great-circle distance; check the gateways
-- qa: Crude oil from Iraq to Greece (IQBOT to GRPIR): main route 3,958 nm, 2.9 times the great-circle distance; check the gateways
+- qa: Crude oil from Iraq to Greece (IQBOT to GREEU): main route 3,966 nm, 2.9 times the great-circle distance; check the gateways
 - qa: Crude oil from Kazakhstan to the Netherlands (KZCPC to NLRTM): main route 3,631 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Crude oil from Iraq to the Netherlands (IQBOT to NLRTM): main route 11,453 nm, 4.8 times the great-circle distance; check the gateways
 - qa: Crude oil from Kazakhstan to Germany (KZCPC to DEWVN): main route 3,840 nm, 3.0 times the great-circle distance; check the gateways
 - qa: Crude oil from Saudi Arabia to the Netherlands (SARTA to NLRTM): main route 11,314 nm, 4.5 times the great-circle distance; check the gateways
-- qa: Crude oil from Brazil to Chile (BRADR to CLANF): main route 4,317 nm, 3.0 times the great-circle distance; check the gateways
-- qa: Crude oil from Saudi Arabia to Lithuania (SARTA to LTKLJ): main route 12,181 nm, 5.7 times the great-circle distance; check the gateways
+- qa: Crude oil from Saudi Arabia to Lithuania (SARTA to LTBOT): main route 12,181 nm, 5.6 times the great-circle distance; check the gateways
 - qa: Crude oil from Saudi Arabia to Spain (SARTA to ESBIO): main route 10,832 nm, 3.9 times the great-circle distance; check the gateways
 - qa: Crude oil from Iraq to Germany (IQBOT to DEWVN): main route 11,662 nm, 5.1 times the great-circle distance; check the gateways
 - qa: Crude oil from the United States to Japan (USCRP to JPCHB): main route 15,979 nm, 2.8 times the great-circle distance; check the gateways
-- qa: Crude oil from Saudi Arabia to Greece (SARTA to GRPIR): main route 3,819 nm, 2.6 times the great-circle distance; check the gateways
-- qa: Crude oil from Kazakhstan to Turkey (KZCPC to TRCEY): main route 1,276 nm, 2.7 times the great-circle distance; check the gateways
+- qa: Crude oil from Malaysia to Brunei (MYKIM to BNMUA): main route 195 nm, 3.2 times the great-circle distance; check the gateways
+- qa: Crude oil from Saudi Arabia to Greece (SARTA to GREEU): main route 3,827 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Crude oil from Saudi Arabia to Germany (SARTA to DEWVN): main route 11,523 nm, 4.7 times the great-circle distance; check the gateways
 - qa: Crude oil from Iraq to Spain (IQBOT to ESBIO): main route 10,971 nm, 4.2 times the great-circle distance; check the gateways
-- qa: Crude oil from Canada to the Netherlands (CAVAN to NLRTM): main route 14,664 nm, 3.5 times the great-circle distance; check the gateways
-- qa: Crude oil from Iraq to Bulgaria (IQBOT to BGVAR): main route 4,314 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Crude oil from Saudi Arabia to Egypt (SARTA to EGALY): main route 3,388 nm, 3.1 times the great-circle distance; check the gateways
-- qa: Crude oil from Canada to Spain (CAVAN to ESBIO): main route 14,187 nm, 3.2 times the great-circle distance; check the gateways
+- qa: Crude oil from Iraq to Bulgaria (IQBOT to BGBOJ): main route 4,277 nm, 3.3 times the great-circle distance; check the gateways
+- qa: Crude oil from Saudi Arabia to Egypt (SARTA to EGSOK): main route 3,119 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Crude oil from the United Arab Emirates to Germany (AEFJR to DEWVN): main route 11,131 nm, 4.1 times the great-circle distance; check the gateways
-- qa: Crude oil from Canada to the United Kingdom (CAVAN to GBFAW): main route 14,442 nm, 3.5 times the great-circle distance; check the gateways
-- qa: Crude oil from Saudi Arabia to Bulgaria (SARTA to BGVAR): main route 4,175 nm, 2.9 times the great-circle distance; check the gateways
-- qa: Crude oil from Canada to Germany (CAVAN to DEWVN): main route 14,873 nm, 3.6 times the great-circle distance; check the gateways
-- qa: Crude oil from Brazil to Peru (BRADR to PECLL): main route 5,020 nm, 2.5 times the great-circle distance; check the gateways
-- qa: Crude oil from Norway to Bulgaria (NOMON to BGVAR): main route 3,853 nm, 2.9 times the great-circle distance; check the gateways
+- qa: Crude oil from Saudi Arabia to Bulgaria (SARTA to BGBOJ): main route 4,138 nm, 2.8 times the great-circle distance; check the gateways
+- qa: Crude oil from Brazil to Peru (BRADR to PELPP): main route 5,020 nm, 2.5 times the great-circle distance; check the gateways
+- qa: Crude oil from Norway to Bulgaria (NOMON to BGBOJ): main route 3,817 nm, 2.8 times the great-circle distance; check the gateways
 - qa: Crude oil from Norway to Romania (NOMON to ROCND): main route 3,892 nm, 3.0 times the great-circle distance; check the gateways
 - qa: DAP from China to Bangladesh (CNTSN to BDCGP): main route 4,279 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Ferrous scrap from Germany to Italy (DEHAM to ITGOA): main route 2,513 nm, 4.6 times the great-circle distance; check the gateways
 - qa: Ferrous scrap from Lithuania to Turkey (LTKLJ to TRISK): main route 4,302 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Ferrous scrap from Denmark to Turkey (DKAAR to TRISK): main route 3,966 nm, 2.5 times the great-circle distance; check the gateways
+- qa: Ferrous scrap from Denmark to Turkey (DKODE to TRISK): main route 3,983 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Ferrous scrap from Poland to Turkey (PLGDN to TRISK): main route 4,263 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Iron ore from Bahrain to Saudi Arabia (BHMSN to SAKAC): main route 2,499 nm, 3.7 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to Qatar (SELLA to QARLF): main route 7,793 nm, 3.0 times the great-circle distance; check the gateways
-- qa: Iron ore from Bahrain to Egypt (BHMSN to EGALY): main route 3,348 nm, 3.0 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to Turkey (SELLA to TRSSX): main route 4,919 nm, 3.2 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Saudi Arabia (SELLA to SAJUB): main route 7,899 nm, 3.1 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Qatar (SELLA to QAMES): main route 7,813 nm, 2.9 times the great-circle distance; check the gateways
+- qa: Iron ore from Bahrain to Egypt (BHAHD to EGEDK): main route 3,348 nm, 3.0 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Turkey (SELLA to TRERE): main route 4,730 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Iron ore from Sweden to China (SELLA to CNTAO): main route 12,209 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Iron ore from Ukraine to Germany (UAPIV to DEWVN): main route 3,735 nm, 3.9 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to the United Arab Emirates (SELLA to AEJEA): main route 7,634 nm, 2.8 times the great-circle distance; check the gateways
-- qa: LNG from Norway to Finland (NOHFT to FIHEL): main route 1,848 nm, 2.9 times the great-circle distance; check the gateways
+- qa: Iron ore from Ukraine to Germany (UAPIV to DEHAM): main route 3,780 nm, 4.2 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to the United Arab Emirates (SELLA to AEAMF): main route 7,725 nm, 2.8 times the great-circle distance; check the gateways
+- qa: LNG from Norway to Finland (NOHFT to FIINK): main route 1,807 nm, 2.8 times the great-circle distance; check the gateways
 - qa: LPG from the United States to Guatemala (USHOU to GTPRQ): main route 2,488 nm, 2.5 times the great-circle distance; check the gateways
 - qa: NPK from Russia to India (RUULU to INMUN): main route 7,540 nm, 2.7 times the great-circle distance; check the gateways
-- qa: Phosphate rock from Peru to Brazil (PECLL to BRPNG): main route 4,818 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Potash from Belarus to China (RULED to CNTSN): main route 12,389 nm, 3.7 times the great-circle distance; check the gateways
 - qa: Potash from Russia to India (RUULU to INMUN): main route 7,540 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Rapeseed from Ukraine to Germany (UAODS to DEHAM): main route 3,780 nm, 4.2 times the great-circle distance; check the gateways
 - qa: Rapeseed from Ukraine to Belgium (UAODS to BEANR): main route 3,507 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Rapeseed from Ukraine to the Netherlands (UAODS to NLRTM): main route 3,526 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Refined products from Russia to Turkey (RUTUA to TRMER): main route 1,247 nm, 2.6 times the great-circle distance; check the gateways
-- qa: Refined products from Egypt to Saudi Arabia (EGALY to SAJUB): main route 3,400 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Refined products from Russia to India (RUPRI to INSIK): main route 7,570 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Refined products from Kuwait to France (KWMEA to FRLEH): main route 6,474 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Refined products from the United States to Guatemala (USHOU to GTPRQ): main route 2,488 nm, 2.5 times the great-circle distance; check the gateways
-- qa: Refined products from Saudi Arabia to Egypt (SAJUB to EGALY): main route 3,400 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Refined products from Kuwait to the United Kingdom (KWMEA to GBFAW): main route 6,449 nm, 2.5 times the great-circle distance; check the gateways
-- qa: Refined products from Russia to Saudi Arabia (RUPRI to SAJUB): main route 7,749 nm, 3.6 times the great-circle distance; check the gateways
 - qa: Refined products from Kuwait to the Netherlands (KWMEA to NLRTM): main route 6,672 nm, 2.8 times the great-circle distance; check the gateways
-- qa: Refined products from Iraq to Greece (IQBOT to GRPIR): main route 3,958 nm, 2.9 times the great-circle distance; check the gateways
-- qa: Refined products from Turkey to the United Arab Emirates (TRCEY to AERUW): main route 3,487 nm, 3.0 times the great-circle distance; check the gateways
-- qa: Refined products from the Netherlands to Saudi Arabia (NLRTM to SAJUB): main route 6,543 nm, 2.6 times the great-circle distance; check the gateways
+- qa: Refined products from Iraq to Greece (IQKAZ to GREEU): main route 4,014 nm, 3.1 times the great-circle distance; check the gateways
 - qa: Refined products from Lithuania to Ukraine (LTKLJ to UAODS): main route 4,393 nm, 6.7 times the great-circle distance; check the gateways
 - qa: Refined products from Saudi Arabia to Nigeria (SAJUB to NGAPP): main route 7,758 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Refined products from Saudi Arabia to Romania (SAJUB to ROCND): main route 4,225 nm, 2.9 times the great-circle distance; check the gateways
 - qa: Refined products from Saudi Arabia to the Netherlands (SAJUB to NLRTM): main route 6,543 nm, 2.6 times the great-circle distance; check the gateways
-- qa: Refined products from Kuwait to Egypt (KWMEA to EGALY): main route 3,529 nm, 3.7 times the great-circle distance; check the gateways
+- qa: Refined products from Kuwait to Egypt (KWMEA to EGSOK): main route 3,260 nm, 4.0 times the great-circle distance; check the gateways
+- qa: Refined products from Bahrain to Saudi Arabia (BHSIT to SARTA): main route 148 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Steel from Italy to Germany (ITGOA to DEHAM): main route 2,513 nm, 4.6 times the great-circle distance; check the gateways
 - qa: Steel from Germany to Italy (DEHAM to ITGOA): main route 2,513 nm, 4.6 times the great-circle distance; check the gateways
 - qa: Steel from Russia to Belgium (RUNVS to BEANR): main route 3,612 nm, 2.6 times the great-circle distance; check the gateways
@@ -656,7 +646,7 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 - qa: Steel from Belgium to Italy (BEANR to ITGOA): main route 2,241 nm, 5.0 times the great-circle distance; check the gateways
 - qa: Steel from Russia to Denmark (RUNVS to DKAAR): main route 4,162 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Sugar from Germany to Italy (DEHAM to ITGOA): main route 2,513 nm, 4.6 times the great-circle distance; check the gateways
-- qa: Sunflower and safflower oil from Ukraine to the Netherlands (UAODS to NLRTM): main route 3,526 nm, 3.3 times the great-circle distance; check the gateways
+- qa: Sunflower and safflower oil from Ukraine to the Netherlands (UAPIV to NLRTM): main route 3,526 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Urea from Russia to India (RUULU to INMUN): main route 7,540 nm, 2.7 times the great-circle distance; check the gateways
 - qa: Wheat from the United Arab Emirates to Israel (AEJEA to ILHFA): main route 3,172 nm, 2.8 times the great-circle distance; check the gateways
 - qa: Wheat from Canada to Mexico (CAVAN to MXVER): main route 5,679 nm, 2.6 times the great-circle distance; check the gateways
@@ -677,69 +667,67 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 
 | passage | type | at least (Mt) | up to (Mt) | PortWatch, latest year (Mt) | best year (Mt) | at least / best | level |
 |---|---|---|---|---|---|---|---|
-| bab-el-mandeb | cargo | 56.6 | 58.8 | 36.5 | 390.3 (2019) | 0.15 | flag |
-| bab-el-mandeb | dry | 300.5 | 311.5 | 176.9 | 381.1 (2023) | 0.79 | flag |
-| bab-el-mandeb | tanker | 338.5 | 406.0 | 211.9 | 473.2 (2023) | 0.72 | flag |
+| bab-el-mandeb | cargo | 56.6 | 59.1 | 36.5 | 390.3 (2019) | 0.15 | flag |
+| bab-el-mandeb | dry | 284.8 | 304.8 | 176.9 | 381.1 (2023) | 0.75 | flag |
+| bab-el-mandeb | tanker | 302.0 | 411.2 | 211.9 | 473.2 (2023) | 0.64 | flag |
 | bosphorus | cargo | 19.7 | 19.7 | 57.6 | 64.3 (2021) | 0.31 | qa |
-| bosphorus | dry | 206.9 | 240.2 | 203.5 | 241.4 (2021) | 0.86 | flag |
+| bosphorus | dry | 175.1 | 247.9 | 203.5 | 241.4 (2021) | 0.73 | qa |
 | bosphorus | tanker | 105.2 | 197.2 | 173.5 | 184.2 (2019) | 0.57 | qa |
 | cape-good-hope | cargo | 14.8 | 14.9 | 443.2 | 479.7 (2025) | 0.03 | qa |
-| cape-good-hope | dry | 788.4 | 789.8 | 1,054 | 1,183 (2025) | 0.67 | qa |
-| cape-good-hope | tanker | 335.0 | 335.0 | 418.1 | 418.1 (2024) | 0.80 | qa |
+| cape-good-hope | dry | 786.5 | 788.8 | 1,054 | 1,183 (2025) | 0.67 | qa |
+| cape-good-hope | tanker | 333.3 | 335.5 | 418.1 | 418.1 (2024) | 0.80 | qa |
 | danish-straits | cargo | 11.1 | 11.1 | 16.7 | 22.3 (2020) | 0.50 | qa |
-| danish-straits | dry | 71.2 | 104.5 | 8.80 | 10.7 (2025) | 6.64 | qa |
-| danish-straits | tanker | 95.0 | 187.0 | 9.00 | 12.1 (2025) | 7.84 | qa |
-| dover | cargo | 39.0 | 39.0 | 390.0 | 406.9 (2025) | 0.10 | qa |
-| dover | dry | 195.3 | 221.3 | 337.1 | 366.9 (2022) | 0.53 | qa |
-| dover | tanker | 299.1 | 442.9 | 562.8 | 576.7 (2023) | 0.52 | qa |
-| gibraltar | cargo | 49.8 | 50.5 | 407.5 | 419.7 (2021) | 0.12 | qa |
-| gibraltar | dry | 394.1 | 437.5 | 383.9 | 514.0 (2023) | 0.77 | flag |
-| gibraltar | tanker | 333.1 | 518.2 | 503.8 | 571.0 (2023) | 0.58 | qa |
-| hormuz | cargo | 22.5 | 24.0 | 169.8 | 174.6 (2023) | 0.13 | qa |
-| hormuz | dry | 121.3 | 123.2 | 195.8 | 203.1 (2022) | 0.60 | qa |
-| hormuz | tanker | 827.5 | 1,069 | 915.4 | 1,056 (2022) | 0.78 | qa |
+| danish-straits | dry | 73.2 | 107.3 | 8.80 | 10.7 (2025) | 6.84 | qa |
+| danish-straits | tanker | 95.8 | 187.8 | 9.00 | 12.1 (2025) | 7.91 | qa |
+| dover | cargo | 38.5 | 38.9 | 390.0 | 406.9 (2025) | 0.09 | qa |
+| dover | dry | 208.5 | 239.8 | 337.1 | 366.9 (2022) | 0.57 | qa |
+| dover | tanker | 296.9 | 439.8 | 562.8 | 576.7 (2023) | 0.51 | qa |
+| gibraltar | cargo | 49.8 | 50.8 | 407.5 | 419.7 (2021) | 0.12 | qa |
+| gibraltar | dry | 363.9 | 416.5 | 383.9 | 514.0 (2023) | 0.71 | qa |
+| gibraltar | tanker | 329.2 | 535.4 | 503.8 | 571.0 (2023) | 0.58 | qa |
+| hormuz | cargo | 22.6 | 24.0 | 169.8 | 174.6 (2023) | 0.13 | qa |
+| hormuz | dry | 117.6 | 118.6 | 195.8 | 203.1 (2022) | 0.58 | qa |
+| hormuz | tanker | 761.3 | 1,061 | 915.4 | 1,056 (2022) | 0.72 | qa |
 | korea-strait | cargo | 38.3 | 48.8 | 426.2 | 426.2 (2024) | 0.09 | qa |
-| korea-strait | dry | 163.8 | 289.4 | 428.0 | 433.6 (2025) | 0.38 | qa |
-| korea-strait | tanker | 114.2 | 302.6 | 320.9 | 320.9 (2024) | 0.36 | qa |
+| korea-strait | dry | 65.6 | 378.1 | 428.0 | 433.6 (2025) | 0.15 | qa |
+| korea-strait | tanker | 113.5 | 310.4 | 320.9 | 320.9 (2024) | 0.35 | qa |
 | lombok | cargo | 0.00 | 11.7 | 2.80 | 2.80 (2024) | 0.00 | qa |
-| lombok | dry | 849.7 | 1,613 | 950.3 | 1,025 (2025) | 0.83 | qa |
-| lombok | tanker | 3.70 | 184.6 | 48.4 | 53.3 (2022) | 0.07 | qa |
-| luzon | cargo | 0.00 | 134.1 | 81.3 | 84.2 (2025) | 0.00 | qa |
-| luzon | dry | 27.3 | 1,924 | 1,169 | 1,169 (2024) | 0.02 | qa |
-| luzon | tanker | 6.80 | 971.3 | 661.0 | 661.0 (2024) | 0.01 | qa |
+| lombok | dry | 857.2 | 1,594 | 950.3 | 1,025 (2025) | 0.84 | qa |
+| lombok | tanker | 7.80 | 179.1 | 48.4 | 53.3 (2022) | 0.15 | qa |
+| luzon | cargo | 0.10 | 134.2 | 81.3 | 84.2 (2025) | 0.00 | qa |
+| luzon | dry | 0.20 | 1,972 | 1,169 | 1,169 (2024) | 0.00 | qa |
+| luzon | tanker | 7.40 | 972.5 | 661.0 | 661.0 (2024) | 0.01 | qa |
 | makassar | cargo | 0.00 | 22.0 | 9.50 | 10.3 (2023) | 0.00 | qa |
-| makassar | dry | 1,016 | 1,611 | 1,085 | 1,124 (2023) | 0.90 | qa |
-| makassar | tanker | 15.4 | 165.9 | 21.2 | 27.5 (2022) | 0.56 | qa |
-| malacca | cargo | 69.7 | 97.9 | 670.2 | 727.1 (2025) | 0.10 | qa |
-| malacca | dry | 227.7 | 1,230 | 1,190 | 1,287 (2025) | 0.18 | qa |
-| malacca | tanker | 810.6 | 1,064 | 1,253 | 1,295 (2025) | 0.63 | qa |
+| makassar | dry | 1,009 | 1,601 | 1,085 | 1,124 (2023) | 0.90 | qa |
+| makassar | tanker | 11.2 | 161.1 | 21.2 | 27.5 (2022) | 0.41 | qa |
+| malacca | cargo | 69.7 | 98.3 | 670.2 | 727.1 (2025) | 0.10 | qa |
+| malacca | dry | 284.5 | 1,258 | 1,190 | 1,287 (2025) | 0.22 | qa |
+| malacca | tanker | 790.8 | 1,062 | 1,253 | 1,295 (2025) | 0.61 | qa |
 | ombai | cargo | 0.00 | 1.20 | 10.2 | 10.4 (2021) | 0.00 | qa |
-| ombai | dry | 72.0 | 85.0 | 134.2 | 260.5 (2025) | 0.28 | qa |
-| ombai | tanker | 0.70 | 1.00 | 27.5 | 27.5 (2024) | 0.02 | qa |
-| panama | cargo | 14.2 | 15.3 | 105.4 | 114.8 (2025) | 0.12 | qa |
-| panama | dry | 50.5 | 144.5 | 60.1 | 119.5 (2021) | 0.42 | qa |
-| panama | tanker | 103.9 | 158.4 | 107.1 | 121.7 (2022) | 0.85 | qa |
-| suez | cargo | 57.4 | 58.1 | 79.9 | 392.4 (2021) | 0.15 | qa |
-| suez | dry | 312.0 | 323.4 | 183.9 | 379.8 (2023) | 0.82 | flag |
-| suez | tanker | 350.8 | 360.7 | 226.0 | 452.0 (2023) | 0.78 | flag |
+| ombai | dry | 60.4 | 73.5 | 134.2 | 260.5 (2025) | 0.23 | qa |
+| ombai | tanker | 3.50 | 3.80 | 27.5 | 27.5 (2024) | 0.13 | qa |
+| panama | cargo | 11.0 | 12.1 | 105.4 | 114.8 (2025) | 0.10 | qa |
+| panama | dry | 84.1 | 109.4 | 60.1 | 119.5 (2021) | 0.70 | flag |
+| panama | tanker | 90.2 | 146.3 | 107.1 | 121.7 (2022) | 0.74 | qa |
+| suez | cargo | 57.4 | 58.4 | 79.9 | 392.4 (2021) | 0.15 | qa |
+| suez | dry | 296.2 | 315.9 | 183.9 | 379.8 (2023) | 0.78 | flag |
+| suez | tanker | 339.7 | 350.3 | 226.0 | 452.0 (2023) | 0.75 | flag |
 | sunda | cargo | 0.60 | 31.3 | 37.8 | 37.8 (2024) | 0.02 | qa |
-| sunda | dry | 2.40 | 1,046 | 300.9 | 307.1 (2025) | 0.01 | qa |
-| sunda | tanker | 0.20 | 284.8 | 104.5 | 122.7 (2025) | 0.00 | qa |
+| sunda | dry | 13.0 | 1,029 | 300.9 | 307.1 (2025) | 0.04 | qa |
+| sunda | tanker | 0.30 | 271.3 | 104.5 | 122.7 (2025) | 0.00 | qa |
 | taiwan-strait | cargo | 0.00 | 133.6 | 707.7 | 740.6 (2025) | 0.00 | qa |
-| taiwan-strait | dry | 49.5 | 1,862 | 1,061 | 1,100 (2025) | 0.04 | qa |
-| taiwan-strait | tanker | 9.00 | 967.0 | 294.6 | 329.2 (2021) | 0.03 | qa |
-| torres | cargo | 0.50 | 4.50 | 12.9 | 13.8 (2019) | 0.04 | qa |
-| torres | dry | 24.1 | 42.3 | 42.5 | 49.0 (2025) | 0.49 | qa |
-| torres | tanker | 13.6 | 50.6 | 13.5 | 14.4 (2023) | 0.95 | flag |
+| taiwan-strait | dry | 0.10 | 1,888 | 1,061 | 1,100 (2025) | 0.00 | qa |
+| taiwan-strait | tanker | 1.20 | 966.5 | 294.6 | 329.2 (2021) | 0.00 | qa |
+| torres | cargo | 0.50 | 4.40 | 12.9 | 13.8 (2019) | 0.04 | qa |
+| torres | dry | 26.4 | 43.7 | 42.5 | 49.0 (2025) | 0.54 | qa |
+| torres | tanker | 13.4 | 55.2 | 13.5 | 14.4 (2023) | 0.93 | qa |
 
-- Bab el-Mandeb, dry bulk: at least 301 Mt and up to 311 Mt of the atlas's seaborne groups in 2024, against 177 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 381 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Bab el-Mandeb, container, general cargo and ro-ro: at least 56.6 Mt and up to 58.8 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Bab el-Mandeb, tanker: at least 339 Mt and up to 406 Mt of the atlas's seaborne groups in 2024, against 212 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 473 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Turkish Straits (Bosphorus and Dardanelles), dry bulk: at least 207 Mt and up to 240 Mt of the atlas's seaborne groups in 2024, against 203 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 241 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
-- Strait of Gibraltar, dry bulk: at least 394 Mt and up to 437 Mt of the atlas's seaborne groups in 2024, against 384 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 514 Mt in 2023); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
-- Suez Canal, dry bulk: at least 312 Mt and up to 323 Mt of the atlas's seaborne groups in 2024, against 184 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 380 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Suez Canal, tanker: at least 351 Mt and up to 361 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Torres Strait, tanker: at least 13.6 Mt and up to 50.6 Mt of the atlas's seaborne groups in 2024, against 13.5 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 14.4 Mt in 2023); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
+- Bab el-Mandeb, dry bulk: at least 285 Mt and up to 305 Mt of the atlas's seaborne groups in 2024, against 177 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 381 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Bab el-Mandeb, container, general cargo and ro-ro: at least 56.6 Mt and up to 59.1 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Bab el-Mandeb, tanker: at least 302 Mt and up to 411 Mt of the atlas's seaborne groups in 2024, against 212 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 473 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Panama Canal, dry bulk: at least 84.1 Mt and up to 109 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
+- Suez Canal, dry bulk: at least 296 Mt and up to 316 Mt of the atlas's seaborne groups in 2024, against 184 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 380 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Suez Canal, tanker: at least 340 Mt and up to 350 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
 
 ### Parallel passages under other thresholds of the parallel rule (K9)
 
@@ -747,22 +735,22 @@ Recomputed with `routing.classify()` from the option distances cached by `build_
 
 | passage | 3% or 150 nm | 5% or 300 nm | 10% or 500 nm |
 |---|---|---|---|
-| Lombok Strait | 854.8 to 1,347 | 853.4 to 1,809 | 853.1 to 2,185 |
-| Luzon Strait | 34.4 to 2,607 | 34.2 to 3,030 | 34.1 to 3,039 |
-| Strait of Malacca | 1,194 to 2,387 | 1,108 to 2,392 | 707.1 to 2,392 |
-| Sunda Strait | 24.6 to 1,211 | 3.20 to 1,362 | 2.60 to 1,770 |
-| Taiwan Strait | 470.0 to 2,963 | 58.5 to 2,963 | 49.5 to 2,963 |
+| Lombok Strait | 865.1 to 1,317 | 865.0 to 1,785 | 865.0 to 2,160 |
+| Luzon Strait | 7.70 to 2,674 | 7.60 to 3,079 | 7.60 to 3,088 |
+| Strait of Malacca | 1,216 to 2,413 | 1,145 to 2,419 | 745.7 to 2,419 |
+| Sunda Strait | 32.8 to 1,184 | 13.9 to 1,331 | 13.4 to 1,738 |
+| Taiwan Strait | 378.7 to 2,988 | 1.40 to 2,988 | 0.60 to 2,988 |
 
 ### EIA beside the atlas (crude oil)
 
-- Bab el-Mandeb, crude oil: EIA 2.4 mb/d (1H25, eia-chokepoints) is about 119 Mt a year at 7.33 barrels per tonne; the atlas gives at least 164 Mt and up to 223 Mt in 2024 (ratio of the 'at least' figure: 1.37)
+- Bab el-Mandeb, crude oil: EIA 2.4 mb/d (1H25, eia-chokepoints) is about 119 Mt a year at 7.33 barrels per tonne; the atlas gives at least 163 Mt and up to 221 Mt in 2024 (ratio of the 'at least' figure: 1.37)
 - Turkish Straits (Bosphorus and Dardanelles), crude oil: EIA 2.1 mb/d (1H25, eia-chokepoints) is about 105 Mt a year at 7.33 barrels per tonne; the atlas gives at least 64 Mt and up to 132 Mt in 2024 (ratio of the 'at least' figure: 0.61)
-- Cape of Good Hope, crude oil: EIA 6.1 mb/d (1H25, eia-chokepoints) is about 304 Mt a year at 7.33 barrels per tonne; the atlas gives at least 284 Mt and up to 284 Mt in 2024 (ratio of the 'at least' figure: 0.93)
+- Cape of Good Hope, crude oil: EIA 6.1 mb/d (1H25, eia-chokepoints) is about 304 Mt a year at 7.33 barrels per tonne; the atlas gives at least 284 Mt and up to 284 Mt in 2024 (ratio of the 'at least' figure: 0.94)
 - Danish Straits, crude oil: EIA 2.7 mb/d (1H25, eia-chokepoints) is about 134 Mt a year at 7.33 barrels per tonne; the atlas gives at least 47 Mt and up to 139 Mt in 2024 (ratio of the 'at least' figure: 0.35)
-- Strait of Hormuz, crude oil: EIA 14.7 mb/d (1H25, eia-chokepoints) is about 732 Mt a year at 7.33 barrels per tonne; the atlas gives at least 509 Mt and up to 751 Mt in 2024 (ratio of the 'at least' figure: 0.70)
-- Strait of Malacca, crude oil: EIA 16.6 mb/d (1H25, eia-chokepoints) is about 826 Mt a year at 7.33 barrels per tonne; the atlas gives at least 582 Mt and up to 785 Mt in 2024 (ratio of the 'at least' figure: 0.70)
-- Panama Canal, crude oil: EIA 0.1 mb/d (FY2025, eia-chokepoints) is about 5.0 Mt a year at 7.33 barrels per tonne; the atlas gives at least 3.3 Mt and up to 44 Mt in 2024 (ratio of the 'at least' figure: 0.66)
-- Suez Canal, crude oil: EIA 2.8 mb/d (1H25, eia-chokepoints) is about 139 Mt a year at 7.33 barrels per tonne; the atlas gives at least 173 Mt and up to 174 Mt in 2024 (ratio of the 'at least' figure: 1.24)
+- Strait of Hormuz, crude oil: EIA 14.7 mb/d (1H25, eia-chokepoints) is about 732 Mt a year at 7.33 barrels per tonne; the atlas gives at least 509 Mt and up to 663 Mt in 2024 (ratio of the 'at least' figure: 0.70)
+- Strait of Malacca, crude oil: EIA 16.6 mb/d (1H25, eia-chokepoints) is about 826 Mt a year at 7.33 barrels per tonne; the atlas gives at least 580 Mt and up to 784 Mt in 2024 (ratio of the 'at least' figure: 0.70)
+- Panama Canal, crude oil: EIA 0.1 mb/d (FY2025, eia-chokepoints) is about 5.0 Mt a year at 7.33 barrels per tonne; the atlas gives at least 3.4 Mt and up to 20 Mt in 2024 (ratio of the 'at least' figure: 0.67)
+- Suez Canal, crude oil: EIA 2.8 mb/d (1H25, eia-chokepoints) is about 139 Mt a year at 7.33 barrels per tonne; the atlas gives at least 171 Mt and up to 172 Mt in 2024 (ratio of the 'at least' figure: 1.23)
 
 ## Importers in transit
 

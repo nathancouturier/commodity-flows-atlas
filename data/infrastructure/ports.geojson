@@ -6039,8 +6039,8 @@
     "type": "port",
     "k": [
      "steel",
-     "urea",
-     "potash"
+     "manganese",
+     "chromium"
     ],
     "c": "CHN",
     "locode": "CNTSN",
@@ -6119,9 +6119,7 @@
     "name": "Ho Chi Minh City",
     "type": "port",
     "k": [
-     "thermal-coal",
-     "met-coal",
-     "iron-ore"
+     "refined-products"
     ],
     "c": "VNM",
     "locode": "VNSGN",
@@ -6149,7 +6147,7 @@
     "k": [
      "lng",
      "refined-products",
-     "iron-ore"
+     "lpg"
     ],
     "c": "QAT",
     "locode": "QARLF",
@@ -6176,8 +6174,8 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "iron-ore",
-     "thermal-coal"
+     "lpg",
+     "wheat"
     ],
     "c": "FRA",
     "locode": "FRFOS",
@@ -6257,9 +6255,9 @@
     "name": "Laem Chabang",
     "type": "port",
     "k": [
-     "thermal-coal",
-     "met-coal",
-     "steel"
+     "steel",
+     "rice",
+     "soybeans"
     ],
     "c": "THA",
     "locode": "THLCH",
@@ -6339,7 +6337,8 @@
     "name": "Bilbao",
     "type": "port",
     "k": [
-     "crude-oil"
+     "crude-oil",
+     "refined-products"
     ],
     "c": "ESP",
     "locode": "ESBIO",
@@ -6366,8 +6365,8 @@
     "type": "port",
     "k": [
      "refined-products",
-     "chromium",
-     "crude-oil"
+     "crude-oil",
+     "steel"
     ],
     "c": "ZAF",
     "locode": "ZADUR",
@@ -6394,8 +6393,8 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "refined-products",
-     "steel"
+     "steel",
+     "refined-products"
     ],
     "c": "POL",
     "locode": "PLGDN",
@@ -6421,9 +6420,7 @@
     "name": "Piraeus",
     "type": "port",
     "k": [
-     "crude-oil",
-     "refined-products",
-     "steel"
+     "lng"
     ],
     "c": "GRC",
     "locode": "GRPIR",
@@ -6449,9 +6446,7 @@
     "name": "Coatzacoalcos",
     "type": "port",
     "k": [
-     "refined-products",
-     "lpg",
-     "thermal-coal"
+     "refined-products"
     ],
     "c": "MEX",
     "locode": "MXCOA",
@@ -6477,9 +6472,9 @@
     "name": "Izmir",
     "type": "port",
     "k": [
-     "thermal-coal",
-     "met-coal",
-     "steel"
+     "steel",
+     "sunflower",
+     "soyoil"
     ],
     "c": "TUR",
     "locode": "TRIZM",
@@ -6533,7 +6528,8 @@
     "name": "Mailiao",
     "type": "port",
     "k": [
-     "crude-oil"
+     "crude-oil",
+     "refined-products"
     ],
     "c": "TWN",
     "locode": "TWMAL",
@@ -6615,9 +6611,7 @@
     "name": "Algeciras",
     "type": "port",
     "k": [
-     "refined-products",
-     "iron-ore",
-     "thermal-coal"
+     "refined-products"
     ],
     "c": "ESP",
     "locode": "ESALG",
@@ -6645,7 +6639,7 @@
     "k": [
      "sulphur",
      "steel",
-     "iron-ore"
+     "sugar"
     ],
     "c": "ARE",
     "locode": "AEJEA",
@@ -6671,9 +6665,9 @@
     "name": "Hamburg",
     "type": "port",
     "k": [
+     "iron-ore",
      "steel",
-     "wheat",
-     "ferrous-scrap"
+     "wheat"
     ],
     "c": "DEU",
     "locode": "DEHAM",
@@ -6699,9 +6693,9 @@
     "name": "Karachi",
     "type": "port",
     "k": [
-     "refined-products",
      "crude-oil",
-     "rice"
+     "rice",
+     "palm-oil"
     ],
     "c": "PAK",
     "locode": "PKKHI",
@@ -6781,7 +6775,8 @@
     "name": "Morowali (IMIP)",
     "type": "port",
     "k": [
-     "iron-ore",
+     "thermal-coal",
+     "met-coal",
      "nickel"
     ],
     "c": "IDN",
@@ -6835,8 +6830,7 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "refined-products",
-     "wheat"
+     "refined-products"
     ],
     "c": "ECU",
     "locode": "ECESM",
@@ -6862,9 +6856,9 @@
     "name": "Casablanca",
     "type": "port",
     "k": [
-     "sulphur",
      "wheat",
-     "urea"
+     "sugar",
+     "corn"
     ],
     "c": "MAR",
     "locode": "MACAS",
@@ -6914,34 +6908,6 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "helsinki",
-    "name": "Helsinki",
-    "type": "port",
-    "k": [
-     "crude-oil",
-     "refined-products",
-     "steel"
-    ],
-    "c": "FIN",
-    "locode": "FIHEL",
-    "status": "not-stated",
-    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
-    "coord": "approx",
-    "s": "portwatch-ports",
-    "url": "https://portwatch.imf.org/pages/ef5d80de6f9e415a9cebd13d160acfb1",
-    "read": "2026-11"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     25.0468,
-     60.1859
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
     "id": "liverpool",
     "name": "Liverpool",
     "type": "port",
@@ -6976,7 +6942,7 @@
     "k": [
      "crude-oil",
      "refined-products",
-     "steel"
+     "lng"
     ],
     "c": "PRT",
     "locode": "PTSIE",
@@ -7003,8 +6969,7 @@
     "type": "port",
     "k": [
      "refined-products",
-     "corn",
-     "steel"
+     "lng"
     ],
     "c": "COL",
     "locode": "COCTG",
@@ -7052,34 +7017,6 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "thevenard",
-    "name": "Thevenard",
-    "type": "port",
-    "k": [
-     "crude-oil",
-     "lpg",
-     "manganese"
-    ],
-    "c": "AUS",
-    "locode": "AUTHE",
-    "status": "not-stated",
-    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
-    "coord": "approx",
-    "s": "portwatch-ports",
-    "url": "https://portwatch.imf.org/pages/f87afe324dfa48cbb95b7c9d9f79eba7",
-    "read": "2026-11"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     133.6484,
-     -32.1485
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
     "id": "nakhodka",
     "name": "Nakhodka",
     "type": "port",
@@ -7110,7 +7047,8 @@
     "name": "Dahej",
     "type": "port",
     "k": [
-     "lng"
+     "lng",
+     "copper"
     ],
     "c": "IND",
     "locode": "INDAH",
@@ -7164,9 +7102,9 @@
     "name": "Klaipeda",
     "type": "port",
     "k": [
-     "crude-oil",
+     "wheat",
      "refined-products",
-     "wheat"
+     "lng"
     ],
     "c": "LTU",
     "locode": "LTKLJ",
@@ -7246,9 +7184,9 @@
     "name": "Varna",
     "type": "port",
     "k": [
-     "crude-oil",
      "wheat",
-     "refined-products"
+     "steel",
+     "phosphate"
     ],
     "c": "BGR",
     "locode": "BGVAR",
@@ -7274,9 +7212,9 @@
     "name": "Haifa",
     "type": "port",
     "k": [
+     "potash",
      "refined-products",
-     "thermal-coal",
-     "met-coal"
+     "steel"
     ],
     "c": "ISR",
     "locode": "ILHFA",
@@ -7303,8 +7241,7 @@
     "type": "port",
     "k": [
      "refined-products",
-     "bauxite",
-     "crude-oil"
+     "soymeal"
     ],
     "c": "IRL",
     "locode": "IEDUB",
@@ -7330,9 +7267,9 @@
     "name": "Jeddah",
     "type": "port",
     "k": [
+     "refined-products",
      "corn",
-     "wheat",
-     "barley"
+     "wheat"
     ],
     "c": "SAU",
     "locode": "SAJED",
@@ -7385,8 +7322,7 @@
     "type": "port",
     "k": [
      "refined-products",
-     "crude-oil",
-     "steel"
+     "soymeal"
     ],
     "c": "DNK",
     "locode": "DKAAR",
@@ -7440,9 +7376,9 @@
     "name": "Tauranga",
     "type": "port",
     "k": [
-     "refined-products",
-     "iron-ore",
-     "thermal-coal"
+     "thermal-coal",
+     "met-coal",
+     "wheat"
     ],
     "c": "NZL",
     "locode": "NZTRG",
@@ -7496,9 +7432,7 @@
     "name": "Point Fortin",
     "type": "port",
     "k": [
-     "lng",
-     "urea",
-     "crude-oil"
+     "lng"
     ],
     "c": "TTO",
     "locode": "TTPTF",
@@ -7630,41 +7564,11 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "samsun",
-    "name": "Samsun",
-    "type": "port",
-    "k": [
-     "iron-ore",
-     "bauxite",
-     "chromium"
-    ],
-    "c": "TUR",
-    "locode": "TRSSX",
-    "status": "not-stated",
-    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
-    "coord": "approx",
-    "s": "portwatch-ports",
-    "url": "https://portwatch.imf.org/pages/0cb7197663bd4b8aa320e5e6c944e663",
-    "read": "2026-11"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     36.4153,
-     41.2609
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
     "id": "owendo",
     "name": "Owendo",
     "type": "port",
     "k": [
-     "crude-oil",
-     "manganese",
-     "refined-products"
+     "manganese"
     ],
     "c": "GAB",
     "locode": "GAOWE",
@@ -7742,9 +7646,9 @@
     "name": "Port Qasim",
     "type": "port",
     "k": [
+     "refined-products",
      "lng",
-     "thermal-coal",
-     "met-coal"
+     "thermal-coal"
     ],
     "c": "PAK",
     "locode": "PKBQM",
@@ -7798,8 +7702,8 @@
     "type": "port",
     "k": [
      "refined-products",
-     "crude-oil",
-     "rice"
+     "rice",
+     "thermal-coal"
     ],
     "c": "SEN",
     "locode": "SNDKR",
@@ -7907,8 +7811,7 @@
     "type": "port",
     "k": [
      "lng",
-     "refined-products",
-     "crude-oil"
+     "refined-products"
     ],
     "c": "PNG",
     "locode": "PGPOM",
@@ -7934,9 +7837,7 @@
     "name": "Tripoli",
     "type": "port",
     "k": [
-     "refined-products",
-     "iron-ore",
-     "sugar"
+     "refined-products"
     ],
     "c": "LBY",
     "locode": "LYTIP",
@@ -7962,7 +7863,8 @@
     "name": "Barcelona",
     "type": "port",
     "k": [
-     "lng"
+     "lng",
+     "refined-products"
     ],
     "c": "ESP",
     "locode": "ESBCN",
@@ -8014,9 +7916,7 @@
     "name": "Gabes",
     "type": "port",
     "k": [
-     "refined-products",
-     "wheat",
-     "crude-oil"
+     "barley"
     ],
     "c": "TUN",
     "locode": "TNGAE",
@@ -8069,8 +7969,8 @@
     "type": "port",
     "k": [
      "refined-products",
-     "thermal-coal",
-     "met-coal"
+     "crude-oil",
+     "wheat"
     ],
     "c": "LKA",
     "locode": "LKCMB",
@@ -8122,7 +8022,8 @@
     "name": "Map Ta Phut",
     "type": "port",
     "k": [
-     "lng"
+     "lng",
+     "refined-products"
     ],
     "c": "THA",
     "locode": "THMTP",
@@ -8138,34 +8039,6 @@
     "coordinates": [
      101.1422,
      12.6857
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "pointe-noire",
-    "name": "Pointe Noire",
-    "type": "port",
-    "k": [
-     "crude-oil",
-     "refined-products",
-     "lng"
-    ],
-    "c": "COG",
-    "locode": "CGPNR",
-    "status": "not-stated",
-    "note": "Position from the IMF PortWatch ports database (its port: Point Noire); code of the trade engine. Commodities: the lane pages of the atlas that name this port.",
-    "coord": "approx",
-    "s": "portwatch-ports",
-    "url": "https://portwatch.imf.org/pages/04805f4d4b6643478b825307698a8889",
-    "read": "2026-11"
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     11.8359,
-     -4.7855
     ]
    }
   },
@@ -8252,28 +8125,626 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "southampton",
-    "name": "Southampton",
+    "id": "oita",
+    "name": "Oita",
+    "type": "port",
+    "k": [
+     "iron-ore",
+     "lpg",
+     "thermal-coal"
+    ],
+    "c": "JPN",
+    "locode": "JPOIT",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/4820117337e64e2cb61bed01609e48ab",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     131.6858,
+     33.2592
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "zhoushan",
+    "name": "Zhoushan",
+    "type": "port",
+    "k": [
+     "refined-products"
+    ],
+    "c": "CHN",
+    "locode": "CNZOS",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/17744065a37c41dd95d79f4b4ea5c33a",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     122.1008,
+     30.0563
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "lumut",
+    "name": "Lumut",
+    "type": "port",
+    "k": [
+     "thermal-coal",
+     "met-coal",
+     "iron-ore"
+    ],
+    "c": "MYS",
+    "locode": "MYLUM",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/89eb0238040448a7ac9189f836184ed3",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.6434,
+     4.2274
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "campha",
+    "name": "Campha",
+    "type": "port",
+    "k": [
+     "thermal-coal",
+     "met-coal"
+    ],
+    "c": "VNM",
+    "locode": "VNCPH",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/f035fa7d67f04ab5bcc1e6a6f29c0630",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     107.3714,
+     21.0502
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "zonguldak-eren-port",
+    "name": "Zonguldak (Eren Port)",
+    "type": "port",
+    "k": [
+     "thermal-coal",
+     "met-coal"
+    ],
+    "c": "TUR",
+    "locode": "TRZON",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/5fd23fb06ff94d09b857f63467c73a03",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.8706,
+     41.5009
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "tuxpan",
+    "name": "Tuxpan",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "lpg"
+    ],
+    "c": "MEX",
+    "locode": "MXTUX",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/6329a2221b5b4347ba27b8c7fecfbebb",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.3334,
+     20.9561
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "aliaga",
+    "name": "Aliaga",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "crude-oil",
+     "lng"
+    ],
+    "c": "TUR",
+    "locode": "TRALI",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/99e65045c2054426ba648c70811f16ed",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.935,
+     38.8038
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "duqm",
+    "name": "Duqm",
+    "type": "port",
+    "k": [
+     "refined-products"
+    ],
+    "c": "OMN",
+    "locode": "OMDQM",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/ba93a51142b9432b9598845ca6d1b88f",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     57.7174,
+     19.6707
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "dung-quat",
+    "name": "Dung Quat",
+    "type": "port",
+    "k": [
+     "iron-ore",
+     "crude-oil"
+    ],
+    "c": "VNM",
+    "locode": "VNDQT",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/3b3e6f28e59f4076b5851350728b8bdc",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     108.8019,
+     15.4047
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "skoldvik-kilpilahti",
+    "name": "Skoldvik (Kilpilahti)",
+    "type": "port",
+    "k": [
+     "crude-oil",
+     "refined-products"
+    ],
+    "c": "FIN",
+    "locode": "FISKV",
+    "status": "not-stated",
+    "note": "Position from the IMF PortWatch ports database (its port: Skoldvik); code of the trade engine. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/f0080279d2a44cf3bcefe1b413d6741c",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.536,
+     60.3121
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "quintero",
+    "name": "Quintero",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "crude-oil",
+     "lng"
+    ],
+    "c": "CHL",
+    "locode": "CLQTV",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/1ffe4d43089b4ecdbdc2c68bd78db53f",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.4839,
+     -32.767
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "bejaia",
+    "name": "Bejaia",
+    "type": "port",
+    "k": [
+     "wheat",
+     "corn",
+     "sugar"
+    ],
+    "c": "DZA",
+    "locode": "DZBJA",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/6dd5874b14dd4cf9a6a037b790fc861a",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.0823,
+     36.7456
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "madre-de-deus",
+    "name": "Madre de Deus",
+    "type": "port",
+    "k": [
+     "refined-products"
+    ],
+    "c": "BRA",
+    "locode": "BRMDD",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/2d501b82e6614f13aac60bfc6259eaf5",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -38.6202,
+     -12.7481
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "el-dekheila",
+    "name": "El Dekheila",
+    "type": "port",
+    "k": [
+     "iron-ore",
+     "refined-products"
+    ],
+    "c": "EGY",
+    "locode": "EGEDK",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/bf1b7efa38c54857ba0b4a4433b17439",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.8104,
+     31.143
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "la-pampilla",
+    "name": "La Pampilla",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "crude-oil"
+    ],
+    "c": "PER",
+    "locode": "PELPP",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/bc0ad2f665734950a22131adac96051b",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.1484,
+     -11.9263
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "eregli",
+    "name": "Eregli",
+    "type": "port",
+    "k": [
+     "iron-ore",
+     "ferrous-scrap",
+     "pig-iron"
+    ],
+    "c": "TUR",
+    "locode": "TRERE",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/eae16e54e9be4e1c9b2201d44326008f",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.4168,
+     41.2644
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "kimanis",
+    "name": "Kimanis",
+    "type": "port",
+    "k": [
+     "crude-oil"
+    ],
+    "c": "MYS",
+    "locode": "MYKIM",
+    "status": "not-stated",
+    "note": "Position from the IMF PortWatch ports database (its port: Kimanis); code of the trade engine. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/66a95cd2a77a4a51b8796e26d41c61e0",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     115.8108,
+     5.6982
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "mohammedia",
+    "name": "Mohammedia",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "lpg"
+    ],
+    "c": "MAR",
+    "locode": "MAMOH",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/c987a14bf7ce49048ae068e2bfc695a1",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -7.3955,
+     33.7193
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "villanueva",
+    "name": "Villanueva",
+    "type": "port",
+    "k": [
+     "iron-ore"
+    ],
+    "c": "PHL",
+    "locode": "PHVNV",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/10dc06d4c6e34d2b85ebe500e5d8b088",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     124.76,
+     8.6071
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "sitra",
+    "name": "Sitra",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "bauxite",
+     "urea"
+    ],
+    "c": "BHR",
+    "locode": "BHSIT",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/83532458b5054f04aafb0dfebf18c70b",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.6679,
+     26.1894
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "ghent",
+    "name": "Ghent",
     "type": "port",
     "k": [
      "iron-ore",
      "thermal-coal",
      "met-coal"
     ],
-    "c": "GBR",
-    "locode": "GBSOU",
+    "c": "BEL",
+    "locode": "BEGNE",
     "status": "not-stated",
     "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
     "coord": "approx",
     "s": "portwatch-ports",
-    "url": "https://portwatch.imf.org/pages/6b34477818da49c7be89dfb9e35c0fb2",
+    "url": "https://portwatch.imf.org/pages/57074065cff34871b45204ffe06d8ae8",
     "read": "2026-11"
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -1.4295,
-     50.9021
+     3.7669,
+     51.1303
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "gijon",
+    "name": "Gijon",
+    "type": "port",
+    "k": [
+     "iron-ore",
+     "thermal-coal",
+     "met-coal"
+    ],
+    "c": "ESP",
+    "locode": "ESGIJ",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/31e5c5478a694befa060c4f83ad52bbc",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -5.6948,
+     43.5603
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "burgas",
+    "name": "Burgas",
+    "type": "port",
+    "k": [
+     "crude-oil",
+     "refined-products",
+     "copper"
+    ],
+    "c": "BGR",
+    "locode": "BGBOJ",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/f837b97245074f349fbd8d9b4087dc71",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.4823,
+     42.4695
     ]
    }
   }

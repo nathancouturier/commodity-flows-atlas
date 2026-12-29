@@ -152,6 +152,23 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(rep["wheat"]["released"], 0)
         self.assertIn("Routes of the last release whose corridor is gone: `gen-wheat-nowhere-z9`, `gen-wheat-z2-z4`.", GR.qa_markdown(rep))
 
+    def test_a_route_that_ends_leaves_its_place_to_the_next_corridor_of_its_group(self):
+        """December 2026: the ports of a pair were read again and moved to another zone, so the corridor of a published route ended; the trade did not, and its new
+        corridor stands under another id. It takes the place of the ended one whatever the cap, and no more than one corridor for one route that ended."""
+        defs, rep = run(target=0.999, total_cap=1, released={"gen-wheat-z1-z3", "gen-wheat-nowhere-z9"})
+        self.assertEqual(sorted(d["id"] for d in defs), ["gen-wheat-z1-z2", "gen-wheat-z1-z3"])
+        self.assertEqual((rep["wheat"]["released"], rep["wheat"]["ended"]), (1, ["gen-wheat-nowhere-z9"]))
+        # a route of another group that ended gives wheat nothing
+        defs, _ = run(target=0.999, total_cap=1, released={"gen-wheat-z1-z3", "gen-corn-z1-z9"})
+        self.assertEqual([d["id"] for d in defs], ["gen-wheat-z1-z3"])
+
+    def test_the_group_of_an_id_is_the_longest_name_it_opens_with(self):
+        groups = {"ammonium-nitrate", "ammonium-nitrate-limestone", "nickel-fe", "nickel-ore"}
+        self.assertEqual(GR.group_of("gen-ammonium-nitrate-limestone-baltic-r-europe", groups), "ammonium-nitrate-limestone")
+        self.assertEqual(GR.group_of("gen-ammonium-nitrate-baltic-ecsa", groups), "ammonium-nitrate")
+        self.assertEqual(GR.group_of("gen-nickel-fe-sea-n-china", groups), "nickel-fe")
+        self.assertIsNone(GR.group_of("gen-steel-med-med", groups))
+
     def test_released_routes_leave_the_corridors_disjoint_and_the_output_the_same(self):
         a = run(target=0.99, released={"gen-wheat-z1-z4"})
         b = run(target=0.99, released={"gen-wheat-z1-z4"})
@@ -314,8 +331,10 @@ class PublishedRoutesTest(unittest.TestCase):
             big = max(rows, key=lambda x: (x["kt"], x["o"], x["d"]))
             self.assertEqual(r["distanceNm"], big["nm"], r["id"])
             self.assertEqual(r["vclass"], big["classes"][big["cls"]], r["id"])
-            self.assertEqual(r["from"]["ports"], [big["ports"][big["load"]][1]], r["id"])
-            self.assertEqual(r["to"]["ports"], [big["ports"][big["dis"]][1]], r["id"])
+            # an end whose port is not known names no port: the page then names the country or the zone
+            name = lambda p: [] if p[0].startswith("?") else [p[1]]  # noqa: E731
+            self.assertEqual(r["from"]["ports"], name(big["ports"][big["load"]]), r["id"])
+            self.assertEqual(r["to"]["ports"], name(big["ports"][big["dis"]]), r["id"])
 
     def test_passages_are_those_the_route_finder_gives_for_the_largest_pair(self):
         """Review GF1.5: the route page and the Route finder name the same passages for the same pair: the lane's when the pair has
@@ -363,7 +382,8 @@ class PublishedRoutesTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         by_id = {r["id"]: r for r in self.routes}
         # (package FL1: the Moroccan DAP and phosphate rock corridors of 0.8 to 2.2 Mt are now below the cap of 120, ranked by tonnes)
-        self.assertEqual(by_id["gen-phosphate-rock-red-sea-wc-india"]["name"], "Phosphate rock: Jordan to India")
+        # (Egypt loads its phosphate at Safaga, on the Red Sea, since the ports were read in December 2026: Jordan holds less than four fifths of that end)
+        self.assertEqual(by_id["gen-phosphate-rock-red-sea-wc-india"]["name"], "Phosphate rock: the Red Sea to India")
         self.assertEqual(by_id["gen-dap-meg-wc-india"]["name"], "DAP: Saudi Arabia to India")
         # review GL1.8: an end is named after the customs country, not the country of its port (St Petersburg, Russia)
         self.assertEqual(by_id["gen-potash-baltic-n-china"]["name"], "Potash: Belarus to North China")

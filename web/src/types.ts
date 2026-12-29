@@ -868,12 +868,21 @@ export interface PortRef {
   url?: string;
   /**
    * why the atlas uses this port: "page names the cargo", "page names the cargo in the other direction",
-   * "page names the plant, not the cargo", "general port of the country", "port used before, no page read" or "nearest seaport"
+   * "page names the plant, not the cargo" or "general port of the country"; "port not known" for an end that no page names a port for
    */
   basis?: string;
+  /** no page read names the port of this end: `at` is only the point of the coast that the line is drawn to (its id starts with "?") */
+  unknown?: true;
+  /** the month the page was read, when it is not the file's `portsRead` */
+  read?: string;
   /** set for a port up a river: the distance of every lane through it includes the leg */
   river?: PortRiver;
+  /** a port that loads some lanes of the file and discharges others, where the page or the basis is not the same: the record of each role (portAs) */
+  as?: Record<PortRole, Pick<PortRef, 'basis' | 's' | 'url' | 'read'>>;
 }
+
+/** The end of a lane that a port serves. */
+export type PortRole = 'load' | 'discharge';
 
 export interface AltRouting {
   /** e.g. "Avoiding Suez Canal and Bab el-Mandeb (via Cape of Good Hope)" */
@@ -903,8 +912,8 @@ export interface Route {
   drawnAs?: string;
   /** set when the line, distance and days are borrowed from another route (the benchmark has no fixed ports) */
   standIn?: string;
-  /** the largest recorded pair of the corridor as the Route finder runs it, when its ports are not the route's own (distance in nm) */
-  finder?: { g: string; o: string; d: string; mt: number; y: number; from: string; to: string; nm: number };
+  /** the largest recorded pair of the corridor as the Route finder runs it, when its ports are not the route's own (distance in nm); a null name is a port that is not known */
+  finder?: { g: string; o: string; d: string; mt: number; y: number; from: string | null; to: string | null; nm: number };
   /** the ports of the route that are up a river: the distance includes the leg and the line is drawn straight from the port to the mouth */
   rivers?: (PortRiver & { port: string })[];
   vclass: string;
@@ -1284,6 +1293,10 @@ export interface LaneTransit {
   c: Iso3;
   s: string;
   url?: string;
+  /** what the page names: the cargo, or the port in general (one of the bases of PortRef) */
+  basis?: string;
+  /** the month its page was read (YYYY-MM) when it is not the file's `portsRead` */
+  read?: string;
   /** the end has no coast at all (adjacency data); false: it has one and still ships through this foreign port (DR Congo) */
   landlocked?: boolean;
 }
@@ -1329,6 +1342,10 @@ export interface Lane {
   portRule?: boolean;
   /** the other coasts, with their distances, when `portBasis` is "open" or "measured" */
   opts?: LaneOption[];
+  /** with `portBasis` "measured": the share of the trade that left through the customs district of the loading port, 0..1 */
+  w?: number;
+  /** the statistic behind the shares of a "measured" lane: source id and year */
+  wSrc?: { s: string; y: number };
   /** typical vessel classes, primary first (Atlas assumption) */
   vclass: string[];
   distanceNm: number;
@@ -1419,7 +1436,7 @@ export interface PairsFile {
   unit: 'kt';
   /** sea + transit tonnes (kt): the denominator of the shares */
   seaborne: number;
-  /** [code, name, country, zone, basis]: the zone is null outside the zone table; basis (an index in `bases`) is absent in older files */
+  /** [code, name, country, zone, basis]: the zone is null outside the zone table; basis (an index in `bases`) is absent in older files; a code that starts with "?" is an end whose port is not known */
   ports: [string, string, string, string | null, (number | null)?, (number | null)?][];
   /** why a port is used, see PortRef.basis */
   bases?: string[];

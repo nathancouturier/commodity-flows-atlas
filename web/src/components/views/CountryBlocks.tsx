@@ -8,7 +8,7 @@ import type { ComponentChildren } from 'preact';
 import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, PortSplitFile, ProfileBalance, ProfileEntry, ProfilePartners } from '../../types';
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
-import { BASIS_QUALIFIER, GROUP_LABEL, SOURCED_BASES, chokepointName } from '../../lib/freight';
+import { BASIS_QUALIFIER, GROUP_LABEL, chokepointName } from '../../lib/freight';
 import { loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
@@ -322,9 +322,6 @@ function Passages({ via }: { via: Passage[] }) {
   );
 }
 
-/** What a port marked "no source page yet" means (its title, and the words under the block). */
-const NO_PAGE = 'the atlas has not yet read a page that names this cargo at this port';
-
 /** What the part of a partner table or of a country's freight tonnes that is an Atlas estimate is made from: the declared value, a volume in the United States' own export statistics, or both. */
 function shareBasisText(est: number, vol: number | undefined, fmtv: (v: number) => string = (v) => pct(v, true)): string {
   if (!vol) return ' from the declared value';
@@ -380,13 +377,7 @@ function FreightRow({ x, side, split }: { x: FreightProduct; side: 'exports' | '
               {i > 0 && ', '}
               {pt.name}
               {pt.c !== '' && <span class="muted">, {countryName(pt.c)}</span>} <span class="num">{pct(pt.share, true)}</span>
-              {pt.basis && !SOURCED_BASES.includes(pt.basis) && (
-                <span class="muted" title={`No source page yet: ${NO_PAGE}`}>
-                  {' '}
-                  (no source page yet<span class="sr-only">: {NO_PAGE}</span>)
-                </span>
-              )}
-              {/* a weaker basis than a page that names the cargo at the port is said too */}
+              {/* a weaker basis than a page that names the cargo at the port is said */}
               {pt.basis && BASIS_QUALIFIER[pt.basis] && <span class="muted"> ({BASIS_QUALIFIER[pt.basis]})</span>}
             </span>
           ))}
@@ -444,7 +435,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
       <FreightSide p={p} side="imports" />
       <div class="muted small cp-fr-note">
         Typical ports (Atlas assumption). {fr.note ?? 'The port of each recorded pair.'} A port with no mention: a page read names this cargo at this port. The others say what they
-        rest on: a page that names the cargo in the other direction, a page that names the plant (a steel works) and not the cargo, the general port of the country, or "no source page yet" ({NO_PAGE}). Passages: the share of the seaborne tonnes whose assumed route has
+        rest on: a page that names the cargo in the other direction, a page that names the plant (a steel works) and not the cargo, the general port of the country. "Port not known": no page that the atlas has read names the port of this cargo. Passages: the share of the seaborne tonnes whose assumed route has
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or
         1 Mt. Mode by cargo family (Atlas rule).
         {capped &&

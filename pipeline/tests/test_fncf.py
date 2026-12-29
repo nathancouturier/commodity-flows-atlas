@@ -59,22 +59,20 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def decoded_rows(doc, skip=("FRA",), skip_pairs=frozenset(), codes=None):
-    """The rows of a pairs file with ports, classes and passages by name, the pairs that touch `skip` and the pairs (o, d) of `skip_pairs` left out, sorted. The caveat bit of the
+def decoded_rows(doc, skip=("FRA",)):
+    """The rows of a pairs file with ports, classes and passages by name, the pairs that touch `skip` left out, sorted. The caveat bit of the
     flags (a note on the pair), the bit of a row added from the importer's declaration and the bit of an estimate made from a volume are not a change
-    of its port, class, distance or passages. ``codes`` maps the code a port carries to the code under which the rows are compared (a port whose
-    code was corrected is the same port)."""
+    of its port, class, distance or passages."""
     ports, classes, gates = doc["ports"], doc.get("classes") or [], doc.get("gates") or []
-    codes = codes or {}
     ix = {c: i for i, c in enumerate(doc["cols"])}
     out = []
     for r in doc["rows"]:
-        if r[ix["o"]] in skip or r[ix["d"]] in skip or (r[ix["o"]], r[ix["d"]]) in skip_pairs:
+        if r[ix["o"]] in skip or r[ix["d"]] in skip:
             continue
         row = []
         for c, v in zip(doc["cols"], r):
             if c in ("load", "dis"):
-                row.append(codes.get(ports[v][0], ports[v][0]) if v >= 0 else None)
+                row.append(ports[v][0] if v >= 0 else None)
             elif c == "cls":
                 row.append(classes[v] if v >= 0 else None)
             elif c == "f":
@@ -274,22 +272,29 @@ class F3FrenchGrainPorts(unittest.TestCase):
 class F4TurkishScrap(unittest.TestCase):
     def test_the_mediterranean_basin_has_two_options_and_the_black_sea_one(self):
         for g in ("ferrous-scrap", "pig-iron", "dri"):
-            a = P.assign("USA", "TUR", g)
+            a = P.assign("GBR", "TUR", g)
             self.assertEqual((a.basis, a.rule, a.main.discharge), ("open", "tur-coast", "TRISK"), g)
             self.assertEqual({o.discharge for o in a.options}, {"TRISK", "TRIZM"}, g)
             b = P.assign("UKR", "TUR", g)
-            self.assertEqual((b.basis, b.main.discharge, len(b.options)), ("rule", "TRERE", 1), g)
+            self.assertEqual((b.rule, {o.discharge for o in b.options}), ("tur-coast", {"TRERE"}), g)
             c = P.assign("TUR", "ITA", g)
             self.assertEqual({o.load for o in c.options}, {"TRISK", "TRIZM"}, g)
+        # the scrap of the United States: customs measure the loading ports, and the two ports of Turkey stay two options
+        a = P.assign("USA", "TUR", "ferrous-scrap")
+        self.assertEqual((a.basis, a.rule, a.main.discharge), ("measured", "tur-coast", "TRISK"))
+        self.assertEqual({o.discharge for o in a.options}, {"TRISK", "TRIZM"})
 
     def test_the_lane_page_says_that_no_source_gives_the_split(self):
         rows, p = pairs("ferrous-scrap")
         r = rows[("USA", "TUR")]
         self.assertEqual(r["dis_port"], "TRISK")
         lanes = load(DATA, "freight", "lanes", "ferrous-scrap.json")["lanes"]
-        lane = next(ln for ln in lanes if ln["id"] == "ferrous-scrap:USA-TUR")
-        self.assertEqual((lane["discharge"], lane["portBasis"]), (["TRISK"], "open"))  # the lane page reads "no source says how this trade splits between ports"
-        self.assertIn("TRIZM", [o["discharge"] for o in lane["opts"]])
+        for lid, basis in (("ferrous-scrap:GBR-TUR", "open"),  # the lane page reads "no source says how this trade splits between ports"
+                           ("ferrous-scrap:USA-TUR", "measured")):  # the shares are those of the loading ports only
+            lane = next(ln for ln in lanes if ln["id"] == lid)
+            self.assertEqual((lane["discharge"], lane["portBasis"]), (["TRISK"], basis), lid)
+            other = [o for o in lane["opts"] if o["discharge"] == "TRIZM"]
+            self.assertEqual([o.get("w") for o in other], [None], lid)
 
     def test_every_profile_with_a_freight_block_says_what_a_port_share_is(self):
         """The block's heading note must say before the figures that the percentage after a port is an allocation by the atlas's rules (FNCG: the
@@ -313,25 +318,24 @@ class F4TurkishScrap(unittest.TestCase):
         self.assertIn("allocation", fr["note"])
 
 
-# notes that many routes share and that were reworded after the fifth release (now, released): a record is compared in the words it was released in
-_REWORDED = [
-    # the note of a corridor share: an instruction became a statement of fact
-    ("Routes that share a country pair show the same tonnes; the figures of such routes are not additive",
-     "Routes that share a country pair show the same tonnes: do not add them up"),
-    # the two status notes of build_lanes.DISRUPTIONS: the count of the ships seen on AIS is not the whole traffic of a passage, so neither note reads it as such
-    ("Drawn on the normal routing. Since December 2023 many ships have sailed around the Cape of Good Hope instead, because of attacks in the Red Sea.",
-     "Drawn on the normal routing. Since December 2023 most of this traffic has diverted around the Cape of Good Hope because of attacks in the Red Sea; Suez transits "
-     "were recovering in late 2026."),
-    ("Traffic through the Strait of Hormuz has been severely reduced since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline.",
-     "The Strait of Hormuz has been largely closed to commercial traffic since the strikes of 28 February 2026: volumes shown are the 2024 pre-disruption baseline."),
-]
+# the two fields of a hand-written route that follow the pairs: the largest pair as the Route finder runs it, and the share of the tonne-miles of its vessel class
+FOLLOW_THE_PAIRS = ("finder", "shareClass")
 
 
-def as_released(obj):
-    text = json.dumps(obj)
-    for now, released in _REWORDED:
-        text = text.replace(now, released)
-    return json.loads(text)
+def without(route, fields):
+    return {k: v for k, v in route.items() if k not in fields}
+
+
+def record_routes(routes):
+    """The digests of a routes.json, as the fixture holds them: {route id: {generated, sha256 of the record without the fields that follow the pairs}}."""
+    return {r["id"]: {"generated": bool(r.get("generated")), "sha256": digest(without(r, FOLLOW_THE_PAIRS))} for r in sorted(routes, key=lambda r: r["id"])}
+
+
+def record_pairs():
+    """The digests of the pairs files, as the fixture holds them. To record them again after a change of a port rule made on purpose:
+    python pipeline/tests/test_fncf.py --record-pairs"""
+    folder = os.path.join(DATA, "freight", "pairs")
+    return {name[:-5]: digest(decoded_rows(load(folder, name), skip=())) for name in sorted(os.listdir(folder)) if name.endswith(".json")}
 
 
 def _released_routes():
@@ -339,58 +343,27 @@ def _released_routes():
 
 
 class F5ReleasedRoutes(unittest.TestCase):
-    # the routes of the fifth release that end, with the reason: the corridor of each was a French one, and the French ports changed it
+    # the generated routes of the twenty-second release that end, with the reason: the ports of the largest pair moved to another zone when they were read again on
+    # their own pages (December 2026), so the trade has a route under another id
     ENDED = {
-        "gen-steel-med-nw-europe": "its corridor was French steel from the Mediterranean to North-West Europe: France loads steel at Le Havre for North-West Europe",
-        "gen-wheat-med-waf": "its corridor was French wheat from the Mediterranean to West Africa: France loads wheat at Rouen or La Pallice for West Africa",
+        "gen-ferrous-scrap-us-gulf-med": "the customs of the United States load the scrap for Turkey first in the New York district: gen-ferrous-scrap-us-atlantic-med",
+        "gen-nickel-fe-sea-n-china": "the page of the port of Ningde names the ferro-nickel of Indonesia: gen-nickel-fe-sea-e-china",
     }
 
-    def test_every_released_route_is_there_but_the_two_that_ended_with_the_french_ports(self):
+    def test_every_released_route_is_there_but_those_that_ended_with_their_ports(self):
         now = {r["id"]: r for r in load(DATA, "freight", "routes.json")}
         for rid, e in _released_routes().items():
             if rid in self.ENDED:
                 self.assertNotIn(rid, now, rid)
+                self.assertTrue(e["generated"], rid)
+                self.assertIn(self.ENDED[rid].rsplit(": ", 1)[1], now, rid)  # the trade goes on under another corridor
             else:
                 self.assertIn(rid, now, rid)
         self.assertEqual(set(self.ENDED) & set(_released_routes()), set(self.ENDED))
 
-    # the hand-written routes whose text changed on purpose since the fifth release: the fields that changed, the digest of the released record without
-    # those fields (every other field of the route is compared: a later change of a distance, an end, a share or a class fails), and the reason. A note
-    # that stated a figure which stands in no field of the data was rewritten without it, and the route of a news item carries the date of its page
-    # (a test reads both: test_routes_notes.py).
+    # the hand-written routes that changed on purpose since the twenty-second release: the fields that changed, and the reason. Every other field is compared
     CHANGED = {
-        "guinea-china-bauxite": (("notes",), "ff943ecf76285d1ba5f88607a92a7a52930393642278c98c89640e9524db43b7",
-                                 "its note no longer says \"(>100 Mt/yr)\": the figure stood in no field of the route"),
-        "brazil-china-vloc-iron-ore": (("notes",), "7165962cc10282343615bd414aef82e694bdedb08344d24c4a19498c1fd4ba5e",
-                                       "its note no longer says \"400,000 dwt\": the size of the class is a field of the vessel classes"),
-        "simandou-china-iron-ore": (("notes", "pageDate"), "04514437a6d9c018f446aa727cb0fb18b9afd89d0d2efdf62afab27df4710b70",
-                                    "its notes tell what the news item and the article of the arrival say, and it carries the date of its page (`pageDate`), for the closing line"),
-        "P1A_82": (("cargoNote",), "69c5600be9686f23e97f27582647f3708f51526ebac004e94a908c28d848b70e",
-                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
-        "P2A_82": (("cargoNote",), "e6b21d86360dc8128090b252406b2ef6c8e4bf68cd875a6f6fe7daee8fc90834",
-                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
-        "P3A_82": (("cargoNote",), "aa813bd389ec26356e000e203c198f9193ef4cb3355208d94c630f92d3a66a5a",
-                   "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
-        "P4_82": (("cargoNote",), "b0adf991f61901b946ffcf936767cbafdc4eb5a5fded7319ba50ae3a19e23984",
-                  "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
-        "P6_82": (("cargoNote",), "af6dba01e53e825774cca7a547c0cb10cddaf6b07a81e4485efd1b55e7be0bd0",
-                  "its cargoNote no longer says \"82 kdwt\": the size is in its definition (82,500 dwt)"),
-        "P7": (("notes",), "26d662b9ca1a81cf6c42001e3f872d3279ac7012e8104242d7dd296765c039b0",
-               "its note no longer says \"minimum 13 m arrival draft\": no field of the route holds a draft"),
-        "P8": (("notes",), "bfb630d6dce697b1691522357cfc58e44ebb317df6102c1a6e9669f58165fef9",
-               "its note no longer says \"minimum 13 m arrival draft\": no field of the route holds a draft"),
-        "TD8": (("notes",), "fc4d64653eb0791eaad3c778e320a00c1020f2d63abec42720866df66add73a5",
-                "its note no longer says \"heated to 135 F\": no field of the route holds a temperature"),
-        "BLNG1": (("notes",), "ef4f5b3b6672d47c4d0778e6465d151c318f56cfadd1d566fa1a354f01b91869",
-                  "its note no longer gives the size of the earlier Baltic series or its code: the code stands only in a page that the atlas does not cite"),
-        "uspnw-asia-grain": (("notes",), "e4c021cfcc90243612f134434c66cbee049662141068932ecb9a19f95f2ad68c",
-                             "its note no longer says \"~43 ft\": no field of the route holds a draft"),
-        "argentina-soymeal-corn": (("notes",), "4180a0ba3ec03095b7c847a13e970938f2146e305951fa1ec4a1cca71ffdaa7a",
-                                   "its note no longer says \"~34 ft\": no field of the route holds a draft"),
-        "kozmino-china-espo": (("notes",), "498da930f8c11ea33eb8fc8ab847fc363a5a411a331180a4fbdfcff03fce8616",
-                               "its note no longer gives the size of the Baltic route TD24, which no field of the atlas holds"),
-        "qatar-europe-lng": (("notes",), "837bb60340c63f502971557557435f1c619ffb4d8806c2a893f153868088f170",
-                             "its note no longer says \"adds ~ 2 weeks each way\": the alternative of the route holds its extra days"),
+        "TC26": (("notes", "a", "distanceNm", "days"), "its line starts at Karsto, which the table of ports now has, and no longer at Stavanger"),
     }
 
     def test_the_hand_written_routes_are_identical_field_by_field(self):
@@ -398,18 +371,16 @@ class F5ReleasedRoutes(unittest.TestCase):
         n = 0
         for rid, e in _released_routes().items():
             if not e["generated"]:
+                got = digest(without(now[rid], FOLLOW_THE_PAIRS))
                 if rid in self.CHANGED:
-                    fields, without, _ = self.CHANGED[rid]
-                    self.assertIn(rid, now, rid)
-                    # every field but the ones changed on purpose is the released one
-                    self.assertEqual(digest(as_released({k: v for k, v in now[rid].items() if k not in fields})), without, rid)
-                    # and the entry is not stale: the record as a whole differs from the released one
-                    self.assertNotEqual(digest(as_released(now[rid])), e["sha256"], f"{rid} is the released record: leave it out of CHANGED")
+                    # the entry is not stale: the record differs from the released one, in the fields that it names (their digest is beside the released one)
+                    self.assertNotEqual(got, e["sha256"], f"{rid} is the released record: leave it out of CHANGED")
+                    self.assertEqual(digest(without(now[rid], FOLLOW_THE_PAIRS + self.CHANGED[rid][0])), e["rest"], rid)
                     continue
-                self.assertEqual(digest(as_released(now[rid])), e["sha256"], rid)
+                self.assertEqual(got, e["sha256"], rid)
                 n += 1
         self.assertGreater(n, 100)
-        self.assertTrue(set(self.CHANGED) <= set(_released_routes()), "a route changed on purpose is a route of the fifth release")
+        self.assertTrue(set(self.CHANGED) <= set(_released_routes()), "a route changed on purpose is a route of the last release")
 
     def test_the_caps_are_what_they_were_and_no_route_of_the_last_release_needs_a_raise(self):
         """The released routes stay whatever the caps (generated_routes.select_group, `keep`): the cap of the whole atlas is 120 again and wheat has no
@@ -430,8 +401,8 @@ class F5ReleasedRoutes(unittest.TestCase):
         ids = GR.released_routes()
         self.assertGreater(len(ids), 100)
         now = {r["id"] for r in load(DATA, "freight", "routes.json")}
-        ENDED_SINCE_RELEASE = {}  # {route id: why its corridor no longer exists}: written here when a build ends a route of the last release
-        self.assertEqual(sorted(ids - now - set(ENDED_SINCE_RELEASE)), [])
+        # (a route that ends is written in ENDED with its reason)
+        self.assertEqual(sorted(ids - now - set(self.ENDED)), [])
 
     def test_the_cap_order_is_the_same_below_the_cap(self):
         """The first corridors of the groups are kept first and the others by their tonnes: a larger cap only adds the next ones."""
@@ -459,38 +430,24 @@ class F5ReleasedRoutes(unittest.TestCase):
                 n += m.group(1) == "1"
         self.assertGreater(n, 5)
 
-    # the port of Pengerang carries the code of the PortWatch ports table; the released pairs files carried, for the same port, the code that is Penang's
-    CORRECTED_CODES = {"MYPGG": "MYPEN"}
-
-    def test_no_pair_of_a_released_group_outside_france_differs_from_the_released_pairs(self):
-        """A digest of the released pairs files (65b007f) without the pairs that touch France: port, class, distance and passages of every other pair
-        are the released ones (the Canadian, Mexican, Russian and Turkish rules changed no pair of a released group). A port whose code was corrected
-        is compared under the code that the released files carried."""
+    def test_the_pairs_are_those_that_were_recorded(self):
+        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded with the twenty-third release, when every port was read
+        again on a page of its own: a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
-        self.assertEqual(len(fixture), 42)
-        for g, h in fixture.items():
-            # the one pair that moved on purpose: United States to Mexico LPG, whose tonnage is the part by sea since the corrected figure
-            skip_pairs = frozenset({("USA", "MEX")}) if g == "lpg" else frozenset()
-            self.assertEqual(digest(decoded_rows(load(DATA, "freight", "pairs", g + ".json"), skip_pairs=skip_pairs, codes=self.CORRECTED_CODES)), h, g)
+        now = record_pairs()
+        self.assertGreater(len(fixture), 70)
+        self.assertEqual(sorted(now), sorted(fixture))
+        self.assertEqual([g for g in fixture if now[g] != fixture[g]], [])
 
-    def test_a_corrected_code_is_the_only_thing_that_the_comparison_with_the_released_pairs_forgives(self):
-        """The mapping of a corrected code hides nothing else: with it, a pair moved to another port, or given another distance, still changes the digest;
-        and the code that the released files carried is still the code of the other port in the table of ports (Penang), which no pair of crude oil uses."""
+    def test_a_pair_moved_to_another_port_or_given_another_distance_changes_the_digest(self):
         doc = load(DATA, "freight", "pairs", "crude-oil.json")
-        h = load(FIXTURES, "released_pairs_digest.json")["crude-oil"]
+        h = digest(decoded_rows(doc, skip=()))
         ix = {c: i for i, c in enumerate(doc["cols"])}
-        codes = [p[0] for p in doc["ports"]]
-        self.assertIn("MYPGG", codes)
-        self.assertNotIn("MYPEN", codes, "no pair of crude oil is discharged at Penang: the mapping cannot merge two ports of this file")
-        at = codes.index("MYPGG")
-        rows = [i for i, r in enumerate(doc["rows"]) if r[ix["dis"]] == at and "FRA" not in (r[ix["o"]], r[ix["d"]])]
-        self.assertGreater(len(rows), 5)
-        self.assertNotEqual(digest(decoded_rows(doc)), h, "without the mapping the corrected code reads as a change")
-        other = next(i for i, c in enumerate(codes) if c not in ("MYPGG",) and i != at)
-        for column, value in (("dis", other), ("nm", doc["rows"][rows[0]][ix["nm"]] + 1)):
+        row = next(i for i, r in enumerate(doc["rows"]) if r[ix["dis"]] >= 0 and r[ix["nm"]] > 0)
+        for column, value in (("dis", (doc["rows"][row][ix["dis"]] + 1) % len(doc["ports"])), ("nm", doc["rows"][row][ix["nm"]] + 1)):
             moved = json.loads(json.dumps(doc))
-            moved["rows"][rows[0]][ix[column]] = value
-            self.assertNotEqual(digest(decoded_rows(moved, codes=self.CORRECTED_CODES)), h, column)
+            moved["rows"][row][ix[column]] = value
+            self.assertNotEqual(digest(decoded_rows(moved, skip=())), h, column)
 
     def test_methodology_no_longer_says_that_no_earlier_route_moved(self):
         text = " ".join(read("METHODOLOGY.md").split())
@@ -874,6 +831,9 @@ class F10LegacyFertiliserPortOfTheExporterOnly(unittest.TestCase):
     def test_the_legacy_port_serves_the_role_load_only(self):
         for g in self.GROUPS:
             self.assertEqual([c[0] for c in P.candidates("CAN", g, "load")], ["CAVAN"], g)
+            if g == "sulphur":  # a page names the sulphur terminals of Vancouver: the port of the cargo in the other direction comes before the general port
+                self.assertEqual([(c[0], c[2]) for c in P.candidates("CAN", g, "discharge")], [("CAVAN", P.BASIS_OTHER)])
+                continue
             self.assertEqual(P.candidates("CAN", g, "discharge")[0][2], P.BASIS_GENERAL, g)
             self.assertNotIn("CAVAN", [c[0] for c in P.candidates("CAN", g, "discharge")], g)
 
@@ -894,8 +854,8 @@ class F10LegacyFertiliserPortOfTheExporterOnly(unittest.TestCase):
                     self.assertEqual(r["dis_port"], "CAMTR", (g, o))
 
     def test_the_exporters_keep_their_legacy_port(self):
-        for g in self.GROUPS:
-            self.assertEqual(P.candidates("SAU", g, "load"), [("SAJUB", None, P.BASIS_LEGACY)], g)
+        for g in ("uan", "phosphoric-acid"):  # no page names their port; a page names that of ammonia and of sulphur since December 2026
+            self.assertEqual(P.candidates("SAU", g, "load"), [("SAJUB", "meg", P.BASIS_LEGACY)], g)
 
 
 class F11TransitPortOfALandlockedCountry(unittest.TestCase):
@@ -927,4 +887,9 @@ class F11TransitPortOfALandlockedCountry(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--record-pairs"]:
+        with open(os.path.join(FIXTURES, "released_pairs_digest.json"), "w", encoding="utf-8") as f:
+            json.dump(record_pairs(), f, indent=1, sort_keys=True)
+            f.write("\n")
+    else:
+        unittest.main()

@@ -179,7 +179,10 @@ class Selection(unittest.TestCase):
         """B3: a released main lane stays in the main set while its pair is a routed seaborne pair at or above the floor, whatever the cap (the pair
         that moved from the mixed lanes to the sea lanes had pushed lpg:QAT-PHL out of the 80 of the LPG cap)."""
         import build_lanes as BL
-        ENDED_SINCE_RELEASE = {}  # {lane id: why its pair no longer qualifies}
+        ENDED_SINCE_RELEASE = {  # {lane id: why its pair no longer qualifies}
+            "refined-products:SGP-MYS": "the pages read in December 2026 name Pengerang, across the strait from Singapore: a route under 50 nm is not drawn",
+            "silico-manganese:NOR-ESP": "the port read for Norway is Kvinesdal, and the general port of Spain is on its other coast: not routed (COAST_CHECK)",
+        }
         n = 0
         for g in groups():
             ids = {ln["id"] for ln in main_lanes(g)}
@@ -187,6 +190,8 @@ class Selection(unittest.TestCase):
                 n += 1
                 if f"{g}:{od}" not in ENDED_SINCE_RELEASE:
                     self.assertIn(f"{g}:{od}", ids, f"{g}:{od}")
+                else:
+                    self.assertNotIn(f"{g}:{od}", ids, "a lane that is drawn again leaves the list")
         self.assertGreater(n, 3000)
         self.assertIn("lpg:QAT-PHL", {ln["id"] for ln in main_lanes("lpg")})
 
@@ -398,14 +403,13 @@ class GatewayLanes(unittest.TestCase):
         self.assertEqual(far, [])
 
     def test_G03_us_wheat_japan(self):
-        import ports
+        """The line of the audit of release 19: wheat for Japan starts at Kalama (the customs district of Columbia-Snake), 4,329 nm, and crosses no canal."""
         ln = lane("wheat:USA-JPN")
         self.assertIsNotNone(ln)
-        self.assertEqual(ln["load"][0], ports.gateway("USA", "wheat", "load"))
-        self.assertAlmostEqual(ln["distanceNm"], 9251, delta=150)
-        self.assertTrue(any(o["nm"] <= 4500 for o in ln.get("opts", [])), ln.get("opts"))
-        self.assertNotIn("panama", ln["via"])
-        self.assertIn("panama", {x for lst in ln.get("viaAlt", []) for x in lst})
+        self.assertEqual((ln["load"], ln["portBasis"], ln.get("opts")), (["USKAM"], "measured", None))
+        self.assertGreater(ln["w"], 0.99)
+        self.assertAlmostEqual(ln["distanceNm"], 4329, delta=30)
+        self.assertNotIn("panama", {*ln["via"], *(x for lst in ln.get("viaAlt", []) for x in lst)})
 
     def test_G04_canadian_potash_belgium(self):
         ln = lane("potash:CAN-BEL")
@@ -732,12 +736,14 @@ class ReviewGE5(unittest.TestCase):
 
     def test_GE5_6_F9_port_sources_follow_the_cargo(self):
         import ports
-        weak = {ports.BASIS_LEGACY, ports.BASIS_NEAREST}
+        weak = {ports.BASIS_UNKNOWN}
         for g in groups():
             f = lane_file(g)
             for code, p in f["ports"].items():
-                self.assertIn(p["basis"], ports.BASES, (g, code))
+                self.assertIn(p["basis"], ports.PUBLIC_BASES, (g, code))
                 if p["basis"] in weak:
+                    self.assertTrue(code.startswith(ports.UNKNOWN_MARK), (g, code))
+                    self.assertEqual(p["name"], ports.UNKNOWN_NAME, (g, code))
                     self.assertIsNone(p["s"], (g, code))
                     self.assertNotIn("url", p, (g, code))
                 if g != "lng":
@@ -747,6 +753,44 @@ class ReviewGE5(unittest.TestCase):
                     t = ln.get(key)
                     if t and f["ports"][t["port"]]["basis"] not in weak:
                         self.assertTrue(f["ports"][t["port"]]["s"], (ln["id"], key))
+
+    def test_a_port_of_both_ends_shows_the_page_of_the_end_it_is_named_for(self):
+        """A port that loads some lanes of a file and discharges others kept one basis, the weaker of its two roles: Baltimore and Hampton Roads read "page
+        names this cargo in the other direction" under Load on the coal lanes of the United States, and Huanghua, Rizhao and Caofeidian under Discharge on
+        the largest coal and bauxite lanes of the world (389 main lanes in all). `as` gives the record of each role."""
+        import build_lanes as BL
+        import ports as P
+        both = 0
+        for g in groups():
+            f = lane_file(g)
+            for code, p in f["ports"].items():
+                if "as" not in p:
+                    continue
+                both += 1
+                self.assertEqual(sorted(p["as"]), ["discharge", "load"], (g, code))
+                own = {k: p[k] for k in ("basis", "s", "url", "read") if k in p}
+                self.assertIn(own, list(p["as"].values()), (g, code))  # the port's own record is one of the two: the weaker basis
+                self.assertNotEqual(p["as"]["load"], p["as"]["discharge"], (g, code))
+            for ln in f["lanes"]:
+                transit = {t["port"] for t in (ln.get("transit"), ln.get("transit2")) if t}
+                # a transit port carries the basis of the page it is named for, whatever its own country's lanes say (Mombasa for Uganda, and for Kenya)
+                for t, iso in ((ln.get("transit"), ln["o"] if ln.get("transit2") or (ln.get("transit") or {}).get("port") in ln["load"] else ln["d"]), (ln.get("transit2"), ln["d"])):
+                    if t:
+                        other = ln["d"] if iso == ln["o"] else ln["o"]
+                        self.assertEqual(t["basis"], BL.transit_row(iso, g, other)["basis"], (ln["id"], t["port"]))
+                for role, iso in (("load", ln["o"]), ("discharge", ln["d"])):
+                    for code in ln[role]:
+                        if code.startswith(P.UNKNOWN_MARK) or code in transit:
+                            continue
+                        p = f["ports"][code]
+                        shown = (p.get("as") or {}).get(role, p)["basis"]
+                        self.assertEqual(shown, P.basis_of(iso, g, role, code), (ln["id"], role, code))
+        self.assertGreater(both, 50)
+        coal = lane_file("coal")["ports"]
+        self.assertEqual(lane_file("wheat")["ports"]["KEMBA"]["basis"], P.BASIS_PAGE)  # Kenya's own wheat, not the cargo of its neighbours
+        for code in ("USBAL", "USHNV"):
+            self.assertEqual(coal[code]["as"]["load"]["basis"], P.BASIS_PAGE, code)
+            self.assertEqual(coal[code]["as"]["discharge"]["basis"], P.BASIS_OTHER, code)
 
     def test_GE5_7_history_years_follow_the_latest_year(self):
         import build_lanes as BL
@@ -802,7 +846,7 @@ class ReviewGE5(unittest.TestCase):
         import ports
         for g in groups():
             p = pairs_file(g)
-            self.assertEqual(p["bases"], list(ports.BASES), g)
+            self.assertEqual(p["bases"], list(ports.PUBLIC_BASES), g)  # the bases as published: a port that no page names is "port not known"
             for e in p["ports"]:
                 # [code, name, country, zone, basis as a loading port, basis as a discharging port]
                 self.assertEqual(len(e), 6, (g, e))

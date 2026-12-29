@@ -2,18 +2,18 @@
 import { useEffect } from 'preact/hooks';
 import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, PortSplitFile, Route } from '../../types';
 import { countryName, commodityMeta, sources } from '../../lib/data';
-import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
+import { editionYear, ladenSub, portAs, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortSplit } from '../../lib/infra';
-import { entryFor, gatewayLine } from '../../lib/portSplit';
+import { entryFor, gatewayLine, measuredLoads } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack } from '../ui';
 import { LaneMonthly } from '../MonthlyTrade';
 import LanePortSplit from './LanePortSplit';
-import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
+import { AltBox, CommodityChips, DistancesNote, HistoryChart, PortSource, PortsRead, RiverNotes, UnknownPorts, ViaSection, VesselChip, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
 import '../../styles/lane-engine.css';
 
 interface Loaded { file: LaneFile; lane: Lane }
@@ -93,6 +93,8 @@ export default function LaneView({ id }: { id: string }) {
   const kicker = `${mixed ? 'Sea and overland lane' : 'Seaborne lane'} · ${file.label ?? meta?.name ?? file.group}`;
   const pub = publisher(file.s);
   const portNames = (ids: string[]) => ids.map((p) => file.ports[p]?.name ?? p);
+  // a sentence names the country of an end whose port is not known
+  const placeNames = (ids: string[], iso: string) => ids.map((p) => (file.ports[p]?.unknown ? countryName(iso) : (file.ports[p]?.name ?? p)));
   const loadP = portNames(lane.load);
   const disP = portNames(lane.discharge);
   const matching = (routes ?? []).filter((r) => corridorHas(r, file.group, lane.o, lane.d));
@@ -120,7 +122,10 @@ export default function LaneView({ id }: { id: string }) {
   if (lane.transit2) transits.push({ t: lane.transit2, end: lane.d });
   const who = transitWho(transits.filter((x) => !!x.end).map((x) => ({ end: x.end!, c: x.t.c, landlocked: x.t.landlocked })), countryName);
   // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
-  const portRefs = [...lane.load, ...lane.discharge].map((p) => file.ports[p]);
+  const portRefs = [
+    ...[...new Set([...lane.load, ...measuredLoads(lane).map((x) => x.id)])].map((p) => portAs(file.ports[p], 'load')),
+    ...lane.discharge.map((p) => portAs(file.ports[p], 'discharge')),
+  ];
   const readAt = portsReadPlace(portRefs, transits.map((x) => x.t));
   const classSpeed = lane.vclass[0] ? vesselById.value[lane.vclass[0]]?.speed : undefined;
   // undefined until the registry has loaded: the tile then prints the label without version and year
@@ -130,21 +135,24 @@ export default function LaneView({ id }: { id: string }) {
   const opts = lane.opts ?? [];
   const loadsDiffer = opts.some((o) => !lane.load.includes(o.load));
   const disDiffer = opts.some((o) => !lane.discharge.includes(o.discharge));
-  const where = (l: string[], t: string[]) => [loadsDiffer && `from ${portNames(l).join(' / ')}`, disDiffer && `to ${portNames(t).join(' / ')}`].filter(Boolean).join(' ');
+  const where = (l: string[], t: string[]) => [loadsDiffer && `from ${placeNames(l, lane.o).join(' / ')}`, disDiffer && `to ${placeNames(t, lane.d).join(' / ')}`].filter(Boolean).join(' ');
   const distances = opts.length
     ? [
-        { nm: lane.distanceNm, at: where(lane.load, lane.discharge), w: null as number | null },
-        ...opts.map((o) => ({ nm: o.nm, at: where([o.load], [o.discharge]), w: o.w })),
+        { nm: lane.distanceNm, at: where(lane.load, lane.discharge) },
+        ...opts.map((o) => ({ nm: o.nm, at: where([o.load], [o.discharge]) })),
       ]
     : [];
+  // the loading ports of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
+  const measured = measuredLoads(lane);
+  const loads: { id: string; w: number | null }[] = measured.length ? measured : lane.load.map((id) => ({ id, w: null }));
   // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
   const splitEntry = entryFor(split, file.group, lane.d);
   const basisNote = splitEntry
-    ? gatewayLine(lane.portBasis, loadP, mixed)
+    ? gatewayLine(lane.portBasis, portNames(loads.map((x) => x.id)), mixed)
     : lane.portBasis === 'open'
       ? `No source says how this trade splits between ports: the first of each is the principal gateway, drawn on the map${lane.portRule ? ', chosen by a coast rule of the atlas' : ''}.`
       : lane.portBasis === 'measured'
-        ? 'The split between ports comes from a measured source.'
+        ? "The loading port comes from the shares of the customs districts."
         : lane.portBasis === 'rule'
           ? 'Ports chosen by a coast rule (Atlas assumption).'
           : null;
@@ -207,37 +215,33 @@ export default function LaneView({ id }: { id: string }) {
             {transits.length > 0 && (
               <div class="le-transit">
                 Sea via{' '}
-                {transits.map(({ t }, i) => {
-                  const port = file.ports[t.port];
-                  // the file's basis belongs to this row only when the port carries the same page
-                  const same = !!t.url && port?.url === t.url;
-                  return (
-                    <span key={t.port}>
-                      {i > 0 && ' and '}
-                      <b>{port?.name ?? t.port}</b>, {countryName(t.c)}
-                      <PortSource p={{ s: t.s, url: t.url, basis: same ? port?.basis : undefined }} />
-                    </span>
-                  );
-                })}
+                {transits.map(({ t }, i) => (
+                  <span key={t.port}>
+                    {i > 0 && ' and '}
+                    <b>{file.ports[t.port]?.name ?? t.port}</b>, {countryName(t.c)}
+                    <PortSource p={{ s: t.s, url: t.url, basis: t.basis }} />
+                  </span>
+                ))}
                 .{who && <> {who}</>}
                 {readAt === 'transit' && <PortsRead month={file.portsRead} refs={transits.map((x) => x.t)} />}
               </div>
             )}
             <div class="ft">
               {loadP.length > 0 && (
-                <div class="ft-row"><span class="ft-k">Load</span><span>{lane.load.map((p, i) => <span class="le-port" key={p}>{loadP[i]}<PortSource p={file.ports[p]} /></span>)}</span></div>
+                <div class="ft-row"><span class="ft-k">Load</span><span>{loads.map(({ id: p, w }) => <span class="le-port" key={p}>{portNames([p])[0]}{loads.length > 1 && w != null && <> <span class="num">{pct(w, true)}</span></>}<PortSource p={portAs(file.ports[p], 'load')} /></span>)}</span></div>
               )}
               {disP.length > 0 && (
-                <div class="ft-row"><span class="ft-k">Discharge</span><span>{lane.discharge.map((p, i) => <span class="le-port" key={p}>{disP[i]}<PortSource p={file.ports[p]} /></span>)}</span></div>
+                <div class="ft-row"><span class="ft-k">Discharge</span><span>{lane.discharge.map((p, i) => <span class="le-port" key={p}>{disP[i]}<PortSource p={portAs(file.ports[p], 'discharge')} /></span>)}</span></div>
               )}
             </div>
             {readAt === 'ports' && <PortsRead month={file.portsRead} refs={[...portRefs, ...transits.map((x) => x.t)]} />}
+            <UnknownPorts load={loads.map((x) => file.ports[x.id])} discharge={lane.discharge.map((p) => file.ports[p])} />
             {distances.length > 0 && (
               <div class="le-dist">
                 {distances.map((x, i) => (
                   <span key={i}>
                     {i > 0 && ', or '}
-                    <span class="num">{fmt(x.nm)} nm</span>{x.at && ` ${x.at}`}{x.w != null && ` (${Math.round(x.w * 100)}% of the trade)`}
+                    <span class="num">{fmt(x.nm)} nm</span>{x.at && ` ${x.at}`}
                   </span>
                 ))}
               </div>
@@ -248,7 +252,7 @@ export default function LaneView({ id }: { id: string }) {
           </Section>
         )}
         {split && splitEntry && <LanePortSplit split={split} entry={splitEntry} groupName={groupName} country={countryName(lane.d)} note={basisNote} />}
-        <ViaSection from={loadP[0] ?? countryName(lane.o)} to={disP[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} />
+        <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (
           <Section title={`Volume ${file.years[0]}–${file.years[file.years.length - 1]}${lane.histAll ? ', all modes' : ''}`}>

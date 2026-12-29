@@ -37,7 +37,7 @@
   "licence": "Public domain, as the USGS states on the page at https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read on 25 November 2026): \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" The same page asks that \"proper credit be given\", and says that some material on the USGS sites is not in the public domain. The atlas uses the USGS's own tables and figures.",
   "update": "annual, one report per country, years differ by country",
   "access": "Area report PDFs (pubs.usgs.gov/myb/vol3), table 'Structure of the mineral industry', read by hand and linked on each asset (url)",
-  "use": "Mines and smelters of the infrastructure layer: estimated annual capacity of a facility, its operator and owners, and the year of the report"
+  "use": "Mines and smelters of the infrastructure layer: estimated annual capacity of a facility, its operator and owners, and the year of the report; a port that a country's report names for a cargo"
  },
  {
   "id": "baci",
@@ -370,12 +370,12 @@
  {
   "id": "trade-press",
   "name": "Trade press (see the page linked on each asset)",
-  "publisher": "Trade press and news agencies: Mining.com, Kitco, Mining Technology, Oil & Gas Journal, S&P Global, Statista, Interfax, World Nuclear News, Katadata, AquaBridge Shipping and others",
+  "publisher": "Trade press and news agencies: Mining.com, Kitco, Mining Technology, Oil & Gas Journal, S&P Global, Statista, Interfax, World Nuclear News, Katadata, AquaBridge Shipping, Hellenic Shipping News, Marine Insight, Africa Ports & Ships, Shanghai Metals Market, Mysteel, MundoMaritimo, GMK Center and others",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/pipeline/infrastructure/README.md",
   "licence": "Press articles; facts cited with a link (terms to be confirmed)",
   "update": "continuous",
   "access": "Web pages, cited per entry (url)",
-  "use": "Company and asset figures, and events, where no operator page was reachable; the slower speed of two standard vessels of the voyage calculator"
+  "use": "Company and asset figures, and events, where no operator page was reachable; the slower speed of two standard vessels of the voyage calculator; the ports of the lanes that a page names for a cargo"
  },
  {
   "id": "wikipedia",
@@ -430,12 +430,22 @@
  {
   "id": "port-authorities",
   "name": "Port authority statistics (see the page linked on each asset)",
-  "publisher": "Port authorities and port statistics offices: Vancouver Fraser Port Authority, Maritime and Port Authority of Singapore, Pilbara Ports, Queensland Transport and Main Roads, Government of the State of Paraná",
+  "publisher": "Port authorities and port statistics offices: Vancouver Fraser Port Authority, Maritime and Port Authority of Singapore, Pilbara Ports, Queensland Transport and Main Roads, Government of the State of Paraná, Agence nationale des ports (Morocco), Ghana Ports and Harbours Authority, port company of Djen Djen, Port of Antwerp-Bruges, Taiwan International Ports Corporation, Office de la Marine Marchande et des Ports (Tunisia), Cyprus Ports Authority and others",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/pipeline/infrastructure/README.md",
   "licence": "No licence stated; statistics cited with attribution (terms to be confirmed)",
   "update": "annual",
   "access": "Web pages, cited per asset (url)",
-  "use": "Ports: cargo throughput and exports by year"
+  "use": "Ports: cargo throughput and exports by year, and the port that a page names for a cargo of a country"
+ },
+ {
+  "id": "public-agencies",
+  "name": "Public agencies (see the page linked on each port)",
+  "publisher": "Public bodies whose pages name a port for a cargo: Norwegian Coastal Administration, Norwegian Safety Investigation Authority, International Finance Corporation, State of Victoria, Secretaría de Marina (Mexico), Puertos del Estado (Spain), Moji Customs (Japan), Superintendencia de Transporte (Colombia), Statistics Norway and others",
+  "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
+  "licence": "Per agency; facts cited with a link (terms to be confirmed)",
+  "update": "irregular",
+  "access": "Web pages and reports read by hand, linked per port (url)",
+  "use": "Ports of the lanes: the port that a page names for a cargo of a country"
  },
  {
   "id": "giignl-2026",
@@ -557,12 +567,12 @@
  {
   "id": "operator-reports",
   "name": "Operator reports (see the page linked on each asset)",
-  "publisher": "Asset operators and owners, mostly through their production reports and stock-exchange announcements: BHP, Rio Tinto, Vale, Glencore, Peabody, MP Materials, Teck, Valterra Platinum, Kuwait National Petroleum Company and others",
+  "publisher": "Asset operators and owners, mostly through their production reports and stock-exchange announcements: BHP, Rio Tinto, Vale, Glencore, Peabody, MP Materials, Teck, Valterra Platinum, Kuwait National Petroleum Company, SUMED, EP Petroecuador, Marsa Maroc, Transpetro, Royal Vopak and others",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/pipeline/infrastructure/README.md",
   "licence": "Per operator; facts cited with a link (terms to be confirmed)",
   "update": "quarterly or annual",
   "access": "Production reports, results releases, filings and operator web pages, linked per asset (url)",
-  "use": "Mines and refineries: dated production figures, capacity, ownership and operating status"
+  "use": "Mines and refineries: dated production figures, capacity, ownership and operating status; the ports that the plants and terminals ship from or receive at"
  },
  {
   "id": "openstreetmap",

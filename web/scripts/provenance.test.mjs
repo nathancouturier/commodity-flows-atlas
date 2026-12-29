@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { distanceSourceCell, distancesNote, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portsReadLine, portsReadPlace, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
+import { distanceSourceCell, distancesNote, editionText, editionYear, figureYear, ladenSub, longDate, pageDateText, pageDateToken, portAs, portsReadLine, portsReadPlace, routeLineYear, routingSub, routingTitle } from '../src/lib/provenance.ts';
 import { yearsOf } from '../src/lib/years.ts';
 import { voyageDefaults } from '../src/lib/voyage.ts';
 
@@ -372,6 +372,10 @@ test('the line of the month the port pages were read: printed when at least one 
   assert.equal(portsReadLine('2031-04', [null, undefined, { s: 'giignl-2026' }], monthName), 'Port pages read in April 2031');
   assert.equal(portsReadLine('2031-04', [{ s: null }, { s: undefined }, {}, null], monthName), null, 'every port says "no source page yet": nothing was read');
   assert.equal(portsReadLine('2031-04', [], monthName), null);
+  // months of their own: once each, in order, the year written once for the months of one year
+  assert.equal(portsReadLine('2031-04', [{ s: 'wikipedia', read: '2031-05' }, { s: 'wikipedia' }, { s: 'wikipedia', read: '2031-05' }], monthName), 'Port pages read in April and May 2031');
+  assert.equal(portsReadLine('2031-04', [{ s: 'wikipedia', read: '2032-01' }, { s: 'wikipedia' }], monthName), 'Port pages read in April 2031 and January 2032');
+  assert.equal(portsReadLine('2031-04', [{ s: null, read: '2031-05' }, { s: 'wikipedia' }], monthName), 'Port pages read in April 2031', 'a port with no page has no month');
   for (const bad of [undefined, '', '2031', '2031-4', '2031-13', '2031-00', '2031-04-02', 'April 2031'])
     assert.equal(portsReadLine(bad, [{ s: 'wikipedia' }], monthName), null, `"${bad}"`);
 });
@@ -384,8 +388,10 @@ test('every lane file names the month its port pages were read, and the line is 
     for (const lane of file.lanes) {
       const refs = [...lane.load, ...lane.discharge].map((p) => file.ports[p]);
       const line = portsReadLine(file.portsRead, refs, monthName);
-      const hasPage = refs.some((p) => !!p?.s);
-      assert.equal(line, hasPage ? `Port pages read in ${monthName(file.portsRead)}` : null, `${lane.id}`);
+      // a port whose page was read in another month carries its own (`read`): the line names each month once, in order
+      const months = [...new Set(refs.filter((p) => !!p?.s).map((p) => p.read ?? file.portsRead))].sort();
+      assert.ok(months.length <= 2 && months.every((m) => /^2026-(11|12)$/.test(m)), `${lane.id}: ${months}`);
+      assert.equal(line, months.length > 1 ? 'Port pages read in November and December 2026' : months.length ? `Port pages read in ${monthName(months[0])}` : null, `${lane.id}`);
     }
   }
 });
@@ -418,6 +424,27 @@ test('in every lane file the line has exactly one place when a page is named, an
   }
 });
 
+test('a port of both ends shows the page and the basis of the end it is named for', () => {
+  const page = { s: 'wikipedia', url: 'https://example.org/coal' };
+  const weak = { basis: 'page names the cargo in the other direction', ...page, read: '2026-12' };
+  const port = { id: 'USBAL', name: 'Baltimore', c: 'USA', at: [0, 0], ...weak, as: { load: { basis: 'page names the cargo', ...page }, discharge: weak } };
+  assert.equal(portAs(port, 'load').basis, 'page names the cargo');
+  assert.equal(portAs(port, 'load').read, undefined, 'the month of the other end does not stay');
+  assert.equal(portAs(port, 'load').name, 'Baltimore');
+  assert.equal(portAs(port, 'discharge').basis, weak.basis);
+  // a page of one role with no link does not take the link of the other
+  assert.equal(portAs({ ...port, as: { load: { basis: 'page names the cargo', s: 'giignl-2026' }, discharge: weak } }, 'load').url, undefined);
+  const one = { id: 'AUPHE', basis: 'page names the cargo', ...page };
+  assert.equal(portAs(one, 'load'), one, 'one record for both ends, or one end only: the port itself');
+  assert.equal(portAs(undefined, 'load'), undefined);
+  // the published files: under Load and Discharge, a port whose page names the cargo for that end never reads as the other direction
+  let both = 0;
+  for (const f of fs.readdirSync(path.join(root, 'data/freight/lanes'))) for (const p of Object.values(json(`data/freight/lanes/${f}`).ports)) if (p.as) both++;
+  assert.ok(both > 50, `${both} ports keep a record for each end`);
+  const coal = json('data/freight/lanes/coal.json').ports;
+  for (const id of ['USBAL', 'USHNV']) assert.equal(portAs(coal[id], 'load').basis, 'page names the cargo', id);
+});
+
 test('the lane page and the Route finder print the line once, from the month of the lane file, and the per-port text is unchanged', () => {
   const lane = text('components/views/LaneView.tsx');
   // two places, one at a time: under "Sea via" or under the ports
@@ -425,15 +452,18 @@ test('the lane page and the Route finder print the line once, from the month of 
   assert.ok(lane.includes("readAt === 'transit' && <PortsRead") && lane.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
   assert.ok(lane.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(lane.includes('month={file.portsRead}'));
-  assert.ok(lane.includes('<PortSource p={file.ports[p]} />'), 'the text of each port is the same');
+  assert.ok(lane.includes("<PortSource p={portAs(file.ports[p], 'load')} />") && lane.includes("<PortSource p={portAs(file.ports[p], 'discharge')} />"), 'each port has the page of the end it is named for');
+  assert.ok(lane.includes('<PortSource p={{ s: t.s, url: t.url, basis: t.basis }} />'), 'a transit port has its own page and basis');
   const finder = text('components/RouteFinder.tsx');
+  assert.ok(finder.includes('<PortSource p={portAs(laneFile?.ports[id], role)}') && finder.includes("portsOf(loadIds, 'load')") && finder.includes("portsOf(disIds, 'discharge')"), 'and so has the finder');
   assert.equal(finder.split('<PortsRead').length - 1, 2, 'the finder has the line in two places');
   assert.ok(finder.includes("readAt === 'transit' && <PortsRead") && finder.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
   assert.ok(finder.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(finder.includes('month={laneFile?.portsRead}'), 'the month is read from the lane file the finder loads');
   const shared = text('components/views/shared.tsx');
   assert.ok(shared.includes('portsReadLine(month, refs, monthYear)'), 'the month is written with monthYear of lib/infra.ts');
-  assert.ok(/no source page yet/.test(shared), 'the words of a port with no page are still there');
+  assert.ok(!/no source page yet/.test(shared), 'an end whose port no page names is "Port not known": it has no page line');
+  assert.ok(lane.includes('<UnknownPorts') && finder.includes('<UnknownPorts'), 'the lane page and the finder say once what "Port not known" means for the line and the distance');
   for (const t of [lane, finder, shared]) assert.ok(!/November 2026|2026-11/.test(t), 'the month is read from the data, not typed');
 });
 

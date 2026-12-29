@@ -374,8 +374,10 @@ class PortIndex(unittest.TestCase):
                 for part in (ln, *(ln.get("opts") or [])):
                     for col in ("load", "discharge"):
                         v = part.get(col) or []
-                        missing |= {x for x in ([v] if isinstance(v, str) else v) if x not in index}
+                        # "?" and a code: an end whose port no page names, published as "Port not known", which has no page and no line in the index
+                        missing |= {x for x in ([v] if isinstance(v, str) else v) if x not in index and not x.startswith("?")}
         self.assertEqual(missing, set())
+        self.assertEqual([x for x in index if x.startswith("?")], [])
         self.assertIn("CNYTN", index)
 
 

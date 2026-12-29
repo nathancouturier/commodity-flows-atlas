@@ -82,8 +82,12 @@ import { fileURLToPath } from 'node:url';
 const SETS = ['main', 'history'];
 const MODES = ['mixed'];
 const BASES = ['single', 'rule', 'measured', 'open'];
-/** Why a port is used (pipeline/freight/ports.py, BASES): the values of a pairs file's `bases` and of a lane file's port `basis`. */
-const PORT_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo', 'general port of the country', 'port used before, no page read', 'nearest seaport'];
+/** Why a port is used (pipeline/freight/ports.py, PUBLIC_BASES): the values of a pairs file's `bases` and of a lane file's port `basis`. */
+const PORT_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo', 'general port of the country', 'port not known'];
+/** An end that no page names a port for (ports.py, public_code): its code is this mark and the code of a point of the coast, its name says that the port is not known. */
+const UNKNOWN_MARK = '?';
+const UNKNOWN_NAME = 'Port not known';
+const UNKNOWN_BASIS = 'port not known';
 const COLS = ['o', 'd', 'kt', 'm', 'load', 'dis', 'nm', 'cls', 'via', 'alt', 'f'];
 /** Smallest tonnage (Mt) of a main lane: 0.05 unless the group is listed (PLAN 2.2). */
 const FLOOR = {
@@ -225,6 +229,15 @@ export function validateFreight(root, errors) {
       continue;
     }
     for (const p of doc.ports) if (!Array.isArray(p) || p.length < 4 || typeof p[0] !== 'string') bad(file, `a port entry is not [code, name, country, zone]: ${JSON.stringify(p)}`);
+    // an end whose port is not known gives neither a name nor a zone, and says so in each role it is used in; a named port never has that basis
+    for (const p of doc.ports) {
+      if (!Array.isArray(p) || typeof p[0] !== 'string') continue;
+      const unknown = p[0].startsWith(UNKNOWN_MARK);
+      const said = [4, 5].filter((i) => p[i] != null).map((i) => doc.bases?.[p[i]]);
+      if (unknown !== (p[1] === UNKNOWN_NAME)) bad(file, `port ${p[0]}: the name "${p[1]}" and the code do not say the same ("${UNKNOWN_NAME}" goes with a code that starts with "${UNKNOWN_MARK}")`);
+      if (unknown && p[3] != null) bad(file, `port ${p[0]}: an end whose port is not known has no zone`);
+      for (const b of said) if (unknown !== (b === UNKNOWN_BASIS)) bad(file, `port ${p[0]}: basis "${b}" (${unknown ? 'its port is not known' : 'it is named'})`);
+    }
     // the basis of a port as a loading port (optional fifth element) and as a discharging port (optional sixth): indexes in
     // the file's `bases`, null when no pair uses the port in that role
     if (doc.bases !== undefined && !(Array.isArray(doc.bases) && doc.bases.every((b) => typeof b === 'string'))) bad(file, 'bases is not a list of strings');
@@ -297,7 +310,6 @@ export function validateFreight(root, errors) {
   }
 
   // ------------------------------------------------------------ lanes
-  const unsourced = new Set();
   const mainLanes = new Map();
   for (const f of list('freight/lanes')) {
     const file = `lanes/${f}`;
@@ -312,6 +324,31 @@ export function validateFreight(root, errors) {
     const ports = doc.ports ?? {};
     for (const [id, port] of Object.entries(ports)) if (port?.basis !== undefined && !PORT_BASES.includes(port.basis)) bad(file, `port ${id}: basis "${port.basis}" is not one of the port bases of ports.py`);
     for (const [id, port] of Object.entries(ports)) if (port?.river !== undefined && riverProblem(port.river)) bad(file, `port ${id}: river ${riverProblem(port.river)}`);
+    // a named port has the page that names it; an end with no page is "Port not known" (pipeline/freight/ports.py, public_code)
+    for (const [id, port] of Object.entries(ports)) {
+      if (!port || typeof port !== 'object') continue;
+      const unknown = id.startsWith(UNKNOWN_MARK);
+      if (unknown !== (port.unknown === true) || unknown !== (port.name === UNKNOWN_NAME) || (port.basis !== undefined && unknown !== (port.basis === UNKNOWN_BASIS)))
+        bad(file, `port ${id}: the code, the name "${port.name}", the basis "${port.basis}" and unknown = ${port.unknown} do not say the same`);
+      if (unknown && (port.s !== null || port.url !== undefined || port.zone != null)) bad(file, `port ${id}: an end whose port is not known has no source and no zone`);
+      // a port of both ends has one record for each role where they differ (build_lanes.py, port_entry): each with its page, and one of them is the port's own
+      if (port.as !== undefined) {
+        const roles = port.as && typeof port.as === 'object' ? port.as : {};
+        const flat = (r) => JSON.stringify([r?.basis, r?.s, r?.url, r?.read]);
+        if (unknown || Object.keys(roles).sort().join() !== 'discharge,load') bad(file, `port ${id}: "as" is not one record for "load" and one for "discharge" of a named port`);
+        else {
+          for (const [role, r] of Object.entries(roles)) {
+            if (!PORT_BASES.includes(r?.basis) || r.basis === UNKNOWN_BASIS) bad(file, `port ${id}, ${role}: basis "${r?.basis}" is not one of a named port`);
+            if (typeof r?.s !== 'string' || !r.s) bad(file, `port ${id}, ${role}: no source page`);
+            if (r?.read !== undefined && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.read) || r.read === doc.portsRead)) bad(file, `port ${id}, ${role}: read "${r.read}" is not a month (YYYY-MM) other than the file's portsRead`);
+          }
+          if (flat(roles.load) === flat(roles.discharge)) bad(file, `port ${id}: "as" gives the same record twice`);
+          if (![flat(roles.load), flat(roles.discharge)].includes(flat(port))) bad(file, `port ${id}: its own record is neither the one of "load" nor the one of "discharge"`);
+        }
+      }
+      if (!unknown && port.s === null) bad(file, `port ${id} (${port.name}): no source page (s = null): give the gateway row that names it a page, or publish the end as "${UNKNOWN_NAME}"`);
+      if (port.read !== undefined && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(port.read) || port.read === doc.portsRead)) bad(file, `port ${id}: read "${port.read}" is not a month (YYYY-MM) other than the file's portsRead`);
+    }
     const ids = new Set();
     const mains = new Set();
     mainLanes.set(group, mains);
@@ -325,6 +362,16 @@ export function validateFreight(root, errors) {
       if (lane.set !== undefined && !SETS.includes(lane.set)) bad(file, `${at}: set "${lane.set}" is not one of ${SETS.join(', ')}`);
       if (lane.mode !== undefined && !MODES.includes(lane.mode)) bad(file, `${at}: mode "${lane.mode}" is not one of ${MODES.join(', ')}`);
       if (lane.portBasis !== undefined && !BASES.includes(lane.portBasis)) bad(file, `${at}: portBasis "${lane.portBasis}" is not one of ${BASES.join(', ')}`);
+      // the shares of the customs districts: one loading port when its district has half of the trade, else the two largest with their shares
+      // (an option with a port already listed is another port of discharge for it, and has no share of its own)
+      const parts = [];
+      for (const [id, w] of [[lane.load?.[0], lane.w], ...(lane.opts ?? []).map((o) => [o.load, o.w])]) if (!parts.some(([seen]) => seen === id)) parts.push([id, w]);
+      if (lane.portBasis === 'measured') {
+        if (!parts.every(([, w]) => typeof w === 'number' && w > 0 && w <= 1)) bad(file, `${at}: a measured lane needs the share of each of its loading ports (w, 0 to 1)`);
+        else if (parts.reduce((n, [, w]) => n + w, 0) > 1.0001) bad(file, `${at}: the shares of its loading ports add up to more than the trade`);
+        else if (parts.length > 2 || (parts.length === 1) !== parts[0][1] >= 0.5 || (parts.length === 2 && parts[0][1] < parts[1][1])) bad(file, `${at}: a measured lane has the loading port of the district with half of the trade, else those of the two largest, the largest first`);
+        if (!lane.wSrc || !Number.isInteger(lane.wSrc.y) || (registryIds && !registryIds.has(lane.wSrc.s))) bad(file, `${at}: a measured lane names the statistic of its shares (wSrc: a source of sources.json and a year)`);
+      } else if (lane.w !== undefined || lane.wSrc !== undefined || parts.some(([, w]) => w != null)) bad(file, `${at}: w and wSrc go with portBasis "measured"`);
       if (lane.portRule !== undefined && (lane.portRule !== true || lane.portBasis !== 'open')) bad(file, `${at}: portRule is true only on a lane whose portBasis is "open"`);
       // a group under 1 Mt a year is published in kt (the file's `unit`); the floor is in Mt
       const mt = (lane.flow?.v ?? NaN) / (lane.flow?.u === 'kt' ? 1e3 : 1);
@@ -337,13 +384,14 @@ export function validateFreight(root, errors) {
       const portIds = [...(lane.load ?? []), ...(lane.discharge ?? []), ...(lane.opts ?? []).flatMap((o) => [o.load, o.discharge]), ...(lane.transit ? [lane.transit.port] : []), ...(lane.transit2 ? [lane.transit2.port] : [])];
       for (const p of new Set(portIds)) {
         if (!ports[p]) bad(file, `${at}: port ${p} is not in the file's ports table`);
-        else if (hasPairs && ports[p].s === undefined) bad(file, `${at}: port ${p} has no "s" (source id, or null when none is recorded)`);
-        else if (ports[p].s === null) unsourced.add(p);
+        else if (hasPairs && ports[p].s === undefined) bad(file, `${at}: port ${p} has no "s" (source id, or null for an end whose port is not known)`);
         else if (ports[p].s === 'wikipedia' && !ports[p].url) bad(file, `${at}: port ${p} cites wikipedia without a url`);
       }
       if (lane.transit && !lane.transit.s) bad(file, `${at}: the transit port has no source (s)`);
       if (lane.transit2 && !lane.transit2.s) bad(file, `${at}: the second transit port has no source (s)`);
       if (lane.transit2 && !lane.transit) bad(file, `${at}: transit2 without transit`);
+      for (const t of [lane.transit, lane.transit2]) if (t && (!PORT_BASES.includes(t.basis) || t.basis === UNKNOWN_BASIS)) bad(file, `${at}: the transit port's basis "${t.basis}" is not one of a named port`);
+      for (const t of [lane.transit, lane.transit2]) if (t?.read !== undefined && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(t.read) || t.read === doc.portsRead)) bad(file, `${at}: the transit port's read "${t.read}" is not a month (YYYY-MM) other than the file's portsRead`);
       if (lane.caveat !== undefined && !(caveats && lane.caveat in caveats)) bad(file, `${at}: caveat "${lane.caveat}" is not in freight/caveats.json`);
       if (lane.flow?.est && lane.flow.s !== 'atlas') bad(file, `${at}: an estimated flow must carry the source id "atlas", not "${lane.flow.s}"`);
     }
@@ -361,8 +409,6 @@ export function validateFreight(root, errors) {
   validateEvents(root, errors, { read, list, chokepoints, passages: new Map(chk.map((c) => [c.id, c])), knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
-  // a port that no gateway row sources (the typical ports of the older tables) is allowed with s = null, and said once
-  if (unsourced.size) console.warn(`freight: ${unsourced.size} lane ports have no source yet (s = null): ${[...unsourced].sort().slice(0, 12).join(', ')}...`);
   validatePortSplit(root, errors);
   validatePassageNotices(root, errors);
 }
@@ -952,7 +998,9 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
       const cls = pd.doc.classes[row[pd.ix.cls]];
       if (r.distanceNm !== row[pd.ix.nm]) bad('routes.json', `${at}: distance ${r.distanceNm} nm is not the ${row[pd.ix.nm]} nm of its largest pair in the pairs table`);
       if (r.vclass !== cls) bad('routes.json', `${at}: vessel class ${r.vclass} is not the ${cls} of its largest pair`);
-      if (r.from?.ports?.[0] !== pd.doc.ports[row[pd.ix.load]][1] || r.to?.ports?.[0] !== pd.doc.ports[row[pd.ix.dis]][1]) bad('routes.json', `${at}: its ports are not those of its largest pair`);
+      // an end whose port is not known has no port on the route either
+      const named = (i) => (pd.doc.ports[i][0].startsWith('?') ? undefined : pd.doc.ports[i][1]);
+      if (r.from?.ports?.[0] !== named(row[pd.ix.load]) || r.to?.ports?.[0] !== named(row[pd.ix.dis])) bad('routes.json', `${at}: its ports are not those of its largest pair`);
       // the passages are the pair's own, as the Route finder gives them (the drawn line is one port option's and may cross more)
       const gates = pd.doc.gates;
       const maskSet = (m) => new Set(gates.filter((_, i) => (Number(m) >>> i) & 1));

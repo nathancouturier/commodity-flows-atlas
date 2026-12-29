@@ -1,27 +1,27 @@
 {
 "BLNG1": {
 "generated": false,
-"sha256": "bdc0b15e02a311920187b64c0a94b39907a7bb583e9ad54ce00683424feab13c"
+"sha256": "07169c1f60ad3f3e92497d873b3a768ad8dae339bc86e5287ab742c68d455859"
 },
 "BLNG2": {
 "generated": false,
-"sha256": "a3f46187078d26ecc4897eb258a10902aba0214c8e0d89b30339b13b62ae7a08"
+"sha256": "4be69855b0da6187e4eb9d6f7433a740371c05d5b141b662266fb766c51cad21"
 },
 "BLNG3": {
 "generated": false,
-"sha256": "bc8052b9af27cb24980e22eba085bd05c6c121f571f4da79f6b435792f0ab233"
+"sha256": "9a1a6efc2beb410c271e4f08c6de2597d9f60fd024ab0a88aa00f2c03d08d83b"
 },
 "BLPG1": {
 "generated": false,
-"sha256": "1a195825618c0bba5b8c9a540fe61eb1c1c1eb4bd57e402910e86526550c9ca3"
+"sha256": "3408f041494d721e7a5130ed4c3c5f3875e83fcb761ab5c9be839fce57a22305"
 },
 "BLPG2": {
 "generated": false,
-"sha256": "ea7e94e08839a3935cf94c3439a9ee2ef686c252a556533875b71ed8de23abd7"
+"sha256": "d61bf8d7ba813de3e1daa340246462d3b58863d8655dc71e0a32da8a0ed54770"
 },
 "BLPG3": {
 "generated": false,
-"sha256": "42a570a68e8015e7cdd3a845151844a8066dc988f6dbee0c9b73ab08a3744893"
+"sha256": "bbdd58ebf01a2db65d0c971ac4dfe3d23f30a6ac44415a0d47b57ab27a99bd37"
 },
 "C10_14": {
 "generated": false,
@@ -41,27 +41,27 @@
 },
 "C16_182": {
 "generated": false,
-"sha256": "f23bcde9b6aff8d13d4892cb82d71eaf3f2f932ed2b1531c9882e9575c4628fb"
+"sha256": "292638ea7e59cf406319009e0ed68da50695117232c69bebb7ab5ae932f50ec3"
 },
 "C17": {
 "generated": false,
-"sha256": "c59d30959c926efd2f843343ebd28b8367a7f0c4504de5c85f55d5018e03922a"
+"sha256": "2f40001b928f3e97d1adc3f870f7c43c1dad43bee40a9780d1d5b0b61ce16af1"
 },
 "C2": {
 "generated": false,
-"sha256": "83d341fe21558e076355894aabe26d5a8ec3eaeae38aeb31e64283a710458dcd"
+"sha256": "69acbca8c5f4302a8c70a54e60fa380ed9e5fcd4dcb756c969833c51f520c4dc"
 },
 "C3": {
 "generated": false,
-"sha256": "692e578e4d9c9b8546b622da5cc15e5cc4a0f4c33537e2bf193ee0a9758f4c84"
+"sha256": "6028c114e97443d8041f316202b6a5f5f38408b6e9b5798dac3f906865b15c01"
 },
 "C5": {
 "generated": false,
-"sha256": "854b52a53e0f3ea22350703feb7b0987cd6c24d6cbbff079a0a17dd4e7f42e56"
+"sha256": "7c3d65b659c059757ebe60410b99cdeb006aacbd13077a57a279beaeb5d19336"
 },
 "C7": {
 "generated": false,
-"sha256": "dc43b1be8a2737b3bbcb7894a1bd605db04a2d841af1879f2a68f8f3c61f4d1a"
+"sha256": "09e8dbb4ad09a6192a24b5ed1343e517e7e59646900efc9545f6eb6566a64e43"
 },
 "C8_182": {
 "generated": false,
@@ -101,19 +101,19 @@
 },
 "P1A_82": {
 "generated": false,
-"sha256": "2277098bcce801f81691bd5a03c3e67d657eb8817e33964b4aaccdba21481bef"
+"sha256": "7323e81ac1a3794d814090c961d494d6966bedab23ff9841963a63c04c959dd1"
 },
 "P2A_82": {
 "generated": false,
-"sha256": "5e53a2dd9d9aecdcfcc7f111d136720f0c3104b528350d095f6462eab5b8b450"
+"sha256": "24d23b74ab1c1c460f4913e54415abe84a552df135702a69affc432cb0defbc0"
 },
 "P3A_82": {
 "generated": false,
-"sha256": "17f61bba230afc23c2b73fdaae731a7d7ef409db20516072a30f06cea4e5558b"
+"sha256": "ab2b7b212ba46fe8827b0a2aaa298f508db2d913fc9cbb804151a483a3ea4c96"
 },
 "P4_82": {
 "generated": false,
-"sha256": "9416d3c618cb744b565c8f06c74223ba1b122159f62282b596f41b652adaa667"
+"sha256": "4ed0b97ce008030f2ac04a1537e4ed09c3e65d0562392f6c3c7493bab5eb5e04"
 },
 "P5_82": {
 "generated": false,
@@ -121,19 +121,19 @@
 },
 "P6_82": {
 "generated": false,
-"sha256": "d207bcf467785c6c9f5c5d3eaa4e5facb746ffccdbc00ec876c4f8915867658c"
+"sha256": "25379b8e30a80bb59eff925f7ad6713ce7f8112388793db07acbd6293938d7b5"
 },
 "P7": {
 "generated": false,
-"sha256": "5442cb04ce8b4957d9ee27c95a41ab41001f92afda1621b9181fb2937557a1fa"
+"sha256": "e5a2ab608536ac62a078e5e22335e029f1fedb906f5e84f91f7e9ce40d6fd6f5"
 },
 "P8": {
 "generated": false,
-"sha256": "c9e114175d6d4ccac576298cc5f1807f1c9a0fa86df37c373f392df1bf5870d9"
+"sha256": "4d85965a072f90c957391afa30688cc06e1227f01b83e1431f2584d8e0720208"
 },
 "S10_63": {
 "generated": false,
-"sha256": "ee77f7fae1e4f5a3f89058ad95297270dea7e693484341197d0b5f2e196dea4b"
+"sha256": "a77e1af3a89a01b309260357e14248df48cf97c1468359f5aaaee885823eaa96"
 },
 "S15_63": {
 "generated": false,
@@ -141,11 +141,11 @@
 },
 "S1B_63": {
 "generated": false,
-"sha256": "f463c88c46aaead5e69e43ec0be9da3bf0fe7740a6e7f73c8f0f61bcd0e9d69b"
+"sha256": "c4629cd49f97bc43c8cddd9997b434861db658113f8f7ccd94f910240e6b2574"
 },
 "S1C_63": {
 "generated": false,
-"sha256": "f26bef454cf37c62c818068c44950f4b0244d617b5937579c94caeaaf280a5ed"
+"sha256": "867b4d370ae5fbff1a56e776ebc3f92fbaa53056c7d7ecb6cbbca42a232974e9"
 },
 "S2_63": {
 "generated": false,
@@ -157,7 +157,7 @@
 },
 "S4A_63": {
 "generated": false,
-"sha256": "e31e98cd8ee060fecad497696d6806cde46a1d0d0e6c7fc6835d8e95ac78b442"
+"sha256": "9c77fa62fb4c24ea0a1763fb49d3f6d3e29f469860a1cd2d6bbb420cc7733474"
 },
 "S4B_63": {
 "generated": false,
@@ -169,7 +169,7 @@
 },
 "S8_63": {
 "generated": false,
-"sha256": "5c26aae4ded1f02eb41807d5d6213ebde8f0fa33de3fa4af12309e1499dc407c"
+"sha256": "2bdaf7404dadf91d45bd2bcb108324cb3ed29c3f5c12f459a3f9080f20b9221f"
 },
 "S9_63": {
 "generated": false,
@@ -177,11 +177,11 @@
 },
 "TC1": {
 "generated": false,
-"sha256": "8fbebd674ee5fd885207e9acf1a4b86d3a00d2f72509ef15d2979616a430acd3"
+"sha256": "6a0628e2f3f482fe6ea443443c4c2767155f7feb848d1ef9c3fb7a656dbe885f"
 },
 "TC10": {
 "generated": false,
-"sha256": "b537c3412f6af3e8b74dc1d00ae6f546b58809bd3dd5c0c57768a39384af7dce"
+"sha256": "98f815e3d6d86cab24a3045c106deae9613514f457a8e4f97b305e1a57add20d"
 },
 "TC11": {
 "generated": false,
@@ -193,35 +193,35 @@
 },
 "TC14": {
 "generated": false,
-"sha256": "070356417af59850f187afa2c54d69cd9746aa739237ffe5d99c58a3749a5fd6"
+"sha256": "088841cb7bfdf76c006530194df1b7f664db6dff3799456fc46761bd99f6b469"
 },
 "TC15": {
 "generated": false,
-"sha256": "156c2c16cef5c3b4f493e1c4bc8268b4d83c3354433c87fe78e73ac1ef27bf80"
+"sha256": "9dd7e7f53c5258994de7361c287c6807abb1085a771a2f245a09aa58f47aafcf"
 },
 "TC16": {
 "generated": false,
-"sha256": "1e6697166c238cf122601dd5ac043eca117821f4991113b064b1f5b3d6b00b48"
+"sha256": "c326406082814055b5ac86de937598a1381f74572e7c38b67d0c52c79549e421"
 },
 "TC17": {
 "generated": false,
-"sha256": "6cf614144d8473f91f4143b63de433d3cf0feba567e79cd55b3317f00a8a4b88"
+"sha256": "547befbaede1237fdd829cb1b669003265ed961e897cc58a26e389f7b11335c2"
 },
 "TC18": {
 "generated": false,
-"sha256": "9e274e7c57c4bde04cb3b31edf6f47a1b6b9fce25f3ae9ca5cd5ae2060e12b00"
+"sha256": "2b51db0c9951dadbf7698f77d8fd45360e7f634e55f8ce0f3d02182c80d10d4e"
 },
 "TC19": {
 "generated": false,
-"sha256": "a4f5152756033b4b381c0302bc9cdb1209f4a2d5b2dab3daa4852a4100b6e666"
+"sha256": "24486c71a4e04b62a5d939fbe70a745ed31df1b33dfc255987b850d6fadab351"
 },
 "TC20": {
 "generated": false,
-"sha256": "04bca637f71600d83aedb2b84cd523779853a3775cbb4de5f86d4106d320250f"
+"sha256": "5086eb895b71a5225f2b3a4d213d3b77eb5bae1b60cab7437af5366c9357512f"
 },
 "TC21": {
 "generated": false,
-"sha256": "43ccdb4b14f4edb0b94e68692b207fc6f40e52199873cc506366899835849b5c"
+"sha256": "09238355a1baeb66bb8ae345c79c78f12a8687b126baf10ffde87ffc74376e68"
 },
 "TC22": {
 "generated": false,
@@ -229,35 +229,36 @@
 },
 "TC23": {
 "generated": false,
-"sha256": "6c4fa52b219eae7760ece92c352afdb4e60de8e57a5b08bda226cd051dcf0528"
+"sha256": "6aa9ef5f488342887deec5ec2f439804d6fe414ea9c113166ec3b23d08f10c76"
 },
 "TC25": {
 "generated": false,
-"sha256": "3e783248c45c432e3dbb2c627a5435e79a2cba7a618438dcbccf5e9a23594608"
+"sha256": "526398629cadcf9e568367ba3c9038abb8efa56a85c8649b7a45191b2e6c3425"
 },
 "TC26": {
 "generated": false,
-"sha256": "fbbb77479e85779bc54b72f9b8821c382df2e701f4723cff9e0f8ff986a3c984"
+"rest": "b35521aeebf33aeeb5a541200c8736d3d32de339b8fd12e3149dd8cb248805a7",
+"sha256": "2e012b053062ae13da6861b106c7292f6f231827ea84d02e7a35eb11f5ee8816"
 },
 "TC2_37": {
 "generated": false,
-"sha256": "67a44d091a81576273291b4770d99d087f293917017b83746024195c6f018214"
+"sha256": "8d443f35b13f5453240b9ebb30e795633d259989512d86e726a33d004fef76ce"
 },
 "TC5": {
 "generated": false,
-"sha256": "c34d3a965d0490a682454f237584ea24ce6be6c4cf85274860c60b9cd859de3e"
+"sha256": "4519aa6fea82341207ccb07e1b2533aeca61c6a6e94f7b34c064ddc66764e5bd"
 },
 "TC6": {
 "generated": false,
-"sha256": "59ca3101f9aa4c79dc8784d0ba513c6a7e921703f94f272d3e7014f01f46c94a"
+"sha256": "958f2232d0f8efaa4390d2a749ca915a313684c0f08c7a2d83adc7acad46f7aa"
 },
 "TC7": {
 "generated": false,
-"sha256": "9be8cbb3d6d9528d4aa67677e311ce1f68b4504d86174899d1972826b5b1b8b6"
+"sha256": "42381371f4ac7d042a8e3966e5e2475d0a466297ce3a55eb80a1d3f555dd3677"
 },
 "TC8": {
 "generated": false,
-"sha256": "f0ad8ec5f5f49a792f34d7e77e36ac8bff2b57b6a39a94f3c1bed1557073bfc9"
+"sha256": "fb0e4957d2fb54a817a859200bac50c44566c718cdb0a729ade71d0fee09bf38"
 },
 "TC9": {
 "generated": false,
@@ -265,11 +266,11 @@
 },
 "TD14": {
 "generated": false,
-"sha256": "f55f92580ac46739d10c9dacec54b08b4f37455dc36054129b1c2e033021111b"
+"sha256": "f5c53a04852acfc3e638d5fbb66f5f0bf2b1e84a200b47a9647d2239f79cf12b"
 },
 "TD15": {
 "generated": false,
-"sha256": "6ba7cd953b4c023b242a77709439d9c39c99e8c97233c56140fb84d14b1b45ef"
+"sha256": "44749a796407ee6eec5212e120ee52340e203b47161742d74a211958aedf9569"
 },
 "TD17": {
 "generated": false,
@@ -277,47 +278,47 @@
 },
 "TD18": {
 "generated": false,
-"sha256": "5b5f88925b988cc1a04cea87d6d9ce14637b58efdeebe5f546f5088cb5b87943"
+"sha256": "a0e3fbb6a955194ea7248ebf22c0d08c8bd1e8143a396e8a3aca0ffb31388ad9"
 },
 "TD19": {
 "generated": false,
-"sha256": "fd78741b726f05fbe7be69bd45b209ea2af2df2e775d2731a035fd032260f3d3"
+"sha256": "17efd9f8cef770043597d0d498ec778a1f57eb2e99656aeda7f17f4da29be77c"
 },
 "TD2": {
 "generated": false,
-"sha256": "141aa248b55aa70d77975fc88c1ff0c6a06b00018e523a1f37ccc067ed11ad11"
+"sha256": "2247872d1f62be6dde7c2d017ff3aabf229765aace722c50bea121f7e7ebb4d3"
 },
 "TD20": {
 "generated": false,
-"sha256": "b20dacd5a9039118013eb84ba400526ae3e07291f270e851832a3ab8c8a01e0d"
+"sha256": "32026c95e0f5d0205f05ba271a3d4051ac4b5d387ef8a4694f175de5610f1d44"
 },
 "TD21": {
 "generated": false,
-"sha256": "12a7701a3fba865d8155577ec6904f6201963e90680995f63abd3dd7273cc319"
+"sha256": "72558892abeb57f46b53ec9aa0cf54b8fef7196f74c561f081f245031de38bda"
 },
 "TD22": {
 "generated": false,
-"sha256": "1fa48dc723dc9b774e8be1ad53d6ff1cc666cbe4848f1fa2452f9c31f1a85d14"
+"sha256": "8244c53442239ba6eae0ca9f5d1da50d8e0ee35a6c6a3de97201f1c387de4b40"
 },
 "TD23": {
 "generated": false,
-"sha256": "7cb21d64c6a8ab9410796f4873ba03c790b92b01ca82565517fcc7ba7021c080"
+"sha256": "fb95ca84eac37d7c2de8de045b879e008407d7e21e36a35c275ff930fc8f28e0"
 },
 "TD25": {
 "generated": false,
-"sha256": "748c28087f708f9872319c05a1938e0d1320d2350b8c54437be214e248d4293d"
+"sha256": "03a0e3fe5996d072353014d7ee11d622f4ac6352b49fc6810cf56a9a469da8ea"
 },
 "TD26": {
 "generated": false,
-"sha256": "b11b90b636e4dfd7a3daf7b206494cd7862dc08dcec1517469db160ad488753f"
+"sha256": "d61c4a2fe22987f6587a4cc2eaa2053967956ee091507dddf7f9f5bb9f12f830"
 },
 "TD27": {
 "generated": false,
-"sha256": "731395601ecbeb9d7be58adbc902587d7f555bb49e8a878b64e6ddb1277f15c2"
+"sha256": "d50caa86f0ff513f2fcacf3b3741576592dd70767687a2fa7b45053b1777f0da"
 },
 "TD28": {
 "generated": false,
-"sha256": "e0cf6c6d0a02cc7a833288c6159f97d7ea250802d6a9490fb64ec18737b47743"
+"sha256": "71bcd25bfc2acd72f0630318fe5a23a9b500f4f6a0dbbca9c8e9d7bd104ab58b"
 },
 "TD29": {
 "generated": false,
@@ -325,15 +326,15 @@
 },
 "TD30": {
 "generated": false,
-"sha256": "81f90a55b5047d0040053da61d189b45924d73b6e9a177f7319b788db6c05d67"
+"sha256": "02a4a4175f88a3929f0e3d4ff39e13484c3968fce2be14f584d25770a37dc79c"
 },
 "TD31": {
 "generated": false,
-"sha256": "39248b1621b1e122921a3c9645f71b46a26fd72a68bf7a4b2b398ee58207179a"
+"sha256": "838fe7b0022dfcecde53661a8ecc59a45e177a480d2734a1dad9363ac43d32ac"
 },
 "TD33": {
 "generated": false,
-"sha256": "3be3154f75c600953f63353e5c4dcf740c27579d837bf1a9ddceefcedbf37687"
+"sha256": "ae70dc48908135c16412a1ff181f62628561e824a9ba9719ecc28d6e05b0eaa5"
 },
 "TD34": {
 "generated": false,
@@ -341,555 +342,747 @@
 },
 "TD3C": {
 "generated": false,
-"sha256": "949c9cbd3add66ba5d68ad9f34f5b35cf7cd9176cfbe4fc797435421935b63d4"
+"sha256": "9271f0adebeeca1671728ff0267e8e8a0ffa6a9517bc10fb9c50ea6557579803"
 },
 "TD6": {
 "generated": false,
-"sha256": "afac7e22ca0b9a063047eb9b88056abad5e6cace571039a96fa1b86db1d47a60"
+"sha256": "1394c56e9a32064917989830d7e198b39df7707900a7e825ac7f92b1e716ae7b"
 },
 "TD7": {
 "generated": false,
-"sha256": "93bb9296d040ce4ba2863797c0970464dda014d136c9b3e08f6fe6cd463e201b"
+"sha256": "dc5037eee9dbedb1888a6807f15539ed91d5ae07eeacb0fce69a5a3130f9ffdf"
 },
 "TD8": {
 "generated": false,
-"sha256": "155bca164476a17e91a03ec2b4af16964be33f2efa6153c0d4624b67f167e46c"
+"sha256": "3c037ad690d89050db46a5cc5879b14e01e1c2f1b77439ac3ef9c799b75ff073"
 },
 "TD9": {
 "generated": false,
-"sha256": "31a03c681d95cedd95d13fac665ccd86c5cbba57b75bc5fa58c5cfb0c3881656"
+"sha256": "a63f5da7581306bc2167498cb10e9d34392d1468d7dd5369b34c9c8fdff18294"
 },
 "argentina-soymeal-corn": {
 "generated": false,
-"sha256": "14fdbbf6c535b9ea4b3add5fc1ce5cd3c20cf949b34d685d013aa8fcc6db04d5"
+"sha256": "7d9602cb8b31bc1b53a2e7a72756a924ec0e8913a0fa8a8e29021a69323ab1d8"
 },
 "australia-china-lng": {
 "generated": false,
-"sha256": "a47ff61a40aff07f84de73b7f4f8820766457c19318025767b7d487e2e9970a9"
+"sha256": "aea2d0d28938ed733b2830d99b8750ba982c2fd89e773c3e478b67dba110410a"
 },
 "australia-china-spodumene": {
 "generated": false,
-"sha256": "adac63aae8110fe3ae88f4b8cf57d0112a69f356bae974a9d8d8237e3a7e8115"
+"sha256": "1b02f0355735c173594a339222d8d299fd62ceb4e52f897023dc1ae13228dc06"
 },
 "australia-seasia-wheat": {
 "generated": false,
-"sha256": "5d86b467d3a1aa3dd488fa7f97d58468942a0dc16d386b124e9b7a0ec5e7e908"
+"sha256": "807ec1a0efc77afb9b409e08a35cfd6816c3263d38980ab8c17ff6202fb2f65a"
 },
 "baltic-brazil-potash": {
 "generated": false,
-"sha256": "fa43bdadb326440b73e0355af773be3336b6e7f6aa46dc328c8aa10d45ff2dd3"
+"sha256": "775dac1f7b684ff10487342386c1ae898e01a7848cf2850c348813b1ddd3aca6"
 },
 "blacksea-egypt-wheat": {
 "generated": false,
-"sha256": "96a2e24eae6cfd853ad7b9ff1503e23e26d536f5adf6dbe246cb0205d4e1f5b6"
+"sha256": "44c3a140591ccda1c4945d21b0645a0f9e443986c519c4e631dd87ebf6057d8b"
 },
 "brazil-china-crude": {
 "generated": false,
-"sha256": "a51f2ebb6aba609ddec3aef42a4e90eaceb2ab934c2dcf5eef1dc6b7ba11e446"
+"sha256": "3a5256fd36595c9863e0b293af791d30de967d4e84629ab3dc3b2a579f1dac25"
 },
 "brazil-china-soybeans": {
 "generated": false,
-"sha256": "4f14310bf525fb50563951ff29b97ab93bc146b2ef19ede277cd2817e566cdf6"
+"sha256": "ae4d93fe397f4cdc1d50c2dc1f7e82dec2804de2653734c4bafd5602db42a4ce"
 },
 "brazil-china-vloc-iron-ore": {
 "generated": false,
-"sha256": "90f09650758dd2f136163f3686e527edb641be4c4482d09e86a72a174c43bb9c"
+"sha256": "3df5e1a7960db4d35a4690f788813e795df429ea7226c2bcaefe735d4d4970bb"
 },
 "chile-china-copper": {
 "generated": false,
-"sha256": "7c48e9a7897a7f40454c898da7f3011c485172d4fbb9a15d3cfc02c3bd364bf6"
+"sha256": "389b48af9a958404d669400be7e7d70b52e116b831f512c2c7c97ff4da2fc450"
 },
 "colombia-med-coal": {
 "generated": false,
-"sha256": "a44f8407b32844c55e3a31613af77493f2a3a8575130b6dde84fe0def3936c3d"
+"sha256": "52017433740cfc709cd7bfa52443cafbff4f9b694f0c44503549c9d5713ecd2e"
 },
 "gen-alumina-e-australia-meg": {
 "generated": true,
-"sha256": "c30cb61477a63ab7d898622fb718baf57bd6e9ce5f78176efbc62f2817185dbf"
+"sha256": "666d827fcf66a1710473dcdababf077ad9de184150f371ccb83c520e523546f2"
 },
 "gen-alumina-ecsa-canada-east": {
 "generated": true,
-"sha256": "81c2ac96eabfa8a68a876f24024ce44301a88c138a13749cd50432abbb4764b5"
+"sha256": "16e594c76142c683f280654fc2777bda6c7361fb4c55292199bd8879615e799a"
 },
 "gen-alumina-ecsa-nw-europe": {
 "generated": true,
-"sha256": "44346e18d2efe0469970c6d400083c4fcf34026bb53b55c3a2ebb114ba1aa25e"
+"sha256": "d252122d057653f7d867a499bbda78b123a84d5ab998a0cd530b994f8d61d814"
+},
+"gen-ammonia-meg-waf": {
+"generated": true,
+"sha256": "709ae2a8a4289e4f8f0da265a30647376048e1204049bc6d07f60fe52d6994e4"
+},
+"gen-ammonia-meg-wc-india": {
+"generated": true,
+"sha256": "f0ee13914db3138342171e5c808d46639b7d51e7f67ee2407ceeb80454619607"
+},
+"gen-ammonium-nitrate-baltic-ecsa": {
+"generated": true,
+"sha256": "9ee29541569bf54912dc01287f285c797070379fbca0bc9d95e3d46a23c0743d"
+},
+"gen-ammonium-nitrate-limestone-baltic-r-europe": {
+"generated": true,
+"sha256": "3d62e8094c364795ebc5b667d18da6cb159e66a9d76ed26be50b028495643f77"
+},
+"gen-ammonium-nitrate-limestone-nw-europe-nw-europe": {
+"generated": true,
+"sha256": "c079de9079b71ff49f8c5a9f77952ba8d726731cafe8f433117dcf69f4958f14"
+},
+"gen-ammonium-sulphate-n-china-ecsa": {
+"generated": true,
+"sha256": "6566fd9e5c56b7c344fddc00314ea5349eb490cd78fdd6c6a8ac537bbd8f096d"
+},
+"gen-ammonium-sulphate-n-china-sea": {
+"generated": true,
+"sha256": "6a2c7d7685aabe86e03c16aa6ec08abe5d692ced13dc1f4e5bf6131d824a7976"
+},
+"gen-barley-black-sea-red-sea": {
+"generated": true,
+"sha256": "cdb90e7651186211d7999a1df870840d7cd2b88a11f34098e9c1f284a9b19d6a"
+},
+"gen-barley-w-australia-n-china": {
+"generated": true,
+"sha256": "8d052fa5257de8f7465ca03b5353caa07fdf81d06f17c2593f63f83083b59e3b"
 },
 "gen-bauxite-e-australia-n-china": {
 "generated": true,
-"sha256": "d9ab018b3fb1802b178e8bd1e39915393b46382984d593e07ad121e61fe15a14"
+"sha256": "7326115aaecd789f9cf6fc5ed8dafe94f91cf439f393f08e5bbed4a2d761ef87"
+},
+"gen-chromium-ore-s-africa-n-china": {
+"generated": true,
+"sha256": "b6a3c2e3858ff1f4426c849592f1ca2298535428935ba5a51b2d7752c6be1935"
+},
+"gen-chromium-ore-s-africa-sea": {
+"generated": true,
+"sha256": "d3a13f77f5d49d2390d8442c5ecfd1b17b5d2e621cc40f96804b7f566cf397a3"
 },
 "gen-coal-canada-west-r-east-asia": {
 "generated": true,
-"sha256": "efe3ecd9f526223d0090cd311dbfa7146942d102a4b9f7a51b37814f32e9416f"
+"sha256": "515efdbd1b7a725b4de4fe48ac1633f7759e59ecae10ca253ac8815c2b92d689"
 },
 "gen-coal-e-australia-n-china": {
 "generated": true,
-"sha256": "0428f4d9259eb1472d0c989fdb44e8cbbe882e92f1e5528886e839473b3c2217"
+"sha256": "dc134ddb612b943bc56872df5c3d7659f5bd6802a507cee786a56e7844f33373"
 },
 "gen-coal-e-australia-sea": {
 "generated": true,
-"sha256": "dc6cbbf5c96696f2563a7ee57fde572fe4ba6f24c8149863998f4158d3d36e7b"
+"sha256": "034d320b3a60222484adc0bd7b72d89bb16e82e36d9a468f366ebfded8cb959f"
 },
 "gen-coal-sea-japan-korea": {
 "generated": true,
-"sha256": "cb6a7d4a5342e6a036bada45b47f92fa5df10a4135a4f3763fd4924ecdb97621"
+"sha256": "c5fc187877927001c4c46fc6098bcf6d8c3c978ab5fd04219f82920049ef638f"
 },
 "gen-coal-sea-sea": {
 "generated": true,
-"sha256": "48afdcf1c4d50031601192638d77bb7e625ecbfe32af6eed842cdc068cf6de06"
+"sha256": "ad4b6552326a23fac02e75d1e07fe491e264210cdcc21c582ac64357c687fc39"
 },
 "gen-cocoa-waf-nw-europe": {
 "generated": true,
-"sha256": "765f91ee8e164d80a6d971d53902e186629965c1d4142afba8f92b71cbd1808e"
+"sha256": "43b7069371859cc26707174dea05a956e6cc2ebb19b07d2d8604a628794b1046"
 },
 "gen-coffee-ecsa-nw-europe": {
 "generated": true,
-"sha256": "8eedbb7818a5aa91555cfe541c728b6a818cd2dcb678258bbc090fa708f15942"
+"sha256": "887e1680095a8f7db738636f165bb0ec5c622f1ca255833eb2db3ac490dfdbcd"
+},
+"gen-coke-n-china-sea": {
+"generated": true,
+"sha256": "ba7958b7ed710b96a800a94f9bafe63917c95bbd710c257e5aa0a992db2ecbaa"
+},
+"gen-coke-sea-ec-india": {
+"generated": true,
+"sha256": "444903ea5869d97ee47e5e79a912fc11262704b07670aabfcf85a338b2f627d7"
 },
 "gen-copper-ore-wcsa-japan-korea": {
 "generated": true,
-"sha256": "fee164e0cfcd62ad6d9bafce974cddb4af0a5ff4678310aac55a3673c72d292c"
+"sha256": "f9e4e4154c0c0cb8ff24392df6456d47eb6c1c1b080f5fbaf05648db3e6d381c"
 },
 "gen-corn-black-sea-med": {
 "generated": true,
-"sha256": "e25855706c7f464652480ba718aa271a1a09b6c52ad8503b5395bc5aff3877e5"
+"sha256": "e8bdb43387d00cc10d4ee7912d1fad239937215e949e112a9af2a34244d2a0e8"
 },
 "gen-corn-black-sea-n-china": {
 "generated": true,
-"sha256": "374163c81adeaad3d6e965f0eb0b90f2a7963d0fb0efdc9fb4cc16822149ba2f"
+"sha256": "86b9f3409af88b6fbc5ee6fa588559096f5423e11eed1b18ca7563752679318f"
 },
 "gen-corn-black-sea-nw-europe": {
 "generated": true,
-"sha256": "4f9587273db4f6bc891967504fef7c45637f6118e01bd3a4daad39b623017e4b"
+"sha256": "1badfeebadf26e7a14529fc6af676626421121c7b7296cd36b04b679f363b068"
 },
 "gen-corn-ecsa-japan-korea": {
 "generated": true,
-"sha256": "3d351d51ad5f9c71516a67e3bab5077989e17a038e966e3a884fb59aa03a800c"
+"sha256": "859746414a004eaa6b500b2b4d71408ce6300688923c56a0e84dec86ceed3f40"
 },
 "gen-corn-ecsa-med": {
 "generated": true,
-"sha256": "7cb64ba6e5675db9347f8d9f8e67080b6ef6ecfee45dee9a25daac3071db4656"
+"sha256": "1002bc2e0909394e207192e455083ea7724f036cee020421fc5a77fcc80784ae"
 },
 "gen-corn-ecsa-meg": {
 "generated": true,
-"sha256": "086fc627b8dcced48e5d574b1f68b7a688ded77ac0626b7791ac214fa9de8d42"
+"sha256": "3b3d68cb43c7741187b23e530b94a5bdab6874f77833fa52311b1654b63c477a"
 },
 "gen-corn-ecsa-red-sea": {
 "generated": true,
-"sha256": "81d9f7c89d652a9c96bea736f8151f2699d8f4eeacaa3929078c221daf1024ca"
+"sha256": "5c9e820e3adfcbe6f07be76f05509b3d141bf4e637cee5f794b3b59b388ec651"
 },
 "gen-corn-ecsa-waf": {
 "generated": true,
-"sha256": "d7082a35ab6fa2ef38362fcf6a4114abea7f47d9ac780c3671f8c572f53a6778"
+"sha256": "fb5c400342187731a280a87c9d51dc4ebc0a7eb495e6f63d4bf2a5b1970b314e"
 },
 "gen-corn-ecsa-wcsa": {
 "generated": true,
-"sha256": "ab3acc7c14a7d906b2fd5ee5c0e16325aec7ecc13ca17b11c731a504f87b913e"
+"sha256": "733fe5f046a7a53a7e91a4bc7e854d4999e3d786f8e5c95f1525b961d7164d29"
 },
 "gen-corn-us-gulf-caribbean": {
 "generated": true,
-"sha256": "7d66a7f7988dbfbe98db0222fef0d8e8e5bf356da8ce52c2df593d64e8477ecc"
+"sha256": "1f807f3944a9d7a1bf299d75ed8ea75b8cbc91d2ae98fe7d112dd74e04795295"
 },
 "gen-cotton-ecsa-n-china": {
 "generated": true,
-"sha256": "eca0a0a284915dd731a8ebea35d44fc9e7e106671a955709d070ad5a40f4603a"
+"sha256": "36900377bbf73d413e766c6136369e3f230f20efcaa783b56e662a84d555b6aa"
 },
 "gen-crude-oil-gulf-of-oman-e-china": {
 "generated": true,
-"sha256": "c127c75cd9cdb17a50fbac449d1b9536bf0f227a09e5a147c540ba1e49f6b961"
+"sha256": "f304da06c363914676865fdc28a0bc6dfdacff18cd51fd5e527a48de812934c6"
 },
 "gen-crude-oil-gulf-of-oman-sea": {
 "generated": true,
-"sha256": "95210d0dcefb3f97e667ed5a88d24a08794b08395d6185fa13e2893926a0c2e1"
+"sha256": "6656edfa419cc7972001bd77623509c4e24e75c947b1539c41cbc10f2581146d"
 },
 "gen-crude-oil-meg-r-europe": {
 "generated": true,
-"sha256": "29af08d58f4fdc77c5102731cbe8209cae29f5c34a9a02b64de177a3657537ec"
+"sha256": "c6a7222a1058835c79f5a16d1f69fa692ed82858fcd3f4ef1aeeaeacf92e3268"
 },
 "gen-crude-oil-meg-sea": {
 "generated": true,
-"sha256": "bc7d8d82aebd57dc9a2994146346255fb181f2b779fbd74012da9ba08b400be1"
+"sha256": "c6f23ee06d54d6de3f3e8ed07097ae74b9d1cd06a35e9a5622e868cb36449895"
 },
 "gen-crude-oil-nw-europe-r-europe": {
 "generated": true,
-"sha256": "76e19b794578feb6819a763b7ccabb15b92eb4795346ec803d59a316c501ad90"
+"sha256": "932e187d14bf5844c9309b00e62b17014919f42242b19698da3f4ed95173e9e3"
 },
 "gen-crude-oil-sea-e-china": {
 "generated": true,
-"sha256": "fab8f3037ddc80d4612c091c23ae06ddaa5b0a78af6f940c931b773af3342976"
+"sha256": "a3b1887f2b45498c0cd217c934eec40dba378028ef091a186bbacc3316fae68a"
 },
 "gen-crude-oil-us-gulf-r-east-asia": {
 "generated": true,
-"sha256": "007ed45a5221134c6f0bd4b6700a2b0f3705cb761cd7237837e1fb98034f7327"
+"sha256": "b454cc04e89fedb4efe9c1e7a72f0d9a34b407726312db462c757fa075908746"
 },
 "gen-dap-meg-wc-india": {
 "generated": true,
-"sha256": "9a54917f14d5e881941362c8bc7fea594efb9fd7d621c6e44a11507cfadf643c"
+"sha256": "fb772ca9ed567d9f3a5ed6f045e100f846a8c03867b5196e816a825ece751c08"
+},
+"gen-dri-caribbean-us-gulf": {
+"generated": true,
+"sha256": "c6898d1b31ec8017d55fa347c01e990cda686380d2185a47352bed9c349153d5"
+},
+"gen-ferro-chromium-s-africa-n-china": {
+"generated": true,
+"sha256": "29b6a192c6185ddb7cd879820531697e82780a28f8e92ae39c2e48f26e769a2f"
+},
+"gen-ferrous-scrap-med-med": {
+"generated": true,
+"sha256": "6e90f20416718054e0c3ee12441c6f7c86c6fe1f7ee580dbf6df20932666d060"
+},
+"gen-ferrous-scrap-nw-europe-med": {
+"generated": true,
+"sha256": "e7c3fe55fcf2104def6528bf5674351f2c51a58c0dc4b1d5b9d6bfc9b6357655"
+},
+"gen-ferrous-scrap-us-gulf-med": {
+"generated": true,
+"sha256": "13076a0b38ef9b195d7ec527bb6af9bba8e7239b9ef22fab9cc1d2f53d6b6440"
 },
 "gen-lng-arctic-russia-nw-europe": {
 "generated": true,
-"sha256": "f83f2496968671d6b37d796caa222b2dc0548b88b81544faa639a6236772718e"
+"sha256": "b81faac4b56cbf7d4bc6c5d2ff110b642b471af3552dc9e35d1c0f3773d9abc7"
 },
 "gen-lng-gulf-of-oman-japan-korea": {
 "generated": true,
-"sha256": "69297ffcd917a0286cb1246f97f79b655c5a1293941d7a174994a7bf8c27c2cb"
+"sha256": "2776635a31971b9ef18625c41dee2915540e255abba2616734b4ccfc7e82583f"
 },
 "gen-lng-med-r-europe": {
 "generated": true,
-"sha256": "9bbac091d415f4cf435283f31460ae80d003639cefaf4bb9da65a6cb2858f265"
+"sha256": "4eb638784f69cc041646eb4be5ed834ba16a3c6461a3f9a7af59a5350f809815"
 },
 "gen-lng-russia-far-east-japan-korea": {
 "generated": true,
-"sha256": "f1b2de52b660d262d270d29031f1714e38a8134cb50588eb89a26c112543ac18"
+"sha256": "15e3e130f8ad0b4a00db70e758a1858e0af44b6400a1dbc7d5d955cac132bd4c"
 },
 "gen-lng-russia-far-east-n-china": {
 "generated": true,
-"sha256": "535c0848c4e673fa54f42082200196481300632a1a1d0b910aef8542dd4864cd"
+"sha256": "3eb62fc461c14813a86bd1c44300ec4c7a65e4630de61b23b802636af5f4e6a7"
 },
 "gen-lng-sea-japan-korea": {
 "generated": true,
-"sha256": "acc8571dc9ca461c7d7dd08dc9cdfeff46e6e17c9d460bd05180e7798725b594"
+"sha256": "fdb4ba3c84f0ecf7d6f779e62159e49451109c8a57b45d45385c645a8eefa296"
 },
 "gen-lng-sea-n-china": {
 "generated": true,
-"sha256": "f3e2e637e570058574340f0df2f16bb80fc355a0ca9b2893a439debef7578188"
+"sha256": "6c45b08656eb411d2dd30dcdd91e966f2c4505a5ca1c6103b397ec7859a8ba6d"
 },
 "gen-lng-w-australia-sea": {
 "generated": true,
-"sha256": "3b60d1a99214cfa9b6513da53d2a080bda46330b78ff33c8a964d31e52027670"
+"sha256": "f94de1054fcf9c538e9c9cb79722c6c6a59c68c7960f470cba30c0b7b31b9ed8"
 },
 "gen-lng-w-australia-taiwan": {
 "generated": true,
-"sha256": "f0b4b443f30a2f0c5143cda66449c875611ee6d43fbc5c0a4aecefa61f0e53d3"
+"sha256": "662d6f83cabd598449601f0b83cc0e494b59c02cb6ac6c0ede6a2f02d8043e9b"
 },
 "gen-lpg-meg-sea": {
 "generated": true,
-"sha256": "834f5353b0e430ce2a07ed620147fac2468e01646a1b33deaca8c09d76068dfb"
+"sha256": "cfa4d5b6dac85b21bdf52cbaa595fc5b106331fcf0f2dfcfe8799fd4d898b9c2"
 },
 "gen-lpg-nw-europe-nw-europe": {
 "generated": true,
-"sha256": "4803bbfb52694b8ca9e9448052aef8668bd110eb8c593473a8f1db5f8b4aea4d"
+"sha256": "ca0fb81848b572597dce58d31e40bdc09bcfaff16f4cae6ad9bdb371626e3a22"
 },
 "gen-lpg-us-gulf-e-china": {
 "generated": true,
-"sha256": "a9c1c777ef6f9e9fc99a8e7a699bcf9c0d7653f082d4d16ad37ef268dae4f166"
+"sha256": "62be27685c82f48035e9ea609a53f68002c0c89c726f788b3b23da27eccca219"
 },
 "gen-lpg-us-gulf-japan-korea": {
 "generated": true,
-"sha256": "af3c67f3eee919de0bbd6d1c3d09e451d4711186c638424fc22583e8a946ff73"
+"sha256": "506dbf192ac4a69f1875fac1611bb1bde13bf0ebfa15c209aff54af5d2a44d92"
 },
 "gen-lpg-us-gulf-sea": {
 "generated": true,
-"sha256": "dba18c971647e81a4d0b91f55f843143a480002653015f6d30c4cb69a29c1386"
+"sha256": "47dd57f55f3f0af8f40bbbca24991a5bcfc464128db6bb17e422003b057c660d"
 },
 "gen-lpg-us-gulf-waf": {
 "generated": true,
-"sha256": "06f2bc7b7ac438424cf71f2186be6afa7ba1a45abf5cdf577aceef572233c18b"
+"sha256": "b228d568b25a7ad88cd2b99209283da02fb1a04db99ef6e5b1e63a8cb25e0e0a"
 },
 "gen-manganese-s-africa-ec-india": {
 "generated": true,
-"sha256": "e5121a5c697e7179a06c22e96a0812239994f2125f178597f2c075a656e05ac0"
+"sha256": "cb6ee423386f4068bf8fcbe60e05d553aa3f2a3aa01b70b8dcb6533fbcd1a671"
 },
 "gen-manganese-s-africa-n-china": {
 "generated": true,
-"sha256": "58f2adabe53cdbd66c7e5792e69e0968afb84377f55d49003bbb664b29029668"
+"sha256": "a1f555614d1821dc60d4f795725bfcf1fa9f85a8ec0de0193bc16887da432685"
 },
 "gen-manganese-waf-n-china": {
 "generated": true,
-"sha256": "30b775b0dc5daa70be8bebc17a15bce370333136906b8937de642f54b7ccabf3"
+"sha256": "7860abe27f6e96cc9fb80ff909ce72ee25432358a58cd379e2e504124f69b219"
+},
+"gen-monoammonium-phosphate-baltic-ecsa": {
+"generated": true,
+"sha256": "3307e22e569caa8d521e84d67aedf57cbe03383de15ff2c4f7bb33b7a55c0b8b"
+},
+"gen-monoammonium-phosphate-waf-ecsa": {
+"generated": true,
+"sha256": "c17f26f86fad0c96e578bf6033bce176975aa5062cbe32c622f1441f20a15c8a"
 },
 "gen-nickel-fe-sea-n-china": {
 "generated": true,
-"sha256": "c01edee9d3eb144aab13bd131ef18d6a146a5460dbb093e6579642c089cd92f0"
+"sha256": "d81d49691d0f46cc5e1d1c4c6436f758755a5d482e4a7cb71b3fdddf44550ff8"
 },
 "gen-nickel-ore-sea-sea": {
 "generated": true,
-"sha256": "9592a4c24ce44abfec99f06f40bbc59165916dfa58e5236b0bd785a02dc346ff"
+"sha256": "0849149268d2ce9d0dc862a592f135cad08bcea2ff0e5d567093328db3308e47"
+},
+"gen-npk-baltic-ecsa": {
+"generated": true,
+"sha256": "4a9bd9d227031b1809985ba767eecf45e5d365ab6e9a9ad1a675a36311cd01df"
+},
+"gen-npk-baltic-wc-india": {
+"generated": true,
+"sha256": "2ced31d4511116d6482916790ab7f831e1535c46e5af38c36a179a1ee422f9de"
+},
+"gen-npk-two-nutrient-n-china-ecsa": {
+"generated": true,
+"sha256": "23abb6fe964432dbcfef23e92fc894e0a157deb1c77f4ee91c74bd0040cb33f3"
+},
+"gen-npk-two-nutrient-n-china-sea": {
+"generated": true,
+"sha256": "64a9df6b2514e59c9454515c072dc8e247a92d6c742c5ec45a6193db5d10c350"
+},
+"gen-npk-two-nutrient-us-gulf-ecsa": {
+"generated": true,
+"sha256": "0d1ebbc4aceca92fbf257520da70c6d2805e36da3f4293e0c0fd9030a6bfe500"
+},
+"gen-npk-two-nutrient-waf-red-sea": {
+"generated": true,
+"sha256": "cccf8f3a3c7d9b76b3afc2560635876157c9bd1180cedc0f5170219294264f4d"
 },
 "gen-palm-oil-sea-med": {
 "generated": true,
-"sha256": "8a12e7788fc4f37bb88dcf63df86f7887552bd71ab73879049027cd4fb281692"
+"sha256": "7dc1fef39179e3c694c645ed4917164301b0e7312c1d3f24bfe6a5625c0c54d8"
 },
 "gen-palm-oil-sea-n-china": {
 "generated": true,
-"sha256": "ecd24d9afbe11703f37d3219d6d87b07097e5e142953f45c4b745a63d67cf517"
+"sha256": "24bbca9f1863fd90edbe8485624cfd80451900aa294a179a82c5485a9ae9880b"
 },
 "gen-palm-oil-sea-sea": {
 "generated": true,
-"sha256": "bcf8b3531bb67e4086167776eea09b4fbec9bf69f60a93d790bec5d32ff64aa2"
+"sha256": "65d192234aba8c353a1a2dc7de1be62de81f4763af2d2c3ab651d7ae67121daa"
 },
 "gen-phosphate-rock-med-wc-india": {
 "generated": true,
-"sha256": "fd4e49ef9bea69ee3fdf79429aa5ac8620a1d25ad6e39648229b7aac5ca3db19"
+"sha256": "1a744c4a248bf934f150e13aa784430552f1ecd658a9f83565f2cf4f6241c253"
 },
 "gen-phosphate-rock-red-sea-wc-india": {
 "generated": true,
-"sha256": "c5bc989b92d8eddd86c214af7b9e1d0139513c03f1fefcc456523a83abec0ef4"
+"sha256": "03e2a8b3cf0fd526d6a51c57b8e793152e59e5a91674bc39dfb186fbacdb12c3"
 },
 "gen-phosphate-rock-wcsa-us-gulf": {
 "generated": true,
-"sha256": "57103a1ea8e086980ee847b739091914e8fe13417e3af09e0fb98f9a7fc13c79"
+"sha256": "cdafc17cea89b91aa737401fb88f4b558a3a400725ddcf6209e7916405860115"
+},
+"gen-phosphoric-acid-waf-wc-india": {
+"generated": true,
+"sha256": "d6e60c8851ba3c29b59cece6f1446a00473d970eb8418641ff20456cbd15eb71"
+},
+"gen-pig-iron-ecsa-us-gulf": {
+"generated": true,
+"sha256": "8079ef95df9754a57fbe9626f831278cd43eb5b8d8c9f320f918e2f58e78df6d"
 },
 "gen-potash-baltic-n-china": {
 "generated": true,
-"sha256": "908840b404d9681fe296b27e3652927f7818ae8119ff03e9a85af2a5ca3ca617"
+"sha256": "ea4683fa0f12d9910d984f15204d06aa7d089e8e4e10f4393a8c5305e8032a9b"
 },
 "gen-potash-baltic-sea": {
 "generated": true,
-"sha256": "10a4cb259fcbbb1c2975140a6bb7b655d4b13cf9746c813f3e9219eb4d32abfd"
+"sha256": "50eb4cf80b3ba37a49e2bec9ecffb3683c967b5ad1be51a2a159fae8bdfe5b91"
 },
 "gen-potash-canada-east-ecsa": {
 "generated": true,
-"sha256": "85efd3dc6bb70e2c63868393841e82cb11d115b8ae8486dbc61820879a5e0228"
+"sha256": "a0a50537dc5fb4173e2ce08bf3fef92909a48f87aaf11c20dbc51ff2d637ba7d"
+},
+"gen-pulses-black-sea-wc-india": {
+"generated": true,
+"sha256": "a6be4149717a667215410f1a4dee6138e26ee920cd130803a5a658126ba39cfe"
+},
+"gen-pulses-canada-west-wc-india": {
+"generated": true,
+"sha256": "9d2bb17066593ebb6d2df940115b1469f50653caee2d1004af4df85bca719e75"
 },
 "gen-rapeseed-black-sea-nw-europe": {
 "generated": true,
-"sha256": "564f149f4e55e5f73f5b93c6640ecb63971e8d443638cebe5d5e8b403da9cb2f"
+"sha256": "4271e76664242c75b710cef68c7c1190859c71da17bfc93af81b80f3ae79ce8e"
 },
 "gen-rapeseed-canada-west-n-china": {
 "generated": true,
-"sha256": "c9c1bbc2676471ec8601dd6569402ed292ec7b0dbbcebfd348297cb902b48c67"
+"sha256": "cd0cf128d84e60670adfd120b00161632b5a4102a72962731bba1718274f70fe"
+},
+"gen-rapeseed-meal-canada-west-n-china": {
+"generated": true,
+"sha256": "2766afd57cc71ec7f600ca56a0507ec4d8379147c59f2385fb8e32dee7682657"
+},
+"gen-rapeseed-oil-nw-europe-nw-europe": {
+"generated": true,
+"sha256": "f70f05e678fa4fffaf4f16a0110ccb3b7fbcf6669d7bc229aff74161d2e375e0"
+},
+"gen-rapeseed-w-australia-nw-europe": {
+"generated": true,
+"sha256": "e1125d4da795323b025dfd7bcb92008f33a506fa3fa9aa33d2b9b6f486b74124"
 },
 "gen-refined-products-black-sea-r-europe": {
 "generated": true,
-"sha256": "21247763dd72d629cfaf3492a48d88d3e0bbc6b156f2f4dc72f9210356c13751"
+"sha256": "b929400fb8bd6b7e13b8912f3d65705715909b689f7edfdba6e4c762648e83c9"
 },
 "gen-refined-products-japan-korea-e-australia": {
 "generated": true,
-"sha256": "dd2ee43ed27b05cb8b85477f6fcd5e8b43bc61fc597cb3d60a5ef3b2b62d8ebe"
+"sha256": "b6bc1b64b966d634aaf0478cb2ca21b3184b717c4af3b58dd74673171b9606eb"
 },
 "gen-refined-products-japan-korea-r-east-asia": {
 "generated": true,
-"sha256": "548ec6c013a19b26babb6b8e71b4281f3f563d5175912b358cc0070f7fbf5afb"
+"sha256": "d00054721e6aa27b4ce5c038ca0391b7b45806d4b580a9c9d92b49588230dabc"
 },
 "gen-refined-products-japan-korea-sea": {
 "generated": true,
-"sha256": "0eaf4c90a370eed6eea6f3384beaf811ac17ef90398a6e88b6365e3def10077d"
+"sha256": "285ec90126fcf23ee979bb86adb2a160832925c02a0af6669f7b1c7b8ed5bdbb"
 },
 "gen-refined-products-med-med": {
 "generated": true,
-"sha256": "008e61641cdc883cf4dc4b17eb6417ba57b1987e5676369bb43acbecd4321d4d"
+"sha256": "0651200e24b8a07de3285fa8360accc65fd1d713383a1407f227dfe321ebe9a1"
 },
 "gen-refined-products-med-r-europe": {
 "generated": true,
-"sha256": "005bcbfb820871c9cd6d889a1c26d504c3becc0faf3cb2c8ef747bd6467c2cc1"
+"sha256": "9ced7958f2927f131e2dfa154c0545387b0134c8d38a88fac9347693a905423b"
 },
 "gen-refined-products-meg-r-east-asia": {
 "generated": true,
-"sha256": "2b79ab2a39cc15326c43511c3cd7518f5ed31884065819dcd84fd54e0afc2453"
+"sha256": "5f507446a1f9d8132207382509517b6f12e32d12e7027f62ef8fa923ca24e1e6"
 },
 "gen-refined-products-meg-sea": {
 "generated": true,
-"sha256": "3d180c286119f881618742909768dbf8f6d01b27ee5f29859160b305b3cc045e"
+"sha256": "bcb32c0753c9db207e0df8d8131aa5d69ac20f25f1bf835b754e1c5fb3e5c14e"
 },
 "gen-refined-products-nw-europe-nw-europe": {
 "generated": true,
-"sha256": "f82f2f1c2ca99d7e223965f31e300522c89c1550950e53d836ca41816ab7bac0"
+"sha256": "c3d7ee772d49995f3aa279039468eb5c7349eb00845ae44352ac85de62a0b1aa"
 },
 "gen-refined-products-sea-r-east-asia": {
 "generated": true,
-"sha256": "fa44d9418b4213d07ccbd25148905f53a1940de61efa15b54a75c12d1b82f410"
+"sha256": "ffca24aa6c7f25fdd439986ecc12c31503bf901ca010ddbcf14054885cf2ed05"
 },
 "gen-refined-products-sea-sea": {
 "generated": true,
-"sha256": "70a9422818d594445f7a966376f88a5930b081e0aa1503dd4118aed58935aa92"
+"sha256": "3ea047c8fa8b35ec4aa2a416bfb1970be5e341220fa4d5e247d7394c23c3bcbc"
 },
 "gen-refined-products-us-gulf-r-central-america": {
 "generated": true,
-"sha256": "32298de3345ed5aacc381a6a0fa53d2e1b9b4314ec051afbdba07621fdc69d41"
+"sha256": "388cc052466f6cc3320c9d50ab02dd93a835cae73759c730fda063fbe8c62cc5"
 },
 "gen-rice-sea-sea": {
 "generated": true,
-"sha256": "70bc165ae6603506085906a1d382442c048d494b88a254c899246b40b1ede594"
+"sha256": "68ca89a2ea74772d62fceb5c8a599db9f8211950db76aef9bea70424b0cb8f09"
 },
 "gen-rice-sea-waf": {
 "generated": true,
-"sha256": "87a7c56f6305662e2e7219394564d6b8fdb9e1b8f9cbd4bd438d7e39ad4286cd"
+"sha256": "6893848f423695962d8c52a8fa796ebc6e0a611f0eb904991995908949216c2a"
 },
 "gen-rice-wc-india-meg": {
 "generated": true,
-"sha256": "14bc936178fb9ee580352b30d8eb8b027533006ec2eaf45a4a70ed51a2fc3d7c"
+"sha256": "d8afa1d57e51758c3d829e147b5642508e275b45751ab64deb0af306daea6b29"
 },
 "gen-rice-wc-india-sea": {
 "generated": true,
-"sha256": "62db30657621ebc4fbe1d8927754ed829a8a71b18007ddfddc86a2af9537d4a1"
+"sha256": "b9affb6ae79d7b6138ebcf0d84db8ea7eab611ad06ccb1ce38c732a99150c21d"
 },
 "gen-rice-wc-india-waf": {
 "generated": true,
-"sha256": "9de9d6503c4233a72472b34a5e42ca1b449a4037dd9d39f0a4982f223eb95343"
+"sha256": "d3c7f4e9c814d8194f6ea29d90fc0c15ee40dd30e6fa7f8ff41b50dc34f97cb8"
+},
+"gen-sorghum-us-gulf-n-china": {
+"generated": true,
+"sha256": "84452951280e71099c6283cafeae4121fe3cdb8cb0bd03003b956486bcbc5e63"
 },
 "gen-soybeans-ecsa-med": {
 "generated": true,
-"sha256": "50af2f5037a7fbfe819c0feeb996304f87ee9bd8956bb137a0005b06b3115a6d"
+"sha256": "c9665de4bb171aef7d83a859dce203f5f22bad68d30321050bf1c465a1b3e7cd"
 },
 "gen-soymeal-ecsa-baltic": {
 "generated": true,
-"sha256": "542f2d35c2701c588814123d4d0ba5de57397c28cdc9a7868943ba2cf08ab569"
+"sha256": "63a1c46a90bec21175a778faab04d4983da5939a2e79f4bb2fcfbdd341950d75"
 },
 "gen-soymeal-ecsa-med": {
 "generated": true,
-"sha256": "5241a1c62a20712adaf8ab8ca5137fd49959994762aded61f948a42d22bbbdfd"
+"sha256": "eb99f5f4b8daafb7943a1726c1a96f21c2fc07b5454619c793823742a9f40ac3"
 },
 "gen-soymeal-ecsa-meg": {
 "generated": true,
-"sha256": "99411a2c33bd1251a3b07854877c561516794d14d7367c1f45f308ba6c9fc632"
+"sha256": "787e9656b448a7c4911dccfb0cf2d8fb1e0fe636831a163ab5a8f40472dc14be"
 },
 "gen-soymeal-ecsa-nw-europe": {
 "generated": true,
-"sha256": "96941acb469ac57c06373664e49f3300a2afb87709e19026d9e20b68add4d380"
+"sha256": "a3fe6260877cf09b6dc314eb260a82a19c7024d8d1af575900b54b102a7b07ab"
 },
 "gen-soymeal-ecsa-sea": {
 "generated": true,
-"sha256": "0ce4a1c31437ca571385f928063c4974a543096168d14f2cd635d6575c2764d9"
+"sha256": "1069c91d313e4bb2b3f9a6a37f297bb86b99c3f5bc6756ccb59abfcced3b74a4"
 },
 "gen-soymeal-us-gulf-caribbean": {
 "generated": true,
-"sha256": "dd8da830c4caa14068f2583fab54ee95db3179d0fb77a132beb57b4de67cb89c"
+"sha256": "a632aafd6ca2ec50f4814ade2730f379b035d4cc84b2bf9eb83fd3eabd91dc87"
 },
 "gen-soymeal-us-gulf-sea": {
 "generated": true,
-"sha256": "6cb101be860114957a60ea037b3589c521022831d908f4e0634247b52652ff3d"
+"sha256": "fd59e58710e10826edb748674101ced5bccf3a1f9382a3de169627c78bf7c90e"
+},
+"gen-steel-black-sea-med": {
+"generated": true,
+"sha256": "2cd52ecee62193f5889f87249f759e0352b1aac6698f8556b73350b2d1b01a01"
 },
 "gen-steel-japan-korea-japan-korea": {
 "generated": true,
-"sha256": "123fdb1f703dd970e65a0d2ca861d12ac1117df7c7b976692827b847a45808fd"
+"sha256": "78f819f4ea946a7029623e4d0431258dab517ab0812fda53ae493197dedfacb6"
 },
 "gen-steel-japan-korea-sea": {
 "generated": true,
-"sha256": "ae9db829b04ff0eae2dc8bd49e58101bec92b72351561532ea095204f0900473"
+"sha256": "ce4f0e74ae178cbc90590a0a69e3ea0d1e1b8b5748282bcb2662b414bfa4127e"
 },
 "gen-steel-med-med": {
 "generated": true,
-"sha256": "b073d1c2766f23735c080f1f6bfe9452ef44255f93a70d6f860a7833d03f71b0"
-},
-"gen-steel-med-nw-europe": {
-"generated": true,
-"sha256": "28762b9703006699742b5d7056b9251f6cf255d98eee14f7888d2aff1d3efb2f"
+"sha256": "14c485d1c1f765b5d2732c07f1420738d0336fc88e3d12b7e43deca6e399cc14"
 },
 "gen-steel-n-china-japan-korea": {
 "generated": true,
-"sha256": "b196b2c07fe39f8437d9e0685d7704391042642381dcd0a1b0074c907e9b65b2"
+"sha256": "cc1bc89fb585149a2ecd18e71fc3940d15e3c645efba0a1407f9ee0bd3366217"
 },
 "gen-steel-n-china-med": {
 "generated": true,
-"sha256": "aafca71af04279085b825f5c02df35b7be4686a95604ddc06037e5e5cf9606df"
+"sha256": "7550654cf579ca30c5bb1ec198aad79b863ac8508a18bed5962eab2869cd62f6"
 },
 "gen-steel-n-china-meg": {
 "generated": true,
-"sha256": "88427918fc2f43645e38676c91a2d169f32e3a8a6124d8d1f4a2d9cdec42dfca"
+"sha256": "53cfdde7da492691823b44cb628764ceaabb9f487415581ff6b97b0c004a8b57"
 },
 "gen-steel-n-china-sea": {
 "generated": true,
-"sha256": "cebe953ede64a06852b8fa4b9b0e8f8c099c40a060049564134fe466c6639c21"
+"sha256": "57297314916ba09305bbad2b84aaab3e14e0b786b568493ce4c3eaa64ea9dde8"
 },
 "gen-steel-nw-europe-med": {
 "generated": true,
-"sha256": "9defbfb1707158caf528cca5c64140bb52c987f43fa6cb0cbf64357bad30f92c"
+"sha256": "eb705df0000c8fed6654494c75d3be33341fb3a0eda43d7222c01ee1f24d288d"
 },
 "gen-steel-nw-europe-nw-europe": {
 "generated": true,
-"sha256": "7e7c379440165b34919d149c804dc8152eddf5aa1afa1cdc4e367d6718e580eb"
+"sha256": "8fc73b9d3eddf2f827b30f1c155e7e4acd5873c43fbda7962635e020e6ea8b99"
 },
 "gen-steel-sea-med": {
 "generated": true,
-"sha256": "08849ddc4b1c978b4b5910152481731944487331174a83e7e61aca0ca086941b"
+"sha256": "abcc66a59da5df04a4ac46aafbbda5d28e466e7ee25cbfd8d2771436dce6da19"
 },
 "gen-steel-sea-sea": {
 "generated": true,
-"sha256": "b4f0c1d5599da03dd26508734ee08df51fa324f32219ee4343c0e8ccba1e13e6"
+"sha256": "5033e50411ca27d846ca667438d4a6478f016fc3553797f08ea87a261f371993"
 },
 "gen-sugar-ecsa-med": {
 "generated": true,
-"sha256": "bc5cc831d16c07e688bfe3c56bebde933af38a56106b228326fda3767d59866e"
+"sha256": "c7dfe6669a6a749f2e2a011695a21e06478b2c8f2b25ffefbe0f6ec483fe283c"
 },
 "gen-sugar-ecsa-meg": {
 "generated": true,
-"sha256": "95fcc82b8e8ec20df20cc708ee0a9322f4afc5231851419790eb8f1a95d1ab81"
+"sha256": "a0e42cfb1a0a8878648f8d726979a29eabea8eea5e6ce848075c438dbe693f3d"
 },
 "gen-sugar-ecsa-n-china": {
 "generated": true,
-"sha256": "2c8150f9653627a75fb48f32ccda0502c2fc00205e0f6c197e1ae8034d45aaae"
+"sha256": "48e125f212e33af8babec062d04a616f93d4ed88aa7e23ff2e1a937d7817dc6b"
 },
 "gen-sugar-ecsa-red-sea": {
 "generated": true,
-"sha256": "86ba9409e9a40ac5b40ca85876f440251ebfbc5778aefc5d488e32121f4c2225"
+"sha256": "f4d720c44d79516b0b2fe781eac45a9aba33a1928e1741bd90e1bc2dae9f2ed4"
 },
 "gen-sugar-ecsa-sea": {
 "generated": true,
-"sha256": "d9e82d52c18ac13120a807a1896a2324c9115c8727f850228035285d1900a41e"
+"sha256": "4587d365debfc00bfb63ac324e775dbc6bd94fafdc3c2d4ccfb146115d0c3660"
 },
 "gen-sugar-ecsa-waf": {
 "generated": true,
-"sha256": "d868b7a33e40b69cc02152aeadb99762e45db6f00644ef436da817b582e3dc4f"
+"sha256": "e432b7d1ff7b27d78f58e59a1b6f57cd8e62a2baa077869229c7228f780ea255"
 },
 "gen-sugar-ecsa-wc-india": {
 "generated": true,
-"sha256": "c7a8bde961ea2e0f3796644a3ed14d2e854797df4091d1b3f6ead568d8f71fd7"
+"sha256": "cc975de3c3bd4159feedb6a64d2e126c5def1e22b5d92883f1c582934b4cc470"
 },
 "gen-sugar-sea-sea": {
 "generated": true,
-"sha256": "efa23f3690661342e35682fa18adf010516448150d429685f34d8c76f40a7b97"
+"sha256": "b496be328a296a1722ced95dfb074eb9b7b2031f5035ef2517deee5c31c1d32b"
+},
+"gen-sulphur-canada-west-n-china": {
+"generated": true,
+"sha256": "c708c65d046c114ac8d8091722020718f54366859ffa9f94a30333e82af665aa"
+},
+"gen-sulphur-japan-korea-n-china": {
+"generated": true,
+"sha256": "49040762f61730031a3948823a20de665c35adb8b5e8dd5ce5055da6b302a070"
+},
+"gen-sulphur-meg-ecsa": {
+"generated": true,
+"sha256": "476320864871963532f2a867433c7e33263c26ed7a863838e2bef5bbc8ccb52c"
+},
+"gen-sulphur-meg-n-china": {
+"generated": true,
+"sha256": "091197a0f386d733a9668dc29ba5025aeb0e87321482dbb40a3f418100a236d6"
+},
+"gen-sulphur-meg-sea": {
+"generated": true,
+"sha256": "a4eb218bcdd7c36a2477ae4a14bfb426363d4a5e2137f1118354268ef97512d9"
+},
+"gen-sulphur-meg-waf": {
+"generated": true,
+"sha256": "5db102dc1aadb3bae67df468d47c2bc184ace10072a32665b8a3f1ee712a208e"
+},
+"gen-sulphur-meg-wc-india": {
+"generated": true,
+"sha256": "8ec6cef5f516e9844de597875a4d3db3200634222596724a1666f8365eecdb0b"
+},
+"gen-sulphur-us-gulf-ecsa": {
+"generated": true,
+"sha256": "bb73e77e51dde836e558615efe9f6006277acc6b18352a90909b360895f6d999"
+},
+"gen-sunflower-meal-black-sea-med": {
+"generated": true,
+"sha256": "b1b8941297d62ca0bc31ed71918acce2c100525fe6e7cae0fe0b23ce6b4ad1d9"
+},
+"gen-sunflower-oil-black-sea-med": {
+"generated": true,
+"sha256": "32cafcca7f67d246b35cd606345d56c6d61d81fda218e46af8baa658603d0461"
+},
+"gen-sunflower-seed-black-sea-nw-europe": {
+"generated": true,
+"sha256": "6fb502090dc96dab3f657207e053c5ed3d6f0d76bda4659a68c12a830080015b"
+},
+"gen-superphosphates-waf-ecsa": {
+"generated": true,
+"sha256": "e114507dffbe4bd75a0da62462da4df0488dd9a67e70892e0da4d8a8477211c4"
+},
+"gen-uan-baltic-us-gulf": {
+"generated": true,
+"sha256": "ee1e97ca60aa2f2a549df2da8a034451412726ca5b14bb55c0b06cb2ddebe3a9"
 },
 "gen-urea-med-med": {
 "generated": true,
-"sha256": "f3f61169de2de89f933d38f4f6cce4baa218d255dd9bfc9e75a67638ee425607"
+"sha256": "d039615b85ed0894c8ee5010764a37875af4c457d02b3f3a8fa7ca648e28c713"
 },
 "gen-wheat-baltic-waf": {
 "generated": true,
-"sha256": "1623176440a4529f38c8126f71ec397456c76ec9cb09e89cabb792d6dbf6860f"
+"sha256": "9065ee451c360f9c1c1b365f19055b06f8ce9ff7664443158c122f4711909d8a"
 },
 "gen-wheat-black-sea-e-africa": {
 "generated": true,
-"sha256": "a7de76e08388c0b4b8d618a18900c420622927f3132ab98213d76d5860934697"
+"sha256": "eab00550f84d0aef8c966912c8fff09a1b609be94893bf3813e3a9f0c94d5007"
 },
 "gen-wheat-black-sea-r-south-asia": {
 "generated": true,
-"sha256": "515ae7a1a61e287790409d1b55bb02ca777a70b450f13da735d7dcfdb23f1f9c"
+"sha256": "73fdea96229f0fcc8cbd7bc6fb30f524ae2a4d1d3d95a1cabb5e2eecd23ef00c"
 },
 "gen-wheat-black-sea-sea": {
 "generated": true,
-"sha256": "2c45af4f634622c4587ad8bd08e89166604477abe4e63b8038343b1c99f97b0e"
+"sha256": "63af604f3ea954aeb6cfac963932b250e69bfd2cecb43a927c31d030a14d1ec4"
 },
 "gen-wheat-black-sea-waf": {
 "generated": true,
-"sha256": "8d5c3d599e785ee962bd8650f373440a544e9c9a1b00d223138938ab67171122"
+"sha256": "9a7159aaa1c0ba28a880a6f06417de30bb33dc2447bf5781c5445d76223557cc"
 },
 "gen-wheat-canada-west-r-east-asia": {
 "generated": true,
-"sha256": "3383d54098717ed01074be9406ad27f213c7ba695fa23766574060fa57c14269"
+"sha256": "98c7834a18f026028e9c0cdbd018cd553102e0268f8e53682206c2aad1725b57"
 },
 "gen-wheat-canada-west-sea": {
 "generated": true,
-"sha256": "15080feec10b17492dd0c67b81681b0ba14b82dc02b3442c91f3b26e5482131b"
+"sha256": "a74b427f2b0d1bacda7a8de286f073e37736f57e1e6431dc6325c002abaef87c"
 },
 "gen-wheat-ecsa-ecsa": {
 "generated": true,
-"sha256": "dcc8ff8afe42ba123a0138e11d0e36a2ec9c1bff58dab4ff40a7ebbd5cc4cb77"
+"sha256": "92b5cb11fd1a80dfcab2d261ccb699aa4bc12490f440e0234b8bc4a4b6214cbe"
 },
 "gen-wheat-ecsa-sea": {
 "generated": true,
-"sha256": "d2a3af7d183f4fcffd6e0de22997d74a9279c47f4bfa63b7dcdb1ad28da5cfb0"
+"sha256": "5895c20be09ad0ed7a4f54369a6cb254f4d2f9dae8066ba96e46116a048dfb49"
 },
 "gen-wheat-med-med": {
 "generated": true,
-"sha256": "b668fd11be7f62fb9d025e892bdacb9fc5079ee97dfbcee2199a7883efded145"
+"sha256": "558d0e18a5ef40c971a31a33fc2b69acdcacb8db10fae5567ecd953d411e662e"
 },
-"gen-wheat-med-waf": {
+"gen-wheat-nw-europe-nw-europe": {
 "generated": true,
-"sha256": "f2b04076160ff9e328f42ede07fb7f51bba08070a8f5151150f883386137806f"
+"sha256": "b260e739e24ea1677c0573e781335af26d4cf051da2a920227cf5ff8a42613af"
+},
+"gen-wheat-nw-europe-waf": {
+"generated": true,
+"sha256": "1267dcb99d0bea9f929f569a3a7b1388c9429a188d07e15bceb06077d2b3825c"
 },
 "gen-wheat-w-australia-r-east-asia": {
 "generated": true,
-"sha256": "5bdc1139e10b3c209f0be682afe7bb41c20cfa21ec504848394978a3ab6267ee"
+"sha256": "2b6a865e0ae35717d932fe9b97482b6b2c2aa276ea2540211e241eecece74c20"
 },
 "guinea-china-bauxite": {
 "generated": false,
-"sha256": "21bd48b480ad039675eed8c38c17a96094d3c003af1a767135ac7c406d87ee89"
+"sha256": "b5a981230bb7054336f740ef93ac1fe1a4ae35315865ccbe22f91148ccfa2d58"
 },
 "gulf-india-urea": {
 "generated": false,
-"sha256": "c4b090f89cdaf867a5caa78cfced1b3e9c8bc9fd3abd22f65f885eab7b10b575"
+"sha256": "c006cbdc50d8edb10f129471df0e983d6e59afde00fcae77d1b92a765c8a5d8e"
 },
 "guyana-europe-crude": {
 "generated": false,
@@ -897,118 +1090,118 @@
 },
 "india-europe-diesel": {
 "generated": false,
-"sha256": "004c3fb4858cc533cbdbaa7c84ed717e80ff3a905e16235fc66fba34d7320b53"
+"sha256": "198e891a6d52dfca3ff5cf56ba9a4bbd8cdbf27a9e530e2fbb280fb1ed25b482"
 },
 "indo-malay-india-palm-oil": {
 "generated": false,
-"sha256": "27ed858e1512da84a30063a480c792b6f5cdc20b74614a0fafa83a87b5a6b590"
+"sha256": "6228953cc0e9ceb3e88c8423a45457a168db0da8e25a6b6db0ce2f0c57a6de1e"
 },
 "indonesia-china-coal": {
 "generated": false,
-"sha256": "27ac4244f8890de4fb37f2e465a31ed82769bfc43000e112f8acea3b2426a5e9"
+"sha256": "1715aaec251fa0a30f4f5d3a43a6bb2f10f34997de3b207418472a3078d9bddf"
 },
 "indonesia-india-coal": {
 "generated": false,
-"sha256": "a417ab8a8514cbe3b6193ccfc844d080112a1d2b99c4aec8d832b90e39ce273b"
+"sha256": "89aa2ec84d402cc3ebe8482b1e033849d894a07cb5c0b383261adf5aca39cd0b"
 },
 "kozmino-china-espo": {
 "generated": false,
-"sha256": "0d70727ce9a4fc688608d441454928a3753891260d9ffb9c5cc6b064e72e2434"
+"sha256": "30473f0fe0009431961182640123cd0159602ace78edd068123a733d81ca1d68"
 },
 "middle-east-europe-diesel": {
 "generated": false,
-"sha256": "e1bb5c74c27bdf79a08be68e1ceb84572309cf49c52bab15b5133ecec63fa934"
+"sha256": "56598b3b2fb3450f4178c7578fc8c1e9c1ddce8e7e3aa5916303ad2930438dbf"
 },
 "middle-east-india-crude": {
 "generated": false,
-"sha256": "623061a923d66fbaad9ed09927b831f3b66baa48b53bf19c0a9536b9ad314c7d"
+"sha256": "1df262e63fbac7f5f63ef7ebf3334afaf2b66f63e78d53c552a06be05cf3660a"
 },
 "middle-east-india-lpg": {
 "generated": false,
-"sha256": "600eeb9e8c444434ac290b63166f3b6e2ed0698c9acdc7c6e4db859c305bc7ea"
+"sha256": "91948a30955a7d3ef781c3ae151556936390521766154f13af314c69869d699e"
 },
 "middle-east-japan-korea-crude": {
 "generated": false,
-"sha256": "e0c02896003e7218c558d63877d1995b47ec3dbbb0104f4e435cc7a19026f0a6"
+"sha256": "5acca5310b7307fa72fa543bf3f224d5012cdd170906d06da461069f816e2eed"
 },
 "middle-east-japan-products": {
 "generated": false,
-"sha256": "d537c7e80cc54b18d8c4d29ce6997aa706c1d209acaf2fa1dd0b711e06970ddf"
+"sha256": "d6ac6c99de52122167330c8ad12f9d5be66cc30f5e457031a643e0fa03f46de6"
 },
 "morocco-india-phosphate": {
 "generated": false,
-"sha256": "9369b3fd8272440638d1b15ba83fde3686084b134fee04bf0a8c59f9c332ccb4"
+"sha256": "a5da9467bbcfd17242fd6a4af4fd8777b9c2d8cdf55d6d038eb319ddc065d9c5"
 },
 "newcastle-northeast-asia-coal": {
 "generated": false,
-"sha256": "e8e20e19ecf0d51dae1a552549f02be7673b37526275c494f9d83a42c2d49ca1"
+"sha256": "b275b84cbd57ffae506749fc699ca561de1a03b717bd22a8fdf92670bc5504c3"
 },
 "peru-china-copper": {
 "generated": false,
-"sha256": "1c387f6b55dde1d62c48ad4630b0302be236e8b7047ca831e3f4f3bef428a5fe"
+"sha256": "522dd159481e86a1af63074e8732d4c3db8faa468fe449e85a124796bdc06f1b"
 },
 "philippines-china-nickel-ore": {
 "generated": false,
-"sha256": "674d610413044d8f27f6c996881b349aad8fa3c0e8c1775c2d1c5c69a41f4d78"
+"sha256": "4dc8aaf9305a30e0fff73f9802a0e808913ce739cacd64ffa848ad4f9061ec1f"
 },
 "pilbara-japan-korea-iron-ore": {
 "generated": false,
-"sha256": "22f4d97789852c372cd0264817a44c49356cf2d73e1dae83ed5b4461075dc388"
+"sha256": "e058a323abab6ad777edd8cb078a2c866b81490adb9b64cc8d6dafb1c2bd4bc8"
 },
 "qatar-europe-lng": {
 "generated": false,
-"sha256": "78336a4d06a7c5f6d24ab0396f7882fa3f1f8b589417636f56884a92ef0826aa"
+"sha256": "64dbe217c9ff114c046d887ccb747642d1f50824dc2cbfe565f73495579ae6ba"
 },
 "qatar-india-lng": {
 "generated": false,
-"sha256": "f09a73234ddd50bb3c8e4c9c37d4577ce5b5b2b621ef10c79d0dc80d20a559b8"
+"sha256": "9474750454d7027d4c524a16b3a56661400b5e3f3c86ec1502420b2c7e29e833"
 },
 "qatar-northeast-asia-lng": {
 "generated": false,
-"sha256": "4f5a0a4c3a98458edfc5c0172f53b73e0c1246f3b122acb45735fab248e9404a"
+"sha256": "5b51be74ad292ad7e041917580347e6b19021463ff06a4e218b7eca4c467fceb"
 },
 "queensland-india-met-coal": {
 "generated": false,
-"sha256": "9836b7f6553256bd688fd5737470fbe23fc58d3a6b8a5652998d2e5a15af27e8"
+"sha256": "0eb9c1fe74ddaf46e67616b4487f56530123a147652e3e99cd7cd194972c89ef"
 },
 "richards-bay-india-coal": {
 "generated": false,
-"sha256": "88b8d2b062307caec90a799e4ce280e5057cf2e87c9e28c68c602d3d12f18c99"
+"sha256": "e6456f1654f0c6da605ebc23d8b76d01c2e11683ce416d7fb09cc2444e4733cb"
 },
 "russia-baltic-india-crude": {
 "generated": false,
-"sha256": "961f005500c139ace1616b9fc0d4ad5573bde464eca816c86935a6485c3b1179"
+"sha256": "7a5cd318e1ec6dcf69b8160dc5fb36b78b55d38b931b23a3f4b8b69bf2c39eaf"
 },
 "simandou-china-iron-ore": {
 "generated": false,
-"sha256": "8091cf3e2c33aa424044063d17af23471713d019ed932e29acd4d339664fd7f1"
+"sha256": "2665cf600f425a2786d6f74f69bcda9d5550935cdb8d8aa4f701675ac33169fd"
 },
 "usgulf-asia-lng": {
 "generated": false,
-"sha256": "06a299c5e2ca6c129aa75c76c18a4ce47203309fbd1fe5d069ee0a27951d677c"
+"sha256": "90063d6c1531c88b4288cd05691acb511fcef7fd07573fc5e97b447bcc37e09a"
 },
 "usgulf-china-grain": {
 "generated": false,
-"sha256": "bd29f98d05fd27cd5972e2fe2835638b412ce6062b33d61d487668f462296c1f"
+"sha256": "6df2ad02519157debe2da887691379097fc5b18374a3b9c47199820e6d1f5fbd"
 },
 "usgulf-latam-products": {
 "generated": false,
-"sha256": "31cc1572213e308d985c850ed96e696dd1b94b641d2fe1083bf4b6e12b5937a0"
+"sha256": "e9a081b643354946cbd655bb7e7456e657c8ef30260acd3d0fbeb0c8e3073e20"
 },
 "usgulf-med-crude": {
 "generated": false,
-"sha256": "58eb69ca16328d823035de6005bc6785fac9d11646d89202890d006b618343b5"
+"sha256": "a81136ebcfcfb61076ef1d05d4edea66aac7121b10d88a19a8061fa97214b2d8"
 },
 "uspnw-asia-grain": {
 "generated": false,
-"sha256": "7053e758bc6ff0e309e0fbc48a9bf72412029ea6cc288d978af979ecf4b48797"
+"sha256": "12d2c975290d4983dcbbaf718b452fa52a169a6307e35049fb864815fcf95518"
 },
 "vancouver-asia-potash": {
 "generated": false,
-"sha256": "ba5ec5342ebb8e607c8168afbabe098362c51fc547d54f531c506771ad560f5c"
+"sha256": "d2075a262b89037d7547cffac560d0a0e55b1ff4db9ee99d84d2770d0c74d27d"
 },
 "vostochny-china-korea-coal": {
 "generated": false,
-"sha256": "20da4786f67301329b6142d1e42fef0678e0121fbff846951680f9bd638eb9bc"
+"sha256": "2b2df0400a4246e45143eb2cdaf5f824ad5cc3cb929d3bb06ba738f16a9c3dd0"
 }
 }

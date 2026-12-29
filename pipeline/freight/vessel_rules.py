@@ -9,7 +9,11 @@ MEG = {"SAU", "IRQ", "ARE", "KWT", "IRN", "OMN", "QAT", "BHR"}
 WAF = {"NGA", "AGO", "COG", "GAB", "GNQ", "CMR", "GHA", "CIV"}
 ASIA_FAR = {"CHN", "JPN", "KOR", "TWN", "SGP", "MYS", "THA", "VNM", "PHL", "IDN", "IND", "PAK", "BGD", "LKA"}
 EUROPE = {"NLD", "BEL", "DEU", "FRA", "GBR", "ITA", "ESP", "PRT", "POL", "GRC", "TUR", "SWE", "FIN", "DNK", "NOR", "IRL", "ROU", "BGR", "HRV", "SVN", "LTU", "LVA", "EST"}
-BIG_ORE = {"AUS", "BRA", "ZAF", "CAN", "GIN", "SWE", "MRT", "LBR", "SLE"}
+# exporters whose large iron ore lanes sail in Capesizes. Peru and Chile were added in December 2026, each from two pages: at San Nicolas (Peru) the berth takes
+# ships of 200,000 dwt and iron ore left almost only in Capesizes in 2025 (https://www.mundomaritimo.cl, 6 October 2025, quoting BRS); CMP of Chile loads
+# 150,000 to 200,000 t a ship (its sustainability report for 2025, page 22) and received Newcastlemaxes in March 2025 (https://www.portalminero.com, 8 April 2025)
+BIG_ORE = {"AUS", "BRA", "ZAF", "CAN", "GIN", "SWE", "MRT", "LBR", "SLE", "PER", "CHL"}
+NEWCASTLEMAX_ORE = {"AUS", "CHL"}  # those whose ports a page read shows with Newcastlemaxes
 
 # typical laden service speed, knots (eco-speed era)
 SPEED = {
@@ -40,7 +44,7 @@ def classes(group, o, d, tonnes, nm):
         if o == "BRA" and d in ASIA_FAR:
             return ["vloc", "capesize"]
         if o in BIG_ORE and mt > 3:
-            return ["capesize", "newcastlemax"] if o == "AUS" else ["capesize"]
+            return ["capesize", "newcastlemax"] if o in NEWCASTLEMAX_ORE else ["capesize"]
         return ["supramax", "panamax"]
     if group in ("bauxite",):
         return ["capesize", "panamax"] if (o in ("GIN", "AUS") and mt > 3) else ["supramax", "panamax"]

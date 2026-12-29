@@ -4,11 +4,11 @@ import type { AltRouting, HistFlag, PortRef, PortRiver } from '../../types';
 import { commodityMeta, sources } from '../../lib/data';
 import { FAMILY_COLOR, fmt } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
-import { BASIS_QUALIFIER, SOURCED_BASES, altLabel, altOptions, chokepointName, loadFreightCatalogue, openFreightView, openVesselClass, vesselById, vesselClassList, vesselName, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
+import { BASIS_QUALIFIER, altLabel, altOptions, chokepointName, loadFreightCatalogue, openFreightView, openVesselClass, vesselById, vesselClassList, vesselName, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
 import { commodity, select } from '../../lib/store';
 import { Section, WayBack, shortSource } from '../ui';
 import { monthYear } from '../../lib/infra';
-import { distancesNote, portsReadLine, routingSub } from '../../lib/provenance';
+import { distancesNote, portsReadLine, routingSub, unknownPortNote } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
 
@@ -120,25 +120,28 @@ export function RouteStrip(props: { from: string; to: string; via: string[]; non
 
 /**
  * Where the atlas read a port: the source page of its gateway row. The basis adds a short qualifier where it matters (a page that
- * names the cargo in the other direction, the plant the port serves, the country's general port). A port with no page read says so; for a pair that is not
- * drawn, only the file's own basis decides, and nothing is printed when it names a page that is not linked here.
- * `settled` is false while the lane file that carries the links is still loading.
+ * names the cargo in the other direction, the plant the port serves, the country's general port). Nothing for an end whose port is not known
+ * (UnknownPorts says it once for the card), nor for a pair that is not drawn while its lane file, which carries the links, is not there.
  */
-export function PortSource({ p, basis, settled = true, cls = 'le-src' }: { p?: Partial<PortRef> | null; basis?: string; settled?: boolean; cls?: string }) {
-  const b = p?.basis ?? basis;
-  if (p?.s) {
-    const name = shortSource(p.s).replace(/\s*\(.*\)$/, '');
-    const q = b ? BASIS_QUALIFIER[b] : undefined;
-    return (
-      <span class={cls}>
-        {' · '}
-        {p.url ? <a href={p.url} target="_blank" rel="noopener">{name}</a> : name}
-        {q && <span class="le-q"> ({q})</span>}
-      </span>
-    );
-  }
-  const unsourced = p ? true : b != null && !SOURCED_BASES.includes(b);
-  return settled && unsourced ? <span class={`${cls} muted`}> · no source page yet</span> : null;
+export function PortSource({ p, basis, cls = 'le-src' }: { p?: Partial<PortRef> | null; basis?: string; cls?: string }) {
+  if (!p?.s) return null;
+  const q = BASIS_QUALIFIER[p.basis ?? basis ?? ''];
+  const name = shortSource(p.s).replace(/\s*\(.*\)$/, '');
+  return (
+    <span class={cls}>
+      {' · '}
+      {p.url ? <a href={p.url} target="_blank" rel="noopener">{name}</a> : name}
+      {q && <span class="le-q"> ({q})</span>}
+    </span>
+  );
+}
+
+type End = { unknown?: boolean } | null | undefined;
+
+/** One line, once per card, when no page names the port of an end: `load` and `discharge` are the ports shown for each end. */
+export function UnknownPorts({ load, discharge, cls = 'muted small le-unknown' }: { load: End[]; discharge: End[]; cls?: string }) {
+  const text = unknownPortNote(load.some((p) => p?.unknown), discharge.some((p) => p?.unknown));
+  return text ? <div class={cls}>{text}</div> : null;
 }
 
 /**

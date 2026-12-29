@@ -59,7 +59,7 @@ export function validatePorts(root, errors) {
         if (l.set !== 'main') continue;
         const named = new Set();
         for (const part of [l, ...(l.opts ?? [])])
-          for (const c of ['load', 'discharge']) for (const id of [].concat(part[c] ?? [])) named.add(id);
+          for (const c of ['load', 'discharge']) for (const id of [].concat(part[c] ?? [])) if (!id.startsWith('?')) named.add(id); // "?": an end whose port is not known is no port of the index
         for (const id of named) {
           if (!laneNamed.has(id)) laneNamed.set(id, { lanes: new Set(), groups: new Set() });
           laneNamed.get(id).lanes.add(l.id);
@@ -84,6 +84,7 @@ export function validatePorts(root, errors) {
         for (const c of ['load', 'dis']) {
           if (r[ix[c]] == null || r[ix[c]] < 0) continue;
           const id = d.ports[r[ix[c]]][0];
+          if (id.startsWith('?')) continue; // an end whose port is not known is no port of the index
           used.add(id);
           count.set(id, (count.get(id) ?? 0) + 1);
           if (!groupsOf.has(id)) groupsOf.set(id, new Set());

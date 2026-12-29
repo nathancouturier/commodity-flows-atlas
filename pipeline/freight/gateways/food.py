@@ -18,14 +18,14 @@ note      what the page says, in a few words
 The first row of a country that carries a family in a role is its principal gateway for that family and role.
 Where a country has no row for a family and role, the loader (ports.candidates) tries a row of the family in the
 other role, then the country's general-cargo row, then the legacy table (never an oil, gas or ore terminal), then
-the nearest seaport, and publishes which one it used.
+the nearest seaport; an end that rests on one of these last two is published as "port not known".
 
 How a row was admitted. Each page was read on 22 November 2026 (Wikipedia, English). A family is on a row only
 when the page names that cargo or a cargo of that family (grain, cereals, wheat, soybean; sugar; fertiliser,
 phosphate, urea, potash; edible or palm oil; general cargo, containers, break-bulk). "Bulk", "dry bulk",
 "agricultural products" or "foodstuffs" alone name no cargo of these families. A port whose page says nothing
-about its cargo is not committed: the country or the family is listed in UNSOURCED with the ports that a source
-should be found for. Nothing here comes from memory.
+about its cargo is not committed. The rows of the cargoes that these pages left open are in port_pages.py, whose
+rows carry the month of their reading. Nothing here comes from memory.
 """
 
 W = "https://en.wikipedia.org/wiki/"
@@ -315,51 +315,4 @@ G = {
         ("FRLEH", "nw-europe", ("box",), "both", "wikipedia", W + "Port_of_Le_Havre",
          "Le Havre: the first container port of France; 'handles every type of commodity thanks to the diversity of its terminals'; general cargo including containers 23 million tonnes in 2005; five firms handle and store liquid bulk (the page names no grain, fertiliser or edible oil)"),
     ],
-}
-
-# Countries among the 40 largest traders of these families (2024 customs data) for which no page that names
-# their import or export gateway for these cargoes could be read on 22 November 2026, so that no row is
-# committed, and the families still missing for countries that have rows. The ports are candidates only; each
-# needs a page before it becomes a row.
-UNSOURCED = {
-    "DZA": "Oran (page read: no cargo statement), Algiers, Annaba, Skikda, Djen Djen (pages not found), Bejaia (page read: historical trade only); Arzew is an energy terminal, so food goes to the nearest seaport until a page is read",
-    "IRQ": "Umm Qasr (Umm Qasr Port page read: food unloaded in 2003 only, no cargo statement), Khor al-Zubair; Basrah Oil Terminal is an oil terminal, so food goes to the nearest seaport until a page is read",
-    "CHN": "grain, soybeans, fertiliser and vegetable oil imports: Dalian, Rizhao, Qingdao and the Yangtze ports (Tianjin, Dalian and Qingdao pages read: no grain or fertiliser named); the Tianjin general-cargo row answers meanwhile",
-    "IDN": "grain, fertiliser and vegetable oil imports: Tanjung Priok page read, 'dry bulk' and 'liquid bulk' only",
-    "MMR": "grain, fertiliser and vegetable oil: the Port of Yangon page names no such cargo (Thilawa page: a multi-purpose container port); the Yangon general-cargo row answers meanwhile, as the country's general port",
-    "MYS": "grain and fertiliser imports: Port Klang page read, 'bulk cargo' only",
-    "IND": "grain and fertiliser at Kandla (Deendayal Port page read: 'bulk cargoes' only)",
-    "PAK": "grain and fertiliser imports: Karachi page read (wheat named only as an export of 1899), Port Qasim (page not read)",
-    "SAU": "grain, fertiliser and vegetable oil: Jeddah page read (containers only), King Abdulaziz Port, Dammam ('food and foodstuffs' only)",
-    "ESP": "grain imports: Tarragona page read ('agricultural products', no grain named)",
-    "ITA": "grain and fertiliser: Ravenna page read (bulk terminals, no cargo named)",
-    "NGA": "grain and fertiliser: Apapa page read (containers and bulk cargo, no cargo named)",
-    "MEX": "grain and fertiliser imports: Manzanillo (page names wheat, sorghum, oat and fertilizer, but a Pacific-only row would send every Gulf cargo through Panama) and a Gulf port, Veracruz or Altamira (Veracruz page read: no grain named); the general-cargo rows answer on each coast meanwhile",
-    "USA": "potash, phosphate rock and DAP imports (the Agrium report names urea only)",
-    "CAN": "fertiliser other than potash at Vancouver (Port of Vancouver page read: no fertiliser named)",
-    "FRA": "vegetable oils, urea, liquid fertilisers other than ammonia (UAN, phosphoric acid) and dry fertiliser: no page read names them at a French port (Rouen, La Rochelle, Bordeaux, Nantes-Saint-Nazaire, Dunkirk, Marseille-Fos and Le Havre read on 24 November 2026: the Nantes-Saint-Nazaire page says fertiliser is received at Cheviré, Nantes, a port with no searoute point; Dunkirk names liquid and solid bulk only in a footnote), so the general ports of the country answer, Fos and Le Havre, by the coast rule fra-coast. Bordeaux (cereals, 900,000 t a year, Bassens and Blaye) and Montoir (cereal exports) are named but are not rows",
-    "JPN": "grain, sugar, fertiliser and vegetable oil: Kashima (page read: no cargo statement), Chiba (page read: crude oil, LNG, steel exports; grain only as a 19th-century trade), Nagoya, Kobe, Tokyo (pages read: containers, no grain); the Yokohama general-cargo row answers meanwhile, as the country's general port",
-    "THA": "grain, fertiliser and vegetable oil: Laem Chabang page read (container terminals and one general cargo terminal, no bulk cargo), Map Ta Phut page read (no cargo), Bangkok (page not found); the Laem Chabang general-cargo row answers meanwhile",
-    "VNM": "grain, fertiliser: Haiphong (the Haiphong city page names containers only), Cai Mep (page read: containers, 'a general port'); no page ranks the northern and southern ports; the Cai Mep general-cargo row answers meanwhile for the south",
-    "PHL": "Manila (page read: containers only), Davao; Subic is a row for grain and fertiliser imports (its page names a grain terminal and a fertilizer terminal); Batangas page read: no bulk cargo; no page gives the shares of Manila, Subic and Batangas",
-    "NLD": "grain: Rotterdam (page read: container terminals; Europoort names iron ore and coal, no grain), Amsterdam (page read: coal transhipment); the Rotterdam general-cargo row answers meanwhile",
-    "BEL": "Antwerp-Bruges (page read: no cargo statement), Ghent",
-    "COL": "Cartagena (page not found), Barranquilla (page not found), Santa Marta (page not found), Buenaventura (page not found)",
-    "ARE": "grain, sugar, fertiliser: Jebel Ali (page read: containers; no bulk cargo), Khalifa, Fujairah; the Jebel Ali general-cargo row answers meanwhile",
-    "KAZ": "landlocked: its transit port belongs to the TRANSIT table of package E4c",
-    "ZAF": "Durban (page read: containers only, no grain), Cape Town, Richards Bay",
-    "CZE": "landlocked: transit port belongs to package E4c",
-    "AUT": "landlocked: transit port belongs to package E4c",
-    "PRY": "landlocked: transit port belongs to package E4c (up-river Parana)",
-    "CHL": "San Antonio and Valparaiso (pages read: no bulk or grain statement), Coronel",
-    "ECU": "Guayaquil (page not found), Esmeraldas is an oil terminal",
-    "TWN": "grain: Kaohsiung (page read: container docks and 'bulk and sundry goods docks', no grain), Taichung (page read: no cargo statement); the Kaohsiung general-cargo row answers meanwhile",
-    "KEN": "Mombasa (page read: containers, no grain statement)",
-    "GHA": "Tema (page not found)",
-    "URY": "Montevideo (page read: containers, no grain statement)",
-    "GRC": "Piraeus (page read: general cargo and containers, no grain), Thessaloniki",
-    "JOR": "Aqaba (page read: phosphate company and container port, no grain or fertiliser statement)",
-    "PRT": "Sines (page read: solid bulk, general cargo, containers; already the default port of the legacy table)",
-    "SGP": "grain and fertiliser: Singapore is not a gateway of bulk cargo on the page read; the container row answers meanwhile",
-    "HKG": "grain and fertiliser: the Hong Kong page names containerised manufactured products; the container row answers meanwhile",
 }

@@ -586,13 +586,15 @@ since the last release leaves the atlas: `pipeline/freight/QA_routes.md` lists t
 ### The month the port pages were read (by hand, when the gateway pages are read again)
 
 The lane pages and the Route finder say once "Port pages read in <month>". The month is `PORTS_READ` of `pipeline/freight/ports.py` (`YYYY-MM`), written by
-`build_lanes.py` into the header of every lane file (`portsRead`). No scheduled job changes it. It is the month that the three gateway modules
-(`pipeline/freight/gateways/food.py`, `coasts.py`, `energy.py`) state for the pages named in their rows ("read on 22 November 2026", "read in November 2026"):
-when pages are read again, write the month in the modules' own statements first, then change the constant, then run `.venv/bin/python -I pipeline/freight/build_lanes.py`
+`build_lanes.py` into the header of every lane file (`portsRead`). No scheduled job changes it. It is the month that three of the gateway modules
+(`pipeline/freight/gateways/food.py`, `coasts.py`, `energy.py`) state for the pages named in their rows ("read on 22 November 2026", "read in November 2026").
+A page read in another month carries its own: the constant `READ` of `sourced.py`, `port_pages.py` and `us_districts.py`, or the last element of a row (`"2026-12"`) in the first three;
+the port of the lane file then has `read`, and the page names both months. A port that no page names is written with no source: the pages say "Port not known", and
+the validator refuses a port that has a name and no source.
+When all the pages of the three modules are read again, write the month in the modules' own statements first, then change the constant, then run `.venv/bin/python -I pipeline/freight/build_lanes.py`
 (a warm run, about two to three minutes; the header does not touch the route cache key, which `routing.py` alone decides). `pipeline/tests/test_ports_read.py` compares the
 constant with the modules' statements and with every lane file, and fails on a change that is not made in all three places; it also fails as soon as a module says that pages
-were read in a month later than the constant, so that the constant cannot be forgotten. It proves what the modules state, not the date of each row: a row whose page was read
-at another date would have to carry its own.
+were read in a month later than the constant, so that the constant cannot be forgotten.
 
 ### Adding a price series without rebuilding the others (the add-only mode)
 
@@ -711,8 +713,10 @@ no job, no staleness entry, no request. The files are a release step; the checks
    Without the zip it prints a line and exits 0.
 4. **Build the file.** `.venv/bin/python -I pipeline/freight/build_port_split.py`, a second time (nothing changes), and read its report: the groups left out by the check of a factor of two
    against the lanes, the lanes of the United States with an entry and without, the lane groups with a lane of the United States and no split, the entries of `to` whose lane no longer
-   exists. A group of the Census table whose cache year is after its lane file's year is left out and printed: run the lane builder first, or wait. Run it again after any run of the
-   lane builder. Commit the three cache files and `usa-load.json` together.
+   exists. A group of the Census table whose cache year is after its lane file's year is left out and printed: run the lane builder first, or wait. The two builders read each other: the split
+   lists the destinations of the lanes, and a lane loads at a port of the district that the split puts first. Run the lane builder, then this one, then the lane builder again when the
+   report shows a destination that was added; then `build_freight.py` and the steps of "Ports of the lanes" below. A district that the split puts first for a cargo and that
+   `DISTRICTS` of `pipeline/freight/gateways/us_districts.py` does not have leaves the lane on the ordinary rules, and `test_ports.py` names it: read a page that names the port, and add the row. Commit the three cache files and `usa-load.json` together.
 5. **What a refresh still makes a person write.** A text typed by hand is read whole; the files that hold one are:
    - the entry `census-exports` of the registry: its `name` is typed in `update_sources()` of `pipeline/commodities/build_commodities.py`; its `use` and `access` are the constants `CENSUS_USE` and
      `CENSUS_ACCESS` of the same file (they name the file "December 2024", `EXDB2412.ZIP` and the year 2024); edit those, then write the registry with
@@ -742,10 +746,11 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
    entries whose code is no longer a port of the lanes, and the customs groups dropped from `k`. **The list of undecided ports is the release step**: read each one,
    then add a line to the review file (a pair, an alias or a hold, each with a sentence and no figure in it) or leave it.
 2. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply`. It inserts the planned features at the end of `data/infrastructure/ports.geojson` and the
-   `engine` arrays, changes no other byte, refuses an id that exists and writes nothing when anything is wrong. Run it twice: the second run does nothing. Never run
+   `engine` arrays, rewrites the commodities (`k`) of the ports that an earlier run added and whose lanes changed, takes out those that no lane names any more, changes no other byte, refuses an id that exists and writes nothing when anything is wrong.
+   `data/freight/ports.json` has to be that of the lanes: run step 4 first after a lane run. Run it twice: the second run does nothing. Never run
    `portwatch_pairs.py --apply` after it for these ports: a new port has no `portwatch` id on purpose, and `portwatch_pairs.py` leaves such a port out (`is_lane_port`).
 3. `.venv/bin/python -I pipeline/infrastructure/extract_wpi.py`, then `.venv/bin/python -I pipeline/infrastructure/wpi_limits.py`, so that the new ports are matched to the
-   World Port Index (the first needs `raw/nga/UpdatedPub150.csv` and, without it, says so and leaves the cache as it is; see the section below for the three files that
+   World Port Index (the first needs `raw/nga/UpdatedPub150.csv`; without it, it matches nothing, drops the ports that left the atlas and lists the new ones under `pending` of the meta file, which the next run with the file empties; see the section below for the three files that
    are committed together and for the counts that METHODOLOGY.md quotes and that `test_wpi.py` compares with the meta file).
 4. `.venv/bin/python -I pipeline/freight/build_port_index.py`, so that `data/freight/ports.json` gives each lane port its asset (an `engine` code names the asset it is on).
 5. `.venv/bin/python -I pipeline/freight/build_freight.py` (about a minute), so that `data/freight/routes.json` gives each route port that is now an asset its `assets` (the route page

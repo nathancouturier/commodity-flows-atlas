@@ -365,7 +365,8 @@ assert.ok(/^daily rows; rhythm not stated by the publisher; read weekly by the a
   'the port series says what is true on both sides once a scheduled job reads it (the publisher states no rhythm for the table), and "by hand for now" until then');
 
 // The Public-Use Statement of the Census Bureau covers an estimate made from its data, not a row of its file: no table or file of the site
-// may carry a row whose own source (`s`) is census-exports. The estimate names it as an input only (the lanes' histSrc, a note).
+// may carry a row whose own source (`s`) is census-exports. The estimate names it as an input only (the lanes' histSrc, a note; the lanes' wSrc, the statistic
+// from which the shares of the customs districts are computed, which no file offered for download carries).
 const census = registry.find((s) => s.id === 'census-exports');
 assert.ok(census && /Public-Use Statement/.test(census.licence) && /citing-our-data|citation\.html/.test(census.licence) && /24 February 2026/.test(census.licence));
 assert.ok(!/public domain|no copyright is claimed/i.test(census.licence), 'the Census licence text must not say public domain or that no copyright is claimed');
@@ -376,7 +377,7 @@ const walk = (v, where) => {
   else if (v && typeof v === 'object') {
     for (const [k, x] of Object.entries(v)) {
       if (k === 's' && x === 'census-exports') own.push(where);
-      else walk(x, `${where}.${k}`);
+      else if (k !== 'wSrc') walk(x, `${where}.${k}`);
     }
   }
 };

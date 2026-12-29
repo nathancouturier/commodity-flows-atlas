@@ -118,13 +118,14 @@ class G1PassageNotes(unittest.TestCase):
                 self.assertEqual(tn["low"], r["value"], (c["id"], t))  # the figure of the note is the one of the K9 check
                 self.assertEqual(tn["ref"], r["reference"], (c["id"], t))
                 self.assertEqual(tn["groups"], sum(BF.vessel_type(e["p"]) == t for e in c["estimates"]), (c["id"], t))
-        # the two passages of the review
-        for cp, ref in (("bosphorus", 203), ("gibraltar", 384)):
+        # a passage above PortWatch's volume with no alert, and one close to it (the two of the review, the Bosphorus and Gibraltar, were above it until
+        # the ports were read again in December 2026)
+        for cp, ref, above in (("panama", 60, True), ("gibraltar", 384, False)):
             tn = next(c for c in chk if c["id"] == cp)["typeNotes"]["dry"]
-            self.assertGreater(tn["low"], tn["ref"])
+            self.assertEqual(tn["low"] > tn["ref"], above, cp)
             self.assertLess(abs(tn["ref"] - ref), 1)
             self.assertEqual(tn["regime"], "whole")
-            self.assertIn("probably overstate the passage", tn["line"])
+            self.assertIn("probably overstate the passage" if above else "may overstate the passage", tn["line"])
             self.assertLess(len(tn["line"]), 220)
 
     def test_where_the_cap_binds_the_note_says_so(self):
@@ -154,7 +155,8 @@ class G1PassageNotes(unittest.TestCase):
         self.assertIn("not capped at PortWatch's volume here", chk["suez"]["typeNotes"]["dry"]["n"])
         self.assertIn("Red Sea diversions", chk["suez"]["typeNotes"]["dry"]["n"])
         self.assertEqual(chk["suez"]["typeNotes"]["dry"]["regime"], "none")
-        self.assertEqual(chk["hormuz"]["typeNotes"]["tanker"]["cmp"], "near")
+        self.assertEqual(chk["gibraltar"]["typeNotes"]["dry"]["cmp"], "near")
+        self.assertNotIn("typeNotes", chk["hormuz"])  # under 85% of PortWatch's volume a type has no note
         for c in chk.values():
             for tn in (c.get("typeNotes") or {}).values():
                 self.assertIn("is an estimate made from ship movements", tn["n"])
@@ -350,10 +352,12 @@ class G9Methodology(unittest.TestCase):
         self.assertIn(f"{hand} hand-written routes name {m.group(4)}% of the {m.group(3)} Mt of 2024 seaborne tonnes of the {m.group(2)} customs groups", self.text)
         self.assertIn(f"{len(gen)} generated routes (122, 20, 10, 10 and 6) over {m.group(2)} groups beside {hand} hand-written ones ({len(routes)} routes), and {m.group(5)}% of the seaborne tonnes named", self.text)
 
-    @unittest.skipUnless(os.system("git -C '%s' cat-file -e 65b007f 2>/dev/null" % ROOT) == 0, "the released commit is not in this checkout")
+    @unittest.skipUnless(os.system("git -C '%s' cat-file -e 65b007f 2>/dev/null && git -C '%s' cat-file -e 518edee1 2>/dev/null" % (ROOT, ROOT)) == 0,
+                         "the released commits are not in this checkout")
     def test_the_sixteen_pairs_that_changed_their_passages_with_the_same_ports(self):
         """GV6A.6: sixteen pairs of the released groups changed their list of passages with no change of port or distance, all of sugar with a French end; the three
-        Russian pairs of DAP, potash and urea to France changed their port (Fos to Le Havre)."""
+        Russian pairs of DAP, potash and urea to France changed their port (Fos to Le Havre). The text speaks of the sixth release: its pairs, which stood until
+        the twenty-second (518edee1), are compared with those of the fifth, since the twenty-third read the ports of every pair again."""
         import subprocess
 
         def rows(d):
@@ -365,13 +369,15 @@ class G9Methodology(unittest.TestCase):
                     out[(r[ix["o"]], r[ix["d"]])] = (ports[r[ix["load"]]] if r[ix["load"]] >= 0 else None, ports[r[ix["dis"]]] if r[ix["dis"]] >= 0 else None,
                                                      r[ix["nm"]], r[ix["via"]], r[ix["alt"]], d["gates"])
             return out
+        def until(g):
+            return json.loads(subprocess.run(["git", "-C", ROOT, "show", f"518edee1:data/freight/pairs/{g}.json"], capture_output=True, text=True, check=True).stdout)
         same_ports = []
         for f in sorted(glob.glob(os.path.join(DATA, "freight", "pairs", "*.json"))):
             g = os.path.basename(f)[:-5]
             old = subprocess.run(["git", "-C", ROOT, "show", f"65b007f:data/freight/pairs/{g}.json"], capture_output=True, text=True)
             if old.returncode:
                 continue  # a group of the later packages
-            a, b = rows(json.loads(old.stdout)), rows(load(f))
+            a, b = rows(json.loads(old.stdout)), rows(until(g))
             for k, o in a.items():
                 n = b.get(k)
                 if n and o[:3] == n[:3]:
@@ -385,31 +391,36 @@ class G9Methodology(unittest.TestCase):
         self.assertIn("sixteen pairs of sugar", text)
         self.assertIn("the three Russian pairs of DAP, potash and urea to France changed their discharge port from Fos to Le Havre", text)
         for g in ("dap", "potash", "urea"):
-            self.assertEqual(rows(load(DATA, "freight", "pairs", g + ".json"))[("RUS", "FRA")][1], "FRLEH")
+            self.assertEqual(rows(until(g))[("RUS", "FRA")][1], "FRLEH")
 
     def test_section_5_gives_the_figures_of_the_files(self):
         k9 = {(r["chokepoint"], r["type"]): r for r in load(ROOT, "pipeline", "cache", "trade_checks.json")["findings"] if r["check"] == "K9" and r.get("kind") == "passage"}
-        gib, bos = k9[("gibraltar", "dry")], k9[("bosphorus", "dry")]
-        self.assertEqual(f"{100 * gib['value'] / gib['reference']:.0f}%", "103%")  # 102.7%: the text said 104%
+        # the sums of 2026, before the ports were read again (history), then those of the files
         self.assertIn("at Gibraltar from 85% to 103% (394 against 384 Mt)", self.text)
-        self.assertEqual(f"{100 * bos['value'] / bos['reference']:.0f}%", "102%")
         self.assertIn("from 88% of PortWatch's volume (179 against 203 Mt) to 102% (207 against 203 Mt)", self.text)
         self.assertNotIn("Hormuz crude oil \"up to\": 601.4 or 601.7 Mt", self.text)
         chk = {c["id"]: c for c in load(DATA, "freight", "chokepoints.json")}
+        said = {"gibraltar": "Gibraltar", "lombok": "Lombok", "makassar": "Makassar", "panama": "Panama", "torres": "the Torres Strait", "bosphorus": "the Bosphorus"}
+        rule = re.search(r"In 2024 this is the rule for (.*?), the percentage being the share", self.text).group(1)
+        for (cp, t), r in k9.items():
+            tn = (chk[cp].get("typeNotes") or {}).get(t)
+            if tn and tn["regime"] == "whole":
+                self.assertIn(f"{said[cp]} ({BF.pct_floor(r['value'], r['reference'])})", rule, (cp, t))
         hormuz = next(e for e in chk["hormuz"]["estimates"] if e["p"] == "crude-oil")
-        self.assertNotIn("capped", hormuz["hi"]["n"])  # the figure that a capped estimate shows is the cap's own: Lombok iron ore, below
-        self.assertIn("up to 40.1% (751 Mt, not capped", self.text)
+        self.assertIn("less the 'at least' tonnage of the atlas's other tanker groups", hormuz["hi"]["n"])
+        self.assertIn(f"up to {hormuz['hi']['v']}% ({hormuz['mt'][1]:.0f} Mt: PortWatch's 915 Mt of tankers less the", self.text)
+        self.assertIn("751 Mt without that cap", self.text)
         lombok = next(e for e in chk["lombok"]["estimates"] if e["p"] == "iron-ore")
         self.assertEqual(lombok["mt"][1], 950.3)  # PortWatch's dry bulk at Lombok in 2024 as the sum of its daily values (one reading, see annual.vol)
         self.assertIn(f'Lombok iron ore "up to": {lombok["mt"][1]} Mt)', self.text)
-        tankers = chk["hormuz"]["typeNotes"]["tanker"]  # the notes keep the figure they were built from (one reading, see annual.vol)
-        self.assertEqual((tankers["y"], tankers["ref"]), (2024, 915.4))
-        self.assertIn(f'Hormuz tankers {tankers["y"]}: {tankers["ref"]} Mt;', self.text)
+        tankers = k9[("hormuz", "tanker")]  # the record keeps the figure it was built from (one reading, see annual.vol)
+        self.assertEqual((tankers["year"], tankers["reference"]), (2024, 915.4))
+        self.assertIn(f'Hormuz tankers {tankers["year"]}: {tankers["reference"]} Mt;', self.text)
         self.assertIn("the notes and caps of the estimates keep the figure they were built from", self.text)
         self.assertIn("so does a passage among those 17 whose block has no full year (365 days of data) for the year of the estimates", self.text)
-        self.assertIn("It binds on four groups of 138 estimates", self.text)
-        whole = sum(len(c["estimates"]) for c in chk.values() if any(t["regime"] == "whole" for t in (c.get("typeNotes") or {}).values()))
-        self.assertGreater(whole, 100)  # the 138 of the review: the estimates of the types under the whole-volume regime
+        whole = sum(1 for c in chk.values() for t, tn in (c.get("typeNotes") or {}).items() if tn["regime"] == "whole" for e in c["estimates"] if BF.vessel_type(e["p"]) == t)
+        self.assertGreater(whole, 100)  # the estimates of the types under the whole-volume regime
+        self.assertIn(f"It binds on four groups of {whole} estimates", self.text)
         size = os.path.getsize(os.path.join(DATA, "freight", "chokepoints.json"))
         # the weekly job rewrites the headline figures of the file and moves its size by a few bytes: the text gives the size it had at a release
         given = re.search(r"was 882,538 bytes and was ([\d,]+) (?:at the twelfth release|once the EIA's quarterly rows of section 24 were added to it); the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)

@@ -403,6 +403,43 @@ class Apply(unittest.TestCase):
         self.assertEqual(again["entries"], [])
 
 
+class Settle(unittest.TestCase):
+    """The ports that the module added earlier follow the lanes: their commodities are those of today, and a port that no lane names any more leaves."""
+
+    @staticmethod
+    def added(id_, code, k):
+        return asset(id_, id_.title(), code[:3], locode=code, s="portwatch-ports", url=LP.PORTWATCH_PAGE + id_, note="Position. " + LP.NOTE_TAIL, k=k)
+
+    def doc(self):
+        return with_read([asset("by-hand", "By hand", "AAA", locode="AAAAA"), self.added("beta", "BBBBB", ["urea"]), self.added("gamma", "CCCCC", ["wheat"]),
+                          self.added("delta", "DDDDD", ["wheat"]), self.added("epsilon", "EEEEE", ["wheat"])])
+
+    def test_only_the_ports_the_module_added_move_or_leave(self):
+        ports = index(("BBBBB", "Beta", "BBB", ["coal", "urea"]), ("DDDDD", "Delta", "DDD", ["wheat"]), ("EEEEE", "Epsilon", "EEE", ["a-group-with-no-page"]))
+        feats, gone, moved = LP.settle(self.doc(), ports, COMMODITIES, review())
+        self.assertEqual(gone, ["gamma"])  # no lane names CCCCC; `by-hand` has a code that no lane names either, and it stays
+        self.assertEqual(moved, [("beta", ["urea"], ["coal", "urea"])])
+        self.assertEqual([(f["properties"]["id"], f["properties"]["k"]) for f in feats],
+                         [("by-hand", ["iron-ore"]), ("beta", ["coal", "urea"]), ("delta", ["wheat"]), ("epsilon", ["wheat"]), ("anchor", ["iron-ore"])])
+
+    def test_the_text_keeps_its_format_and_a_file_that_is_in_line_keeps_its_bytes(self):
+        ports = index(("BBBBB", "Beta", "BBB", ["coal"]), ("DDDDD", "Delta", "DDD", ["wheat"]), ("EEEEE", "Epsilon", "EEE", ["wheat"]))
+        text = json.dumps({"type": "FeatureCollection", "features": self.doc()}, indent=1, ensure_ascii=False)
+        new, gone, moved = LP.settle_text(text, ports, COMMODITIES, review())
+        self.assertEqual((gone, [m[0] for m in moved]), (["gamma"], ["beta"]))
+        self.assertEqual(new, json.dumps(json.loads(new), indent=1, ensure_ascii=False))
+        self.assertEqual(LP.settle_text(new, ports, COMMODITIES, review()), (new, [], []))
+        with self.assertRaises(ValueError):
+            LP.settle_text(text + "\n", ports, COMMODITIES, review())
+
+    def test_a_port_that_leaves_frees_its_row_and_the_report_names_it(self):
+        out = io.StringIO()
+        r = plan(index(("AAAAA", "Alpha", "AAA", ["coal"])), {"AAAAA": 900})
+        LP.report(r, {"total": 1, "before": 0, "after": 1}, {"lane": 1, "before": 0, "after": 1}, review(), {"AAAAA"}, out=out, gone=["gamma"], moved=[("beta", ["urea"], ["coal"])])
+        self.assertIn("Ports added earlier that no lane names any more (taken out by --apply): gamma.", out.getvalue())
+        self.assertIn("  beta: urea -> coal", out.getvalue())
+
+
 class Coverage(unittest.TestCase):
     def test_before_does_not_count_what_the_rule_added_and_after_counts_codes_of_both_kinds(self):
         added = LP.make_feature("beta", {"code": "BBBBB", "name": "Beta", "c": "BBB", "row": table()[1]}, ["coal"], READ)
@@ -534,6 +571,11 @@ class RealLayer(unittest.TestCase):
         self.assertEqual([e["code"] for e in result["entries"] if e["class"] in ("rule", "pair", "alias")], [], "run `lane_ports.py --apply`")
         self.assertGreater(cov["after"], cov["before"])
         self.assertGreaterEqual(ctry["after"], ctry["before"])
+
+    def test_every_port_the_rule_added_is_named_by_a_lane_and_lists_the_commodities_of_its_lanes(self):
+        """Release 23: five pages (Helsinki, Thevenard, Samsun, Pointe Noire, Southampton) stood for ports that no lane names since better pages were read."""
+        _, gone, moved = LP.settle(self.feats, LP.load_index(), self.commodities, self.review)
+        self.assertEqual((gone, moved), ([], []), "run `lane_ports.py --apply`")
 
     def test_every_engine_code_of_the_layer_is_a_port_of_the_lanes_and_no_code_is_held_twice(self):
         codes = {p["id"] for p in LP.load_index()}

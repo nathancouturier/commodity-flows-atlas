@@ -7,7 +7,7 @@
  * that is there without a `released` date is a registry that lacks it: the text says `year not stated`, and the validator refuses
  * such a registry before it is published.
  */
-import type { PageRef, Route, Source } from '../types';
+import type { PageRef, PortRef, PortRole, Route, Source } from '../types';
 
 /** The part of a registry entry that names an edition. */
 export type Edition = Pick<Source, 'version' | 'released'>;
@@ -102,22 +102,41 @@ export function routeLineYear(
 }
 
 /**
- * `Port pages read in November 2026`, or null. The month is the one written into the lane file's header; the line is printed only
- * when at least one of the ports shown names a page (`s` set): when every port says "no source page yet" nothing was read for the
- * lane. `fmtMonth` writes "2026-11" as the window writes months (`monthYear` of lib/infra.ts).
+ * `Port pages read in November 2026`, or `... in November and December 2026`, or null. The month is the one written into the lane file's header, or
+ * the port's own (`read`) when its page was read in another; the line is printed only when at least one of the ports shown names a page (`s` set):
+ * nothing was read for a lane whose two ports are not known. `fmtMonth` writes "2026-11" as the window writes months (`monthYear` of lib/infra.ts).
  */
 export function portsReadLine(
   month: string | undefined,
-  refs: ReadonlyArray<{ s?: string | null } | null | undefined>,
+  refs: ReadonlyArray<{ s?: string | null; read?: string } | null | undefined>,
   fmtMonth: (m: string) => string,
 ): string | null {
-  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
-  return refs.some((p) => !!p?.s) ? `Port pages read in ${fmtMonth(month)}` : null;
+  const months = [...new Set(refs.flatMap((p) => (p?.s ? [p.read ?? month ?? ''] : [])))].filter((m) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)).sort();
+  if (!months.length) return null;
+  // the year is written once for the months of one year
+  const words = months.map((m, i) => (months[i + 1]?.slice(0, 4) === m.slice(0, 4) ? fmtMonth(m).replace(/ \d{4}$/, '') : fmtMonth(m)));
+  return `Port pages read in ${words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0]}`;
+}
+
+/** What "Port not known" at one end of a lane or pair, or at both, means for its line and its distance: one sentence for the page, or null. */
+export function unknownPortNote(load: boolean, discharge: boolean): string | null {
+  if (!load && !discharge) return null;
+  const what = load && discharge ? 'names the ports of this trade: its line starts and ends' : `names the ${load ? 'loading' : 'discharge'} port of this trade: its line ${load ? 'starts' : 'ends'}`;
+  return `No page that the atlas has read ${what} at a point on the coast, and the distance is approximate.`;
+}
+
+/**
+ * The record of a port for one end of a lane: its own page and basis in that role. A port used at both ends of the lanes of a file keeps one record
+ * for each role where they differ (`as`); the record without a role is the weaker of the two.
+ */
+export function portAs<P extends Partial<PortRef>>(p: P | null | undefined, role: PortRole): P | null | undefined {
+  const own = p?.as?.[role];
+  return own ? { ...p!, url: undefined, read: undefined, ...own } : p;
 }
 
 /**
  * Where the "Port pages read" line goes: `transit` (directly under the "Sea via" sentence) when the only page named is a transit port's,
- * `ports` (under the load and discharge rows) otherwise, so that the line is never printed under rows that both say "no source page yet"
+ * `ports` (under the load and discharge rows) otherwise, so that the line is never printed under rows that both say "Port not known"
  * while the page it dates is in the sentence above.
  */
 export function portsReadPlace(

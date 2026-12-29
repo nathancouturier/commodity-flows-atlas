@@ -36,6 +36,40 @@ class PortNames(unittest.TestCase):
         for (name, c), code in want.items():
             self.assertEqual(self.BF.find_port(name, c, "coal"), code, name)
 
+    def test_a_first_word_that_ports_share_finds_no_port(self):
+        """Mutation of December 2026: with Ras Al-Khair in the table, the nine routes of Ras Tanura started there, 103 nautical miles farther."""
+        self.assertEqual(self.BF.find_port("Ras Tanura", "SAU", "crude-oil"), "SARTA")
+        self.assertEqual(self.BF.find_port("Ras Al-Khair", "SAU", "dap"), "SARAZ")
+        self.assertEqual(self.BF.find_port("Mina al-Ahmadi", "KWT", "crude-oil"), "KWMEA")
+        self.assertIn("ras", self.BF.COMMON_FIRST_WORDS)
+
+    def test_each_hand_written_route_starts_and_ends_at_a_port_of_its_name(self):
+        """The port that the name of a route's end finds answers to that name: one holds the other, or their first words are equal and are no shared word. The ends
+        that `ROUTE_PORTS` or `PORT_CODE` set by hand are left out (they carry their reason beside them)."""
+        BF = self.BF
+        plain = lambda s: s.lower().replace("-", " ").replace("ã", "a").replace("é", "e")  # noqa: E731
+        # {name in the route: name in the table}: two spellings of one place
+        SAME = {"stabroek fpsos": "liza fpsos (stabroek)", "yeosu (yosu)": "yeosu", "zeebrugge": "zeebgrugge"}
+        n, wrong = 0, []
+        for r in BF.load("routes_def.json"):
+            k0 = (r.get("cargoes") or [None])[0]
+            g = (BF.GROUPS_OF.get(k0) or [k0])[0] if k0 else "iron-ore"
+            for i, side in enumerate(("from", "to")):
+                if BF.ROUTE_PORTS.get(r["id"], (None, None))[i] or not r[side]["ports"]:
+                    continue
+                p = r[side]["ports"][0]
+                if (p["name"], p["c"]) in BF.PORT_CODE:
+                    continue
+                n += 1
+                asked, got = plain(p["name"]), plain(BF.P.port(BF.find_port(p["name"], p["c"], g))["name"])
+                if asked in got or got in asked or SAME.get(asked) == got:
+                    continue
+                if asked.split(" ")[0] == got.split(" ")[0] and asked.split(" ")[0] not in BF.COMMON_FIRST_WORDS:
+                    continue
+                wrong.append((r["id"], side, p["name"], got))
+        self.assertGreater(n, 150)
+        self.assertEqual(wrong, [])
+
     def test_an_asset_port_takes_the_asset_position(self):
         p = self.BF.route_port("port:acu")
         self.assertEqual((p["name"], p["c"]), ("Acu", "BRA"))

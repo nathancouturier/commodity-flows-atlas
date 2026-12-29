@@ -69,6 +69,7 @@ ALIAS = {
     ("Incheon", "KOR"): "lng-import:incheon-lng",
     ("Tianjin", "CHN"): "lng-import:tianjin-sinopec-lng",
     ("Jurong", "SGP"): "lng-import:jurong-slng",
+    ("Jurong Island", "SGP"): "lng-import:jurong-slng",
     # the spellings of the trade engine's port table, which the generated routes use
     ("Pusan", "KOR"): "port:busan",
     ("Port Kelang", "MYS"): "port:port-klang",

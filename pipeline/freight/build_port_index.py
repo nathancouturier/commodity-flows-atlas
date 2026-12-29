@@ -101,7 +101,7 @@ def lane_ports(lanes_dir):
                      for pid in ([part[col]] if isinstance(part.get(col), str) else part.get(col) or [])}
             for pid in named:
                 p = d["ports"].get(pid)
-                if not p:
+                if not p or p.get("unknown"):  # an end whose port is not known is no port of the index
                     continue
                 ports.setdefault(pid, {"id": pid, "name": p["name"], "c": p["c"]})
                 tonnes[pid][d["group"]] += kt
@@ -130,6 +130,8 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=None, infra_ports=INFRA_PORTS, rou
                 if i is None or i < 0:
                     continue
                 p = d["ports"][i]
+                if p[0].startswith("?"):  # an end whose port is not known (ports.UNKNOWN_MARK) is no port of the index
+                    continue
                 ports.setdefault(p[0], {"id": p[0], "name": p[1], "c": p[2]})
                 tonnes[p[0]][d["group"]] += kt
                 n_pairs[p[0]] += 1

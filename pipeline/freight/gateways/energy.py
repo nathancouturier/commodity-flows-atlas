@@ -13,9 +13,9 @@ G = {iso3: [row, ...]}, a row being the tuple
   named in the url (CC BY-SA 4.0, read in November 2026; the note says what the page supports).
 
 Sourcing pass FE4a: the rows after "FE4a" in G give the port a page names for the cargo (crude, products, LPG) to the
-  largest ends of the worklist; a row replaces the port used before as the principal gateway. UNSOURCED_PORTS lists,
-  as "country/family/role", the ends for which no page read names the cargo at a port, and what is missing: the
-  loader's fallback applies there. A few rows sit at a landlocked end (Austria, Czechia, Hungary, Serbia) or at a
+  largest ends of the worklist; a row replaces the port used before as the principal gateway. The ends that
+  these pages left open have their rows in port_pages.py, which carry the month of their reading; an end that no page
+  names is published as "port not known". A few rows sit at a landlocked end (Austria, Czechia, Hungary, Serbia) or at a
   coast with no port (Bosnia and Herzegovina), or at a pipeline terminal of another country (Kazakhstan, Azerbaijan):
   ports.candidates() does not read TRANSIT, so a pair of two landlocked countries had no port at one end. OFFSHORE
   lists the terminals in open water, which the seaport test of ports.py cannot accept.
@@ -23,12 +23,10 @@ Sourcing pass FE4a: the rows after "FE4a" in G give the port a page names for th
 Package FE4c (23 November 2026, after the second review GE4): Trieste is no longer the Italian crude gateway (its crude is
   the Transalpine pipeline's, and no page names crude at an Italian refinery port); Batumi is no products transit port of
   Kazakhstan and Azerbaijan; Kuwait and Ecuador crude (a history and a pipeline terminus) and the Fujairah products row
-  (a bunkering hub) are gone, with their reasons in UNSOURCED_PORTS or in a comment; the Ras Lanuf page does name crude and
+  (a bunkering hub) are gone; the Ras Lanuf page does name crude and
   products. Two free public-domain sources of the EIA were read by hand: the file of company-level imports (Form EIA-814,
   2024, ports of entry: source id eia-company-imports) gives the US crude and product import ports, and the country brief
   of Taiwan gives its crude import ports (source id eia-cab). The LNG export plants of the layer that had no row have one.
-  Where no page was found for a large end (Korea, Japan, the Netherlands, Spain, Malaysia, Thailand, India products,
-  Indonesia), UNSOURCED_PORTS says which pages were read and what would settle it.
 
 TRANSIT = {iso3: {group, family or "default": (port code, source id, page read, note[, extra])}}: the foreign port
   through which a landlocked country's trade is assumed to reach the sea. A group ("coal") wins over its family, a
@@ -224,7 +222,8 @@ G = {
     ],
     "NOR": [
         ("NOHFT", "nw-europe", {"lng"}, "load", "giignl-2026", GIIGNL + "17", None),
-        ("NOMON", "nw-europe", {"crude"}, "load", "wikipedia", WP + "Mongstad", "Equinor's crude oil terminal at Mongstad stores 9.5 million barrels (the page does not say that tankers load there)"),
+        ("NOMON", "nw-europe", {"crude", "products"}, "load", "operator-reports", "https://www.equinor.com/energy/mongstad", "Equinor: the ships that call at Mongstad, more than 1,500 a year, 'deliver raw materials to the refinery and load refined products and crude oil for export'", "2026-12"),
+        ("NOMON", "nw-europe", {"crude"}, "discharge", "operator-reports", "https://www.equinor.com/energy/mongstad", "The same page: oil comes to the refinery of Mongstad by pipeline, 'while additional feedstock is delivered by ship'", "2026-12"),
     ],
     "DZA": [
         ("DZAZW", "med", {"lng"}, "load", "giignl-2026", GIIGNL + "17", None),
@@ -349,7 +348,7 @@ G = {
         ("ITCHI", "med", {"lng"}, "discharge", "wikipedia", LIST, "Adriatic LNG, offshore Porto Levante near Rovigo (nearest port: Chioggia)"),
         ("ITLIV", "med", {"lng"}, "discharge", "wikipedia", LIST, "OLT Toscana terminal, offshore Livorno"),
         ("ITSPE", "med", {"lng"}, "discharge", "wikipedia", LIST, "Panigaglia terminal, La Spezia"),
-        # No Trieste crude row: its crude is the Transalpine pipeline's (Austria, Germany, Czechia), see UNSOURCED_PORTS.
+        # No Trieste crude row: its crude is the Transalpine pipeline's (Austria, Germany, Czechia).
         # FE4d: the Wikipedia list of oil refineries names the refineries at coastal places with their capacity, in this order:
         # Priolo (ISAB) 220, Milazzo (RAM) 200, Sarroch 135, Taranto 120, Augusta (RASIOM) 100, Falconara Marittima 85 thousand
         # barrels a day. Milazzo has no searoute port and Sarroch no page that ties it to the port of Cagliari: no rows. The EIA
@@ -461,6 +460,9 @@ EU = frozenset("AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA 
 _BCR_2016 = ("Bolsa de Comercio de Rosario, 'Siete millones de tn de granos y subproductos bajan por la hidrovia a los puertos argentinos "
              "y uruguayos' (7 April 2017), figures of 2016: ")
 
+_AFRICANEWS = "https://www.africanews.com/2022/03/09/drc-cobalt-copper-cross-border-transport-nightmare/"
+_COD_TRUCKS = "Africanews (AFP), 9 March 2022: "
+
 TRANSIT = {
     "AZE": {"crude": ("TRCEY", "wikipedia", WP + "Baku%E2%80%93Tbilisi%E2%80%93Ceyhan_pipeline",
                       "The BTC pipeline runs from the Caspian to Ceyhan on the Mediterranean")},
@@ -474,7 +476,14 @@ TRANSIT = {
     "UGA": {"default": ("KEMBA", "wikipedia", _KILINDINI, "Mombasa's hinterland extends to Uganda; transit cargo for landlocked neighbours")},
     "RWA": {"default": ("KEMBA", "wikipedia", _KILINDINI, "Rail links planned from Mombasa to Uganda and Rwanda")},
     "ZMB": {"default": ("TZDAR", "wikipedia", _DAR, "Gateway for Zambian copper exports and fuel imports")},
-    "COD": {"default": ("TZDAR", "wikipedia", _DAR, "Listed among the countries the port serves")},
+    "COD": {"default": ("TZDAR", "wikipedia", _DAR, "Listed among the countries the port serves"),
+            "crude": None,  # pumped and loaded off the country's own coast on the Atlantic, near Moanda (port_pages.py)
+            "copper-refined": ("TZDAR", "trade-press", _AFRICANEWS, _COD_TRUCKS + "copper cathodes travel 'the 2,000 km or so from the mines in "
+                               "Haut-Katanga to the port of Dar es Salaam, from where the cargo will be shipped to Asia'", {"read": "2026-12"}),
+            "cobalt": ("TZDAR", "trade-press", _AFRICANEWS, _COD_TRUCKS + "a driver is on the way 'to Dar es Salaam with 35 tons of cobalt'", {"read": "2026-12"}),
+            "copper-ore": ("TZDAR", "trade-press", "https://www.nsenergybusiness.com/news/ivanhoe-mines-exports-commence-from-kamoa-kakula-copper-complex-along-lobito-atlantic-rail-corridor/",
+                           "NS Energy, release of Ivanhoe Mines, 2024: in 2023 'approximately 90% of Kamoa-Kakula's concentrates were shipped to "
+                           "international customers from the ports of Durban and Dar es Salaam'; no split is given", {"alt": {"ZADUR": None}, "read": "2026-12"})},
     "BDI": {"default": ("TZDAR", "wikipedia", _DAR, "Listed among the countries the port serves")},
     "MWI": {"default": ("TZDAR", "wikipedia", _DAR, "Gateway for Malawian tobacco exports and fuel imports")},
     "ETH": {"default": ("DJJIB", "wikipedia", WP + "Port_of_Djibouti", "Principal maritime outlet for Ethiopia's trade")},
@@ -580,9 +589,6 @@ UNSOURCED = {
 }
 
 
-# Gateways of the engine's worklist (country/family/role) for which no page read names the cargo at a port: the
-# loader's fallback applies (the port used before, "no source page yet" on the site). What is missing is stated.
-#
 # Package FE4d gave rows to the crude discharge of Indonesia, South Korea, the Netherlands, Spain, Italy, Malaysia,
 # Thailand and Japan, and to the products load of India, Malaysia and Thailand, from the refineries that the EIA country
 # briefs and the Wikipedia list of oil refineries name at coastal places (orchestrator's decision: a refinery is evidence).
@@ -601,69 +607,11 @@ UNSOURCED = {
 #              Milazzo 3,926 (package FE4c). No crude split, so it ranks no crude port; Trieste's crude is the Transalpine pipeline's
 #              (34.9 Mt in 2012 on its page, no Italian share). Milazzo (RAM, 200 thousand b/d) has no searoute port and Sarroch (135)
 #              no page that ties it to Cagliari: no rows.
-UNSOURCED_PORTS = {
-    "NLD/products/load": "FE4d: the list of oil refineries and the EIA country brief of the Netherlands (2016) name refineries, storage in Rotterdam (more than 170 million barrels at the beginning of 2014) and Amsterdam as a gasoline hub, and say nothing of exports of products at a port; the Port of Rotterdam, Europoort, Botlek, Pernis and Maasvlakte pages name no products at a port",
-    "NLD/products/discharge": "same pages as NLD/products/load: no products named at a port",
-    "KOR/products/load": "FE4d: the EIA country brief of South Korea (2023) says nothing of exports of refined products (it names petrochemicals among the exports) and no page read names a port for them; the Ulsan, Yeosu, SK Innovation, GS Caltex and HD Hyundai Oilbank pages name no port or terminal",
-    "KOR/products/discharge": "same pages as KOR/products/load: no port named",
-    "KOR/lpg/discharge": "same pages as KOR/products/load: no port named (the brief says new petrochemical facilities need more LPG and naphtha)",
-    "IND/products/discharge": "no page read names products imports at a port",
-    "IND/lpg/discharge": "Mundra Port page names liquid cargo and a liquid terminal, not LPG",
-    "USA/products/load": "Port of Houston, Houston Ship Channel, Port of Corpus Christi, Port Arthur and Texas City pages read: refineries and 'petroleum related' cargo, no refined products named at a port; the EIA file of company-level imports covers imports only, and no free statistic of exports by port was found (EIA publishes exports by PADD, not by port)",
-    "SGP/products/discharge": "Port of Singapore and Jurong Island pages read: bunkering and refining, no products import named",
-    "BRA/crude/discharge": "Port of Santos page names liquid bulk only; no page names a crude oil import port",
-    "BRA/products/load": "no page read",
-    "BRA/products/discharge": "Port of Santos page names liquid bulk only",
-    "FRA/crude/discharge": "Fos-sur-Mer and Port of Marseille pages read: oil industry, no crude oil named at a port",
-    "ESP/products/load": "same pages",
-    "ESP/products/discharge": "same pages",
-    "KWT/crude/load": "Ahmadi Governorate page: the first Kuwaiti oil export left Mina Al-Ahmadi in 1946 (history, no recent volume); Kuwait National Petroleum Company page: refineries, no port. No page names crude loading at a port today. The port used before (Mina al-Ahmadi) answers",
-    "ECU/crude/load": "Esmeraldas page: terminus of the Trans-Ecuadorian pipeline and a refinery, the port exports wood and bananas, 'the port of Balao is an important oil processing facility'; no page names tankers loading crude. The port used before (Esmeraldas) answers",
-    "IDN/products/load": "FE4d: the EIA country brief of Indonesia (2025) says nothing of exports of refined products (Indonesia imported 791,000 b/d of them in 2024, 38% from Singapore) and names no port; the products load of Indonesia stays on the port used before",
-    "IDN/lpg/discharge": "FE4d: the EIA country brief of Indonesia (2025) gives LPG as 2.2% of production and names no port; no page read names LPG at a port",
-    "ITA/products/load": "Augusta and Priolo Gargallo pages read: refineries (16 million tonnes of crude a year), no products or port role named; the EIA country brief of Italy (2017) says Italy exported about 0.6 million b/d of refined products in 2016 and names no refinery or port",
-    "ITA/products/discharge": "same pages as ITA/products/load",
-    "MYS/crude/load": "Kerteh page names the Terengganu Crude Oil Terminal but gives the town's coordinates (inland), and no searoute port lies within a few km; Labuan page says crude oil is exported, the searoute point for Labuan is inland (the EIA country brief of Malaysia, read, lists the refineries by town: Melaka, Pengerang, Port Dickson, Kerteh and Kemaman, no port)",
-    "MYS/products/discharge": "FE4d: Kuantan and Port Dickson pages read: no products named at a port; the EIA country brief of Malaysia (2024) names refineries and exports, not imports at a port",
-    "GUY/crude/load": "no page read (the Wikipedia article on the Stabroek block was not found)",
-    "SAU/products/load": "Jubail and Yanbu pages read: refineries and 'petroleum' shipping, no refined products named at a port",
-    "SAU/lpg/load": "Ras Tanura page names oil and gas exports, not LPG",
-    "KWT/products/load": "Ahmadi Governorate page names the Mina Al-Ahmadi refinery, not products at the port",
-    "QAT/products/load": "Ras Laffan and Mesaieed pages read: no products named",
-    "QAT/lpg/load": "same pages",
-    "CHN/products/load": "Port of Ningbo-Zhoushan page names a crude oil terminal and a liquid chemical berth, not products",
-    "CHN/products/discharge": "same page",
-    "CHN/lpg/discharge": "same page",
-    "DZA/crude/load": "Arzew page names LNG; Skikda page names 'a gas and oil terminal' without crude or products",
-    "DZA/products/load": "same pages",
-    "TUR/products/load": "Ceyhan page names the BTC and Kirkuk crude terminal, not products",
-    "SWE/crude/discharge": "Port of Gothenburg page names no refinery or crude",
-    "SWE/products/load": "same page",
-    "FIN/crude/discharge": "Naantali and Porvoo pages read: refineries, no crude oil named at a port",
-    "LTU/crude/discharge": "no page read",
-    "GRC/crude/discharge": "Aspropyrgos and Port of Piraeus pages read: refinery with a dock, no crude named",
-    "GRC/products/load": "same pages",
-    "PAK/crude/discharge": "no page read",
-    "PAK/products/discharge": "no page read",
-    "ZAF/products/discharge": "no page read",
-    "ZAF/crude/discharge": "no page read",
-    "AUS/crude/load": "Port Bonython (South Australia): the page says the wharf 'is used for the export of hydrocarbon products' and that the plant 'receive[s] crude oil and gas from the Cooper Basin', no crude or LPG loaded at the port; Varanus Island: 'piping oil and gas', no port; Dampier: iron ore, LNG and salt (Barrow Island: a disambiguation page). The loader's nearest seaport (Thevenard) applies",
-    "AUS/lpg/load": "same pages: Port Bonython has a gas fractionation plant, LPG is not named",
-    "AUS/crude/discharge": "no page read",
-    "CAN/crude/load": "no page read that names an Atlantic crude port (Newfoundland): the Come By Chance Refinery page (a renewable diesel refinery today) and the Placentia Bay page name no crude loading, and there is no Whiffen Head page; Vancouver stays the port used before, so Canadian crude for Europe is drawn to the Pacific coast",
-    "GTM/products/discharge": "Puerto Barrios and Santo Tomas de Castilla pages read: 'Guatemala's main Caribbean Sea port' and 'most modern cargo traffic', bananas and containers, no fuel or product named",
-    "OMN/products/load": "no page read",
-    "EGY/products/load": "no page read",
-    "EGY/products/discharge": "no page read",
-    "HKG/products/discharge": "no page read",
-    "ARE/products/discharge": "no page read",
-    "IRQ/products/load": "Al Basrah Oil Terminal page names crude only",
-}
 
 
 def transit(iso3, family):
-    """Transit row of a landlocked country for a cargo family, or None."""
+    """Transit row of a country for a cargo family, or None (also when the family is loaded off its own coast)."""
     d = TRANSIT.get(iso3)
     if not d:
         return None
-    return d.get(family) or d.get("default")
+    return d[family] if family in d else d.get("default")

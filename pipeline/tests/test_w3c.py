@@ -61,7 +61,8 @@ class C3PortsChosenByARule(unittest.TestCase):
 
     def test_the_two_lanes_of_the_review(self):
         wheat = {x["id"]: x for x in load("data", "freight", "lanes", "wheat.json")["lanes"]}["wheat:FRA-NLD"]
-        scrap = {x["id"]: x for x in load("data", "freight", "lanes", "ferrous-scrap.json")["lanes"]}["ferrous-scrap:USA-TUR"]
+        # the second lane of the review, United States to Turkey, has a measured port of loading since December 2026: the scrap of Germany takes its place
+        scrap = {x["id"]: x for x in load("data", "freight", "lanes", "ferrous-scrap.json")["lanes"]}["ferrous-scrap:DEU-TUR"]
         for lane in (wheat, scrap):
             self.assertEqual((lane["portBasis"], lane.get("portRule")), ("open", True), lane["id"])
 

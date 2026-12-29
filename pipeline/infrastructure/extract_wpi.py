@@ -536,7 +536,7 @@ def extract(raw_path, ports, countries, review, prev_csv=None, prev_meta=None, a
     counts = {"sure_code": sum(1 for r in out if r["by"] == "code"), "sure_name": sum(1 for r in out if r["by"] == "name"),
               "sure_review": sum(1 for r in out if r["by"] == "review"),
               "doubtful": sum(1 for m in matches if m["grade"] == "doubtful"), "none": sum(1 for m in matches if m["grade"] == "none"),
-              "ports": len(matches)}
+              "pending": 0, "ports": len(matches)}
     kept = max((m for m in matches if m.get("by") == "code"), key=lambda m: m["d"], default=None)
     refused = min((m for m in matches if m.get("far_code")), key=lambda m: m["d"], default=None)
     basis = {"code_km": "the farthest code match kept and the nearest code match refused for its distance",
@@ -561,12 +561,53 @@ def extract(raw_path, ports, countries, review, prev_csv=None, prev_meta=None, a
                          {"action": "hold", "why": e["why"]}) for pid, e in sorted(review.items()) if e["action"] == "hold" or pid in why_of},
         "doubtful": doubtful,
         "none": [{"id": m["id"], "reason": "; ".join(m["reasons"])} for m in matches if m["grade"] == "none"],
+        "pending": [],
         "held_vessel": held,
         "columns_used": COLUMNS, "published": len(out),
     }
     report.append("sure by code {sure_code}, by name {sure_name}, by review {sure_review}; doubtful {doubtful}; none {none}".format(**counts))
     report.append(f"maximum vessel held back for {len(held)} group(s) of {len({h['id'] for h in held})} port(s)")
     return write_csv_text(out), meta, report
+
+
+def settle(ports, csv_text, meta):
+    """The two cache files in line with the ports of the atlas when the raw file is not here: (csv text, meta, report lines), the same texts and no line when
+    they are already. The rows and the marks of a port that left the atlas go, and a port added since the file was read goes in `pending`: it was not looked for,
+    which is not the same as not found. Nothing is matched and no figure changes; the next run with the raw file grades every port and empties `pending`."""
+    ids = [p["id"] for p in ports]
+    have = set(ids)
+    rows = read_cache_csv(csv_text)
+    graded = {r["port"] for r in rows} | {d["id"] for d in meta["doubtful"]} | {d["id"] for d in meta["none"]}
+    gone, pending = sorted(graded - have), sorted(have - graded)
+    if not gone and pending == meta.get("pending", []):
+        return csv_text, meta, []
+    basis = {e["id"] for e in (meta["rule_basis"]["farthest_kept"], meta["rule_basis"]["nearest_refused"]) if e}
+    if basis & set(gone):
+        raise Stop(f"{', '.join(sorted(basis & set(gone)))} left the atlas and is a measure of the rule: the raw file is needed")
+    rows = [r for r in rows if r["port"] in have]
+    keep = lambda key: [d for d in meta[key] if d["id"] in have]  # noqa: E731
+    count = lambda by: sum(1 for r in rows if r["by"] == by)  # noqa: E731
+    out = {}
+    for k, v in meta.items():
+        if k == "pending":
+            continue
+        out[k] = keep(k) if k in ("doubtful", "none", "held_vessel") else v
+        if k == "none":
+            out["pending"] = pending
+    out["counts"] = {"sure_code": count("code"), "sure_name": count("name"), "sure_review": count("review"), "doubtful": len(out["doubtful"]),
+                     "none": len(out["none"]), "pending": len(pending), "ports": len(ids)}
+    out["published"] = len(rows)
+    return write_csv_text(rows), out, [f"{len(gone)} port(s) left the atlas ({', '.join(gone) or 'none'}), {len(pending)} not looked for yet; no port was matched"]
+
+
+def write_both(csv_text, meta):
+    """Both files or none: written beside and moved into place together."""
+    tmp = [(PORTS_CSV + ".tmp", csv_text), (META + ".tmp", meta_text(meta))]
+    for path, text in tmp:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    for path, _ in tmp:
+        os.replace(path, path[:-4])
 
 
 def meta_text(meta):
@@ -578,7 +619,18 @@ def main(argv=None):
     ap.add_argument("--accept", action="store_true", help="write although a guard on the size of the change stopped the run")
     args = ap.parse_args(argv)
     if not os.path.exists(RAW):
-        print(f"extract_wpi: {os.path.relpath(RAW, ROOT)} is not here; the cache stays as it is")
+        with open(PORTS_CSV, encoding="utf-8", newline="") as f:
+            csv_text = f.read()
+        with open(META, encoding="utf-8") as f:
+            meta = json.load(f)
+        try:
+            csv_text, meta, report = settle(atlas_ports(), csv_text, meta)
+        except Stop as e:
+            print(f"extract_wpi: {e}\nextract_wpi: the cache stays as it is", file=sys.stderr)
+            return 1
+        if report:
+            write_both(csv_text, meta)
+        print(f"extract_wpi: {os.path.relpath(RAW, ROOT)} is not here; " + (report[0] if report else "the cache stays as it is"))
         return 0
     prev_csv = prev_meta = None
     if os.path.exists(PORTS_CSV):
@@ -594,13 +646,7 @@ def main(argv=None):
     except Stop as e:
         print(f"extract_wpi: {e}\nextract_wpi: the table was not replaced", file=sys.stderr)
         return 1
-    # both files or none: written beside and moved into place together
-    tmp = [(PORTS_CSV + ".tmp", csv_text), (META + ".tmp", meta_text(meta))]
-    for path, text in tmp:
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
-    for path, _ in tmp:
-        os.replace(path, path[:-4])
+    write_both(csv_text, meta)
     print("\n".join("extract_wpi: " + line for line in report))
     return 0
 

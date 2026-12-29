@@ -77,12 +77,13 @@
   }
  },
  "counts": {
-  "sure_code": 183,
+  "sure_code": 178,
   "sure_name": 22,
   "sure_review": 5,
   "doubtful": 42,
   "none": 21,
-  "ports": 273
+  "pending": 23,
+  "ports": 291
  },
  "review": {
   "aqaba": {
@@ -598,6 +599,31 @@
    "reason": "no row of the file by code, by name or by position"
   }
  ],
+ "pending": [
+  "aliaga",
+  "bejaia",
+  "burgas",
+  "campha",
+  "dung-quat",
+  "duqm",
+  "el-dekheila",
+  "eregli",
+  "ghent",
+  "gijon",
+  "kimanis",
+  "la-pampilla",
+  "lumut",
+  "madre-de-deus",
+  "mohammedia",
+  "oita",
+  "quintero",
+  "sitra",
+  "skoldvik-kilpilahti",
+  "tuxpan",
+  "villanueva",
+  "zhoushan",
+  "zonguldak-eren-port"
+ ],
  "held_vessel": [
   {
    "id": "tema",
@@ -665,5 +691,5 @@
   "Pilotage - Compulsory",
   "Entrance Restriction - Tide"
  ],
- "published": 210
+ "published": 205
 }

@@ -116,6 +116,21 @@ RELEASED_ESTIMATES = {
 }
 
 
+# the estimates of the released site that left with the ports read again in December 2026, each with the port that explains it: what remains of the group is
+# under the floor of the estimates (1 Mt, or 2% of the group)
+MOVED_ESTIMATES = {
+    ("bosphorus", "alumina"): "the alumina of Russia lands at Vanino, on the Pacific, or in the Gulf of Finland, not at Novorossiysk",
+    ("suez", "alumina"): "the same alumina, from Indonesia and India",
+    ("lombok", "alumina"): "the same alumina, from Indonesia",
+    ("sunda", "alumina"): "the same alumina, from Indonesia",
+    ("bosphorus", "bauxite"): "the bauxite of Turkey loads at Gulluk, on the Aegean, not at Samsun",
+    ("cape-good-hope", "copper-ore"): "the copper concentrate of Brazil loads at Itaqui, not at Santos: the way to China goes through the Panama Canal",
+    ("hormuz", "coal"): "the coal of the United Arab Emirates lands at Fujairah, outside the strait",
+    ("korea-strait", "nickel-ore"): "the nickel ore of New Caledonia lands at Gwangyang, not at Pohang",
+    ("panama", "cotton"): "the cotton of the United States for China and Vietnam loads at Los Angeles, in the customs record",
+}
+
+
 class B1CapAgainstPortWatch(unittest.TestCase):
     def test_every_estimate_of_the_released_site_is_still_published(self):
         """GNC3.1: three estimates of the released site (Bosphorus DAP, urea, potash) had gone with no trace because the new dry-bulk groups
@@ -123,7 +138,7 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         want = {(cp, g) for cp, gs in RELEASED_ESTIMATES.items() for g in gs.split()}
         self.assertEqual(len(want), 599)
         have = {(c["id"], e["p"]) for c in load(DATA, "freight", "chokepoints.json") for e in c.get("estimates") or []}
-        self.assertEqual(sorted(want - have), [])
+        self.assertEqual(sorted(want - have), sorted(MOVED_ESTIMATES))
         # the five that vanished or lost more than half of their "up to" figure
         chk = {c["id"]: {e["p"]: e for e in c.get("estimates") or []} for c in load(DATA, "freight", "chokepoints.json")}
         for g in ("dap", "urea", "potash"):
@@ -173,8 +188,10 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         self.assertGreater(seen["whole"], 50)
         self.assertGreater(seen["none"], 50)
 
-    def test_the_twelve_passages_and_types_above_the_threshold(self):
-        """The passages and vessel types above PW_NEAR of PortWatch's volume in the files, and the regime of each."""
+    def test_the_passages_and_types_above_the_threshold(self):
+        """The passages and vessel types above PW_NEAR of PortWatch's volume in the files, and the regime of each. The ports read again in December 2026
+        took the tankers of Hormuz and of Panama under the threshold and the dry bulk of Panama above it (the soybeans and the sorghum of the United
+        States for China load on the Gulf coast in the customs records)."""
         import build_freight as BF
         alerts = load(DATA, "freight", "alerts.json")
         chk = {c["id"]: c for c in load(DATA, "freight", "chokepoints.json")}
@@ -186,8 +203,8 @@ class B1CapAgainstPortWatch(unittest.TestCase):
                     got[(r["chokepoint"], r["type"])] = BF.cap_regime(r["value"], r["reference"], BF.alert_reason(alerts, r["chokepoint"], r["year"]))
         self.assertEqual(got, {("bab-el-mandeb", "dry"): "none", ("suez", "dry"): "none", ("bab-el-mandeb", "tanker"): "none",
                                ("suez", "tanker"): "none", ("bab-el-mandeb", "cargo"): "none", ("gibraltar", "dry"): "whole",
-                               ("bosphorus", "dry"): "whole", ("torres", "tanker"): "whole", ("panama", "tanker"): "whole",
-                               ("makassar", "dry"): "whole", ("hormuz", "tanker"): "whole", ("lombok", "dry"): "whole"})
+                               ("bosphorus", "dry"): "whole", ("torres", "tanker"): "whole", ("panama", "dry"): "whole",
+                               ("makassar", "dry"): "whole", ("lombok", "dry"): "whole"})
 
     def test_the_four_released_estimates_that_exceeded_their_ship_type(self):
         """FNCB published Lombok and Makassar iron ore and Torres LNG and refined products above PortWatch's whole volume of the ship type."""
@@ -201,8 +218,12 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         self.assertEqual(chk["makassar"]["iron-ore"]["mt"][1], whole[("makassar", "dry")])
         self.assertEqual(chk["torres"]["lng"]["mt"][1], whole[("torres", "tanker")])
         self.assertEqual(chk["torres"]["refined-products"]["mt"][1], whole[("torres", "tanker")])
-        self.assertEqual(chk["hormuz"]["crude-oil"]["mt"][1], 750.7)  # not touched by the whole-volume cap (it is under 915 Mt)
-        self.assertEqual(chk["panama"]["crude-oil"]["mt"][1], 43.8)
+        # the tankers of Hormuz and of Panama are at most 85% of PortWatch's volume since the ports of December 2026: the cap is by subtraction there, and the
+        # note gives the figure without it (750.7 and 43.8 Mt, the figures of the twenty-second release)
+        self.assertEqual(chk["hormuz"]["crude-oil"]["mt"][1], 663.1)
+        self.assertIn("without the cap, 751 Mt", chk["hormuz"]["crude-oil"]["hi"]["n"])
+        self.assertEqual(chk["panama"]["crude-oil"]["mt"][1], 20.3)
+        self.assertIn("without the cap, 43.8 Mt", chk["panama"]["crude-oil"]["hi"]["n"])
         self.assertIn("capped at IMF PortWatch's estimate", chk["lombok"]["iron-ore"]["hi"]["n"])
         self.assertNotIn("other", chk["lombok"]["iron-ore"]["hi"]["n"].split("without the cap")[0])
 
@@ -345,15 +366,16 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         self.assertIn("A diversion", n)
 
     def test_the_published_notes_of_the_passages_above_portwatch(self):
-        """Bosphorus and Gibraltar (dry bulk, above PortWatch's volume, no alert) say probably overstate; Suez and Bab el-Mandeb keep the
-        Red Sea wording."""
+        """Panama (dry bulk, above PortWatch's volume, no alert) says probably overstate; Gibraltar, close to it, says may overstate; Suez and
+        Bab el-Mandeb keep the Red Sea wording."""
         chk = {c["id"]: c for c in load(DATA, "freight", "chokepoints.json")}
-        for cp in ("bosphorus", "gibraltar"):
+        for cp, cmp in (("panama", "above"), ("gibraltar", "near")):
             note = chk[cp]["typeNotes"]["dry"]
-            self.assertEqual((note["cmp"], note["regime"]), ("above", "whole"), cp)
-            self.assertIn("with no alert that explains it", note["n"], cp)
+            self.assertEqual((note["cmp"], note["regime"]), (cmp, "whole"), cp)
+            self.assertEqual("with no alert that explains it" in note["n"], cmp == "above", cp)
+            self.assertIn("probably overstate the passage" if cmp == "above" else "may overstate the passage", note["line"], cp)
             self.assertNotIn("tonnage of the normal route", note["n"], cp)
-            self.assertGreater(note["low"], note["ref"], cp)  # the atlas's own sum is above PortWatch's volume: it is a flag, not a bound
+            self.assertEqual(note["low"] > note["ref"], cmp == "above", cp)  # above PortWatch's volume, the atlas's own sum is a flag, not a bound
             # the line of the page is short and carries the comparison; no estimate repeats it (GV6D.1)
             self.assertLess(len(note["line"]), 220, cp)
             for e in chk[cp]["estimates"]:

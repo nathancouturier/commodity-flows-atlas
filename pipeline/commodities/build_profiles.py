@@ -76,6 +76,7 @@ PASSAGE_MIN_KT = 1000  # or 1 Mt (build_freight.py EST_MIN_MT)
 PORT_SHARE_NOTE = ("The percentage after a port is the share of the seaborne tonnes that the atlas allocates to that typical port by its rules, "
                    "one port for each recorded pair: an allocation, not a count of what the port handles.")
 PORTS = 3
+BASIS_UNKNOWN = "port not known"  # ports.BASIS_UNKNOWN: no page read names the port of these tonnes
 # the EU27 aggregate of USDA PSD and its member states (the same list as web/src/map/modules/choropleth.ts EU27)
 EU27 = ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU",
         "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
@@ -906,9 +907,15 @@ def main():
                     unrouted = sea - float(routed["kt"].sum())
                     if unrouted >= 0.5:
                         x["unrouted"] = round(unrouted / sea, 4)
-                    by_port = routed.groupby(port_col)["kt"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable")
+                    # the ends whose port is not known (an id that starts with "?", ports.UNKNOWN_MARK) are one row, whatever the point the line is drawn to
+                    unknown = [i for i, pr in enumerate(ports) if pr[0].startswith("?")]
+                    at_port = routed[port_col].where(~routed[port_col].isin(unknown), -1)
+                    by_port = routed.groupby(at_port)["kt"].sum().sort_index(kind="stable").sort_values(ascending=False, kind="stable")
                     pl = []
                     for pi, v in by_port.head(PORTS).items():
+                        if pi < 0:
+                            pl.append({"name": ports[unknown[0]][1], "c": "", "share": round(float(v) / sea, 4), "basis": BASIS_UNKNOWN})
+                            continue
                         pr = ports[int(pi)]
                         bi = pr[5] if port_col == "dis" and len(pr) > 5 else pr[4]
                         pl.append({"name": pr[1], "c": pr[2], "share": round(float(v) / sea, 4),

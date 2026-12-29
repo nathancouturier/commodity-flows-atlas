@@ -172,9 +172,10 @@ class Shares(unittest.TestCase):
         print("\nC05: low over PortWatch 2024 (dry, tanker):", out)
         # The Korea Strait has a lower floor: cargo from the Americas for northern China can go south of Japan
         # (routing.ROUTE_AROUND), and South Korean crude has refinery ports on both sides of the strait, so both are
-        # "may cross" pairs and leave the "at least" figure.
-        floor = {"korea-strait": 0.3}
-        bad = {c: v for c, v in out.items() if not all(floor.get(c, 0.4) <= x <= 1.1 for x in v)}
+        # "may cross" pairs and leave the "at least" figure. Since December 2026 so do the iron ore and the coal of South Korea, whose
+        # pages name two ports, Pohang on the one side and Gwangyang on the other: the dry bulk that has to cross falls to 15%.
+        floor = {"korea-strait": (0.1, 0.3)}
+        bad = {c: v for c, v in out.items() if not all(f <= x <= 1.1 for f, x in zip(floor.get(c, (0.4, 0.4)), v))}
         self.assertEqual(bad, {})
 
     def test_C06_k9_within_best_year(self):
@@ -360,7 +361,9 @@ class Shares(unittest.TestCase):
                 self.assertLessEqual(e["mt"][1], room + 0.15, (c["id"], e["p"], room))
                 if "hi" in e and "capped" in e["hi"]["n"]:
                     n += 1
-                    self.assertAlmostEqual(e["mt"][1], room, delta=0.15, msg=(c["id"], e["p"]))
+                    # the figure never reads above the cap that its note prints: a cap of 1,169 Mt would read 1,170 with three digits, so the file
+                    # keeps the largest figure that reads 1,160 (build_freight.chokepoint_shares)
+                    self.assertAlmostEqual(e["mt"][1], room, delta=0.15 if room < 1000 else 5.0, msg=(c["id"], e["p"]))
         print(f"\nGE6.8: {n} capped upper figures")
 
     def test_GE6_10_split_lane_files(self):

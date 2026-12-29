@@ -242,18 +242,20 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(VR.classes(g, "NOR", "USA", 0.1e6, 3500), ["container", "handysize"], g)
 
     def test_the_ports_are_the_engines_own_fall_backs(self):
-        """No port was attached to these cargoes: coke takes only a row that names it, the box rows of scrap, pig iron, DRI and the ferro-alloys are the
-        general port of the country (Turkey's scrap goes to Izmir, not to the Black Sea)."""
+        """Coke takes only a row that names it, and where no page names the port of scrap, pig iron, DRI or a ferro-alloy the general port of the country answers.
+        No page was read for these cargoes before the twenty-third release (but for Turkey): a row that names one of them carries the month of that reading."""
         self.assertIn("coke", ports.OWN_FAMILY)
         for g in ("ferrous-scrap", "pig-iron", "dri", "ferro-chromium", "ferro-manganese", "silico-manganese", "ferro-silicon"):
             self.assertIn(g, ports.BOX_GENERAL)
         for iso, rows in ports.G.items():
             for r in rows:
-                if iso == "TUR" and r.code in ("TRERE", "TRISK"):
+                if iso == "TUR" and r.code in ("TRERE", "TRISK") and r.read != "2026-12":
                     # FNCA (review GNC3.2): the two steel works of Turkey, named by the Erdemir page, are rows of the three steel-input groups only
                     self.assertEqual(set(r.families), {"ferrous-scrap", "pig-iron", "dri"}, r)
                     continue
-                self.assertFalse(r.families & set(NEW), r)
+                if r.families & set(NEW):
+                    self.assertEqual(r.read, "2026-12", r)
+                    self.assertTrue(r.src and r.url, r)
 
     def test_the_vessel_type_of_the_chokepoint_estimates(self):
         import build_freight as BF

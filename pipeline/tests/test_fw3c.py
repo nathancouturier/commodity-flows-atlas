@@ -146,6 +146,8 @@ class CensusRegistry(unittest.TestCase):
                 for k, x in v.items():
                     if k == "s" and x == "census-exports":
                         own.append(where)
+                    elif k == "wSrc":
+                        continue  # the statistic behind the shares of the ports of a lane, which the page cites and no file offered for download holds
                     else:
                         walk(x, f"{where}.{k}")
             elif isinstance(v, list):

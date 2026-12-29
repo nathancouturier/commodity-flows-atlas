@@ -32,7 +32,7 @@ MANUAL = {
     "IDMOR": ("Morowali (IMIP)", "IDN", 122.13, -2.83),
     "IDWED": ("Weda Bay", "IDN", 127.97, 0.45),
     "OMDQM": ("Duqm", "OMN", 57.7, 19.66),
-    "GYGEO": ("Liza FPSOs (Stabroek)", "GUY", -57.0, 8.0),
+    "GYLIZ": ("Liza FPSOs (Stabroek)", "GUY", -57.0, 8.0),
     "SAJIZ": ("Jizan", "SAU", 42.56, 16.89),
     "GNMOR": ("Morebaya (Simandou)", "GIN", -13.4, 9.2),
     "USLCH": ("Lake Charles / Cameron", "USA", -93.33, 29.78),
@@ -59,8 +59,16 @@ MANUAL = {
 _SR_ISO = {}
 
 
+# An end of a pair for which no page names a port (basis "port used before" or "nearest seaport"). The engine still needs a point to draw the line to and to
+# count the distance from, but the atlas names no port there: the point is published under this mark and its code, with this name (METHODOLOGY section 3).
+UNKNOWN_MARK = "?"
+UNKNOWN_NAME = "Port not known"
+
+
 def port(code):
     """Return {id, name, c, at} for a port code."""
+    if code.startswith(UNKNOWN_MARK):
+        return {**port(code[1:]), "id": code, "name": UNKNOWN_NAME}
     if code in MANUAL:
         n, c, x, y = MANUAL[code]
         return {"id": code, "name": RENAME.get(code, n), "c": c, "at": [x, y]}
@@ -125,7 +133,7 @@ P = {
     "ZMB": {"any": "TZDAR"},
     "COD": {"any": "TZDAR"},
     "BLR": {"fert": "RUULU"},
-    "GUY": {"any": "GYGEO"},
+    "GUY": {"any": "GYLIZ"},
     "ECU": {"any": "ECESM"},
     "VEN": {"any": "VEPJO"},
     "TTO": {"any": "TTPTF"},
@@ -216,10 +224,12 @@ ENERGY_SEGMENTS = ("crude", "products", "lpg", "lng")
 # ------------------------------------------------------------------ the new tables
 # pipeline/freight/gateways/{food,coasts,energy}.py each expose G = {iso3: [row, ...]} with plain tuples
 #   (code, zone, families, role, src, url, note)
-# and, optionally, an eighth element "plant": the page names the plant that the port serves, not the cargo (BASIS_PLANT), plus, optionally, MANUAL_EXTRA (ports missing from searoute, same shape as MANUAL), RENAME (display names),
+# and, optionally, after the note, "plant": the page names the plant that the port serves, not the cargo (BASIS_PLANT), and the month its page was read
+# ("2026-12") when it is not PORTS_READ, plus, optionally, MANUAL_EXTRA (ports missing from searoute, same shape as MANUAL), RENAME (display names),
 # ZONES / ZONE_OCEAN (coasts only), COAST_RULES (coasts only) and TRANSIT (energy only).
 # A module that does not exist yet is skipped; a module that exists is loaded strictly.
 import importlib  # noqa: E402
+import re  # noqa: E402
 import sys  # noqa: E402
 from collections import namedtuple  # noqa: E402
 
@@ -227,16 +237,18 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-Gw = namedtuple("Gw", "code zone families role src url note basis", defaults=(None,))
+Gw = namedtuple("Gw", "code zone families role src url note basis read", defaults=(None, None))
 Option = namedtuple("Option", "load discharge w")
 Assignment = namedtuple("Assignment", "main options basis rule", defaults=(None,))
 ROLES = ("load", "discharge", "both")
-MODULES = ("food", "coasts", "energy")  # merge order: for one country, rows of food come first, then coasts, then energy
-# The month the pages named in the gateway tables were read: the three modules state it themselves (food.py and coasts.py "each
+MODULES = ("food", "coasts", "energy", "sourced", "port_pages", "us_districts")  # merge order: for one country, rows of food come first, then coasts, and so on
+DISTRICTS = {}  # (cargo group, customs district of the United States) -> the Gw of the port its shipments load at (gateways/us_districts.py): see measured_loads()
+RULE_ROWS = {}  # iso3 -> the rows ("rows") of the coast rules of the country: a port that a page names for some partners only, no candidate of the others
+# The month the pages named in the gateway tables were read: the modules state it themselves (food.py and coasts.py "each
 # page was read on 22 November 2026", the passes of 23 and 24 November in coasts.py and food.py, energy.py "read in November 2026").
-# It is written into the header of every lane file (`portsRead`) and printed once, never per port. A row whose page was read at
-# another date would have to carry its own date; none does. Change it by hand when the pages are read again, with the modules'
-# statements, then run build_lanes.py (docs/UPDATING.md).
+# It is written into the header of every lane file (`portsRead`) and printed once. A row whose page was read in another month carries that
+# month after its note, and the port entry of the lane file has it (`read`). Change the constant by hand when the pages are read again, with the
+# modules' statements, then run build_lanes.py (docs/UPDATING.md).
 PORTS_READ = "2026-11"
 
 G = {}          # iso3 -> [Gw]
@@ -251,17 +263,21 @@ def _gw(row):
     if isinstance(row, Gw):
         return row
     if isinstance(row, dict):
-        row = (row["code"], row.get("zone"), row["families"], row["role"], row.get("src"), row.get("url"), row.get("note"), row.get("basis"))
-    code, zone, fams, role, src, url, note, *kind = row
+        row = (row["code"], row.get("zone"), row["families"], row["role"], row.get("src"), row.get("url"), row.get("note"), row.get("basis"), row.get("read"))
+    code, zone, fams, role, src, url, note, *more = row
     fams = frozenset([fams] if isinstance(fams, str) else fams)
-    if kind and kind[0] not in (None, "plant"):
-        raise ValueError(f"gateway row {code}: the eighth element is 'plant' or nothing, not {kind[0]!r}")
-    return Gw(code, zone, fams, role, src, url, note, BASIS_PLANT if kind and kind[0] == "plant" else None)
+    more = [x for x in more if x is not None]
+    read = [x for x in more if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", x)]
+    if len(read) > 1 or any(x != "plant" and x not in read for x in more):
+        raise ValueError(f"gateway row {code}: after the note come 'plant' and a month (YYYY-MM), or nothing, not {more!r}")
+    return Gw(code, zone, fams, role, src, url, note, BASIS_PLANT if "plant" in more else None, read[0] if read else None)
 
 
 def load_modules(names=MODULES):
     """Merge the data modules into the module-level tables. Returns the names that were loaded."""
     g, zones, zocean, rules, transit, rename, loaded = {}, {}, {}, [], {}, {}, []
+    DISTRICTS.clear()
+    RULE_ROWS.clear()
     for name in names:
         try:
             mod = importlib.import_module("gateways." + name)
@@ -287,6 +303,9 @@ def load_modules(names=MODULES):
         rules.extend(getattr(mod, "COAST_RULES", []))
         transit.update(getattr(mod, "TRANSIT", {}))
         rename.update(getattr(mod, "RENAME", {}))
+        DISTRICTS.update({k: _gw(row) for k, row in getattr(mod, "DISTRICTS", {}).items()})
+    for rule in rules:
+        RULE_ROWS.setdefault(rule["country"], []).extend(_gw(row) for row in rule.get("rows", ()))
     G.clear()
     G.update(g)
     ZONES.clear()
@@ -306,20 +325,22 @@ _caches = {}
 
 
 def _known(code):
-    return code in MANUAL or code in _sr
+    return code in MANUAL or code in _sr or (code.startswith(UNKNOWN_MARK) and _known(code[1:]))
 
 
 def transit_for(iso3, family, group=None, other=None):
     """The TRANSIT row of a country for a cargo, or None: the row of the group itself first ("soymeal"), then of its
     family ("fert"), then the "default" row. A row (code, source id, url, note[, extra]) may carry in `extra` the
-    partners it holds for ("to": the page names those buyers only; another partner gets no row) and other ports that
-    are an open choice for some partners ("alt": {code: partners}). The key the row was found under is added at the end
+    partners it holds for ("to": the page names those buyers only; another partner gets no row), other ports that
+    are an open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
     of the returned tuple: (code, source id, url, note, extra, key)."""
     rows = TRANSIT.get(iso3) or {}
     key = group if group in rows else family if family in rows else "default" if "default" in rows else None
     if key is None:
         return None
     row = rows[key]
+    if row is None:  # the country loads this cargo off its own coast: its own gateway rows answer
+        return None
     extra = row[4] if len(row) > 4 else {}
     if other is not None and extra.get("to") is not None and other not in extra["to"]:
         return None
@@ -356,6 +377,10 @@ BASIS_GENERAL = "general port of the country"
 BASIS_LEGACY = "port used before, no page read"
 BASIS_NEAREST = "nearest seaport"
 BASES = (BASIS_PAGE, BASIS_OTHER, BASIS_PLANT, BASIS_GENERAL, BASIS_LEGACY, BASIS_NEAREST)  # strongest first
+# The last two name no page: the end is published as "port not known" (public_code), and these are the bases the lane and pairs files carry.
+BASIS_UNKNOWN = "port not known"
+UNSOURCED = (BASIS_LEGACY, BASIS_NEAREST)
+PUBLIC_BASES = (BASIS_PAGE, BASIS_OTHER, BASIS_PLANT, BASIS_GENERAL, BASIS_UNKNOWN)
 
 # Segments that may fall back on the country's general-cargo ("box") row: food, fertiliser, metals, general cargo.
 GENERAL_SEGMENTS = {"grain", "vegoil", "fert", "box"}
@@ -370,11 +395,12 @@ BOX_GENERAL = frozenset({"lead-metal", "zinc-metal", "tin-metal", "tin-ore", "co
 GENERAL_BASIS = BOX_GENERAL | {"sunflower-oil", "rapeseed-oil"}
 
 # Oil, gas and ore terminals that the audit found carrying other cargo (plan 2.4, test G01; C-020 for Tubarao and
-# Saldanha Bay): the legacy table and the nearest-port search may give them only for the cargo they serve.
+# Saldanha Bay): the legacy table and the nearest-port search may give them only for the cargo they serve. Corpus Christi also loads
+# sorghum: a page names it (gateways/us_districts.py).
 _OIL_GAS = {"crude", "products", "lpg", "lng"}
 TERMINALS = {
     "SARTA": _OIL_GAS, "IQBOT": _OIL_GAS, "NGBON": _OIL_GAS, "DZAZW": _OIL_GAS, "TRCEY": _OIL_GAS,
-    "IDBPN": _OIL_GAS, "USCRP": _OIL_GAS, "AUPHE": {"iron-ore"}, "BRTUB": {"iron-ore"}, "ZASDB": {"iron-ore"},
+    "IDBPN": _OIL_GAS, "USCRP": _OIL_GAS | {"sorghum"}, "AUPHE": {"iron-ore"}, "BRTUB": {"iron-ore"}, "ZASDB": {"iron-ore"},
 }
 
 
@@ -401,14 +427,19 @@ def _box_rows(iso3, role=None):
     return [r for r in G.get(iso3, ()) if _known(r.code) and "box" in r.families and (role is None or r.role in (role, "both"))]
 
 
+def _main_rows(iso3):
+    """The rows of the family "general": a page calls the port the main or the only port of its country, and names no cargo (gateways/port_pages.py)."""
+    return [r for r in G.get(iso3, ()) if _known(r.code) and "general" in r.families]
+
+
 def candidates(iso3, group, role=None):
     """Candidate gateways of one end, principal first, as [(code, zone, basis)].
 
     A cargo family is on a row only when the cited page names the cargo, and when no row matches the loader never
     invents a port. In order: (1) the rows of the family in the role, then in the other role (a page that names
     the cargo names a port for it, whatever the direction, with its own basis; not for oil and gas terminals); (2) the legacy table's
-    own entry for the family, then for food, fertiliser, metals and general cargo the country's general-cargo row;
-    (3) the rest of the legacy chain (its "any" entry); (4) the nearest real seaport of the country. The legacy
+    own entry for the family, then for food, fertiliser, metals and general cargo the country's general-cargo row, or the port that
+    a page calls the main one of the country; (3) the rest of the legacy chain (its "any" entry); (4) the nearest real seaport of the country. The legacy
     table never answers with an oil, gas or ore terminal of another cargo (TERMINALS). Each candidate carries its
     basis (BASES)."""
     key = ("cand", iso3, group, role)
@@ -438,9 +469,11 @@ def candidates(iso3, group, role=None):
         # a country is its export port (Vancouver for Canadian potash), not where it takes ammonia or phosphoric acid in (FNCF, review GV6A.5).
         code = (LEGACY_P.get(iso3) or {}).get(segment(group))
         if code and _known(code) and _serves(code, group):
-            out.append((code, zone_of(code), BASIS_LEGACY))
+            # a page may call that same port the general port of the country: then it is named, with that basis
+            paged = segment(group) in GENERAL_SEGMENTS and any(r.code == code for r in _box_rows(iso3, role) or _box_rows(iso3) or _main_rows(iso3))
+            out.append((code, zone_of(code), BASIS_GENERAL if paged else BASIS_LEGACY))
     if not out and segment(group) in GENERAL_SEGMENTS:
-        add(_box_rows(iso3, role) or _box_rows(iso3), BASIS_GENERAL)
+        add(_box_rows(iso3, role) or _box_rows(iso3) or _main_rows(iso3), BASIS_GENERAL)
     if not out:
         code = _legacy_port(iso3, group)
         if code:
@@ -453,9 +486,22 @@ def candidates(iso3, group, role=None):
     return out
 
 
+def _own_row(iso3, group, role, code):
+    """The row of a port that is no candidate of the country for every partner, or None: the loading port that a customs district of the United States
+    gives (DISTRICTS), or the port that a coast rule names for some partners with its page (RULE_ROWS)."""
+    if iso3 == "USA" and role == "load":
+        hit = next((r for (g, _), r in DISTRICTS.items() if g == group and r.code == code), None)
+        if hit:
+            return hit
+    return next((r for r in RULE_ROWS.get(iso3, ()) if r.code == code and r.role in (role, "both") and set(_fams(group)) & r.families), None)
+
+
 def basis_of(iso3, group, role, code):
     """Basis of a gateway code at one end of a pair (one of BASES), for the lane builder to publish next to the port.
     A port chosen by a coast rule that is not among the candidates is a legacy choice of the rule (RUS_PORTS)."""
+    row = _own_row(iso3, group, role, code)
+    if row:
+        return row.basis or BASIS_PAGE
     for c, _, basis in candidates(iso3, group, role):
         if c == code:
             return basis
@@ -465,14 +511,38 @@ def basis_of(iso3, group, role, code):
         row = next((r for r in rows if r.code == code), None)
         if row:
             return row.basis or basis
-    if any(r.code == code for r in _box_rows(iso3)):
+    if any(r.code == code for r in _box_rows(iso3) + _main_rows(iso3)):
         return BASIS_GENERAL
     return BASIS_LEGACY
+
+
+def public_code(code, basis):
+    """The code an end is published under: the port's own when a page names it, the mark and the code of the point when none does (UNSOURCED)."""
+    return UNKNOWN_MARK + code if basis in UNSOURCED else code
+
+
+def is_unknown(code):
+    return code.startswith(UNKNOWN_MARK)
 
 
 def source_of(iso3, group, role, code):
     """(source id, url) of the gateway row behind basis_of() for this end, or (None, None) when the basis is the
     port used before or the nearest seaport (no page read for that cargo)."""
+    r = row_of(iso3, group, role, code)
+    return (r.src, r.url) if r else (None, None)
+
+
+def read_of(iso3, group, role, code):
+    """The month the page behind basis_of() was read when it is not PORTS_READ, else None."""
+    r = row_of(iso3, group, role, code)
+    return r.read if r and r.read != PORTS_READ else None
+
+
+def row_of(iso3, group, role, code):
+    """The gateway row behind basis_of() for this end, or None when no page was read for it."""
+    row = _own_row(iso3, group, role, code)
+    if row:
+        return row
     basis = basis_of(iso3, group, role, code)
     if basis == BASIS_PAGE:
         rows = _rows(iso3, group, role)
@@ -481,15 +551,12 @@ def source_of(iso3, group, role, code):
     elif basis == BASIS_OTHER:
         rows = _rows(iso3, group)
     elif basis == BASIS_GENERAL:
-        rows = _box_rows(iso3, role) + _box_rows(iso3)
+        rows = _box_rows(iso3, role) + _box_rows(iso3) + _main_rows(iso3)
         if group in GENERAL_BASIS:  # a row of the family (palm oil's port for the sunflower oil) is still the page behind the port
             rows = rows + _rows(iso3, group, role) + _rows(iso3, group)
     else:
-        return None, None
-    for r in rows:
-        if r.code == code:
-            return r.src, r.url
-    return None, None
+        return None
+    return next((r for r in rows if r.code == code), None)
 
 
 def gateway(iso3, group, role=None):
@@ -521,25 +588,28 @@ def _fallback(iso3, group, role=None):
     return cands[0][0] if cands else None
 
 
+def _all_rows():
+    """Every gateway row: the countries' own (G), then those of the customs districts and of the coast rules."""
+    return [r for rows in (*G.values(), DISTRICTS.values(), *RULE_ROWS.values()) for r in rows]
+
+
 def zone_of(code):
     """Freight zone of a port code, from the first row that names it, or None."""
     z = _caches.get("zone")
     if z is None:
         z = {}
-        for rows in G.values():
-            for r in rows:
-                if r.zone and r.code not in z:
-                    z[r.code] = r.zone
+        for r in _all_rows():
+            if r.zone and r.code not in z:
+                z[r.code] = r.zone
         _caches["zone"] = z
     return z.get(code)
 
 
 def port_meta(code):
     """{zone, s, url} of a port from the first row that names it (what the lane file's `ports` table publishes)."""
-    for rows in G.values():
-        for r in rows:
-            if r.code == code:
-                return {"zone": r.zone, "s": r.src, "url": r.url}
+    for r in _all_rows():
+        if r.code == code:
+            return {"zone": r.zone, "s": r.src, "url": r.url}
     mn = MANUAL_SRC.get(code)
     return dict(mn) if mn else {"zone": None, "s": None, "url": None}
 
@@ -552,10 +622,9 @@ def zones():
     out = []
     for zid, name in ZONES.items():
         codes = []
-        for rows in G.values():
-            for r in rows:
-                if r.zone == zid and r.code not in codes:
-                    codes.append(r.code)
+        for r in _all_rows():
+            if r.zone == zid and r.code not in codes:
+                codes.append(r.code)
         if codes:
             out.append({"id": zid, "name": name, "ports": codes})
     return out
@@ -762,21 +831,72 @@ def _rules_for(iso3, group, role):
 
 MAX_OPTIONS = 3  # per end
 
+# The customs districts that the United States' exports left through, by cargo and destination (Census Bureau, for coal the EIA; built by
+# build_port_split.py): the loading port of an export is a port of the district with the largest share, and of the two largest when none has half.
+US_LOAD_FILE = ("data", "freight", "port-split", "usa-load.json")
+US_LOAD_MIN = 0.5
+
+
+def _us_load(group):
+    """The group of the file of the customs districts, or an empty record."""
+    doc = _caches.get("us_load")
+    if doc is None:
+        path = os.path.join(_ROOT, *US_LOAD_FILE)
+        doc = _caches["us_load"] = _load_json(*US_LOAD_FILE)["groups"] if os.path.exists(path) else {}
+    return doc.get(group) or {}
+
+
+def measured_districts(d, group):
+    """[(district key, share of the destination's tonnage)] of the United States' exports of a group to a country, the largest first: one entry when a
+    district has half the tonnage or more, else the two largest. Empty when the file does not have the destination."""
+    rows = _us_load(group).get("to", {}).get(d) or []
+    total = sum(v for _, v in rows)
+    named = [(k, v / total) for k, v in rows if k != "*"] if total else []
+    return named[:1] if named and named[0][1] >= US_LOAD_MIN else named[:2]
+
+
+def measured_loads(o, d, group):
+    """[(port code, share)] of the loading ports of a United States export whose customs districts are known (measured_districts), a port that two
+    districts share having both shares. None for any other pair, for a destination the file does not have, and when DISTRICTS has no port for a district
+    that is needed: the ordinary rules then choose."""
+    if o != "USA":
+        return None
+    out = {}
+    for k, share in measured_districts(d, group):
+        row = DISTRICTS.get((group, k))
+        if row is None or not _known(row.code):
+            return None
+        out[row.code] = out.get(row.code, 0) + share
+    return list(out.items()) or None
+
+
+def measured_source(group):
+    """The statistic behind measured_loads(): its source id and its year."""
+    g = _us_load(group)
+    return {"s": g["inputs"][0], "y": g["y"]}
+
 
 def assign(o, d, group):
     """Load and discharge gateways of an exporter-importer pair for a group.
 
     Returns Assignment(main, options, basis, rule):
+      basis "measured" the loading port of a United States export comes from the customs districts (measured_loads): `w` of an option is the
+                       share of the destination's tonnage that left through the district of its loading port
       basis "single"   one gateway at each end
       basis "rule"     a coast rule (COAST_RULES) chose the gateway of one end or both; one option
       basis "open"     an end has several gateways and nothing decides between them: `options` lists them, the
                        main one is the principal gateway (first row of the family), never the shortest route
       basis "unrouted" an end has no gateway at all (landlocked, or no port in searoute): main has a None end
     Options vary one end at a time around the main option (at most MAX_OPTIONS gateways per end); `w` is None
-    until a measured split (pipeline/freight/splits/) gives a weight."""
+    unless the basis is "measured"."""
     cands = {"load": _cands(o, group, "load"), "discharge": _cands(d, group, "discharge")}
     iso = {"load": o, "discharge": d}
     chosen, used, paired = {}, None, None
+    measured = measured_loads(o, d, group)
+    share = {}  # loading port -> share of the tonnage, of a measured pair
+    if measured:
+        chosen["load"] = [(c, zone_of(c)) for c, _ in measured]
+        share = dict(measured)
     # Rules that read the other end's country run first; rules that read the ocean of the other end's port run
     # second, on the port the first pass chose for it.
     for ocean_pass in (False, True):
@@ -789,9 +909,9 @@ def assign(o, d, group):
                     continue
                 two = bool(rule.get("two_ocean")) and any(r.get("two_ocean") and r["country"] == iso[orole] for r in COAST_RULES)
                 sides = {ocean_of(c[0]) for c in ocands[:MAX_OPTIONS]} - {None}
-                if ocean_pass and not two and orole not in chosen and len(sides) > 1:
-                    # The other end is open on two oceans: each of its options gets this end's gateway on its ocean,
-                    # so that no option pairs a Pacific port with a gateway chosen for the Atlantic.
+                if ocean_pass and not two and (orole not in chosen or measured) and len(sides) > 1:
+                    # The other end is open on two oceans (or loads in two customs districts, one on each): each of its options
+                    # gets this end's gateway on its ocean, so that no option pairs a Pacific port with a gateway chosen for the Atlantic.
                     pairs = []
                     for oc in ocands[:MAX_OPTIONS]:
                         side = ocean_of(oc[0])
@@ -820,24 +940,24 @@ def assign(o, d, group):
     if paired:
         opts = []
         for ld, dd in paired:
-            op = Option(ld[0], dd[0], None)
+            op = Option(ld[0], dd[0], share.get(ld[0]))
             if op not in opts:
                 opts.append(op)
-        return Assignment(opts[0], opts, "open" if len(opts) > 1 else "rule", used)
+        return Assignment(opts[0], opts, "measured" if measured else "open" if len(opts) > 1 else "rule", used)
     cl = chosen.get("load", cands["load"])
     cd = chosen.get("discharge", cands["discharge"])
     if not cl or not cd:
         main = Option(cl[0][0] if cl else None, cd[0][0] if cd else None, None)
         return Assignment(main, [main], "unrouted", used)
-    main = Option(cl[0][0], cd[0][0], None)
+    main = Option(cl[0][0], cd[0][0], share.get(cl[0][0]))
     opts = [main]
     for c in cl[1:MAX_OPTIONS]:
-        if _same_side(c[0], main.load, main.discharge):
-            opts.append(Option(c[0], cd[0][0], None))
+        if measured or _same_side(c[0], main.load, main.discharge):  # a measured share is listed whatever the coast
+            opts.append(Option(c[0], cd[0][0], share.get(c[0])))
     for c in cd[1:MAX_OPTIONS]:
         if _same_side(c[0], main.discharge, main.load):
             opts.append(Option(cl[0][0], c[0], None))
-    basis = "rule" if used and len(opts) == 1 else ("open" if len(opts) > 1 else "single")
+    basis = "measured" if measured else "rule" if used and len(opts) == 1 else ("open" if len(opts) > 1 else "single")
     return Assignment(main, opts, basis, used)
 
 
