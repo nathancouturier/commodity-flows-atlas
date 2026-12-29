@@ -211,3 +211,12 @@
 {"t":"2026-12-24T16:50:42Z","source":"ecb-fx","outcome":"ok","note":"up to date","records":335,"data_to":"2026-11","consecutive_failures":0}
 {"t":"2026-12-24T16:50:43Z","source":"usda-fgis","outcome":"ok","note":"unchanged: the listing's texts are those of the last reading","records":1277,"data_to":"2026-12-17","consecutive_failures":0}
 {"t":"2026-12-24T16:50:44Z","source":"build-changes","outcome":"ok","note":"updated","records":23,"data_to":"2026-12-23","consecutive_failures":0}
+{"t":"2026-12-29T06:20:27Z","source":"usda-psd","outcome":"ok","note":"unchanged","records":2097742,"data_to":"2027","consecutive_failures":0}
+{"t":"2026-12-29T06:20:32Z","source":"usgs-mcs","outcome":"ok","note":"unchanged","records":8886,"data_to":"2026","consecutive_failures":0}
+{"t":"2026-12-29T06:20:32Z","source":"eia-intl","outcome":"fail","note":"not read: the EIA's site refuses the update jobs since 22 December 2026; the international series wait for a reader through the EIA's programmatic interface","records":105082,"data_to":"2026-11-19","consecutive_failures":3}
+{"t":"2026-12-29T06:20:33Z","source":"baci","outcome":"ok","note":"no newer version","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-29T06:20:34Z","source":"faostat-wna","outcome":"fail","note":"exit 1: IndexError: list index out of range","records":null,"data_to":null,"consecutive_failures":2}
+{"t":"2026-12-29T06:24:11Z","source":"customs-comext","outcome":"ok","note":"updated","records":257009,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-29T06:24:11Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-29T06:24:11Z","source":"customs-census","outcome":"fail","note":"3 requests in a row failed: the host is stopped for the run; 2025-01 head failed: HTTP 404 for www.census.gov/trade/downloads/2025/Merch/ex_m/EXDB2501.…; 2 more","records":22344,"data_to":"2026-10","consecutive_failures":1}
+{"t":"2026-12-29T06:24:12Z","source":"build-changes","outcome":"ok","note":"updated","records":24,"data_to":"2026-12-29","consecutive_failures":0}

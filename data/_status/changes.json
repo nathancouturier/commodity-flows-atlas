@@ -188,25 +188,13 @@
  },
  "sources": [
   {
-   "id": "portwatch",
-   "name": "IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts)",
-   "data_to": "2026-12-20",
-   "t": "2026-12-23T23:50:55Z"
-  },
-  {
-   "id": "portwatch-port-traffic",
-   "name": "IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures)",
-   "data_to": "2026-12-18",
-   "t": "2026-12-23T23:57:52Z"
-  },
-  {
-   "id": "eia-spot",
-   "name": "EIA spot prices of petroleum and natural gas (the EIA gives Refinitiv as the source)",
-   "data_to": "2026-12-22",
-   "t": "2026-12-23T22:30:41Z"
+   "id": "customs-comext",
+   "name": "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner",
+   "data_to": "2026-10",
+   "t": "2026-12-29T06:24:11Z"
   }
  ],
- "sourcesOn": "2026-12-23",
+ "sourcesOn": "2026-12-29",
  "jobs": [
   {
    "id": "update-prices",
@@ -286,7 +274,7 @@
    "baci": "None||V202601|None|None",
    "bls": "2026-11||None|None|None",
    "customs-census": "2026-10||None|None|None",
-   "customs-comext": "2026-09||None|None|None",
+   "customs-comext": "2026-10||None|None|None",
    "dallasfed": "2026-11||None|None|None",
    "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
@@ -303,6 +291,15 @@
   }
  },
  "entries": [
+  {
+   "id": "2026-12-29-sources",
+   "kind": "sources",
+   "t": "2026-12-29T06:24:12Z",
+   "title": "Sources that published new data",
+   "lines": [
+    "Eurostat Comext, EU trade since 1988 by HS2-4-6 and CN8 (dataset DS-045409), customised by reporter, product and partner: data to Oct 2026, checked on 29 Dec 2026"
+   ]
+  },
   {
    "id": "2026-12-23-sources",
    "kind": "sources",
@@ -585,5 +582,5 @@
    ]
   }
  ],
- "generated": "2026-12-23T23:57:53Z"
+ "generated": "2026-12-29T06:24:12Z"
 }
