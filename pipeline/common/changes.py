@@ -4,7 +4,8 @@
     python pipeline/common/changes.py
 
 Reads  data/prices/ (index and series), data/freight/portwatch/<passage>.json (``compare.perDay``),
-       data/_status/updates.json (what each source last published), data/sources.json (names), data/freight/chokepoints.json
+       data/_status/updates.json (what each source last published), data/sources.json (names), data/freight/chokepoints.json,
+       pipeline/cache/source_editions.json (the days of the FAO's files that were held before a job recorded them)
 Writes data/_status/changes.json   the latest digest (``weekly``, ``monthly``, ``passages``, ``sources``), the feed entries
                                    (``entries``, newest first) and what the last run had seen (``seen``)
        web/public/changes.atom     the entries as an Atom 1.0 feed (copied into the site by the build)
@@ -22,7 +23,7 @@ messages of the status file are never copied. Always exits 0: a failure is recor
                                       them, the five furthest from either average (passages under MIN_TRAFFIC a day before the last week left out)
     sources                           the sources whose last published data or release differs from the previous run
                                       (a source read for the first time is not listed: its first reading sets the print that later
-                                      readings are compared with)
+                                      readings are compared with); of the FAO's two bulk files, those whose Last-Modified day is later
 """
 import bisect
 import json
@@ -37,11 +38,12 @@ from xml.sax.saxutils import escape
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
-from common import staleness, status  # noqa: E402
+from common import cite, staleness, status  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
 CHANGES = os.path.join(DATA, "_status", "changes.json")
 FEED = os.path.join(ROOT, "web", "public", "changes.atom")
+EDITIONS = os.path.join(ROOT, "pipeline", "cache", "source_editions.json")
 SITE = "https://nathancouturier.github.io/commodity-flows-atlas/"
 TAG = "tag:nathancouturier.github.io,2026:commodity-flows-atlas:"
 SOURCE = "build-changes"
@@ -55,7 +57,8 @@ MIN_TRAFFIC = 3.0  # vessels a day, both for the 28 and for the 365 days before 
 # February 2021, ten times in a week, would have been refused; a real move of that size is then checked by a person.)
 MAX_RATIO = 5.0
 EPOCH = date(1970, 1, 1)
-# the registry sources that a status key feeds, where they are not the key itself; the FAO's two bulk files are read and recorded together
+# the registry sources that a status key feeds, where they are not the key itself; the FAO's two bulk files are read and recorded together, and
+# a line names the one that moved, or both (see compared)
 SOURCES_OF = {"faostat": ["faostat", "faostat-rfb"], "customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
 # the workflow (.github/workflows/<id>.yml) that reads each registry source; every other source is entered by hand
 JOBS = {
@@ -210,13 +213,46 @@ def passage_moves(series_dir=os.path.join(DATA, "freight", "portwatch")):
 
 # ----------------------------------------------------------------------------- sources
 def fingerprint(entry):
-    """What a source last published, as a short string: its data end, release or file hash (never an error message)."""
+    """What a source last published, as a short string: its data end, release or file hash (never an error message). These five parts are stored
+    from one run to the next: a part more or less in them would tell every source as new at the next run."""
     st = entry.get("state") or {}
     return "|".join(str(x) for x in (entry.get("data_to"), st.get("sha256", "")[:12], st.get("version"), st.get("item"), st.get("url")))
 
 
+def compared(key, entry, was):
+    """(print, sources): the print of a reading of the status key ``key``, and the registry sources that it shows to have published since the
+    stored print ``was`` (none when nothing moved).
+
+    The print is the fingerprint, and one that differs tells every source of the key. The FAO's entry records neither a data end nor a hash, only
+    the day of each of its two files (``state.fao_updated``, the Last-Modified header of the download). Its print is the fingerprint followed by the
+    latest day known of each: "None||None|None|None|faostat=2025-12-31|faostat-rfb=2026-10-05". A file is told when its day is later than the one in
+    ``was``, and it is told alone when the other has not moved: each has its own releases. A reading that gives no day for a file (the answer had no
+    readable header), an earlier one, or one later than the reading itself, tells nothing and leaves the day known as it was.
+
+    A print that holds no day of a file (those stored before the days were part of it) is read with the day of the file that the atlas held then
+    (EDITIONS): the first reading that records a day is told only if the FAO has published since that file."""
+    now, sources = fingerprint(entry), SOURCES_OF.get(key, [key])
+    if key != cite.FAO_JOB:
+        return now, sources if now != was else []
+    parts = str(was).split("|")
+    # the day known of each file: that of the stored print or, where the print holds none, the one read by hand on the file held
+    known = {sid: file["updated"].isoformat() for sid, file in cite.recorded({}, None, cite.load_editions(EDITIONS))["editions"].items()}
+    known.update((sid, d) for sid, _, d in (p.partition("=") for p in parts[5:]) if cite.day(d))
+    facts = cite.recorded({key: entry})
+    read = {sid: str(cite.fao_updated({"id": sid}, facts) or "") for sid in sources}  # the day that this reading recorded, "" for none
+    newer = [sid for sid in sources if sid in known and read[sid] > known[sid]]
+    days = [f"{sid}={max(known.get(sid, ''), read[sid])}" for sid in sources if sid in known or read[sid]]
+    return "|".join([now, *days]), newer if "|".join(parts[:5]) == now else sources
+
+
+def sources_named(item):
+    """The registry sources that an item of the ``sources`` block names: those it lists (one of the FAO's two files), else all those of its status key."""
+    return item.get("sources") or SOURCES_OF.get(item["id"], [item["id"]])
+
+
 def published(updates, registry, seen):
-    """(items, fingerprints): the sources whose fingerprint differs from the one stored in ``seen``.
+    """(items, fingerprints): the sources whose fingerprint differs from the one stored in ``seen``; what counts as a difference, and which
+    sources of the key it names, is said by ``compared``.
 
     A source is reported only when ``seen`` already holds a fingerprint for it and that fingerprint has changed. A source met for the
     first time (its key is not in ``seen``, or ``seen`` is None because there is no previous file) is not reported: nothing can be told
@@ -237,11 +273,14 @@ def published(updates, registry, seen):
     for key, e in sorted((updates.get("sources") or {}).items()):
         if key.startswith("build-") or not e.get("last_success"):
             continue
-        prints[key] = fingerprint(e)
-        if key in stored and stored[key] != prints[key]:
-            name = " and ".join(names.get(s, s) for s in SOURCES_OF.get(key, [key]))
+        prints[key], sources = compared(key, e, stored.get(key))
+        if key in stored and sources:
+            name = " and ".join(names.get(s, s) for s in sources)
             read = e["last_attempt"] if key.startswith("customs-") and e.get("consecutive_failures") else e["last_success"]
-            items.append({"id": key, "name": name, "data_to": e.get("data_to"), "t": read})
+            item = {"id": key, "name": name, "data_to": e.get("data_to"), "t": read}
+            if sources != sources_named(item):
+                item["sources"] = sources  # one of the two files: without this the next run would give the item the name of both (renamed_names)
+            items.append(item)
     return items, dict(sorted(prints.items()))
 
 
@@ -344,7 +383,7 @@ def renamed_names(prev_items, registry):
     names = {s["id"]: s["name"] for s in registry}
     out = {}
     for i in prev_items or []:
-        ids = SOURCES_OF.get(i["id"], [i["id"]])
+        ids = sources_named(i)
         if all(s in names for s in ids):
             want = " and ".join(names[s] for s in ids)
             if want != i["name"]:

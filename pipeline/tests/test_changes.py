@@ -20,6 +20,7 @@ for sub in ("", "common"):
         sys.path.insert(0, p)
 
 import changes as C  # noqa: E402
+from common import cite  # noqa: E402
 
 EPOCH = date(1970, 1, 1)
 
@@ -353,13 +354,13 @@ class Sources(unittest.TestCase):
         same = {"sources": {"customs-census": {"last_success": "2027-02-15T22:30:00Z", "data_to": "2026-10", "state": {"files": 23, "read": 0}}}}
         self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
 
-    def test_the_two_files_of_the_fao_are_told_in_one_line_that_names_both(self):
-        """The monthly job reads and records the FAO's two bulk files together: one status entry, two sources of the registry."""
-        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
-        names = {s["id"]: s["name"] for s in registry}
-        _, prints = C.published({"sources": {"faostat": self.entry(None)}}, registry, None)
-        items, _ = C.published({"sources": {"faostat": self.entry(None, "new")}}, registry, prints)
-        self.assertEqual(C.lines_sources(items), [f"{names['faostat']} and {names['faostat-rfb']}: new release, checked on 22 Nov 2026"])
+    def test_the_first_days_of_the_faos_files_are_compared_with_those_of_the_tracked_file_of_editions(self):
+        """The days themselves are typed in FaoFiles: here the file that gives them is found, whatever its days are."""
+        with open(os.path.join(ROOT, "pipeline", "cache", "source_editions.json"), encoding="utf-8") as fh:
+            held = json.load(fh)
+        before = "None||None|None|None"
+        items, prints = C.published({"sources": {"faostat": {"last_success": "2026-11-22T12:04:55Z", "data_to": None, "state": {}}}}, [], {"faostat": before})
+        self.assertEqual((items, prints["faostat"]), ([], f"{before}|faostat={held['faostat']['updated']}|faostat-rfb={held['faostat-rfb']['updated']}"))
 
     def test_a_customs_reading_that_got_only_a_part_is_dated_by_the_run_that_read_it_not_by_the_last_success(self):
         registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
@@ -387,6 +388,165 @@ class Sources(unittest.TestCase):
         name = next(s["name"] for s in registry if s["id"] == "baci")
         items, _ = C.published({"sources": {"baci": new}}, registry, prints)
         self.assertEqual(C.lines_sources(items), [f"{name}: new release, checked on 12 Jan 2027"])
+
+
+class FaoFiles(unittest.TestCase):
+    """The FAO's two bulk files, which the monthly job reads and records together: one status entry, two sources of the registry. The entry holds the day of each
+    file (``state.fao_updated``) and neither a data end nor a hash. The records, the prints and the days read by hand are typed here, because the committed ones
+    move with the runs of the jobs; the names are those of the registry."""
+
+    HELD = {"faostat": "2025-12-31", "faostat-rfb": "2026-10-05"}  # the files that the atlas held on 30 December 2026, when the job first recorded their days
+    BEFORE = "None||None|None|None"  # their print in the digest of that day, which says nothing of the files
+
+    def setUp(self):
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as fh:
+            self.registry = json.load(fh)
+        names = {s["id"]: s["name"] for s in self.registry}
+        self.crops, self.fertilisers = names["faostat"], names["faostat-rfb"]
+        self.tmp = self.enterContext(tempfile.TemporaryDirectory())
+        by_hand = {sid: {"edition": f"{sid}.zip", "updated": d, "read": "2026-12-02"} for sid, d in self.HELD.items()}
+        self.enterContext(mock.patch.object(cite, "load_editions", lambda path: by_hand))
+
+    @staticmethod
+    def entry(on, days=None):
+        """The status entry after a reading of the day ``on`` that recorded the ``days`` of the files (None: the entry of before the job recorded any)."""
+        at = f"{on}T22:31:00Z"
+        return {"last_attempt": at, "last_success": at, "consecutive_failures": 0, "last_error": None, "records": None, "data_to": None,
+                "state": {} if days is None else {"fao_updated": days}}
+
+    def told(self, entry, stored):
+        """(lines, print): what a run that finds ``entry`` tells after the stored print ``stored``, and the print that it stores."""
+        items, prints = C.published({"sources": {"faostat": entry}}, self.registry, {"faostat": stored})
+        return C.lines_sources(items), prints["faostat"]
+
+    def test_a_newer_file_is_told_once_in_a_line_that_names_it_alone(self):
+        _, held = self.told(self.entry("2026-12-30", self.HELD), self.BEFORE)
+        for sid, name in (("faostat", self.crops), ("faostat-rfb", self.fertilisers)):
+            with self.subTest(sid):
+                days = {**self.HELD, sid: "2027-04-02"}
+                lines, now = self.told(self.entry("2027-04-15", days), held)
+                self.assertEqual(lines, [f"{name}: new release, checked on 15 Apr 2027"])
+                # the weekly jobs find the same record, and a later reading the same files: nothing more to tell
+                self.assertEqual(self.told(self.entry("2027-04-15", days), now), ([], now))
+                self.assertEqual(self.told(self.entry("2027-07-15", days), now), ([], now))
+
+    def test_the_two_files_of_the_fao_are_told_in_one_line_that_names_both(self):
+        """When both have moved since the last run: a file that moved alone is named alone."""
+        _, held = self.told(self.entry("2026-12-30", self.HELD), self.BEFORE)
+        lines, now = self.told(self.entry("2027-04-15", {"faostat": "2027-03-30", "faostat-rfb": "2027-04-02"}), held)
+        self.assertEqual(lines, [f"{self.crops} and {self.fertilisers}: new release, checked on 15 Apr 2027"])
+        # the next release of one of them names that one
+        lines, _ = self.told(self.entry("2027-07-15", {"faostat": "2027-03-30", "faostat-rfb": "2027-07-01"}), now)
+        self.assertEqual(lines, [f"{self.fertilisers}: new release, checked on 15 Jul 2027"])
+        # a difference in the parts that every source has is told as for any other source: it does not say which file
+        entry = self.entry("2027-07-15", {"faostat": "2027-03-30", "faostat-rfb": "2027-04-02"})
+        self.assertEqual(self.told({**entry, "data_to": "2025"}, now)[0], [f"{self.crops} and {self.fertilisers}: new release, checked on 15 Jul 2027"])
+
+    def test_the_first_reading_that_records_a_day_is_told_only_if_the_fao_has_published_since_the_files_held(self):
+        """The print stored before the days were part of it says nothing of the files: the first days recorded are compared with those read by hand on the files held."""
+        _, after_no_day = self.told(self.entry("2026-11-22"), self.BEFORE)  # the record of 22 November 2026 held no day
+        for stored in (self.BEFORE, after_no_day):
+            with self.subTest(stored):
+                self.assertEqual(self.told(self.entry("2026-11-22"), stored)[0], [], "a record without days says nothing")
+                self.assertEqual(self.told(self.entry("2026-12-30", self.HELD), stored)[0], [], "the job found the files held on 30 December 2026")
+                for days, name in (({"faostat-rfb": "2026-12-21"}, self.fertilisers), ({"faostat": "2026-12-18"}, self.crops),
+                                   ({"faostat": "2026-12-18", "faostat-rfb": "2026-12-21"}, f"{self.crops} and {self.fertilisers}")):
+                    self.assertEqual(self.told(self.entry("2026-12-30", {**self.HELD, **days}), stored)[0], [f"{name}: new release, checked on 30 Dec 2026"])
+
+    def test_an_answer_that_gives_no_later_day_tells_nothing_and_the_day_known_stays(self):
+        _, held = self.told(self.entry("2026-12-30", self.HELD), self.BEFORE)
+        for what, days in (("no readable header", {}), ("that of one file alone", {"faostat": "2025-12-31"}), ("an earlier day", {**self.HELD, "faostat-rfb": "2026-06-30"}),
+                           ("a day after the reading", {**self.HELD, "faostat": "2027-04-16"}), ("no day", {"faostat": "soon"}), ("no table", ["2027-04-02"]),
+                           ("nothing recorded", None)):
+            with self.subTest(what):
+                self.assertEqual(self.told(self.entry("2027-04-15", days), held), ([], held))
+        # the day known is still there when the header comes back: the same file is not told, a newer one is
+        self.assertEqual(self.told(self.entry("2027-07-15", self.HELD), held), ([], held))
+        lines, _ = self.told(self.entry("2027-07-15", {"faostat-rfb": "2027-07-01"}), held)
+        self.assertEqual(lines, [f"{self.fertilisers}: new release, checked on 15 Jul 2027"])
+
+    def test_no_other_source_is_told_at_the_first_run_after_the_days_entered_the_print(self):
+        """The records and the prints that the monthly run of 30 December 2026 left, one for each shape of a print: only the FAO's print takes another form."""
+        pink = "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
+        others = {
+            "baci": (None, {"available": None, "version": "V202601"}, "None||V202601|None|None"),
+            "customs-census": ("2026-10", {"files": 46, "read": 8, "read_on": "2026-12-22", "requests": 56, "stale": 4}, "2026-10||None|None|None"),
+            "eia-spot": ("2026-12-22", {"closed": {}, "last": {"RWTCd": "2026-12-22"}}, "2026-12-22||None|None|None"),
+            "usda-psd": ("2027", {"sha256": "cf152aaf2f5892c34a18f6f8345f1c1713b80a4e7f6733272b7034ab79121705"}, "2027|cf152aaf2f58|None|None|None"),
+            "usgs-mcs": ("2026", {"item": "696a75d5d4be0228872d3bf8", "sha256": "582a0aa231aea53d8a97dc8d1cd3dfa5f885cf3760353e3d029d7f0ae4fbaaf5", "values_to": "2025", "year": 2026},
+                         "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None"),
+            "wb-pink": ("2026-11", {"closed": {"barley-m": "2020-08"}, "url": pink}, f"2026-11||None|None|{pink}"),
+        }
+        records = {k: {**self.entry("2026-12-30"), "data_to": to, "state": state} for k, (to, state, _) in others.items()}
+        apart = {"faostat": self.entry("2026-12-30", self.HELD), "wna": {**self.entry("2026-12-30"), "data_to": "2025"}}
+        # before that day the FAO's files and the uranium page had one record, which goes to both sources with what it holds: days of files are not the uranium page's
+        together = {"faostat-wna": self.entry("2026-11-22", self.HELD)}
+        for two, uranium in ((apart, "2025||None|None|None"), (together, self.BEFORE)):
+            with self.subTest(sorted(two)):
+                stored = {**{k: p for k, (_, _, p) in others.items()}, "faostat": self.BEFORE, "faostat-wna": self.BEFORE, "wna": uranium}
+                sources = C.status.carried_over({**records, **two})
+                items, prints = C.published({"sources": sources}, self.registry, stored)
+                self.assertEqual(items, [])
+                self.assertEqual({k: p for k, p in prints.items() if k != "faostat"}, {k: p for k, p in stored.items() if k != "faostat"})
+                # the monthly run that then finds a newer file tells that file, and nothing else
+                sources["faostat"] = self.entry("2027-04-15", {**self.HELD, "faostat-rfb": "2027-04-02"})
+                for before in (stored, prints):
+                    items, after = C.published({"sources": sources}, self.registry, before)
+                    self.assertEqual(C.lines_sources(items), [f"{self.fertilisers}: new release, checked on 15 Apr 2027"])
+                    self.assertEqual({k: p for k, p in after.items() if k != "faostat"}, {k: p for k, p in stored.items() if k != "faostat"})
+
+    def digest(self, on, previous, fao, *, spot_to="2026-12-22", registry=None):
+        """What ``build`` makes, on the day ``on`` and after the digest ``previous``, of a status file whose entry of the FAO is ``fao``: no price and no passage moves,
+        and the EIA's spot prices are news when ``spot_to`` is a later day."""
+        prices = os.path.join(self.tmp, "prices")
+        if not os.path.isdir(prices):
+            os.makedirs(prices)
+            prices_folder(prices)
+        updates = {"sources": {"eia-spot": {**self.entry(on), "data_to": spot_to}, "faostat": fao}}
+        return C.build(prices_dir=prices, series_dir=os.path.join(self.tmp, "no-passage"), now=datetime.fromisoformat(f"{on}T23:00:00+00:00"), previous=previous,
+                       updates=updates, registry=registry or self.registry)
+
+    def december(self):
+        """A digest of December 2026, as a weekly job left it: the last news is the EIA's, and the FAO's print is the one that says nothing of the files."""
+        self.spot = next(s["name"] for s in self.registry if s["id"] == "eia-spot")
+        return {"generated": "2026-12-24T16:51:00Z", "sourcesOn": "2026-12-24",
+                "sources": [{"id": "eia-spot", "name": self.spot, "data_to": "2026-12-22", "t": "2026-12-24T16:50:42Z"}],
+                "seen": {"weekly": "2026-11-17", "monthly": "2026-10", "passages": None, "sources": {"eia-spot": "2026-12-22||None|None|None", "faostat": self.BEFORE}},
+                "entries": [{"id": "2026-12-24-sources", "kind": "sources", "t": "2026-12-24T16:51:00Z", "title": "Sources that published new data",
+                             "lines": [f"{self.spot}: data to 22 Dec 2026, checked on 24 Dec 2026"]}]}
+
+    def test_a_newer_file_adds_one_line_to_the_digest_and_to_the_feed_and_the_same_files_add_none(self):
+        before = self.december()
+        same, added = self.digest("2026-12-30", before, self.entry("2026-12-30", self.HELD))
+        self.assertFalse(added)
+        self.assertEqual((same["entries"], same["sources"], C.atom(same)), (before["entries"], before["sources"], C.atom(before)))
+        for previous in (before, same):
+            doc, added = self.digest("2027-04-15", previous, self.entry("2027-04-15", {**self.HELD, "faostat-rfb": "2027-04-02"}))
+            self.assertTrue(added)
+            line = f"{self.fertilisers}: new release, checked on 15 Apr 2027"
+            self.assertEqual([(e["id"], e["lines"]) for e in doc["entries"]], [("2027-04-15-sources", [line]), ("2026-12-24-sources", before["entries"][0]["lines"])])
+            self.assertEqual([i["name"] for i in doc["sources"]], [self.fertilisers])
+            told = [c.firstChild.data for c in xml_parse(C.atom(doc)).getElementsByTagName("content")]
+            self.assertEqual(told, [line, before["entries"][0]["lines"][0]])
+
+    def test_a_line_about_one_file_keeps_its_name_at_the_runs_that_follow_and_takes_the_new_one_of_the_registry(self):
+        """The block of the last news is read again at each run, to follow a source that the registry renames: one file must not take the name of both there."""
+        newer = self.entry("2027-04-15", {**self.HELD, "faostat-rfb": "2027-04-02"})
+        told, _ = self.digest("2027-04-15", self.december(), newer)
+        line = f"{self.fertilisers}: new release, checked on 15 Apr 2027"
+        self.assertEqual(told["entries"][0]["lines"], [line])
+        quiet, added = self.digest("2027-04-21", told, newer)
+        self.assertFalse(added)
+        self.assertEqual((quiet["entries"], quiet["sources"]), (told["entries"], told["sources"]))
+        renamed = [{**s, "name": "FAO, fertilisers"} if s["id"] == "faostat-rfb" else s for s in self.registry]
+        doc, added = self.digest("2027-04-21", told, newer, registry=renamed)
+        self.assertFalse(added)
+        self.assertEqual([i["name"] for i in doc["sources"]], ["FAO, fertilisers"])
+        self.assertEqual(doc["entries"][0]["lines"], ["FAO, fertilisers: new release, checked on 15 Apr 2027"])
+        # another source has news: it takes the block, and the line about the file stays as it was written
+        later, added = self.digest("2027-04-28", quiet, newer, spot_to="2027-04-26")
+        self.assertTrue(added)
+        self.assertEqual([e["lines"] for e in later["entries"][:2]], [[f"{self.spot}: data to 26 Apr 2027, checked on 28 Apr 2027"], [line]])
 
 
 class Digest(unittest.TestCase):
@@ -669,7 +829,7 @@ class Digest(unittest.TestCase):
         self.assertEqual(C.renamed_names(doc.get("sources"), reg), {})
         names = {s["id"]: s["name"] for s in reg}
         for i in doc.get("sources") or []:
-            ids = C.SOURCES_OF.get(i["id"], [i["id"]])
+            ids = C.sources_named(i)
             if all(s in names for s in ids):
                 want = " and ".join(names[s] for s in ids)
                 for e in doc["entries"]:

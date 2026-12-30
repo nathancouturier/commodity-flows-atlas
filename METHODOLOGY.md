@@ -2324,7 +2324,10 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   (the five largest weekly moves of the daily price series, the five largest monthly moves, the five
   passages furthest from their 4-week and 365-day averages with at least 3 vessels a day, the sources
   whose data or release changed since the previous run) and `web/public/changes.atom`, the same items
-  as an Atom feed. A price move beyond a factor of 5 in a week or a month (`MAX_RATIO`), and a series
+  as an Atom feed. A new release of the FAO's bulk files is a later day in the `Last-Modified` header
+  of one of the two (crops and livestock, fertilisers): the line names the file that moved, or both
+  when both did, and an answer that gives no day announces nothing.
+  A price move beyond a factor of 5 in a week or a month (`MAX_RATIO`), and a series
   that carries the same two figures as another series of another name or unit, are not published:
   the job lists them in its status (`refused`). Two runs on one day (the PortWatch job at 19:17 and
   the prices job at 21:43 on Wednesday) keep the sources that the first reported.

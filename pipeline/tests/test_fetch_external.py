@@ -10,6 +10,7 @@ F6  the uranium page: a page with no table says so in place of an IndexError, th
 F7  each source by itself: the FAOSTAT files are read, and recorded, when the uranium page fails, and the other way round
 F8  the table that the builder makes of a reading of the uranium page: the source, the year, the date of the page and the day it was read stand with the figures
 F9  every file that the monthly job downloads is a source that the calendar of the About window gives to that job, never one read by hand
+F10 a run of the job that finds a newer FAO file adds one line to the digest of what changed and to its feed, and a run that finds the same files adds none
 
 No network: the download is a stub that writes a made zip and sets made headers, and the uranium page and its files are made texts. Every test is the same with and
 without GITHUB_ACTIONS and CI set.
@@ -550,11 +551,14 @@ with box.stub({self.HEADERS!r}):
         self.asked = asked
         return out.getvalue()
 
-    def test_f7_the_faostat_files_are_read_and_recorded_when_the_uranium_page_has_no_table(self):
-        # the record that the two sources had together, two failed runs old
+    def record_of_december(self):
+        """The status file of 29 December 2026: the record that the two sources had together, two failed runs old."""
         with open(self.status.UPDATES, "w", encoding="utf-8") as f:
             json.dump({"sources": {"faostat-wna": {"alert_after": 2, "consecutive_failures": 2, "data_to": None, "last_attempt": "2026-12-29T06:20:34Z",
                                                    "last_error": "exit 1: IndexError: list index out of range", "last_success": "2026-11-22T12:04:55Z", "records": None, "state": {}}}}, f)
+
+    def test_f7_the_faostat_files_are_read_and_recorded_when_the_uranium_page_has_no_table(self):
+        self.record_of_december()
         table = self.held("wna_uranium.json")
         out = self.run_job("NO_TABLE")
         script = os.path.join("pipeline", "commodities", "fetch_external.py")
@@ -576,6 +580,44 @@ with box.stub({self.HEADERS!r}):
         self.assertEqual((wna["consecutive_failures"], wna.get("last_error"), wna["data_to"]), (0, None, "2017"), "the last year of the table is in the record")
         self.assertEqual(json.loads(self.held("wna_uranium.json"))["rows"]["Kazakhstan"], [800, 900, 1000])
         self.assertEqual(self.status.failing(), {})
+
+    def test_f10_a_newer_file_of_the_fao_is_one_line_of_the_digest_and_of_the_feed_and_the_same_files_are_none(self):
+        """From the headers of the two files to what a reader is told, from the status file and the stored prints of 29 December 2026. The uranium page fails here: it says nothing."""
+        from common import changes
+
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            registry = json.load(f)
+        # the days read by hand on the files held, as they were on that day
+        by_hand = {sid: {"edition": "a file", "updated": d, "read": "2026-12-02"} for sid, d in (("faostat", "2025-12-31"), ("faostat-rfb", "2026-10-05"))}
+        self.enterContext(mock.patch.object(cite, "load_editions", lambda path: by_hand))
+        december = {"seen": {"sources": {"faostat": "None||None|None|None", "wna": "None||None|None|None"}}, "entries": []}
+
+        def digest(previous):
+            return changes.build(prices_dir=self.tmp, series_dir=self.tmp, previous=previous, updates=self.status.load(), registry=registry)
+
+        self.record_of_december()
+        self.run_job("NO_TABLE")
+        same, added = digest(december)
+        self.assertEqual((added, same["entries"]), (False, []), "the files that the atlas held already")
+
+        self.record_of_december()
+        self.HEADERS = {**self.HEADERS, FERT_ZIP: {"Last-Modified": "Tue, 08 Dec 2026 09:12:00 GMT"}}
+        self.run_job("NO_TABLE")
+        line = f"{next(s['name'] for s in registry if s['id'] == 'faostat-rfb')}: new release, checked on {changes.day_label(self.status.get('faostat')['last_success'])}"
+        for previous in (december, same):
+            doc, added = digest(previous)
+            self.assertEqual((added, [e["lines"] for e in doc["entries"]]), (True, [[line]]))
+            self.assertEqual(changes.atom(doc).count(f'<content type="text">{line}</content>'), 1)
+
+        # the next reading, more than eighty days later, finds the files of this one
+        records = self.status.load()
+        records["sources"]["faostat"]["last_success"] = "2026-09-01T00:00:00Z"
+        with open(self.status.UPDATES, "w", encoding="utf-8") as f:
+            json.dump(records, f)
+        self.run_job("NO_TABLE")
+        self.assertIn("faostat", [asked[-1] for asked in self.asked], "the job read the files again")
+        again, added = digest(doc)
+        self.assertEqual((added, again["entries"]), (False, doc["entries"]))
 
 
 class ReadByTheJob(JobSandbox):
