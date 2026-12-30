@@ -5,7 +5,7 @@
  *    every port of a lane is in the file's `ports` table, every `transit` has a source and (once the pairs table
  *    exists) every port has an `s` (a source id, or null for a port of the older tables that no gateway row sources;
  *    those are counted in a warning), every `caveat` exists in caveats.json, a `way` (a voyage in two ships with a pipeline between them) is a sentence with dated pages of the registry,
- *    an estimated flow carries the source id `atlas`;
+ *    an estimated flow carries the source id `atlas`; the optional `coasts` (the parts of a trade of the United States by coast) are those of the pairs table;
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
  *    mode in 0..4 (4: sea or land not known, never routed), port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
  *    (countries/index.json and places.json), bit 2 of `f` set exactly when the group's lane file has a main lane for the pair,
@@ -47,7 +47,8 @@
  *    check, other source pages (`also`) and price series (`series`: a commodity of the atlas and a series of prices/index.json
  *    that is of that commodity);
  *  - the split lane files of the chokepoint pages (freight/chokepoint-lanes/<id>.json, when freight/chokepoint-lanes.json exists): one for every
- *    passage of the catalogue, holding that passage's rows of the whole table (an empty list where no lane crosses it);
+ *    passage of the catalogue, holding that passage's rows of the whole table (an empty list where no lane crosses it); a row that is a part of its pair
+ *    (a trade of the United States counted by coast) has the tonnage of the whole pair as its sixth element, above its own;
  *  - alerts (freight/alerts.json): unique ids, an optional date of check (`checked`: only a text that was read against its
  *    source carries one), an event that exists (and, when it lists several in `events`, events that exist, the main one first), passages that exist, a severity from the list, a PortWatch figure per
  *    passage with its date, derived commodities and countries that exist, and a reason on every override; the oil flow of a figure (`flow`) is two of the
@@ -204,6 +205,7 @@ export function validateFreight(root, errors) {
   const lanesTable = read('freight/chokepoint-lanes.json');
   if (lanesTable) {
     const files = new Set(list('freight/chokepoint-lanes'));
+    for (const [id, rows] of Object.entries(lanesTable.chokepoints ?? {})) for (const r of rows) if (r.length > 5 && !(r.length === 6 && r[5] > r[3])) bad('chokepoint-lanes.json', `${id}: the row ${JSON.stringify(r)} is a part of a pair that is not larger than it`);
     for (const id of chokepoints) {
       const file = `chokepoint-lanes/${id}.json`;
       if (!files.has(`${id}.json`)) {
@@ -417,6 +419,21 @@ export function validateFreight(root, errors) {
       if (lane.flow?.u !== undefined && lane.flow.u !== doc.unit) bad(file, `${at}: the flow is in ${lane.flow.u}, the file in ${doc.unit}`);
       passages(file, `${at}: via`, lane.via ?? []);
       for (const l of lane.viaAlt ?? []) passages(file, `${at}: viaAlt`, l);
+      // the parts of a trade of the United States by coast (build_lanes.py, lane_coasts): the page of the lane prints them, and the passages count those of the pairs table
+      const pd = pairDocs.get(group);
+      const cut = lane.mode === undefined ? pd?.doc.coasts?.[`${lane.o}-${lane.d}`] : undefined;
+      if (lane.coasts !== undefined) {
+        if (!Array.isArray(lane.coasts) || !lane.coasts.every((p) => [null, 'atlantic', 'pacific'].includes(p?.c) && p.w > 0 && p.w <= 1 && Array.isArray(p.via) && Array.isArray(p.alt))) bad(file, `${at}: coasts is not a list of {c: atlantic, pacific or null, w: a share above 0 and up to 1, via, alt}`);
+        else {
+          for (const p of lane.coasts) passages(file, `${at}: coasts`, [...p.via, ...p.alt]);
+          if (lane.portBasis !== 'measured') bad(file, `${at}: coasts goes with a lane whose customs districts are known (portBasis "measured")`);
+          const mask = (ids) => ids.reduce((n, id) => n + 2 ** (pd?.doc.gates ?? []).indexOf(id), 0);
+          const table = (parts) => [...parts.reduce((m, [w, via, alt]) => m.set(`${via} ${alt}`, (m.get(`${via} ${alt}`) ?? 0) + w), new Map())].sort(([a], [b]) => (a < b ? -1 : 1));
+          const mine = table(lane.coasts.map((p) => [p.w, mask(p.via), mask(p.alt)]));
+          const theirs = table(cut ?? []);
+          if (pd && (mine.length !== theirs.length || mine.some(([k, w], i) => k !== theirs[i][0] || Math.abs(w - theirs[i][1]) > 0.0003))) bad(file, `${at}: coasts is not the parts of its pair in the pairs table, which the passages count`);
+        }
+      } else if (cut) bad(file, `${at}: the pairs table counts it by coast, and the lane has no coasts`);
       for (const a of lane.alts ?? []) passages(file, `${at}: alts[].via`, a.via ?? []);
       for (const o of lane.opts ?? []) passages(file, `${at}: opts[].via`, o.via ?? []);
       const portIds = [...(lane.load ?? []), ...(lane.discharge ?? []), ...(lane.opts ?? []).flatMap((o) => [o.load, o.discharge]), ...(lane.transit ? [lane.transit.port] : []), ...(lane.transit2 ? [lane.transit2.port] : [])];
@@ -649,7 +666,7 @@ function validateSplitFile(root, errors, { at, side, end, by }) {
     if (!Array.isArray(e.inputs) || !e.inputs.length) bad(`${w}.inputs is not a non-empty list of source ids`);
     else for (const id of e.inputs) if (typeof id !== 'string' || (registryIds && !registryIds.has(id))) bad(`${w}.inputs: ${JSON.stringify(id)} is not a source id of the registry`);
     if (!MONTH.test(String(e.read))) bad(`${w}.read ${JSON.stringify(e.read)} is not a month (YYYY-MM)`);
-    if (!arrivals) rowsProblem(e.all, `${w}.all`);
+    rowsProblem(e.all, `${w}.all`);
     const table = e[by];
     if (!table || typeof table !== 'object' || Array.isArray(table)) bad(`${w}.${by} is not an object`);
     else {

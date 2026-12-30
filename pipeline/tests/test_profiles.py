@@ -278,6 +278,19 @@ class Freight(unittest.TestCase):
         v = next(v for v in x["via"] if v["id"] == "panama")
         self.assertTrue(0 < v["low"] < 0.02 < v["high"] < 0.1, v)
 
+    def test_a_port_that_the_customs_records_of_the_united_states_give_is_no_general_port(self):
+        """The pig iron and the palm oil of the United States land at New Orleans by the customs records of nearly all of them, not by a general rule."""
+        imports = {x["g"]: x for x in prof("USA")["freight"]["imports"]}
+        with open(os.path.join(DATA, "freight", "port-split", "usa-discharge.json"), encoding="utf-8") as f:
+            split = json.load(f)["groups"]
+        for g in ("pig-iron", "palm-oil"):
+            first = imports[g]["ports"][0]
+            self.assertEqual((first["name"], first["basis"]), ("New Orleans", P.BASIS_PAGE), g)
+            # the largest district of all the sellers, where the port of a pair comes from
+            self.assertGreater(sum(kt for _, kt in split[g]["all"]), 0)
+        # another country keeps the weakest word of the pairs that use the port
+        self.assertTrue(any(p.get("basis") == "general port of the country" for x in prof("BRA")["freight"]["imports"] for p in x.get("ports", [])))
+
     def test_kazakhstan_crude_leaves_through_a_foreign_port(self):
         fr = next(x for x in prof("KAZ")["freight"]["exports"] if x["g"] == "crude-oil")
         self.assertEqual(fr["ports"][0]["c"], "RUS")

@@ -333,16 +333,22 @@ class M08Transit(unittest.TestCase):
         self.assertEqual(ports.transit_for("COD", "products", "refined-products", None)[0], "TZDAR")
 
     def test_swedish_ore_leaves_by_narvik_but_for_the_baltic(self):
-        """LKAB ships its ore from Lulea and from Narvik, in Norway. The buyers of the Baltic keep Lulea, and so do the two others that only Lulea served in the port
-        statistics of 2024 (Greece, the United States for the most part); every other buyer loads at Narvik."""
+        """LKAB ships its ore from Lulea and from Narvik, in Norway. The buyers of the Baltic keep Lulea, and so do the four others whose last ships loaded there in the port
+        statistics (Greece and most of the ore of the United States in 2024, Canada and Malaysia in 2023); every other buyer loads at Narvik."""
         import build_lanes as BL
         import ports
         for d in ("DEU", "NLD", "SAU", "BEL", "EGY", "SGP", "QAT", "TUR", "CHN", "ARE", "GBR", "DZA"):
             t = BL.transit_row("SWE", "iron-ore", d)
             self.assertEqual((t["port"], t["ports"], t["c"], t["basis"], t["read"]), ("NONVK", ["NONVK"], "NOR", ports.BASIS_PAGE, "2026-12"), d)
-        for d in ("FIN", "DNK", "POL", "EST", "LVA", "LTU", "RUS", "GRC", "USA"):
+        for d in ("FIN", "DNK", "POL", "EST", "LVA", "LTU", "RUS", "GRC", "USA", "CAN", "MYS"):
             self.assertIsNone(BL.transit_row("SWE", "iron-ore", d), d)
             self.assertEqual(ports.assign("SWE", d, "iron-ore").main.load, "SELLA", d)
+        # the row is about the ore that Sweden sells: what it buys lands in Sweden
+        for o in ("NOR", "BRA", "DEU"):
+            self.assertIsNotNone(BL.transit_row("SWE", "iron-ore", o, "load"), o)
+            self.assertIsNone(BL.transit_row("SWE", "iron-ore", o, "discharge"), o)
+            rec = BL.route_pair(o, "SWE", "iron-ore", 1e4, "sea")[0]
+            self.assertEqual((rec["opts"][0][1], rec["transit"]), ("SELLA", None), o)
         # the other cargoes of Sweden leave by its own ports
         for g in ("steel", "zinc-ore", "copper-ore", "lead-ore", "refined-products"):
             self.assertIsNone(BL.transit_row("SWE", g, "DEU"), g)

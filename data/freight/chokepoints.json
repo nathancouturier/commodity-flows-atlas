@@ -249,14 +249,14 @@
 "k": "aluminium",
 "p": "aluminium",
 "f": {
-"v": 22.3,
+"v": 22.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 4.67 Mt of 20.9 Mt of seaborne aluminium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.353 Mt of seaborne aluminium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 4.69 Mt of 20.9 Mt of seaborne aluminium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.353 Mt of seaborne aluminium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-4.674,
+4.69,
 5.014
 ],
 "hi": {
@@ -264,7 +264,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 5.01 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.325 Mt, the United Arab Emirates 0.0133 Mt)"
+"n": "up to 5.01 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.325 Mt)"
 }
 },
 {
@@ -1549,7 +1549,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.266 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.266 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.266,
@@ -3065,28 +3065,6 @@
 }
 },
 {
-"k": "lead",
-"p": "lead-ore",
-"f": {
-"v": 11.5,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.266 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.266,
-0.44
-],
-"hi": {
-"v": 19.0,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 0.44 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Nigeria 0.0557 Mt, Brazil 0.0521 Mt, South Africa 0.0296 Mt)"
-}
-},
-{
 "k": "barley",
 "p": "barley",
 "f": {
@@ -3128,6 +3106,28 @@
 "y": 2024,
 "s": "atlas",
 "n": "up to 1.35 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.301 Mt, Indonesia 0.199 Mt, Tanzania 0.0156 Mt)"
+}
+},
+{
+"k": "lead",
+"p": "lead-ore",
+"f": {
+"v": 11.4,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.266 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.266,
+0.44
+],
+"hi": {
+"v": 18.9,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.44 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Nigeria 0.0557 Mt, Brazil 0.0521 Mt, South Africa 0.0296 Mt)"
 }
 },
 {
@@ -4643,7 +4643,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "no cargo has to cross it: no recorded seaborne pair of the 2.32 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.33 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0,
@@ -5981,14 +5981,14 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "no cargo has to cross it: no recorded seaborne pair of the 2.32 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.33 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0,
 0.066
 ],
 "hi": {
-"v": 2.9,
+"v": 2.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -6718,7 +6718,7 @@
 "n": "at least 1.63 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.63,
+1.632,
 1.639
 ],
 "hi": {
@@ -7332,11 +7332,11 @@
 "k": "lead",
 "p": "lead-ore",
 "f": {
-"v": 8.5,
+"v": 8.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.197 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.197 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.197,
@@ -8042,10 +8042,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.66 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.67 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.664,
+1.666,
 1.674
 ],
 "hi": {
@@ -8602,7 +8602,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.205 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.205 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.205,
@@ -9338,21 +9338,6 @@
 ]
 },
 {
-"k": "lead",
-"p": "lead-ore",
-"f": {
-"v": 11.5,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.266 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.266,
-0.266
-]
-},
-{
 "k": "copper",
 "p": "copper-refined",
 "f": {
@@ -9368,6 +9353,21 @@
 ]
 },
 {
+"k": "lead",
+"p": "lead-ore",
+"f": {
+"v": 11.4,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.266 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.266,
+0.266
+]
+},
+{
 "k": "soybeans",
 "p": "soybeans",
 "f": {
@@ -9375,10 +9375,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 17.8 Mt of 157 Mt of seaborne soybeans: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0605 Mt of seaborne soybeans could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 17.7 Mt of 157 Mt of seaborne soybeans: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0605 Mt of seaborne soybeans could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-17.8,
+17.7,
 20.2
 ],
 "hi": {
@@ -9386,7 +9386,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 20.2 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 2.41 Mt)"
+"n": "up to 20.2 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 2.44 Mt)"
 }
 },
 {
@@ -9504,14 +9504,14 @@
 "k": "coffee",
 "p": "coffee",
 "f": {
-"v": 7.6,
+"v": 7.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.548 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.523 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.548,
+0.523,
 0.676
 ],
 "hi": {
@@ -9519,7 +9519,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.676 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0843 Mt, Honduras 0.015 Mt, Peru 0.0116 Mt)"
+"n": "up to 0.676 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0843 Mt, Honduras 0.0352 Mt, Peru 0.0116 Mt)"
 }
 },
 {
@@ -9622,14 +9622,14 @@
 "k": "corn",
 "p": "corn",
 "f": {
-"v": 4.8,
+"v": 4.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 7.06 Mt of 148 Mt of seaborne corn: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.125 Mt of seaborne corn could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 6.72 Mt of 148 Mt of seaborne corn: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.125 Mt of seaborne corn could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-7.059,
+6.724,
 7.286
 ],
 "hi": {
@@ -9637,7 +9637,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.29 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 0.222 Mt)"
+"n": "up to 7.29 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 0.558 Mt)"
 }
 },
 {
@@ -9988,10 +9988,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 4.26 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 3.42 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-4.258,
+3.415,
 12.9
 ],
 "hi": {
@@ -9999,7 +9999,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 12.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guyana 6.67 Mt, Colombia 1.68 Mt, Guatemala 0.176 Mt)"
+"n": "up to 12.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guyana 6.67 Mt, Colombia 1.68 Mt, Mexico 0.843 Mt)"
 }
 },
 {
@@ -10029,7 +10029,7 @@
 "dry": {
 "name": "dry bulk",
 "y": 2024,
-"low": 79.2,
+"low": 78.9,
 "ref": 60.1,
 "best": 119.5,
 "bestY": 2021,
@@ -10037,7 +10037,7 @@
 "regime": "whole",
 "capped": 0,
 "groups": 22,
-"line": "Dry bulk: 'at least' 79.2 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
+"line": "Dry bulk: 'at least' 78.9 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
 "n": "IMF PortWatch's volume is an estimate made from ship movements (60.1 Mt in 2024; 120 Mt in 2021, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry, so a tonnage of the atlas above it, with no alert that explains it, means that the ports, routes or ship types the atlas assumes probably overstate the passage. The 'up to' figure of a group cannot exceed the whole of PortWatch's volume of these ships (60.1 Mt), and is not reduced by the other groups' 'at least' tonnage, because the atlas's own tonnage is above 85% of that volume and the two are too close to compare. The cap binds only where a figure is tagged 'capped at PortWatch volume': none of the 22 dry bulk groups with an estimate at this passage"
 }
 },
@@ -10237,23 +10237,16 @@
 "k": "sunflower",
 "p": "sunflower-seed",
 "f": {
-"v": 61.5,
+"v": 61.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
 "n": "at least 1.16 Mt of 1.88 Mt of seaborne sunflower seed: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.155,
+1.157,
 1.157
-],
-"hi": {
-"v": 61.6,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 1.16 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Bulgaria 0.00195 Mt)"
-}
+]
 },
 {
 "k": "wheat",
@@ -10732,7 +10725,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.051 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.051 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.051,
@@ -11069,23 +11062,16 @@
 "k": "urea",
 "p": "uan",
 "f": {
-"v": 33.5,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 1.48 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-1.48,
-1.581
-],
-"hi": {
 "v": 35.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.58 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.101 Mt)"
-}
+"n": "at least 1.58 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+1.581,
+1.581
+]
 },
 {
 "k": "zinc",
@@ -11095,11 +11081,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.887 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.888 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.887,
-0.887
+0.888,
+0.888
 ]
 },
 {
@@ -11356,6 +11342,21 @@
 ]
 },
 {
+"k": "lead",
+"p": "lead-ore",
+"f": {
+"v": 3.3,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.076 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.076,
+0.076
+]
+},
+{
 "k": "bauxite",
 "p": "alumina",
 "f": {
@@ -11398,21 +11399,6 @@
 "mt": [
 0.911,
 0.911
-]
-},
-{
-"k": "lead",
-"p": "lead-ore",
-"f": {
-"v": 2.9,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.068 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.068,
-0.068
 ]
 },
 {
@@ -11482,11 +11468,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.808 Mt of 37.3 Mt of seaborne copper concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.314 Mt of seaborne copper concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.809 Mt of 37.3 Mt of seaborne copper concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.314 Mt of seaborne copper concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.808,
-0.808
+0.809,
+0.809
 ]
 },
 {
@@ -11741,11 +11727,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.18 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.35 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.175,
-1.175
+1.352,
+1.352
 ]
 }
 ],
@@ -11811,44 +11797,37 @@
 "k": "sunflower",
 "p": "sunflower-seed",
 "f": {
-"v": 40.8,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.767 Mt of 1.88 Mt of seaborne sunflower seed: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.767,
-0.769
-],
-"hi": {
 "v": 41.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.769 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Bulgaria 0.00195 Mt)"
-}
+"n": "at least 0.769 Mt of 1.88 Mt of seaborne sunflower seed: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.769,
+0.769
+]
 },
 {
 "k": "ferrous-scrap",
 "p": "ferrous-scrap",
 "f": {
-"v": 39.7,
+"v": 40.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 26.8 Mt of 67.5 Mt of seaborne ferrous scrap: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.79 Mt of seaborne ferrous scrap could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 27.1 Mt of 67.5 Mt of seaborne ferrous scrap: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.79 Mt of seaborne ferrous scrap could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-26.8,
+27.1,
 27.8
 ],
 "hi": {
-"v": 41.3,
+"v": 41.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 27.8 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 1.06 Mt)"
+"n": "up to 27.8 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 0.741 Mt)"
 }
 },
 {
@@ -11958,7 +11937,7 @@
 "n": "at least 1.76 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.757,
+1.759,
 1.766
 ],
 "hi": {
@@ -12685,21 +12664,6 @@
 }
 },
 {
-"k": "zinc",
-"p": "zinc-ore",
-"f": {
-"v": 8.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.799 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.799,
-0.799
-]
-},
-{
 "k": "lpg",
 "p": "lpg",
 "f": {
@@ -12712,6 +12676,21 @@
 "mt": [
 11.2,
 11.2
+]
+},
+{
+"k": "zinc",
+"p": "zinc-ore",
+"f": {
+"v": 8.6,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.792 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.792,
+0.792
 ]
 },
 {
@@ -12833,7 +12812,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.139 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.139 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.139,
@@ -13024,7 +13003,7 @@
 "dry": {
 "name": "dry bulk",
 "y": 2024,
-"low": 362.7,
+"low": 363.0,
 "ref": 383.9,
 "best": 514.0,
 "bestY": 2023,
@@ -13108,7 +13087,7 @@
 "k": "potash",
 "p": "potassium-sulphate",
 "f": {
-"v": 41.4,
+"v": 41.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -13354,23 +13333,16 @@
 "k": "refined-products",
 "p": "refined-products",
 "f": {
-"v": 13.3,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 129 Mt of 973 Mt of seaborne refined products: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 38.3 Mt of seaborne refined products could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-129.0,
-130.3
-],
-"hi": {
 "v": 13.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 130 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the Netherlands 1.18 Mt, the United States 0.13 Mt)"
-}
+"n": "at least 130 Mt of 973 Mt of seaborne refined products: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 38.3 Mt of seaborne refined products could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+130.3,
+130.3
+]
 },
 {
 "k": "phosphate",
@@ -13410,11 +13382,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.957 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.949 Mt of 9.17 Mt of seaborne zinc concentrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.675 Mt of seaborne zinc concentrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.957,
-0.957
+0.949,
+0.949
 ]
 },
 {
@@ -13671,7 +13643,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.161 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.161 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.161,
@@ -13994,15 +13966,15 @@
 "k": "iron-ore",
 "p": "iron-ore",
 "f": {
-"v": 2.9,
+"v": 3.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 48.1 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 48.2 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-48.1,
-48.1
+48.2,
+48.2
 ]
 },
 {
@@ -14053,7 +14025,7 @@
 "n": "at least 1.11 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.108,
+1.112,
 5.403
 ],
 "hi": {
@@ -14632,7 +14604,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.168 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.168 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.168,
@@ -15834,14 +15806,14 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "no cargo has to cross it: no recorded seaborne pair of the 2.32 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.33 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0,
 1.041
 ],
 "hi": {
-"v": 44.8,
+"v": 44.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -16957,14 +16929,14 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.175 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.175 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.175,
 0.728
 ],
 "hi": {
-"v": 31.4,
+"v": 31.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -18412,14 +18384,14 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "no cargo has to cross it: no recorded seaborne pair of the 2.32 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.33 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0,
 0.066
 ],
 "hi": {
-"v": 2.9,
+"v": 2.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -19470,14 +19442,14 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "no cargo has to cross it: no recorded seaborne pair of the 2.32 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.33 Mt of seaborne lead ore has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0,
 1.041
 ],
 "hi": {
-"v": 44.8,
+"v": 44.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -20734,7 +20706,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.26 Mt of 2.32 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.26 Mt of 2.33 Mt of seaborne lead ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.321 Mt of seaborne lead ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 0.26,

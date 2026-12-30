@@ -55,12 +55,12 @@ class TheCountries(unittest.TestCase):
     def test_the_validator_of_the_site_knows_the_ports_of_a_third_country_that_the_statistics_count(self):
         m = re.search(r"export const EU_SEA_THROUGH = \{([^}]*)\}", text_of("web", "scripts", "validate-freight.mjs"))
         here = {tuple(k.split(":")): c for k, c in re.findall(r"'([a-z-]+:[A-Z]{3})': '([A-Z]{3})'", m.group(1))}
-        self.assertEqual({(o, eu_sea.TYPE_OF[g]): c for (g, o), c in here.items()}, {k: v[0] for k, v in eu_sea.THROUGH.items()})
+        self.assertEqual({(o, eu_sea.TYPE_OF[g]): c for (g, o), c in here.items()}, {k: v.country for k, v in eu_sea.THROUGH.items()})
         # and those are the lanes that go through it: the ore of Sweden, by the port of the same page
         import ports
         for (g, o), c in here.items():
             t = ports.transit_for(o, None, g, "DEU")
-            self.assertEqual((t[0][:2], t[2]), ("NO", eu_sea.THROUGH[(o, eu_sea.TYPE_OF[g])][1]), (g, o, c))
+            self.assertEqual((t[0], t[2]), (eu_sea.THROUGH[(o, eu_sea.TYPE_OF[g])].port, eu_sea.THROUGH[(o, eu_sea.TYPE_OF[g])].url), (g, o, c))
 
     def test_the_rule_is_for_two_of_them_only(self):
         self.assertTrue(eu_sea.applies("ITA", "DEU"))
@@ -128,11 +128,12 @@ class TwoReports(unittest.TestCase):
         s = self.shares([("ESP", "PRT", "steel", 2024, 5e5)], {})
         self.assertEqual(s, {("ESP", "PRT", "OTH_IS", 2024): (None, 5e5)})
 
-    def test_swedish_ore_loaded_in_norway_is_swedens(self):
-        tab = {("SWE", "OUT", "DBK_ORES", ALL, 2024): 5000.0, ("SWE", "OUT", "DBK_ORES", "DEU", 2024): 1000.0, ("NOR", "OUT", "DBK_ORES", "DEU", 2024): 1900.0}
+    def test_swedish_ore_loaded_at_narvik_is_swedens(self):
+        tab = {("SWE", "OUT", "DBK_ORES", ALL, 2024): 5000.0, ("SWE", "OUT", "DBK_ORES", "DEU", 2024): 1000.0, ("NONVK", "OUT", "DBK_ORES", "DEU", 2024): 1900.0,
+               ("NOR", "OUT", "DBK_ORES", "DEU", 2024): 2000.0}
         rows = [("SWE", "DEU", "iron-ore", 2024, 4e6), ("NOR", "DEU", "iron-ore", 2024, 3e5)]
-        # Norway's ports load 1.9 Mt for Germany and Norway sells it 0.3 Mt: 1.6 Mt are Swedish
-        self.assertEqual(self.shares(rows, tab)[("SWE", "DEU", "DBK_ORES", 2024)], (1e6 + 1.9e6 - 3e5, 4e6))
+        # what the port of Narvik loads for Germany is Swedish, whole; the other ports of Norway and what Norway sells to Germany do not count
+        self.assertEqual(self.shares(rows, tab)[("SWE", "DEU", "DBK_ORES", 2024)], (1e6 + 1.9e6, 4e6))
 
 
 class TheSplit(unittest.TestCase):
@@ -181,7 +182,7 @@ class TheCache(unittest.TestCase):
         italy = {("TOTAL", "TOTAL", t): 100.0 for t in (*year, "2024-Q1")}
         italy |= {("OTH_IS", "TOTAL", t): 10.0 for t in (*year, "2024-Q1")} | {("OTH_IS", "DE", "2023-Q2"): 1.5, ("OTH_IS", "DE", "2023-Q4"): 2.0, ("OTH_IS", "DE", "2024-Q1"): 9.0}
         with tempfile.TemporaryDirectory() as tmp:
-            for iso, cc in {**eu_sea.MAINLAND, **eu_sea.NORWAY}.items():
+            for iso, cc in {**eu_sea.MAINLAND, **eu_sea.PORTS}.items():
                 with open(os.path.join(tmp, f"{cc}.json"), "w", encoding="utf-8") as f:
                     json.dump(doc(cc, italy if cc == "IT" else {}), f)
             path = os.path.join(tmp, "cache.csv")
@@ -198,7 +199,8 @@ class TheCache(unittest.TestCase):
         self.assertEqual(head[:4], ["reporter", "direction", "type", "partner"])
         self.assertEqual([int(y) for y in head[4:]], list(range(eu_sea.FIRST_YEAR, int(head[-1]) + 1)))
         self.assertEqual(keys, sorted(set(keys)))
-        self.assertLessEqual({k[0] for k in keys}, set(eu_sea.MAINLAND) | set(eu_sea.NORWAY))
+        self.assertLessEqual({k[0] for k in keys}, set(eu_sea.MAINLAND) | set(eu_sea.PORTS))
+        self.assertEqual({k[1:3] for k in keys if k[0] == "NONVK"}, {("OUT", "DBK_ORES")})
         self.assertEqual({k[2] for k in keys}, set(eu_sea.TYPES))
 
     def test_the_shares_cover_every_year_of_the_lanes(self):
@@ -220,6 +222,20 @@ class TheCache(unittest.TestCase):
             else:
                 self.assertAlmostEqual(sea, max(said), delta=1, msg=str((o, d, typ)))
         self.assertGreater(n, 800)
+
+    def test_the_ore_of_narvik_is_all_in_the_figure_of_sweden(self):
+        """The port's own row, whole: the total of Norway's ports less Norway's exports in customs data gave less by sea for Germany than Narvik alone had loaded."""
+        tab, seen = eu_sea.table(), 0
+        for (o, d, typ, y), (sea, _) in eu_sea.shares().items():
+            if (o, typ) not in eu_sea.THROUGH:
+                continue
+            said = [v for v in eu_sea.reported(o, d, typ, y) if v is not None]
+            port = tab.get((eu_sea.THROUGH[(o, typ)].port, "OUT", typ, d, y), 0) * 1e3
+            self.assertAlmostEqual(sea, max(said) + port, delta=1, msg=str((d, y)))
+            seen += port > 0
+        self.assertGreater(seen, 60)
+        s = eu_sea.split("SWE", "DEU", "iron-ore", 2024)
+        self.assertEqual((round(tab[("NONVK", "OUT", "DBK_ORES", "DEU", 2024)] / 1e3, 2), round(s.sea_t / 1e6, 2), s.kind, round(s.share, 2)), (3.03, 3.35, "mixed", 0.77))
 
 
 class TheModes(unittest.TestCase):

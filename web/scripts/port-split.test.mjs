@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import * as real from '../src/lib/portSplit.ts';
+import { unknownPortNote } from '../src/lib/provenance.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-load.json'), 'utf8'));
@@ -448,6 +449,35 @@ test('the source line of a block with no share does not speak of shares', () => 
   assert.match(src, /\$\{rows\.length \? '; shares computed by the atlas' : ''\}/);
 });
 
+test('endPorts: the measured end with its shares, the other end with the ports of the options, and a lane that is not measured as it is listed', () => {
+  const lane = { portBasis: 'measured', d: 'USA', load: ['?COCTG'], discharge: ['USPHL'], w: 0.4, opts: [{ load: 'COBUN', discharge: 'USLAX', w: 0.18 }] };
+  assert.deepEqual(real.endPorts(lane, 'discharge'), [{ id: 'USPHL', w: 0.4 }, { id: 'USLAX', w: 0.18 }]);
+  assert.deepEqual(real.endPorts(lane, 'load'), [{ id: '?COCTG', w: null }, { id: 'COBUN', w: null }]);
+  assert.deepEqual(real.endPorts({ ...lane, opts: [{ load: '?COCTG', discharge: 'USLAX', w: 0.18 }] }, 'load'), [{ id: '?COCTG', w: null }]);
+  // an open lane says that its first port is the principal gateway and gives the others with their distances
+  const open = { portBasis: 'open', d: 'KOR', load: ['AUFRE'], discharge: ['KRPUS'], opts: [{ load: 'AUBNE', discharge: 'KRPUS', w: null }] };
+  assert.deepEqual(real.endPorts(open, 'load'), [{ id: 'AUFRE', w: null }]);
+});
+test('the sentence on a port that is not known is about a part of the trade where another port of the same end is known', () => {
+  assert.equal(unknownPortNote(true, false), 'No page that the atlas has read names the loading port of this trade: its line starts at a point on the coast, and the distance is approximate.');
+  assert.equal(unknownPortNote(true, false, true), 'No page that the atlas has read names the loading port of a part of this trade: its line starts at a point on the coast, and the distance is approximate.');
+  assert.match(unknownPortNote(true, true), /names the ports of this trade: its line starts and ends/);
+  assert.equal(unknownPortNote(false, false), null);
+});
+test('the country page of the United States has the districts of its imports beside those of its exports', () => {
+  const file2 = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-discharge.json'), 'utf8'));
+  for (const g of Object.keys(file2.groups)) {
+    const e = real.allEntry(file2, g);
+    assert.ok(e && real.topRows(e, file2.places).length > 0, g);
+    // the sellers of the lanes are a part of all the sellers
+    const sum = (rows) => rows.reduce((a, [, v]) => a + v, 0);
+    assert.ok(sum(e.rows) >= Object.values(file2.groups[g].from).reduce((a, rows) => a + sum(rows), 0) * 0.999, `${g}: all the sellers against those of the lanes`);
+  }
+  const blocks = fs.readFileSync(path.join(here, '../src/components/views/CountryBlocks.tsx'), 'utf8');
+  assert.match(blocks, /side="exports" split=\{split\}/);
+  assert.match(blocks, /side="imports" split=\{arrivals\}/);
+  assert.match(blocks, /\{split && <SplitLine x=\{x\} split=\{split\} \/>\}/);
+});
 test('measuredSide and measuredPorts: the ports of the United States with the shares of their districts, at the end where they are', () => {
   const out = { portBasis: 'measured', d: 'CHN', load: ['A'], discharge: ['X'], w: 0.4, opts: [{ load: 'B', discharge: 'X', w: 0.3 }, { load: 'A', discharge: 'Y', w: null }] };
   const home = { portBasis: 'measured', d: 'USA', load: ['X'], discharge: ['A'], w: 0.4, opts: [{ load: 'X', discharge: 'B', w: 0.3 }, { load: 'Y', discharge: 'A', w: null }] };

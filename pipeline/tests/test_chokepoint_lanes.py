@@ -53,7 +53,7 @@ class WriteSplit(unittest.TestCase):
 
 class ByCoast(unittest.TestCase):
     """A pair of the United States whose coasts do not cross the same passages (`coasts` of the pairs file): the tonnage of the parts that cross, and two rows where a part
-    has to cross the passage and another may."""
+    has to cross the passage and another may, each with the tonnage of the whole pair after its own."""
     GATES = ["panama", "cape-horn", "suez"]
     PAIRS = {"group": "x", "k": "x", "y": 2024, "s": "cepii-baci", "seaborne": 40000.0, "gates": GATES,
              "cols": ["o", "d", "kt", "m", "load", "dis", "nm", "cls", "via", "alt", "f"],
@@ -62,8 +62,8 @@ class ByCoast(unittest.TestCase):
                       ["ARG", "USA", 5000.0, 0, 0, 0, 7000, 0, 2, 0, 0], ["MEX", "USA", 4000.0, 2, 0, 0, 700, 0, 1, 0, 0]],
              "coasts": {"BRA-USA": [[0.6, 2, 0], [0.4, 0, 0]], "GUY-USA": [[0.75, 0, 1], [0.25, 0, 0]], "CHL-USA": [[0.5, 1, 0], [0.3, 0, 1], [0.2, 0, 0]],
                         "MEX-USA": [[0.9, 0, 0], [0.1, 1, 0]]}}
-    WANT = {"cape-horn": [["x", "BRA", "USA", 6.0, 1], ["x", "ARG", "USA", 5.0, 1]],
-            "panama": [["x", "GUY", "USA", 6.0, 0], ["x", "CHL", "USA", 3.0, 1], ["x", "CHL", "USA", 1.8, 0]]}
+    WANT = {"cape-horn": [["x", "BRA", "USA", 6.0, 1, 10.0], ["x", "ARG", "USA", 5.0, 1]],
+            "panama": [["x", "GUY", "USA", 6.0, 0, 8.0], ["x", "CHL", "USA", 3.0, 1, 6.0], ["x", "CHL", "USA", 1.8, 0, 6.0]]}
 
     def test_the_rows_of_the_passages(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -127,7 +127,7 @@ class TrackedFiles(unittest.TestCase):
         two = 0
         for cp, rows in self.whole["chokepoints"].items():
             seen = {}
-            for g, o, d, v, sure in rows:
+            for g, o, d, v, sure, *_ in rows:
                 self.assertGreater(v, 0)
                 seen.setdefault((g, o, d), []).append(sure)
             for pair, sures in seen.items():
@@ -135,6 +135,28 @@ class TrackedFiles(unittest.TestCase):
                     self.assertEqual((sorted(sures), "USA" in pair), ([0, 1], True), (cp, pair))
                     two += 1
         self.assertGreater(two, 5)
+
+    def test_a_row_that_is_a_part_of_its_pair_has_the_tonnage_of_the_pair_and_no_other_row_has_one(self):
+        """The page of the passage prints "part of 9.96 Mt" beside such a row, whose link opens the page of the whole lane."""
+        tables, n = {}, 0
+        for cp, rows in self.whole["chokepoints"].items():
+            for g, o, d, v, sure, *whole in rows:
+                if g not in tables:
+                    f = load(FREIGHT, "pairs", g + ".json")
+                    c = {k: i for i, k in enumerate(f["cols"])}
+                    tables[g] = (f.get("coasts") or {}, f["gates"], {(r[c["o"]], r[c["d"]]): r[c["kt"]] for r in f["rows"] if r[c["m"]] in (0, 1)})
+                coasts, gates, kt = tables[g]
+                parts = coasts.get(f"{o}-{d}")
+                share = sum(p[0] for p in parts if p[1 if sure else 2] >> gates.index(cp) & 1) if parts else 1
+                with self.subTest(cp=cp, pair=(g, o, d)):
+                    self.assertAlmostEqual(v, kt[(o, d)] * share / 1000, delta=0.0006 + 0.0006 * v)
+                    self.assertTrue(whole or abs(v - kt[(o, d)] / 1000) <= 0.0006 + 0.0006 * v, "a part that is less than its pair, as they are printed, says of what")
+                    self.assertTrue(share < 1 or not whole, "a whole pair says nothing")
+                    for w in whole:
+                        self.assertAlmostEqual(w, kt[(o, d)] / 1000, delta=0.0006 + 0.0006 * w)
+                        self.assertGreater(w, v)
+                        n += 1
+        self.assertGreater(n, 100)
 
     def test_the_rows_make_the_figures_of_the_passage(self):
         """The rows marked 1 of a cargo are its "at least" tonnage, with those marked 0 its "up to" where nothing caps it."""

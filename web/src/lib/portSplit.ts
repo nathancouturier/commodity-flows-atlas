@@ -1,6 +1,6 @@
 /**
- * The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json), as the lane pages and the
- * country page print it, and that of its imports between the customs districts where they landed (usa-discharge.json), as the lane pages print it: which
+ * The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json) and that of its imports between
+ * the customs districts where they landed (usa-discharge.json), as the lane pages and the country page print them: which
  * rows a lane has, the shares of a row list, the rows that are shown, and the words of the block. Pure: no runtime import, so that a test loads it as it is.
  *
  * A row is [place key, value] with the value in the source's unit, in thousands; the last row of a list may be "*" (the places the list does not
@@ -202,6 +202,17 @@ export function measuredPorts(lane: MeasuredLane, side: Side): { id: string; w: 
   const out = lane[side].map((id) => ({ id, w: lane.w ?? null }));
   for (const o of lane.opts ?? []) if (!out.some((x) => x.id === o[side])) out.push({ id: o[side], w: o.w });
   return out;
+}
+
+/**
+ * The ports of one end of a lane as its page and the Route finder list them, each with the share of its customs district when it has one. At the other end of a measured lane, the
+ * ports of its options stand beside the main one: the line of distances names them, and each has its own source here.
+ */
+export function endPorts(lane: MeasuredLane, side: Side): { id: string; w: number | null }[] {
+  const measured = measuredPorts(lane, side);
+  if (measured.length) return measured;
+  const others = lane.portBasis === 'measured' ? (lane.opts ?? []).map((o) => o[side]) : [];
+  return [...new Set([...lane[side], ...others])].map((id) => ({ id, w: null }));
 }
 
 const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));

@@ -41,9 +41,9 @@ import { fmt, pct, sig2 } from '../lib/format';
 import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
-import { measuredPorts, measuredSide } from '../lib/portSplit';
+import { endPorts, measuredPorts, measuredSide } from '../lib/portSplit';
 import { PagesLine, SourceLine, SourcesLine } from './ui';
-import { DistrictShare, PortSource, PortsRead, RiverNotes, UnknownPorts, endPort } from './views/shared';
+import { CoastShares, DistrictShare, PortSource, PortsRead, RiverNotes, UnknownPorts, endPort } from './views/shared';
 import '../styles/finder.css';
 
 /** One "Coal" entry covers both coal commodities: customs data do not separate thermal and metallurgical coal. */
@@ -473,7 +473,7 @@ function Answer({
   // the ports of the United States of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
   const side = shown ? measuredSide(shown) : null;
   const measured = shown && side ? measuredPorts(shown, side) : [];
-  const idsAt = (role: PortRole) => (side === role ? measured.map((x) => x.id) : shown![role]);
+  const idsAt = (role: PortRole) => endPorts(shown!, role).map((x) => x.id);
   const loadIds = shown ? idsAt('load') : pair.load ? [pair.load.id] : [];
   const disIds = shown ? idsAt('discharge') : pair.dis ? [pair.dis.id] : [];
   const pairBasis = (id: string) => [pair.load, pair.dis].find((p) => p?.id === id)?.basis;
@@ -690,6 +690,7 @@ function Answer({
 
           {shown?.way && <p class="rf-small">{shown.way.n}</p>}
           <PagesLine pages={shown?.way?.src} />
+          {shown && <CoastShares lane={shown} source={false} />}
 
           {alts.length > 0 && (
             <>
@@ -712,7 +713,12 @@ function Answer({
             </p>
           )}
           <div class="src-line">Atlas estimate · {pf.y} · vessel classes · distances {editionText(edition)}{days != null && speedKn != null ? ` · days ${ladenSub(fmt(speedKn), speedYear)}` : ''}</div>
-          {!shown && !pair.lane && <p class="rf-small">Not drawn on the map (below the lanes shown for this commodity).</p>}
+          {!shown && !pair.lane && (
+            <p class="rf-small">
+              Not drawn on the map (below the lanes shown for this commodity).
+              {(pair.o === 'USA' || pair.d === 'USA') && ' The port in the United States is the usual one for this cargo: the atlas reads the customs districts only for the lanes it draws.'}
+            </p>
+          )}
 
           {benchmarks.length > 0 && (
             <>

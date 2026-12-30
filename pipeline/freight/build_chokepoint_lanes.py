@@ -16,7 +16,8 @@ are those of the same files, so the table follows any rebuild of the lanes. The 
 the passage is in the pair's ``via`` and 0 when it is one of the passages the pair may use (``viaAlt``); the
 rows flagged 1 of a group sum to the "at least" tonnage of chokepoints.json. A pair of the United States whose
 coasts do not cross the same passages (``coasts`` of the pairs file) has the tonnage of the parts that cross, in one
-row for what has to and one for what may. build_freight.py calls ``build``.
+row for what has to and one for what may, each with a sixth column: the tonnage of the whole pair. build_freight.py
+calls ``build``.
 """
 import glob
 import json
@@ -63,9 +64,9 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=LANES, split_dir=None, catalogue=C
                     elif alt >> i & 1:
                         may += share
                 for part, sure in ((must, 1), (may, 0)):
-                    v = round(kt * part / 1e3, nd)
+                    v, whole = round(kt * part / 1e3, nd), round(kt / 1e3, nd)
                     if v > 0:
-                        through[cp].append([g, o, dest, v, sure])
+                        through[cp].append([g, o, dest, v, sure] + ([whole] if v < whole else []))
     years = sorted({g["y"] for g in groups.values()})
     doc = {
         "s": "atlas", "y": years[-1] if len(years) == 1 else f"{years[0]}-{years[-1]}", "unit": "Mt",
@@ -73,10 +74,11 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=LANES, split_dir=None, catalogue=C
              "Rows marked 1 have to cross it: every recorded seaborne pair whose assumed route has to cross this "
              "passage, the 'at least' figure. Rows marked 0 may use it or a parallel passage of similar length, or "
              "load or discharge on another coast: added, they give the 'up to' figure. A pair of the United States "
-             "whose customs districts are known has only the tonnage of the coast whose route crosses the passage. "
+             "whose customs districts are known has only the tonnage of the coast whose route crosses the passage, "
+             "and that of the whole pair after it. "
              "Mixed sea-and-land pairs, pairs that could not be routed and trades that customs data do not record are not in it.",
         "groups": groups,
-        # per chokepoint: [group, origin, destination, Mt, 1 = has to cross | 0 = may cross], largest first
+        # per chokepoint: [group, origin, destination, Mt, 1 = has to cross | 0 = may cross, Mt of the whole pair for a row that is a part of it], largest first
         "chokepoints": {cp: sorted(rows, key=lambda r: (-r[3], -r[4])) for cp, rows in sorted(through.items())},
     }
     json.dump(doc, open(out, "w"), separators=(",", ":"))

@@ -7,7 +7,7 @@ import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
-import { arrivalEntry, arrivalLine, arrivalPorts, coverage, entryFor, gatewayLine, measuredPorts } from '../../lib/portSplit';
+import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack, shortSource } from '../ui';
@@ -125,8 +125,8 @@ export default function LaneView({ id }: { id: string }) {
   const who = transitWho(transits.filter((x) => !!x.end).map((x) => ({ end: x.end!, c: x.t.c, landlocked: x.t.landlocked })), countryName);
   // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
   const portRefs = [
-    ...[...new Set([...lane.load, ...measuredPorts(lane, 'load').map((x) => x.id)])].map((p) => endPort(file.ports, lane, p, 'load')),
-    ...[...new Set([...lane.discharge, ...measuredPorts(lane, 'discharge').map((x) => x.id)])].map((p) => endPort(file.ports, lane, p, 'discharge')),
+    ...endPorts(lane, 'load').map((x) => endPort(file.ports, lane, x.id, 'load')),
+    ...endPorts(lane, 'discharge').map((x) => endPort(file.ports, lane, x.id, 'discharge')),
   ];
   const readAt = portsReadPlace(portRefs, transits.map((x) => x.t));
   const classSpeed = lane.vclass[0] ? vesselById.value[lane.vclass[0]]?.speed : undefined;
@@ -147,12 +147,8 @@ export default function LaneView({ id }: { id: string }) {
       ]
     : [];
   // the ports of the United States of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
-  const endPorts = (side: 'load' | 'discharge'): { id: string; w: number | null }[] => {
-    const measured = measuredPorts(lane, side);
-    return measured.length ? measured : lane[side].map((id) => ({ id, w: null }));
-  };
-  const loads = endPorts('load');
-  const discharges = endPorts('discharge');
+  const loads = endPorts(lane, 'load');
+  const discharges = endPorts(lane, 'discharge');
   // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
   const arrives = lane.d === 'USA';
   const splitEntry = arrives ? arrivalEntry(split, file.group, lane.o) : entryFor(split, file.group, lane.d);
@@ -266,7 +262,7 @@ export default function LaneView({ id }: { id: string }) {
           </Section>
         )}
         {split && splitEntry && <LanePortSplit split={split} entry={splitEntry} groupName={groupName} country={countryName(arrives ? lane.o : lane.d)} note={basisNote} />}
-        <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} way={lane.way} />
+        <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} way={lane.way} lane={lane} />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (
           <Section title={`Volume ${file.years[0]}–${file.years[file.years.length - 1]}${lane.histAll ? ', all modes' : lane.seaSrc ? ', by sea' : ''}`}>

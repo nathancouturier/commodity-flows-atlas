@@ -332,11 +332,13 @@ a complete archive already on disk is not downloaded again.
 .venv/bin/python pipeline/trade/eu_sea.py --fetch
 ```
 
-It asks Eurostat for twenty tables, one request each, two seconds apart, into `raw/eurostat-maritime/` (not in git) and writes `pipeline/cache/eu_sea_t.csv`; it needs no
+It asks Eurostat for the tables of nineteen countries and for the row of the port of Narvik, one request each, two seconds apart, into `raw/eurostat-maritime/` (not in git) and writes `pipeline/cache/eu_sea_t.csv`; it needs no
 key. The tables must hold the four quarters of the new BACI year: the file read on 29 December 2026 goes to 2025, so the BACI year 2025 can be built
 without it. A pair of a year that the cache lacks reads "sea or land not known". `build_lanes.py` then writes the shares (`pipeline/cache/eu_sea_share.csv`)
 from the customs tonnes. Commit the two caches with the lanes, and change the day of the reading in the registry entry `eurostat-maritime`
 (`pipeline/freight/sources_sea_split.json` and `data/sources.json`) and in METHODOLOGY. `pipeline/tests/test_eu_sea.py` checks the caches and the published files.
+Read at the same time which buyers of Swedish ore load at Lulea and which at Narvik in the new year, and correct the row of Sweden in `pipeline/freight/gateways/energy.py`
+("not"): its comment gives the tables and the figures of 2024. In 2025 the ore for the United States went back to Narvik.
 
 After a new BACI year, download the matching December export file of the US Census Bureau (`EXDB<yy>12.ZIP`) into `raw/census/exdb<yy>12` (the archive and its
 unpacked folder `extracted`, with `EXP_DETL.txt` and `DOCUMENTATION__EXP_DETL.STR`) and run `.venv/bin/python -I pipeline/trade/us_crude_districts.py`, which
@@ -796,7 +798,8 @@ run without `raw/` and read the tracked files. From the repository root:
 
 ### United States ports of arrival (by hand, with the customs districts above)
 
-The block "Customs districts of arrival" and the port where each main lane into the United States ends come from `data/freight/port-split/usa-discharge.json`, which
+The block "Customs districts of arrival", the line "Districts" under the imports of the United States on its country page and the port where each main lane into the United States ends come from
+`data/freight/port-split/usa-discharge.json`, which
 `pipeline/freight/build_port_arrivals.py` writes from tracked files only: the cache of the Census Bureau's port file of the imports (`pipeline/cache/us_port_imports.csv.gz`,
 `us_port_names.csv`, `us_port_imports_meta.json`, written by `pipeline/trade/us_port_imports.py`) and the lane and pairs files. Nothing scheduled writes any of this; the yearly job
 reads the file when it builds the lanes again. From the repository root:

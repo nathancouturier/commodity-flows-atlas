@@ -32,7 +32,8 @@ TRANSIT = {iso3: {group, family or "default": (port code, source id, page read, 
   through which a landlocked country's trade is assumed to reach the sea, or one cargo of a country with ports of its own (Swedish iron ore,
   Congolese copper). A group ("coal") wins over its family, a
   family over "default" (ports.transit_for). `extra` holds what the page limits: "to", the buyers it names (another
-  buyer gets no row); "not", the buyers that the country's own port serves (they get no row); "alt", other ports that are an open choice ({code: buyers or None}); "names", the groups the page
+  buyer gets no row); "not", the buyers that the country's own port serves (they get no row); "only", the direction it holds for ("load": what the
+  country buys gets no row); "alt", other ports that are an open choice ({code: buyers or None}); "names", the groups the page
   names (the other groups of the family take the port as a general port of the country). transit(iso3, family)
   returns the tuple of a family or "default" row, or None. Every row is an Atlas assumption (a corridor the page documents, not a
   measured share of the trade); countries with no page read are in UNSOURCED with the reason, and their pairs
@@ -566,12 +567,15 @@ TRANSIT = {
     # read on 30 December 2026; dry bulk loaded, thousand tonnes, Narvik then Lulea): Germany loads at Narvik (3,033 and 263), Greece (none and 35) and the United States (44 and
     # 132) at Lulea. The same tables for the others: Netherlands 3,462 and 262, Saudi Arabia 1,726 and none, Belgium 1,471 and 176, Qatar 1,333 and none, Turkiye 1,156 and none,
     # China 957 and 104, Egypt 833 and none, the United Kingdom 702 and 50; Finland none and 2,602, Denmark none and 199. Ore was 16.8 of the 17.5 Mt of dry bulk that Narvik
-    # loaded that year (Statistics Norway, table 08923).
+    # loaded that year (Statistics Norway, table 08923). Eight small buyers have no ship in the tables of 2024. Canada and Malaysia load at Lulea, the port of their last ships
+    # (ores, mar_go_qm_no and mar_go_qm_se, thousand tonnes: Canada 45 in 2022 and in 2023, Malaysia 77 and 72, none at Narvik); Japan (Narvik, last in 2020), Norway (Narvik,
+    # in 2025), Korea, Italy, Thailand and Indonesia (no ship from either port since 2012) take Narvik. To be read again with each new customs year: in 2025 the ore for the
+    # United States was 171 at Narvik and 143 at Lulea. The row holds for the ore that Sweden sells: LKAB's page speaks of no arrival.
     "SWE": {"iron-ore": ("NONVK", "operator-reports", "https://lkab.com/en/what-we-do/from-mine-to-port/",
                          "LKAB, 2026: 'iron ore pellets and fines, which are transported by rail to our ports in Luleå and Narvik and then shipped further out into the world'; "
                          "'Narvik, which has a capacity of around 30 million tonnes per year, accounts for two-thirds of those exports'. The page does not say which buyer loads "
                          "where: see the comment above",
-                         {"not": frozenset({"DNK", "EST", "FIN", "LTU", "LVA", "POL", "RUS", "GRC", "USA"}), "read": "2026-12"})},
+                         {"not": frozenset({"DNK", "EST", "FIN", "LTU", "LVA", "POL", "RUS", "GRC", "USA", "CAN", "MYS"}), "only": "load", "read": "2026-12"})},
     # a coast with no port of its own: build_lanes.py treats it like a landlocked end
     "BIH": {"default": ("HRPLE", "wikipedia", WP + "Port_of_Plo%C4%8De",
                         "The page calls the site 'the natural outlet for the economy of Bosnia and Herzegovina', says the port is 'mostly serving Bosnia and Herzegovina' and names the Ploce Agreement on the passage of goods; it names coal, cereals, bauxite, timber and fuel terminals")},

@@ -3,7 +3,7 @@
 Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at each build; do not edit. Method: METHODOLOGY.md, section 3, "Generated corridors".
 
 - Target: 70% of the seaborne tonnes of each customs group named by routes. Caps: 12 generated routes per group, 120 in all, and 20 more for the 10 groups of a later package, and 10 more for the 8 groups of a later package, and 10 more for the 9 groups of a later package, and 6 more for the 2 groups of a later package. Floors: 0.5 Mt and 2% of the group's seaborne tonnes of a corridor not named by hand-written routes, at least 50% of the corridor's own tonnes outside them.
-- 167 generated routes over 71 groups, 8,271 Mt of seaborne trade. Named by hand-written routes: 43.6%. With the generated routes: 64.7%.
+- 167 generated routes over 71 groups, 8,272 Mt of seaborne trade. Named by hand-written routes: 43.6%. With the generated routes: 64.7%.
 - 165 of them are routes of the last release, kept because their corridor still holds at least 0.5 Mt of recorded seaborne tonnes: the caps never put one out and count them, the new corridors take the places that are left (2 new). Routes of the last release whose corridor is gone: `gen-dri-caribbean-us-gulf`, `gen-uan-baltic-us-gulf`.
 - 10 of 71 groups reach the target; 61 are short of it.
 
@@ -34,7 +34,7 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 | ferro-manganese | 1.5 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | ferro-silicon | 1.8 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | ferrous-scrap | 67.5 | 0.0 | 30.4 | 3 | the cap of 10 generated routes for the groups added with it left out 9 corridors |
-| iron-ore | 1,632.9 | 72.2 | 72.2 | 0 |  |
+| iron-ore | 1,633.4 | 72.1 | 72.1 | 0 |  |
 | lead-metal | 2.5 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | lead-ore | 2.3 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |
 | lithium | 0.5 | 0.0 | 0.0 | 0 | the remaining corridors are each under 0.5 Mt, or mostly named by hand-written routes, or have no routed port |

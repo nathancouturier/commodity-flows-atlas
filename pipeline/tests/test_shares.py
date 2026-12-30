@@ -240,7 +240,7 @@ class Shares(unittest.TestCase):
         rows = cl["chokepoints"]["hormuz"]
         s = sum(r[3] for r in rows if r[0] == "crude-oil" and r[4] == 1)
         self.assertAlmostEqual(s, estimate("hormuz", "crude-oil")["mt"][0], delta=0.5)
-        self.assertTrue(all(len(r) == 5 and r[4] in (0, 1) for rs in cl["chokepoints"].values() for r in rs))
+        self.assertTrue(all(len(r) in (5, 6) and r[4] in (0, 1) for rs in cl["chokepoints"].values() for r in rs))
         self.assertTrue(any(r[4] == 0 for r in rows))
 
     def test_C09_kozmino_and_denominators(self):

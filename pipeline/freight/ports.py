@@ -331,11 +331,12 @@ def _known(code):
     return code in MANUAL or code in _sr or (code.startswith(UNKNOWN_MARK) and _known(code[1:]))
 
 
-def transit_for(iso3, family, group=None, other=None):
+def transit_for(iso3, family, group=None, other=None, role=None):
     """The TRANSIT row of a country for a cargo, or None: the row of the group itself first ("soymeal"), then of its
     family ("fert"), then the "default" row. A row (code, source id, url, note[, extra]) may carry in `extra` the
     partners it holds for ("to": the page names those buyers only; another partner gets no row), the partners that load at the country's own port
-    ("not": they get no row), other ports that are an open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
+    ("not": they get no row), the direction it holds for ("only": "load", what the country sells; what it buys gets no row when `role` says so), other ports that are an
+    open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
     of the returned tuple: (code, source id, url, note, extra, key)."""
     rows = TRANSIT.get(iso3) or {}
     key = group if group in rows else family if family in rows else "default" if "default" in rows else None
@@ -346,6 +347,8 @@ def transit_for(iso3, family, group=None, other=None):
         return None
     extra = row[4] if len(row) > 4 else {}
     if other is not None and (extra.get("to") is not None and other not in extra["to"] or other in extra.get("not", ())):
+        return None
+    if role is not None and extra.get("only", role) != role:
         return None
     return tuple(row[:4]) + (extra, key)
 
@@ -760,6 +763,11 @@ def ocean_of(code):
     return "atlantic"
 
 
+def two_seaboards(iso3):
+    """Whether a coast rule puts the port of the country on the ocean of the other end (Canada, Mexico, Colombia, the isthmus of Central America)."""
+    return any(r.get("two_ocean") and r["country"] == iso3 for r in COAST_RULES)
+
+
 def _cands(iso3, group, role):
     """Candidate gateways of one end, principal first, as [(code, zone)]: candidates() without the basis."""
     return [(c, z) for c, z, _ in candidates(iso3, group, role)]
@@ -978,7 +986,7 @@ def assign(o, d, group, us=None):
             for rule in _rules_for(iso[role], group, role):
                 if (rule["kind"] == "ocean") != ocean_pass:
                     continue
-                two = bool(rule.get("two_ocean")) and any(r.get("two_ocean") and r["country"] == iso[orole] for r in COAST_RULES)
+                two = bool(rule.get("two_ocean")) and two_seaboards(iso[orole])
                 sides = {ocean_of(c[0]) for c in ocands[:MAX_OPTIONS]} - {None}
                 if ocean_pass and not two and (orole not in chosen or measured == orole) and len(sides) > 1:
                     # The other end is open on two oceans (or has two customs districts, one on each): each of its options

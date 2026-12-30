@@ -231,10 +231,10 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         self.assertEqual(chk["hormuz"]["crude-oil"]["mt"][1], 663.1)
         self.assertIn("without the cap, 751 Mt", chk["hormuz"]["crude-oil"]["hi"]["n"])
         # crude oil at Panama: up to 20.3 Mt under a cap by subtraction (43.8 Mt without it) while the crude of Mexico, Colombia and Ecuador for the United States
-        # could land on either coast. The customs record of the imports says where it lands (gateways/us_arrivals.py), and each coast counts by its share: 4.26 Mt has
+        # could land on either coast. The customs record of the imports says where it lands (gateways/us_arrivals.py), and each coast counts by its share: 3.42 Mt has
         # to cross, 12.9 Mt may, with the crude that crosses Panama by pipeline between two ships (build_lanes.RELAYS), and there is nothing to cap
         crude = chk["panama"]["crude-oil"]
-        self.assertEqual(crude["mt"], [4.258, 12.9])
+        self.assertEqual(crude["mt"], [3.415, 12.9])
         self.assertIn("largest: Guyana 6.67 Mt, Colombia 1.68 Mt", crude["hi"]["n"])
         self.assertNotIn("capped", crude["hi"]["n"])
         self.assertIn("capped at IMF PortWatch's estimate", chk["lombok"]["iron-ore"]["hi"]["n"])

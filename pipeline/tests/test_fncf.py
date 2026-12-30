@@ -338,7 +338,13 @@ def record_pairs():
     """The digests of the pairs files, as the fixture holds them. To record them again after a change of a port rule made on purpose:
     python pipeline/tests/test_fncf.py --record-pairs"""
     folder = os.path.join(DATA, "freight", "pairs")
-    return {name[:-5]: digest(decoded_rows(load(folder, name), skip=())) for name in sorted(os.listdir(folder)) if name.endswith(".json")}
+    return {name[:-5]: pairs_digest(load(folder, name)) for name in sorted(os.listdir(folder)) if name.endswith(".json")}
+
+
+def pairs_digest(doc):
+    """The rows of a pairs file and its cuts by coast of the United States, with the passages by name."""
+    named = lambda mask: [g for i, g in enumerate(doc.get("gates") or []) if (mask >> i) & 1]  # noqa: E731
+    return digest([decoded_rows(doc, skip=()), {k: [[share, named(via), named(alt)] for share, via, alt in v] for k, v in doc.get("coasts", {}).items()}])
 
 
 def _released_routes():
@@ -408,6 +414,8 @@ class F5ReleasedRoutes(unittest.TestCase):
     # the hand-written routes that changed on purpose since the twenty-second release: the fields that changed, and the reason. Every other field is compared
     CHANGED = {
         "TC26": (("notes", "a", "distanceNm", "days"), "its line starts at Karsto, which the table of ports now has, and no longer at Stavanger"),
+        "C10_14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
+        "C14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
     }
 
     def test_the_hand_written_routes_are_identical_field_by_field(self):
@@ -514,13 +522,16 @@ class F5ReleasedRoutes(unittest.TestCase):
 
     def test_a_pair_moved_to_another_port_or_given_another_distance_changes_the_digest(self):
         doc = load(DATA, "freight", "pairs", "crude-oil.json")
-        h = digest(decoded_rows(doc, skip=()))
+        h = pairs_digest(doc)
         ix = {c: i for i, c in enumerate(doc["cols"])}
         row = next(i for i, r in enumerate(doc["rows"]) if r[ix["dis"]] >= 0 and r[ix["nm"]] > 0)
         for column, value in (("dis", (doc["rows"][row][ix["dis"]] + 1) % len(doc["ports"])), ("nm", doc["rows"][row][ix["nm"]] + 1)):
             moved = json.loads(json.dumps(doc))
             moved["rows"][row][ix[column]] = value
-            self.assertNotEqual(digest(decoded_rows(moved, skip=())), h, column)
+            self.assertNotEqual(pairs_digest(moved), h, column)
+        moved = json.loads(json.dumps(doc))
+        moved["coasts"]["MEX-USA"][0][0] += 0.01
+        self.assertNotEqual(pairs_digest(moved), h, "a share of a coast")
 
     def test_methodology_no_longer_says_that_no_earlier_route_moved(self):
         text = " ".join(read("METHODOLOGY.md").split())

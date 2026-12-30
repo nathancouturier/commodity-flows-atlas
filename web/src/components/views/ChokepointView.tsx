@@ -24,7 +24,7 @@ import { ATLAS_LICENCE, csvCell, downloadCsv, licenceColumn, licenceTexts, publi
 import { CsvAction } from '../CsvAction';
 // `mt3` is the one rule for the atlas's own tonnages on this page (estimates, cargo rows, the yearly volumes by ship type): three significant digits
 import { calendarYearLines, mt3 } from '../../lib/calendarYears';
-import { estimateFacts, estimateNote, flowNotes, hasToCross, typeTexts } from '../../lib/passageCargo';
+import { estimateFacts, estimateNote, flowNotes, hasToCross, typeTexts, wholeOf } from '../../lib/passageCargo';
 import '../../styles/lane-table.css';
 
 /** A tonnage (Mt) of a group: in kt with one decimal for a group under 1 Mt a year, as its lane file and commodity page print it. */
@@ -42,14 +42,15 @@ const loadChokepointLanes = (id: string) =>
 const flowSources = (doc: ChokepointLanes, id: string): string[] => [...new Set((doc.chokepoints[id] ?? []).map(([g]) => doc.groups[g]?.s ?? doc.s))];
 
 function flowsCsv(doc: ChokepointLanes, id: string, name: string, fromPairs: boolean): string {
-  const head = ['commodity', 'from_iso3', 'from', 'to_iso3', 'to', 'year', 'volume_mt', 'share_of_commodity_seaborne_pct', 'passage', 'crossing', 'source', 'licence'];
+  const head = ['commodity', 'from_iso3', 'from', 'to_iso3', 'to', 'year', 'volume_mt', 'pair_volume_mt', 'share_of_commodity_seaborne_pct', 'passage', 'crossing', 'source', 'licence'];
   const out = [head.join(',')];
   const lic = licenceColumn();
-  for (const [g, o, d, v, sure] of doc.chokepoints[id] ?? []) {
+  for (const r of doc.chokepoints[id] ?? []) {
+    const [g, o, d, v, sure] = r;
     const m = doc.groups[g];
     out.push(
       [
-        m?.label ?? commodityMeta(m?.k ?? g)?.name ?? g, o, countryName(o), d, countryName(d), m?.y ?? doc.y, v,
+        m?.label ?? commodityMeta(m?.k ?? g)?.name ?? g, o, countryName(o), d, countryName(d), m?.y ?? doc.y, v, wholeOf(r) ?? v,
         m?.seaborne ? ((100 * v) / m.seaborne).toFixed(2) : '', name, fromPairs ? (sure === 0 ? 'may use' : 'has to cross') : 'mapped lane',
         `${sources.value[m?.s ?? doc.s]?.name ?? m?.s ?? doc.s}; Atlas routing`,
         lic(...licenceTexts([m?.s ?? doc.s], `; Atlas routing: ${ATLAS_LICENCE}`)),
@@ -262,6 +263,7 @@ function LaneTable({ doc, id, name, estimates }: { doc: ChokepointLanes; id: str
                       <span>
                         {countryName(o)} → {countryName(d)}
                         {!sure(r) && <span class="may-use"> · may use</span>}
+                        {wholeOf(r) != null && <span class="muted"> · part of {tonnes(wholeOf(r)!, small(g))}</span>}
                       </span>
                       <span class="num" style={RIGHT}>{small(g) ? tonnes(lv, true) : mt3(lv)}</span>
                       <span class="num" style={RIGHT}>{share(lv, g)}</span>

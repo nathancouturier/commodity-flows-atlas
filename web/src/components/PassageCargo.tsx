@@ -9,7 +9,7 @@ import type { ChokepointLanes } from '../types';
 import { commodityMeta, countryName, isCountry } from '../lib/data';
 import { loadLaneFile } from '../lib/freight';
 import { mt3 } from '../lib/calendarYears';
-import { countrySums, mainLanes, type CargoRow } from '../lib/passageCargo';
+import { countrySums, mainLanes, wholeOf, type CargoRow } from '../lib/passageCargo';
 import { select } from '../lib/store';
 import { Section, SourcesLine } from './ui';
 import { useLoaded } from './views/shared';
@@ -114,13 +114,15 @@ export function MainLanes(props: { doc?: ChokepointLanes; rows?: CargoRow[]; y: 
             <div key={String(p.sure)}>
               <div class="lt-rest-title pc-lane-head">{p.sure ? 'Has to cross, Mt' : 'May cross, Mt'}</div>
               <div class="lt-list">
-                {p.rows.map(([g, o, d, v]) => {
+                {p.rows.map((r) => {
+                  const [g, o, d, v] = r;
+                  const whole = wholeOf(r);
                   const id = `${g}:${o}-${d}`;
                   const ids = drawn?.get(g);
                   const body = (
                     <>
                       <span>
-                        <span class="pc-route">{countryName(o)} → {countryName(d)}</span> <span class="muted">· {groupLabel(doc, g)}</span>
+                        <span class="pc-route">{countryName(o)} → {countryName(d)}</span> <span class="muted">· {groupLabel(doc, g)}{whole != null && <span class="pc-part"> · part of {mt3(whole)} Mt</span>}</span>
                       </span>
                       <span class="lt-fig">
                         {mt3(v)}

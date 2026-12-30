@@ -77,6 +77,7 @@ PORT_SHARE_NOTE = ("The percentage after a port is the share of the seaborne ton
                    "one port for each recorded pair: an allocation, not a count of what the port handles.")
 PORTS = 3
 BASIS_UNKNOWN = "port not known"  # ports.BASIS_UNKNOWN: no page read names the port of these tonnes
+BASIS_PAGE = "page names the cargo"  # ports.BASIS_PAGE: a page, or a customs record of the United States, names the port for the cargo
 # the EU27 aggregate of USDA PSD and its member states (the same list as web/src/map/modules/choropleth.ts EU27)
 EU27 = ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU",
         "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
@@ -894,6 +895,10 @@ def main():
             v["capped"] = True  # no "up to": the passage page caps its own at IMF PortWatch
         return v
 
+    # the sellers whose port of arrival the customs records of the United States give (pipeline/freight/build_port_arrivals.py). A pairs file has one basis for a port, the weakest of the
+    # pairs that use it: the page of the country says that of the larger part of its tonnes
+    arrivals = os.path.join(data, "freight", "port-split", "usa-discharge.json")
+    recorded = {g: set(e["port"]) for g, e in load_json(arrivals)["groups"].items()} if os.path.exists(arrivals) else {}
     for g, df in pair_frames.items():
         pf = pair_meta[g]
         ports, bases = pf["ports"], pf.get("bases") or []
@@ -937,8 +942,10 @@ def main():
                             continue
                         pr = ports[int(pi)]
                         bi = pr[5] if port_col == "dis" and len(pr) > 5 else pr[4]
-                        pl.append({"name": pr[1], "c": pr[2], "share": round(float(v) / sea, 4),
-                                   **({"basis": bases[bi]} if bi is not None and bi < len(bases) else {})})
+                        basis = bases[bi] if bi is not None and bi < len(bases) else None
+                        if side == "d" and iso == "USA" and float(routed.loc[(at_port == pi) & routed["o"].isin(recorded.get(g, ())), "kt"].sum()) > float(v) / 2:
+                            basis = BASIS_PAGE
+                        pl.append({"name": pr[1], "c": pr[2], "share": round(float(v) / sea, 4), **({"basis": basis} if basis else {})})
                     x["ports"] = pl
                     via, every = [], {}
                     cut = crossing[g][crossing[g][side] == iso] if pf.get("coasts") else sea_rows

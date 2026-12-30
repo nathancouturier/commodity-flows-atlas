@@ -110,6 +110,8 @@ class Build(unittest.TestCase):
         e = doc["groups"]["coal"]
         self.assertEqual(e["from"], {"AAA": [["01", 80.0]], "BBB": [["53", 5.0], ["20", 4.0]], "CCC": []})
         self.assertEqual(e["port"], {"AAA": {"01": ["0101", 1.0]}, "BBB": {"53": ["5301", 1.0]}})
+        # the districts of all the sellers together, those of no lane too: the page of the United States prints them
+        self.assertEqual(e["all"], [["01", 80.0], ["53", 5.0], ["20", 4.0]])
         self.assertEqual((e["y"], e["read"], e["inputs"], e["s"]), (2024, "2026-12", ["census-port-imports"], "atlas"))
         self.assertEqual((doc["places"], doc["ports"]), ({k: f"Place {k}" for k in ("01", "53", "20")}, {k: f"Place {k}" for k in ("0101", "5301")}))
         self.assertEqual((report["lanes"], report["one"], report["two"]), (3, 2, 0))
@@ -205,8 +207,24 @@ class Tracked(unittest.TestCase):
         self.assertGreater(seen, 100)
         self.assertLess(empty, seen / 10)
 
+    def test_the_rows_of_all_the_sellers_are_the_sums_of_the_cache(self):
+        for g, e in self.doc["groups"].items():
+            dist = defaultdict(int)
+            for (group, _), by in self.sums.items():
+                if group == g:
+                    for p, t10 in by.items():
+                        dist[p[:2]] += t10
+            top = sorted(dist.items(), key=lambda x: -x[1])
+            rows = [r for r in e["all"] if r[0] != "*"]
+            with self.subTest(g=g):
+                self.assertEqual(rows[0][0], top[0][0])
+                self.assertEqual({k for k, _ in rows}, {k for k, _ in top[:len(rows)]})
+                self.assertAlmostEqual(sum(v for _, v in e["all"]), sum(dist.values()) / 10000, delta=0.02)
+                for k, v in rows:
+                    self.assertAlmostEqual(v, dist[k] / 10000, delta=0.0011)
+
     def test_every_name_is_used_and_every_place_has_one(self):
-        used = {k for e in self.doc["groups"].values() for rows in e["from"].values() for k, _ in rows if k != "*"}
+        used = {k for e in self.doc["groups"].values() for rows in (e["all"], *e["from"].values()) for k, _ in rows if k != "*"}
         self.assertEqual(set(self.doc["places"]), used)
         self.assertEqual(set(self.doc["ports"]), {p for e in self.doc["groups"].values() for d in e["port"].values() for p, _ in d.values()})
 
@@ -444,28 +462,68 @@ class Coasts(unittest.TestCase):
     def plan(via=(), alt=()):
         return {"via": list(via), "viaAlt": [list(x) for x in alt]}
 
-    def parts(self, shares, opts, plans, other=None):
-        rec = ({"plans": other, "classes": ["handysize"]}, None) if other else (None, "no sea route")
+    def parts(self, shares, opts, plans, other=None, partner="AAA", port="AAPOR"):
+        rec = ({"opts": [(port, "USXXX")] * len(other), "plans": other, "classes": ["handysize"]}, None) if other else (None, "no sea route")
         with mock.patch.object(P, "coast_shares", lambda o, d, group: shares), mock.patch.object(build_lanes, "route_pair", return_value=rec) as rp:
-            got = build_lanes.coast_parts("AAA", "USA", "corn", 1e6, "sea", opts, plans, ["supramax"])
+            got = build_lanes.coast_parts(partner, "USA", "corn", 1e6, "sea", opts, plans, ["supramax"])
         self.asked = [c.kwargs["us"] for c in rp.call_args_list]
         return got
+
+    def test_each_customs_district_stands_on_its_coast(self):
+        """The real table of the states and the real names of the districts: the other tests of this class put shares of their own in their place."""
+        rows = {"pacific": ("Seattle, WA", "Columbia-Snake, OR", "San Francisco, CA", "San Diego, CA", "Los Angeles, CA", "Anchorage, AK", "Honolulu, HI"),
+                "atlantic": ("New Orleans, LA", "Houston-Galveston, TX", "New York City, NY", "Duluth, MN", "San Juan, PR", "Mobile, AL", "U.S. Virgin Islands")}
+        named = {}
+        for side in ("load", "discharge"):
+            for key, name in P._us_file(side)["places"].items():
+                named.setdefault(name, []).append((side, key))
+        self.assertGreater(len(named), 30)
+        for coast, names in rows.items():
+            for name in names:
+                self.assertIn(name, named)
+                for side, key in named[name]:
+                    file = {"groups": {"corn": {"to": {"AAA": [[key, 3.0], ["*", 1.0]]}, "from": {"AAA": [[key, 3.0], ["*", 1.0]]}}}, "places": P._us_file(side)["places"]}
+                    with mock.patch.object(P, "_us_file", lambda s, file=file: file):
+                        pair = ("USA", "AAA") if side == "load" else ("AAA", "USA")
+                        self.assertEqual(P.coast_shares(*pair, "corn"), {coast: 0.75, None: 0.25}, (side, name))
+        # every state of the files: a district of a state that is not listed counts on the Atlantic side
+        self.assertEqual({n.rsplit(", ", 1)[-1] for n in named} & {"AK", "CA", "HI", "OR", "WA"}, set(P.US_PACIFIC_STATES))
 
     def test_the_coast_of_the_lane_has_its_own_passages_and_the_other_those_of_its_two_ports(self):
         got = self.parts({"atlantic": 0.6, "pacific": 0.4}, [("AAPOR", "USHOU")], [self.plan(["suez"], [["malacca", "sunda"]])], [self.plan(["panama"]), self.plan(["panama"], [["luzon"]])])
         self.assertEqual(self.asked, [build_lanes.COAST_PORTS["pacific"]])
-        self.assertEqual([(share, ships) for share, _, ships in got], [(0.6, ["supramax"]), (0.4, ["handysize"])])
+        self.assertEqual([(p.share, p.classes, p.sure) for p in got], [(0.6, ["supramax"], True), (0.4, ["handysize"], True)])
         self.assertEqual(build_lanes.passages(got), [(0.6, {"suez"}, {"malacca", "sunda"}), (0.4, {"panama"}, {"luzon"})])
 
     def test_a_passage_that_one_port_of_a_coast_avoids_may_be_crossed(self):
         got = self.parts({"pacific": 1.0}, [("AAPOR", "USLAX"), ("AAPOR", "USSEA")], [self.plan(["panama"]), self.plan()])
         self.assertEqual((self.asked, build_lanes.passages(got)), ([], [(1.0, set(), {"panama"})]))
 
-    def test_the_part_whose_coast_is_not_known_may_take_every_way_of_the_others(self):
+    def test_the_part_whose_coast_is_not_known_takes_one_of_the_ways_of_the_others(self):
         got = self.parts({"atlantic": 0.5, None: 0.1, "pacific": 0.4}, [("AAPOR", "USHOU")], [self.plan(["suez"])], [self.plan((), [["panama"]])])
         self.assertEqual(build_lanes.passages(got), [(0.5, {"suez"}, set()), (0.4, set(), {"panama"}), (0.1, set(), {"suez", "panama"})])
         got = self.parts({"atlantic": 0.6, "pacific": 0.4}, [("AAPOR", "USHOU")], [self.plan(["suez"])])
         self.assertEqual(build_lanes.passages(got), [(0.6, {"suez"}, set()), (0.4, set(), {"suez"})], "a coast that has no route")
+
+    def test_a_passage_that_the_ways_to_both_coasts_cross_is_certain_for_the_part_with_no_coast(self):
+        got = self.parts({"atlantic": 0.5, None: 0.1, "pacific": 0.4}, [("AAPOR", "USHOU")], [self.plan(["dover"])], [self.plan(["dover", "panama"])])
+        self.assertEqual(build_lanes.passages(got), [(0.5, {"dover"}, set()), (0.4, {"dover", "panama"}, set()), (0.1, {"dover"}, {"panama"})])
+        # one coast only has a name: the ways to the other are asked for, count for no tonnage and give no passage of their own
+        got = self.parts({"atlantic": 0.8, None: 0.2}, [("AAPOR", "USHOU")], [self.plan(["dover", "florida"])], [self.plan(["dover", "panama"])])
+        self.assertEqual((self.asked, [p.share for p in got]), ([build_lanes.COAST_PORTS["pacific"]], [0.8, 0.0, 0.2]))
+        self.assertEqual(build_lanes.passages(got), [(0.8, {"dover", "florida"}, set()), (0.2, {"dover"}, {"florida"})])
+
+    def test_a_partner_with_a_seaboard_on_each_ocean_is_not_sent_through_panama_for_the_smaller_part(self):
+        """Mexico, a port of the Gulf: the part of the trade on the Pacific coast of the United States can load on Mexico's Pacific coast, where the tables have no port."""
+        lane, panama = ([("MXDBT", "USHOU")], [self.plan()]), [self.plan(["panama"])]
+        got = self.parts({"atlantic": 0.9, "pacific": 0.1}, *lane, panama, partner="MEX", port="MXDBT")
+        self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, set(), {"panama"})])
+        got = self.parts({"atlantic": 0.9, "pacific": 0.1}, *lane, panama, partner="BRA", port="BRSSZ")
+        self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, {"panama"}, set())], "a partner with one seaboard")
+        # the largest part keeps its passages: the port of the partner is the one that the tables give for this trade
+        got = self.parts({"atlantic": 0.9, "pacific": 0.1}, [("GTPRQ", "USHOU")], panama, [self.plan()], partner="GTM", port="GTPRQ")
+        self.assertEqual(build_lanes.passages(got), [(0.9, {"panama"}, set()), (0.1, set(), set())])
+        self.assertEqual({c for c in ("CAN", "MEX", "COL", "GTM", "HND", "NIC", "CRI", "PAN", "BRA", "PER") if P.two_seaboards(c)}, {"CAN", "MEX", "COL", "GTM", "HND", "NIC", "CRI", "PAN"})
 
     def test_under_half_a_hundredth_a_coast_is_left_out_and_the_others_make_the_whole(self):
         got = self.parts({"atlantic": 0.996, "pacific": 0.003, None: 0.001}, [("AAPOR", "USHOU")], [self.plan(["suez"])])
@@ -490,6 +548,40 @@ class Coasts(unittest.TestCase):
         self.assertEqual((shares["COL"]["cape-horn", True], shares["COL"]["panama", True]), (0, 0))
         self.assertTrue(0.05 < shares["COL"]["panama", False] < 0.3)
 
+    def test_the_page_of_a_lane_has_the_parts_that_do_not_cross_what_the_route_drawn_crosses(self):
+        parts = [build_lanes.Part("atlantic", 0.6, [self.plan(["suez"], [["malacca", "sunda"]])], ["supramax"], True), build_lanes.Part("pacific", 0.4, [self.plan(["panama"])], ["supramax"], True)]
+        rec = {"via": ["suez"], "viaAlt": [["malacca", "sunda"]], "parts": parts}
+        self.assertEqual(build_lanes.lane_coasts(rec), [{"c": "atlantic", "w": 0.6, "via": ["suez"], "alt": ["malacca", "sunda"]}, {"c": "pacific", "w": 0.4, "via": ["panama"], "alt": []}])
+        # a part with no tonnage is not said, and a coast that crosses the same passages needs no word
+        zero = [parts[0]._replace(share=1.0), parts[1]._replace(share=0.0)]
+        self.assertIsNone(build_lanes.lane_coasts({**rec, "parts": zero}))
+        self.assertIsNone(build_lanes.lane_coasts({**rec, "parts": [parts[0], parts[0]._replace(coast="pacific", share=0.4)]}))
+
+    def test_every_lane_with_two_ways_says_them_with_the_shares_that_the_passages_count(self):
+        n = 0
+        for path in glob.glob(os.path.join(ROOT, "data", "freight", "lanes", "*.json")):
+            with open(path, encoding="utf-8") as f:
+                d = json.load(f)
+            with open(os.path.join(ROOT, "data", "freight", "pairs", d["group"] + ".json"), encoding="utf-8") as f:
+                pairs = json.load(f)
+            gates, coasts = pairs["gates"], pairs.get("coasts") or {}
+            mask = lambda ids, gates=gates: sum(1 << gates.index(i) for i in ids)
+            for ln in d["lanes"]:
+                cut = coasts.get(f"{ln['o']}-{ln['d']}")
+                if ln.get("mode") == "mixed":
+                    self.assertNotIn("coasts", ln, ln["id"] + ": the passages do not count a trade whose split between sea and land is not known")
+                    continue
+                self.assertEqual("coasts" in ln, bool(cut), ln["id"])
+                if cut:
+                    have = defaultdict(float)
+                    for p in ln["coasts"]:
+                        have[mask(p["via"]), mask(p["alt"])] += p["w"]
+                    want = {(via, alt): w for w, via, alt in cut}
+                    self.assertEqual(set(have), set(want), ln["id"])
+                    for k, w in want.items():
+                        self.assertAlmostEqual(have[k], w, delta=0.0003, msg=ln["id"])
+                    n += 1
+        self.assertGreater(n, 100)
 
     def test_the_method_gives_the_figures_of_the_files(self):
         with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:

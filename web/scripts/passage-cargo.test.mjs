@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, typeTexts } from '../src/lib/passageCargo.ts';
+import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, typeTexts, wholeOf } from '../src/lib/passageCargo.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
@@ -39,6 +39,24 @@ test('a row without a fifth element is a mapped lane: it crosses', () => {
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3]), true);
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3, 1]), true);
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3, 0]), false);
+});
+
+test('a row that is a part of its pair says of what tonnage, in the largest lanes, in the list of a commodity and in the CSV', () => {
+  assert.equal(wholeOf(['crude-oil', 'COL', 'USA', 1.68, 0, 9.96]), 9.96);
+  assert.equal(wholeOf(['crude-oil', 'COL', 'USA', 9.96, 1]), null);
+  // of the data: Colombia's crude for the west coast is a part of the lane, and so is every row of a pair that has two
+  const rows = data('freight/chokepoint-lanes/panama.json').chokepoints.panama;
+  const col = rows.find((r) => r[0] === 'crude-oil' && r[1] === 'COL' && r[2] === 'USA');
+  const lane = data('freight/lanes/crude-oil.json').lanes.find((l) => l.id === 'crude-oil:COL-USA');
+  assert.ok(Math.abs(wholeOf(col) - lane.flow.v) < 0.01 && col[3] < wholeOf(col) / 2, JSON.stringify(col));
+  const seen = new Map();
+  for (const r of rows) seen.set(r.slice(0, 3).join(), [...(seen.get(r.slice(0, 3).join()) ?? []), r]);
+  for (const [k, two] of seen) if (two.length > 1) assert.ok(two.every((r) => wholeOf(r) > r[3]), k);
+  assert.match(src('components/PassageCargo.tsx'), /part of \{mt3\(whole\)\} Mt/);
+  const view = src('components/views/ChokepointView.tsx');
+  assert.match(view, /part of \{tonnes\(wholeOf\(r\)!, small\(g\)\)\}/);
+  assert.match(view, /'volume_mt', 'pair_volume_mt', 'share_of_commodity_seaborne_pct'/);
+  assert.match(view, /m\?\.y \?\? doc\.y, v, wholeOf\(r\) \?\? v,/);
 });
 
 test('where under a tenth of the cargo has to cross, what may cross ranks the countries and leads the lanes', () => {

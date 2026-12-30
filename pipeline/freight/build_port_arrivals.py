@@ -1,7 +1,8 @@
 """
 Where the United States' imports land: the customs districts of arrival of each main lane into the United States, and in each district that a lane needs the
 customs port that received the most. The other side of build_port_split.py, which does the exports. The lane builder chooses the port of arrival from the file
-this program writes (ports.measured_arrivals(); METHODOLOGY section 3, "The port of arrival of a United States import"), and the lane pages show its districts.
+this program writes (ports.measured_arrivals(); METHODOLOGY section 3, "The port of arrival of a United States import"), and the lane pages show its districts, as the page of the country
+shows those of all the sellers together.
 
     .venv/bin/python -I pipeline/freight/build_port_arrivals.py
 
@@ -20,8 +21,8 @@ It reads
 The file (keys sorted, the separators of data/freight/ports.json):
   {"d": "USA", "side": "discharge", "note": ..., "places": {district: name}, "ports": {customs port: name},
    "groups": {lane group id: {"kind": "customs district", "basis": "vessel shipping weight", "y": year, "s": "atlas", "inputs": ["census-port-imports"],
-                              "read": "YYYY-MM", "from": {ISO3: [[district, kt], ...]}, "port": {ISO3: {district: [customs port, share of the district]}}}}}
-`from` has the seller of every main lane: at most six districts, largest first, then ["*", rest], so that every share can be recomputed (none is stored), or an empty
+                              "read": "YYYY-MM", "all": [[district, kt], ...], "from": {ISO3: [[district, kt], ...]}, "port": {ISO3: {district: [customs port, share of the district]}}}}}
+`all` is the weight of every seller, those of no lane too. `from` has the seller of every main lane: at most six districts, largest first, then ["*", rest], so that every share can be recomputed (none is stored), or an empty
 list when the Bureau recorded no arrival by ship from that seller. `port` names, for the districts that the lane needs (ports.main_districts), the customs port that
 received the most.
 A lane of the history only (`set` "history") has no entry: the file is of one year, in which that trade had all but stopped, and says nothing of the years
@@ -126,6 +127,9 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
     if rows is None or meta is None:
         raise SystemExit("build_port_arrivals: the cache of pipeline/trade/us_port_imports.py is not here")
     districts, ports = read_names(os.path.join(cache, "us_district_names.csv")), read_names(os.path.join(cache, "us_port_names.csv"))
+    whole = defaultdict(lambda: defaultdict(int))  # {group: {district: tenths of a tonne}}, every seller together
+    for g, _, p, t10 in rows:
+        whole[g][district_of(p)] += t10
     doc = {"d": "USA", "side": "discharge", "note": NOTE, "places": {}, "ports": {}, "groups": {}}
     report = {"ratio": {}, "none": [], "low": [], "lanes": 0, "unplaced": defaultdict(list), "one": 0, "two": 0, "year": meta["year"]}
     for group, lane in sorted(lanes.items()):
@@ -140,7 +144,8 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
         if not RATIO_MIN <= ratio <= RATIO_MAX and group not in RATIO_KNOWN:
             raise SystemExit(f"build_port_arrivals: {group}: the Bureau's weight is {ratio:.2f} times the tonnage of the pairs by sea (allowed {RATIO_MIN} to {RATIO_MAX}); "
                              "read why, then correct the codes or add the reason to RATIO_KNOWN")
-        entry = {**ENTRY, "y": meta["year"], "read": meta["read"][:7], "from": {}, "port": {}}
+        entry = {**ENTRY, "y": meta["year"], "read": meta["read"][:7], "all": cut_rows({k: (t10 + 5) // 10 for k, t10 in whole[group].items()}, 1000), "from": {}, "port": {}}
+        doc["places"].update({k: districts[k] for k, _ in entry["all"] if k != "*"})
         for iso, kt in sorted(lane["from"].items()):
             report["lanes"] += 1
             if sum(got[iso].values()) < 5:  # under a tonne: no arrival by ship
@@ -189,8 +194,8 @@ def main():
     doc, report = build()
     write(doc, OUT)
     print("\n".join(report_lines(doc, report)))
-    print(change_line(old, doc))
     print(f"build_port_arrivals: wrote {os.path.relpath(OUT, ROOT)}, {os.path.getsize(OUT):,} bytes")
+    print(change_line(old, doc))  # last: docs/UPDATING.md sends the reader to this line
     return 0
 
 

@@ -411,6 +411,33 @@ rejects('a part by coast with no share', byCoast([[1, 2, 0], [0, 0, 0]]), 'is no
 rejects('a part by coast with a passage outside the gate list', byCoast([[1, 8, 0]]), 'is not a list of [share above 0 and up to 1');
 rejects('a part by coast that both has to cross a passage and may cross it', byCoast([[1, 2, 3]]), 'has a part that has to cross a passage and may cross it');
 rejects('coasts that is a list', (d) => { byCoast([[1, 2, 0]])(d); d.pairs.coasts = []; }, 'coasts is not an object');
+// ---- the same parts on the page of the lane: those that the passages count
+const laneByCoast = (mutate) => (d) => {
+  byCoast([[0.6, 2, 0], [0.4, 0, 0]])(d);
+  d.pairs.rows[2][10] = 4;
+  d.pairs.rows[2][2] = 1000;
+  d.pairs.seaborne = 2200;
+  d.sources = [{ id: 'baci' }, { id: 'wikipedia' }, { id: 'atlas' }, { id: 'census', name: 'Census' }];
+  d.split = standsOn([0.6], false);
+  d.lane.ports.USKAL = { id: 'USKAL', name: 'K', c: 'USA', at: [2, 2], zone: null, s: 'wikipedia', url: 'https://example.org' };
+  d.lane.lanes.push({
+    id: 'coal:USA-CHN', k: 'thermal-coal', p: 'coal', o: 'USA', d: 'CHN', set: 'main', load: ['USKAL'], discharge: ['BBBBB'], portBasis: 'measured', w: 0.6, wSrc: { s: 'census', y: 2024, read: '2026-12' },
+    vclass: ['panamax'], distanceNm: 100, days: 5, via: ['panama'], coasts: [{ c: 'atlantic', w: 0.6, via: ['panama'], alt: [] }, { c: 'pacific', w: 0.4, via: [], alt: [] }],
+    flow: { v: 1, u: 'Mt', y: 2024, s: 'baci' }, share: 0.1, hist: [1, 1], g: [],
+  });
+  mutate?.(d.lane.lanes[1], d);
+};
+test('a lane with the parts of its pair passes; two parts that cross the same passages are one part of the pairs table', () => {
+  assert.deepEqual(run(laneByCoast()).errors, []);
+  assert.deepEqual(run(laneByCoast((l) => (l.coasts = [{ ...l.coasts[0] }, { ...l.coasts[1], w: 0.3 }, { c: null, w: 0.1, via: [], alt: [] }]))).errors, []);
+});
+rejects('a lane whose parts are not those of its pair', laneByCoast((l) => (l.coasts[0].w = 0.7)), 'coal:USA-CHN: coasts is not the parts of its pair in the pairs table');
+rejects('a lane whose part may cross what its pair has to cross', laneByCoast((l) => Object.assign(l.coasts[0], { via: [], alt: ['panama'] })), 'coasts is not the parts of its pair in the pairs table');
+rejects('a lane without the parts of its pair', laneByCoast((l) => delete l.coasts), 'the pairs table counts it by coast, and the lane has no coasts');
+rejects('a lane with parts that its pair does not have', laneByCoast((l, d) => delete d.pairs.coasts), 'coasts is not the parts of its pair in the pairs table');
+rejects('a part of a lane on a coast that does not exist', laneByCoast((l) => (l.coasts[0].c = 'gulf')), 'coasts is not a list of {c: atlantic, pacific or null');
+rejects('a part of a lane through a passage that does not exist', laneByCoast((l) => (l.coasts[1].alt = ['nowhere'])), 'coasts names "nowhere", which is not a chokepoint');
+rejects('parts on a lane whose customs districts are not known', laneByCoast((l) => { l.portBasis = 'single'; delete l.w; delete l.wSrc; }), 'coasts goes with a lane whose customs districts are known');
 rejects('bit 2 set for a pair that has no main lane', (d) => (d.pairs.rows[1][10] = 4), 'bit 2 of f disagrees');
 rejects('bit 2 unset for a pair that has a main lane', (d) => (d.pairs.rows[0][10] = 0), 'bit 2 of f disagrees');
 rejects('a history lane does not count as a main lane', (d) => (d.lane.lanes[0].set = 'history'), 'bit 2 of f disagrees');
@@ -971,6 +998,10 @@ rejects('a passage of the catalogue without its split file', (d) => { withLaneRo
 rejects('a passage with lanes and without its split file', (d) => { withLaneRows(d); d.noSplit = ['suez']; }, 'chokepoint-lanes/suez.json: missing');
 rejects('a split file that does not hold the rows of the table', (d) => { withLaneRows(d); d.splitRows = { suez: [] }; }, 'chokepoint-lanes/suez.json: does not hold the rows');
 rejects('a split file that holds rows the table does not', (d) => { withLaneRows(d); d.splitRows = { malacca: [['coal', 'AUS', 'CHN', 1.2, 1]] }; }, 'chokepoint-lanes/malacca.json: does not hold the rows');
+test('a row that is a part of its pair has the tonnage of the pair after it', () => {
+  assert.deepEqual(run((d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1, 1, 1.2], ['coal', 'AUS', 'CHN', 0.1, 0, 1.2]] })).errors, []);
+});
+rejects('a part that is not smaller than its pair', (d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1.2, 1, 1.2]] }), 'is a part of a pair that is not larger than it');
 test('a folder with no table of lanes is not checked for split files', () => {
   const { errors } = run();
   assert.deepEqual(errors, []);
@@ -1306,6 +1337,7 @@ const arrivals = () => ({
   groups: {
     steel: {
       kind: 'customs district', basis: 'vessel shipping weight', y: 2024, s: 'atlas', inputs: ['census-exports'], read: '2026-12',
+      all: [['53', 300], ['11', 200], ['*', 900]],
       from: { DEU: [['11', 190], ['53', 102], ['*', 473]], TUR: [['53', 80], ['20', 20]], MYS: [] },
       port: { DEU: { 11: ['1101', 0.9], 53: ['5301', 1] }, TUR: { 53: ['5301', 0.7] } },
     },
@@ -1329,6 +1361,7 @@ arrivalsReject('another importer', (f) => (f.d = 'CAN'), 'usa-discharge.json: d 
 arrivalsReject('another side', (f) => (f.side = 'load'), 'side is "load", not "discharge"');
 arrivalsReject('no table of the customs ports', (f) => delete f.ports, 'ports is not an object');
 arrivalsReject('a customs port with no name', (f) => (f.ports['1101'] = ''), 'ports.1101: no display name');
+arrivalsReject('no list of all the sellers', (f) => delete f.groups.steel.all, 'groups.steel.all: not a non-empty list of rows');
 arrivalsReject('from that is a list', (f) => (f.groups.steel.from = []), 'from is not an object');
 arrivalsReject('an origin in lower case', (f) => (f.groups.steel.from.deu = f.groups.steel.from.DEU), 'the key "deu" is not three capital letters');
 arrivalsReject('rows sorted the wrong way', (f) => f.groups.steel.from.TUR.reverse(), 'from.TUR[1]: 80 is above the row before it');

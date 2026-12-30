@@ -7,10 +7,13 @@
  */
 import { isSentence, joined, pieceKey, pieces } from './notesOnce.ts';
 
-export type CargoRow = [group: string, origin: string, destination: string, mt: number, sure?: 0 | 1];
+export type CargoRow = [group: string, origin: string, destination: string, mt: number, sure?: 0 | 1, whole?: number];
 
 /** A file whose rows have no fifth element lists mapped lanes only: each of them crosses. */
 export const hasToCross = (r: CargoRow): boolean => r[4] !== 0;
+
+/** The tonnage of the whole pair, Mt, of a row that is a part of it (the rest loads or lands on the other coast of the United States and takes another way), or null. */
+export const wholeOf = (r: CargoRow): number | null => r[5] ?? null;
 
 export interface CountrySum {
   c: string;

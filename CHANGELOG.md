@@ -18,9 +18,12 @@ releases: the About window's "What changed" lists them. What is open is in
   chosen on the map was named before. The line still goes to a point of the coast, so that the distance can be read.
 - Exports of the United States: the lane loads at a port of the customs district that ships the most of the cargo to that
   buyer, with its share; when no district has half of it, the page gives the two largest.
-- Imports of the United States: in the same way, the lane ends at a port of the customs district that receives the most of the cargo
+- Imports of the United States (since 30 December 2026): in the same way, the lane ends at a port of the customs district that receives the most of the cargo
   from that seller, with its share. Every lane of a cargo used to end at one port, whoever sold it: the crude oil of Iraq, Brazil and Guyana now lands in
   California, which took more than half of each in 2024. Guyana's is drawn as two voyages, one on each side of Panama, which a large part of it crosses by pipeline.
+  The page of the United States gives the customs districts of its imports under their ports, as it does for the exports.
+- Lanes of the United States whose coasts do not cross the same passages (since 30 December 2026): a small table gives the share of the trade that has to cross each passage and
+  the share that may. The page of the passage prints the tonnage of that part and of what it is a part ("part of 23.7 Mt").
 - Trade between two mainland countries of the European Union: the part that goes by sea, from Eurostat's port statistics, for the
   bulk cargoes and steel that these statistics count. Where they say nothing, the page reads "sea or land not known" and the map draws no ship.
 - Pages of the passages: the countries that export and import the cargo that crosses, and the largest lanes, with what has to cross apart from what may.
@@ -37,8 +40,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
-- Pages of the passages: a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
-  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 79.2 million tonnes of dry bulk the Panama Canal, where it said 84.1.
+- Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
+  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 78.9 million tonnes of dry bulk the Panama Canal, where it said 84.1.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
   with one click, and each note on method is printed once. The pages of Hormuz and of crude oil open at less than half of their former length.
@@ -50,10 +53,13 @@ releases: the About window's "What changed" lists them. What is open is in
   figures of every source.
 
 ### Corrected
-- Routes C10_14 and C14: their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
+- Routes C10_14 and C14 (since 30 December 2026): their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
   reports a new one, 24 December 2027.
-- Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia: the lane starts at Narvik, in Norway, the port of the mining company on the ocean, and no
-  longer at Lulea, which serves the Baltic Sea. Sulphur of the United Arab Emirates leaves from Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
+- Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
+  and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
+  Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
+- Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal
+  of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.
 - Iron ore from Brazil to Uruguay comes down the river on barges: its sea lane is gone.
 - Country pages: the goods heading HS 8525 reads "Phones and transmission equipment", where it said "Transmission apparatus; television cameras".

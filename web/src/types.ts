@@ -1269,8 +1269,19 @@ export interface ChokepointLanes {
   n?: string;
   /** lane group -> commodity id, label, year, customs source and seaborne trade of the group (Mt) */
   groups: Record<string, { k: string; label: string | null; y: number; s: string; seaborne: number }>;
-  /** chokepoint id -> [group, origin ISO3, destination ISO3, Mt, certain], largest first; certain is 1 when the passage is in the pair's `via`, 0 when it is one of several it may use */
-  chokepoints: Record<string, [string, string, string, number, (0 | 1)?][]>;
+  /**
+   * chokepoint id -> [group, origin ISO3, destination ISO3, Mt, certain, whole], largest first; certain is 1 when the passage is in the pair's `via`, 0 when it is one of several it may
+   * use; whole, only on a row that is a part of its pair (a trade of the United States counted by coast), is the tonnage of the pair, Mt
+   */
+  chokepoints: Record<string, [string, string, string, number, (0 | 1)?, number?][]>;
+}
+
+/** One part of a trade of the United States: its coast (null: the customs districts that the file does not name), its share, the passages it has to cross and those it may cross. */
+export interface CoastPart {
+  c: 'atlantic' | 'pacific' | null;
+  w: number;
+  via: string[];
+  alt: string[];
 }
 
 export interface FreightEvent {
@@ -1364,6 +1375,8 @@ export interface Lane {
   via: string[];
   /** lists of passages of which one is used (parallel straits, other coasts) */
   viaAlt?: string[][];
+  /** the parts of a trade of the United States by coast, the largest first, when they do not all cross what the route drawn crosses: the pages of the passages count them, not the route */
+  coasts?: CoastPart[];
   /** latest-year flow; `est` = tonnage estimated from the declared value (source id `atlas`) */
   flow: Fig & { est?: boolean };
   /** share of the group's seaborne trade, 0..1 (latest year); null for a mixed lane */
@@ -1683,7 +1696,7 @@ export interface WpiFile {
  * `"*"` for the places not listed; no share is stored. `all` is every destination; `to` has an entry only for a destination with a lane, and is empty for a
  * group whose source has no destination (crude oil). `s` is `atlas` (the sums and the shares are the atlas's); `inputs` are the registry ids of the original data.
  *
- * usa-discharge.json is the same for the imports (`d` in place of `o`): `from` has the seller of every main lane, with no row when the Bureau recorded no arrival
+ * usa-discharge.json is the same for the imports (`d` in place of `o`, `all` every seller): `from` has the seller of every main lane, with no row when the Bureau recorded no arrival
  * by ship, and `port`, for the districts that the lane needs, the customs port that received the most and its share of the district; `ports` names them.
  */
 export interface PortSplitGroup {
