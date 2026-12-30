@@ -9,6 +9,8 @@
 #     (pipeline/common/status.py merge-driver, declared in .gitattributes), so no status entry is ever lost;
 #   - the digest built from them (data/_status/changes.json, web/public/changes.atom) is taken from the new tip and
 #     rebuilt on top of it with pipeline/common/changes.py;
+#   - the list of the sources (DATA_SOURCES.md, one line for each, so that two neighbours changed on the two sides meet) is taken
+#     from the new tip and written again from the merged registry (data/sources.json) with pipeline/common/sources_table.py;
 #   - any other conflict stops: the rebase is aborted and nothing is forced. The run's data is then dropped, and on the
 #     newer tip a failure "update not pushed: ..." is recorded for each source of the job ($SOURCES, space-separated;
 #     status.py discard: counted apart from the source's own failures) and pushed alone (the status files merge entry
@@ -46,7 +48,7 @@ git commit -q -m "$msg"
 tmp=$(mktemp -d)
 # Settle the conflicts of a stopped rebase that this job can rebuild; return 1 on any other conflict.
 settle() {
-  local rerun=false f
+  local rerun=false list=false f
   for f in $(git diff --name-only --diff-filter=U); do
     case "$f" in
       data/_status/updates.json | data/_status/log.jsonl)
@@ -61,6 +63,10 @@ settle() {
         git checkout --ours -- "$f" || return 1
         rerun=true
         ;;
+      DATA_SOURCES.md)
+        git checkout --ours -- "$f" || return 1
+        list=true
+        ;;
       *)
         echo "Conflict in $f with a newer commit: not settled automatically."
         conflict_file=$f
@@ -72,6 +78,11 @@ settle() {
   if [ "$rerun" = true ]; then
     "$py" pipeline/common/changes.py || true
     git add -A -- data/_status web/public/changes.atom
+  fi
+  if [ "$list" = true ]; then
+    # after the loop: a conflict in the registry itself has stopped there
+    "$py" pipeline/common/sources_table.py || { conflict_file=DATA_SOURCES.md; return 1; }
+    git add -- DATA_SOURCES.md
   fi
   GIT_EDITOR=true git rebase --continue > /dev/null
 }

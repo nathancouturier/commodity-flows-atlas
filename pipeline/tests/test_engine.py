@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 import unittest
 from urllib.parse import quote, unquote
 
@@ -162,24 +163,26 @@ class DataValidator(unittest.TestCase):
 
 class AnnualJob(unittest.TestCase):
     """E03: the freight step of pipeline/annual/update_annual.py. Nothing is run and no file is touched: the chain is
-    recorded with stand-ins for step() and run()."""
+    recorded with stand-ins for step(), run() and the writer of DATA_SOURCES.md (which would put a stale list right here,
+    before the tests that must refuse it)."""
 
     @classmethod
     def setUpClass(cls):
         import update_annual as UA
         cls.UA = UA
         chain, cmds = [], []
-        saved = (UA.step, UA.run, UA.pending)
+        saved = (UA.step, UA.run, UA.pending, UA.sources_table)
         UA.step = lambda name, fn, paths: chain.append((name, fn, paths)) or True
         UA.run = lambda cmd, timeout: cmds.append([os.path.relpath(c, ROOT) if os.path.isabs(c) else c for c in cmd[1:]])
         UA.pending = lambda name: False
+        UA.sources_table = types.SimpleNamespace(write=lambda: None)
         try:
             UA.process({"baci"})
             for name, fn, _ in chain:
                 if name == "build-freight":
                     fn()
         finally:
-            UA.step, UA.run, UA.pending = saved
+            UA.step, UA.run, UA.pending, UA.sources_table = saved
         cls.chain = {name: paths for name, _, paths in chain}
         cls.cmds = [c[0] for c in cmds]
 
