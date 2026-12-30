@@ -260,6 +260,7 @@
     "eia-intl",
     "baci",
     "faostat",
+    "faostat-rfb",
     "wna",
     "eurostat-comext",
     "census-trade-monthly"

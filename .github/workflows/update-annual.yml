@@ -113,7 +113,7 @@ jobs:
         with:
           sources: "usda-psd usgs-mcs eia-intl baci faostat wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
           # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
-          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
+          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md DATA_SOURCES.md web/public/changes.atom"
           message: "data: monthly update of annual sources"
           steps: |
             ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat ?wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles

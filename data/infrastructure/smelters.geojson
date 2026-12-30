@@ -1576,6 +1576,44 @@
      50.35327
     ]
    }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "punta-gorda-nickel-plant",
+    "name": "Punta Gorda nickel plant",
+    "type": "smelter",
+    "k": [
+     "nickel",
+     "cobalt"
+    ],
+    "c": "CUB",
+    "operator": "Empresa de Níquel Comandante Ernesto Che Guevara (Government of Cuba 100%)",
+    "owner": {
+     "y": 2024
+    },
+    "capacity": {
+     "v": 31,
+     "u": "kt/y",
+     "y": 2024,
+     "n": "nickel, listed by the source as smelter matte, estimated annual capacity, basis not stated",
+     "orig": "31,000 metric tons"
+    },
+    "status": "not-stated",
+    "statusNote": "Paused on 24 February 2026 and serviced, with a gradual restart announced on 22 April (Prensa Latina); in December the economy minister said that nickel and cobalt production in Cuba had been interrupted, without naming a plant (AFP, 18 December 2026)",
+    "note": "Plant at Moa, Holguín Province, fed by the Punta Gorda mine; the source also lists 600 t/y of cobalt. The point is from OpenStreetMap.",
+    "coord": "site",
+    "s": "usgs-myb",
+    "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cuba.pdf",
+    "read": "2026-12"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.88052,
+     20.63626
+    ]
+   }
   }
  ]
 }

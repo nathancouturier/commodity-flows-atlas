@@ -43,6 +43,8 @@ rebases it on the new tip without taking either side blindly:
   attempt; every log line once, in time order. No status entry is lost;
 - the digest built from them (`data/_status/changes.json`, `web/public/changes.atom`) is taken from the new tip and
   rebuilt on top of it with `pipeline/common/changes.py`;
+- the list of the sources (`DATA_SOURCES.md`, made from the registry `data/sources.json`, one line for each source) is taken from
+  the new tip and written again from the merged registry with `pipeline/common/sources_table.py`;
 - any other conflict (for example the owner edited the same data file during a long run) stops the rebase: nothing is
   forced. The run's data is dropped and, on top of the newer commit, a failure "update not pushed: conflict with a
   newer commit in <file>" is recorded for each source of the job and pushed alone (the status files merge as above).
@@ -61,6 +63,14 @@ readings are compared with, and it is listed from its next change on. The print 
 status file (the source left it, its entry holds no success, or the file could not be read) is kept, so that its next change is
 still listed.
 
+The prints are in `seen.sources` of `data/_status/changes.json`, and each has five parts (the data end, the file hash, the version, the item,
+the address). Do not add a part to them: every source would be listed as new at the next run. The FAO's print alone is longer. Its entry
+`faostat` records neither a data end nor a hash, only the day of each of its two files (`state.fao_updated`), so the print ends with the latest
+day known of each: `None||None|None|None|faostat=2025-12-31|faostat-rfb=2026-10-05`. A file whose day is later is listed, by its own name when
+the other has not moved. An answer with no readable day, or with an earlier one, lists nothing and leaves the day as it was. A print stored
+before the days were part of it is read with those of the files the atlas held (`pipeline/cache/source_editions.json`). The job recorded the days
+for the first time on 30 December 2026: they were those of the files held, so that reading is not listed.
+
 ## When something fails
 
 Every risky step is `continue-on-error`, so a data job always ends green. A failure is recorded in
@@ -74,7 +84,7 @@ and files on purpose, the site never copies it, and the test that no published t
 | the monthly job: the data checks refuse the new files of one source (see "The monthly job takes its sources one at a time" below) | a failure of that source alone, with the first finding of the checks, counted apart in `discards`; its previous files and everything the builders wrote for it are put back, and the next run reads it again. The other sources of the run keep their update | "Data update discarded by the data checks" at once, with the source and the output of the checks |
 | the monthly job: a builder fails on the new files of one source (`build-coverage` and `build-monthly` apart: they keep a failure of their own) | a failure of that source, with the name of the builder ("build-commodities failed on the new files: ..."); its previous files and everything the builders wrote for it are put back, and the builder keeps the record it had | "Data update failing: <source>" at once; after 2 runs in a row where that builder was failing already before the source was read |
 | the monthly customs step: a code is refused by one of its checks, the host refuses or stops, or the time is up | a failure of `customs-comext` that names the first code and its check and says how many of the planned codes were read; the codes that passed are written, the others keep their rows, and `data_to` and `records` move with the codes that passed | "Data update failing: customs-comext" after 2 runs in a row |
-| the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), three requests in a row fail, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run; `data_to` and `records` are those of the cache that is in the tree | "Data update failing: customs-census" after 2 runs in a row |
+| the monthly Census step: the host refuses the robots file, the listing page, a head or a file, a file fails a check of the reader (a layout, a unit, a mark, a month), a file still gets a 404 at the end of its pass (see "A file that gets a 404" below), three requests in a row fail in another way, or the time is up | a failure of `customs-census` whose message gives why the run stopped and the first files refused, each with its month, its status and its reason, and how many files were asked for twice; the files already read are written, the others keep their rows, and a file the Bureau posted again and that was not read yet is listed as `stale` in the meta of the cache and read at the next run; `data_to` and `records` are those of the cache that is in the tree | "Data update failing: customs-census" after 2 runs in a row |
 | the weekly season step: the host refuses or stops (the listing page or a year's file), the listing names no year file, a file is not what was read (a column missing, a web page in place of the file, tonnes that disagree with pounds, fewer than half of the weekly rows the cache holds for the year, a latest Thursday older than the cache's, a certificate dated in another year), or the caches are empty | a failure of `usda-fgis` whose message says which; the three caches and the four pace files stay exactly as they were (a year's file that is not published yet, an answer 404, is not a failure: nothing new) | "Data update failing: usda-fgis" after 3 runs in a row |
 | the monthly files fail their own validation or the guard, or the builder fails | the previous files are put back, and so is the reading they were built from (the two caches); `customs-comext` and `customs-census` are recorded as sources that answered, with the mark `set_aside` in their state (a reading that had got only a part stays one failure, with the records and the latest month of the cache in the tree); a failure of `build-customs-monthly` | "Data update failing: build-customs-monthly" at once |
 | a build step fails (`build-freight`, `build-commodities`, `build-coverage`, ...) | a failure of the step; its previous outputs are restored (for `build-coverage`: the previous `data/coverage.json`; the other steps still run). `build-freight` also stops, with a message that names the passage and the year, when a passage that carries estimates and a PortWatch counter of its own has no full year for the year of the estimates (a revised PortWatch table with fewer than 365 days of that year): the previous files are kept, and a CEPII BACI refresh made in the same run is taken back (its previous caches put back, the steps after `build-freight` recorded as not run) and waits until PortWatch's table is whole. The step also stops, with a message that names the passage, the share and the quarter (`chokepoint <id>, share <i>: Table <n> of the cache has no quarter '<quarter>'`), when the cache of the EIA's table (`pipeline/cache/eia_steo_security.json`) no longer holds a quarter that a row of `pipeline/freight/chokepoints.json` names: the previous files are kept, and the row is changed or removed by hand (see "Pages read by hand") | at the first failure (`build-market-now`: after 3 runs in a row, see "Freight market digest") |
@@ -313,7 +323,7 @@ and the Python environment of the repository (`.venv`, see below), from the repo
 .venv/bin/python pipeline/annual/update_annual.py --only baci
 node web/scripts/validate-data.mjs
 .venv/bin/python -m unittest discover -s pipeline/tests -p "test_*.py"
-git add pipeline/cache data
+git add pipeline/cache data DATA_SOURCES.md pipeline/freight/QA_routes.md pipeline/commodities/QA.md
 git commit -m "data: CEPII BACI <version>"
 git push
 ```
@@ -361,7 +371,7 @@ passages cut the new tonnes by those shares.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
-when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
+when it fails; the `git add` above takes them. The `base` of the monthly files is the year of the lane files, which the new
 version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it: run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`
 by hand when the lane files changed by another route. A new year moves the band of the comparison with the
 yearly flows with it (it is derived again from the pairs of the new year); a group that then falls outside it carries the general statement in the
@@ -417,7 +427,9 @@ BACI" above), not an edit of the tables.
 for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat` entry of `data/_status/updates.json`, replacing the earlier record
 (an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
-cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+cited from its own header. The two dates read by hand also stand in for the days that an older print of the digest does not hold (end of "One writer at a time"). The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+`DATA_SOURCES.md` repeats the citations, and tests refuse a publication in which it is not the registry's table: the job writes it again in the same step
+(`write()` of `pipeline/common/sources_table.py`) and commits it with the registry. After a rebuild by hand, run that script yourself.
 The World Nuclear Association's citation of its uranium chart is made of what the reading recorded (next section).
 
 ### Uranium production by country (the monthly job reads the World Nuclear Association's page)
@@ -1144,15 +1156,16 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   when it passes that), a port that returned no rows only in the week of its quarter;
 - the requests, 18 ports at a time, in pages of 1,000 rows (a page that is full is followed by one more request, so the count is an upper
   bound of the rows; 18 is the most ports whose window of a normal week, at most 55 days, is fewer than 1,000 rows, one page, and no size
-  from 1 to 20 asks for fewer requests in a normal week): **23 requests** in a normal week (every port has a file, as the run of the week
-  before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before, whatever the quarter), and
+  from 1 to 20 asks for fewer requests in the worst normal week, nor on average): **24 or 25 requests** in a normal week (every port has a file, as the run of the week
+  before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before; which of the two follows from
+  the quarter: 169 ports do not divide by four), and
   **never more than 42**, not counting a request repeated after an error: the plan keeps to that, whatever state the files are in (a service
   that was down for weeks leaves the files late and the run asks for more days). A table that gains two or more complete weeks between two
   runs (it ended on a Saturday or earlier at the run before and ends on a Sunday or later now, PortWatch skips a week, or it is the first run
-  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 29 requests;
-  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The run set for Wednesday 2 December 2026 (the files then
-  ending with the week of 9 to 15 November 2026) was to ask for 23 requests if the table then ended on or before Saturday 28 November, 29
-  if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
+  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 31 or 32 requests;
+  after one missed week 31 to 34, after two 33 to 34, after three 33 to 34. The run set for Wednesday 2 December 2026, for the 163 ports of
+  that week (the files then ending with the week of 9 to 15 November 2026), was to ask for 23 requests if the table then ended on or before
+  Saturday 28 November, 29 if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
   that day at 20:10 UTC: the table that each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status
   entry). When the late files would need more, the ports whose files end earliest are
   read first and the others wait for the next run (the run says which); the ports without a file take what is left, each at its pages and one
@@ -1164,7 +1177,7 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   sitting by hand does not (the person keeps the twenty minutes), and the 12 minutes count that wait.
 
 **Time.** At the script's pace (a pause of 8 to 14 seconds before each request, the first included in a run of the job, an answer of about a
-second): a normal run of 23 requests is 23 pauses, 3.1 to 5.4 minutes, 4 to 6 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
+second): a normal run of 25 requests is 25 pauses, 3.3 to 5.8 minutes, 4 to 6 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
 9.8 minutes, 6 to 12 minutes in all (the 12 minutes are the limit of the script: a run that is not done by then asks for nothing more and fails as below). The job
 as a whole is a few minutes longer, and about ten minutes longer in the week of the chokepoint script's whole re-read (every fourth week). A
 first-load sitting of 15 ports is 45 requests (6 to 10 minutes of pauses), one more for a port that is checked against the newest.
@@ -1530,7 +1543,7 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
    annual revision.
 4. Nothing is scheduled for UN Comtrade: the series of India are rebuilt in step 5 from the months of the new year that the cache holds, a month the cache lacks is "no figure",
    and the next sitting by hand reads each group against the new base year (a group is replaced only when each of its codes has a value in that year).
-5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data`. The test
+5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data DATA_SOURCES.md pipeline/freight/QA_routes.md pipeline/commodities/QA.md`. The test
    `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
    keep the old `base`.
 
@@ -1635,8 +1648,9 @@ with no new workflow and no new cron line.
   with room to spare at the speed of the first load, which is not known for a runner: the run started by hand on 4 December 2026 had no file to
   download, and the log of the first run that downloads one shows it.
 - **The step of the job.** `update_monthly_trade.py` reads the files of the Census after Comext, in the same step and under the same time (`READ_MINUTES`): a HEAD pass of
-  about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow. `customs-census` is recorded for the step (a success when no file was
-  refused and the host answered; its state names the files read and the files still `stale`), alerts after two failed runs (one whose update was dropped as a whole is not counted) and is judged late from the 18th of the third month
+  about as many requests as the two windows have files, three seconds apart, then at most four downloads of each flow; a file that gets a 404 is asked for once more ("A file that gets a
+  404", below). `customs-census` is recorded for the step (a success when no file was
+  refused and the host answered; its state names the files read, the files still `stale` and the files asked for twice, `asked_twice`), alerts after two failed runs (one whose update was dropped as a whole is not counted) and is judged late from the 18th of the third month
   after its latest month. `--dry-run` prints its plan. The finish action's `sources` and `steps` lists name it; `build-customs-monthly` rebuilds the files when either cache changed.
   On a runner the downloads take as long as the runner's link makes them: the log of a run that downloads shows it (the run started by hand on
   4 December 2026 had none to make).
@@ -1647,7 +1661,13 @@ with no new workflow and no new cron line.
   `--max-downloads` downloads (`--only YYYY-MM` for one). Every request goes through `pipeline/common/fetch.py`, at least three seconds after the one before it,
   with two attempts, one at a time, with the helper's own client name. The robots file and the listing page are read through the downloader and the paths
   are checked with `urllib.robotparser`; an answer to the robots file other than 200 or 404 stops the host, as does an answer of 403 or 429 to any request, and
-  three files in a row that were refused or failed.
+  three files in a row that were refused or failed, not counting a 404 for a file that the host has (the next point).
+- **A file that gets a 404.** On 30 December 2026 the host answered 404 and 200 in turn for the same file. A file that the listing page names, or that the cache has read
+  before, and that gets a 404 is therefore asked for once more in the same run, with the same pause: after the other HEADs of its flow, or after its other downloads, the newest months
+  first, at most ten in each pass (`MAX_SECOND_REQUESTS`). Such a 404 is not one of the three failures in a row, so the run goes on to its end however many files get one. A file
+  that still fails keeps the figures read before, and the run is recorded as a failure of `customs-census` whose message says how many files were asked for twice. A second
+  request often gets the answer of the first: on that day the cache in front of the site (`cf-cache-status: HIT`) had held the 404 of twenty files for three minutes to more than
+  sixteen hours. While that lasts a run reads the files that answer, "Data update failing: customs-census" stays open, and the repair is the Bureau's to make.
 - **A file.** `--live` downloads a ZIP into a temporary folder (never the tree), reads its members by streaming, and deletes it as soon as it was read
   (whatever came of the reading). The disk is checked before each file and a file is not asked for under three gigabytes free. The layout is read from the
   `.STR` inside the ZIP and checked against the positions the reader uses; the file is refused when it is not a ZIP, has no `EXP_DETL.txt` (`IMP_DETL.txt` for imports), has a layout that

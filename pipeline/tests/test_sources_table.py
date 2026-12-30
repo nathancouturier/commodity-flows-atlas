@@ -3,10 +3,14 @@ registry supports: every figure shown comes from a source that is free to read, 
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_sources_table.py"
 """
+import contextlib
+import io
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "common"))
@@ -63,6 +67,68 @@ class Introduction(unittest.TestCase):
     def test_a_link_only_entry_stays_in_the_table(self):
         text = T.render([entry("a"), entry("c", use="no value is stored or shown")])
         self.assertIn("| `c` |", text)
+
+
+class Writing(unittest.TestCase):
+    """write(), which the monthly job calls after a step that rewrites the registry."""
+
+    def setUp(self):
+        top = tempfile.TemporaryDirectory()
+        self.addCleanup(top.cleanup)
+        self.registry, self.doc = os.path.join(top.name, "sources.json"), os.path.join(top.name, "DATA_SOURCES.md")
+        for name, path in (("SOURCES", self.registry), ("DOC", self.doc)):
+            patch = mock.patch.object(T, name, path)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def put(self, sources, doc=None):
+        with open(self.registry, "w", encoding="utf-8") as fh:
+            json.dump(sources, fh)
+        if doc is not None:
+            with open(self.doc, "w", encoding="utf-8") as fh:
+                fh.write(doc)
+
+    def text(self):
+        with open(self.doc, encoding="utf-8") as fh:
+            return fh.read()
+
+    def main(self, *args):
+        """What the script prints, or the message it ends with."""
+        with mock.patch.object(sys, "argv", ["sources_table.py", *args]), contextlib.redirect_stdout(io.StringIO()) as out:
+            try:
+                T.main()
+            except SystemExit as e:
+                return e.code
+        return out.getvalue().strip()
+
+    def test_a_citation_of_another_day_reaches_the_table_and_the_text_around_it_stays(self):
+        read = lambda day: [dict(entry("a"), cite=f"Publisher. Source a. Accessed on {day}.")]  # noqa: E731
+        self.put(read("22 November 2026"), f"# Data sources\n\nBy hand, before.\n\n{T.START}\n{T.END}\n\nBy hand, after.\n")
+        self.assertEqual(T.write(), 1)
+        self.assertIn("Accessed on 22 November 2026.", self.text())
+        self.assertEqual(self.main("--check"), "DATA_SOURCES.md is up to date")
+        self.put(read("30 December 2026"))
+        self.assertIn("is out of date", self.main("--check"), "the check alone writes nothing")
+        self.assertIn("22 November 2026", self.text())
+        self.assertEqual(T.write(), 1)
+        self.assertIn("Accessed on 30 December 2026.", self.text())
+        self.assertNotIn("22 November 2026", self.text())
+        self.assertTrue(self.text().startswith("# Data sources\n\nBy hand, before.\n\n") and self.text().endswith("\n\nBy hand, after.\n"))
+        self.assertEqual(self.main("--check"), "DATA_SOURCES.md is up to date")
+
+    def test_a_table_that_is_the_registrys_is_not_written(self):
+        self.put([entry("a")], f"{T.START}\n{T.END}\n")
+        T.write()
+        os.utime(self.doc, (1, 1))
+        T.write()
+        self.assertEqual(os.stat(self.doc).st_mtime, 1)
+
+    def test_a_document_without_the_markers_is_an_error_that_a_step_of_the_job_records(self):
+        self.put([entry("a")], "# Data sources\n")
+        with self.assertRaisesRegex(ValueError, "not found in DATA_SOURCES.md"):  # not SystemExit, which would end the job
+            T.write()
+        self.assertIn("not found in DATA_SOURCES.md", self.main())
+        self.assertEqual(self.text(), "# Data sources\n")
 
 
 def fragment_differences(served, fragments):

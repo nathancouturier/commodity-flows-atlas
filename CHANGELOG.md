@@ -35,6 +35,9 @@ releases: the About window's "What changed" lists them. What is open is in
   MGO. When the atlas has no page for a word (petcoke, cement, ethanol, methanol, woodchips), it says so and gives the nearest pages where there are some.
   The lanes are in the search too.
 - Links: every static page of the site now carries the atlas's picture for the preview of a shared link.
+- Cuba (since 30 December 2026): its main sites, where the map had the Moa nickel mine alone: the zinc and lead mine of Castellanos, the nickel mine and the nickel plant of Punta Gorda, the oil
+  fields of the north coast, the refineries of Cienfuegos, Havana and Santiago de Cuba, and the ports of Mariel, Havana, Matanzas, Cienfuegos, Santiago de Cuba and Moa, with their weekly ship traffic. The pages also say
+  what is known of each site in 2026: several are stopped, or run below their normal rate.
 
 ### Changed
 - Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
@@ -78,8 +81,12 @@ releases: the About window's "What changed" lists them. What is open is in
   the Netherlands among them. Where another port of the lane is reached through the Red Sea, the page says so.
 - Coal (since 30 December 2026): the ports of the country pages, the pages of the passages and the routes of the map say "Coal (all types)" where they said "Thermal coal", since their tonnage is of
   all coal. The lane of United States coal for South Korea says that Roberts Bank, where it loads, is in Canada.
+- Moa Nickel, in Cuba (since 30 December 2026): its page says that the mine and the plant have been stopped since the end of June 2026, and gives what they made in 2025. It lists 4,000 tonnes of cobalt
+  a year, where it said 4.
 - Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal
   of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
+- Pages of commodities, lanes, passages, vessel classes, assets and events (since 30 December 2026): each opens at its top. When the page before it was of the same kind, it could open
+  where the text of that page had been left, with its key figures out of sight.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.
 - Iron ore from Brazil to Uruguay comes down the river on barges: its sea lane is gone.
 - Country pages: the goods heading HS 8525 reads "Phones and transmission equipment", where it said "Transmission apparatus; television cameras".

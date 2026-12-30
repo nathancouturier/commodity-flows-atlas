@@ -645,8 +645,8 @@ class Requests(unittest.TestCase):
         self.assertEqual(P.WINDOW_DAYS_MAX, 55)
 
     def test_the_size_of_a_chunk_asks_for_the_fewest_requests_of_a_normal_week(self):
-        """No size of chunk from 1 to 20 ports asks for fewer requests in a normal week, for any day the table can end on and any week of the
-        rotation, than MAX_IDS does, and the sizes above it ask for more in at least one of them (the window is two pages)."""
+        """Over the days the table can end on and the weeks of the rotation, no size of chunk from 1 to 20 ports asks for fewer requests than MAX_IDS does
+        in the worst normal week, nor on average, and the sizes above it ask for more in at least one of them (the window is two pages)."""
         n = len(P.port_ids())
         sums = {}
         saved = P.chunks.__defaults__
@@ -2250,8 +2250,10 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         n = len(P.port_ids())
         bounds = [P.weekly_request_bounds(n, TODAY + timedelta(weeks=w), S.MAX_REQUESTS) for w in range(4)]
         least, most = min(b[0] for b in bounds), max(b[1] for b in bounds)
-        self.assertEqual((least, most), (23, 23), "the figure of the guide is 23, whatever the quarter and the day the table ends on, for a table that gains one complete week: change the text with the code")
-        self.assertIn(f"**{least} requests** in a normal week", self.section)
+        self.assertEqual((least, most), (24, 25), "the figures of the guide are 24 and 25, by the quarter and whatever the day the table ends on, for a table that gains one complete week: change the text with the code")
+        self.assertIn(f"**{least} or {most} requests** in a normal week", self.section)
+        self.assertIn(f"which of the two follows from the quarter: {n} ports do not divide by four)", " ".join(self.section.split()))
+        self.assertNotEqual(n % 4, 0)
         self.assertIn(f"**never more than {S.MAX_REQUESTS}**, not counting a request repeated after an error", self.section)
         self.assertEqual(S.REQUEST_S, 3)
         self.assertIn(f"{S.MAX_REQUESTS} is the figure for the pace: at {int(FP.PAUSE_S[1])} seconds a pause and three seconds an answer, "
@@ -2274,15 +2276,16 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         self.assertIn("waits one pause of 8 to 14 seconds before its first request, a sitting by hand does not", " ".join(self.section.split()))
 
     def test_the_requests_of_a_run_after_a_table_that_gained_more_than_a_week_are_the_plans(self):
-        """23 is the count of a table that gains one complete week between two runs. The guide gives what a longer gain asks for (a window
-        that is more than one page), and what the run of 2 December 2026 was to ask for, from the plan on a state the test builds."""
-        n = len(P.port_ids())
+        """24 and 25 are the counts of a table that gains one complete week between two runs. The guide gives what a longer gain asks for (a window
+        that is more than one page), and what the run of 2 December 2026 was to ask for, with the 163 ports of that week, from the plan on a state the
+        test builds."""
+        now, then = len(P.port_ids()), 163
 
         def last_week(table_end):
             """The Monday of the last complete week of a table that ends on ``table_end``."""
             return table_end - timedelta(days=6) if table_end.weekday() == 6 else P.monday(table_end) - timedelta(days=7)
 
-        def asked(today, files_last_monday, lag):
+        def asked(today, files_last_monday, lag, n=now):
             ids = [f"port{k}" for k in range(n)]
             docs = {i: {"start": P.iso(files_last_monday - timedelta(weeks=300)), "calls": {"tanker": [0] * 301}} for i in ids}
             return P.plan(ids, docs, set(), today, end=today - timedelta(days=lag))["requests"]["total"]
@@ -2295,14 +2298,16 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         runs = [first + timedelta(weeks=w) for w in range(4)]            # the four quarters
         lags = range(10)                                                 # the table ends 0 to 9 days before the run
         normal = {after(t, 1, lag, lag) for t in runs for lag in lags}
-        self.assertEqual(normal, {23}, "23: the table gained one complete week, whatever the day it ends on")
+        self.assertEqual(normal, {24, 25}, "24 or 25: the table gained one complete week, whatever the day it ends on")
+        self.assertEqual({len({after(t, 1, lag, lag) for lag in lags}) for t in runs}, {1}, "one figure for a quarter, whatever the day")
         # a table that moved on by ten days (it ended 4 days before the run before and ends 1 day before this one: Saturday, then Tuesday)
-        moved = after(first, 1, 4, 1)
+        moved = {after(t, 1, 4, 1) for t in runs}
         self.assertEqual((first - timedelta(days=1)) - (first - timedelta(weeks=1) - timedelta(days=4)), timedelta(days=10))
-        self.assertGreater(moved, 23)
-        self.assertIn(f"the run asks for {moved} requests;", self.section)
+        self.assertGreater(min(moved), 25)
+        self.assertEqual(max(moved) - min(moved), 1)
+        self.assertIn(f"the run asks for {min(moved)} or {max(moved)} requests;", self.section)
         # it is the same whenever a table that ended on a Saturday or earlier ends on a Sunday or later (lags 4 to 9, then 0 to 3)
-        self.assertEqual({after(t, 1, a, b) for t in runs for a in range(4, 10) for b in range(4)}, {moved})
+        self.assertEqual({after(t, 1, a, b) for t in runs for a in range(4, 10) for b in range(4)}, moved)
         # and one, two, three missed weeks (the run before was two, three, four weeks earlier)
         for missed, weeks in (("one missed week", 2), ("two", 3), ("three", 4)):
             got = {after(t, weeks, lag, lag) for t in runs for lag in lags}
@@ -2311,14 +2316,14 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
             self.assertLessEqual(hi, S.MAX_REQUESTS)
         # the run of 2 December: the files end with the week of 9 to 15 November 2026
         files = date(2026, 11, 9)
-        by_end = {first - timedelta(days=lag): asked(first, files, lag) for lag in range(1, 8)}
-        self.assertEqual(set(by_end.values()), {23, moved})
+        by_end = {first - timedelta(days=lag): asked(first, files, lag, n=then) for lag in range(1, 8)}
+        self.assertEqual(set(by_end.values()), {23, 29})
         last_23 = max(d for d, c in by_end.items() if c == 23)
-        first_29 = min(d for d, c in by_end.items() if c == moved)
+        first_29 = min(d for d, c in by_end.items() if c == 29)
         self.assertEqual(first_29, last_23 + timedelta(days=1), "one day tells the two apart")
         self.assertEqual((last_23.strftime("%A %-d %B %Y"), first_29.strftime("%A %-d %B %Y")), ("Saturday 28 November 2026", "Sunday 29 November 2026"))
-        self.assertIn("The run set for Wednesday 2 December 2026 (the files then ending with the week of 9 to 15 November 2026) was to ask for "
-                      f"23 requests if the table then ended on or before {last_23.strftime('%A %-d %B')}, {moved} if it ended on {first_29.strftime('%A %-d %B')} or later.",
+        self.assertIn(f"The run set for Wednesday 2 December 2026, for the {then} ports of that week (the files then ending with the week of 9 to 15 November 2026), was "
+                      f"to ask for 23 requests if the table then ended on or before {last_23.strftime('%A %-d %B')}, 29 if it ended on {first_29.strftime('%A %-d %B')} or later.",
                       " ".join(self.section.split()))
         # what the two runs of 3 December read and asked for is in the history of the status file, not in the tree: the sentence gives it with its day
         self.assertIn("A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one that day at 20:10 UTC: the table that "

@@ -610,7 +610,8 @@ India (its imports, from UN Comtrade).
   The comparison file `pipeline/cache/monthly_trade_checks.json` holds the figures; none is typed here.
 - **Revisions of the Census files.** The Bureau posts a file again after its annual revision, and the `Last-Modified` of a file says when it was last posted. Each
   reading asks a HEAD of every file of the window and of the file of December, and reads a file again when its `Last-Modified` is not the one the cache records: at
-  most four files of each flow a run, the newest month first, so that the latest months are right first. The files posted again that a run does not read are listed `stale` in the
+  most four files of each flow a run, the newest month first, so that the latest months are right first. A file that the site reports as not found, although its page names it or an
+  earlier reading read it, is asked for once more in the same reading; when it still fails, its month keeps the figures that were read before and the reading goes on with the other files. The files posted again that a run does not read are listed `stale` in the
   meta, their months keep the figures of the file that was read before, and the source line of the lane block says "figures of the file read on" the date of that
   reading for such a month (with a title on the cell of the last twelve months that contains it). After the annual revision the window is read again over several
   runs. The base year is the one the file of December gave when it was read: it is the revised one only if that file was posted again after the revision, which its
@@ -2142,8 +2143,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     accents, parentheses and the words port, terminal, harbor, oil, marine, of, de and international are removed (R2; a row whose
     own name has a parenthesis is not offered). Nothing else pairs a port: a nearer row of another name is not evidence, and one
     PortWatch port serves at most one port of the atlas in this release (a choice made without the owner, listed in
-    `PROGRESS.md`). Of the 292 ports, 163 have an id: the rule reproduces 146 of them (117 by UN/LOCODE, 29 by name), and the other
-    17 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
+    `PROGRESS.md`). Of the 298 ports, 169 have an id: the rule reproduces 151 of them (122 by UN/LOCODE, 29 by name), and the other
+    18 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
     (0.0 km). Of the 129 without an id, 120 have a row near them that the rule cannot pair and 9 have no PortWatch port of their
     country within 15 km; they show no block and no sentence. Of the 120, 102 are the ports added for the lanes (see **Ports of the
     lanes** below): the rule leaves them out on purpose, so they have no id. The rule is a test of plausibility, not a proof that the PortWatch
@@ -2178,7 +2179,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     of 8 to 14 seconds before the next (the chokepoint script's figures, read from its code; the seconds are the script's reading of
     "slowly", not the owner's figure), and waits out a quota answer of the service for the delay it names. The weekly run of the job
     also waits one such pause before its first request, because the chokepoint step before it asks the same host from another
-    process. A normal weekly run asks for 23 requests and never more than 42 (not counting a request repeated after an error), which
+    process. A normal weekly run asks for 24 or 25 requests and never more than 42 (not counting a request repeated after an error), which
     at that pace is a few minutes and never more than the 12 minutes after which the script stops asking. IMF PortWatch is credited on the block, in the CSV, in the registry, in `NOTICE.md` and in the
     About window; the IMF's terms, and the open points on them, are in `NOTICE.md`.
   - **Assumptions.** (1) A PortWatch port stands for the atlas port it is paired with, and the page names PortWatch's port. (2) A
@@ -2361,7 +2362,10 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
   (the five largest weekly moves of the daily price series, the five largest monthly moves, the five
   passages furthest from their 4-week and 365-day averages with at least 3 vessels a day, the sources
   whose data or release changed since the previous run) and `web/public/changes.atom`, the same items
-  as an Atom feed. A price move beyond a factor of 5 in a week or a month (`MAX_RATIO`), and a series
+  as an Atom feed. A new release of the FAO's bulk files is a later day in the `Last-Modified` header
+  of one of the two (crops and livestock, fertilisers): the line names the file that moved, or both
+  when both did, and an answer that gives no day announces nothing.
+  A price move beyond a factor of 5 in a week or a month (`MAX_RATIO`), and a series
   that carries the same two figures as another series of another name or unit, are not published:
   the job lists them in its status (`refused`). Two runs on one day (the PortWatch job at 19:17 and
   the prices job at 21:43 on Wednesday) keep the sources that the first reported.
@@ -3746,6 +3750,8 @@ the country beside the title), the latest months, production, consumption, reser
 - **A country page draws its first part once too** (`web/src/components/views/CountryView.tsx`): the key figures, the alerts, and the suppliers and customers of the commodity chosen come
   together, when the names, the profile, the alerts and the pairs have been read or cannot be. The key figures stand in the text that scrolls, as on the other pages, and only the region and the
   name of the country stay above it: on a phone, with the panel at half height, the three key figures of the United States left the text a quarter of the panel.
+- **Every page opens at its top**, whatever page was open before it and wherever its text was left (`web/src/components/DetailPanel.tsx`). Two pages of one kind are drawn in the same place:
+  the panel puts the text back to its start when the page changes. A link that names a company (`co=`) then opens on the row of that company.
 
 ### Proved reserves of oil and gas
 
@@ -4050,7 +4056,7 @@ date of the figures (Assumption A6). The terms of use of the file are not settle
 for it were read (`NOTICE.md`): the block gives the publication's name, the entry's name and number and a link, offers no
 download of the figures, and is a choice made without the owner, listed in `PROGRESS.md`.
 
-The match. Each of the 292 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
+The match. Each of the 298 ports of the atlas is compared with the rows of the file when `extract_wpi.py` reads it (30 wait for that, see below), and a match is sure in two cases.
 By code: exactly one row carries the port's UN/LOCODE, the code's country is the port's, the row lies within 15 km of the
 atlas point, and its name shares a form with the atlas name or it lies within 10 km. By name: no row carries the code and
 exactly one row of the same country has a main or alternate name equal to the atlas name within 15 km. Either way the
@@ -4062,9 +4068,9 @@ country carries an equal name within 60 km (the atlas's Forcados terminal is an 
 port Forcados 9.1 km away and a row Forcados Oil Terminal 27.5 km away, which carry the same name once its stop words are
 dropped, so the row found by name may be either and neither is shown), or a row within 10 km with no code or name in common. The distances are constants of `pipeline/infrastructure/extract_wpi.py`; the meta file
 `pipeline/cache/wpi_meta.json` writes them with the counts, the reason of every doubtful port and the farthest match kept
-and the nearest refused for its distance, which is how the radius by code was chosen. Of the 292 ports, 205 have an entry
-(178 by code, 22 by name and 5 by review), 42 are doubtful, 21 have no match and 24, added since the file was read, have not been looked for; the 87 without an entry have no block
-and nothing in its place. The 24 wait for the file (`pending` of the meta file): it is not in the repository, and on 29 December 2026 the publisher's site answered with its maintenance page. Among the doubtful, 10 ports have another row of their country nearer to the atlas point than the
+and the nearest refused for its distance, which is how the radius by code was chosen. Of the 298 ports, 205 have an entry
+(178 by code, 22 by name and 5 by review), 42 are doubtful, 21 have no match and 30, added since the file was read, have not been looked for; the 93 without an entry have no block
+and nothing in its place. The 30 wait for the file (`pending` of the meta file): it is not in the repository, and on 29 December 2026 the publisher's site answered with its maintenance page; on 30 December that page offered the file ("World Port Index CSV"), which has not been read yet. Among the doubtful, 10 ports have another row of their country nearer to the atlas point than the
 matched one. A short table of the extractor, written by a person who opened the two rows, promotes a doubtful match or
 holds a sure one, each with a sentence that says why (Assumption A7); nothing is promoted without it. A sure match is the
 same place, not necessarily the same scope of berths, which is why the block names the entry (its name and number).
@@ -4147,7 +4153,7 @@ ports of the lanes were read again on their own pages (section 3), added 23, all
 imports of the United States were given their ports too, added no port and two codes (the Louisiana Offshore Oil Port and Portland, in Oregon, which the atlas had pages for: a code of a page that exists holds at any
 tonnage, the threshold is for new pages), and gave other commodities to Marcus Hook, Tampa and Puerto Quetzal. 6 ports are held back,
 and 19 are left undecided: 18 have no PortWatch row within 15 km that answers their code or their name (anchorages, offshore terminals, berths of one company), and the country of Gibraltar is not in `data/countries/index.json`.
-On the pairs files of 2024, the pair-end tonnage that has a page is 91.44% of 16,800,562 kt, against 70.09% without these ports, and 83 of the 146 countries that have a lane have a port asset, against 55. What a
+On the pairs files of 2024, the pair-end tonnage that has a page is 91.44% of 16,800,606 kt, against 70.09% without these ports, and 84 of the 146 countries that have a lane have a port asset, against 56. What a
 port added this way does not have, said once: no PortWatch id (the weekly job reads every port that has one, and these have none on purpose, so there is
 no series and no block "Weekly port traffic"), no limits, no output, no capacity and no status other than "not stated". 67 of the 102 have
 a World Port Index entry, and the 24 of December 2026 wait for the file, as said above.

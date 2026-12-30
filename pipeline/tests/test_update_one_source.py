@@ -109,11 +109,11 @@ def rows(path):
     return out
 
 
-def write(path, doc):
+def write(path, doc, indent=None):
     path = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as fh:
-        json.dump(doc, fh)
+        json.dump(doc, fh, indent=indent)
 
 
 def ran(name):
@@ -125,7 +125,9 @@ BUILDERS = {
     "commodities/build_commodities.py": """
 for page, path in (("wheat", USDA), ("copper", USGS), ("crude-oil", EIA), ("cocoa", FAO), ("uranium", WNA)):
     write(f"data/commodities/{page}.json", {"rows": rows(path)})
-write("data/sources.json", [{"id": "usda-psd", "rows": len(rows(USDA))}, {"id": "usgs-mcs", "rows": len(rows(USGS))}])
+# each citation follows the file it was made from, as the day of a reading does; DATA_SOURCES.md repeats them
+write("data/sources.json", [{"id": i, "name": i, "rows": len(rows(p)), "cite": f"{i}, {sum(r['v'] or 0 for r in rows(p)):g} in all"}
+                            for i, p in (("usda-psd", USDA), ("usgs-mcs", USGS), ("faostat", FAO), ("wna", WNA))], indent=1)
 write("pipeline/commodities/QA.md", {"figures": sum(len(rows(p)) for p in (USDA, USGS, FAO))})
 """,
     "commodities/build_coverage.py": """
@@ -220,6 +222,7 @@ def box():
     _write(os.path.join(repo, "web", "scripts", "validate-coverage.mjs"), "")
     _write(os.path.join(repo, ".gitignore"), "raw/\n__pycache__/\n")
     _write(os.path.join(repo, "web", "public", "changes.atom"), "<feed/>\n")
+    _write(os.path.join(repo, "DATA_SOURCES.md"), "# Data sources\n\n<!-- sources:start -->\n<!-- sources:end -->\n\nBy hand.\n")
     _write(os.path.join(repo, "data", "_status", "changes.json"), "{}\n")
     _write(os.path.join(repo, "pipeline", "cache", "baci_flows.csv"), served(20, 400))
     _write(os.path.join(repo, "raw", "eia", "INTL.txt"), served(20, 300))  # the last file read: nothing asks for it again
@@ -242,7 +245,10 @@ def box():
         p = os.path.join(repo, "data", "_status", name)
         _write(p, re.sub(r"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ", "2026-11-15T22:30:00Z", _read(p)))
     shutil.copytree(os.path.join(repo, "raw"), b["raw"])
+    # git tells a changed file by its own defaults here, whatever the machine sets: with the size and the whole second of the time alone (a machine's
+    # core.trustctime and core.checkstat), a file that a turn puts back with its time, in the second of the reset, passes for the committed one
     for cmd in ("git init -q -b main", "git config user.email t@example.invalid", "git config user.name t", "git config commit.gpgsign false",
+                "git config core.trustctime true", "git config core.checkstat default",
                 "git add -A", "git commit -q -m base", f"git init -q --bare -b main {b['remote']}", f"git remote add origin {b['remote']}", "git push -q origin main"):
         subprocess.run(cmd.split(), cwd=repo, check=True, capture_output=True)
     b["base"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
@@ -623,6 +629,69 @@ class WorkOfARun(Job):
                 self.assertEqual(self.finish(), "pushed")
                 self.assertEqual(self.tree(), wanted)
                 self.assertIn(f"data/commodities/{'cocoa' if good == FAO else 'uranium'}.json", self.published())
+
+    def test_the_list_of_sources_is_published_with_the_registry_whose_citations_it_repeats(self):
+        def agree():
+            """The document is the one that the registry of the tree gives: what the tests of the publication ask."""
+            r = subprocess.run([sys.executable, "pipeline/common/sources_table.py", "--check"], cwd=self.repo, capture_output=True, text=True)
+            self.assertIn(r.returncode, (0, 1), r.stderr)
+            return r.returncode == 0
+        self.assertTrue(agree(), "the first month published the two together")
+        self.serve({WNA: NEW[WNA]})
+        self.update()
+        self.assertTrue(agree())
+        self.assertEqual(self.finish(), "pushed")
+        self.assertLessEqual({"data/sources.json", "DATA_SOURCES.md"}, set(self.published()))
+        subprocess.run(["git", "checkout", "-q", "--force", "HEAD"], cwd=self.repo, check=True)
+        self.assertTrue(agree(), "as they were committed")
+        text = _read(os.path.join(self.repo, "DATA_SOURCES.md"))
+        self.assertIn(f"Citation printed by the atlas: {WNA}, {sum(float(ln.split(',')[1]) for ln in NEW[WNA].split()):g} in all", text)
+        self.assertTrue(text.startswith("# Data sources\n") and text.endswith("\n\nBy hand.\n"), "the rest of the document is written by hand")
+        # a reading that the checks refuse puts back the two
+        self.month(back_to=self.box["base"])
+        self.serve({WNA: SHORT[WNA]})
+        self.update()
+        self.assertEqual(list(self.failures()), [WNA])
+        self.assertEqual(self.changed(), [])
+        self.assertTrue(agree())
+
+    def test_a_newer_commit_on_the_neighbouring_source_is_kept_and_the_list_is_written_again_from_the_two(self):
+        other = os.path.join(self.box["top"], "other")
+        self.addCleanup(shutil.rmtree, other, ignore_errors=True)
+
+        def push(edit):
+            """A commit of someone else reaches the default branch while the job runs."""
+            shutil.rmtree(other, ignore_errors=True)
+            git = lambda *a: subprocess.run(["git", *a], cwd=other, check=True, capture_output=True)  # noqa: E731
+            subprocess.run(["git", "clone", "-q", self.box["remote"], other], check=True, capture_output=True)
+            path = os.path.join(other, "data", "sources.json")
+            sources = json.loads(_read(path))
+            edit({s["id"]: s for s in sources})
+            _write(path, json.dumps(sources, indent=1))
+            subprocess.run([sys.executable, "pipeline/common/sources_table.py"], cwd=other, check=True, capture_output=True)
+            git("-c", "user.name=o", "-c", "user.email=o@example.invalid", "commit", "-qam", "a newer commit")
+            git("push", "-q", "origin", "HEAD:main")
+        self.serve({WNA: NEW[WNA]})
+        self.update()
+        cite = next(s["cite"] for s in json.loads(_read(os.path.join(self.repo, "data/sources.json"))) if s["id"] == WNA)
+        push(lambda s: s[FAO].update(name="a name of its own"))  # the line above the uranium's
+        self.assertEqual(self.finish(), "pushed", "the two lines meet, and the update is not dropped for it")
+        self.assertLessEqual({"data/commodities/uranium.json", "data/sources.json", "DATA_SOURCES.md"}, set(self.published()))
+        for path in ("data/sources.json", "DATA_SOURCES.md"):
+            text = _read(os.path.join(self.repo, path))
+            self.assertIn("a name of its own", text)
+            self.assertIn(cite, text)
+            self.assertNotIn("<<<<<<<", text)
+        r = subprocess.run([sys.executable, "pipeline/common/sources_table.py", "--check"], cwd=self.repo, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # the two sides on the same line of the registry: nothing is settled by itself, and nothing is forced
+        self.month(back_to=self.box["base"])
+        self.serve({WNA: NEW[WNA]})
+        self.update()
+        push(lambda s: s[WNA].update(cite="a citation of its own"))
+        self.assertEqual(self.finish(), "recorded")
+        self.assertEqual(self.records()[WNA]["last_error"], "update not pushed: conflict with a newer commit in data/sources.json")
+        self.assertIn("a citation of its own", _read(os.path.join(self.repo, "DATA_SOURCES.md")))
 
     def test_a_run_without_the_previous_downloads_takes_the_sources_together_and_the_final_check_alone_judges(self):
         held = [os.path.join("raw", "usda", "psd_alldata_csv.zip"), os.path.join("raw", "usda", "psd_csv", "psd_alldata.csv")]

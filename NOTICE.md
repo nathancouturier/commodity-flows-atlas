@@ -406,41 +406,41 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
 ## Points taken from OpenStreetMap: ODbL 1.0
 
 <!-- osm-points:start -->
-The coordinates of 207 assets of the infrastructure layer were looked up in OpenStreetMap (through its Nominatim search)
-  and the note of each feature says so: in `data/infrastructure/`, in `fields.geojson`, Ku-Maloob-Zaap and South Pars;
-  in `lng.geojson`, Alexandroupolis FSRU, Altamira FLNG, Altamira LNG Terminal, Bahia Blanca GasPort, Canaport LNG,
-  Cartagena LNG Terminal, Chita LNG Terminal, Damietta LNG, Donggi-Senoro LNG, Energia Costa Azul LNG,
-  Engro Port Qasim terminal, Escobar LNG, FGEN Batangas LNG, GNL Quintero, Guanabara Bay LNG,
+The coordinates of 213 assets of the infrastructure layer were looked up in OpenStreetMap (through its Nominatim search)
+  and the note of each feature says so: in `data/infrastructure/`, in `fields.geojson`, Ku-Maloob-Zaap,
+  North coast oil fields and South Pars; in `lng.geojson`, Alexandroupolis FSRU, Altamira FLNG, Altamira LNG Terminal,
+  Bahia Blanca GasPort, Canaport LNG, Cartagena LNG Terminal, Chita LNG Terminal, Damietta LNG, Donggi-Senoro LNG,
+  Energia Costa Azul LNG, Engro Port Qasim terminal, Escobar LNG, FGEN Batangas LNG, GNL Quintero, Guanabara Bay LNG,
   Higashi-Ohgishima LNG Terminal, Jurong Island LNG Terminal, Kochi LNG Terminal, Krk LNG Terminal,
   Map Ta Phut LNG Terminal 1, Mundra LNG Terminal, Ningbo LNG Terminal, Nusantara Regas Satu FSRU, OLT Toscana,
   Panigaglia LNG Terminal, Pecem LNG Terminal, Portovaya LNG, Port Qasim GasPort, Qingdao LNG Terminal,
   Revithoussa LNG Terminal, Rovigo LNG Terminal, Sergipe LNG and Zhuhai LNG Terminal; in `mines.geojson`, Abu Tartur,
   Ahafo, Aktogay, Allan, Almalyk mines, Al Jalamid, Ambatovy, Anning phosphate mines, Antapaccay, Batu Hijau, Bayóvar,
   Belle Plaine, Blackwater, Bloom Lake, Boddington-Worsley bauxite mine, Boké bauxite mine, Borneo Indobara, Bozshakol,
-  Buenavista del Cobre, Cadia Valley, Canadian Malartic, Cannington, Cory, Dead Sea Works, Dexing, Dugald River, Débélé,
-  Elkview, Erdenet, Esterhazy, Fording River, Fresnillo mine, Gejiu, Gol Gohar mines, Huize, Hunter Valley Operations,
-  Husab, Inhulets mine, Jinchuan nickel-copper mine, Jordan Phosphate Mines, K+S potash mines, KATCO, Kaltim Prima Coal,
-  Karatau, Ketapang bauxite mines, Khibiny apatite mines, Kideco, Langer Heinrich, Lanigan, Las Bambas, La Loma,
-  Lebedinsky, Lovozero rare-earth mines, Majdanpek, McArthur River, Minas-Rio, Moanda, Moatize, Moa Nickel, Mogalakwena,
-  Mont-Wright and Fire Lake, Moolarben, Mount Isa mines, Mount Marion, Mount Tom Price, Murrin Murrin, Nsuta-Wassaw,
-  PT Timah mines, Pannawonica, Paragominas, Peñasquito, Pitinga, Poltava GOK, Porto Trombetas, Qarhan salt lake,
-  Rampura Agucha, Ramu NiCo, Renison Bell, Rio Tuba, Roan Tailings Retreatment, Rössing, SOMAIR,
-  Salar del Hombre Muerto, Salar de Olaroz, Salobo, Sangaredi, Sicomines, Sorowako mine, Tabang mine, Taganito mine,
-  Tianshan Uranium, Toquepala, Tshipi Borwa, Vale Ontario operations, Vanscoy, Voisey's Bay, Weda Bay, West Angelas,
-  Wodgina, Yanacocha and Yichun lithium mines; in `pipelines.geojson`, Enbridge Mainline and
+  Buenavista del Cobre, Cadia Valley, Canadian Malartic, Cannington, Castellanos, Cory, Dead Sea Works, Dexing,
+  Dugald River, Débélé, Elkview, Erdenet, Esterhazy, Fording River, Fresnillo mine, Gejiu, Gol Gohar mines, Huize,
+  Hunter Valley Operations, Husab, Inhulets mine, Jinchuan nickel-copper mine, Jordan Phosphate Mines, K+S potash mines,
+  KATCO, Kaltim Prima Coal, Karatau, Ketapang bauxite mines, Khibiny apatite mines, Kideco, Langer Heinrich, Lanigan,
+  Las Bambas, La Loma, Lebedinsky, Lovozero rare-earth mines, Majdanpek, McArthur River, Minas-Rio, Moanda, Moatize,
+  Moa Nickel, Mogalakwena, Mont-Wright and Fire Lake, Moolarben, Mount Isa mines, Mount Marion, Mount Tom Price,
+  Murrin Murrin, Nsuta-Wassaw, PT Timah mines, Pannawonica, Paragominas, Peñasquito, Pitinga, Poltava GOK,
+  Porto Trombetas, Qarhan salt lake, Rampura Agucha, Ramu NiCo, Renison Bell, Rio Tuba, Roan Tailings Retreatment,
+  Rössing, SOMAIR, Salar del Hombre Muerto, Salar de Olaroz, Salobo, Sangaredi, Sicomines, Sorowako mine, Tabang mine,
+  Taganito mine, Tianshan Uranium, Toquepala, Tshipi Borwa, Vale Ontario operations, Vanscoy, Voisey's Bay, Weda Bay,
+  West Angelas, Wodgina, Yanacocha and Yichun lithium mines; in `pipelines.geojson`, Enbridge Mainline and
   Goreh-Jask crude oil pipeline; in `ports.geojson`, CPC terminal, Caofeidian, Dongying, Es Sider, Forcados terminal,
   Halul Island, Lavera, Majishan, Mamonal, Mina al-Fahal, Pozos Colorados, Qua Iboe terminal, Roberts Bank, San Lorenzo,
   Seria, Skikda, Tubay, Vadinar, Valdez Marine Terminal and Westridge Marine Terminal; in `refineries.geojson`,
-  Balikpapan, Baton Rouge, Chiba, Daesan, Deer Park, Fawley, Isfahan, Mizushima, Negishi, Yokohama, Olmeca, Pascagoula,
-  Pengerang, Persian Gulf Star, Priolo, Rotterdam, SATORP, Jubail, STAR, Salina Cruz, Schwedt, Sitra, Szazhalombatta and
-  Zhenhai; in `smelters.geojson`, Albras smelter, Alouette smelter, Balkhash copper smelter and refinery,
-  Birla Copper smelter, Bor smelter and refinery, Caletones smelter, Chanderiya smelter, Hindalco Aditya smelter,
-  Hydro aluminium smelters, Ilo smelter and refinery, Inalum Kuala Tanjung smelter,
-  Kazzinc Ust-Kamenogorsk metallurgical complex, Kitimat smelter, Ma'aden Aluminium smelter, Mentok smelter,
-  Met-Mex Peñoles refinery, NALCO Angul smelter, Port Pirie smelter, Ridder zinc refinery,
-  Sayanogorsk aluminium smelter, Sorowako smelter, Tomago smelter, Tongling smelter and refinery,
-  Trail smelter and refinery and Vedanta Jharsuguda smelter; in `storage.geojson`, Cushing and Mont Belvieu. Only a
-  single point per asset is taken; no other OpenStreetMap data is used.
+  Balikpapan, Baton Rouge, Chiba, Cienfuegos, Daesan, Deer Park, Fawley, Havana, Isfahan, Mizushima, Negishi, Yokohama,
+  Olmeca, Pascagoula, Pengerang, Persian Gulf Star, Priolo, Rotterdam, SATORP, Jubail, STAR, Salina Cruz,
+  Santiago de Cuba, Schwedt, Sitra, Szazhalombatta and Zhenhai; in `smelters.geojson`, Albras smelter, Alouette smelter,
+  Balkhash copper smelter and refinery, Birla Copper smelter, Bor smelter and refinery, Caletones smelter,
+  Chanderiya smelter, Hindalco Aditya smelter, Hydro aluminium smelters, Ilo smelter and refinery,
+  Inalum Kuala Tanjung smelter, Kazzinc Ust-Kamenogorsk metallurgical complex, Kitimat smelter,
+  Ma'aden Aluminium smelter, Mentok smelter, Met-Mex Peñoles refinery, NALCO Angul smelter, Port Pirie smelter,
+  Punta Gorda nickel plant, Ridder zinc refinery, Sayanogorsk aluminium smelter, Sorowako smelter, Tomago smelter,
+  Tongling smelter and refinery, Trail smelter and refinery and Vedanta Jharsuguda smelter; in `storage.geojson`,
+  Cushing and Mont Belvieu. Only a single point per asset is taken; no other OpenStreetMap data is used.
 <!-- osm-points:end -->
 
 Credit: **© OpenStreetMap contributors**. The data is available under the Open Database License 1.0
