@@ -34,8 +34,8 @@ releases: the About window's "What changed" lists them. What is open is in
   The lanes are in the search too.
 - Links: every static page of the site now carries the atlas's picture for the preview of a shared link.
 - Cuba (since 30 December 2026): its main sites, where the map had the Moa nickel mine alone: the zinc and lead mine of Castellanos, the nickel mine and the nickel plant of Punta Gorda, the oil
-  fields of the north coast, the refineries of Cienfuegos, Havana and Santiago de Cuba, and the ports of Mariel, Havana, Matanzas, Cienfuegos, Santiago de Cuba and Moa. The pages also say what is
-  known of each site in 2026: several are stopped, or run below their normal rate.
+  fields of the north coast, the refineries of Cienfuegos, Havana and Santiago de Cuba, and the ports of Mariel, Havana, Matanzas, Cienfuegos, Santiago de Cuba and Moa, with their weekly ship traffic. The pages also say
+  what is known of each site in 2026: several are stopped, or run below their normal rate.
 
 ### Changed
 - Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
