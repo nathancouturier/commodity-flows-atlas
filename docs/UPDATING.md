@@ -43,6 +43,8 @@ rebases it on the new tip without taking either side blindly:
   attempt; every log line once, in time order. No status entry is lost;
 - the digest built from them (`data/_status/changes.json`, `web/public/changes.atom`) is taken from the new tip and
   rebuilt on top of it with `pipeline/common/changes.py`;
+- the list of the sources (`DATA_SOURCES.md`, made from the registry `data/sources.json`, one line for each source) is taken from
+  the new tip and written again from the merged registry with `pipeline/common/sources_table.py`;
 - any other conflict (for example the owner edited the same data file during a long run) stops the rebase: nothing is
   forced. The run's data is dropped and, on top of the newer commit, a failure "update not pushed: conflict with a
   newer commit in <file>" is recorded for each source of the job and pushed alone (the status files merge as above).
@@ -418,6 +420,8 @@ for each file it downloads and the yearly job records it as `state.fao_updated` 
 (an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
 cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+`DATA_SOURCES.md` repeats the citations, and tests refuse a publication in which it is not the registry's table: the job writes it again in the same step
+(`write()` of `pipeline/common/sources_table.py`) and commits it with the registry. After a rebuild by hand, run that script yourself.
 The World Nuclear Association's citation of its uranium chart is made of what the reading recorded (next section).
 
 ### Uranium production by country (the monthly job reads the World Nuclear Association's page)

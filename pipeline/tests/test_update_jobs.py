@@ -5,6 +5,9 @@ in update_annual.py, and the identification of the downloader.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_update_jobs.py"
 """
+import contextlib
+import glob
+import io
 import json
 import os
 import re
@@ -1943,7 +1946,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         for p in ("data/freight", "pipeline/cache", "data/sources.json", "data/_status"):
             self.assertIn(p, paths)
         self.assertEqual(paths, ["data/commodities", "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json", "data/_status",
-                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom"])
+                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "DATA_SOURCES.md", "web/public/changes.atom"])
 
     def test_the_schedule_is_the_one_it_was_and_no_workflow_and_no_input_was_added(self):
         self.assertIn('cron: "17 22 15 * *"', self.wf)
@@ -2181,6 +2184,81 @@ class MonthlyBuildInTheChain(unittest.TestCase):
 
     def test_the_docstring_names_the_element(self):
         self.assertIn("build_lanes_monthly.py", self.UA.__doc__)
+
+
+class TheListOfSourcesFollowsTheRegistry(unittest.TestCase):
+    """A builder that rewrites data/sources.json moves the date of a citation, and DATA_SOURCES.md repeats the citations: the step of that builder
+    writes it again and holds it in its snapshot. On 30 December 2026 the first reading of the FAO's files after the table had received the
+    citations left the two apart, and the tests of the publication refused the update."""
+
+    @classmethod
+    def setUpClass(cls):
+        import update_annual as UA
+        cls.UA = UA
+
+    def process(self, changed, stops=None, code="1"):
+        """What the steps of the chain run, in order, and the snapshot of each. The builder ``stops`` ends with the exit status ``code``."""
+        UA, did, snaps, failed = self.UA, [], {}, []
+
+        def run(cmd, timeout, **_):
+            name = os.path.basename(cmd[1])
+            did.append(name)
+            if name == stops:
+                raise RuntimeError(f"exit {code}: it says why")
+
+        def step(name, fn, snapshot):
+            snaps[name] = [os.path.relpath(p, ROOT) for p in snapshot]
+            try:
+                fn()
+            except RuntimeError:
+                failed.append(name)
+                return False
+            return True
+        with mock.patch.multiple(UA, run=run, step=step, pending=lambda name: False, build_failed=lambda name, error: failed.append(name),
+                                 take_back_baci=lambda: None), \
+                mock.patch.object(UA.status, "record_failure", lambda *a, **k: None), \
+                mock.patch.object(UA.sources_table, "write", lambda: did.append("DATA_SOURCES.md")), contextlib.redirect_stdout(io.StringIO()):
+            UA.process(changed)
+        return did, snaps, failed
+
+    def after(self, did, builder):
+        return did[did.index(builder) + 1] if did[-1] != builder else None
+
+    def test_it_is_written_again_right_after_each_builder_that_rewrites_the_registry(self):
+        did, snaps, failed = self.process({"baci", "faostat"})
+        self.assertEqual(failed, [])
+        writers = [name for name in did if name.endswith(".py") and self.after(did, name) == "DATA_SOURCES.md"]
+        self.assertEqual(writers, ["build_freight.py", "build_commodities.py"])
+        self.assertEqual(did.count("DATA_SOURCES.md"), 2)
+        # those two builders are the ones of the chain that open the registry to write it
+        for path in glob.glob(os.path.join(ROOT, "pipeline", "*", "build_*.py")):
+            name = os.path.basename(path)
+            if name in did:
+                text = _text(*os.path.relpath(path, ROOT).split(os.sep))
+                writes = bool(re.search(r'json\.dump\([^\n]*"sources\.json"\), "w"\)|p = os\.path\.join\(DATA, "sources\.json"\)', text))
+                self.assertEqual(writes, name in writers, name)
+
+    def test_a_step_that_holds_the_list_holds_the_registry_too_so_that_a_failure_puts_both_back(self):
+        _, snaps, _ = self.process({"baci", "faostat"})
+        self.assertEqual([name for name, held in snaps.items() if "DATA_SOURCES.md" in held], ["build-freight", "build-commodities"])
+        for name, held in snaps.items():
+            if "DATA_SOURCES.md" in held:
+                self.assertIn("data/sources.json", held, name)
+
+    def test_a_monthly_energy_step_that_fails_leaves_the_registry_written_so_the_list_is_too(self):
+        did, _, failed = self.process({"wna"}, stops="build_commodities.py", code=str(self.UA.MONTHLY_FAILED))
+        self.assertEqual(failed, ["build-monthly"])
+        self.assertEqual(self.after(did, "build_commodities.py"), "DATA_SOURCES.md")
+
+    def test_a_builder_that_fails_does_not_reach_the_list(self):
+        did, _, failed = self.process({"wna"}, stops="build_commodities.py")
+        self.assertEqual(failed, ["build-commodities"])
+        self.assertNotIn("DATA_SOURCES.md", did)
+
+    def test_the_guide_and_the_readme_say_so(self):
+        guide, readme = (" ".join(_text(*p).split()) for p in (("docs", "UPDATING.md"), ("README.md",)))
+        self.assertIn("the job writes it again in the same step (`write()` of `pipeline/common/sources_table.py`) and commits it with the registry", guide)
+        self.assertIn("so a stale table stops the deploy; the monthly job writes the table again itself", readme)
 
 
 class MonthlyCustomsAreRegistered(unittest.TestCase):

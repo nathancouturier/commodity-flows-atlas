@@ -13,6 +13,7 @@ import re
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from datetime import date
 
@@ -1067,12 +1068,13 @@ class AnnualJobRebuildsThePrices(unittest.TestCase):
         import update_annual as U
 
         steps, commands = [], []
-        saved = {k: getattr(U, k) for k in ("step", "run", "pending", "take_back_baci", "release_baci_backup")}
+        saved = {k: getattr(U, k) for k in ("step", "run", "pending", "take_back_baci", "release_baci_backup", "sources_table")}
         try:
             U.step = lambda name, fn, paths: (steps.append((name, [os.path.relpath(p, ROOT) for p in paths])), fn(), True)[-1]
             U.run = lambda cmd, timeout, annotate=False: commands.append((os.path.basename(cmd[1]), timeout))
             U.pending = lambda name: name in pending
             U.take_back_baci = U.release_baci_backup = lambda: None
+            U.sources_table = types.SimpleNamespace(write=lambda: None)  # or a stale DATA_SOURCES.md would be put right here, before the tests that must refuse it
             U.process(changed)
         finally:
             for k, v in saved.items():
