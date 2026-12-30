@@ -4439,14 +4439,14 @@
 "year": 2024,
 "chokepoint": "panama",
 "type": "tanker",
-"value": 88.3,
+"value": 88.2,
 "high": 102.9,
 "reference": 107.1,
 "best": 121.7,
 "bestYear": 2022,
-"ratio": 0.73,
+"ratio": 0.72,
 "level": "qa",
-"text": "Panama Canal, tanker: at least 88.3 Mt and up to 103 Mt of the atlas's seaborne groups in 2024, against 107 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 122 Mt in 2022)"
+"text": "Panama Canal, tanker: at least 88.2 Mt and up to 103 Mt of the atlas's seaborne groups in 2024, against 107 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 122 Mt in 2022)"
 },
 {
 "check": "K9",

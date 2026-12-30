@@ -242,6 +242,10 @@ class G09Crude(unittest.TestCase):
         self.assertIn("cam-pacific", zones)
         self.assertEqual(principal("PAN", "crude", "discharge")[1], "cam-caribbean")
 
+    def test_panama_lands_its_lng_on_the_atlantic_side(self):
+        """Its only terminal, Costa Norte, is by the Atlantic entrance of the canal: the LNG of the United States was drawn across it, to a point of the Pacific coast."""
+        self.assertEqual(principal("PAN", "lng", "discharge")[:2], ("PACTB", "cam-caribbean"))
+
     def test_no_panama_nor_cape_horn_for_the_atlantic_pairs(self):
         try:
             import routing as RT

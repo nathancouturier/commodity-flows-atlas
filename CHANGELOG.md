@@ -52,12 +52,13 @@ releases: the About window's "What changed" lists them. What is open is in
   the country page gives none and says why.
 - Country pages, key figures (since 30 December 2026): they scroll with the text, as on the other pages. On a phone, with the panel at half height, the text of the United States has three
   times the height it had. The page no longer jumps while it loads, and the next country opens on its key figures, not where the text of the last one was left.
-- Guatemala (since 30 December 2026): its port statistics now choose the ports of most of its lanes. The corn, wheat, rice, soybean meal, steel and fertilisers that it buys land at Puerto Quetzal, on the
+- Guatemala (since 30 December 2026): its port statistics now choose the ports of most of its lanes. The corn, wheat, rice, soybean meal and oil, steel and fertilisers that it buys land at Puerto Quetzal, on the
   Pacific, where those of the Atlantic side were drawn to the Caribbean coast: wheat and soybean meal from the Gulf of Mexico have to cross the Panama Canal. Fuel, coal, corn, rice and fertilisers
-  can also land on the Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel). Its nickel ore leaves from Santo Tomas de Castilla.
+  can also land on the Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel). Its sugar leaves from Puerto Quetzal, whoever buys it, and its nickel
+  ore from Santo Tomas de Castilla.
 - Colombia (since 30 December 2026): its sugar and its coffee load at Buenaventura, on the Pacific, where the page said "Port not known" for most of them; the coffee can also leave from
   Cartagena. The corn, soybeans and soybean meal that it buys on the Atlantic side can also land at Buenaventura.
-- Crude oil from Mexico (since 30 December 2026): what lands in California loads at Salina Cruz, on the Pacific, and crosses no canal. What China, Japan, South Korea and Taiwan buy can also load
+- Crude oil from Mexico (since 30 December 2026): what lands in California and in Peru loads at Salina Cruz, on the Pacific, and crosses no canal. What China, Japan, South Korea and Taiwan buy can also load
   there.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
@@ -75,9 +76,10 @@ releases: the About window's "What changed" lists them. What is open is in
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
   and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
   Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali; so do its urea and its ammonia, from the fertiliser terminal there.
-- Fertilisers and sulphur from Russia for Romania and Turkey (since 30 December 2026): the lanes start on the Black Sea, at Tuapse for the fertilisers and at Taman for the sulphur, and no longer on the
+- Fertilisers and sulphur from Russia for Romania, Bulgaria and Turkey (since 30 December 2026): the lanes start on the Black Sea, at Tuapse for the fertilisers and at Taman for the sulphur, and no longer on the
   Baltic, at the other end of Europe. From Tuapse to Constanta: 470 nm, where the page said 4,560. The nitrogen solutions of Russia, whose port was not known, start at Saint Petersburg, or at
   Novorossiysk for the buyers on the Black Sea.
+- Liquefied natural gas from the United States for Panama (since 30 December 2026): it lands near Colon, on the Atlantic side, where the country has its only terminal, and no longer crosses the canal.
 - Red Sea (since 30 December 2026): the note "Drawn on the normal routing" is gone from the lanes that the map draws by the Cape of Good Hope, Saudi crude oil for the United States and
   the Netherlands among them. Where another port of the lane is reached through the Red Sea, the page says so.
 - Coal (since 30 December 2026): the ports of the country pages, the pages of the passages and the routes of the map say "Coal (all types)" where they said "Thermal coal", since their tonnage is of

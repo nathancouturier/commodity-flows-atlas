@@ -152,7 +152,7 @@ export default function LaneView({ id }: { id: string }) {
   const discharges = endPorts(lane, 'discharge');
   // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
   const arrives = lane.d === 'USA';
-  // a lane into the United States kept for its history ends at the usual port of its cargo: the arrivals of the file are of one year, and its page says which
+  // a lane into the United States kept for its history ends at the usual port of its cargo: the arrivals of the file are of one year, and its page says which where it has a choice of ports
   const arrived = arrives ? arrivalEntry(split, file.group, lane.o) : null;
   const splitEntry = !arrives ? entryFor(split, file.group, lane.d) : lane.set === 'history' ? null : arrived;
   const basisNote = split && splitEntry

@@ -258,7 +258,8 @@ class ChokepointNotes(unittest.TestCase):
         # Panama goes under the floor and cotton comes back over it: 961
         # the smaller trades into the United States end where the same record says, and the sugar of Colombia and of Guatemala and the fertilisers that Guatemala buys take a port on the Pacific:
         # sugar and diammonium phosphate at Panama and silico-manganese at Sunda come over the floor: 964
-        self.assertEqual((n, passages), (964, 20))
+        # the nitrogen solutions of Russia, whose port was not known, may load at Novorossiysk, and come over the floor at the Turkish Straits: 965
+        self.assertEqual((n, passages), (965, 20))
         # These four were under the floor on the released site because the PortWatch cap had emptied their "up to" figure (Suez and Bab el-Mandeb
         # dry bulk and tankers, Torres Strait tankers: the atlas's "at least" tonnage is above PortWatch's volume there). Since package FNCB the cap by
         # subtraction is not applied above 85% of PortWatch's volume (FNCD: the whole volume of the type caps it there, no cap under an alert) and the floor reads the

@@ -141,6 +141,7 @@ G = {
     "PAN": [
         ("PACHG", "cam-caribbean", {"crude"}, "discharge", "wikipedia", WP + "Trans-Panama_Pipeline", "Caribbean end of the Trans-Panama pipeline, which since 2008-2009 carries crude from the Atlantic side towards the Pacific"),
         ("PACHA", "cam-pacific", {"crude"}, "discharge", "wikipedia", WP + "Trans-Panama_Pipeline", "Pacific end of the Trans-Panama pipeline (Charco Azul)"),
+        ("PACTB", "cam-caribbean", {"lng"}, "discharge", "giignl-2026", GIIGNL + "28", "Costa Norte (nearest port: Cristobal), the only terminal of Panama in the report's table; on Telfers Island, near the Atlantic entrance of the canal (IFC, project 37456)"),
     ],
     "GBR": [
         ("GBFAW", "nw-europe", {"crude"}, "discharge", "wikipedia", WP + "Fawley_Refinery", "Fawley refinery receives crude by tanker at its marine terminal on Southampton Water"),
