@@ -1853,7 +1853,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         self.assertEqual(monthly["name"], "Read the monthly customs statistics")
         self.assertEqual(monthly["continue-on-error"], "true")
         self.assertEqual(monthly["timeout-minutes"], "40")
-        self.assertEqual(monthly["run"], "python pipeline/trade/update_monthly_trade.py")
+        self.assertEqual(monthly["run"], "exec python pipeline/trade/update_monthly_trade.py")
         self.assertNotIn("--", monthly["run"], "the scheduled step takes no option")
         self.assertNotIn("if", monthly, "the step runs whatever the update step did")
         # no step of the job that runs a script can turn it red
@@ -1918,7 +1918,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         ids = [s.get("id") for s in steps]
         self.assertEqual([i for i in ids if i in ("update", "monthly", "changes", "finish")], ["update", "monthly", "changes", "finish"])
         m = steps[ids.index("monthly")]
-        self.assertEqual((m["continue-on-error"], m["timeout-minutes"], m["run"]), (True, 40, "python pipeline/trade/update_monthly_trade.py"))
+        self.assertEqual((m["continue-on-error"], m["timeout-minutes"], m["run"]), (True, 40, "exec python pipeline/trade/update_monthly_trade.py"))
         self.assertEqual(doc["jobs"]["update"]["timeout-minutes"], 285)
         finish = steps[ids.index("finish")]["with"]
         self.assertIn("customs-comext", finish["sources"].split())

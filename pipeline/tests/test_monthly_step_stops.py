@@ -972,7 +972,7 @@ class TheWorkflowGivesTheStepTheSameGuardSetting(unittest.TestCase):
         self.assertEqual(finish["env"], {"DATA_GUARD": "${{ inputs.accept-large-moves && 'off' || 'on' }}"})
         self.assertEqual(update["env"], finish["env"])
         self.assertEqual(monthly["env"], finish["env"])
-        self.assertEqual(monthly["run"], "python pipeline/trade/update_monthly_trade.py")
+        self.assertEqual(monthly["run"], "exec python pipeline/trade/update_monthly_trade.py")
         self.assertEqual(monthly["continue-on-error"], "true")
         self.assertEqual(int(monthly["timeout-minutes"]), U.STEP_MINUTES)
 
