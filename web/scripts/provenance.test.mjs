@@ -452,15 +452,16 @@ test('the lane page and the Route finder print the line once, from the month of 
   assert.ok(lane.includes("readAt === 'transit' && <PortsRead") && lane.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
   assert.ok(lane.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(lane.includes('month={file.portsRead}'));
-  assert.ok(lane.includes("<PortSource p={portAs(file.ports[p], 'load')} />") && lane.includes("<PortSource p={portAs(file.ports[p], 'discharge')} />"), 'each port has the page of the end it is named for');
+  assert.ok(lane.includes("<PortSource p={endPort(file.ports, lane, p, 'load')} />") && lane.includes("<PortSource p={endPort(file.ports, lane, p, 'discharge')} />"), 'each port has the page of the end it is named for');
   assert.ok(lane.includes('<PortSource p={{ s: t.s, url: t.url, basis: t.basis }} />'), 'a transit port has its own page and basis');
   const finder = text('components/RouteFinder.tsx');
-  assert.ok(finder.includes('<PortSource p={portAs(laneFile?.ports[id], role)}') && finder.includes("portsOf(loadIds, 'load')") && finder.includes("portsOf(disIds, 'discharge')"), 'and so has the finder');
+  assert.ok(finder.includes('<PortSource p={endPort(laneFile?.ports, shown, id, role)}') && finder.includes("portsOf(loadIds, 'load')") && finder.includes("portsOf(disIds, 'discharge')"), 'and so has the finder');
   assert.equal(finder.split('<PortsRead').length - 1, 2, 'the finder has the line in two places');
   assert.ok(finder.includes("readAt === 'transit' && <PortsRead") && finder.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
   assert.ok(finder.includes('portsReadPlace('), 'the place comes from the helper');
   assert.ok(finder.includes('month={laneFile?.portsRead}'), 'the month is read from the lane file the finder loads');
   const shared = text('components/views/shared.tsx');
+  assert.ok(/const named = lane && arrivalSource\(lane, role\);\s*return named \? \{ \.\.\.named, url: sources\.value\[named\.s\]\?\.url \} : portAs\(ports\?\.\[id\], role\);/.test(shared), 'the port\'s own page in its role, or the statistic that names a port of arrival');
   assert.ok(shared.includes('portsReadLine(month, refs, monthYear)'), 'the month is written with monthYear of lib/infra.ts');
   assert.ok(!/no source page yet/.test(shared), 'an end whose port no page names is "Port not known": it has no page line');
   assert.ok(lane.includes('<UnknownPorts') && finder.includes('<UnknownPorts'), 'the lane page and the finder say once what "Port not known" means for the line and the distance');

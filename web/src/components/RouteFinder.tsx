@@ -36,14 +36,15 @@ import {
   type LaneStatus,
   type Pair,
 } from '../lib/freight';
+import { drawnVoyage, oneVoyage, optionLine } from '../lib/coasts';
 import { UNKNOWN_MODE } from '../lib/flowMode';
 import { fmt, pct, sig2 } from '../lib/format';
-import { editionText, ladenSub, portAs, portsReadPlace, routingTitle } from '../lib/provenance';
+import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
-import { measuredLoads } from '../lib/portSplit';
-import { SourceLine, SourcesLine } from './ui';
-import { PortSource, PortsRead, RiverNotes, UnknownPorts } from './views/shared';
+import { endPorts, measuredPorts, measuredSide } from '../lib/portSplit';
+import { PagesLine, SourceLine, SourcesLine } from './ui';
+import { CoastShares, DistrictShare, PortSource, PortsRead, RiverNotes, UnknownPorts, endPort } from './views/shared';
 import '../styles/finder.css';
 
 /** One "Coal" entry covers both coal commodities: customs data do not separate thermal and metallurgical coal. */
@@ -470,22 +471,20 @@ function Answer({
   const routed = pair.nm > 0 && !!pair.load && !!pair.dis;
   const shown = lane ?? undefined;
   const portName = (id: string) => laneFile?.ports[id]?.name ?? id;
-  // the loading ports of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
-  const measured = shown ? measuredLoads(shown) : [];
-  const loadIds = measured.length ? measured.map((x) => x.id) : shown ? shown.load : pair.load ? [pair.load.id] : [];
-  const disIds = shown ? shown.discharge : pair.dis ? [pair.dis.id] : [];
+  // the ports of the United States of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
+  const side = shown ? measuredSide(shown) : null;
+  const measured = shown && side ? measuredPorts(shown, side) : [];
+  const idsAt = (role: PortRole) => endPorts(shown!, role).map((x) => x.id);
+  const loadIds = shown ? idsAt('load') : pair.load ? [pair.load.id] : [];
+  const disIds = shown ? idsAt('discharge') : pair.dis ? [pair.dis.id] : [];
   const pairBasis = (id: string) => [pair.load, pair.dis].find((p) => p?.id === id)?.basis;
-  const loadPart = (id: string) => {
-    const w = measured.length > 1 ? measured.find((x) => x.id === id)?.w : null;
-    return w != null && <> <span class="num">{pct(w, true)}</span></>;
-  };
   const portsOf = (ids: string[], role: PortRole) =>
     ids.map((id, i) => (
       <span key={id}>
         {i > 0 && ', '}
         {shown ? portName(id) : ([pair.load, pair.dis].find((p) => p?.id === id)?.name ?? id)}
-        {loadPart(id)}
-        <PortSource p={portAs(laneFile?.ports[id], role)} basis={pairBasis(id)} cls="rf-src" />
+        {side === role && measured.length > 1 && <DistrictShare w={measured.find((x) => x.id === id)?.w} />}
+        <PortSource p={endPort(laneFile?.ports, shown, id, role)} basis={side === role ? undefined : pairBasis(id)} cls="rf-src" />
       </span>
     ));
   // the ends as the card names them, for the line that says once that a port is not known
@@ -493,8 +492,7 @@ function Answer({
   const status = (shown as (Lane & { status?: LaneStatus[] }) | undefined)?.status ?? [];
   const classes = shown ? shown.vclass : pair.cls ? [pair.cls] : [];
   const typical = classes[0];
-  const via = shown ? shown.via : pair.via;
-  const alsoVia = shown ? (shown.viaAlt ?? []) : pair.viaAltLists;
+  const { via, viaAlt: alsoVia } = shown ? drawnVoyage(shown) : { via: pair.via, viaAlt: pair.viaAltLists };
   const alts = shown ? (shown.alts ?? (shown.alt ? [shown.alt] : [])) : [];
   const nm = shown ? shown.distanceNm : pair.nm;
   // from the pairs row, as the chokepoint list does (a lane's stored share is rounded to four decimals)
@@ -513,7 +511,7 @@ function Answer({
           })
         : transitPorts(pair).map((t) => ({ ...t, landlocked: pf.landlocked ? pf.landlocked.includes(t.end) : undefined, p: laneFile?.ports[t.id] }));
   // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
-  const portRefs = [...loadIds.map((id) => portAs(laneFile?.ports[id], 'load')), ...disIds.map((id) => portAs(laneFile?.ports[id], 'discharge'))];
+  const portRefs = [...loadIds.map((id) => endPort(laneFile?.ports, shown, id, 'load')), ...disIds.map((id) => endPort(laneFile?.ports, shown, id, 'discharge'))];
   const readAt = portsReadPlace(portRefs, transits.map((t) => t.p));
   // a class with no speed in the catalogue: the days cannot be checked against a speed, so none is printed and the card says so
   const noSpeed = !!typical && lacksSpeed(typical);
@@ -623,7 +621,7 @@ function Answer({
               {shown.opts.map((o) => (
                 <p class="rf-line">
                   {portName(o.load)} → {portName(o.discharge)}: <span class="num">{fmt(o.nm)} nm</span>, <span class="num">{fmt(o.days)} days</span>
-                  {o.via.length > 0 && <> · via {o.via.map(chokepointName).join(', ')}</>}
+                  {(shown.drawn || o.via.length > 0) && ` · ${optionLine(o, { passage: chokepointName, options: altOptions })}`}
                 </p>
               ))}
               {!measured.length && <p class="rf-small">The ports above are each country's principal gateway; customs data do not say which port the cargo used.</p>}
@@ -631,7 +629,7 @@ function Answer({
           )}
           {measured.length > 0 && shown?.wSrc && (
             <p class="rf-small">
-              Loading port{measured.length > 1 ? 's' : ''} from the shares of the customs districts in this trade ({shortSource(shown.wSrc.s)}, {shown.wSrc.y}).
+              Port{measured.length > 1 ? 's' : ''} of {side === 'discharge' ? 'arrival' : 'loading'} from the shares of the customs districts in this trade ({shortSource(shown.wSrc.s)}, {shown.wSrc.y}).
             </p>
           )}
           {status.map((st) => (
@@ -668,7 +666,7 @@ function Answer({
                 </button>
               ))
             ) : (
-              <span class="muted">{alsoVia.length ? 'None on every option' : 'None (direct passage)'}</span>
+              <span class="muted">{!alsoVia.length ? 'None (direct passage)' : shown && oneVoyage(shown) ? 'None has to be crossed on this voyage' : 'None on every option'}</span>
             )}
           </div>
           {alsoVia.map((list) => (
@@ -689,6 +687,14 @@ function Answer({
               ))}
             </div>
           ))}
+          {/* a trade that the map does not draw: its row has the passages of every port, and the card names the main ones only */}
+          {!shown && !pair.lane && alsoVia.some((l) => altOptions(l).length === 1) && (
+            <p class="rf-small">"May also cross": it depends on which usual port of this trade is used, or a route of similar length avoids it.</p>
+          )}
+
+          {shown?.way && <p class="rf-small">{shown.way.n}</p>}
+          <PagesLine pages={shown?.way?.src} />
+          {shown && <CoastShares lane={shown} source={false} />}
 
           {alts.length > 0 && (
             <>
@@ -711,7 +717,12 @@ function Answer({
             </p>
           )}
           <div class="src-line">Atlas estimate · {pf.y} · vessel classes · distances {editionText(edition)}{days != null && speedKn != null ? ` · days ${ladenSub(fmt(speedKn), speedYear)}` : ''}</div>
-          {!shown && !pair.lane && <p class="rf-small">Not drawn on the map (below the lanes shown for this commodity).</p>}
+          {!shown && !pair.lane && (
+            <p class="rf-small">
+              Not drawn on the map (below the lanes shown for this commodity).
+              {(pair.o === 'USA' || pair.d === 'USA') && ' The port in the United States is the usual one for this cargo: the atlas reads the customs districts only for the lanes it draws.'}
+            </p>
+          )}
 
           {benchmarks.length > 0 && (
             <>

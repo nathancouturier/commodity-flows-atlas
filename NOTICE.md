@@ -208,7 +208,7 @@ replaced by one from another source, it leaves this notice.
 The articles below are cited by rows of the trade engine's tables (English Wikipedia unless stated). The list is
   generated from the rows themselves (the `url` of every gateway, transit and manual-port row, the source strings of the
   draught tables, the URL of every mode-list entry) by `pipeline/common/notice_lists.py`, not typed, and
-  `pipeline/tests/test_engine.py` checks that it is complete. 202 distinct articles:
+  `pipeline/tests/test_engine.py` checks that it is complete. 203 distinct articles:
 
 - Gateway ports for grain, vegetable oil, fertiliser and general cargo (`pipeline/freight/gateways/food.py`, 71):
   [Apapa](https://en.wikipedia.org/wiki/Apapa); [Aqaba](https://en.wikipedia.org/wiki/Aqaba); [Bandar Imam
@@ -393,9 +393,9 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
 - Passages closed to the routing (Kanmon Strait) (`pipeline/freight/routing.py`, 1):
   [関門海峡](https://ja.wikipedia.org/wiki/%E9%96%A2%E9%96%80%E6%B5%B7%E5%B3%A1) (Japanese Wikipedia).
 - River legs of the ports up a river that the sea network does not follow (Rouen, Bremen)
-  (`pipeline/freight/river_legs.py`, 9): [Convent, Louisiana](https://en.wikipedia.org/wiki/Convent,_Louisiana);
-  [Gramercy, Louisiana](https://en.wikipedia.org/wiki/Gramercy,_Louisiana); [Saguenay
-  River](https://en.wikipedia.org/wiki/Saguenay_River);
+  (`pipeline/freight/river_legs.py`, 10): [Convent, Louisiana](https://en.wikipedia.org/wiki/Convent,_Louisiana);
+  [Gramercy, Louisiana](https://en.wikipedia.org/wiki/Gramercy,_Louisiana);
+  [Ofotfjord](https://en.wikipedia.org/wiki/Ofotfjord); [Saguenay River](https://en.wikipedia.org/wiki/Saguenay_River);
   [Sunndalsfjorden](https://en.wikipedia.org/wiki/Sunndalsfjorden); [Weser](https://en.wikipedia.org/wiki/Weser);
   [Ciudad Guayana](https://es.wikipedia.org/wiki/Ciudad_Guayana) (Spanish Wikipedia); [Port de
   Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia); [Puerto
@@ -576,6 +576,13 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   a small tracked file (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them)
   and publishes none of the answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
+- **US Census Bureau, port file of the imports** (the lane pages of the trade into the United States and its country page): the imports by port of unlading and
+  six-digit commodity code (PORTHS6MM, December 2024, https://www.census.gov/foreign-trade/data/PORTHS6MM.html, read 30 December 2026), with the Bureau's list of
+  customs districts and ports (Schedule D). The atlas sums the vessel shipping weight by cargo, country of origin and customs port into a small tracked
+  cache (`pipeline/cache/us_port_imports.csv.gz`), shows the shares of the customs districts and ends each lane at the port that received the most in the
+  first of them, or in each of the first two when none has half, as estimates of its own made from the data under the Public-Use Statement quoted in the next
+  entry, which asks that the Census Bureau be cited as the source of the original data. No row of the file is published, none is offered for download, and no
+  value in dollars and no container weight is kept. Not endorsed or certified by the Census Bureau.
 - **US Census Bureau** (the LPG page, the Crude oil page and the United States country page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG
   exports to Mexico, Canada and three Asian buyers, and, for crude petroleum (HS 2709), the quantity in barrels by customs district in 2024. The Census Bureau's Public-Use Statement (https://www.census.gov/about/policies/citation.html, page last revised
   24 February 2026) says that "Data users who create their own estimates using data from disseminated tables and other data should cite the Census Bureau as the source of the

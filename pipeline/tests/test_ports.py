@@ -123,7 +123,7 @@ class Sources(unittest.TestCase):
             self.assertIn(ports.MANUAL_SRC[code]["s"], self.sources)
 
     def test_every_manual_port_added_by_the_tables_is_used_by_a_row(self):
-        used = {r.code for _, r in self.rows} | set(ports.MANUAL_SRC)
+        used = {r.code for _, r in self.rows} | set(ports.MANUAL_SRC) | {code for code, _ in ports.ARRIVAL_PORTS.values()}
         for name in ports.MODULES:
             for code in getattr(importlib.import_module("gateways." + name), "MANUAL_EXTRA", {}):
                 self.assertIn(code, used, name)
@@ -293,30 +293,35 @@ class G03(unittest.TestCase):
             with open(os.path.join(ROOT, "data", "freight", "lanes", g + ".json"), encoding="utf-8") as f:
                 doc = json.load(f)
             for lane in doc["lanes"]:
+                if lane["d"] == "USA":  # its shares are those of the districts of arrival: test_port_arrivals.py
+                    continue
                 if lane["o"] != "USA" or lane["d"] not in e["to"]:
                     self.assertNotIn("wSrc", lane, lane["id"])
                     continue
                 want = ports.measured_loads("USA", lane["d"], g)
                 self.assertEqual(lane["load"][0], want[0][0], lane["id"])
-                if lane.get("transit"):  # a buyer without a coast (Ethiopia): the record of its transit port does not carry the shares
-                    continue
                 # an option with no share is another port of discharge for the same loading port
                 got = {lane["load"][0]: lane["w"], **{o["load"]: o["w"] for o in lane.get("opts") or [] if o["w"] is not None}}
                 self.assertEqual(got, {c: round(w, 4) for c, w in want}, lane["id"])
-                self.assertEqual((lane["portBasis"], lane["wSrc"]), ("measured", {"s": e["inputs"][0], "y": e["y"]}), lane["id"])
+                self.assertEqual((lane["portBasis"], lane["wSrc"]), ("measured", {"s": e["inputs"][0], "y": e["y"], "read": e["read"]}), lane["id"])
                 seen += 1
         self.assertGreater(seen, 150)
 
     def test_the_methodology_counts_the_measured_lanes_of_the_files(self):
-        n = two = 0
+        count = {"load": [0, 0], "discharge": [0, 0]}
         for name in os.listdir(os.path.join(ROOT, "data", "freight", "lanes")):
             with open(os.path.join(ROOT, "data", "freight", "lanes", name), encoding="utf-8") as f:
                 for lane in json.load(f)["lanes"]:
                     if lane.get("portBasis") == "measured":
-                        n += 1
-                        two += len({lane["load"][0], *(o["load"] for o in lane.get("opts") or [] if o["w"] is not None)}) > 1
+                        end = "discharge" if lane["d"] == "USA" else "load"
+                        count[end][0] += 1
+                        count[end][1] += len({lane[end][0], *(o[end] for o in lane.get("opts") or [] if o["w"] is not None)}) > 1
         with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
-            self.assertIn(f"(basis `measured`: {n} lanes, {two} of them with two ports)", " ".join(f.read().split()))
+            text = " ".join(f.read().split())
+        for end, words in (("load", "basis `measured`"), ("discharge", "basis `measured` again")):
+            n, two = count[end]
+            self.assertGreater(n, 100, end)
+            self.assertIn(f"({words}: {n} lanes, {two} of them with two ports)", text)
 
     def test_soybeans_for_china_stay_on_the_gulf(self):
         a = ports.assign("USA", "CHN", "soybeans")
@@ -463,6 +468,17 @@ class G09(unittest.TestCase):
         self.assertEqual(ports.zone_of(ports.assign("CHN", "GTM", "steel").main.discharge), "cam-pacific")
         self.assertEqual(ports.zone_of(ports.assign("ARG", "GTM", "coffee").main.discharge), "cam-caribbean")
 
+    def test_the_fuel_and_the_coal_of_guatemala_land_on_both_oceans(self):
+        """Its port statistics give the tonnage of each port and not where each cargo comes from: the largest port is drawn for every seller, those of the Caribbean are options of the
+        sellers on the Atlantic side."""
+        for g, caribbean in (("refined-products", ["GTSTC", "GTPBR"]), ("coal", ["GTSTC"])):
+            for o, others in (("USA", caribbean), ("COL", caribbean), ("NLD", caribbean), ("KOR", []), ("ECU", [])):
+                a = ports.assign(o, "GTM", g)
+                self.assertEqual(a.main.discharge, "GTPRQ", (g, o))
+                self.assertEqual([x for x in dict.fromkeys(m.discharge for m in a.options) if x != "GTPRQ"], others, (g, o))
+        # all its gas lands at Puerto Quetzal, by the same statistics
+        self.assertEqual({m.discharge for m in ports.assign("USA", "GTM", "lpg").options}, {"GTPRQ"})
+
     def test_houston_to_the_isthmus_does_not_cross_panama(self):
         for d in ("GTM", "PAN", "HND"):
             m = ports.assign("USA", d, "steel").main
@@ -544,7 +560,7 @@ class CoastRules(unittest.TestCase):
                     self.assertEqual(a.main, a.options[0])
                     self.assertEqual(a.basis == "measured", any(o.w is not None for o in a.options))
                     if a.basis == "measured":
-                        self.assertEqual(o, "USA")
+                        self.assertIn("USA", (o, d))
 
 
 class OreClass(unittest.TestCase):
@@ -863,10 +879,11 @@ class FE4d(unittest.TestCase):
             a = ports.assign("SAU", d, "crude-oil")
             self.assertEqual(a.main.load, "SARTA", d)
             self.assertEqual({x.load for x in a.options}, {"SARTA", "SAYNB"}, d)
-            self.assertEqual(a.basis, "open", d)
+            self.assertEqual(a.basis, "measured" if d == "USA" else "open", d)
             # for Egypt the rule of the discharge port speaks last: the Gulf's crude lands at Ain Sokhna
             self.assertEqual(a.rule, "egy-gulf-crude" if d == "EGY" else "sau-crude-red-sea", d)
-            self.assertTrue(all(x.w is None for x in a.options), d)   # no weight, no split of the tonnage
+            # no weight, no split of the tonnage between the two loading ports (the share of the United States' lane is that of its port of arrival)
+            self.assertTrue(all(x.w is None for x in a.options if d != "USA" or x.load == "SAYNB"), d)
 
     def test_every_other_buyer_loads_at_ras_tanura_only(self):
         for d in self.ELSEWHERE:

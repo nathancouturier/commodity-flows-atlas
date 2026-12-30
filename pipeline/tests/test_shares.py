@@ -67,7 +67,8 @@ def pairs_groups():
 
 
 def tonnage(cid):
-    """low and high Mt through a gate, by group and by vessel type, recomputed from the pairs files (seaborne rows)."""
+    """low and high Mt through a gate, by group and by vessel type, recomputed from the pairs files (seaborne rows). A pair of the United States whose coasts do
+    not cross the same passages counts by the share of each (`coasts` of the file: a list of [share, via, alt])."""
     low, high = defaultdict(float), defaultdict(float)
     for g in pairs_groups():
         p = load_json(os.path.join(PAIRS, g + ".json"))
@@ -77,10 +78,11 @@ def tonnage(cid):
         for r in p["rows"]:
             if r[3] not in (0, 1):
                 continue
-            if r[8] & b:
-                low[g] += r[2] / 1e3
-            if (r[8] | r[9]) & b:
-                high[g] += r[2] / 1e3
+            for share, via, alt in p.get("coasts", {}).get(f"{r[0]}-{r[1]}") or [(1, r[8], r[9])]:
+                if via & b:
+                    low[g] += r[2] * share / 1e3
+                if (via | alt) & b:
+                    high[g] += r[2] * share / 1e3
     return low, high
 
 
@@ -238,7 +240,7 @@ class Shares(unittest.TestCase):
         rows = cl["chokepoints"]["hormuz"]
         s = sum(r[3] for r in rows if r[0] == "crude-oil" and r[4] == 1)
         self.assertAlmostEqual(s, estimate("hormuz", "crude-oil")["mt"][0], delta=0.5)
-        self.assertTrue(all(len(r) == 5 and r[4] in (0, 1) for rs in cl["chokepoints"].values() for r in rs))
+        self.assertTrue(all(len(r) in (5, 6) and r[4] in (0, 1) for rs in cl["chokepoints"].values() for r in rs))
         self.assertTrue(any(r[4] == 0 for r in rows))
 
     def test_C09_kozmino_and_denominators(self):

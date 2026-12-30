@@ -77,6 +77,7 @@ PORT_SHARE_NOTE = ("The percentage after a port is the share of the seaborne ton
                    "one port for each recorded pair: an allocation, not a count of what the port handles.")
 PORTS = 3
 BASIS_UNKNOWN = "port not known"  # ports.BASIS_UNKNOWN: no page read names the port of these tonnes
+BASIS_PAGE = "page names the cargo"  # ports.BASIS_PAGE: a page, or a customs record of the United States, names the port for the cargo
 # the EU27 aggregate of USDA PSD and its member states (the same list as web/src/map/modules/choropleth.ts EU27)
 EU27 = ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU",
         "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
@@ -551,6 +552,16 @@ def order_capacity(entries):
     return [e for g in sorted(ordered, key=lambda g: (-(g[0][2]["share"] or 0), g[0][1])) for _, _, e in g]
 
 
+def by_coast(rows, coasts):
+    """The seaborne rows of a pairs table as the passages count them: a pair of the United States whose coasts do not cross the same passages (`coasts` of the pairs file) has a row for
+    each part of its tonnage, with the passages of that part."""
+    if not coasts:
+        return rows
+    cut = (rows["o"] + "-" + rows["d"]).isin(list(coasts))
+    parts = [r._replace(kt=r.kt * share, via=via, alt=alt) for r in rows[cut].itertuples(index=False) for share, via, alt in coasts[f"{r.o}-{r.d}"]]
+    return pd.concat([rows[~cut], pd.DataFrame(parts, columns=rows.columns)], ignore_index=True)
+
+
 def main():
     data = os.path.join(ROOT, "data")
     idx = load_json(os.path.join(data, "commodities", "index.json"))
@@ -856,26 +867,27 @@ def main():
 
     # ---- freight: mode split, typical ports and passages, from the pairs tables of the engine
     # The "up to" of a passage and a group, as its chokepoint page prints it (data/freight/chokepoints.json `estimates`,
-    # `mt`): where the engine caps it at IMF PortWatch's count of all ships through the passage (or prints no entry), the
-    # tonnes a country's routes may add are not all there, and its "up to" for that passage and group is not printed.
+    # `mt`): where the engine caps it at IMF PortWatch's count of all ships through the passage, the tonnes a country's
+    # routes may add are not all there, and its "up to" for that passage and group is not printed. A group too small at
+    # the passage to have an entry there is not capped.
     published = {}
     for c in load_json(os.path.join(data, "freight", "chokepoints.json")):
         for est in c.get("estimates") or []:
             published[(c["id"], est["p"])] = est["mt"][1]
     upto_ok = {}  # (gate, group) -> the country's "up to" may be printed
-    for g, df in pair_frames.items():
-        sea_rows = df[df["m"].isin([0, 1])]
+    crossing = {g: by_coast(df[df["m"].isin([0, 1])], pair_meta[g].get("coasts")) for g, df in pair_frames.items()}
+    for g, sea_rows in crossing.items():
         vm, am, kt = (sea_rows[c].to_numpy() for c in ("via", "alt", "kt"))
         for gi, gate in enumerate(pair_meta[g]["gates"]):
             must = (vm.astype("int64") >> gi) & 1 == 1
             may = ((am.astype("int64") >> gi) & 1 == 1) & ~must
             high = float(kt[must].sum() + kt[may].sum()) / 1000  # Mt, uncapped, every origin
             pub = published.get((gate, g))
-            upto_ok[(gate, g)] = pub is not None and pub >= high - (0.06 + 0.001 * high)
+            upto_ok[(gate, g)] = pub is None or pub >= high - (0.06 + 0.001 * high)
 
     def passage(gate, low, high, ok, sea):
-        """One passage of a country's seaborne tonnes (kt): "at least" and, where the passage page allows it, "up to";
-        listed under the engine's floor on the printed figure (2% of these tonnes, or 1 Mt)."""
+        """One passage of a country's seaborne tonnes (kt): "at least" and, unless the passage page caps that of the
+        cargo, "up to"; listed under the engine's floor on the printed figure (2% of these tonnes, or 1 Mt)."""
         shown = high if ok else low
         if not (shown / sea >= PASSAGE_MIN_SHARE or shown >= PASSAGE_MIN_KT):
             return None
@@ -884,6 +896,10 @@ def main():
             v["capped"] = True  # no "up to": the passage page caps its own at IMF PortWatch
         return v
 
+    # the sellers whose port of arrival the customs records of the United States give (pipeline/freight/build_port_arrivals.py). A pairs file has one basis for a port, the weakest of the
+    # pairs that use it: the page of the country says that of the larger part of its tonnes
+    arrivals = os.path.join(data, "freight", "port-split", "usa-discharge.json")
+    recorded = {g: set(e["port"]) for g, e in load_json(arrivals)["groups"].items()} if os.path.exists(arrivals) else {}
     for g, df in pair_frames.items():
         pf = pair_meta[g]
         ports, bases = pf["ports"], pf.get("bases") or []
@@ -927,18 +943,21 @@ def main():
                             continue
                         pr = ports[int(pi)]
                         bi = pr[5] if port_col == "dis" and len(pr) > 5 else pr[4]
-                        pl.append({"name": pr[1], "c": pr[2], "share": round(float(v) / sea, 4),
-                                   **({"basis": bases[bi]} if bi is not None and bi < len(bases) else {})})
+                        basis = bases[bi] if bi is not None and bi < len(bases) else None
+                        if side == "d" and iso == "USA" and float(routed.loc[(at_port == pi) & routed["o"].isin(recorded.get(g, ())), "kt"].sum()) > float(v) / 2:
+                            basis = BASIS_PAGE
+                        pl.append({"name": pr[1], "c": pr[2], "share": round(float(v) / sea, 4), **({"basis": basis} if basis else {})})
                     x["ports"] = pl
                     via, every = [], {}
-                    vm, am, kt = (sea_rows[c].to_numpy() for c in ("via", "alt", "kt"))
+                    cut = crossing[g][crossing[g][side] == iso] if pf.get("coasts") else sea_rows
+                    vm, am, kt = (cut[c].to_numpy() for c in ("via", "alt", "kt"))
                     for gi, gate in enumerate(gates):
                         must = (vm.astype("int64") >> gi) & 1 == 1
                         may = ((am.astype("int64") >> gi) & 1 == 1) & ~must
                         low, high = float(kt[must].sum()), float(kt[must].sum() + kt[may].sum())
                         if high:
-                            every[gate] = (low, high, upto_ok.get((gate, g), False))
-                            v = passage(gate, low, high, every[gate][2], sea)
+                            every[gate] = (low, high)
+                            v = passage(gate, low, high, upto_ok[(gate, g)], sea)
                             if v:
                                 via.append(v)
                     x["via"] = sorted(via, key=lambda v: (-v["low"], -v["high"]))
@@ -961,15 +980,14 @@ def main():
                    "mixed": round(sum(x["kt"] * x["modes"].get("mixed", 0) for x in rows) / allkt, 4),
                    "unknown": round(sum(x["kt"] * x["modes"].get("unknown", 0) for x in rows) / allkt, 4)}
             if sea:
-                low, high, ok = defaultdict(float), defaultdict(float), defaultdict(lambda: True)
+                low, high = defaultdict(float), defaultdict(float)
                 for x in rows:
-                    for gid, (lo, hi, up) in x.get("_every", {}).items():
+                    for gid, (lo, hi) in x.get("_every", {}).items():
                         low[gid] += lo
                         high[gid] += hi
-                        if hi - lo >= 0.5 and not up:
-                            ok[gid] = False  # one group without its "up to": the sum has none either
                 tot["seaKt"] = round(sea, 1)
-                tot["via"] = sorted(filter(None, (passage(gid, low[gid], high[gid], ok[gid], sea) for gid in high)),
+                # all the groups together are not capped: the page of the passage prints the same two figures for the country, and says so
+                tot["via"] = sorted(filter(None, (passage(gid, low[gid], high[gid], True, sea) for gid in high)),
                                     key=lambda v: (-v["low"], -v["high"]))
             fr[side + "Total"] = tot
         for side in ("exports", "imports"):

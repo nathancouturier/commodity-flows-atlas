@@ -1135,6 +1135,7 @@ button {
 
 .rf {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
@@ -1178,6 +1179,7 @@ button {
   border: 1px solid var(--hairline-strong);
   background: var(--fill-1);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -1420,7 +1422,7 @@ button {
 }
 
 .rf-ports dd {
-  max-width: 62%;
+  max-width: 68%;
 }
 
 .rf-status {

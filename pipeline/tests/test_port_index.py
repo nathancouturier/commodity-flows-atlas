@@ -2,6 +2,7 @@
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_port_index.py"
 """
+import glob
 import json
 import os
 import sys
@@ -68,6 +69,46 @@ class PortIndex(unittest.TestCase):
         after = pairs_file("lpg", [["QAHLL", "Halul", "QAT", "g", 0, None]], [row("QAT", "CHN", 50, None, None, 4)])
         self.assertIn("QAHLL", self.build({"lpg": before}))
         self.assertNotIn("QAHLL", self.build({"lpg": after}))
+
+    def test_a_port_page_that_is_several_ports_has_the_lanes_of_all_of_them(self):
+        """Los Angeles and Long Beach are two ports of the lanes and one page: its five largest lanes are those of both, whichever of the two is the page's own code."""
+        crude = pairs_file("crude", [["USLGB", "Long Beach", "USA", "p", None, 0], ["USLAX", "Los Angeles", "USA", "p", None, 0], ["USHOU", "Houston", "USA", "g", None, 0]],
+                           [row("BRA", "USA", 900, None, 0, 4), row("GUY", "USA", 800, None, 1, 4), row("MEX", "USA", 700, None, 2, 4), row("ECU", "USA", 50, None, 0, 0)])
+        steel = pairs_file("steel", [["USLGB", "Long Beach", "USA", "p", None, 0]], [row("KOR", "USA", 850, None, 0, 4)])
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkdir(os.path.join(tmp, "pairs"))
+            port = lambda i, name, code, engine: {"properties": {"id": i, "name": name, "locode": code, **({"engine": engine} if engine else {})}}
+            for name, doc in (("pairs/crude.json", crude), ("pairs/steel.json", steel),
+                              ("ports.geojson", {"features": [port("la-lb", "Los Angeles / Long Beach", "USLAX", ["USLGB"]), port("houston", "Houston", "USHOU", None)]})):
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                    json.dump(doc, fh)
+            doc = BPI.build(pairs_dir=os.path.join(tmp, "pairs"), out=os.path.join(tmp, "p.json"), infra_ports=os.path.join(tmp, "ports.geojson"), routes_def=None)
+        self.assertEqual(doc["assets"], {"port:la-lb": {"g": ["crude", "steel"], "lanes": ["crude:BRA-USA", "steel:KOR-USA", "crude:GUY-USA"]}})
+        self.assertEqual({p["id"]: p.get("asset") for p in doc["ports"]}, {"USLGB": "port:la-lb", "USLAX": "port:la-lb", "USHOU": "port:houston"})
+
+    def test_the_file_has_the_port_pages_that_are_several_ports(self):
+        path = os.path.join(ROOT, "data", "freight", "ports.json")
+        if not os.path.exists(path):
+            self.skipTest("the index is not in this tree")
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        by = {}
+        for p in doc["ports"]:
+            if p.get("asset"):
+                by.setdefault(p["asset"], []).append(p)
+        self.assertEqual(set(doc["assets"]), {a for a, rows in by.items() if len(rows) > 1})
+        # every group of a port, not its three largest: the largest of the page can be the fourth of each of its ports
+        served = {}
+        for f in glob.glob(os.path.join(ROOT, "data", "freight", "pairs", "*.json")):
+            with open(f, encoding="utf-8") as fh:
+                d = json.load(fh)
+            c = {k: i for i, k in enumerate(d["cols"])}
+            for i in {r[c[col]] for r in d["rows"] for col in ("load", "dis")} - {None, -1}:
+                served.setdefault(d["ports"][i][0], set()).add(d["group"])
+        for a, x in doc["assets"].items():
+            self.assertLessEqual(set(x["lanes"]), {lane for p in by[a] for lane in p.get("lanes", [])}, a)
+            self.assertIn(x["lanes"][0], [p["lanes"][0] for p in by[a] if p.get("lanes")], a)
+            self.assertLessEqual(set(x["g"]), {g for p in by[a] for g in {*p["g"], *served.get(p["id"], ())}}, a)
 
     def test_years_and_note(self):
         a = pairs_file("a", [["XX1", "One", "AAA", "z", 0, None]], [row("AAA", "BBB", 1, 0, None, 4)], y=2023)

@@ -36,6 +36,7 @@ MANUAL_EXTRA = {
 
 RENAME = {
     "BRRIO": "Rio de Janeiro",       # searoute: "Rio De Jan Eiro"
+    "GTSTC": "Santo Tomas de Castilla",  # searoute: "Santo Tomas De Santo", the second of its two entries for the code
     "NOHVI": "Havik (Karmoy)",       # searoute: "Haavik"
     "NOHRY": "Heroya (Porsgrunn)",
     "PHMVS": "Mariveles",

@@ -23,8 +23,8 @@ reports is read, and a blank counts as nothing only for a country that reports t
 The figure is the most that can have gone by sea: a port counts cargo by the port where that ship loaded it, so a cargo of a third
 country that changes ship in Rotterdam is in the figure of the Netherlands.
 
-Swedish iron ore leaves by Narvik, in Norway (LKAB's page): what Norway's ports load for a country of the EU beyond Norway's own exports of
-the type is added to Sweden's figure (THROUGH).
+Swedish iron ore leaves by Narvik too, in Norway (LKAB's page): the ore that this port loads for a country of the EU, a row of its own in Norway's
+table, is added to Sweden's figure (THROUGH).
 """
 import csv
 import json
@@ -46,7 +46,6 @@ FIRST_YEAR = 2005  # the first year of the lanes
 # trade is by sea. Austria, Czechia, Hungary, Luxembourg and Slovakia have no port: modes.py reads their trade in Europe as overland.
 MAINLAND = {"BEL": "BE", "BGR": "BG", "DNK": "DK", "DEU": "DE", "EST": "EE", "GRC": "EL", "ESP": "ES", "FRA": "FR", "HRV": "HR", "ITA": "IT",
             "LVA": "LV", "LTU": "LT", "NLD": "NL", "POL": "PL", "PRT": "PT", "ROU": "RO", "SVN": "SI", "FIN": "FI", "SWE": "SE"}
-NORWAY = {"NOR": "NO"}
 
 # Eurostat's type of cargo -> (its name in a sentence, the groups of the atlas in it). Reference Manual on Maritime Transport Statistics
 # (version 4.7, July 2026), pages 45 and 49: bulk scrap is counted with the ores, coke with the coal; "Agricultural products (e.g. grain, soya,
@@ -64,9 +63,12 @@ TYPES = {
 }
 TYPE_OF = {g: t for t, (_, gs) in TYPES.items() for g in gs}
 
-# (exporter, type) -> (country whose ports also load that cargo, page read, what the sentence calls it). The tonnage that these ports load for a
-# country of the EU, less the port country's own exports of the type to it, is the exporter's.
-THROUGH = {("SWE", "DBK_ORES"): ("NOR", "https://lkab.com/en/what-we-do/from-mine-to-port/", "Swedish ore loaded at Narvik, in Norway,")}
+# (exporter, type) -> the port of a third country that also loads that cargo: its country, its code in the atlas, its code in that country's table,
+# the page read and what the sentence calls it. The tonnage that this port loads for a country of the EU is the exporter's: Narvik is the end of the
+# railway from the mines of northern Sweden, and the atlas reads all its ore as Swedish.
+Through = namedtuple("Through", "country port code url words")
+THROUGH = {("SWE", "DBK_ORES"): Through("NOR", "NONVK", "NO_0NONVK", "https://lkab.com/en/what-we-do/from-mine-to-port/", "Swedish ore loaded at Narvik, in Norway,")}
+PORTS = {t.port: t.code for t in THROUGH.values()}  # the ports whose own row is read (the atlas's code -> Eurostat's)
 
 ALL = "*"  # every partner: says that a country reports the type
 Split = namedtuple("Split", "kind share sea_t trade_t")  # kind: sea, land, mixed (part by sea: share) or unknown
@@ -74,15 +76,16 @@ Split = namedtuple("Split", "kind share sea_t trade_t")  # kind: sea, land, mixe
 
 # ------------------------------------------------------------------ Eurostat's tables -> cache
 def fetch(out=RAW):
-    """The tables of the 19 countries and of Norway, one request each (the interface asks for a filter: country, partners, types, directions)."""
+    """The tables of the 19 countries and the row of Narvik in Norway's, one request each (the interface asks for a filter: country or port, partners,
+    types, directions)."""
     sys.path.insert(0, os.path.join(ROOT, "pipeline"))
     from common import fetch as F  # the shared downloader: time limits, repeats, one request at a time
     os.makedirs(out, exist_ok=True)
-    geo = list(MAINLAND.values()) + list(NORWAY.values())
-    for cc in geo:
+    geo = list(MAINLAND.values())
+    for cc in geo + list(PORTS.values()):
         q = [("format", "JSON"), ("lang", "EN"), ("rep_mar", cc), ("sinceTimePeriod", f"{FIRST_YEAR}-Q1")]
         q += [("par_mar", p) for p in geo + ["TOTAL"]] + [("cargo", t) for t in ["TOTAL", *TYPES]] + [("direct", "IN"), ("direct", "OUT")]
-        doc = F.get_json(API.format(cc=cc.lower()), params=q, min_interval=2)
+        doc = F.get_json(API.format(cc=cc[:2].lower()), params=q, min_interval=2)
         if not doc.get("value"):
             raise SystemExit(f"{cc}: the answer of Eurostat holds no table")
         path = os.path.join(out, f"{cc}.json")
@@ -108,17 +111,17 @@ def _cells(doc):
 
 
 def build(raw=RAW, path=CACHE_FILE):
-    """raw/ -> the cache: one row per reporting country, direction, type and partner ("*": all of them), a column per whole year, thousand tonnes.
-    A year is whole when the country's total of all cargoes has its four quarters in that direction."""
-    iso = {v: k for k, v in {**MAINLAND, **NORWAY}.items()}
+    """raw/ -> the cache: one row per reporting country or port (PORTS), direction, type and partner ("*": all of them), a column per whole year,
+    thousand tonnes. A year is whole when the reporter's total of all cargoes has its four quarters in that direction."""
+    iso = {v: k for k, v in MAINLAND.items()}
     rows, years, updated = {}, set(), {}
-    for rep, cc in {**MAINLAND, **NORWAY}.items():
+    for rep, cc in {**MAINLAND, **PORTS}.items():
         with open(os.path.join(raw, f"{cc}.json"), encoding="utf-8") as f:
             cells, updated[rep] = _cells(json.load(f))
         for (di, t, p, y), q in cells.items():
             if t not in TYPES or (p != "TOTAL" and (iso.get(p) not in MAINLAND or iso[p] == rep)) or len(cells.get((di, "TOTAL", "TOTAL", y), ())) < 4:
                 continue
-            if rep in NORWAY and (di != "OUT" or t not in {k[1] for k in THROUGH}):
+            if rep in PORTS and (di != "OUT" or t not in {k[1] for k, v in THROUGH.items() if v.port == rep}):
                 continue
             rows.setdefault((rep, di, t, ALL if p == "TOTAL" else iso[p]), {})[y] = round(sum(q.values()), 1)
             years.add(y)
@@ -163,18 +166,17 @@ def write_shares(df, path=SHARE_FILE):
     group, year, t), written to pipeline/cache/eu_sea_share.csv: o, d, type, year, sea (tonnes by sea) and trade (customs tonnes of the type).
     A row with an empty `sea` is a type that neither country reports."""
     ends = set(MAINLAND)
-    x = df[df["group"].isin(TYPE_OF) & ((df["o"].isin(ends) & df["d"].isin(ends)) | ((df["o"].isin(NORWAY)) & df["d"].isin(ends)))]
+    x = df[df["group"].isin(TYPE_OF) & df["o"].isin(ends) & df["d"].isin(ends)]
     trade = x.assign(type=x["group"].map(TYPE_OF)).groupby(["o", "d", "type", "year"])["t"].sum()
     tab, rows = table(), []
     for (o, d, typ, y), t in trade.items():
         y = int(y)
-        if o not in MAINLAND or o == d or not t > 0 or y < FIRST_YEAR:
+        if o == d or not t > 0 or y < FIRST_YEAR:
             continue
         said = [v for v in reported(o, d, typ, y, tab) if v is not None]
         sea = max(said) if said else None
-        port = THROUGH.get((o, typ))
-        if port and sea is not None:
-            sea += max(0.0, tab.get((port[0], "OUT", typ, d, y), 0.0) * 1e3 - float(trade.get((port[0], d, typ, y), 0.0)))
+        if sea is not None and (o, typ) in THROUGH:
+            sea += tab.get((THROUGH[(o, typ)].port, "OUT", typ, d, y), 0.0) * 1e3
         rows.append((o, d, typ, y, "" if sea is None else f"{sea:.0f}", f"{t:.0f}"))
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

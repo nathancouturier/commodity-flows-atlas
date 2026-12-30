@@ -29,11 +29,12 @@ The year of a group is the latest year its source holds that is not after the la
 The file (shape fixed; keys sorted, the separators of data/freight/ports.json):
   {"o": "USA", "side": "load", "note": ..., "places": {key: display name},
    "groups": {lane group id: {"kind": "customs district" | "terminal", "basis": ..., "y": year, "s": "atlas", "inputs": [registry ids], "read": "YYYY-MM",
-                              "all": [[key, value], ...], "to": {ISO3: [[key, value], ...]}}}}
+                              "all": [[key, value], ...], "to": {ISO3: [[key, value], ...]}, "pacific": {ISO3: value}}}}
 A row is [place key, value] with the value in thousand units: kt of vessel shipping weight, thousand barrels, kt of coal, MMcf as the source gives them. Rows are
 sorted by value, largest first: at most six, then one ["*", rest] row for the others, so that every share can be recomputed from the file (none is stored).
 `all` is every destination; `to` has an entry only for a destination of a lane of the group that exists when the file is built, and one that the source gives
-a weight for (no placeholder). `s` is "atlas" on every object: the data are the Census Bureau's and the EIA's, the sums and the shares are the atlas's, and the
+a weight for (no placeholder). `pacific` is, for each of them, what left from all the places of the Pacific side (pacific_side()), those of the "*" row too: the tonnage by
+passage counts each coast by its share (ports.coast_shares()). `s` is "atlas" on every object: the data are the Census Bureau's and the EIA's, the sums and the shares are the atlas's, and the
 registry ids of the original data are in `inputs`. The Census container weight, the value in dollars and every row of the Bureau's file are not in the file.
 
 The check of a Census group (an Atlas assumption, METHODOLOGY section 3): the cache's vessel weight over all destinations must be between RATIO_MIN and RATIO_MAX
@@ -67,6 +68,8 @@ LNG_ASSETS = os.path.join(ROOT, "data", "infrastructure", "lng.geojson")
 RATIO_MIN = 0.5
 RATIO_MAX = 2.0
 MAX_ROWS = 6  # rows of a list before the ["*", rest] row
+PACIFIC_STATES = frozenset({"AK", "CA", "HI", "OR", "WA"})  # the state ends the name of a customs district: "Los Angeles, CA"
+PACIFIC_LON = -114.0  # a terminal of the United States west of it is on the Pacific coast (San Diego stands at 117 degrees west, the west of the Gulf coast at 97)
 
 NOTE = ("A place is the unit of the source's file: a customs district of the US Census Bureau or the EIA, a crude oil district, or an LNG terminal; a district groups "
         "several ports and is not a port. The values are the source's own units, in thousands; the sums and the shares are the atlas's.")
@@ -115,6 +118,16 @@ def cut_rows(totals, div=1):
     return rows
 
 
+def pacific_side(name):
+    """Whether the customs district of this name is on the Pacific side of the United States. The other side is the Atlantic coast with the Gulf, the Great Lakes and the Caribbean."""
+    return name.rsplit(", ", 1)[-1] in PACIFIC_STATES
+
+
+def on_the_pacific(totals, west, div=1):
+    """What the places of a {key: amount} that `west` says to be on the Pacific side have together, over `div`, three decimals."""
+    return round(sum(v for k, v in totals.items() if v > 0 and west(k)) / div, 3)
+
+
 def census_totals(rows, group, codes=None):
     """{district: whole tonnes} of a group of the cache's rows [(group, country, district, tenths of a tonne)], for the Census country codes `codes` (all when None)."""
     sums = defaultdict(int)
@@ -142,12 +155,13 @@ def census_group(group, lanes, rows, names, meta, table, report):
     missing = sorted(d for d in all_t if d not in names)
     if missing:
         raise SystemExit(f"build_port_split: districts without a name in us_district_names.csv: {', '.join(missing)}")
-    entry = {**CENSUS, "y": meta["year"], "s": "atlas", "read": meta["read"][:7], "all": cut_rows(all_t, 1000), "to": {}}
+    entry = {**CENSUS, "y": meta["year"], "s": "atlas", "read": meta["read"][:7], "all": cut_rows(all_t, 1000), "to": {}, "pacific": {}}
     for iso in sorted(lanes["dest"]):
         codes = set(census_countries.codes_of(iso, table))
         by = census_totals(rows, group, codes) if codes else {}
         if by:
             entry["to"][iso] = cut_rows(by, 1000)
+            entry["pacific"][iso] = on_the_pacific(by, lambda d: pacific_side(names[d]), 1000)
     report["ratio"][group] = ratio
     report["n_places"][group] = len(all_t)
     return entry
@@ -168,7 +182,7 @@ def coal_group(lanes, mc, report):
         for kind in COAL_KINDS:
             for d, t in mc.ports(COAL_SRC, y, kind).items():
                 all_t[d] += t
-        to = {}
+        to, west = {}, {}
         for iso in sorted(lanes["dest"]):
             by = defaultdict(int)
             for kind in COAL_KINDS:
@@ -176,6 +190,7 @@ def coal_group(lanes, mc, report):
                     by[d] += t
             if any(v > 0 for v in by.values()):
                 to[iso] = cut_rows(by, 1000)
+                west[iso] = on_the_pacific(by, pacific_side, 1000)  # (the EIA's key is the name of the district)
         read = str(mc.meta(COAL_SRC)["file_date"])[:7]
     except OSError:
         report["skipped"].append("coal: the EIA cache (pipeline/cache/metcoal_*.csv) is not here")
@@ -187,7 +202,7 @@ def coal_group(lanes, mc, report):
         report["skipped"].append(f"coal: no district with a quantity in {y}")
         return None
     report["n_places"]["coal"] = sum(1 for v in all_t.values() if v > 0)
-    return {**COAL, "y": y, "s": "atlas", "read": read, "all": cut_rows(all_t, 1000), "to": to}
+    return {**COAL, "y": y, "s": "atlas", "read": read, "all": cut_rows(all_t, 1000), "to": to, "pacific": west}
 
 
 def crude_group(lanes, doc, names, report):
@@ -204,11 +219,11 @@ def crude_group(lanes, doc, names, report):
         report["skipped"].append(f"crude-oil: districts without a name in us_district_names.csv: {', '.join(missing)}")
         return None
     report["n_places"]["crude-oil"] = len(totals)
-    return {**CRUDE, "y": doc["y"], "s": "atlas", "read": doc["read"][:7], "all": cut_rows(totals, 1000), "to": {}}
+    return {**CRUDE, "y": doc["y"], "s": "atlas", "read": doc["read"][:7], "all": cut_rows(totals, 1000), "to": {}, "pacific": {}}
 
 
-def lng_group(lanes, doc, assets, report):
-    """LNG by terminal in MMcf: for every terminal the sum of its destinations, and the sum over terminals for each destination of a lane."""
+def lng_group(lanes, doc, assets, report, west=frozenset()):
+    """LNG by terminal in MMcf: for every terminal the sum of its destinations, and the sum over terminals for each destination of a lane. west: the terminals of the Pacific coast."""
     if doc is None:
         report["skipped"].append("lng: pipeline/cache/us_lng_doe.json is not here")
         return None
@@ -223,13 +238,14 @@ def lng_group(lanes, doc, assets, report):
     if unnamed:
         report["skipped"].append(f"lng: terminals that are no asset of lng.geojson: {', '.join(unnamed)}")
         return None
-    to = {}
+    to, pacific = {}, {}
     for iso in sorted(lanes["dest"]):
         by = {a: d[iso] for a, d in block["dest"].items() if d.get(iso, 0) > 0}
         if by:
             to[iso] = cut_rows(by)
+            pacific[iso] = on_the_pacific(by, west.__contains__)
     report["n_places"]["lng"] = len(terminals)
-    return {**LNG, "y": y, "s": "atlas", "read": doc["read"][:7], "all": cut_rows(terminals), "to": to}
+    return {**LNG, "y": y, "s": "atlas", "read": doc["read"][:7], "all": cut_rows(terminals), "to": to, "pacific": pacific}
 
 
 def read_json(path):
@@ -287,7 +303,7 @@ def build(lanes_dir=LANES, cache=CACHE, lng_assets=LNG_ASSETS, mc=metcoal, table
         lng = read_json(os.path.join(cache, "us_lng_doe.json"))
         feats = read_json(lng_assets)
         assets = {f["properties"]["id"]: f["properties"]["name"] for f in (feats or {}).get("features", [])}
-        e = lng_group(groups["lng"], lng, assets, report)
+        e = lng_group(groups["lng"], lng, assets, report, {f["properties"]["id"] for f in (feats or {}).get("features", []) if f["geometry"]["coordinates"][0] < PACIFIC_LON})
         if e:
             doc["groups"]["lng"] = e
             places.update({a: assets[a] for kk in [e["all"], *e["to"].values()] for a, _ in kk if a != "*"})

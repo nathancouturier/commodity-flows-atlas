@@ -89,10 +89,13 @@
   color: var(--ink-2);
 }
 
-/* where a port was read: its source page; an end that no page names says "Port not known" instead */
+/* where a port was read: its source page; an end that no page names says "Port not known" instead. The name of the source stays on one line, and may start a new one */
 .rf-src {
   font-size: var(--fs-xs);
   color: var(--ink-2);
+}
+
+.rf-src a {
   white-space: nowrap;
 }
 

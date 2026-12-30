@@ -10,12 +10,28 @@ import { loadOptional } from './data';
  * the largest lanes that use it, the asset that is this place, and the names the routes and the engine give it.
  */
 export interface PortIndexRow { id: string; name: string; c: string; g: string[]; lane: string | null; lanes?: string[]; asset?: string; aka?: string[] }
+/** The file of these rows. `assets`: for a port page that is several of them (Los Angeles and Long Beach), the largest lanes and the groups of all of them together. */
+export interface PortIndexFile { ports: PortIndexRow[]; assets?: Record<string, { g: string[]; lanes: string[] }> }
+let portFile: Promise<PortIndexFile | null> | null = null;
+export const loadPortFile = () => (portFile ??= loadOptional<PortIndexFile>('freight/ports.json'));
 let portIndex: Promise<PortIndexRow[]> | null = null;
-export const loadPortIndex = () => (portIndex ??= loadOptional<{ ports: PortIndexRow[] }>('freight/ports.json').then((d) => d?.ports ?? []));
+export const loadPortIndex = () => (portIndex ??= loadPortFile().then((d) => d?.ports ?? []));
+
+/** The largest lanes through a port asset (its key, "port:<id>") and the customs groups it serves: those of its rows together, of its one row, or of the row with its code. */
+export function portUses(file: PortIndexFile | null | undefined, key: string, locode?: string): { lanes: string[]; groups: string[] } {
+  const together = file?.assets?.[key];
+  if (together) return { lanes: together.lanes, groups: together.g };
+  const row = file?.ports.find((p) => p.asset === key) ?? (locode ? file?.ports.find((p) => p.id === locode) : undefined);
+  return { lanes: row ? (row.lanes ?? (row.lane ? [row.lane] : [])) : [], groups: row?.g ?? [] };
+}
 
 /** The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json): asked for by the lane pages of the United States and by its country page only; null when the file is not there. */
 let portSplit: Promise<PortSplitFile | null> | null = null;
 export const loadPortSplit = () => (portSplit ??= loadOptional<PortSplitFile>('freight/port-split/usa-load.json'));
+
+/** The customs districts where the United States' imports land (data/freight/port-split/usa-discharge.json): asked for by the lanes into the United States only; null when the file is not there. */
+let portArrivals: Promise<PortSplitFile | null> | null = null;
+export const loadPortArrivals = () => (portArrivals ??= loadOptional<PortSplitFile>('freight/port-split/usa-discharge.json'));
 
 /** The World Port Index entries of the ports (data/infrastructure/wpi.json), read once when a port page first needs them; null when the file is not there. */
 let wpiFile: Promise<WpiFile | null> | null = null;

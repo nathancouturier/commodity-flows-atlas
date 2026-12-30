@@ -9,7 +9,7 @@ import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, Por
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, GROUP_LABEL, chokepointName } from '../../lib/freight';
-import { loadPortSplit, ownerYear } from '../../lib/infra';
+import { loadPortArrivals, loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
@@ -331,7 +331,7 @@ function shareBasisText(est: number, vol: number | undefined, fmtv: (v: number) 
 }
 const estBasisText = (estKt: number, volKt?: number) => shareBasisText(estKt, volKt, (v) => `${fmt(v / 1000)} Mt`);
 
-/** The line of customs districts (or terminals) under the "Load" line of a group of the United States' exports: the shares of the file's places over all destinations, five at most. */
+/** The line of customs districts (or terminals) under the ports of a group of the United States' exports or imports: the shares of the file's places over every partner, five at most. */
 function SplitLine({ x, split }: { x: FreightProduct; split: PortSplitFile }) {
   const entry = allEntry(split, x.g);
   const g = split.groups[x.g];
@@ -384,7 +384,7 @@ function FreightRow({ x, side, split }: { x: FreightProduct; side: 'exports' | '
           ))}
         </div>
       )}
-      {split && side === 'exports' && <SplitLine x={x} split={split} />}
+      {split && <SplitLine x={x} split={split} />}
       {x.seaKt != null && x.seaKt > 0 && (
         <div class="cp-sub">
           <span class="cp-k">Passages</span> <Passages via={via} />
@@ -421,8 +421,10 @@ function FreightSide({ p, side, split }: { p: CountryProfile; side: 'exports' | 
 
 export function FreightBlock({ p }: { p: CountryProfile }) {
   useFreightCatalogue();
-  // the districts of the United States' exports: asked for by its country page only
-  const split = useLoaded<PortSplitFile>(() => (p.c === 'USA' ? loadPortSplit() : Promise.resolve(null)), [p.c]);
+  // the districts of the United States' exports and imports: asked for by its country page only
+  const usa = p.c === 'USA';
+  const split = useLoaded<PortSplitFile>(() => (usa ? loadPortSplit() : Promise.resolve(null)), [p.c]);
+  const arrivals = useLoaded<PortSplitFile>(() => (usa ? loadPortArrivals() : Promise.resolve(null)), [p.c]);
   if (!p.freight || (!p.freight.exports.length && !p.freight.imports.length)) return null;
   const fr = p.freight;
   const capped = [...fr.exports, ...fr.imports, fr.exportsTotal, fr.importsTotal].some((x) => x?.via?.some((v) => v.capped));
@@ -433,14 +435,16 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
   return (
     <FoldSection title="Freight" aside={<span class="muted num">{fr.exports.length + fr.imports.length} · {fr.y}</span>}>
       <FreightSide p={p} side="exports" split={split} />
-      <FreightSide p={p} side="imports" />
+      <FreightSide p={p} side="imports" split={arrivals} />
       <div class="muted small cp-fr-note">
-        Typical ports (Atlas assumption). {fr.note ?? 'The port of each recorded pair.'} A port with no mention: a page read names this cargo at this port. The others say what they
+        Typical ports (Atlas assumption). {fr.note ?? 'The port of each recorded pair.'}{' '}
+        {usa && 'Where the customs districts are known by partner, a lane drawn on the map has the port of the district with the largest share of it; every other trade has the usual port of its cargo. So the shares of the ports are not those of the districts. '}
+        A port with no mention: a page read names this cargo at this port. The others say what they
         rest on: a page that names the cargo in the other direction, a page that names the plant (a steel works) and not the cargo, the general port of the country. "Port not known": no page that the atlas has read names the port of this cargo. Passages: the share of the seaborne tonnes whose assumed route has
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or
-        1 Mt. Mode by cargo family (Atlas rule).
+        1 Mt, four at most for a cargo and six for the total, the largest "at least" first. Mode by cargo family (Atlas rule).
         {capped &&
-          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given.'}
+          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given. The passages of all the groups together are not capped.'}
       </div>
       <SourceLine
         s={p.freight.s}

@@ -7,7 +7,7 @@ import { INK } from '../../lib/palette';
 import { GROUP_LABEL, loadRoutes } from '../../lib/freight';
 import { loadPriceIndex, openPrices, type PriceMeta } from '../../lib/prices';
 import { figuresOf } from '../../lib/capacity';
-import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortIndex, monthYear, ownerYear, sourceText, stateAt, yearSource, yearText, type Figure, type PortIndexRow } from '../../lib/infra';
+import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortFile, monthYear, ownerYear, portUses, sourceText, stateAt, yearSource, yearText, type Figure } from '../../lib/infra';
 import { flyToBounds, flyToLine } from '../../map/controller';
 import { infraColor, infraFamily, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { select, year } from '../../lib/store';
@@ -118,23 +118,19 @@ interface Uses {
   prices: PriceMeta[];
 }
 
-/** The routes that name this asset, the lanes of its trade-engine code, and the price series quoted there. */
+/** The routes that name this asset, the lanes of its port or ports in the trade engine, and the price series quoted there. */
 function useUses(key: string, locode: string | undefined, priceIds: string[] | undefined): Uses | null | undefined {
   return useLoaded<Uses>(
     () =>
       Promise.all([
         key ? loadRoutes().catch(() => [] as Route[]) : Promise.resolve([] as Route[]),
-        locode ? loadPortIndex().catch(() => [] as PortIndexRow[]) : Promise.resolve([] as PortIndexRow[]),
+        locode || key.startsWith('port:') ? loadPortFile().catch(() => null) : Promise.resolve(null),
         priceIds?.length ? loadPriceIndex().catch(() => [] as PriceMeta[]) : Promise.resolve([] as PriceMeta[]),
-      ]).then(([routes, ports, prices]) => {
-        const row = locode ? ports.find((p) => p.id === locode) : undefined;
-        return {
-          routes: key ? routes.filter((r) => r.from.assets?.includes(key) || r.to.assets?.includes(key)) : [],
-          lanes: row ? (row.lanes ?? (row.lane ? [row.lane] : [])) : [],
-          groups: row?.g ?? [],
-          prices: (priceIds ?? []).map((id) => prices.find((m) => m.id === id)).filter((m): m is PriceMeta => !!m),
-        };
-      }),
+      ]).then(([routes, ports, prices]) => ({
+        routes: key ? routes.filter((r) => r.from.assets?.includes(key) || r.to.assets?.includes(key)) : [],
+        ...portUses(ports, key, locode),
+        prices: (priceIds ?? []).map((id) => prices.find((m) => m.id === id)).filter((m): m is PriceMeta => !!m),
+      })),
     [key, locode, (priceIds ?? []).join()],
   );
 }

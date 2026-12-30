@@ -241,8 +241,9 @@ Gw = namedtuple("Gw", "code zone families role src url note basis read", default
 Option = namedtuple("Option", "load discharge w")
 Assignment = namedtuple("Assignment", "main options basis rule", defaults=(None,))
 ROLES = ("load", "discharge", "both")
-MODULES = ("food", "coasts", "energy", "sourced", "port_pages", "us_districts")  # merge order: for one country, rows of food come first, then coasts, and so on
+MODULES = ("food", "coasts", "energy", "sourced", "port_pages", "us_districts", "us_arrivals")  # merge order: for one country, rows of food come first, then coasts, and so on
 DISTRICTS = {}  # (cargo group, customs district of the United States) -> the Gw of the port its shipments load at (gateways/us_districts.py): see measured_loads()
+ARRIVAL_PORTS = {}  # customs port of the United States (Schedule D) -> (port code, zone): the point of the atlas that stands for it (gateways/us_arrivals.py)
 RULE_ROWS = {}  # iso3 -> the rows ("rows") of the coast rules of the country: a port that a page names for some partners only, no candidate of the others
 # The month the pages named in the gateway tables were read: the modules state it themselves (food.py and coasts.py "each
 # page was read on 22 November 2026", the passes of 23 and 24 November in coasts.py and food.py, energy.py "read in November 2026").
@@ -277,6 +278,7 @@ def load_modules(names=MODULES):
     """Merge the data modules into the module-level tables. Returns the names that were loaded."""
     g, zones, zocean, rules, transit, rename, loaded = {}, {}, {}, [], {}, {}, []
     DISTRICTS.clear()
+    ARRIVAL_PORTS.clear()
     RULE_ROWS.clear()
     for name in names:
         try:
@@ -304,6 +306,7 @@ def load_modules(names=MODULES):
         transit.update(getattr(mod, "TRANSIT", {}))
         rename.update(getattr(mod, "RENAME", {}))
         DISTRICTS.update({k: _gw(row) for k, row in getattr(mod, "DISTRICTS", {}).items()})
+        ARRIVAL_PORTS.update(getattr(mod, "ARRIVAL_PORTS", {}))
     for rule in rules:
         RULE_ROWS.setdefault(rule["country"], []).extend(_gw(row) for row in rule.get("rows", ()))
     G.clear()
@@ -328,11 +331,12 @@ def _known(code):
     return code in MANUAL or code in _sr or (code.startswith(UNKNOWN_MARK) and _known(code[1:]))
 
 
-def transit_for(iso3, family, group=None, other=None):
+def transit_for(iso3, family, group=None, other=None, role=None):
     """The TRANSIT row of a country for a cargo, or None: the row of the group itself first ("soymeal"), then of its
     family ("fert"), then the "default" row. A row (code, source id, url, note[, extra]) may carry in `extra` the
-    partners it holds for ("to": the page names those buyers only; another partner gets no row), other ports that
-    are an open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
+    partners it holds for ("to": the page names those buyers only; another partner gets no row), the partners that load at the country's own port
+    ("not": they get no row), the direction it holds for ("only": "load", what the country sells; what it buys gets no row when `role` says so), other ports that are an
+    open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
     of the returned tuple: (code, source id, url, note, extra, key)."""
     rows = TRANSIT.get(iso3) or {}
     key = group if group in rows else family if family in rows else "default" if "default" in rows else None
@@ -342,7 +346,9 @@ def transit_for(iso3, family, group=None, other=None):
     if row is None:  # the country loads this cargo off its own coast: its own gateway rows answer
         return None
     extra = row[4] if len(row) > 4 else {}
-    if other is not None and extra.get("to") is not None and other not in extra["to"]:
+    if other is not None and (extra.get("to") is not None and other not in extra["to"] or other in extra.get("not", ())):
+        return None
+    if role is not None and extra.get("only", role) != role:
         return None
     return tuple(row[:4]) + (extra, key)
 
@@ -486,20 +492,26 @@ def candidates(iso3, group, role=None):
     return out
 
 
-def _own_row(iso3, group, role, code):
-    """The row of a port that is no candidate of the country for every partner, or None: the loading port that a customs district of the United States
-    gives (DISTRICTS), or the port that a coast rule names for some partners with its page (RULE_ROWS)."""
+def _own_row(iso3, group, role, code, partner=None):
+    """The row of a port that is no candidate of the country for every partner, or None: the port that the customs districts of the United States give
+    (DISTRICTS for an export; arrival_rows() for an import, where the statistic names the port for the cargo of one seller, `partner`, and for no other), or the port
+    that a coast rule names for some partners with its page (RULE_ROWS)."""
     if iso3 == "USA" and role == "load":
         hit = next((r for (g, _), r in DISTRICTS.items() if g == group and r.code == code), None)
-        if hit:
-            return hit
+    elif iso3 == "USA" and role == "discharge" and code in dict(measured_arrivals(partner, iso3, group) or ()):
+        hit = arrival_rows().get((group, code))
+    else:
+        hit = None
+    if hit:
+        return hit
     return next((r for r in RULE_ROWS.get(iso3, ()) if r.code == code and r.role in (role, "both") and set(_fams(group)) & r.families), None)
 
 
-def basis_of(iso3, group, role, code):
+def basis_of(iso3, group, role, code, partner=None):
     """Basis of a gateway code at one end of a pair (one of BASES), for the lane builder to publish next to the port.
-    A port chosen by a coast rule that is not among the candidates is a legacy choice of the rule (RUS_PORTS)."""
-    row = _own_row(iso3, group, role, code)
+    A port chosen by a coast rule that is not among the candidates is a legacy choice of the rule (RUS_PORTS). `partner`: the other end of the pair, which a port of
+    arrival of the United States needs (_own_row())."""
+    row = _own_row(iso3, group, role, code, partner)
     if row:
         return row.basis or BASIS_PAGE
     for c, _, basis in candidates(iso3, group, role):
@@ -525,22 +537,22 @@ def is_unknown(code):
     return code.startswith(UNKNOWN_MARK)
 
 
-def source_of(iso3, group, role, code):
+def source_of(iso3, group, role, code, partner=None):
     """(source id, url) of the gateway row behind basis_of() for this end, or (None, None) when the basis is the
     port used before or the nearest seaport (no page read for that cargo)."""
-    r = row_of(iso3, group, role, code)
+    r = row_of(iso3, group, role, code, partner)
     return (r.src, r.url) if r else (None, None)
 
 
-def read_of(iso3, group, role, code):
+def read_of(iso3, group, role, code, partner=None):
     """The month the page behind basis_of() was read when it is not PORTS_READ, else None."""
-    r = row_of(iso3, group, role, code)
+    r = row_of(iso3, group, role, code, partner)
     return r.read if r and r.read != PORTS_READ else None
 
 
-def row_of(iso3, group, role, code):
+def row_of(iso3, group, role, code, partner=None):
     """The gateway row behind basis_of() for this end, or None when no page was read for it."""
-    row = _own_row(iso3, group, role, code)
+    row = _own_row(iso3, group, role, code, partner)
     if row:
         return row
     basis = basis_of(iso3, group, role, code)
@@ -590,7 +602,7 @@ def _fallback(iso3, group, role=None):
 
 def _all_rows():
     """Every gateway row: the countries' own (G), then those of the customs districts and of the coast rules."""
-    return [r for rows in (*G.values(), DISTRICTS.values(), *RULE_ROWS.values()) for r in rows]
+    return [r for rows in (*G.values(), DISTRICTS.values(), *RULE_ROWS.values(), arrival_rows().values()) for r in rows]
 
 
 def zone_of(code):
@@ -736,7 +748,10 @@ _PACIFIC_A2 = {"PE", "CL", "EC", "SV"}
 def ocean_of(code):
     """"pacific" for the Indo-Pacific side (east of 20 E except the Mediterranean, Black Sea and Baltic, plus the
     Pacific coast of the Americas) or "atlantic" for the rest. Zone first, geometry second; same test as
-    routing.indo_pacific for the east."""
+    routing.indo_pacific for the east. A port that is not known (UNKNOWN_MARK) is on the ocean of the point that
+    stands for it: build_freight.py plans a generated route from the ports of its pair as the files name them."""
+    if is_unknown(code):
+        return ocean_of(code[1:])
     z = zone_of(code)
     if z in ZONE_OCEAN:
         return ZONE_OCEAN[z]
@@ -749,6 +764,11 @@ def ocean_of(code):
     if code[:2] in _PACIFIC_A2 or (lon < -100 and lat > 14):
         return "pacific"
     return "atlantic"
+
+
+def two_seaboards(iso3):
+    """Whether a coast rule puts the port of the country on the ocean of the other end (Canada, Mexico, Colombia, the isthmus of Central America)."""
+    return any(r.get("two_ocean") and r["country"] == iso3 for r in COAST_RULES)
 
 
 def _cands(iso3, group, role):
@@ -831,28 +851,50 @@ def _rules_for(iso3, group, role):
 
 MAX_OPTIONS = 3  # per end
 
-# The customs districts that the United States' exports left through, by cargo and destination (Census Bureau, for coal the EIA; built by
-# build_port_split.py): the loading port of an export is a port of the district with the largest share, and of the two largest when none has half.
-US_LOAD_FILE = ("data", "freight", "port-split", "usa-load.json")
-US_LOAD_MIN = 0.5
+# The customs districts of the United States, by cargo and partner. "load": those that its exports left through (Census Bureau, for coal the EIA; built by
+# build_port_split.py). "discharge": those that its imports landed in (Census Bureau; built by build_port_arrivals.py). The port of a pair is a port of the district
+# with the largest share, and of the two largest when none has half: for an export the port that DISTRICTS gives the district, for an import the customs port of the
+# district that received the most, which the file itself names.
+US_SPLIT = {"load": (("data", "freight", "port-split", "usa-load.json"), "to"), "discharge": (("data", "freight", "port-split", "usa-discharge.json"), "from")}
+US_MIN = 0.5
 
 
-def _us_load(group):
-    """The group of the file of the customs districts, or an empty record."""
-    doc = _caches.get("us_load")
+def _us_file(side):
+    """The file of the customs districts of a side, or an empty one."""
+    doc = _caches.get(("us_split", side))
     if doc is None:
-        path = os.path.join(_ROOT, *US_LOAD_FILE)
-        doc = _caches["us_load"] = _load_json(*US_LOAD_FILE)["groups"] if os.path.exists(path) else {}
-    return doc.get(group) or {}
+        path = US_SPLIT[side][0]
+        doc = _caches[("us_split", side)] = _load_json(*path) if os.path.exists(os.path.join(_ROOT, *path)) else {"groups": {}, "places": {}}
+    return doc
 
 
-def measured_districts(d, group):
-    """[(district key, share of the destination's tonnage)] of the United States' exports of a group to a country, the largest first: one entry when a
-    district has half the tonnage or more, else the two largest. Empty when the file does not have the destination."""
-    rows = _us_load(group).get("to", {}).get(d) or []
+def _us_split(side, group):
+    """The group of the file of the customs districts of a side, or an empty record."""
+    return _us_file(side)["groups"].get(group) or {}
+
+
+def coast_shares(o, d, group):
+    """{coast: share of the recorded tonnage} of a pair of the United States by the coast of its customs districts: "pacific" and "atlantic" (with the Gulf, the Great Lakes
+    and the Caribbean). Empty for a pair that the file does not have."""
+    side, partner = ("load", d) if o == "USA" else ("discharge", o)
+    entry = _us_split(side, group)
+    total = sum(v for _, v in entry.get(US_SPLIT[side][1], {}).get(partner) or ())
+    west = entry["pacific"][partner] / total if total else 0
+    return {c: share for c, share in (("atlantic", 1 - west), ("pacific", west)) if total and share > 0}
+
+
+def main_districts(rows):
+    """[(district key, share)] of the rows [[key, value], ...] of a partner (the largest first, "*" the rest): one entry when a district has half the
+    tonnage or more, else the two largest."""
     total = sum(v for _, v in rows)
     named = [(k, v / total) for k, v in rows if k != "*"] if total else []
-    return named[:1] if named and named[0][1] >= US_LOAD_MIN else named[:2]
+    return named[:1] if named and named[0][1] >= US_MIN else named[:2]
+
+
+def measured_districts(partner, group, side="load"):
+    """main_districts() of the United States' exports of a group to a country (side "load"), or of its imports from one ("discharge"). Empty when the file does
+    not have the country."""
+    return main_districts(_us_split(side, group).get(US_SPLIT[side][1], {}).get(partner) or [])
 
 
 def measured_loads(o, d, group):
@@ -870,18 +912,51 @@ def measured_loads(o, d, group):
     return list(out.items()) or None
 
 
-def measured_source(group):
-    """The statistic behind measured_loads(): its source id and its year."""
-    g = _us_load(group)
-    return {"s": g["inputs"][0], "y": g["y"]}
+def measured_arrivals(o, d, group):
+    """[(port code, share)] of the ports where a United States import lands: in each district of measured_districts(), the customs port that received the most from
+    that seller, at the point that ARRIVAL_PORTS gives it. None for any other pair, for a seller the file does not have, and when ARRIVAL_PORTS lacks a port."""
+    if d != "USA":
+        return None
+    ports, out = _us_split("discharge", group).get("port", {}).get(o) or {}, {}
+    for k, share in measured_districts(o, group, "discharge"):
+        code = ARRIVAL_PORTS.get((ports.get(k) or [None])[0], (None, None))[0]
+        if code is None or not _known(code):
+            return None
+        out[code] = out.get(code, 0) + share
+    return list(out.items()) or None
 
 
-def assign(o, d, group):
-    """Load and discharge gateways of an exporter-importer pair for a group.
+def arrival_rows():
+    """{(group, port code): Gw} of the ports where the United States' imports land in the file: the statistic names the port for the cargo, so its page is the
+    source of the port."""
+    rows = _caches.get("arrivals")
+    if rows is None:
+        rows = _caches["arrivals"] = {}
+        if ARRIVAL_PORTS:
+            from gateways import us_arrivals as UA  # noqa: E402  (the page of the file stands with the table of the ports)
+            for group, g in sorted(_us_file("discharge")["groups"].items()):
+                for ports in g["port"].values():
+                    for customs, _ in ports.values():
+                        if customs in ARRIVAL_PORTS:
+                            code, zone = ARRIVAL_PORTS[customs]
+                            rows.setdefault((group, code), Gw(code, zone, frozenset([group]), "discharge", g["inputs"][0], UA.PAGE,
+                                                              f"Census Bureau, imports of {g['y']} by customs port of unlading", None, g["read"]))
+    return rows
+
+
+def measured_source(group, side="load"):
+    """The statistic behind measured_loads() or measured_arrivals(): its source id, its year and the month it was read."""
+    g = _us_split(side, group)
+    return {"s": g["inputs"][0], "y": g["y"], "read": g["read"]}
+
+
+def assign(o, d, group, us=None):
+    """Load and discharge gateways of an exporter-importer pair for a group. `us`: the ports of the United States that a measured pair takes in place of those of its
+    districts, with no share (build_lanes.coast_parts(), for the part of its tonnage on the coast where it has no port of its own).
 
     Returns Assignment(main, options, basis, rule):
-      basis "measured" the loading port of a United States export comes from the customs districts (measured_loads): `w` of an option is the
-                       share of the destination's tonnage that left through the district of its loading port
+      basis "measured" the United States' end of the pair comes from its customs districts (measured_loads for an export, measured_arrivals for an import):
+                       `w` of an option is the share of the pair's tonnage that left or landed in the district of its port of the United States
       basis "single"   one gateway at each end
       basis "rule"     a coast rule (COAST_RULES) chose the gateway of one end or both; one option
       basis "open"     an end has several gateways and nothing decides between them: `options` lists them, the
@@ -892,11 +967,13 @@ def assign(o, d, group):
     cands = {"load": _cands(o, group, "load"), "discharge": _cands(d, group, "discharge")}
     iso = {"load": o, "discharge": d}
     chosen, used, paired = {}, None, None
-    measured = measured_loads(o, d, group)
-    share = {}  # loading port -> share of the tonnage, of a measured pair
-    if measured:
-        chosen["load"] = [(c, zone_of(c)) for c, _ in measured]
-        share = dict(measured)
+    share = {}  # port of the United States -> share of the tonnage, of a measured pair
+    measured = None  # the side that the customs districts give, or None (a pair never has the United States at both ends)
+    for side, found in (("load", measured_loads(o, d, group)), ("discharge", measured_arrivals(o, d, group))):
+        if found:
+            found = [(c, None) for c in us] if us else found
+            measured, share, chosen[side] = side, dict(found), [(c, zone_of(c)) for c, _ in found]
+    part = lambda ld, dd: share.get(dd if measured == "discharge" else ld)  # noqa: E731  # the measured share of an option, or None
     # Rules that read the other end's country run first; rules that read the ocean of the other end's port run
     # second, on the port the first pass chose for it.
     for ocean_pass in (False, True):
@@ -907,10 +984,10 @@ def assign(o, d, group):
             for rule in _rules_for(iso[role], group, role):
                 if (rule["kind"] == "ocean") != ocean_pass:
                     continue
-                two = bool(rule.get("two_ocean")) and any(r.get("two_ocean") and r["country"] == iso[orole] for r in COAST_RULES)
+                two = bool(rule.get("two_ocean")) and two_seaboards(iso[orole])
                 sides = {ocean_of(c[0]) for c in ocands[:MAX_OPTIONS]} - {None}
-                if ocean_pass and not two and (orole not in chosen or measured) and len(sides) > 1:
-                    # The other end is open on two oceans (or loads in two customs districts, one on each): each of its options
+                if ocean_pass and not two and (orole not in chosen or measured == orole) and len(sides) > 1:
+                    # The other end is open on two oceans (or has two customs districts, one on each): each of its options
                     # gets this end's gateway on its ocean, so that no option pairs a Pacific port with a gateway chosen for the Atlantic.
                     pairs = []
                     for oc in ocands[:MAX_OPTIONS]:
@@ -940,23 +1017,24 @@ def assign(o, d, group):
     if paired:
         opts = []
         for ld, dd in paired:
-            op = Option(ld[0], dd[0], share.get(ld[0]))
+            op = Option(ld[0], dd[0], part(ld[0], dd[0]))
             if op not in opts:
                 opts.append(op)
         return Assignment(opts[0], opts, "measured" if measured else "open" if len(opts) > 1 else "rule", used)
     cl = chosen.get("load", cands["load"])
     cd = chosen.get("discharge", cands["discharge"])
-    if not cl or not cd:
-        main = Option(cl[0][0] if cl else None, cd[0][0] if cd else None, None)
-        return Assignment(main, [main], "unrouted", used)
-    main = Option(cl[0][0], cd[0][0], share.get(cl[0][0]))
+    if not cl or not cd:  # the measured ports are kept: a landlocked country gets its transit port in build_lanes.py, and the lane keeps their shares
+        ends = lambda side, found: [c for c, _ in found[:MAX_OPTIONS]] if measured == side else [found[0][0] if found else None]  # noqa: E731
+        opts = [Option(ld, dd, part(ld, dd)) for ld in ends("load", cl) for dd in ends("discharge", cd)]
+        return Assignment(opts[0], opts, "unrouted", used)
+    main = Option(cl[0][0], cd[0][0], part(cl[0][0], cd[0][0]))
     opts = [main]
     for c in cl[1:MAX_OPTIONS]:
-        if measured or _same_side(c[0], main.load, main.discharge):  # a measured share is listed whatever the coast
-            opts.append(Option(c[0], cd[0][0], share.get(c[0])))
+        if measured == "load" or _same_side(c[0], main.load, main.discharge):  # a measured share is listed whatever the coast
+            opts.append(Option(c[0], cd[0][0], share.get(c[0]) if measured == "load" else None))
     for c in cd[1:MAX_OPTIONS]:
-        if _same_side(c[0], main.discharge, main.load):
-            opts.append(Option(cl[0][0], c[0], None))
+        if measured == "discharge" or _same_side(c[0], main.discharge, main.load):
+            opts.append(Option(cl[0][0], c[0], share.get(c[0]) if measured == "discharge" else None))
     basis = "measured" if measured else "rule" if used and len(opts) == 1 else ("open" if len(opts) > 1 else "single")
     return Assignment(main, opts, basis, used)
 

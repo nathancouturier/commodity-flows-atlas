@@ -10,6 +10,7 @@ import math
 import os
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -331,6 +332,42 @@ class M08Transit(unittest.TestCase):
         self.assertEqual(ports.transit_for("COD", "metals", "copper-refined", "CHN")[0], "TZDAR")
         self.assertEqual(ports.transit_for("COD", "products", "refined-products", None)[0], "TZDAR")
 
+    def test_swedish_ore_leaves_by_narvik_but_for_the_baltic(self):
+        """LKAB ships its ore from Lulea and from Narvik, in Norway. The buyers of the Baltic keep Lulea, and so do the four others whose last ships loaded there in the port
+        statistics (Greece and most of the ore of the United States in 2024, Canada and Malaysia in 2023); every other buyer loads at Narvik."""
+        import build_lanes as BL
+        import ports
+        for d in ("DEU", "NLD", "SAU", "BEL", "EGY", "SGP", "QAT", "TUR", "CHN", "ARE", "GBR", "DZA"):
+            t = BL.transit_row("SWE", "iron-ore", d)
+            self.assertEqual((t["port"], t["ports"], t["c"], t["basis"], t["read"]), ("NONVK", ["NONVK"], "NOR", ports.BASIS_PAGE, "2026-12"), d)
+        for d in ("FIN", "DNK", "POL", "EST", "LVA", "LTU", "RUS", "GRC", "USA", "CAN", "MYS"):
+            self.assertIsNone(BL.transit_row("SWE", "iron-ore", d), d)
+            self.assertEqual(ports.assign("SWE", d, "iron-ore").main.load, "SELLA", d)
+        # the row is about the ore that Sweden sells: what it buys lands in Sweden
+        for o in ("NOR", "BRA", "DEU"):
+            self.assertIsNotNone(BL.transit_row("SWE", "iron-ore", o, "load"), o)
+            self.assertIsNone(BL.transit_row("SWE", "iron-ore", o, "discharge"), o)
+            rec = BL.route_pair(o, "SWE", "iron-ore", 1e4, "sea")[0]
+            self.assertEqual((rec["opts"][0][1], rec["transit"]), ("SELLA", None), o)
+        # the other cargoes of Sweden leave by its own ports
+        for g in ("steel", "zinc-ore", "copper-ore", "lead-ore", "refined-products"):
+            self.assertIsNone(BL.transit_row("SWE", g, "DEU"), g)
+
+    def test_the_swedish_lanes_start_at_a_port_that_a_page_names_for_the_ore(self):
+        import build_lanes as BL
+        with open(os.path.join(ROOT, "data", "freight", "lanes", "iron-ore.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        lanes = {ln["d"]: ln for ln in doc["lanes"] if ln["o"] == "SWE"}
+        self.assertTrue({"DEU", "NLD", "FIN"} <= set(lanes))
+        for d, ln in lanes.items():
+            through = BL.transit_row("SWE", "iron-ore", d)
+            self.assertEqual(ln["load"], ["NONVK" if through else "SELLA"], d)
+            self.assertEqual((ln.get("transit") or {}).get("port"), "NONVK" if through else None, d)
+            self.assertNotIn("danish-straits", ln["via"] if through else [], d)
+        for code, url in (("NONVK", "https://lkab.com/en/what-we-do/from-mine-to-port/"), ("SELLA", "https://portlulea.com/om-lulea-hamn/")):
+            p = doc["ports"][code]
+            self.assertEqual((p["basis"], p["url"], p["read"]), ("page names the cargo", url, "2026-12"), code)
+
     def test_the_cases_of_the_plan(self):
         # crude KAZ-ITA and coffee UGA-ITA have a transit port; potash UZB-BRA and copper concentrate SRB-CHN have
         # none (the Poti page names neither Uzbekistan nor Poti as its outlet, review GE3 finding 12; no page read for
@@ -566,13 +603,19 @@ class FE4cGateways(unittest.TestCase):
                 self.assertEqual(r[5], "https://www.eia.gov/petroleum/imports/companylevel/")
         self.assertNotIn("USLOP", EN.MANUAL_EXTRA)
         self.assertEqual({x[1] for x in EN.G["USA"] if "crude" in x[2] and x[3] == "discharge"}, {"us-gulf", "us-west", "us-atlantic"})
-        # the principal stays on the Gulf: an Atlantic or Gulf origin has no Pacific option, a Pacific origin has one
-        a = self.ports.assign("SAU", "USA", "crude-oil")
-        self.assertEqual(a.main.discharge, "USHOU")
-        self.assertEqual({o.discharge for o in a.options}, {"USHOU", "USEWR"})
-        a = self.ports.assign("ECU", "USA", "crude-oil")
-        self.assertEqual(a.main.discharge, "USHOU")
-        self.assertIn("USLGB", {o.discharge for o in a.options})
+        # the ports of these rows serve a seller that the customs record does not place (a lane of the history, or no arrival by ship): the principal stays on the
+        # Gulf, an Atlantic or Gulf origin has no Pacific option, a Pacific origin has one
+        with mock.patch.object(self.ports, "measured_arrivals", return_value=None):
+            a = self.ports.assign("SAU", "USA", "crude-oil")
+            self.assertEqual(a.main.discharge, "USHOU")
+            self.assertEqual({o.discharge for o in a.options}, {"USHOU", "USEWR"})
+            a = self.ports.assign("ECU", "USA", "crude-oil")
+            self.assertEqual(a.main.discharge, "USHOU")
+            self.assertIn("USLGB", {o.discharge for o in a.options})
+        # the others end at the district that receives the most of that seller's crude (data/freight/port-split/usa-discharge.json)
+        for o, port in (("SAU", "USPOA"), ("ECU", "USLGB")):
+            a = self.ports.assign(o, "USA", "crude-oil")
+            self.assertEqual((a.main.discharge, a.basis, {x.discharge for x in a.options}), (port, "measured", {port}), o)
 
     def test_taiwan_crude_ports_are_the_two_of_the_brief_that_the_list_has(self):
         rows = [x for x in EN.G["TWN"] if "crude" in x[2]]

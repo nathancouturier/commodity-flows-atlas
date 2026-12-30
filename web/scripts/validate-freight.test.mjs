@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
+import { EU_SEA_THROUGH, FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-freight.mjs');
 
@@ -81,6 +81,7 @@ function write(root, d) {
     if (d.monthlyIndex !== false) put('freight/lanes-monthly/index.json', d.monthlyIndex ?? { groups: Object.keys(d.monthlyDocs).sort(), to: Object.values(d.monthlyDocs).map((x) => x.to).sort().pop() });
   }
   if (d.split) put('freight/port-split/usa-load.json', d.split);
+  if (d.arrivals) put('freight/port-split/usa-discharge.json', d.arrivals);
   if (d.notices) put('freight/passage-notices.json', d.notices);
   if (d.assets) put('infrastructure/ports.geojson', { type: 'FeatureCollection', features: d.assets.map((id) => ({ properties: { id } })) });
 }
@@ -167,6 +168,18 @@ const eu = (over = {}) => (d) => {
 };
 const euErrors = (mutate) => run(mutate).errors.filter((e) => /mainland countries|seaSrc|rest entry/.test(e));
 test('a lane by sea between two mainland countries of the EU passes with the source of its split', () => assert.deepEqual(euErrors(eu()), []));
+test('a lane between two mainland countries of the EU goes through a port of a third one only where the port statistics count it', () => {
+  const through = (o, c) => (d) => { eu({ transit: { port: 'AAAAT', c, s: 'wikipedia', url: 'https://example.org', basis: 'page names the cargo', landlocked: false } })(d); d.lane.lanes.at(-1).o = o; };
+  const said = (mutate) => run(mutate).errors.filter((e) => /do not count/.test(e));
+  assert.equal(said(through('SWE', 'NOR')).length, 1, 'coal of Sweden: the statistics count the ore only');
+  assert.deepEqual(EU_SEA_THROUGH, { 'iron-ore:SWE': 'NOR' });
+  EU_SEA_THROUGH['coal:SWE'] = 'NOR'; // the made files are of coal
+  try {
+    assert.deepEqual(said(through('SWE', 'NOR')), []);
+    assert.equal(said(through('SWE', 'GBR')).length, 1, 'another third country');
+    assert.equal(said(through('FIN', 'NOR')).length, 1, 'another exporter');
+  } finally { delete EU_SEA_THROUGH['coal:SWE']; }
+});
 test('two mainland countries of the EU: every other way is refused', () => {
   for (const [mutate, text] of [
     [eu({ seaSrc: undefined }), 'seaSrc goes with a lane between two mainland countries of the EU'],
@@ -218,6 +231,15 @@ rejects('a lane port missing from the ports table', (d) => (d.lane.lanes[0].load
 rejects('a lane port without "s"', (d) => delete d.lane.ports.AAAAA.s, 'has no "s"');
 rejects('a transit port without a source', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS' }), 'transit port has no source');
 rejects('a caveat that does not exist', (d) => (d.lane.lanes[0].caveat = 'nope'), 'caveat "nope"');
+// ---- a voyage in two ships, with a pipeline between them: a sentence with the pages it rests on
+const twoShips = (page, way = {}) => (d) => {
+  d.sources = [{ id: 'atlas' }, { id: 'baci' }, { id: 'wikipedia' }, { id: 'trade-press' }];
+  d.lane.lanes[0].way = { n: 'Part of it crosses by pipeline.', src: [{ s: 'trade-press', url: 'https://example.com/pipeline', label: 'A page', published: '2021-08-13', ...page }], ...way };
+};
+test('a voyage in two ships with its page passes', () => assert.deepEqual(run(twoShips()).errors, []));
+rejects('a voyage in two ships whose page is not in the registry', twoShips({ s: 'nope' }), 'way source id "nope"');
+rejects('a voyage in two ships whose page has no date', twoShips({ published: undefined }), 'way has none of y, published, updated and read');
+for (const way of [{ n: ' ' }, { src: [] }, { src: undefined }]) rejects(`a voyage in two ships with no sentence or no page: ${JSON.stringify(way)}`, twoShips({}, way), 'way is not a sentence (n) with the pages it rests on (src)');
 rejects('an estimated flow that keeps the source baci', (d) => (d.lane.lanes[0].flow.est = true), 'source id "atlas"');
 rejects('a set that is neither main nor history', (d) => (d.lane.lanes[0].set = 'big'), 'set "big"');
 rejects('a lane without a set once the pairs table exists', (d) => delete d.lane.lanes[0].set, 'no "set"');
@@ -275,14 +297,27 @@ rejects('a transit port without its basis', through(), "the transit port's basis
 rejects('a transit port with the basis of an unknown port', through('port not known'), "the transit port's basis \"port not known\" is not one of a named port");
 rejects('a transit port whose reading month is not a month', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS', s: 'wikipedia', read: '2026' }), 'the transit port\'s read "2026" is not a month');
 rejects('a transit port that repeats the reading month of the file', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS', s: 'wikipedia', read: d.lane.portsRead }), 'other than the file');
+/** The split file that a measured lane stands on: a district for each share, the rest under "*", of which `west` is on the Pacific side; for an arrival, a customs port in each district. */
+const standsOn = (shares, arrival, west = 0) => {
+  const rows = shares.map((w, i) => [String(11 + i), 1000 * (w || 0)]);
+  const rest = 1000 - rows.reduce((n, r) => n + r[1], 0);
+  if (rest > 1e-9) rows.push(['*', rest]);
+  const table = (f) => Object.fromEntries(shares.map((_, i) => [String(11 + i), f(String(11 + i))]));
+  const group = { kind: 'customs district', basis: 'vessel shipping weight', y: 2024, s: 'atlas', inputs: ['census'], read: '2026-12' };
+  const head = { note: 'n', places: table((k) => `District ${k}`) };
+  return arrival
+    ? { d: 'USA', side: 'discharge', ...head, ports: Object.fromEntries(shares.map((_, i) => [`${11 + i}01`, `Port ${i}`])), groups: { coal: { ...group, from: { AUS: rows }, pacific: { AUS: west }, port: { AUS: table((k) => [`${k}01`, 0.9]) } } } }
+    : { o: 'USA', side: 'load', ...head, groups: { coal: { ...group, all: rows, to: { CHN: rows }, pacific: { CHN: west } } } };
+};
 const measured = (w, opts = []) => (d) => {
   const l = d.lane.lanes[0];
   delete l.portRule;
-  Object.assign(l, { portBasis: 'measured', w, wSrc: { s: 'census', y: 2024 }, opts: opts.map((x) => ({ load: 'BBBBB', discharge: l.discharge[0], nm: 100, days: 1, via: [], w: x })) });
+  Object.assign(l, { o: 'USA', portBasis: 'measured', w, wSrc: { s: 'census', y: 2024, read: '2026-12' }, opts: opts.map((x) => ({ load: 'BBBBB', discharge: l.discharge[0], nm: 100, days: 1, via: [], w: x })) });
   if (!opts.length) delete l.opts;
-  d.sources = [...(d.sources ?? []), { id: 'census', name: 'Census' }];
+  d.sources = [...(d.sources ?? []), { id: 'atlas' }, { id: 'census', name: 'Census' }];
+  d.split = standsOn([w, ...opts], false);
 };
-const measuredErrors = (mutate) => run(mutate).errors.filter((e) => /measured lane|shares of its loading|w and wSrc/.test(e));
+const measuredErrors = (mutate) => run(mutate).errors.filter((e) => /measured lane|shares of its (loading|ports)|w and wSrc/.test(e));
 test('a measured lane: one loading port with half of the trade or more, or two with their shares, the largest first', () => {
   for (const [w, opts] of [[0.5, []], [1, []], [0.47, [0.35]], [0.4, [0.4]]]) assert.deepEqual(measuredErrors(measured(w, opts)), [], `${w} ${opts}`);
   for (const [w, opts, text] of [[0.47, [], 'half of the trade'], [0.6, [0.3], 'half of the trade'], [0.3, [0.4], 'the largest first'], [undefined, [], 'needs the share'], [0.4, [null], 'needs the share'], [0, [], 'needs the share']])
@@ -296,6 +331,54 @@ test('a measured lane with a second port of discharge: the option of the same lo
   };
   assert.deepEqual(measuredErrors(second), []);
 });
+/** The same lane with the United States at the other end: the shares are those of its ports of arrival. */
+const arriving = (w, opts = []) => (d) => {
+  measured(w)(d);
+  const l = d.lane.lanes[0];
+  Object.assign(l, { o: 'AUS', d: 'USA', opts: opts.map((x) => ({ load: l.load[0], discharge: 'AAAAA', nm: 100, days: 1, via: [], w: x })) });
+  if (!opts.length) delete l.opts;
+  delete d.split;
+  d.arrivals = standsOn([w, ...opts], true);
+};
+test('a measured lane into the United States: the same rule on its ports of arrival', () => {
+  for (const [w, opts] of [[0.5, []], [1, []], [0.47, [0.35]], [0.4, [0.4]]]) assert.deepEqual(measuredErrors(arriving(w, opts)), [], `${w} ${opts}`);
+  for (const [w, opts, text] of [[0.47, [], 'the port of arrival of the district with half of the trade'], [0.6, [0.3], 'half of the trade'], [0.3, [0.4], 'the largest first'], [undefined, [], 'each of its ports of arrival'], [0.4, [null], 'each of its ports of arrival']])
+    assert.ok(measuredErrors(arriving(w, opts)).some((e) => e.includes(text)), `${w} ${opts}: ${text}`);
+  const second = (d) => {
+    arriving(0.42, [0.41])(d);
+    const l = d.lane.lanes[0];
+    l.opts.push({ load: 'BBBBB', discharge: l.discharge[0], nm: 100, days: 1, via: [], w: null });
+  };
+  assert.deepEqual(measuredErrors(second), [], 'a second loading port has no share of its own');
+});
+// ---- a measured lane is held to the rows of the split file it stands on
+const drifted = (name, at, change, text) => {
+  test(`a measured lane that has drifted from its split file: ${name}`, () => {
+    for (const [side, lane] of [['usa-load.json', measured(0.47, [0.35])], ['usa-discharge.json', arriving(0.47, [0.35])]]) {
+      if (at && at !== side) continue;
+      const errors = measuredErrors((d) => { lane(d); change(d.lane.lanes[0], d.split ?? d.arrivals, d); });
+      assert.ok(errors.some((e) => e.includes(text)), `${side}: ${JSON.stringify(errors)}`);
+    }
+  });
+};
+drifted('no file', null, (l, f, d) => { delete d.split; delete d.arrivals; }, 'has the rows of its districts in freight/port-split/');
+drifted('no row for its partner', null, (l, f) => { const g = f.groups.coal; delete (g.to ?? g.from)[g.to ? 'CHN' : 'AUS']; if (g.port) delete g.port.AUS; }, 'build the lanes again after that file');
+drifted('another source of the registry', null, (l, f, d) => { d.sources.push({ id: 'other' }); l.wSrc.s = 'other'; }, 'names the statistic of freight/port-split/');
+drifted('another year', null, (l) => (l.wSrc.y = 2023), 'names the statistic of freight/port-split/');
+drifted('another month read', null, (l) => delete l.wSrc.read, 'names the statistic of freight/port-split/');
+drifted('another share of its first port', null, (l) => (l.w = 0.48), 'has the shares of its districts in freight/port-split/');
+drifted('another share of its second port', null, (l) => (l.opts[0].w = 0.3), '(0.4700, 0.3500), not 0.47, 0.3');
+drifted('one port where two districts are needed', null, (l) => { delete l.opts; }, 'has the shares of its districts');
+drifted('a customs port that is another port of the atlas in another lane', 'usa-discharge.json', (l, f, d) => {
+  const g = f.groups.coal;
+  g.from.MNG = g.from.AUS;
+  g.port.MNG = g.port.AUS;
+  d.lane.lanes.push({ ...l, id: 'coal:MNG-USA', o: 'MNG', discharge: ['AAAAA'], opts: [{ ...l.opts[0], discharge: 'BBBBB' }] });
+}, 'ends at AAAAA for the customs port 1101, which is BBBBB in another lane');
+test('two districts that end at one port of the atlas give it both shares', () => {
+  assert.deepEqual(measuredErrors((d) => { arriving(0.4, [0.3])(d); const l = d.lane.lanes[0]; delete l.opts; l.w = 0.7; }), []);
+});
+rejects('a measured lane without the United States at either end', (d) => { measured(0.8)(d); d.lane.lanes[0].o = 'AUS'; }, 'has the United States at one end');
 rejects('a measured lane that does not name its statistic', (d) => { measured(0.8)(d); delete d.lane.lanes[0].wSrc; }, 'names the statistic');
 rejects('a measured lane whose statistic is not in the registry', (d) => { measured(0.8)(d); d.lane.lanes[0].wSrc.s = 'nowhere'; }, 'names the statistic');
 rejects('a share on a lane that is not measured', (d) => (d.lane.lanes[0].w = 0.7), 'go with portBasis "measured"');
@@ -311,6 +394,73 @@ test('a place that has no country page is a known code', () => {
   const { errors } = run((d) => (d.pairs.rows[1][0] = 'GIB'));
   assert.deepEqual(errors, []);
 });
+// ---- the parts of a pair of the United States by coast: [share, passages it has to cross, passages it may cross]
+const byCoast = (parts, key = 'USA-CHN') => (d) => {
+  d.countries.push({ c: 'USA' });
+  d.pairs.rows.push(['USA', 'CHN', 0, 0, 0, 1, 100, 0, 2, 0, 0]);
+  d.pairs.coasts = { [key]: parts };
+};
+test('the parts of a pair of the United States by coast pass', () => {
+  assert.deepEqual(run(byCoast([[0.6, 2, 0], [0.3999, 0, 0]])).errors, []);
+  assert.deepEqual(run(byCoast([[1, 0, 2]])).errors, []);
+});
+rejects('parts by coast of a pair with no row', byCoast([[1, 2, 0]], 'USA-AUS'), 'coasts "USA-AUS" is not a pair of the United States that has a row');
+rejects('parts by coast of a pair without the United States', byCoast([[1, 2, 0]], 'AUS-CHN'), 'is not a pair of the United States that has a row');
+rejects('parts by coast that do not add up', byCoast([[0.6, 2, 0], [0.3, 0, 0]]), 'has shares that do not add up to 1');
+rejects('a part by coast with no share', byCoast([[1, 2, 0], [0, 0, 0]]), 'is not a list of [share above 0 and up to 1');
+rejects('a part by coast with a passage outside the gate list', byCoast([[1, 8, 0]]), 'is not a list of [share above 0 and up to 1');
+rejects('a part by coast that both has to cross a passage and may cross it', byCoast([[1, 2, 3]]), 'has a part that has to cross a passage and may cross it');
+rejects('coasts that is a list', (d) => { byCoast([[1, 2, 0]])(d); d.pairs.coasts = []; }, 'coasts is not an object');
+// ---- the same parts on the page of the lane: those that the passages count
+const laneByCoast = (mutate) => (d) => {
+  byCoast([[0.6, 2, 0], [0.4, 0, 0]])(d);
+  d.pairs.rows[2][10] = 4;
+  d.pairs.rows[2][2] = 1000;
+  d.pairs.seaborne = 2200;
+  d.sources = [{ id: 'baci' }, { id: 'wikipedia' }, { id: 'atlas' }, { id: 'census', name: 'Census' }];
+  d.split = standsOn([0.6], false, 400);
+  d.lane.ports.USKAL = { id: 'USKAL', name: 'K', c: 'USA', at: [2, 2], zone: null, s: 'wikipedia', url: 'https://example.org' };
+  d.lane.lanes.push({
+    id: 'coal:USA-CHN', k: 'thermal-coal', p: 'coal', o: 'USA', d: 'CHN', set: 'main', load: ['USKAL'], discharge: ['BBBBB'], portBasis: 'measured', w: 0.6, wSrc: { s: 'census', y: 2024, read: '2026-12' },
+    vclass: ['panamax'], distanceNm: 100, days: 5, via: ['panama'], coasts: [{ c: 'atlantic', w: 0.6, via: ['panama'], alt: [] }, { c: 'pacific', w: 0.4, via: [], alt: [] }],
+    flow: { v: 1, u: 'Mt', y: 2024, s: 'baci' }, share: 0.1, hist: [1, 1], g: [],
+  });
+  mutate?.(d.lane.lanes[1], d);
+};
+test('a lane with the parts of its pair passes', () => {
+  assert.deepEqual(run(laneByCoast()).errors, []);
+});
+rejects('a lane whose parts are not those of its pair', laneByCoast((l) => (l.coasts[0].w = 0.7)), 'coal:USA-CHN: coasts is not the parts of its pair in the pairs table');
+rejects('a lane whose part may cross what its pair has to cross', laneByCoast((l) => Object.assign(l.coasts[0], { via: [], alt: ['panama'] })), 'coasts is not the parts of its pair in the pairs table');
+rejects('a lane without the parts of its pair', laneByCoast((l) => delete l.coasts), 'the pairs table counts it by coast, and the lane has no coasts');
+rejects('a lane with parts that its pair does not have', laneByCoast((l, d) => delete d.pairs.coasts), 'coasts is not the parts of its pair in the pairs table');
+rejects('a part of a lane on a coast that does not exist', laneByCoast((l) => (l.coasts[0].c = 'gulf')), 'coasts is not one {c: atlantic');
+rejects('a lane whose trade lands three times', laneByCoast((l) => (l.coasts = [{ ...l.coasts[0] }, { ...l.coasts[1], w: 0.3 }, { ...l.coasts[1], w: 0.1 }])), 'coasts is not one {c: atlantic');
+rejects('a lane whose coasts are not those of the customs districts', laneByCoast((l, d) => { l.coasts[0].w = 0.7; l.coasts[1].w = 0.3; d.pairs.coasts['USA-CHN'].forEach((p, i) => (p[0] = [0.7, 0.3][i])); }), 'coal:USA-CHN: a measured lane has the share of the Pacific side in');
+rejects('a part of a lane through a passage that does not exist', laneByCoast((l) => (l.coasts[1].alt = ['nowhere'])), 'coasts names "nowhere", which is not a chokepoint');
+rejects('a part that has to cross a passage and is marked as one that may', laneByCoast((l) => (l.coasts[0].partnerCoast = true)), 'partnerCoast is true only on a part that may cross');
+// ---- the voyage drawn, where another port of the trade changes its passages
+const drawnLane = (mutate) => laneByCoast((l, d) => { l.via = []; l.viaAlt = [['panama']]; l.drawn = { via: ['panama'], viaAlt: [] }; mutate?.(l, d); });
+test('a lane whose voyage drawn crosses a passage that another port avoids passes', () => {
+  assert.deepEqual(run(drawnLane()).errors, []);
+});
+rejects('a voyage drawn that is not two lists', drawnLane((l) => (l.drawn = ['panama'])), 'drawn is not {via: [passages], viaAlt: [lists of passages]}');
+rejects('a voyage drawn through a passage that does not exist', drawnLane((l) => (l.drawn.via = ['panama', 'nowhere'])), 'drawn names "nowhere", which is not a chokepoint');
+rejects('a voyage drawn through a passage that no part of the trade crosses', drawnLane((l) => (l.drawn.via = ['panama', 'suez'])), 'drawn crosses suez, which no part of the trade crosses');
+rejects('a voyage drawn that leaves out what every port crosses', drawnLane((l) => { l.via = ['panama']; l.viaAlt = []; l.drawn = { via: [], viaAlt: [] }; }), 'every port of the lane crosses panama, and the voyage drawn does not');
+rejects('a voyage drawn that says what the lane says', drawnLane((l) => (l.drawn = { via: [], viaAlt: [['panama']] })), 'drawn repeats the passages of the lane');
+const drawnThrough = (via, mutate) => (d) => { d.lane.lanes[0].drawn = { via, viaAlt: [] }; Object.assign(d.lane.lanes[0].opts[0], { via: ['malacca'], viaAlt: [['panama']] }); mutate?.(d.lane.lanes[0]); };
+rejects('a passage of the lane that no voyage of its page crosses', drawnThrough(['malacca', 'suez'], (l) => delete l.opts[0].viaAlt), 'neither the voyage drawn nor one to another port (opts) crosses panama, which the lane says it may');
+rejects('the voyage to another port through a passage that does not exist', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].viaAlt = [['panama', 'nowhere']])), 'opts[].viaAlt names "nowhere", which is not a chokepoint');
+rejects('the passages of the voyage to another port as one list', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].viaAlt = ['panama'])), 'opts[].viaAlt is not lists of passages');
+rejects('the lists of another port on a lane with no voyage of its own', (d) => { d.lane.lanes[0].opts[0].viaAlt = [['panama']]; }, 'opts[].viaAlt goes with a lane that has drawn');
+test('a lane with no coasts whose voyage drawn crosses a passage that another of its ports avoids passes', () => {
+  assert.deepEqual(run(drawnThrough(['malacca', 'suez'])).errors, []);
+});
+rejects('a voyage drawn on a lane with no coasts and no other port', drawnThrough(['malacca', 'suez'], (l) => delete l.opts), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
+rejects('a voyage drawn whose passages every other port crosses', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].via = ['malacca', 'suez'])), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
+rejects('a voyage drawn through a passage that no port of the lane crosses', drawnThrough(['malacca', 'suez'], (l) => (l.viaAlt = [['panama']])), 'drawn crosses suez, which no port of the lane crosses');
+rejects('parts on a lane whose customs districts are not known', laneByCoast((l) => { l.portBasis = 'single'; delete l.w; delete l.wSrc; }), 'coasts goes with a lane whose customs districts are known');
 rejects('bit 2 set for a pair that has no main lane', (d) => (d.pairs.rows[1][10] = 4), 'bit 2 of f disagrees');
 rejects('bit 2 unset for a pair that has a main lane', (d) => (d.pairs.rows[0][10] = 0), 'bit 2 of f disagrees');
 rejects('a history lane does not count as a main lane', (d) => (d.lane.lanes[0].set = 'history'), 'bit 2 of f disagrees');
@@ -516,6 +666,22 @@ test('a benchmark whose unnamed cargo is read in cargoNote passes', () => {
 });
 rejects('a benchmark whose unnamed cargo has no reading in cargoNote', withRoutes((d) => d.routes.push(bench())), 'cargoNote does not give');
 rejects('a definition without the year of its document', withRoutes((d) => d.routes.push(bench({ y: undefined }, { cargoNote: "atlas's reading" }))), 'no year of its document');
+// an index whose note rests on a page of its own (`noteSrc`): the note names it, and the page has a source id, an address and the month it was read
+const noted = (mutate) => withRoutes((d) => {
+  d.sources = [{ id: 'baltic' }, { id: 'trade-press' }];
+  const x = { id: 'AVG', name: 'An average', w: 100, members: [{ r: 'TD1X', w: 100, in: true }], covered: 100, url: 'https://x.org/c', doc: 'Circular', note: 'According to A Broker, it ends in 2027.', noteSrc: { s: 'trade-press', name: 'A Broker', url: 'https://x.org/d', read: '2026-12' } };
+  mutate?.(x);
+  d.routes.push(bench({ cargo: '70,000 t of coal', index: [x] }));
+});
+test('an index whose note names the page it rests on passes', () => {
+  const { errors } = run(noted());
+  assert.deepEqual(errors, []);
+});
+rejects('a page of the note that the note does not name', noted((x) => (x.note = 'It ends in 2027.')), 'a page for a note that does not name it');
+rejects('a page of the note with no note', noted((x) => delete x.note), 'a page for a note that does not name it');
+rejects('a page of the note whose source is not in sources.json', noted((x) => (x.noteSrc.s = 'nobody')), 'noteSrc.s "nobody"');
+rejects('a page of the note with no address', noted((x) => delete x.noteSrc.url), 'noteSrc needs the address of its page');
+rejects('a page of the note with no month read', noted((x) => (x.noteSrc.read = '2026')), 'noteSrc needs the address of its page');
 // ---- the standard vessels of the classes (the voyage calculator reads them)
 const STD = () => ({ speed: { laden: 14, ballast: 14 }, cons: { laden: 52, ballast: 44 }, n: 'x', s: 'baltic', y: 2026 });
 const SIZE = () => ({ s: 'baltic', y: 2026, typicalS: 'baltic', typicalY: 2026 });
@@ -855,6 +1021,10 @@ rejects('a passage of the catalogue without its split file', (d) => { withLaneRo
 rejects('a passage with lanes and without its split file', (d) => { withLaneRows(d); d.noSplit = ['suez']; }, 'chokepoint-lanes/suez.json: missing');
 rejects('a split file that does not hold the rows of the table', (d) => { withLaneRows(d); d.splitRows = { suez: [] }; }, 'chokepoint-lanes/suez.json: does not hold the rows');
 rejects('a split file that holds rows the table does not', (d) => { withLaneRows(d); d.splitRows = { malacca: [['coal', 'AUS', 'CHN', 1.2, 1]] }; }, 'chokepoint-lanes/malacca.json: does not hold the rows');
+test('a row that is a part of its pair has the tonnage of the pair after it', () => {
+  assert.deepEqual(run((d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1, 1, 1.2], ['coal', 'AUS', 'CHN', 0.1, 0, 1.2]] })).errors, []);
+});
+rejects('a part that is not smaller than its pair', (d) => (d.laneRows = { suez: [['coal', 'AUS', 'CHN', 1.2, 1, 1.2]] }), 'is a part of a pair that is not larger than it');
 test('a folder with no table of lanes is not checked for split files', () => {
   const { errors } = run();
   assert.deepEqual(errors, []);
@@ -1123,6 +1293,7 @@ const split = () => ({
       kind: 'customs district', basis: 'vessel shipping weight', y: 2024, s: 'atlas', inputs: ['census-exports'], read: '2026-11',
       all: [['20', 30.5], ['29', 7.25], ['*', 8]],
       to: { CHN: [['20', 15], ['29', 7], ['30', 3.5]] },
+      pacific: { CHN: 10.5 },
     },
   },
 });
@@ -1138,8 +1309,8 @@ test('a split file of the United States passes, and so does a folder with none',
 test('a group with no destination of its own (crude oil, all destinations) and a terminal group pass', () => {
   assert.deepEqual(run(withSplit((f) => {
     f.places.sabine = 'Sabine Pass LNG';
-    f.groups['crude-oil'] = { ...f.groups.soybeans, basis: 'barrels', to: {} };
-    f.groups.lng = { ...f.groups.soybeans, kind: 'terminal', basis: 'volume', all: [['sabine', 12]], to: { JPN: [['sabine', 5]] } };
+    f.groups['crude-oil'] = { ...f.groups.soybeans, basis: 'barrels', to: {}, pacific: {} };
+    f.groups.lng = { ...f.groups.soybeans, kind: 'terminal', basis: 'volume', all: [['sabine', 12]], to: { JPN: [['sabine', 5]] }, pacific: { JPN: 0 } };
   })).errors, []);
 });
 test('rows that tie, and a "*" row larger than every row before it, pass', () => {
@@ -1179,9 +1350,69 @@ for (const key of ['usd', 'val', 'cnt', 'container', 'vessel_kg']) {
 }
 splitRejects('a key "usd" in the file', (f) => (f.usd = 1), 'file.usd: a key that would carry');
 test('the split file is not held to a lane: an entry for a destination that no lane has, and a lane with no entry, pass', () => {
-  assert.deepEqual(run(withSplit((f) => (f.groups.soybeans.to.ZZZ = [['20', 1]]))).errors, []);
-  assert.deepEqual(run(withSplit((f) => (f.groups.soybeans.to = {}))).errors, []);
+  assert.deepEqual(run(withSplit((f) => Object.assign(f.groups.soybeans, { to: { ...f.groups.soybeans.to, ZZZ: [['20', 1]] }, pacific: { CHN: 10.5, ZZZ: 0 } }))).errors, []);
+  assert.deepEqual(run(withSplit((f) => Object.assign(f.groups.soybeans, { to: {}, pacific: {} }))).errors, []);
 });
+test('the Pacific side takes what it has of the districts that are not named', () => {
+  const rows = [['20', 15], ['29', 7], ['30', 3.5], ['*', 2]];
+  for (const west of [10.5, 11, 12.5]) assert.deepEqual(run(withSplit((f) => { f.groups.soybeans.to.CHN = rows; f.groups.soybeans.pacific.CHN = west; })).errors, []);
+});
+splitRejects('no Pacific side', (f) => delete f.groups.soybeans.pacific, 'groups.soybeans.pacific is not an object');
+splitRejects('a partner without its Pacific side', (f) => delete f.groups.soybeans.pacific.CHN, 'pacific.CHN: undefined, not between 10.500');
+splitRejects('a Pacific side under its own districts', (f) => (f.groups.soybeans.pacific.CHN = 7), 'pacific.CHN: 7, not between 10.500');
+splitRejects('a Pacific side above its districts and the rest', (f) => (f.groups.soybeans.pacific.CHN = 12), 'pacific.CHN: 12, not between 10.500');
+splitRejects('a Pacific side of a partner with no rows', (f) => (f.groups.soybeans.pacific.JPN = 1), 'pacific.JPN: no rows for this partner');
+// ---- the split of the United States' imports by customs district of arrival (freight/port-split/usa-discharge.json): its shape
+const arrivals = () => ({
+  d: 'USA', side: 'discharge', note: 'A place is the unit of the source\'s file.',
+  places: { 11: 'Philadelphia, PA', 20: 'New Orleans, LA', 53: 'Houston-Galveston, TX' },
+  ports: { 1101: 'Philadelphia, PA', 2002: 'New Orleans, LA', 5301: 'Houston, TX' },
+  groups: {
+    steel: {
+      kind: 'customs district', basis: 'vessel shipping weight', y: 2024, s: 'atlas', inputs: ['census-exports'], read: '2026-12',
+      all: [['53', 300], ['11', 200], ['*', 900]],
+      from: { DEU: [['11', 190], ['53', 102], ['*', 473]], TUR: [['53', 80], ['20', 20]], MYS: [] },
+      pacific: { DEU: 12.5, TUR: 0 },
+      port: { DEU: { 11: ['1101', 0.9], 53: ['5301', 1] }, TUR: { 53: ['5301', 0.7] } },
+    },
+  },
+});
+const withArrivals = (mutate) => (d) => {
+  d.sources = [{ id: 'atlas' }, { id: 'census-exports' }];
+  d.arrivals = arrivals();
+  mutate?.(d.arrivals);
+};
+test('a split file of the imports passes: one district with half, two without, and an origin with no arrival by ship', () => {
+  assert.deepEqual(run(withArrivals()).errors, []);
+  assert.deepEqual(run((d) => { withSplit()(d); d.arrivals = arrivals(); }).errors, [], 'the two files side by side');
+});
+test('the split file of the imports is not held to a lane either', () => {
+  assert.deepEqual(run(withArrivals((f) => { f.groups.steel.from.ZZZ = [['20', 1]]; f.groups.steel.pacific.ZZZ = 0; f.groups.steel.port.ZZZ = { 20: ['2002', 1] }; })).errors, []);
+  assert.deepEqual(run(withArrivals((f) => { f.groups.steel.from = {}; f.groups.steel.pacific = {}; f.groups.steel.port = {}; })).errors, []);
+});
+const arrivalsReject = (name, mutate, expected) => rejects(`split file of the imports: ${name}`, withArrivals(mutate), expected);
+arrivalsReject('another importer', (f) => (f.d = 'CAN'), 'usa-discharge.json: d is "CAN"');
+arrivalsReject('another side', (f) => (f.side = 'load'), 'side is "load", not "discharge"');
+arrivalsReject('no table of the customs ports', (f) => delete f.ports, 'ports is not an object');
+arrivalsReject('a customs port with no name', (f) => (f.ports['1101'] = ''), 'ports.1101: no display name');
+arrivalsReject('no list of all the sellers', (f) => delete f.groups.steel.all, 'groups.steel.all: not a non-empty list of rows');
+arrivalsReject('from that is a list', (f) => (f.groups.steel.from = []), 'from is not an object');
+arrivalsReject('an origin in lower case', (f) => (f.groups.steel.from.deu = f.groups.steel.from.DEU), 'the key "deu" is not three capital letters');
+arrivalsReject('rows sorted the wrong way', (f) => f.groups.steel.from.TUR.reverse(), 'from.TUR[1]: 80 is above the row before it');
+arrivalsReject('a district that places does not name', (f) => (f.groups.steel.from.TUR[1] = ['99', 7]), 'from.TUR[1]: the place key "99" is not in places');
+arrivalsReject('port that is missing', (f) => delete f.groups.steel.port, 'port is not an object');
+arrivalsReject('no port for an origin with rows', (f) => delete f.groups.steel.port.TUR, 'port.TUR: the districts none, not 53');
+arrivalsReject('one port where no district has half', (f) => delete f.groups.steel.port.DEU[53], 'port.DEU: the districts 11, not 11, 53');
+arrivalsReject('two ports where a district has half', (f) => (f.groups.steel.port.TUR[20] = ['2002', 1]), 'not 53 (the one with half of the tonnage');
+arrivalsReject('a port for an origin with no arrival by ship', (f) => (f.groups.steel.port.MYS = { 20: ['2002', 1] }), 'port.MYS: no rows for this origin');
+arrivalsReject('a customs port that ports does not name', (f) => (f.groups.steel.port.TUR[53] = ['5399', 1]), 'port.TUR.53: not [customs port named in ports');
+arrivalsReject('a customs port of another district', (f) => (f.groups.steel.port.TUR[53] = ['1101', 0.7]), 'port.TUR.53: the customs port 1101 is not in the district 53');
+arrivalsReject('a Pacific side for an origin with no arrival by ship', (f) => (f.groups.steel.pacific.MYS = 0), 'pacific.MYS: no rows for this partner');
+arrivalsReject('a share above the whole district', (f) => (f.groups.steel.port.TUR[53] = ['5301', 1.2]), 'port.TUR.53: not [customs port named in ports');
+arrivalsReject('a share of nothing', (f) => (f.groups.steel.port.TUR[53] = ['5301', 0]), 'port.TUR.53: not [customs port named in ports');
+arrivalsReject('a key that would carry a value', (f) => (f.groups.steel.usd = 1), 'groups.steel.usd: a key that would carry');
+arrivalsReject('an input that is not in the registry', (f) => (f.groups.steel.inputs = ['nowhere']), 'inputs: "nowhere" is not a source id');
+
 test('a split file that is not JSON is reported', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'freight-validate-'));
   try {

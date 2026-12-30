@@ -7,10 +7,13 @@
  */
 import { isSentence, joined, pieceKey, pieces } from './notesOnce.ts';
 
-export type CargoRow = [group: string, origin: string, destination: string, mt: number, sure?: 0 | 1];
+export type CargoRow = [group: string, origin: string, destination: string, mt: number, sure?: 0 | 1, whole?: number];
 
 /** A file whose rows have no fifth element lists mapped lanes only: each of them crosses. */
 export const hasToCross = (r: CargoRow): boolean => r[4] !== 0;
+
+/** The tonnage of the whole pair, Mt, of a row that is a part of it (the rest loads or lands on the other coast of the United States and takes another way), or null. */
+export const wholeOf = (r: CargoRow): number | null => r[5] ?? null;
 
 export interface CountrySum {
   c: string;
@@ -64,7 +67,7 @@ export function mainLanes(rows: CargoRow[], first: number, second: number): { su
 const AMOUNT = '[\\d.,]+ (?:Mt|kt)';
 const DEFINED = /: every recorded seaborne pair whose assumed route has to cross this passage\. Pairs that can use a parallel passage[^(]* are not in it \(CEPII BACI \d{4}, Atlas routing\)/;
 const NOT_ROUTED = / \((no gateway, no sourced transit port, or one port at both ends)\)/;
-const MIXED = new RegExp(`(${AMOUNT}) of [^.]+? that moves both by sea and overland \\(split not known\\) would cross it by sea and is not counted`);
+const MIXED = new RegExp(`(${AMOUNT}) of [^.]+? that moves both by sea and overland \\(split not known\\) may cross it by sea and is not counted`);
 const NONE = new RegExp(`^no recorded seaborne pair of the (${AMOUNT} of seaborne .+?) has an assumed route that has to cross this passage`);
 const MISSING = /\. Exports that customs data do not record for (\d{4}), or record only in part, are missing: (.+?) \(see the caveat of each origin; (before the gap, [^)]*)\)/;
 const MAY = /: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast \(largest: ([^)]*)\)/;
@@ -120,7 +123,7 @@ export function estimateFacts(list: EstimateNoteInput[]): { missing: string | nu
   return {
     missing,
     notRouted: reason ? `A cargo that could not be routed has ${reason}.` : null,
-    mixed: list.some((e) => MIXED.test(e.n ?? '')) ? 'A cargo that moves both by sea and overland (split not known) would cross the passage by sea: it is not counted.' : null,
+    mixed: list.some((e) => MIXED.test(e.n ?? '')) ? 'A cargo that moves both by sea and overland (split not known) may cross the passage by sea: it is not counted.' : null,
     cap: capYear
       ? `Capped at PortWatch volume: a cargo cannot exceed IMF PortWatch's estimate of the cargo of all ships of its type through the passage in ${capYear} (data adapted), less, where a second tonnage stands beside it, the 'at least' tonnage of the atlas's other groups of that type.`
       : null,

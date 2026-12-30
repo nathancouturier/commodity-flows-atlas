@@ -872,7 +872,7 @@
     "lanes": "p",
     "routes": "p",
     "price": "m",
-    "assets": "m",
+    "assets": "p",
     "companies": "m",
     "balance": "na:balance-fertiliser",
     "pace": "m"
@@ -962,7 +962,6 @@
    "production",
    "consumption",
    "price",
-   "assets",
    "companies",
    "pace"
   ],

@@ -138,6 +138,7 @@ const SHORT_SOURCE: Record<string, string> = {
   'eurostat-comext': 'Eurostat',
   'eurostat-maritime': 'Eurostat',
   'census-trade-monthly': 'US Census Bureau',
+  'census-port-imports': 'US Census Bureau',
   comtrade: 'UN Comtrade',
   'comtrade-monthly': 'UN Comtrade',
   'qld-coal-sales': 'Queensland Government',

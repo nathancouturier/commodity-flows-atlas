@@ -17,6 +17,7 @@ import { registerLayerModule } from '../layers';
 import { setLineSet, flyToLine, type LineFeatureProps } from '../controller';
 import { commodity, family, laneVia, layers, selection, vesselClasses, year } from '../../lib/store';
 import { commodities, commodityMeta, countries, countryName, loadFailed, sourceLabel, sources } from '../../lib/data';
+import { drawnVoyage } from '../../lib/coasts';
 import { LANE_GROUPS, OVERVIEW, chokepointList, chokepointName, laneEst, laneGroup, laneMt, laneVoyage, loadLaneFile, loadLaneOverview, vesselClassList, vesselMatches, vesselName } from '../../lib/freight';
 import { LANE_OVERVIEW_FILE } from '../../lib/firstViewPlan';
 import { linesGrow } from '../laneDrawRules';
@@ -63,7 +64,8 @@ function laneLabel(lane: Lane, file: LaneFile, v: number | null, yr: number | nu
   const share = mixed || allModes ? null : past ? (v && file.seaborne[i] ? v / file.seaborne[i] : null) : lane.share;
   const volSrc = est ? lane.histSrc?.[String(shown)] : undefined; // an estimate made from a volume of the United States' own statistics, not from the declared value
   const name = file.label || commodityMeta(lane.k)?.name || lane.k;
-  const via = lane.via.length ? ` · via ${lane.via.map((c) => esc(chokepointName(c))).join(', ')}` : '';
+  const crossed = drawnVoyage(lane).via;
+  const via = crossed.length ? ` · via ${crossed.map((c) => esc(chokepointName(c))).join(', ')}` : '';
   const vessel = lane.vclass.length ? `${esc(vesselName(lane.vclass[0]))} (typical) · ` : '';
   // sea through a foreign port: both ports when both ends are landlocked
   const transitPorts = [lane.transit, lane.transit2].filter((t): t is NonNullable<typeof t> => !!t).map((t) => esc(file.ports[t.port]?.name ?? t.port));
@@ -189,7 +191,7 @@ registerLayerModule(() => {
         }
       }
 
-      if (iso) laneVia.value = new Set(items.flatMap((i) => i.lane.via));
+      if (iso) laneVia.value = new Set(items.flatMap((i) => drawnVoyage(i.lane).via));
       // one scale for every year: the largest lane, in any year, of the groups in view (of the family
       // tab on the overview); filters and the selected year do not move it
       let max = 0;
@@ -216,7 +218,7 @@ registerLayerModule(() => {
       const isBright = (l: Lane): boolean => {
         if (selLane) return l.id === selLane;
         if (sel?.kind === 'country') return l.o === sel.id || l.d === sel.id;
-        if (sel?.kind === 'chokepoint') return l.via.includes(sel.id);
+        if (sel?.kind === 'chokepoint') return drawnVoyage(l).via.includes(sel.id);
         return true;
       };
 

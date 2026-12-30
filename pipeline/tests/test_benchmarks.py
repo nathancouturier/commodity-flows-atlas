@@ -148,6 +148,20 @@ class Published(unittest.TestCase):
         self.assertTrue(bdti["equal"])
         self.assertEqual(len(bdti["members"]), 11)
 
+    def test_the_end_of_the_old_capesize_average_is_dated_by_a_page(self):
+        """The average of the 180,000 dwt vessel: Circular 19/25 set its end at 24 December 2026, and one publisher says that Circular 27/26 moved it by a year. The two
+        route pages give both dates with who says what, link the page, and never say that the average has stopped."""
+        for k in ("C10_14", "C14"):
+            x = next(x for x in self.routes[k]["definition"]["index"] if x["id"] == "C5TC_180")
+            self.assertIn("Circular 19/25 set the end of its public publication at 24 December 2026; according to AquaBridge Shipping, Circular 27/26 of April 2026 moved it "
+                          "to 24 December 2027.", x["note"], k)
+            self.assertEqual(x["noteSrc"], {"s": "trade-press", "name": "AquaBridge Shipping", "url": "https://www.aquabridgeshipping.com/indices/en/old-vs-new/",
+                                            "read": "2026-12"}, k)
+            text = " ".join([self.routes[k]["notes"], x["note"], self.routes[k]["definition"]["stateNote"]])
+            self.assertNotRegex(text, r"publication (ends|ended|stopped|ceased)", k)
+        with open(os.path.join(ROOT, "web", "src", "components", "views", "RouteView.tsx"), encoding="utf-8") as f:
+            self.assertIn("href={x.noteSrc.url}", f.read())  # the page is linked, not only named
+
     def test_a_time_charter_benchmark_without_corridor_says_why(self):
         for k in ("P4_82", "S3_63", "C16_182", "HS3_38"):
             r = self.routes[k]

@@ -261,7 +261,7 @@ class A5TheOilsCarryTheBasisOfAGeneralPort(unittest.TestCase):
             with open(os.path.join(DATA, "freight", "lanes", g + ".json"), encoding="utf-8") as f:
                 lanes = json.load(f)
             for code, p in lanes["ports"].items():
-                if p["basis"] == P.BASIS_PAGE:
+                if p["basis"] == P.BASIS_PAGE and p["s"] != "census-port-imports":  # (the customs record of the United States' imports names the oil at the port)
                     self.assertIn(code, ("UAPIV", "UAILK", "ARBHI"), (g, code))
         with open(os.path.join(DATA, "freight", "lanes", "palm-oil.json"), encoding="utf-8") as f:
             palm = json.load(f)

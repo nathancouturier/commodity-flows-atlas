@@ -11,6 +11,14 @@ The family "general" (role "both") is for a page that calls the port the main or
 
 READ = "2026-12"
 
+
+class _Anyone:
+    """Stands for every country in a basin of a rule (the class of the same name in coasts.py: the data modules import nothing)."""
+
+    def __contains__(self, _):
+        return True
+
+
 # Ports that a page names for some partners only. The oil that Chinese customs count from Malaysia and that Malaysia does not produce changes ships at sea, off Johor: the
 # page read names that anchorage, which is no port of Malaysia's own crude.
 COAST_RULES = [
@@ -93,6 +101,32 @@ COAST_RULES = [
                   "port on its side",
         "src": "atlas", "url": None,
     },
+    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each cargo at each port and not where that cargo comes from, so a cargo from the Atlantic may
+    # cross Panama and does not have to.
+    {
+        "id": "gtm-fuel-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"refined-products"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC", "GTPBR"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '1 Combustible 1,039,957 21% ▲19%'", READ),
+            ("GTPBR", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.2.1, imports at Puerto Barrios: '1 Combustible 362,861 12% ▲7%'", READ),
+        ],
+        "reason": "The port statistics of 2025 land 72% of the imported fuel (5,047,271 t) at Puerto Quetzal, on the Pacific, 21% at Santo Tomas de Castilla and 7% at Puerto Barrios, on the "
+                  "Caribbean, and do not say where it comes from: the largest port is drawn for every seller, and the two others are options of those on the Atlantic side",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-coal-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"coal"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("coal",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '4 Carbón mineral 279,065 6% ▲38%'", READ),
+        ],
+        "reason": "The port statistics of 2025 land 90% of the imported coal (2,682,503 t) at Puerto Quetzal, on the Pacific, and 10% at Santo Tomas de Castilla, on the Caribbean, and do not "
+                  "say where it comes from: the largest port is drawn for every seller, and the other is an option of those on the Atlantic side",
+        "src": "atlas", "url": None,
+    },
 ]
 
 # Ports that the searoute list lacks, with the place their position comes from.
@@ -110,6 +144,7 @@ MANUAL_EXTRA = {
     "CADEB": ("Deception Bay (Nunavik)", "CAN", -74.7, 62.15),  # UN/LOCODE code, position of the bay in Wikipedia
     "CDMOT": ("Moanda Oil Terminal", "COD", 12.108, -5.972),  # private code, position of the terminal in the port list of IMF PortWatch
     "CLPEO": ("Penco", "CHL", -72.99, -36.73),  # UN/LOCODE: the position in the searoute list is about 50 km away
+    "CRPUM": ("Punta Morales", "CRI", -84.9658, 10.0636),  # UN/LOCODE code, position in the port list of IMF PortWatch
     "DENHA": ("Nordenham", "DEU", 8.4667, 53.5),  # Wikipedia, Nordenham
     "ECMTV": ("Monteverde", "ECU", -80.73, -2.05),  # UN/LOCODE
     "ESAVS": ("Aviles", "ESP", -5.9167, 43.5667),  # Wikipedia, Port of Aviles
@@ -212,6 +247,9 @@ G = {
         ("AEJEA", "meg", ("refined-products",), "discharge", "trade-press",
          "https://www.hellenicshippingnews.com/mideast-gulf-clean-product-export-recovery-and-path-forward/",
          "Hellenic Shipping News, after Vortexa, 2026: 're-export activity from key ports such as Jebel Ali. In February, before the war, the UAE imported around 300kbd of gasoline and blending components, largely for blending and re-export'", READ),
+        ("AERUW", "meg", ("sulphur",), "load", "port-authorities",
+         "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description",
+         "Petroleum Ports Authority of Abu Dhabi, 2026, on the second of the two sulphur terminals: 'This facility is used for the export of bulk granulated Sulphur. The bulk Granulated Sulphur is transported by Etihad train from Habshan/Shah gas areas'; the first takes in 'liquid Sulphur' from 'vessels up to 9,000 DWT' (the country's own, from Das Island: no import is named)", READ),
     ],
     "ARG": [
         ("ARBUE", "ecsa", ("refined-products",), "discharge", "public-agencies",
@@ -643,7 +681,7 @@ G = {
         ("COBAQ", "caribbean", ("coke",), "load", "operator-reports",
          "https://compas.com.co/terminales/barranquilla/",
          "COMPAS (Compania de Puertos Asociados): 'Manejo de carbón y coque con cargue directo a buque. Manejo de carga general unitarizada (Paletizada, ensacada, acero). Manejo de carga de proyectos. Manejo de granel industrial, fertilizantes'", READ),
-        ("COBUN", "wcsa", ("coffee",), "load", "public-agencies",
+        ("COBUN", "wcsa", ("coffee", "sugar"), "load", "public-agencies",
          "https://www.supertransporte.gov.co/documentos/2026/Febrero/Puertos_25/BOLETIN_TRAFICO_ANUAL_Rev_DELEG_250226_ok.pdf",
          "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, 2025: 'Azúcar y preparados de azúcar y miel 232.102 19,7 259.999 20,0 305.945 21,6 12,0 17,7 Café excelso 111.328 9,5 171.563 13,2 206.782 14,6'", READ),
         ("COBUN", "wcsa", ("general",), "both", "wikipedia",
@@ -651,6 +689,10 @@ G = {
          "Wikipedia: 'accounting for nearly 60% of all Colombian sea imports and exports'", READ),
     ],
     "CRI": [
+        ("CRPUM", "cam-pacific", ("sugar",), "load", "public-agencies",
+         "https://www.cbp.gov/sites/default/files/2024-08/CF1400%20-%20Record%20of%20Vessel%20in%20Foreign%20Trade%20-%20Entrances.pdf",
+         "U.S. Customs and Border Protection, record of vessel entrances, August 2024: the Clipper Nassau, entered at Oakland on 27 July 2024, last foreign port 'PUNTA MORALES', "
+         "dock 'C & H SUGAR, CROCKETT'", READ),
         ("CRCAL", "cam-pacific", ("corn", "rice", "soymeal", "steel"), "discharge", "port-authorities",
          "https://incop.go.cr/wp-content/uploads/2024/09/SFC/CR-INCOP-Informe%20Factibilidad%20Puerto%20Caldera.pdf",
          "INCOP (Instituto Costarricense de Puertos del Pacifico), 2024: 'Caldera es el puerto de entrada para las importaciones destinadas a la alimentación humana. Los principales productos en esta categoría son el trigo y el arroz, complementados con maíz blanco y malta'", READ),
@@ -1030,6 +1072,9 @@ G = {
          "Wikipedia (zh): '青山發電廠主要以燒煤發電 [...] 建於海邊是方便經由海路運送煤炭'", READ),
     ],
     "HND": [
+        ("HNSLO", "cam-pacific", ("sugar",), "load", "trade-press",
+         "https://www.mundomaritimo.cl/noticias/en-honduras-puerto-san-lorenzo-movilizo-1400-millones-de-toneladas",
+         "MundoMaritimo, 10 May 2013: 'el puerto hondureño de San Lorenzo, en el Pacífico [...] Los productos enviados desde el sur fueron azúcar minerales y melaza y madera'", READ),
         ("HNPCR", "cam-caribbean", ("refined-products",), "discharge", "trade-press",
          "https://www.laprensa.hn/honduras/meta-recaudacion-aduanas-2025-honduras-FJ26949194",
          "La Prensa (Honduras), 2025: 'Alrededor del 41% de las importaciones que ingresan al país lo hacen por este puerto. Sobresalen productos como combustibles, maquinaria, textiles, prendas de vestir, alimentos y bebidas'", READ),
@@ -2034,6 +2079,9 @@ G = {
          "Luka Koper d.d. (Annual and sustainability report 2025), 2025: 'iron and steel products [...] lower handling of petroleum products [...] lower volumes of iron ore, while fertilisers, phos- phates and industrial salts' (the page names the cargo at this port and gives no direction)", READ),
     ],
     "SWE": [
+        ("SELLA", "baltic", ("iron-ore",), "load", "port-authorities",
+         "https://portlulea.com/om-lulea-hamn/",
+         "Port of Lulea, 2026: 'Sandskär Malmhamn är LKAB:s utlastningskaj för järnmalm. Här lastas årligen runt 5 miljoner ton malm ombord på fartyg och pråmar' (the buyers that load at Narvik, in Norway: TRANSIT of energy.py)", READ),
         ("SEKAN", "baltic", ("lpg",), "both", "port-authorities",
          "https://karlshamnshamn.se/en/pages/energy-port",
          "Port of Karlshamn: 'Our terminals manage a wide variety of products, including petroleum products, chemicals, LPG (liquefied petroleum gas), and vegetable oils' (the page names the cargo at this port and gives no direction)", READ),

@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import type { BenchmarkDefinition, Route } from '../../types';
 import { commodityMeta, countryName, sources } from '../../lib/data';
-import { editionText, editionYear, ladenSub, routeLineYear, routingSub, routingTitle } from '../../lib/provenance';
+import { editionText, editionYear, ladenSub, pageDateText, routeLineYear, routingSub, routingTitle } from '../../lib/provenance';
 import { select } from '../../lib/store';
 import { fmt, fig as fmtFig } from '../../lib/format';
 import { GROUP_LABEL, knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR, vesselById } from '../../lib/freight';
@@ -253,6 +253,7 @@ function DefinitionBlock({ d }: { d: BenchmarkDefinition }) {
                       {x.members.some((m) => !m.in) && x.covered != null && `. The atlas has ${x.members.filter((m) => m.in).length} of these ${x.members.length} routes, ${fmt(x.covered)}% of the weight`}
                       {x.note && `. ${x.note}`}
                     </div>
+                    {x.noteSrc && <div class="src-line">Source: <a href={x.noteSrc.url} target="_blank" rel="noopener">{x.noteSrc.name}</a> · {pageDateText({ read: x.noteSrc.read })}</div>}
                   </div>
                 ))
               : 'In no index or average'}
