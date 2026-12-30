@@ -55,13 +55,13 @@ MIN_TRAFFIC = 3.0  # vessels a day, both for the 28 and for the 365 days before 
 # February 2021, ten times in a week, would have been refused; a real move of that size is then checked by a person.)
 MAX_RATIO = 5.0
 EPOCH = date(1970, 1, 1)
-# status keys that feed several registry sources
-SOURCES_OF = {"customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
+# the registry sources that a status key feeds, where they are not the key itself; the FAO's two bulk files are read and recorded together
+SOURCES_OF = {"faostat": ["faostat", "faostat-rfb"], "customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
 # the workflow (.github/workflows/<id>.yml) that reads each registry source; every other source is entered by hand
 JOBS = {
     "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", "ecb-fx", "usda-fgis"],
     "update-portwatch": ["portwatch", "portwatch-port-traffic"],
-    "update-annual": ["usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "wna", "eurostat-comext", "census-trade-monthly"],
+    "update-annual": ["usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "faostat-rfb", "wna", "eurostat-comext", "census-trade-monthly"],
 }
 DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 

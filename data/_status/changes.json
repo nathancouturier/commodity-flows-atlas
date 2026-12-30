@@ -260,6 +260,7 @@
     "eia-intl",
     "baci",
     "faostat",
+    "faostat-rfb",
     "wna",
     "eurostat-comext",
     "census-trade-monthly"
@@ -279,6 +280,7 @@
    "ecb-fx": "2026-11||None|None|None",
    "eia-intl": "2026-11-19|2a79be689b8d|None|None|None",
    "eia-spot": "2026-12-22||None|None|None",
+   "faostat": "None||None|None|None",
    "faostat-wna": "None||None|None|None",
    "fred": "None||None|None|None",
    "nyfed": "2026-11||None|None|None",
@@ -287,7 +289,8 @@
    "usda-fgis": "2026-12-17||None|None|None",
    "usda-psd": "2027|cf152aaf2f58|None|None|None",
    "usgs-mcs": "2026|582a0aa231ae|None|696a75d5d4be0228872d3bf8|None",
-   "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx"
+   "wb-pink": "2026-11||None|None|https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
+   "wna": "None||None|None|None"
   }
  },
  "entries": [

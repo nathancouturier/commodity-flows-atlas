@@ -353,6 +353,14 @@ class Sources(unittest.TestCase):
         same = {"sources": {"customs-census": {"last_success": "2027-02-15T22:30:00Z", "data_to": "2026-10", "state": {"files": 23, "read": 0}}}}
         self.assertEqual(C.published(same, registry, C.published(later, registry, None)[1])[0], [])
 
+    def test_the_two_files_of_the_fao_are_told_in_one_line_that_names_both(self):
+        """The monthly job reads and records the FAO's two bulk files together: one status entry, two sources of the registry."""
+        registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
+        names = {s["id"]: s["name"] for s in registry}
+        _, prints = C.published({"sources": {"faostat": self.entry(None)}}, registry, None)
+        items, _ = C.published({"sources": {"faostat": self.entry(None, "new")}}, registry, prints)
+        self.assertEqual(C.lines_sources(items), [f"{names['faostat']} and {names['faostat-rfb']}: new release, checked on 22 Nov 2026"])
+
     def test_a_customs_reading_that_got_only_a_part_is_dated_by_the_run_that_read_it_not_by_the_last_success(self):
         registry = json.load(open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8"))
         for key, sid in (("customs-comext", "eurostat-comext"), ("customs-census", "census-trade-monthly")):

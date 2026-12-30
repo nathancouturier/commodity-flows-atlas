@@ -9,6 +9,7 @@ F5  the job reports a change when the files moved, or the date of the files alon
 F6  the uranium page: a page with no table says so in place of an IndexError, the table is read while there is one, and the data of the chart when there is a chart
 F7  each source by itself: the FAOSTAT files are read, and recorded, when the uranium page fails, and the other way round
 F8  the table that the builder makes of a reading of the uranium page: the source, the year, the date of the page and the day it was read stand with the figures
+F9  every file that the monthly job downloads is a source that the calendar of the About window gives to that job, never one read by hand
 
 No network: the download is a stub that writes a made zip and sets made headers, and the uranium page and its files are made texts. Every test is the same with and
 without GITHUB_ACTIONS and CI set.
@@ -575,6 +576,39 @@ with box.stub({self.HEADERS!r}):
         self.assertEqual((wna["consecutive_failures"], wna.get("last_error"), wna["data_to"]), (0, None, "2017"), "the last year of the table is in the record")
         self.assertEqual(json.loads(self.held("wna_uranium.json"))["rows"]["Kazakhstan"], [800, 900, 1000])
         self.assertEqual(self.status.failing(), {})
+
+
+class ReadByTheJob(JobSandbox):
+    """F9: the calendar of the tab "Data freshness" says "By hand" of each source of the registry that no job of the digest names (JOBS and SOURCES_OF of common/changes.py, written
+    into data/_status/changes.json). The files are those that the job asks for when it runs, not those that a table says it reads."""
+
+    def source_of(self, url):
+        """The registry entry of a file: the one that has its address, or whose text names the file or its host."""
+        host, name = url.split("/")[2], url.rsplit("/", 1)[1]
+        with open(os.path.join(ROOT, "data", "sources.json"), encoding="utf-8") as f:
+            found = [s["id"] for s in json.load(f) if s["url"] == url or name in s.get("access", "") or host in s.get("access", "")]
+        self.assertEqual(len(found), 1, f"{url}: one entry of the registry, not {found}")
+        return found[0]
+
+    def read_by_the_job(self, key):
+        """The sources of the files that the job downloads for its status entry ``key``: its own reading, with the script it starts run here on made publishers."""
+        self.asked.clear()
+        with mock.patch.object(self.UA, "run", lambda cmd, timeout, **kw: self.run_fetcher({}, *cmd[2:], page=CHART_PAGE, files=chart_files())):
+            self.UA.SOURCES[key](None)
+        return {self.source_of(url) for url in self.asked}
+
+    def test_f9_every_file_that_the_job_downloads_is_said_to_be_read_by_the_job(self):
+        from common import changes
+
+        with open(os.path.join(ROOT, "data", "_status", "changes.json"), encoding="utf-8") as f:
+            digest = next(j["sources"] for j in json.load(f)["jobs"] if j["id"] == "update-annual")
+        for key in ("faostat", "wna"):
+            read = self.read_by_the_job(key)
+            with self.subTest(key, table="SOURCES_OF"):
+                self.assertEqual(set(changes.SOURCES_OF.get(key, [key])), read)
+            for table, listed in (("JOBS", changes.JOBS["update-annual"]), ("data/_status/changes.json, rebuilt with pipeline/common/changes.py", digest)):
+                with self.subTest(key, table=table):
+                    self.assertEqual(read - set(listed), set(), "downloaded by the monthly job and called read by hand")
 
 
 if __name__ == "__main__":
