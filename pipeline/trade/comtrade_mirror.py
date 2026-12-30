@@ -6,8 +6,9 @@ caveats.py that rest on it. This module reads the cache and holds the pattern; i
 
 Why: CEPII BACI reconciles the two declarations of a flow into one figure, so a tonnage that one side declares twice enters the atlas and nothing in the file shows it. At
 UN Comtrade the two declarations stand side by side, and a declaration can be broken down by customs procedure. The case this was written for (read on 30 December 2026)
-is Morocco's dataset of 2024, the first of the country with a breakdown by procedure: its total (customsCode C00) is the sum of the clearances for home use (C01) and of
-inward processing (C06), and the two hold nearly the same tonnes of sulphur, and of ammonia, from the same sellers.
+is Morocco's dataset of 2024, the first of the country with a breakdown by procedure: its total (customsCode C00) is the sum of two procedures that hold nearly the same
+tonnes with the same partners, for imports the clearances for home use (C01) and inward processing (C06: sulphur, ammonia), for exports outright exportation (C03) and
+inward processing again (C06: what is made from goods imported under it, phosphate fertilisers, phosphoric acid, sugar).
 
 The pattern (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with the thresholds below):
   1. the tonnage of one cargo of one country in the customs file is at least RISE times that of the year before, and FLOOR_KT kt above it;
@@ -18,10 +19,10 @@ The pattern (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with th
      again (Hungary's exports of refined products of 2024: 1,034 kt under C03, its sales outside the Union, and 995 kt under C20, its sales to other members).
 
 The cache holds sums only, in thousand tonnes (net weight): for each year read, a row for each cargo that rises in the customs file, or that stands twice under two
-procedures (`cases`), and the partners of the cargoes whose warning is on the pages (`partners_of`). Each side is read under the same codes, those of the edition of the
-Harmonized System in which the country declares: a heading a little wider than the atlas's group (1005 holds seed corn, 0901 roasted coffee) is as wide for the seller as for
-the buyer, and only their ratio is used. UN Comtrade's page on re-dissemination asks no permission for the publication of limited amounts of its data, with the credit
-"Source: UN Comtrade.".
+procedures (`cases`), and for the cargoes whose warning is on the pages their partners (`partners_of`) and their value by procedure (`values_of`, million USD). Each side
+is read under the same codes, those of the edition of the Harmonized System in which the country declares: a heading a little wider than the atlas's group (1005 holds seed
+corn, 0901 roasted coffee) is as wide for the seller as for the buyer, and only their ratio is used. UN Comtrade's page on re-dissemination asks no permission for the
+publication of limited amounts of its data, with the credit "Source: UN Comtrade.".
 """
 import json
 import os
@@ -64,8 +65,14 @@ NOT_READ = {
     "rare-earths": "a small trade: no country's tonnage rises by the floor of the check in the years read",
 }
 
-# the importers' cargoes whose warning is on the pages (caveats.py): read by partner and by procedure too
-REVIEWED = {"MAR": ("sulphur", "ammonia")}
+# the cargoes whose warning is on the pages (caveats.py), {country: {side: groups}}: read by partner and by procedure too
+REVIEWED = {"MAR": {"imports": ("sulphur", "ammonia"),
+                    "exports": ("dap", "monoammonium-phosphate", "superphosphates", "phosphoric-acid", "npk-two-nutrient", "sugar")}}
+
+
+def reviewed():
+    """The cargoes of REVIEWED one by one, in its order: [(side, country, group)], the keys of `cases`."""
+    return [(side, c, g) for c, sides in REVIEWED.items() for side, groups in sides.items() for g in groups]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the pattern
@@ -113,6 +120,15 @@ def cases(block):
     return {tuple(r[:3]): dict(zip(block["columns"], r)) for r in block["cases"]}
 
 
-def partners_of(block, c, g):
+def _reviewed(block, part, side, c, g):
+    return ((block[part].get(c) or {}).get(side) or {}).get(g) or {}
+
+
+def partners_of(block, side, c, g):
     """The partners of a reviewed cargo of a year of the cache, in its order: {partner: {column: value}}; {} for a cargo that was not reviewed."""
-    return {r[0]: dict(zip(block["detailColumns"], r)) for r in (block["detail"].get(c) or {}).get(g) or []}
+    return {r[0]: dict(zip(block["detailColumns"], r)) for r in _reviewed(block, "detail", side, c, g)}
+
+
+def values_of(block, side, c, g):
+    """The declared value of a reviewed cargo by customs procedure, million USD: {"C03": 2073.5, "C06": 2048.3}; {} for a cargo that was not reviewed."""
+    return _reviewed(block, "values", side, c, g)

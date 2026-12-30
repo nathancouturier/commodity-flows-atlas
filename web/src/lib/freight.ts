@@ -15,7 +15,7 @@ import { GROUP_LABEL, LANE_GROUPS } from './laneGroups';
 export { GROUP_LABEL, LANE_GROUPS };
 
 // the lookup of a caveat is in a file with no import, so the tests read the same one
-export { beyondWarning, caveatFor, caveatText } from './caveats';
+export { beyondWarning, caveatFor, caveatText, onceText, pairLabel, pairSaid } from './caveats';
 
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';
@@ -176,10 +176,10 @@ export function decodePairs(file: PairsFile): Pair[] {
   });
 }
 
-/** Caveats that name this origin and group but no destination (the origin's own reporting gap), for an origin with nothing recorded. */
+/** Caveats that name this origin and group but no destination (the origin's own reporting gap), for an origin with nothing recorded. One on a cargo counted twice is about its pairs. */
 export function originCaveats(file: CaveatsFile | null, groups: string[], o: string): { id: string; entry: CaveatEntry }[] {
   return Object.entries(file ?? {})
-    .filter(([, e]) => e.o === o && e.d == null && e.group != null && groups.includes(e.group))
+    .filter(([, e]) => e.o === o && e.d == null && !e.pairs && e.group != null && groups.includes(e.group))
     .map(([id, entry]) => ({ id, entry }));
 }
 

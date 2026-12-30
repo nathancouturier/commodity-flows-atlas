@@ -758,8 +758,8 @@ function Notes({ pair, pf, lane, caveats, est }: { pair: Pair; pf: PairsFile; la
   const cav = lane?.caveat && caveats?.[lane.caveat] ? caveats[lane.caveat] : pair.caveat ? caveatFor(caveats, pair.group, pair.o, pair.d)?.entry : undefined;
   // the lane's note, or the pairs file's for a pair that has no lane
   const note = lane?.flow.n ?? pf.notes?.[`${pair.o}-${pair.d}`];
-  // a warning on the importer's whole cargo: here the sentence on this pair, with which its note opens
-  const warning = cav && caveatText(cav, pair.o);
+  // a warning on a country's whole cargo: here the sentence on this pair, with which its note opens
+  const warning = cav && caveatText(cav, pair.o, pair.d);
   const more = beyondWarning(note, warning);
   return (
     <>

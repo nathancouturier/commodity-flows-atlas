@@ -4,22 +4,22 @@
  * The key figures open the text and scroll with it. The first part is drawn in one go, once what stands in it has arrived.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { CaveatEntry, CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry } from '../../types';
+import type { CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry } from '../../types';
 import { catalogueSettled, loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
-import { GROUP_LABEL, LANE_GROUPS, caveatFor, caveatText, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, vesselName, type Pair } from '../../lib/freight';
+import { GROUP_LABEL, LANE_GROUPS, caveatFor, caveatText, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, onceText, pairLabel, vesselName, type Pair } from '../../lib/freight';
 import { flyToCountry } from '../../map/controller';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { commodity, select, year } from '../../lib/store';
-import { Section, Placeholder, Skeleton, SourcesLine, SourceLine, Kpi, RowBtn, AlertBanners, EstMark, FoldNote, ModeBadge, TrendLine, shortSource, useAlerts, CONV_TITLE } from '../ui';
+import { Section, Placeholder, Skeleton, SourcesLine, SourceLine, Kpi, RowBtn, AlertBanners, EstMark, ModeBadge, TrendLine, shortSource, useAlerts, CONV_TITLE } from '../ui';
 import { CompanyRows, companiesOf, linkedCompany, loadAllCompanies } from '../Companies';
 import { passagesText } from '../LaneTable';
 import { EventList } from '../EventList';
 import { publisher, useFreightCatalogue, useLoaded } from './shared';
 import { InfraList } from './InfraList';
 import { joinRowNotes } from './rowNote';
-import { BalanceBlock, BasketBlock, EuLink, FoldSection, FreightBlock, GapNotes, OperatorsBlock, entryAt, entryTrend, entryTrendTitle, unrecorded } from './CountryBlocks';
+import { BalanceBlock, BasketBlock, EuLink, FoldSection, FreightBlock, GapNotes, OperatorsBlock, TwiceNote, entryAt, entryTrend, entryTrendTitle, unrecorded } from './CountryBlocks';
 import '../../styles/lane-table.css';
 import '../../styles/tables-by-year.css';
 
@@ -74,6 +74,9 @@ function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: b
           usd ? (val === vol ? `${fmt(e.usd)} bn USD` : `${fmt(e.usd)} bn USD (${val})`) : null,
           val && val !== vol ? `volume ${vol}` : vol,
           props.rp && e.rp != null ? `${fmt(e.rp)} years of ${e.rpY} production` : null,
+          e.basis || null,
+          // a cargo that the customs file probably holds twice in the latest year: the note above the lists says why
+          x.past ? null : onceText(e.once),
         ]
           .filter(Boolean)
           .join(' · ');
@@ -108,10 +111,7 @@ function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: b
                 {x.share != null && <small>{pct(x.share, (x.v ?? 0) > 0)} of world</small>}
               </span>
               {/* the line's detail has the width of the row under the name, not the narrow column beside the trend and value */}
-              <span class="bar-sub cp-line-sub">
-                {sub}
-                {e.basis ? ` · ${e.basis}` : ''}
-              </span>
+              <span class="bar-sub cp-line-sub">{sub}</span>
             </button>
             {note && <RowNote text={note} />}
           </div>
@@ -207,13 +207,10 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
   const totals = new Map<string, number>();
   for (const r of mine) totals.set(r.group, (totals.get(r.group) ?? 0) + whole(r));
   const caveatOf = (r: Pair) => (r.caveat ? caveatFor(props.caveats, r.group, r.o, r.d)?.entry : undefined);
-  // a warning on the importer's whole cargo stands once, above its suppliers; under a customer it is the sentence on that pair
-  const cargo = side === 'd' ? [...new Set(mine.map(caveatOf).filter((e): e is CaveatEntry => !!e && e.o == null))] : [];
   const shown = all ? mine : mine.slice(0, PARTNER_ROWS);
   const k = commodity.value;
   return (
     <Section title={props.title} aside={<span class="muted num">{commodityMeta(k ?? '')?.name ?? k} · {props.src.y}</span>}>
-      {cargo.map((e) => <FoldNote key={e.text} class="table-caveat" text={e.text} style={{ margin: '0 0 6px' }} />)}
       <div class="pt-list">
         {shown.map((r, i) => {
           const partner = side === 'd' ? r.o : r.d;
@@ -223,10 +220,21 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
           const mt = whole(r) / 1000;
           const seaShare = r.restKt > 0 ? r.kt / whole(r) : undefined;
           const cav = caveatOf(r);
-          const once = cav && cargo.includes(cav) ? cav.pairs?.[r.o]?.once : undefined;
+          // a pair of a cargo that one of the two countries declares twice has a few words on its row: its lane has the sentence
+          const twice = pairLabel(cav, r.o, r.d);
           const lane = r.lane ? `${r.group}:${r.o}-${r.d}` : null;
           const open = lane ? () => select({ kind: 'lane', id: lane }) : isCountry(partner) ? () => select({ kind: 'country', id: partner }) : undefined;
           const passages = passagesText(r.via, r.viaAltLists);
+          const said = [
+            props.twoGroups ? (GROUP_LABEL[r.group] ?? r.group) : null,
+            twice ?? null,
+            seaShare != null ? `${pct(seaShare, true)} by sea` : null,
+            r.cls ? `${vesselName(r.cls)} (typical)` : null,
+            r.nm ? `${r.nm.toLocaleString('en-US')} nm` : r.kind === 'sea' || r.kind === 'transit' ? 'no route modelled' : null,
+            passages || null,
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
             <div key={`${r.group}:${r.o}-${r.d}`}>
               <RowBtn
@@ -235,17 +243,8 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
                 sub={
                   <>
                     <ModeBadge mode={seaShare != null ? 'mixed' : r.kind === 'transit' ? 'sea' : r.kind} via={via ?? undefined} seaShare={seaShare} />
-                    {r.kind === 'transit' && <span class="mode-via"> via {via ?? 'a foreign port'}</span>}{' '}
-                    {[
-                      props.twoGroups ? (GROUP_LABEL[r.group] ?? r.group) : null,
-                      once != null ? `probably counted twice: ${fmt(once)} Mt counted once` : null,
-                      seaShare != null ? `${pct(seaShare, true)} by sea` : null,
-                      r.cls ? `${vesselName(r.cls)} (typical)` : null,
-                      r.nm ? `${r.nm.toLocaleString('en-US')} nm` : r.kind === 'sea' || r.kind === 'transit' ? 'no route modelled' : null,
-                      passages || null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {r.kind === 'transit' && <span class="mode-via"> via {via ?? 'a foreign port'} ·</span>}{' '}
+                    {said}
                     {r.est && <EstMark />}
                   </>
                 }
@@ -253,7 +252,7 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
                 tip={lane ? 'Open this lane' : isCountry(partner) ? `Open ${countryName(partner)}` : undefined}
                 onClick={open}
               />
-              {cav && !cargo.includes(cav) && <RowNote text={caveatText(cav, r.o)} />}
+              {cav && !twice && <RowNote text={caveatText(cav, r.o, r.d)} />}
             </div>
           );
         })}
@@ -396,7 +395,7 @@ export default function CountryView({ id }: { id: string }) {
             value={`${fmt(topExp.usd)} bn USD`}
             sub={`${topExp.label ?? commodityMeta(topExp.k)?.name ?? topExp.k} · of the atlas's commodities · ${shortSource(topExp.usdS ?? topExp.s)} ${topExp.usdY ?? topExp.y}`}
             title={`The largest export among the atlas's commodities, by customs value (${sourceLabel(topExp.usdS ?? topExp.s)} · ${topExp.usdY ?? topExp.y})`}
-            note={missNote ?? topExp.warn}
+            note={missNote ?? topExp.warn ?? (topExp.once?.usd != null ? `Probably counted twice: ${fmt(topExp.once.usd)} bn USD counted once` : undefined)}
             s={topExp.usdS ?? topExp.s}
             y={topExp.usdY ?? topExp.y}
           />
@@ -445,6 +444,7 @@ export default function CountryView({ id }: { id: string }) {
       <div class="panel-scroll" ref={text}>
         {kpis}
         <AlertBanners country={id} />
+        {p && <TwiceNote key={`twice-${id}`} p={p} />}
         {partners && <PartnerTables key={id} id={id} {...partners} />}
         {p === null ? (
           <Placeholder>The atlas has no data for this code.</Placeholder>

@@ -757,11 +757,11 @@ def _mt(v):
     return K._mt(v)
 
 
-def hist_note(flags, years, volume=(), twice=()):
+def hist_note(flags, years, volume=(), twice=None):
     """Compatibility text of the chart note (the site shows `histNote` until it reads `histFlags`). volume: the years whose tonnage is
-    estimated from a volume (rule 10 of clean.py), not from the declared value; twice: the years marked "check" whose tonnage is probably
-    counted twice (check K15), the others being compared with USDA PSD (check K2)."""
-    by = defaultdict(list)
+    estimated from a volume (rule 10 of clean.py), not from the declared value; twice: {a year marked "check" by check K15: what its tonnage
+    probably is, "counted twice" or "too high"}, the other years marked "check" being compared with USDA PSD (check K2)."""
+    by, twice = defaultdict(list), twice or {}
     for y, f in sorted(flags.items()):
         by[f].append(y)
     parts = []
@@ -776,8 +776,9 @@ def hist_note(flags, years, volume=(), twice=()):
         parts.append("not shown for " + ", ".join(by["suspect"]) + " (unit value at odds with the neighbouring years)")
     if [y for y in by.get("check", []) if y not in twice]:
         parts.append("checked against USDA PSD for " + ", ".join(y for y in by["check"] if y not in twice) + " (see the notes)")
-    if [y for y in by.get("check", []) if y in twice]:
-        parts.append("probably counted twice in " + ", ".join(y for y in by["check"] if y in twice) + " (see the notes)")
+    for what in CV.SAID.values():
+        if [y for y in by.get("check", []) if twice.get(y) == what]:
+            parts.append(f"probably {what} in " + ", ".join(y for y in by["check"] if twice.get(y) == what) + " (see the notes)")
     if not parts:
         return None
     s = "; ".join(parts)
@@ -1046,8 +1047,8 @@ def main():
                     if str(y) not in flags or flags[str(y)] == "kept":
                         flags[str(y)] = "check"
                     notes[str(y)] = (notes[str(y)] + ". " if str(y) in notes else "") + f["text"]
-            again = {str(y): twice[(group, o, d, y)][1] for y in years if (group, o, d, y) in twice}
-            for y, words in again.items():
+            again = {str(y): twice[(group, o, d, y)][1:] for y in years if (group, o, d, y) in twice}
+            for y, (words, _) in again.items():
                 if y not in flags or flags[y] == "kept":
                     flags[y] = "check"
                 notes[y] = (notes[y] + ". " if y in notes else "") + words
@@ -1124,7 +1125,7 @@ def main():
             elif r_latest is not None and r_latest.split == "sea":
                 lane["histAll"] = True  # the history is the pair in all modes: the lane's own tonnage is its share by sea
             hn = hist_note({k: v for k, v in flags.items() if v != "kept" and not (first and int(k) < first[0])}, years,
-                           {str(y) for y, x in zip(years, series) if x is not None and x.flag == "est-volume"}, again)
+                           {str(y) for y, x in zip(years, series) if x is not None and x.flag == "est-volume"}, {y: what for y, (_, what) in again.items()})
             if first:
                 hn = first[1] + (". " + hn if hn else "")
             if hn:

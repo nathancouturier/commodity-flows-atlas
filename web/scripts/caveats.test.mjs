@@ -1,17 +1,16 @@
 /**
  * The caveats of data/freight/caveats.json on the site (src/lib/caveats.ts): which one applies to a pair, by the rule with which the builders tag the lanes and the pairs, what it
- * says under one seller, and what the pages say of a cargo that its importer declares twice (kind "counted-twice", check K15 of pipeline/trade/checks.py): the tables of the
- * commodity, the profile of the importer and of its sellers, the lanes. The figures of its texts are those the pages print.
+ * says of one pair, and what the pages say of a cargo that a country probably declares twice, among its imports or its exports (kind "counted-twice", check K15 of
+ * pipeline/trade/checks.py): the tables of the commodity, the profile of the country and of its partners, the lanes. The figures of its texts are those the pages print.
  * `node --test web/scripts/caveats.test.mjs`.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { beyondWarning, caveatFor, caveatText } from '../src/lib/caveats.ts';
+import { beyondWarning, caveatFor, caveatPair, caveatText, onceText, pairLabel, pairSaid } from '../src/lib/caveats.ts';
 import { allTables, pageTables } from '../src/lib/commodityTables.ts';
 import { fmt } from '../src/lib/figureText.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
-import { pieces } from '../src/lib/notesOnce.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
@@ -21,10 +20,12 @@ const MADE = {
   origin: { kind: 'unrecorded', text: 'origin', group: 'sulphur', o: 'AAA', d: null },
   cargo: { kind: 'counted-twice', text: 'cargo', group: 'sulphur', o: null, d: 'MMM', y: 2024, pairs: { AAA: { n: 'from A', v: 2, once: 1 }, BBB: { n: 'from B' } } },
   pair: { kind: 'unrecorded', text: 'pair', group: 'sulphur', o: 'BBB', d: 'MMM' },
+  exports: { kind: 'counted-twice', text: 'exports', group: 'dap', o: 'MMM', d: null, y: 2024, pairs: { AAA: { n: 'to A', v: 2, once: 1 }, BBB: { n: 'to B' }, CCC: { n: 'to C', v: 1.3, once: 1, raised: true } } },
+  seller: { kind: 'unrecorded', text: 'seller', group: 'dap', o: 'MMM', d: null },
 };
 const idFor = (file, ...pair) => caveatFor(file, ...pair)?.id ?? null;
 
-test('an entry for the pair wins over one for the cargo of its importer, which wins over one for the origin, in any order of the file', () => {
+test('an entry for the pair wins over one for the cargo of a country that names the partner, which wins over one for the origin, in any order of the file', () => {
   for (const file of [MADE, Object.fromEntries(Object.entries(MADE).reverse())]) {
     assert.equal(idFor(file, 'sulphur', 'BBB', 'MMM'), 'pair');
     assert.equal(idFor(file, 'sulphur', 'AAA', 'MMM'), 'cargo');
@@ -32,15 +33,38 @@ test('an entry for the pair wins over one for the cargo of its importer, which w
     assert.equal(idFor(file, 'sulphur', 'CCC', 'MMM'), null, 'a seller that the entry does not name');
     assert.equal(idFor(file, 'ammonia', 'AAA', 'MMM'), null, 'another cargo');
     assert.equal(idFor(file, 'sulphur', 'MMM', 'AAA'), null, 'the other way round');
+    assert.equal(idFor(file, 'dap', 'MMM', 'AAA'), 'exports', 'the cargo of an exporter names its buyers');
+    assert.equal(idFor(file, 'dap', 'MMM', 'DDD'), 'seller', 'a buyer that it does not name');
+    assert.equal(idFor(file, 'dap', 'AAA', 'MMM'), null, 'the other way round');
   }
   assert.equal(caveatFor(null, 'sulphur', 'AAA', 'MMM'), null);
 });
 
-test('under one seller an entry about a cargo says its sentence on that pair, any other entry its text', () => {
-  assert.equal(caveatText(MADE.cargo, 'AAA'), 'from A');
-  assert.equal(caveatText(MADE.cargo, 'CCC'), 'cargo');
-  assert.equal(caveatText(MADE.origin, 'AAA'), 'origin');
-  assert.equal(caveatText(MADE.pair, 'BBB'), 'pair');
+test('of one pair, an entry about a cargo says its sentence on that pair, any other entry its text', () => {
+  assert.equal(caveatText(MADE.cargo, 'AAA', 'MMM'), 'from A');
+  assert.equal(caveatText(MADE.exports, 'MMM', 'BBB'), 'to B');
+  assert.equal(caveatText(MADE.cargo, 'CCC', 'MMM'), 'cargo');
+  assert.equal(caveatText(MADE.origin, 'AAA', 'CCC'), 'origin');
+  assert.equal(caveatText(MADE.pair, 'BBB', 'MMM'), 'pair');
+  assert.equal(caveatPair(MADE.exports, 'MMM', 'AAA').once, 1);
+  assert.equal(caveatPair(MADE.pair, 'BBB', 'MMM'), undefined);
+  assert.equal(caveatPair(null, 'BBB', 'MMM'), undefined);
+});
+
+test('a pair is "counted twice" or "too high" in a few words, or its figure is the declaration of the partner; a pair without such an entry has none', () => {
+  assert.deepEqual([['AAA', 'MMM'], ['BBB', 'MMM'], ['CCC', 'MMM']].map((p) => pairSaid(MADE.cargo, ...p)), ['counted twice', undefined, undefined]);
+  assert.deepEqual(['AAA', 'BBB', 'CCC'].map((d) => pairSaid(MADE.exports, 'MMM', d)), ['counted twice', undefined, 'too high']);
+  assert.deepEqual(['AAA', 'BBB', 'CCC', 'DDD'].map((d) => pairLabel(MADE.exports, 'MMM', d)), ['probably counted twice: 1 Mt counted once', "matches the buyer's own declaration", 'probably too high: 1 Mt counted once', undefined]);
+  assert.equal(pairLabel(MADE.cargo, 'BBB', 'MMM'), "matches the seller's own declaration");
+  assert.equal(pairLabel(MADE.origin, 'AAA', 'CCC'), undefined);
+  assert.equal(pairLabel(null, 'AAA', 'CCC'), undefined);
+});
+
+test('a line of a country says what its cargo is once counted once: the tonnage and the value, the value alone, or a part', () => {
+  assert.equal(onceText({ v: 8.29, usd: 0.916 }), 'probably counted twice: 8.29 Mt, 0.92 bn USD counted once');
+  assert.equal(onceText({ v: 3.764, usd: 1.97, part: true }), 'probably counted twice in part: 3.76 Mt, 1.97 bn USD counted once');
+  assert.equal(onceText({ usd: 0.441 }), 'value probably counted twice: 0.44 bn USD counted once');
+  assert.equal(onceText(undefined), null);
 });
 
 test('a note that opens with the warning printed above it says only the rest', () => {
@@ -50,7 +74,7 @@ test('a note that opens with the warning printed above it says only the rest', (
   assert.equal(beyondWarning('Another note', undefined), 'Another note');
   assert.equal(beyondWarning(undefined, 'Counted twice'), undefined);
   // the answer of the Route finder reads both
-  assert.match(src('components/RouteFinder.tsx'), /const warning = cav && caveatText\(cav, pair\.o\);\s+const more = beyondWarning\(note, warning\);/);
+  assert.match(src('components/RouteFinder.tsx'), /const warning = cav && caveatText\(cav, pair\.o, pair\.d\);\s+const more = beyondWarning\(note, warning\);/);
 });
 
 // ---------------------------------------------------------------- the files of the atlas
@@ -78,87 +102,179 @@ test('the site finds the caveat that the builders tagged, on every lane and on e
 // ---------------------------------------------------------------- a cargo counted twice, on the pages
 const TWICE = Object.entries(caveats).filter(([, e]) => e.kind === 'counted-twice');
 const HELD = /UN Comtrade|Office des Changes|OCP S\.A\./;
+/** A tonnage as the texts of the builders print it (`mt` in pipeline/trade/caveats.py): three significant digits. */
+const mt = (v) => String(Number(v.toPrecision(3)));
+/** The sentences of a text, without the full stop that ends all but the last ("OCP S.A., the phosphate company" has none). */
+const sentences = (t) => t.split(/\. (?=[A-Z])/);
 const names = Object.fromEntries(data('countries/index.json').map((c) => [c.c, c.name.replace(/^The /, 'the ')]));
 const profile = (c) => data(`countries/profiles/${c}.json`);
-/** The page of a group with its two customs tables: a page whose main group it is, or the extra tables of another ("ammonia-imports" of the nitrogen page). */
-function pageOf(group) {
-  for (const { id } of data('commodities/index.json')) {
-    if (!LANE_GROUPS[id]?.includes(group)) continue;
-    const tables = Object.fromEntries(allTables(pageTables(data(`commodities/${id}.json`), id)).map((t) => [t.key, t.data]));
-    const [x, m] = tables[`${group}-imports`] ? [`${group}-exports`, `${group}-imports`] : ['exports', 'imports'];
-    return { id, exports: tables[x], imports: tables[m], keys: [x, m], flows: data(`commodities/${id}.json`).flows ?? [] };
-  }
-  return null;
+const has = (t, what) => (t ?? '').includes(what);
+/** The words of a cargo before "exports" or "imports", and in the note of a country page. */
+const NOUN = {
+  sulphur: 'sulphur', ammonia: 'ammonia', dap: 'DAP', 'monoammonium-phosphate': 'MAP', superphosphates: 'superphosphate', 'phosphoric-acid': 'phosphoric acid', 'npk-two-nutrient': 'two-nutrient compound fertiliser', sugar: 'sugar',
+};
+/** The side of the country and that of its partners, for an entry on its exports or on its imports. */
+const sidesOf = (e) => (e.o ? { iso: e.o, side: 'exports', other: 'imports', who: 'buyers', pair: (p) => [e.o, p] } : { iso: e.d, side: 'imports', other: 'exports', who: 'sellers', pair: (p) => [p, e.d] });
+/** The page of a cargo, with the table that has the text of the entry (`mine`) and the one that has the text on the other side (`theirs`). */
+function pageOf(e) {
+  const id = data('commodities/index.json').map((c) => c.id).find((k) => LANE_GROUPS[k]?.includes(e.group));
+  const file = data(`commodities/${id}.json`);
+  const tables = allTables(pageTables(file, id));
+  return { id, file, tables, mine: tables.filter((t) => t.data.caveat === e.text), theirs: tables.filter((t) => t.data.caveat === e.partners) };
 }
 
-test("Morocco's imports of sulphur and of ammonia are the two cargoes that the atlas shows as counted twice in 2024", () => {
+test('the atlas shows eight cargoes of Morocco as counted twice in 2024, six that it exports and two that it imports', () => {
   // the reading of UN Comtrade is about one year: a customs file of another latest year has no such entry until it is read again (docs/UPDATING.md)
   if (data('freight/lanes/sulphur.json').y !== 2024) return;
   assert.deepEqual(TWICE.map(([id, e]) => [id, e.group, e.o, e.d, e.y, e.check]).sort(), [
     ['double-ammonia-mar', 'ammonia', null, 'MAR', 2024, 'K15'],
+    ['double-dap-mar', 'dap', 'MAR', null, 2024, 'K15'],
+    ['double-monoammonium-phosphate-mar', 'monoammonium-phosphate', 'MAR', null, 2024, 'K15'],
+    ['double-npk-two-nutrient-mar', 'npk-two-nutrient', 'MAR', null, 2024, 'K15'],
+    ['double-phosphoric-acid-mar', 'phosphoric-acid', 'MAR', null, 2024, 'K15'],
+    ['double-sugar-mar', 'sugar', 'MAR', null, 2024, 'K15'],
     ['double-sulphur-mar', 'sulphur', null, 'MAR', 2024, 'K15'],
+    ['double-superphosphates-mar', 'superphosphates', 'MAR', null, 2024, 'K15'],
   ]);
 });
 
 for (const [id, e] of TWICE) {
-  const page = pageOf(e.group);
-  const [first, ...rest] = pieces(e.text).map((p) => p.text);
+  const page = pageOf(e);
+  const { iso, side, other, who, pair } = sidesOf(e);
+  const [first, once, partners] = sentences(e.text);
+  const how = e.sum.v < 1.5 * e.sum.once ? ' in part' : '';
 
-  test(`${id}: the text says in its first sentence that the tonnage is probably counted twice, with the figures that the page prints, then gives the sellers' and their source`, () => {
-    const h = data(`commodities/history/${page.id}.json`).t[page.keys[1]];
-    const mine = (y) => h.c[e.d][h.years.indexOf(y)];
-    assert.match(first, new RegExp(`^${names[e.d]}'s? \\S+ imports of ${e.y} are probably counted twice: `));
-    const row = page.imports.rows.find((r) => r.c === e.d);
-    assert.equal(mine(e.y), row.v, 'the history of the table ends with its row');
-    assert.ok(first.includes(`: ${fmt(row.v)} ${page.imports.u} here, against ${fmt(mine(e.y - 1))} ${page.imports.u} in ${e.y - 1} (CEPII BACI)`), `${first} | ${fmt(row.v)} | ${fmt(mine(e.y - 1))}`);
+  test(`${id}: the text says that the tonnage is probably counted twice, then gives it counted once and the figures of the ${who}, with their source`, () => {
+    assert.equal(!!e.sum.part, !!how, 'the file holds the whole cargo twice, or a part of it');
+    const said = new RegExp(`^${names[iso]}'s? ${NOUN[e.group]} ${side} of ${e.y} are probably counted twice${how}: ([\\d.]+) Mt here(?:, against ([\\d.]+) Mt in ${e.y - 1})? \\(CEPII BACI\\)$`).exec(first);
+    assert.ok(said, first);
+    assert.deepEqual([said[1], said[1]], [fmt(e.sum.v), mt(e.sum.v)], 'the figure that the page prints');
     assert.doesNotMatch(first, HELD, 'the first sentence is whole without the sources that a file or a static page leaves out');
-    assert.match(rest.join('. '), /the sellers declare [\d.]+ Mt and .+ [\d.]+ Mt: .+ [\d.]+ against [\d.]+ Mt.*\(source: UN Comtrade, read on \d{1,2} [A-Z][a-z]+ \d{4}\)/);
+    assert.ok(once.startsWith(`Counted once, they are ${mt(e.sum.once)} Mt in ${names[iso]}'s declaration to UN Comtrade`), once);
+    assert.ok(partners.startsWith(`On the ${e.sum.n} pairs that both sides declare, the ${who} declare ${mt(e.sum.theirs)} Mt and ${names[iso]} ${mt(e.sum.own)} Mt`), partners);
+    assert.match(partners, /\(source: UN Comtrade, read on \d{1,2} [A-Z][a-z]+ \d{4}\)$/);
+    // why it is said: on these pairs the partners declare well under what the country does
+    assert.ok(e.sum.own > 1.6 * e.sum.theirs, `${e.sum.own} against ${e.sum.theirs}`);
+    for (const x of sentences(e.text)) if (/\d Mt/.test(x) && x !== first) assert.match(x, HELD, 'a figure of another source stands in a sentence that names it');
   });
 
-  test(`${id}: the table of importers carries the text, that of exporters its own, each for the year ${e.y}`, () => {
-    assert.equal(page.imports.caveat, e.text);
-    assert.equal(page.exports.caveat, e.exporters);
-    for (const t of [page.imports, page.exports]) {
-      assert.equal(t.y, e.y);
-      assert.deepEqual(t.caveatYears, [e.y], 'the other years of the table do not have the warning');
-      assert.equal(t.caveatShort, undefined, 'a short form would put the warning on the line of every country (caveat_concerns in build_profiles.py)');
-    }
-    assert.doesNotMatch(pieces(e.exporters)[0].text, HELD);
-  });
+  if (e.group === 'sugar')
+    test(`${id}: the tables of the page are USDA's and carry nothing; the total of the lanes does`, () => {
+      assert.deepEqual([page.mine.length, page.theirs.length], [0, 0]);
+      for (const t of page.tables.filter((x) => ['exports', 'imports'].includes(x.key))) assert.equal(t.data.s, 'usda-psd');
+      assert.ok(has(data(`freight/lanes/${e.group}.json`).yearNotes?.[e.y], e.short));
+    });
+  else
+    test(`${id}: the table of ${side} carries the text, that of ${other} its own, each for the year ${e.y}`, () => {
+      assert.deepEqual([page.mine.length, page.theirs.length], [1, 1]);
+      const [mine, theirs] = [page.mine[0], page.theirs[0]];
+      assert.ok(mine.key.endsWith(side) && theirs.key.endsWith(other), `${mine.key} ${theirs.key}`);
+      const row = mine.data.rows.find((r) => r.c === iso);
+      assert.equal(row.v, e.sum.v, 'the warning stands under the figure that it is about');
+      const h = data(`commodities/history/${page.id}.json`).t[mine.key];
+      const before = h.c[iso][h.years.indexOf(e.y - 1)];
+      const said = /against ([\d.]+) Mt in /.exec(first)?.[1];
+      assert.equal(said, row.v >= 1.5 * before ? fmt(before) : undefined, `${e.y - 1}: ${before}`);
+      for (const t of [mine.data, theirs.data]) {
+        assert.equal(t.y, e.y);
+        assert.equal(t.s, 'baci');
+        assert.deepEqual(t.caveatYears, [e.y], 'the other years of the table do not have the warning');
+        assert.equal(t.caveatShort, undefined, 'a short form would put the warning on the line of every country (caveat_concerns in build_profiles.py)');
+      }
+      assert.doesNotMatch(sentences(e.partners)[0], HELD);
+      assert.ok(has(data(`freight/lanes/${e.group}.json`).yearNotes?.[e.y], e.short), 'the total of the lanes');
+    });
 
-  test(`${id}: each seller counted twice says so on its row of the table and on the lanes, and a seller whose figure is its own declaration does not`, () => {
-    const lanes = data(`freight/lanes/${e.group}.json`).lanes.filter((l) => l.d === e.d);
+  test(`${id}: each partner whose figure is too high says so on its row of the table and on the lanes, and one whose figure is its own declaration does not`, () => {
+    const lanes = data(`freight/lanes/${e.group}.json`).lanes;
     let marked = 0;
-    for (const [o, p] of Object.entries(e.pairs)) {
-      const row = page.exports.rows.find((r) => r.c === o);
-      const lane = lanes.find((l) => l.o === o);
+    for (const [c, p] of Object.entries(e.pairs)) {
+      const [o, d] = pair(c);
+      const row = page.theirs[0]?.data.rows.find((r) => r.c === c);
+      const lane = lanes.find((l) => l.o === o && l.d === d);
       const again = p.v !== undefined;
-      if (row) assert.equal((row.n ?? '').includes(p.n), again, `${o}: row`);
+      const word = p.raised ? 'too high' : 'counted twice';
+      const opening = p.n.split(' (CEPII BACI). ')[0];
+      if (row) assert.equal(has(row.n, `${opening} (CEPII BACI). Counted once, they are `), again, `${c}: row`);
       if (lane) {
         assert.equal(lane.caveat, id, lane.id);
-        assert.equal((lane.flow.n ?? '').includes(p.n), again, `${lane.id}: note`);
+        assert.equal(has(lane.flow.n, p.n), again, `${lane.id}: note`);
         assert.equal(lane.histFlags?.[e.y] === 'check', again, `${lane.id}: the mark on the bar of ${e.y}`);
-        if (again) assert.match(lane.histNotes[e.y], /^Probably counted twice: [\d.]+ Mt counted once \(/, lane.id);
+        if (again) assert.ok(lane.histNotes[e.y].startsWith(`Probably ${word}: ${mt(p.once)} Mt counted once (`), `${lane.id}: ${lane.histNotes[e.y]}`);
       }
-      if (!again) continue;
+      if (!again) {
+        assert.match(opening, /own declaration$/, c);
+        continue;
+      }
       marked++;
-      assert.ok(p.v >= 1.5 * p.once, `${o}: ${p.v} against ${p.once}`);
-      const flow = page.flows.find((f) => f.o === o && f.d === e.d && f.caveat === id);
-      if (flow) assert.ok(flow.n.includes(pieces(p.n)[0].text), `${o}: the flow of the page`);
+      assert.match(opening, p.raised ? /are probably too high$/ : /are probably counted (?:twice|more than once)$/, c);
+      // twice: at least one and a half times the larger of the two single counts; too high: from 1.1 times
+      const times = p.v / Math.max(p.once, p.theirs ?? 0);
+      assert.ok(p.raised ? times >= 1.095 && times < 1.505 : times >= 1.495, `${c}: ${times}`);
+      const flow = (page.file.flows ?? []).find((f) => f.o === o && f.d === d && f.caveat === id);
+      if (flow) assert.ok(has(flow.n, opening), `${c}: the flow of the page`);
     }
-    assert.ok(marked >= 3, `${marked} sellers counted twice`);
+    assert.ok(marked >= 3, `${marked} partners`);
   });
 
-  test(`${id}: the profile of the importer prints the text under its line, and the profile of a seller the sentence on the pair`, () => {
-    const line = profile(e.d).imports.find((x) => x.s === 'baci' && x.y === e.y && x.warn === e.text);
-    assert.ok(line, `${e.d} has the text under a line of its imports`);
-    assert.equal(fmt(line.v), fmt(page.imports.rows.find((r) => r.c === e.d).v));
-    let sellers = 0;
-    for (const [o, p] of Object.entries(e.pairs)) {
-      const lines = (profile(o).exports ?? []).filter((x) => x.s === 'baci' && x.y === e.y && [x.n, x.warn].some((t) => t?.includes(e.text) || t?.includes(e.exporters)));
-      assert.deepEqual(lines.map((x) => x.k), [], `${o}: the text on the importer is not on the line of a seller`);
-      if (p.v !== undefined && (profile(o).exports ?? []).some((x) => x.n?.includes(p.n))) sellers++;
-    }
-    assert.ok(sellers >= 3, `${sellers} sellers have the sentence under their line`);
+  test(`${id}: the profile of the country has the cargo in its one note and what is counted once on its line, and the profile of a partner a short sentence`, () => {
+    const p = profile(iso);
+    const row = p.twice.rows.find((r) => r.g === e.group && r.side === side);
+    assert.deepEqual([row.declared, row.once, row.theirs, row.own, row.k], [e.sum.declared, e.sum.once, e.sum.theirs, e.sum.own, page.id]);
+    const at = p[side].filter((x) => x.k === page.id && x.once && (e.group === 'sugar' ? x.once.usd === e.sum.usdOnce : x.once.v === e.sum.once));
+    assert.equal(at.length, 1, `${at.length} lines of ${side}`);
+    assert.deepEqual(at[0].once, { ...(e.group === 'sugar' ? {} : { v: e.sum.once }), usd: e.sum.usdOnce, ...(how ? { part: true } : {}) });
+    if (e.group === 'sugar') assert.equal(at[0].s, 'usda-psd', "the tonnage of the line is USDA's: only its value is of the customs file");
+    // the texts of the commodity pages are on no line of a country
+    for (const c of [iso, ...Object.keys(e.pairs)])
+      for (const x of [...(profile(c).exports ?? []), ...(profile(c).imports ?? [])]) for (const t of [x.n, x.warn]) assert.ok(!has(t, e.text) && !has(t, e.partners), `${c}: ${x.k}`);
+    if (e.group === 'sugar') return;
+    let told = 0;
+    for (const [c, x] of Object.entries(e.pairs)) if (x.v !== undefined && (profile(c)[other] ?? []).some((l) => has(l.n, x.n.split(' (CEPII BACI). ')[0]))) told++;
+    assert.ok(told >= 3, `${told} partners have the sentence under their line`);
   });
 }
+
+test('the page of a country has one note for all its cargoes counted twice: the text names each once and holds no figure of another source', () => {
+  for (const iso of new Set(TWICE.map(([, e]) => e.o ?? e.d))) {
+    const t = profile(iso).twice;
+    const mine = TWICE.filter(([, e]) => (e.o ?? e.d) === iso);
+    assert.equal(t.rows.length, mine.length);
+    assert.deepEqual([t.y, t.read], [mine[0][1].y, mine[0][1].sum.read]);
+    assert.doesNotMatch(t.text, HELD);
+    assert.doesNotMatch(t.text, /\d Mt/, 'its lines and its table have the figures');
+    for (const r of t.rows) assert.equal(t.text.toLowerCase().split(new RegExp(`\\b${r.label.toLowerCase()}\\b`)).length, r.g === 'superphosphates' ? 3 : 2, `${r.label}: ${t.text}`);
+    // each of its sentences stands once on the page: none of them is on a line, and no two are alike
+    const all = [t.text, ...t.notes].flatMap(sentences);
+    assert.equal(new Set(all).size, all.length);
+    for (const x of [...profile(iso).exports, ...profile(iso).imports]) for (const s of all) assert.ok(!has(x.n, s) && !has(x.warn, s), `${x.k}: ${s}`);
+    // the notes give what the two Moroccan publications count, each named
+    assert.match(t.notes.join(' '), /The Office des Changes, Morocco's exchange office, counts them once: /);
+    assert.match(t.notes.join(' '), /OCP S\.A\., the phosphate company, in 2024: sold /);
+  }
+  // no country without such a cargo has the note or a line with a single count
+  const some = readdirSync(new URL('../../data/countries/profiles/', import.meta.url)).map((f) => f.slice(0, -5));
+  const about = new Set(TWICE.map(([, e]) => e.o ?? e.d));
+  for (const c of some) {
+    const p = profile(c);
+    assert.equal(!!p.twice, about.has(c), c);
+    assert.equal([...(p.exports ?? []), ...(p.imports ?? [])].some((x) => x.once), about.has(c), c);
+  }
+});
+
+test('the note stands above the lists of a country, once, and its table holds one source, which is named under it', () => {
+  const view = src('components/views/CountryView.tsx');
+  assert.equal(view.split('<TwiceNote ').length, 2);
+  assert.ok(view.indexOf('<TwiceNote ') < view.indexOf('<PartnerTables key') && view.indexOf('<TwiceNote ') < view.indexOf('<Section title="Exports"'));
+  const block = src('components/views/CountryBlocks.tsx');
+  const at = block.slice(block.indexOf('export function TwiceNote'), block.indexOf('export function EuLink'));
+  assert.match(at, /<p>\{t\.text\}<\/p>\s*<button class="fold-title" aria-expanded=\{open\}/, 'the text is on screen, the figures under it are folded');
+  assert.match(at, /\[r\.declared, r\.once, r\.theirs, r\.own\]\.map/);
+  assert.match(at, /<SourceLine s="comtrade-mirror" y=\{t\.y\} n=\{`read on \$\{fmtDate\(t\.read\)\}`\} \/>/);
+  assert.ok(data('sources.json').some((s) => s.id === 'comtrade-mirror'));
+  // the tonnage and the value of another year of the History timeline have no single count
+  assert.match(view, /x\.past \? null : onceText\(e\.once\)/);
+  // the lists of suppliers and customers have a few words on such a pair, and the sentence of any other caveat
+  assert.match(view, /const twice = pairLabel\(cav, r\.o, r\.d\);/);
+  assert.match(view, /\{cav && !twice && <RowNote text=\{caveatText\(cav, r\.o, r\.d\)\} \/>\}/);
+});

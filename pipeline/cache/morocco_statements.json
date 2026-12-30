@@ -38,6 +38,47 @@
     {"p": 27, "table": "T1-12 Importations de demi-produits", "column": "2024, MDH", "row": "Ammoniac", "cell": "8.815"},
     {"p": 47, "table": "T3-4 Importations en ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Ammoniac", "cell": "8.812"}
    ]
+  },
+  "exports": {
+   "fertilisers": {
+    "product": "fertilisers",
+    "v": 12370,
+    "u": "thousand tonnes",
+    "value": 64103,
+    "inward": 63263,
+    "valueUnit": "million dirhams",
+    "cells": [
+     {"p": 39, "table": "T2-15 Exportations d'engrais naturels et chimiques par principaux pays", "column": "2024, Poids 1000T", "row": "Total", "cell": "12.370"},
+     {"p": 39, "table": "T2-15 Exportations d'engrais naturels et chimiques par principaux pays", "column": "2024, Valeur MDH", "row": "Total", "cell": "64.103"},
+     {"p": 48, "table": "T3-7 Réexportations en suite d'ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Engrais naturels et chimiques", "cell": "63.263"}
+    ]
+   },
+   "phosphoric-acid": {
+    "product": "phosphoric acid",
+    "v": 2209,
+    "u": "thousand tonnes",
+    "value": 14420,
+    "inward": 14060,
+    "valueUnit": "million dirhams",
+    "cells": [
+     {"p": 38, "table": "T2-14 Exportations d’acide phosphorique par principaux pays", "column": "2024, Poids 1000T", "row": "Total", "cell": "2.209"},
+     {"p": 38, "table": "T2-14 Exportations d’acide phosphorique par principaux pays", "column": "2024, Valeur MDH", "row": "Total", "cell": "14.420"},
+     {"p": 48, "table": "T3-7 Réexportations en suite d'ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Acide phosphorique", "cell": "14.060"}
+    ]
+   },
+   "sugar": {
+    "product": "sugar",
+    "v": 657,
+    "u": "thousand tonnes",
+    "value": 4379,
+    "inward": 4374,
+    "valueUnit": "million dirhams",
+    "cells": [
+     {"p": 35, "table": "T2-4 Exportations de produits alimentaires", "column": "2024, Poids 1000 T", "row": "Sucre brut ou raffiné", "cell": "657"},
+     {"p": 35, "table": "T2-4 Exportations de produits alimentaires", "column": "2024, Valeur MDH", "row": "Sucre brut ou raffiné", "cell": "4.379"},
+     {"p": 48, "table": "T3-7 Réexportations en suite d'ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Sucre brut ou raffiné", "cell": "4.374"}
+    ]
+   }
   }
  },
  "ocp": {
@@ -64,6 +105,44 @@
    "cells": [
     {"p": 142, "table": "Données (en millions de tonnes)", "column": "Pour l’exercice clos le 31 décembre 2024", "row": "Ammoniac consommé", "cell": "1,8"}
    ]
+  },
+  "salesNote": "All markets. (*) Exclut les engrais à base de phosphate vendus en intra-groupe à OCPFER, OCPA, OCPNA et SAFTCO. (**) Inclut les ventes réalisées avec un tiers par OCPNA, OCPFER, OCPA et SAFTCO",
+  "sales": {
+   "dap": {
+    "v": 4155,
+    "u": "thousand tonnes",
+    "cells": [
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Jorf Lasfar, DAP", "cell": "3 902"},
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Filiales commerciales, DAP", "cell": "253"}
+    ]
+   },
+   "monoammonium-phosphate": {
+    "v": 3768,
+    "u": "thousand tonnes",
+    "cells": [
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Jorf Lasfar, MAP", "cell": "2 129"},
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Filiales commerciales, MAP", "cell": "1 639"}
+    ]
+   },
+   "superphosphates": {
+    "product": "triple superphosphate (TSP)",
+    "v": 2692,
+    "u": "thousand tonnes",
+    "cells": [
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Jorf Lasfar, TSP", "cell": "928"},
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Safi, TSP", "cell": "530"},
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Filiales commerciales, TSP", "cell": "1 234"}
+    ]
+   },
+   "npk-two-nutrient": {
+    "product": "NPS",
+    "v": 1155,
+    "u": "thousand tonnes",
+    "cells": [
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Jorf Lasfar, NPS", "cell": "897"},
+     {"p": 135, "table": "ventes de fertilisants à base de phosphate du Groupe, par site de traitement chimique et par produit", "column": "2024", "row": "Filiales commerciales, NPS", "cell": "258"}
+    ]
+   }
   }
  }
 }

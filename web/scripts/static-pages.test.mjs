@@ -290,6 +290,8 @@ function factExists(fact) {
     return rest === 'credit' && (hostOf(e.src) === 'en.wikipedia.org' || (e.also ?? []).some((x) => hostOf(x.url) === 'en.wikipedia.org') || /\bWikipedia\b/.test(`${e.title} ${e.summary} ${e.impact ?? ''}`));
   }
   if (kind === 'country') {
+    // the note on the cargoes that customs data probably count twice
+    if (rest === 'twice') return !!site.profiles[id]?.twice?.text;
     const m = /^(exports|imports|production)\.(\d+|more)$/.exec(rest);
     // `more` is the closing line of a list that goes on past the five lines the page prints
     if (m && m[2] === 'more') return (site.profiles[id]?.[m[1]]?.length ?? 0) > 5;
@@ -847,6 +849,9 @@ test('a country page prints the lines of its profile as the profile gives them, 
     assert.match(html, new RegExp(`<p class="kicker">Country · ${entry.region.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</p>`), `${where}: the kicker`);
     // the blocks: the view's own headings, in its order, none that says anything of size
     const headings = [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
+    // before the lists, the note on the cargoes that customs data probably count twice, for a country that has one
+    const noted = profile.twice ? ['Figures probably counted twice'] : [];
+    assert.deepEqual(headings.splice(0, noted.length), noted, where);
     assert.deepEqual(headings, HEADINGS.filter((h) => headings.includes(h)), `${where}: exports, imports, production, nothing else`);
     assert.ok(headings.length > 0);
     // the rows, read back from the HTML: a block of labelled lines is a list of definitions, one whose closing line has no label a list of items
@@ -863,6 +868,12 @@ test('a country page prints the lines of its profile as the profile gives them, 
     }));
     assert.deepEqual(rows.map((r) => r.fact), p.facts.blocks.flatMap((b) => b.rows.map((r) => r.fact)), `${where}: the rows of the facts, in order`);
     const byList = { exports: [], imports: [], production: [] };
+    if (profile.twice) {
+      const r = rows.shift();
+      assert.equal(r.fact, `country:${p.id}:twice`);
+      assert.equal(r.value, `${profile.twice.text} The declarations that this rests on are in the application.`);
+      assert.deepEqual([r.label, r.source, r.appLink], ['', `${registry.baci.publisher} · ${profile.twice.y}`, `../../${hashFor('country', p.id)}`]);
+    }
     for (const r of rows) {
       const m = /^country:([A-Z]{3}):(exports|imports|production)\.(\d+|more)$/.exec(r.fact);
       assert.ok(m && m[1] === p.id, r.fact);

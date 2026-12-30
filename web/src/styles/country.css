@@ -130,3 +130,57 @@
   font-size: var(--fs-xs);
   text-align: right;
 }
+/* the warning on the cargoes of a country that customs data probably count twice, above its lists, and what it folds */
+.cp-twice {
+  margin: 8px 0 12px;
+}
+.cp-twice p {
+  margin: 0;
+}
+.cp-twice .fold-title {
+  margin-top: 6px;
+  color: var(--ink-0);
+}
+.cp-twice .src-line,
+.cp-twice .src-line + p,
+.cp-twice p + p {
+  margin-top: 6px;
+}
+.cp-twice-tab {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+.cp-twice-tab th,
+.cp-twice-tab td {
+  padding: 4px 0 4px 8px;
+  border-top: 1px solid var(--hairline);
+  font-weight: 400;
+  text-align: right;
+  vertical-align: baseline;
+  overflow-wrap: normal;
+}
+.cp-twice-tab th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.cp-twice-tab thead th {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--ink-2);
+  vertical-align: bottom;
+}
+.cp-twice-tab thead tr + tr th:first-child {
+  padding-left: 8px;
+  text-align: right;
+}
+.cp-twice-tab .link-btn {
+  text-align: left;
+}
+.cp-twice-tab td {
+  color: var(--ink-0);
+}
+.cp-twice-tab .cp-twice-side th {
+  padding-top: 8px;
+  color: var(--ink-2);
+}

@@ -11,6 +11,7 @@ import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, GROUP_LABEL, chokepointName } from '../../lib/freight';
 import { loadPortArrivals, loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
+import { fmtDate } from '../../lib/status';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
@@ -146,6 +147,66 @@ export function GapNotes({ p, above = [] }: { p: CountryProfile; above?: { text:
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * The cargoes of the country that the customs file probably holds twice: one warning for all of them, above the lists, and folded under it what the country and its partners
+ * declare. The table holds the declarations to UN Comtrade alone: the figures of the atlas stand on the lines of the page, each with what is counted once (`onceText`). The
+ * text on each cargo is on the page of its commodity.
+ */
+export function TwiceNote({ p }: { p: CountryProfile }) {
+  const [open, setOpen] = useState(false);
+  const t = p.twice;
+  if (!t) return null;
+  return (
+    <div class="table-caveat cp-twice" role="note">
+      <p>{t.text}</p>
+      <button class="fold-title" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span class="fold-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        What {countryName(p.c)} and its partners declare
+      </button>
+      {open && (
+        <>
+          <table class="cp-twice-tab">
+            <thead>
+              <tr>
+                <th scope="col" rowSpan={2}>Million tonnes, {t.y}</th>
+                <th scope="col" rowSpan={2}>Total</th>
+                <th scope="col" rowSpan={2}>Counted once</th>
+                <th scope="colgroup" colSpan={2}>Pairs both declare</th>
+              </tr>
+              <tr>
+                <th scope="col">Partners</th>
+                <th scope="col">{countryName(p.c)}</th>
+              </tr>
+            </thead>
+            {(['exports', 'imports'] as const).map((side) => {
+              const rows = t.rows.filter((r) => r.side === side);
+              return (
+                rows.length > 0 && (
+                  <tbody key={side}>
+                    <tr class="cp-twice-side">
+                      <th scope="rowgroup" colSpan={5}>{side === 'exports' ? 'Exports' : 'Imports'}</th>
+                    </tr>
+                    {rows.map((r) => (
+                      <tr key={r.g}>
+                        <th scope="row">
+                          <button class="link-btn link-inline" onClick={() => openCommodity(r.k)} title={`Open ${commodityMeta(r.k)?.name ?? r.k}: the text on this cargo`}>{r.label}</button>
+                        </th>
+                        {[r.declared, r.once, r.theirs, r.own].map((v, i) => <td class="num" key={i}>{fmt(v)}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                )
+              );
+            })}
+          </table>
+          <SourceLine s="comtrade-mirror" y={t.y} n={`read on ${fmtDate(t.read)}`} />
+          {t.notes.map((n) => <p key={n}>{n}</p>)}
+        </>
+      )}
     </div>
   );
 }

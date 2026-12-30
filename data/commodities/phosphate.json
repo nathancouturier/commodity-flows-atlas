@@ -864,8 +864,12 @@
       "v": 0.0015
      }
     ],
-    "n": "CEPII BACI HS92 diammonium phosphate, DAP (HS 310530), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 diammonium phosphate, DAP (HS 310530), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's DAP exports of 2024 are probably counted twice: 6.25 Mt here, against 3.85 Mt in 2023 (CEPII BACI). Counted once, they are 3.94 Mt in Morocco's declaration to UN Comtrade, which holds 7.83 Mt; OCP S.A., the phosphate company, sold 4.16 Mt in 2024, its sales in Morocco included (reference document for 2025). On the 46 pairs that both sides declare, the buyers declare 3.23 Mt and Morocco 5.88 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "basis": "gross weight",
+    "caveat": "Morocco's DAP exports of 2024 are probably counted twice: 6.25 Mt here, against 3.85 Mt in 2023 (CEPII BACI). Counted once, they are 3.94 Mt in Morocco's declaration to UN Comtrade, which holds 7.83 Mt; OCP S.A., the phosphate company, sold 4.16 Mt in 2024, its sales in Morocco included (reference document for 2025). On the 46 pairs that both sides declare, the buyers declare 3.23 Mt and Morocco 5.88 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -879,11 +883,13 @@
     "rows": [
      {
       "c": "IND",
-      "v": 5.255
+      "v": 5.255,
+      "n": "The 1.96 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 1.14 Mt in Morocco's declaration to UN Comtrade and 1.3 Mt in India's"
      },
      {
       "c": "BGD",
-      "v": 2.207
+      "v": 2.207,
+      "n": "The 1.1 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.549 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "USA",
@@ -891,23 +897,28 @@
      },
      {
       "c": "PAK",
-      "v": 1.053
+      "v": 1.053,
+      "n": "The 0.194 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.103 Mt in Morocco's declaration to UN Comtrade and 0.157 Mt in Pakistan's"
      },
      {
       "c": "VNM",
-      "v": 0.8151
+      "v": 0.8151,
+      "n": "The 0.16 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0802 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "MEX",
-      "v": 0.4897
+      "v": 0.4897,
+      "n": "The 0.0626 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0313 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "TUR",
-      "v": 0.4536
+      "v": 0.4536,
+      "n": "The 0.266 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.232 Mt in Morocco's declaration to UN Comtrade and 0.217 Mt in Turkey's"
      },
      {
       "c": "FRA",
-      "v": 0.3816
+      "v": 0.3816,
+      "n": "The 0.192 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.127 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "JPN",
@@ -923,15 +934,18 @@
      },
      {
       "c": "NGA",
-      "v": 0.2772
+      "v": 0.2772,
+      "n": "The 0.277 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.139 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "DEU",
-      "v": 0.2759
+      "v": 0.2759,
+      "n": "The 0.135 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0816 Mt in Morocco's declaration to UN Comtrade and 0.1 Mt in Germany's"
      },
      {
       "c": "ESP",
-      "v": 0.2605
+      "v": 0.2605,
+      "n": "The 0.194 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.148 Mt in Morocco's declaration to UN Comtrade and 0.126 Mt in Spain's"
      },
      {
       "c": "AUS",
@@ -939,15 +953,18 @@
      },
      {
       "c": "POL",
-      "v": 0.2475
+      "v": 0.2475,
+      "n": "The 0.175 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.115 Mt in Morocco's declaration to UN Comtrade and 0.134 Mt in Poland's"
      },
      {
       "c": "ITA",
-      "v": 0.2269
+      "v": 0.2269,
+      "n": "The 0.0757 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0652 Mt in Morocco's declaration to UN Comtrade and 0.0636 Mt in Italy's"
      },
      {
       "c": "BRA",
-      "v": 0.2118
+      "v": 0.2118,
+      "n": "The 0.0899 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0763 Mt in Morocco's declaration to UN Comtrade and 0.0765 Mt in Brazil's"
      },
      {
       "c": "NZL",
@@ -959,15 +976,18 @@
      },
      {
       "c": "ROU",
-      "v": 0.1568
+      "v": 0.1568,
+      "n": "The 0.0791 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0678 Mt in Morocco's declaration to UN Comtrade and 0.0653 Mt in Romania's"
      },
      {
       "c": "IRL",
-      "v": 0.154
+      "v": 0.154,
+      "n": "The 0.122 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0763 Mt in Morocco's declaration to UN Comtrade and 0.0713 Mt in Ireland's"
      },
      {
       "c": "KEN",
-      "v": 0.1515
+      "v": 0.1515,
+      "n": "The 0.047 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0376 Mt in Morocco's declaration to UN Comtrade and 0.0328 Mt in Kenya's"
      },
      {
       "c": "IRQ",
@@ -979,7 +999,8 @@
      },
      {
       "c": "GBR",
-      "v": 0.1401
+      "v": 0.1401,
+      "n": "The 0.138 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0956 Mt in Morocco's declaration to UN Comtrade and 0.0934 Mt in the United Kingdom's"
      },
      {
       "c": "PHL",
@@ -987,7 +1008,8 @@
      },
      {
       "c": "TZA",
-      "v": 0.1339
+      "v": 0.1339,
+      "n": "The 0.0576 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0443 Mt in Morocco's declaration to UN Comtrade and 0.0341 Mt in Tanzania's"
      },
      {
       "c": "CAN",
@@ -995,7 +1017,8 @@
      },
      {
       "c": "BEL",
-      "v": 0.1152
+      "v": 0.1152,
+      "n": "The 0.0933 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0675 Mt in Morocco's declaration to UN Comtrade and 0.0262 Mt in Belgium's"
      },
      {
       "c": "NPL",
@@ -1015,7 +1038,8 @@
      },
      {
       "c": "LBY",
-      "v": 0.0902
+      "v": 0.0902,
+      "n": "The 0.0788 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0411 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "HND",
@@ -1031,7 +1055,8 @@
      },
      {
       "c": "MOZ",
-      "v": 0.0728
+      "v": 0.0728,
+      "n": "The 0.022 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.011 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "BGR",
@@ -1067,7 +1092,8 @@
      },
      {
       "c": "SVN",
-      "v": 0.0415
+      "v": 0.0415,
+      "n": "The 0.018 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0149 Mt in Morocco's declaration to UN Comtrade and 0.0149 Mt in Slovenia's"
      },
      {
       "c": "NIC",
@@ -1075,7 +1101,8 @@
      },
      {
       "c": "NLD",
-      "v": 0.04
+      "v": 0.04,
+      "n": "The 0.0271 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.016 Mt in Morocco's declaration to UN Comtrade and 0.016 Mt in the Netherlands'"
      },
      {
       "c": "CYP",
@@ -1107,7 +1134,8 @@
      },
      {
       "c": "PRT",
-      "v": 0.028
+      "v": 0.028,
+      "n": "The 0.0265 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.022 Mt in Morocco's declaration to UN Comtrade and 0.022 Mt in Portugal's"
      },
      {
       "c": "PRY",
@@ -1135,7 +1163,8 @@
      },
      {
       "c": "DNK",
-      "v": 0.0207
+      "v": 0.0207,
+      "n": "The 0.0126 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0112 Mt in Morocco's declaration to UN Comtrade and 0.0079 Mt in Denmark's"
      },
      {
       "c": "CHL",
@@ -1147,7 +1176,8 @@
      },
      {
       "c": "NAM",
-      "v": 0.0193
+      "v": 0.0193,
+      "n": "The 0.0193 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0165 Mt in Morocco's declaration to UN Comtrade and 0.0165 Mt in Namibia's"
      },
      {
       "c": "GRC",
@@ -1163,7 +1193,8 @@
      },
      {
       "c": "MRT",
-      "v": 0.0148
+      "v": 0.0148,
+      "n": "The 0.0148 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0088 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "PAN",
@@ -1183,7 +1214,8 @@
      },
      {
       "c": "CMR",
-      "v": 0.0112
+      "v": 0.0112,
+      "n": "The 0.0112 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0068 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "SEN",
@@ -1215,7 +1247,8 @@
      },
      {
       "c": "GHA",
-      "v": 0.0057
+      "v": 0.0057,
+      "n": "The 0.0057 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0028 Mt in Morocco's declaration to UN Comtrade and 0.0029 Mt in Ghana's"
      },
      {
       "c": "BRN",
@@ -1263,11 +1296,13 @@
      },
      {
       "c": "SLE",
-      "v": 0.0013
+      "v": 0.0013,
+      "n": "The 0.0013 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0006 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "COG",
-      "v": 0.0013
+      "v": 0.0013,
+      "n": "The 0.0013 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0009 Mt in Morocco's declaration to UN Comtrade and 0.0004 Mt in Congo (Rep.)'s"
      },
      {
       "c": "TWN",
@@ -1279,8 +1314,12 @@
       "n": "100% of tonnage from flows with implausible unit values (kept because the flow is below the USD 50 million correction rule)"
      }
     ],
-    "n": "CEPII BACI HS92 diammonium phosphate, DAP (HS 310530), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 diammonium phosphate, DAP (HS 310530), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's DAP exports of 2024 are probably counted twice, so the imports of 31 of its 56 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.83 Mt for India, 0.55 Mt for Bangladesh, 0.14 Mt for Nigeria and 0.09 Mt for Pakistan, and less for 27 others. The figures of Argentina, Australia, Senegal and Uruguay match their own declarations.",
+    "basis": "gross weight",
+    "caveat": "Morocco's DAP exports of 2024 are probably counted twice, so the imports of 31 of its 56 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.83 Mt for India, 0.55 Mt for Bangladesh, 0.14 Mt for Nigeria and 0.09 Mt for Pakistan, and less for 27 others. The figures of Argentina, Australia, Senegal and Uruguay match their own declarations.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -1497,8 +1536,12 @@
       "v": 0.001
      }
     ],
-    "n": "CEPII BACI HS92 monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's MAP exports of 2024 are probably counted twice in part: 4.89 Mt here (CEPII BACI). Counted once, they are 3.76 Mt in Morocco's declaration to UN Comtrade, which holds 7.52 Mt; OCP S.A., the phosphate company, sold 3.77 Mt in 2024, its sales in Morocco included (reference document for 2025). On the 37 pairs that both sides declare, the buyers declare 3.43 Mt and Morocco 7.02 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "basis": "gross weight",
+    "caveat": "Morocco's MAP exports of 2024 are probably counted twice in part: 4.89 Mt here (CEPII BACI). Counted once, they are 3.76 Mt in Morocco's declaration to UN Comtrade, which holds 7.52 Mt; OCP S.A., the phosphate company, sold 3.77 Mt in 2024, its sales in Morocco included (reference document for 2025). On the 37 pairs that both sides declare, the buyers declare 3.43 Mt and Morocco 7.02 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -1512,19 +1555,23 @@
     "rows": [
      {
       "c": "BRA",
-      "v": 4.437
+      "v": 4.437,
+      "n": "The 1.22 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 1.04 Mt in Morocco's declaration to UN Comtrade and 1.03 Mt in Brazil's"
      },
      {
       "c": "CAN",
-      "v": 1.862
+      "v": 1.862,
+      "n": "The 0.565 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.332 Mt in Morocco's declaration to UN Comtrade and 0.497 Mt in Canada's"
      },
      {
       "c": "AUS",
-      "v": 1.807
+      "v": 1.807,
+      "n": "The 0.959 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.746 Mt in Morocco's declaration to UN Comtrade and 0.621 Mt in Australia's"
      },
      {
       "c": "USA",
-      "v": 1.502
+      "v": 1.502,
+      "n": "The 0.619 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.429 Mt in Morocco's declaration to UN Comtrade and 0.226 Mt in the United States'"
      },
      {
       "c": "ARG",
@@ -1544,7 +1591,8 @@
      },
      {
       "c": "MEX",
-      "v": 0.1915
+      "v": 0.1915,
+      "n": "The 0.0881 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0441 Mt in Morocco's declaration to UN Comtrade and 0.0443 Mt in Mexico's"
      },
      {
       "c": "COL",
@@ -1556,19 +1604,23 @@
      },
      {
       "c": "ESP",
-      "v": 0.1389
+      "v": 0.1389,
+      "n": "The 0.0535 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0415 Mt in Morocco's declaration to UN Comtrade and 0.0335 Mt in Spain's"
      },
      {
       "c": "ZMB",
-      "v": 0.135
+      "v": 0.135,
+      "n": "The 0.0346 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0275 Mt in Morocco's declaration to UN Comtrade and 0.0167 Mt in Zambia's"
      },
      {
       "c": "ITA",
-      "v": 0.1238
+      "v": 0.1238,
+      "n": "The 0.0485 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0387 Mt in Morocco's declaration to UN Comtrade and 0.0418 Mt in Italy's"
      },
      {
       "c": "POL",
-      "v": 0.1182
+      "v": 0.1182,
+      "n": "The 0.0314 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0244 Mt in Morocco's declaration to UN Comtrade and 0.0187 Mt in Poland's"
      },
      {
       "c": "UKR",
@@ -1576,7 +1628,8 @@
      },
      {
       "c": "CIV",
-      "v": 0.1046
+      "v": 0.1046,
+      "n": "The 0.105 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0523 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "MYS",
@@ -1600,7 +1653,8 @@
      },
      {
       "c": "SVN",
-      "v": 0.0741
+      "v": 0.0741,
+      "n": "The 0.0549 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0449 Mt in Morocco's declaration to UN Comtrade and 0.0455 Mt in Slovenia's"
      },
      {
       "c": "IDN",
@@ -1656,11 +1710,13 @@
      },
      {
       "c": "MOZ",
-      "v": 0.035
+      "v": 0.035,
+      "n": "The 0.033 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0165 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "BEL",
-      "v": 0.0344
+      "v": 0.0344,
+      "n": "The 0.0188 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0121 Mt in Morocco's declaration to UN Comtrade and 0.0103 Mt in Belgium's"
      },
      {
       "c": "NLD",
@@ -1676,7 +1732,8 @@
      },
      {
       "c": "BGR",
-      "v": 0.0307
+      "v": 0.0307,
+      "n": "The 0.0285 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0258 Mt in Morocco's declaration to UN Comtrade and 0.0259 Mt in Bulgaria's"
      },
      {
       "c": "HUN",
@@ -1708,7 +1765,8 @@
      },
      {
       "c": "ARE",
-      "v": 0.0173
+      "v": 0.0173,
+      "n": "The 0.0016 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0008 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "BGD",
@@ -1716,7 +1774,8 @@
      },
      {
       "c": "PRT",
-      "v": 0.0153
+      "v": 0.0153,
+      "n": "The 0.014 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0116 Mt in Morocco's declaration to UN Comtrade and 0.0117 Mt in Portugal's"
      },
      {
       "c": "MMR",
@@ -1724,11 +1783,13 @@
      },
      {
       "c": "SWE",
-      "v": 0.0136
+      "v": 0.0136,
+      "n": "The 0.008 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0064 Mt in Morocco's declaration to UN Comtrade and 0.0064 Mt in Sweden's"
      },
      {
       "c": "AGO",
-      "v": 0.0136
+      "v": 0.0136,
+      "n": "The 0.0121 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0089 Mt in Morocco's declaration to UN Comtrade and 0.0074 Mt in Angola's"
      },
      {
       "c": "SVK",
@@ -1736,7 +1797,8 @@
      },
      {
       "c": "DOM",
-      "v": 0.0115
+      "v": 0.0115,
+      "n": "The 0.0021 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0012 Mt in Morocco's declaration to UN Comtrade and 0.0013 Mt in the Dominican Rep.'s"
      },
      {
       "c": "ECU",
@@ -1752,7 +1814,8 @@
      },
      {
       "c": "JOR",
-      "v": 0.0099
+      "v": 0.0099,
+      "n": "The 0.0018 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0009 Mt in Morocco's declaration to UN Comtrade and 0.0007 Mt in Jordan's"
      },
      {
       "c": "KAZ",
@@ -1855,8 +1918,12 @@
       "v": 0.001
      }
     ],
-    "n": "CEPII BACI HS92 monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's MAP exports of 2024 are probably counted twice in part, so the imports of 20 of its 42 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.23 Mt for Canada, 0.21 Mt for Australia, 0.19 Mt for the United States and 0.17 Mt for Brazil, and less for 16 others. The figures of Argentina, Uruguay, Namibia and France match their own declarations.",
+    "basis": "gross weight",
+    "caveat": "Morocco's MAP exports of 2024 are probably counted twice in part, so the imports of 20 of its 42 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.23 Mt for Canada, 0.21 Mt for Australia, 0.19 Mt for the United States and 0.17 Mt for Brazil, and less for 16 others. The figures of Argentina, Uruguay, Namibia and France match their own declarations.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -2017,8 +2084,12 @@
       "v": 0.001
      }
     ],
-    "n": "CEPII BACI HS92 superphosphates, single and triple (HS 310310), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 superphosphates, single and triple (HS 310310), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's superphosphate exports of 2024 are probably counted twice in part: 3.54 Mt here, against 1.67 Mt in 2023 (CEPII BACI). Counted once, they are 2.6 Mt in Morocco's declaration to UN Comtrade, which holds 5.14 Mt; OCP S.A., the phosphate company, sold 2.69 Mt of triple superphosphate (TSP) in 2024, its sales in Morocco included (reference document for 2025). On the 34 pairs that both sides declare, the buyers declare 2.16 Mt and Morocco 4.1 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "basis": "gross weight",
+    "caveat": "Morocco's superphosphate exports of 2024 are probably counted twice in part: 3.54 Mt here, against 1.67 Mt in 2023 (CEPII BACI). Counted once, they are 2.6 Mt in Morocco's declaration to UN Comtrade, which holds 5.14 Mt; OCP S.A., the phosphate company, sold 2.69 Mt of triple superphosphate (TSP) in 2024, its sales in Morocco included (reference document for 2025). On the 34 pairs that both sides declare, the buyers declare 2.16 Mt and Morocco 4.1 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -2036,15 +2107,18 @@
      },
      {
       "c": "BGD",
-      "v": 1.036
+      "v": 1.036,
+      "n": "The 0.904 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.452 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "USA",
-      "v": 0.7026
+      "v": 0.7026,
+      "n": "The 0.153 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.085 Mt in Morocco's declaration to UN Comtrade and 0.125 Mt in the United States'"
      },
      {
       "c": "IND",
-      "v": 0.6797
+      "v": 0.6797,
+      "n": "The 0.68 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.407 Mt in Morocco's declaration to UN Comtrade and 0.382 Mt in India's"
      },
      {
       "c": "AUS",
@@ -2052,7 +2126,8 @@
      },
      {
       "c": "FRA",
-      "v": 0.2741
+      "v": 0.2741,
+      "n": "The 0.113 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0727 Mt in Morocco's declaration to UN Comtrade and 0.0853 Mt in France's"
      },
      {
       "c": "IDN",
@@ -2076,15 +2151,18 @@
      },
      {
       "c": "GBR",
-      "v": 0.0859
+      "v": 0.0859,
+      "n": "The 0.0291 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0219 Mt in Morocco's declaration to UN Comtrade and 0.0179 Mt in the United Kingdom's"
      },
      {
       "c": "BEL",
-      "v": 0.0748
+      "v": 0.0748,
+      "n": "The 0.0521 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0337 Mt in Morocco's declaration to UN Comtrade and 0.0291 Mt in Belgium's"
      },
      {
       "c": "CHL",
-      "v": 0.0708
+      "v": 0.0708,
+      "n": "The 0.0497 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0365 Mt in Morocco's declaration to UN Comtrade and 0.045 Mt in Chile's"
      },
      {
       "c": "ITA",
@@ -2104,7 +2182,8 @@
      },
      {
       "c": "POL",
-      "v": 0.0516
+      "v": 0.0516,
+      "n": "The 0.0293 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0255 Mt in Morocco's declaration to UN Comtrade and 0.0155 Mt in Poland's"
      },
      {
       "c": "DEU",
@@ -2124,7 +2203,8 @@
      },
      {
       "c": "GHA",
-      "v": 0.0392
+      "v": 0.0392,
+      "n": "The 0.036 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0181 Mt in Morocco's declaration to UN Comtrade and 0.0181 Mt in Ghana's"
      },
      {
       "c": "CYP",
@@ -2140,11 +2220,13 @@
      },
      {
       "c": "VNM",
-      "v": 0.0316
+      "v": 0.0316,
+      "n": "The 0.022 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.011 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "TZA",
-      "v": 0.0312
+      "v": 0.0312,
+      "n": "The 0.0312 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0156 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "LKA",
@@ -2156,7 +2238,8 @@
      },
      {
       "c": "DJI",
-      "v": 0.02
+      "v": 0.02,
+      "n": "The 0.02 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.01 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "SYR",
@@ -2176,7 +2259,8 @@
      },
      {
       "c": "IRL",
-      "v": 0.0129
+      "v": 0.0129,
+      "n": "The 0.0054 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0033 Mt in Morocco's declaration to UN Comtrade and 0.0033 Mt in Ireland's"
      },
      {
       "c": "CZE",
@@ -2188,7 +2272,8 @@
      },
      {
       "c": "LTU",
-      "v": 0.011
+      "v": 0.011,
+      "n": "The 0.0083 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0074 Mt in Morocco's declaration to UN Comtrade and 0.0074 Mt in Lithuania's"
      },
      {
       "c": "AUT",
@@ -2200,7 +2285,8 @@
      },
      {
       "c": "TGO",
-      "v": 0.01
+      "v": 0.01,
+      "n": "The 0.01 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.005 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "BGR",
@@ -2208,7 +2294,8 @@
      },
      {
       "c": "CAN",
-      "v": 0.0089
+      "v": 0.0089,
+      "n": "The 0.001 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0005 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "GTM",
@@ -2327,8 +2414,12 @@
       "v": 0.0011
      }
     ],
-    "n": "CEPII BACI HS92 superphosphates, single and triple (HS 310310), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 superphosphates, single and triple (HS 310310), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's superphosphate exports of 2024 are probably counted twice in part, so the imports of 16 of its 36 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.45 Mt for Bangladesh, 0.27 Mt for India, 0.068 Mt for the United States and 0.04 Mt for France, and less for 12 others. The figures of Brazil and Argentina match their own declarations.",
+    "basis": "gross weight",
+    "caveat": "Morocco's superphosphate exports of 2024 are probably counted twice in part, so the imports of 16 of its 36 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.45 Mt for Bangladesh, 0.27 Mt for India, 0.068 Mt for the United States and 0.04 Mt for France, and less for 12 others. The figures of Brazil and Argentina match their own declarations.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -2485,8 +2576,12 @@
       "v": 0.0006
      }
     ],
-    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's phosphoric acid exports of 2024 are probably counted twice in part: 3.11 Mt here, against 2 Mt in 2023 (CEPII BACI). Counted once, they are 2.21 Mt in Morocco's declaration to UN Comtrade, which holds 4.36 Mt; the Office des Changes, Morocco's exchange office, gives 2.21 Mt (annual report 2025). On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "basis": "gross weight",
+    "caveat": "Morocco's phosphoric acid exports of 2024 are probably counted twice in part: 3.11 Mt here, against 2 Mt in 2023 (CEPII BACI). Counted once, they are 2.21 Mt in Morocco's declaration to UN Comtrade, which holds 4.36 Mt; the Office des Changes, Morocco's exchange office, gives 2.21 Mt (annual report 2025). On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers.",
+    "caveatYears": [
+     2024
+    ]
    }
   },
   {
@@ -2500,7 +2595,8 @@
     "rows": [
      {
       "c": "IND",
-      "v": 2.635
+      "v": 2.635,
+      "n": "The 0.959 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.601 Mt in Morocco's declaration to UN Comtrade and 0.425 Mt in India's"
      },
      {
       "c": "PAK",
@@ -2508,7 +2604,8 @@
      },
      {
       "c": "NLD",
-      "v": 0.4313
+      "v": 0.4313,
+      "n": "The 0.101 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0714 Mt in Morocco's declaration to UN Comtrade and 0.005 Mt in the Netherlands'"
      },
      {
       "c": "TUR",
@@ -2524,11 +2621,13 @@
      },
      {
       "c": "MEX",
-      "v": 0.3314
+      "v": 0.3314,
+      "n": "The 0.101 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0632 Mt in Morocco's declaration to UN Comtrade and 0.0655 Mt in Mexico's"
      },
      {
       "c": "BEL",
-      "v": 0.3053
+      "v": 0.3053,
+      "n": "The 0.263 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.147 Mt in Morocco's declaration to UN Comtrade and 0.214 Mt in Belgium's"
      },
      {
       "c": "FRA",
@@ -2552,7 +2651,8 @@
      },
      {
       "c": "BGD",
-      "v": 0.0916
+      "v": 0.0916,
+      "n": "The 0.038 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.019 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "ITA",
@@ -2763,8 +2863,12 @@
       "v": 0.0001
      }
     ],
-    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's phosphoric acid exports of 2024 are probably counted twice in part, so the imports of 5 of its 18 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.36 Mt for India, 0.12 Mt for Belgium, 0.037 Mt for Mexico and 0.03 Mt for the Netherlands, and less for one other. The figures of Pakistan, Turkey, Spain, Brazil and 4 others match their own declarations.",
+    "basis": "gross weight",
+    "caveat": "Morocco's phosphoric acid exports of 2024 are probably counted twice in part, so the imports of 5 of its 18 buyers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.36 Mt for India, 0.12 Mt for Belgium, 0.037 Mt for Mexico and 0.03 Mt for the Netherlands, and less for one other. The figures of Pakistan, Turkey, Spain, Brazil and 4 others match their own declarations.",
+    "caveatYears": [
+     2024
+    ]
    }
   }
  ],

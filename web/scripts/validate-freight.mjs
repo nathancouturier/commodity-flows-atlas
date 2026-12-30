@@ -4,7 +4,7 @@
  *    at or above the floor of their group, every passage named in `via`, `viaAlt`, `alts` and `opts` is a chokepoint,
  *    every port of a lane is in the file's `ports` table, every `transit` has a source and (once the pairs table
  *    exists) every port has an `s` (a source id, or null for a port of the older tables that no gateway row sources;
- *    those are counted in a warning), every `caveat` exists in caveats.json (an entry with no origin names its importer, its year and its sellers), a `way` (a voyage in two ships with a pipeline between them) is a sentence with dated pages of the registry,
+ *    those are counted in a warning), every `caveat` exists in caveats.json (an entry with `pairs` names its exporter or its importer, its year and its partners), a `way` (a voyage in two ships with a pipeline between them) is a sentence with dated pages of the registry,
  *    an estimated flow carries the source id `atlas`; the optional `coasts` (the parts of a trade of the United States by coast) are those of the pairs table, and the
  *    optional `drawn` (the passages of the voyage between the main ports, where another port changes them) goes with them, or with another port (`opts`) that avoids one;
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
@@ -495,18 +495,25 @@ export function validateFreight(root, errors) {
     const off = doc.rows.filter((r) => Array.isArray(r) && !!(Number(r[ix.f]) & 4) !== mains.has(`${r[ix.o]}-${r[ix.d]}`)).map((r) => `${r[ix.o]}-${r[ix.d]}`);
     if (off.length) bad(file, `${off.length} row(s) where bit 2 of f disagrees with the main lanes of lanes/${group}.json: ${off.slice(0, 5).join(', ')}`);
   }
-  // a caveat with no origin is about the cargo of one importer in one year, from the sellers of its `pairs`: each has its sentence, and a tonnage counted twice has both figures
+  // a caveat with `pairs` is about the cargo of one country in one year, its exports (o) or its imports (d), with the partners it names: each has its sentence, and a tonnage that is too
+  // high has both figures. A caveat with no origin is always one of them
   for (const [id, e] of Object.entries(caveats ?? {})) {
     if (typeof e?.text !== 'string' || !e.text) bad('caveats.json', `"${id}" has no text`);
-    if (!e || e.o != null) continue;
-    const sellers = Object.entries(e.pairs ?? {});
-    if (typeof e.d !== 'string' || !Number.isInteger(e.y) || !sellers.length) bad('caveats.json', `"${id}" has no origin: it must name its importer (d), its year (y) and the sellers it is about (pairs)`);
+    if (!e || (e.o != null && e.pairs === undefined)) continue;
+    const partners = Object.entries(e.pairs ?? {});
+    if ((typeof e.o === 'string') === (typeof e.d === 'string') || !Number.isInteger(e.y) || !partners.length)
+      bad('caveats.json', `"${id}" has pairs, or no origin: it must name its exporter (o) or its importer (d), not both, its year (y) and the partners it is about (pairs)`);
+    for (const k of ['v', 'once', 'declared', 'own', 'theirs', 'n']) if (!(e.sum?.[k] > 0)) bad('caveats.json', `"${id}": its sum has no ${k}`);
+    if (!(e.sum?.v > e.sum?.once)) bad('caveats.json', `"${id}": its tonnage counted once is not below that of the customs file`);
+    if (!(Array.isArray(e.sum?.rank) && e.sum.rank.length === 2 && e.sum.rank.every((r) => Number.isInteger(r) && r > 0) && e.sum.rank[1] >= e.sum.rank[0]))
+      bad('caveats.json', `"${id}": its rank is not that of the customs file followed by the one with the single count, the same or a lower place`);
     const pd = pairDocs.get(e.group);
-    for (const [o, p] of sellers) {
-      if (typeof p?.n !== 'string' || !p.n) bad('caveats.json', `"${id}": no sentence for ${o}`);
-      if ((p?.v === undefined) !== (p?.once === undefined) || (p?.v !== undefined && !(p.once > 0 && p.v > p.once))) bad('caveats.json', `"${id}": ${o} must have both v and once, once being the smaller, or neither`);
-      const row = pd?.doc.rows.find((r) => r[pd.ix.o] === o && r[pd.ix.d] === e.d);
-      if (row && !(Number(row[pd.ix.f]) & 2)) bad(pd.file, `the row ${o}-${e.d} has no caveat bit (1 of f), and caveats.json has a sentence for it in "${id}"`);
+    for (const [c, p] of partners) {
+      if (typeof p?.n !== 'string' || !p.n) bad('caveats.json', `"${id}": no sentence for ${c}`);
+      if ((p?.v === undefined) !== (p?.once === undefined) || (p?.v !== undefined && !(p.once > 0 && p.v > p.once))) bad('caveats.json', `"${id}": ${c} must have both v and once, once being the smaller, or neither`);
+      const [o, d] = e.o != null ? [e.o, c] : [c, e.d];
+      const row = pd?.doc.rows.find((r) => r[pd.ix.o] === o && r[pd.ix.d] === d);
+      if (row && !(Number(row[pd.ix.f]) & 2)) bad(pd.file, `the row ${o}-${d} has no caveat bit (1 of f), and caveats.json has a sentence for it in "${id}"`);
     }
   }
   validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad, read('sources.json'));

@@ -527,13 +527,14 @@ def k14(df, year, raw=None, eia=None):
     return out
 
 
-def _sellers(partners):
-    """The sellers of a reviewed cargo as a finding of K15 has them, Mt: what the importer declares from each, by customs procedure, and what the seller declares (None where
-    UN Comtrade has no declaration of it, `est` where UN Comtrade estimated its weight). {} for a cargo that was not read seller by seller."""
-    out = {p: {"declared": round(r["declared"] / 1e3, 4), "procedures": {c: round(v / 1e3, 4) for c, v in r["procedures"].items()},
-               "seller": None if r["seller"] is None else round(r["seller"] / 1e3, 4), **({"est": True} if r["seller_estimated"] else {})}
-           for p, r in partners.items()}
-    return {"sellers": out} if out else {}
+def _partners(block, side, c, g):
+    """What a finding of K15 has of a cargo that was read partner by partner (CM.REVIEWED): `values`, its declared value by customs procedure (bn USD), and `partners`, Mt: what
+    the country declares with each, by procedure, and what the partner declares (`theirs`: None where UN Comtrade has no declaration of it, `est` where UN Comtrade estimated
+    its weight). {} for another cargo."""
+    out = {p: {"declared": round(r["declared"] / 1e3, 4), "procedures": {k: round(v / 1e3, 4) for k, v in r["procedures"].items()},
+               "theirs": None if r["theirs"] is None else round(r["theirs"] / 1e3, 4), **({"est": True} if r["theirs_estimated"] else {})}
+           for p, r in CM.partners_of(block, side, c, g).items()}
+    return {"values": {k: round(v / 1e3, 4) for k, v in CM.values_of(block, side, c, g).items()}, "partners": out} if out else {}
 
 
 def k15(df, year, mirror=None):
@@ -544,9 +545,9 @@ def k15(df, year, mirror=None):
         CM.RATIO_MAX times what its partners do, on pairs that hold at least CM.COVER of its declared total; or
       * two customs procedures of its declaration hold the same tonnes, and it declares at least CM.RATIO_MIN times what its partners do.
     Level "flag" when two procedures hold the same tonnes (the total then adds one cargo twice), "watch" otherwise: the two declarations are far apart, and the
-    reason is not established. `year` is the year of the reading, which can be before the latest one. For a cargo that was read seller by seller (CM.REVIEWED) the
-    finding has its sellers too (`sellers`). Nothing is changed, and nothing is shown on the site for a finding that caveats.py does not name. A year with no reading, or
-    a cargo that rises and is not in it, is printed: the reading is made by hand."""
+    reason is not established. `year` is the year of the reading, which can be before the latest one. For a cargo that was read partner by partner (CM.REVIEWED) the
+    finding has its partners and its value by procedure too. Nothing is changed, and nothing is shown on the site for a finding that caveats.py does not name. A year with
+    no reading, or a cargo that rises and is not in it, is printed: the reading is made by hand."""
     out = []
     mirror = CM.load() if mirror is None else mirror
     if str(year) not in mirror["years"]:
@@ -580,7 +581,7 @@ def k15(df, year, mirror=None):
                         "declared": round(r["declared"] / 1e3, 4), "own": round(r["own"] / 1e3, 4), "reference": round(r["partners"] / 1e3, 4), "pairs": r["pairs"],
                         "ratio": round(ratio, 2), "cover": round(r["own"] / r["declared"], 2),
                         **({"procedures": {p: round(r["procedures"][p] / 1e3, 4) for p in twice}} if twice else {}),
-                        "level": "flag" if twice else "watch", "text": text, **_sellers(CM.partners_of(block, c, g) if side == "imports" else {})})
+                        "level": "flag" if twice else "watch", "text": text, **_partners(block, side, c, g)})
     return out
 
 

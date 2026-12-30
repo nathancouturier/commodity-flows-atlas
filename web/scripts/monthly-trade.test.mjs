@@ -452,7 +452,7 @@ test('the lane page holds the block once, directly after the tiles, and imports 
   const view = read(web, 'src', 'components', 'views', 'LaneView.tsx');
   assert.equal((view.match(/<LaneMonthly /g) ?? []).length, 1);
   assert.match(view, /import \{ LaneMonthly \} from '\.\.\/MonthlyTrade';/);
-  assert.match(view, /<\/div>\n\s*<LaneMonthly file=\{file\} lane=\{lane\} color=\{color\} twice=\{caveat\?\.pairs\?\.\[lane\.o\]\?\.v !== undefined\} \/>\n\s*\{lane\.vclass\.length > 0 && \(/);
+  assert.match(view, /<\/div>\n\s*<LaneMonthly file=\{file\} lane=\{lane\} color=\{color\} said=\{pairSaid\(caveat, lane\.o, lane\.d\)\} \/>\n\s*\{lane\.vclass\.length > 0 && \(/);
   assert.match(read(web, 'src', 'components', 'ui.tsx'), /'eurostat-comext': 'Eurostat',/);
 });
 
@@ -498,9 +498,9 @@ test('the line names the CEPII BACI figure of the pair (xk) in one sentence; a s
   // the module has one sentence: no other wording of the comparison, and no figure of the pair left out of it
   assert.ok(!/raw extract/.test(lib), 'one comparison sentence');
   assert.equal([...lib.matchAll(/the atlas's extract, all modes/g)].length, 1, 'one comparison sentence');
-  assert.match(lib, /export function xLine\(base: number, reporter: string, x: number, estimate: boolean, ref: string, twice = false\): string/, 'the figure of the pair is not optional');
+  assert.match(lib, /export function xLine\(base: number, reporter: string, x: number, estimate: boolean, ref: string, said\?: string\): string/, 'the figure of the pair is not optional');
   // x or xk alone: the strip prints the line only for a series with both, and the table marks a row only for a series with both
-  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, twice\)\}<\/div>\}/);
+  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, said\)\}<\/div>\}/);
   assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\(m\.base, who, r\.x, est, `\$\{fmtFlow\(inUnit\(r\.xk, unit\), unit\)\} \$\{unit\}`\) : '';/);
   assert.equal([...component.matchAll(/\b[rs]\.xk\b/g)].length, 5, 'xk is read in the guard and in the figure, in the strip and in the row, and where the table decides on its footnote, nowhere else');
   assert.match(component, /const compared = shown\.some\(\(r\) => r\.x != null && r\.xk != null\);/);
@@ -508,15 +508,16 @@ test('the line names the CEPII BACI figure of the pair (xk) in one sentence; a s
   assert.ok(!/fmtFlow\(inUnit\([rs]\.xk, unit\), unit, est\)/.test(component));
 });
 
-test('the line of a lane whose own warning says that the yearly figure is probably counted twice says the same, and no other lane\'s does', () => {
+test('the line of a lane whose own warning says that the yearly figure is probably counted twice, or too high, says the same, and no other lane\'s does', () => {
   assert.equal(
-    xLine(2024, 'United States', 0.48, false, '0.76 Mt', true),
+    xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice'),
     "The 2024 figure declared by United States is 0.48 times the 0.76 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); that yearly figure is probably counted twice (see the note on the customs data).",
   );
-  assert.equal(xLine(2024, 'France', 4.32, false, '728 kt', false), xLine(2024, 'France', 4.32, false, '728 kt'));
+  assert.match(xLine(2024, 'United States', 0.7, false, '0.58 Mt', 'too high'), /; that yearly figure is probably too high \(see the note on the customs data\)\.$/);
+  assert.equal(xLine(2024, 'France', 4.32, false, '728 kt', undefined), xLine(2024, 'France', 4.32, false, '728 kt'));
   // the mark goes from the lane page to the strip, by the block of one reporter and by the row of each reporter of a lane of two
-  assert.equal([...component.matchAll(/ twice=\{props\.twice\} \/>/g)].length, 3, 'the block of one reporter, the rows of two, the strip of a row');
-  assert.equal([...component.matchAll(/ twice=\{twice\} \/>/g)].length, 2, 'the two blocks that the lane page may hold');
+  assert.equal([...component.matchAll(/ said=\{props\.said\} \/>/g)].length, 3, 'the block of one reporter, the rows of two, the strip of a row');
+  assert.equal([...component.matchAll(/ said=\{said\} \/>/g)].length, 2, 'the two blocks that the lane page may hold');
   // the table of the commodity page marks its rows with the general sentence: the warning stands under the tables of that page
   assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\([^;]*unit\}`\) : '';/);
   // the page prints the note that the line points to, under this title
@@ -1872,7 +1873,7 @@ test('the ratio of the comparison sentence has two decimals always, in the sente
   assert.equal(ratio(0.04), '0.04');
   assert.equal(/is (\S+) times the/.exec(xLine(2024, 'United States', 3.2, true, '1 Mt'))[1], '3.20', 'an estimate too');
   // the CEPII BACI figure beside it is printed as every flow is: unchanged
-  assert.match(component, /xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, twice\)/);
+  assert.match(component, /xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, said\)/);
   // every x of the real files prints with two decimals
   for (const { s } of rows.filter(({ s }) => s.x !== undefined)) assert.match(/is (\S+) times the/.exec(xLine(2024, 'X', s.x, false, '1 Mt'))[1], /^\d+\.\d\d$/);
 });

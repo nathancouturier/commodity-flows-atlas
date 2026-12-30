@@ -359,9 +359,9 @@ arrival" below give the order of the two readings and of the builders. Run `.ven
 and takes out sellers, and its last line says whether the lanes have to be built again. Until the Census files of the new year are read, the lanes keep the districts of the year before, and the
 passages cut the new tonnes by those shares.
 
-**What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country declares twice, as Morocco does with its sulphur and
-ammonia of 2024. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of 2024 stop, and the marks of 2024 stay under the charts of
-the lanes. The subsection "What importers and exporters declare for a year" below has the steps.
+**What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country declares twice, as Morocco does with eight cargoes of
+2024, two that it imports (sulphur and ammonia) and six that it exports. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of
+2024 and the one on Morocco's page stop, and the marks of 2024 stay under the charts of the lanes. The subsection "What importers and exporters declare for a year" below has the steps.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
@@ -1697,19 +1697,20 @@ sitting are those of the subsection above, and the script holds them: one reques
 
 - **When.** Once CEPII BACI has a new latest year and the first command of "CEPII BACI" has rebuilt the lanes. The cargoes to compare are the ones that rise in the customs file, so the new
   customs file must be there first.
-- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 20 for 2024, one for the list of the datasets, 16 for
-  the declarations, two for the customs procedures, and one for each country of `REVIEWED` in `pipeline/trade/comtrade_mirror.py`.
-- **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 360 MB for 2024, not in git). An answer on disk is not asked again,
+- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 21 for 2024, one for the list of the datasets, 16 for
+  the declarations, two for the customs procedures, and one for each country and side of `REVIEWED` in `pipeline/trade/comtrade_mirror.py` (what Morocco imports, what it exports).
+- **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 340 MB for 2024, not in git). An answer on disk is not asked again,
   so a sitting that was cut short goes on with the next one. The year is added to the cache and the other years stay: the marks of 2024 under the charts come from there. `--from-file DIR` writes
   the cache again from the answers, with no request.
 - **The findings.** Run `build_lanes.py` and `build_commodities.py`, then read "K15" in `pipeline/commodities/QA.md`. "flag" is a cargo whose total holds the same tonnes under two customs procedures;
   "watch" is a gap between two declarations and proves no double count. Show the list to the owner before a new case goes on the pages.
-- **A case for the pages.** Add the importer and its cargoes to `REVIEWED` and run the reading again (one request for each country that is new). `caveats.py` then makes the warning of each cargo of
-  `REVIEWED` that the check finds "flag" among the imports; it has no text for exports. The figures of a national publication beside it are in `pipeline/cache/morocco_statements.json`, with the
-  page, the table and the cell of each, and are printed for the year of that file only: for a new year, read the next annual report of the Office des Changes and the next reference document of
-  OCP S.A. (the addresses are in the file) and replace the figures, or leave the file and the text goes without them.
+- **A case for the pages.** Add the country, the side (`imports` or `exports`) and the cargoes to `REVIEWED` and run the reading again (one request for each country and side that is new).
+  `caveats.py` then makes the warning of each cargo of `REVIEWED` that the check finds "flag", with a sentence for each partner, and the one note of the country's page that names them all. The figures
+  of the national publications beside it are in `pipeline/cache/morocco_statements.json`, for the imports and the exports, with the page, the table and the cell of each, and are printed for the year of
+  that file only: for a new year, read the next annual report of the Office des Changes and the next reference document of OCP S.A. (the addresses are in the file) and replace the figures, or leave the
+  file and the texts go without them.
 - **After.** Run the builders in the order that `bash pipeline/bootstrap.sh --dry-run` prints, from `build_lanes.py` on. Change the year and the day of the reading in the registry entry `comtrade-mirror` (its
-  `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), run `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of
+  `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), and the editions of the two Moroccan publications in theirs, run `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of
   METHODOLOGY.
 - **If the declaration is corrected.** Morocco may correct its data of 2024 at UN Comtrade, and a later version of CEPII BACI may hold the correction. The warnings and the marks of 2024 then go
   by themselves, because no pair of the customs file is at least 1.5 times what Morocco declares once. The finding stays in `QA.md` until 2024 is read again (`--year 2024`, with the answers of 2024

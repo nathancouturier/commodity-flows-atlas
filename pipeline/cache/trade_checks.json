@@ -6416,14 +6416,18 @@
 },
 "level": "flag",
 "text": "Ammonia imports of Morocco: 3.56 Mt in 2024 against 1.58 Mt in 2023 (CEPII BACI). On the 7 pairs that both sides declare to UN Comtrade, Morocco declares 3.09 Mt, 2.06 times the 1.5 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (1.85 Mt) and inward processing (1.85 Mt), so the cargo is probably counted twice",
-"sellers": {
+"values": {
+"C01": 0.8864,
+"C06": 0.8863
+},
+"partners": {
 "SAU": {
 "declared": 0.9516,
 "procedures": {
 "C01": 0.4758,
 "C06": 0.4758
 },
-"seller": 0.4514
+"theirs": 0.4514
 },
 "TTO": {
 "declared": 0.9081,
@@ -6431,7 +6435,7 @@
 "C01": 0.4541,
 "C06": 0.4541
 },
-"seller": 0.5141
+"theirs": 0.5141
 },
 "USA": {
 "declared": 0.7803,
@@ -6439,7 +6443,7 @@
 "C01": 0.3902,
 "C06": 0.3902
 },
-"seller": 0.3596
+"theirs": 0.3596
 },
 "QAT": {
 "declared": 0.2838,
@@ -6447,7 +6451,7 @@
 "C01": 0.1419,
 "C06": 0.1419
 },
-"seller": null
+"theirs": null
 },
 "LBY": {
 "declared": 0.2682,
@@ -6455,7 +6459,7 @@
 "C01": 0.1341,
 "C06": 0.1341
 },
-"seller": null
+"theirs": null
 },
 "OMN": {
 "declared": 0.2543,
@@ -6463,7 +6467,7 @@
 "C01": 0.1271,
 "C06": 0.1271
 },
-"seller": 0.1299
+"theirs": 0.1299
 },
 "IDN": {
 "declared": 0.1052,
@@ -6471,7 +6475,7 @@
 "C01": 0.0526,
 "C06": 0.0526
 },
-"seller": 0.0266
+"theirs": 0.0266
 },
 "EGY": {
 "declared": 0.065,
@@ -6479,7 +6483,7 @@
 "C01": 0.0325,
 "C06": 0.0325
 },
-"seller": 0.0043,
+"theirs": 0.0043,
 "est": true
 },
 "ARG": {
@@ -6488,7 +6492,7 @@
 "C01": 0.0158,
 "C06": 0.0158
 },
-"seller": null
+"theirs": null
 },
 "TUR": {
 "declared": 0.0292,
@@ -6496,7 +6500,7 @@
 "C01": 0.0146,
 "C06": 0.0146
 },
-"seller": 0.0146
+"theirs": 0.0146
 },
 "ARE": {
 "declared": 0.02,
@@ -6504,7 +6508,7 @@
 "C01": 0.01,
 "C06": 0.01
 },
-"seller": null
+"theirs": null
 }
 }
 },
@@ -6582,7 +6586,446 @@
 "C06": 3.8933
 },
 "level": "flag",
-"text": "DAP exports of Morocco: 6.25 Mt in 2024 against 3.85 Mt in 2023 (CEPII BACI). On the 46 pairs that both sides declare to UN Comtrade, Morocco declares 5.88 Mt, 1.82 times the 3.23 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.94 Mt) and inward processing (3.89 Mt), so the cargo is probably counted twice"
+"text": "DAP exports of Morocco: 6.25 Mt in 2024 against 3.85 Mt in 2023 (CEPII BACI). On the 46 pairs that both sides declare to UN Comtrade, Morocco declares 5.88 Mt, 1.82 times the 3.23 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.94 Mt) and inward processing (3.89 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 2.0735,
+"C06": 2.0483
+},
+"partners": {
+"IND": {
+"declared": 2.2627,
+"procedures": {
+"C03": 1.1362,
+"C06": 1.1265
+},
+"theirs": 1.2997
+},
+"BGD": {
+"declared": 1.0987,
+"procedures": {
+"C03": 0.5493,
+"C06": 0.5493
+},
+"theirs": null
+},
+"TUR": {
+"declared": 0.4633,
+"procedures": {
+"C03": 0.2324,
+"C06": 0.2309
+},
+"theirs": 0.2174
+},
+"ESP": {
+"declared": 0.293,
+"procedures": {
+"C03": 0.148,
+"C06": 0.145
+},
+"theirs": 0.1257
+},
+"NGA": {
+"declared": 0.2772,
+"procedures": {
+"C03": 0.1386,
+"C06": 0.1386
+},
+"theirs": null
+},
+"FRA": {
+"declared": 0.2532,
+"procedures": {
+"C03": 0.1272,
+"C06": 0.126
+},
+"theirs": 0.1399,
+"est": true
+},
+"POL": {
+"declared": 0.2301,
+"procedures": {
+"C03": 0.115,
+"C06": 0.115
+},
+"theirs": 0.1343
+},
+"ARG": {
+"declared": 0.217,
+"procedures": {
+"C03": 0.1085,
+"C06": 0.1085
+},
+"theirs": 0.1403
+},
+"PAK": {
+"declared": 0.2066,
+"procedures": {
+"C03": 0.1033,
+"C06": 0.1033
+},
+"theirs": 0.1566
+},
+"GBR": {
+"declared": 0.1858,
+"procedures": {
+"C03": 0.0957,
+"C06": 0.0902
+},
+"theirs": 0.0934
+},
+"DEU": {
+"declared": 0.1632,
+"procedures": {
+"C03": 0.0816,
+"C06": 0.0816
+},
+"theirs": 0.1003
+},
+"VNM": {
+"declared": 0.1604,
+"procedures": {
+"C03": 0.0802,
+"C06": 0.0802
+},
+"theirs": null
+},
+"BRA": {
+"declared": 0.1526,
+"procedures": {
+"C03": 0.0763,
+"C06": 0.0763
+},
+"theirs": 0.0765
+},
+"IRL": {
+"declared": 0.1526,
+"procedures": {
+"C03": 0.0763,
+"C06": 0.0763
+},
+"theirs": 0.0713
+},
+"ROU": {
+"declared": 0.1357,
+"procedures": {
+"C03": 0.0679,
+"C06": 0.0679
+},
+"theirs": 0.0653
+},
+"BEL": {
+"declared": 0.1351,
+"procedures": {
+"C03": 0.0676,
+"C06": 0.0676
+},
+"theirs": 0.0262
+},
+"ITA": {
+"declared": 0.1267,
+"procedures": {
+"C03": 0.0652,
+"C06": 0.0615
+},
+"theirs": 0.0636
+},
+"LTU": {
+"declared": 0.0946,
+"procedures": {
+"C03": 0.0483,
+"C06": 0.0463
+},
+"theirs": 0.0473
+},
+"TZA": {
+"declared": 0.0886,
+"procedures": {
+"C03": 0.0443,
+"C06": 0.0443
+},
+"theirs": 0.0341
+},
+"BGR": {
+"declared": 0.0803,
+"procedures": {
+"C03": 0.0401,
+"C06": 0.0401
+},
+"theirs": 0.0402
+},
+"JPN": {
+"declared": 0.08,
+"procedures": {
+"C03": 0.04,
+"C06": 0.04
+},
+"theirs": 0.0653
+},
+"LBY": {
+"declared": 0.0788,
+"procedures": {
+"C03": 0.0412,
+"C06": 0.0377
+},
+"theirs": null
+},
+"CIV": {
+"declared": 0.0757,
+"procedures": {
+"C03": 0.0379,
+"C06": 0.0379
+},
+"theirs": 0.0288
+},
+"KEN": {
+"declared": 0.0752,
+"procedures": {
+"C03": 0.0376,
+"C06": 0.0376
+},
+"theirs": 0.0328
+},
+"MEX": {
+"declared": 0.0626,
+"procedures": {
+"C03": 0.0313,
+"C06": 0.0313
+},
+"theirs": null
+},
+"THA": {
+"declared": 0.0621,
+"procedures": {
+"C03": 0.031,
+"C06": 0.031
+},
+"theirs": 0.0
+},
+"AUS": {
+"declared": 0.0511,
+"procedures": {
+"C03": 0.0255,
+"C06": 0.0255
+},
+"theirs": 0.0453
+},
+"PRT": {
+"declared": 0.044,
+"procedures": {
+"C03": 0.022,
+"C06": 0.022
+},
+"theirs": 0.022
+},
+"CAN": {
+"declared": 0.04,
+"procedures": {
+"C03": 0.02,
+"C06": 0.02
+},
+"theirs": 0.0855
+},
+"NAM": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"theirs": 0.0165
+},
+"NLD": {
+"declared": 0.032,
+"procedures": {
+"C03": 0.016,
+"C06": 0.016
+},
+"theirs": 0.016
+},
+"SVN": {
+"declared": 0.0298,
+"procedures": {
+"C03": 0.0149,
+"C06": 0.0149
+},
+"theirs": 0.0149
+},
+"DNK": {
+"declared": 0.0223,
+"procedures": {
+"C03": 0.0111,
+"C06": 0.0111
+},
+"theirs": 0.0079
+},
+"MOZ": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"theirs": null
+},
+"MRT": {
+"declared": 0.0175,
+"procedures": {
+"C03": 0.0088,
+"C06": 0.0087
+},
+"theirs": 0.0
+},
+"CHL": {
+"declared": 0.0156,
+"procedures": {
+"C03": 0.0078,
+"C06": 0.0078
+},
+"theirs": 0.0012
+},
+"URY": {
+"declared": 0.013,
+"procedures": {
+"C03": 0.0065,
+"C06": 0.0065
+},
+"theirs": 0.0025
+},
+"CMR": {
+"declared": 0.0112,
+"procedures": {
+"C03": 0.0068,
+"C06": 0.0044
+},
+"theirs": null
+},
+"SEN": {
+"declared": 0.011,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"theirs": 0.0106
+},
+"HRV": {
+"declared": 0.0109,
+"procedures": {
+"C03": 0.0054,
+"C06": 0.0054
+},
+"theirs": 0.0054
+},
+"GHA": {
+"declared": 0.0057,
+"procedures": {
+"C03": 0.0029,
+"C06": 0.0029
+},
+"theirs": 0.0029
+},
+"COL": {
+"declared": 0.0042,
+"procedures": {
+"C03": 0.0021,
+"C06": 0.0021
+},
+"theirs": 0.014
+},
+"AGO": {
+"declared": 0.0033,
+"procedures": {
+"C03": 0.0033
+},
+"theirs": 0.0038
+},
+"MUS": {
+"declared": 0.0019,
+"procedures": {
+"C03": 0.0019
+},
+"theirs": null
+},
+"LBN": {
+"declared": 0.0017,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"theirs": 0.0001,
+"est": true
+},
+"UKR": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0014
+},
+"theirs": 0.0056
+},
+"COG": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.001,
+"C06": 0.0004
+},
+"theirs": 0.0004
+},
+"SLE": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"theirs": null
+},
+"NZL": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.001
+},
+"theirs": 0.001
+},
+"COD": {
+"declared": 0.0009,
+"procedures": {
+"C03": 0.0009
+},
+"theirs": 0.0002
+},
+"MYS": {
+"declared": 0.0008,
+"procedures": {
+"C03": 0.0008
+},
+"theirs": 0.0092
+},
+"IDN": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"theirs": 0.0005
+},
+"PER": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"theirs": null
+},
+"TUN": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"theirs": 0.0003,
+"est": true
+},
+"ECU": {
+"declared": 0.0002,
+"procedures": {
+"C03": 0.0002
+},
+"theirs": 0.0049
+}
+}
 },
 {
 "check": "K15",
@@ -6640,7 +7083,317 @@
 "C06": 3.7599
 },
 "level": "flag",
-"text": "MAP exports of Morocco: 4.89 Mt in 2024 against 3.48 Mt in 2023 (CEPII BACI). On the 37 pairs that both sides declare to UN Comtrade, Morocco declares 7.02 Mt, 2.05 times the 3.43 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.76 Mt) and inward processing (3.76 Mt), so the cargo is probably counted twice"
+"text": "MAP exports of Morocco: 4.89 Mt in 2024 against 3.48 Mt in 2023 (CEPII BACI). On the 37 pairs that both sides declare to UN Comtrade, Morocco declares 7.02 Mt, 2.05 times the 3.43 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.76 Mt) and inward processing (3.76 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.97,
+"C06": 1.9671
+},
+"partners": {
+"BRA": {
+"declared": 2.0883,
+"procedures": {
+"C03": 1.0441,
+"C06": 1.0441
+},
+"theirs": 1.0324
+},
+"AUS": {
+"declared": 1.4922,
+"procedures": {
+"C03": 0.7461,
+"C06": 0.7461
+},
+"theirs": 0.6214
+},
+"USA": {
+"declared": 0.8583,
+"procedures": {
+"C03": 0.4291,
+"C06": 0.4291
+},
+"theirs": 0.2261
+},
+"ARG": {
+"declared": 0.8539,
+"procedures": {
+"C03": 0.4269,
+"C06": 0.4269
+},
+"theirs": 0.5222
+},
+"CAN": {
+"declared": 0.6647,
+"procedures": {
+"C03": 0.3323,
+"C06": 0.3323
+},
+"theirs": 0.4968
+},
+"CHL": {
+"declared": 0.1087,
+"procedures": {
+"C03": 0.0544,
+"C06": 0.0544
+},
+"theirs": 0.044
+},
+"CIV": {
+"declared": 0.1046,
+"procedures": {
+"C03": 0.0523,
+"C06": 0.0523
+},
+"theirs": null
+},
+"SVN": {
+"declared": 0.0899,
+"procedures": {
+"C03": 0.045,
+"C06": 0.045
+},
+"theirs": 0.0455
+},
+"MEX": {
+"declared": 0.0881,
+"procedures": {
+"C03": 0.044,
+"C06": 0.044
+},
+"theirs": 0.0443
+},
+"LTU": {
+"declared": 0.0857,
+"procedures": {
+"C03": 0.0428,
+"C06": 0.0428
+},
+"theirs": 0.0298
+},
+"ESP": {
+"declared": 0.0829,
+"procedures": {
+"C03": 0.0414,
+"C06": 0.0414
+},
+"theirs": 0.0335
+},
+"ITA": {
+"declared": 0.077,
+"procedures": {
+"C03": 0.0386,
+"C06": 0.0383
+},
+"theirs": 0.0418
+},
+"URY": {
+"declared": 0.0577,
+"procedures": {
+"C03": 0.0289,
+"C06": 0.0289
+},
+"theirs": 0.0456
+},
+"ZMB": {
+"declared": 0.055,
+"procedures": {
+"C03": 0.0275,
+"C06": 0.0275
+},
+"theirs": 0.0167
+},
+"BGR": {
+"declared": 0.0517,
+"procedures": {
+"C03": 0.0259,
+"C06": 0.0259
+},
+"theirs": 0.0259
+},
+"LVA": {
+"declared": 0.049,
+"procedures": {
+"C03": 0.0245,
+"C06": 0.0245
+},
+"theirs": 0.0278
+},
+"POL": {
+"declared": 0.0485,
+"procedures": {
+"C03": 0.0244,
+"C06": 0.0241
+},
+"theirs": 0.0187
+},
+"ROU": {
+"declared": 0.0455,
+"procedures": {
+"C03": 0.0228,
+"C06": 0.0228
+},
+"theirs": 0.012
+},
+"TUR": {
+"declared": 0.0439,
+"procedures": {
+"C03": 0.022,
+"C06": 0.022
+},
+"theirs": 0.0151
+},
+"FRA": {
+"declared": 0.0351,
+"procedures": {
+"C03": 0.0176,
+"C06": 0.0176
+},
+"theirs": 0.0175
+},
+"MOZ": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"theirs": null
+},
+"NAM": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"theirs": 0.044
+},
+"BEL": {
+"declared": 0.0242,
+"procedures": {
+"C03": 0.0121,
+"C06": 0.0121
+},
+"theirs": 0.0103
+},
+"PRT": {
+"declared": 0.0232,
+"procedures": {
+"C03": 0.0116,
+"C06": 0.0116
+},
+"theirs": 0.0117
+},
+"JPN": {
+"declared": 0.0164,
+"procedures": {
+"C03": 0.0082,
+"C06": 0.0082
+},
+"theirs": 0.0133
+},
+"AGO": {
+"declared": 0.0148,
+"procedures": {
+"C03": 0.0089,
+"C06": 0.0059
+},
+"theirs": 0.0074
+},
+"SWE": {
+"declared": 0.0128,
+"procedures": {
+"C03": 0.0064,
+"C06": 0.0064
+},
+"theirs": 0.0064
+},
+"HRV": {
+"declared": 0.0109,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"theirs": 0.0055
+},
+"UKR": {
+"declared": 0.0045,
+"procedures": {
+"C03": 0.0022,
+"C06": 0.0022
+},
+"theirs": 0.0112
+},
+"DOM": {
+"declared": 0.0023,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": 0.0013
+},
+"JOR": {
+"declared": 0.0018,
+"procedures": {
+"C03": 0.0009,
+"C06": 0.0009
+},
+"theirs": 0.0007
+},
+"ARE": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"theirs": null
+},
+"PER": {
+"declared": 0.0009,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": 0.0007
+},
+"IND": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0003
+},
+"VEN": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null
+},
+"LBN": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0009,
+"est": true
+},
+"MRT": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"theirs": 0.0002
+},
+"SAU": {
+"declared": 0.0002,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0001
+}
+}
 },
 {
 "check": "K15",
@@ -6680,7 +7433,101 @@
 "C06": 1.1231
 },
 "level": "flag",
-"text": "Two-nutrient compound fertilisers exports of Morocco: 2.02 Mt in 2024 against 2.05 Mt in 2023 (CEPII BACI). On the 11 pairs that both sides declare to UN Comtrade, Morocco declares 0.565 Mt, 2.60 times the 0.217 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (1.12 Mt) and inward processing (1.12 Mt), so the cargo is probably counted twice"
+"text": "Two-nutrient compound fertilisers exports of Morocco: 2.02 Mt in 2024 against 2.05 Mt in 2023 (CEPII BACI). On the 11 pairs that both sides declare to UN Comtrade, Morocco declares 0.565 Mt, 2.60 times the 0.217 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (1.12 Mt) and inward processing (1.12 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 0.5631,
+"C06": 0.563
+},
+"partners": {
+"DJI": {
+"declared": 1.6379,
+"procedures": {
+"C03": 0.8189,
+"C06": 0.8189
+},
+"theirs": null
+},
+"BRA": {
+"declared": 0.2861,
+"procedures": {
+"C03": 0.1431,
+"C06": 0.1431
+},
+"theirs": 0.1443
+},
+"KEN": {
+"declared": 0.1857,
+"procedures": {
+"C03": 0.0929,
+"C06": 0.0929
+},
+"theirs": 0.0327
+},
+"TZA": {
+"declared": 0.0416,
+"procedures": {
+"C03": 0.0208,
+"C06": 0.0208
+},
+"theirs": null
+},
+"ARG": {
+"declared": 0.0324,
+"procedures": {
+"C03": 0.0162,
+"C06": 0.0162
+},
+"theirs": 0.0132
+},
+"FRA": {
+"declared": 0.0224,
+"procedures": {
+"C03": 0.0112,
+"C06": 0.0112
+},
+"theirs": 0.0113
+},
+"ROU": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"theirs": 0.011
+},
+"GRC": {
+"declared": 0.0079,
+"procedures": {
+"C03": 0.004,
+"C06": 0.004
+},
+"theirs": 0.004
+},
+"ESP": {
+"declared": 0.0074,
+"procedures": {
+"C03": 0.0037,
+"C06": 0.0037
+},
+"theirs": 0.0
+},
+"URY": {
+"declared": 0.0022,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": null
+},
+"PER": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0002
+}
+}
 },
 {
 "check": "K15",
@@ -6738,7 +7585,217 @@
 "C06": 2.1527
 },
 "level": "flag",
-"text": "Phosphoric acid exports of Morocco: 3.11 Mt in 2024 against 2 Mt in 2023 (CEPII BACI). On the 26 pairs that both sides declare to UN Comtrade, Morocco declares 4.31 Mt, 1.86 times the 2.32 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.21 Mt) and inward processing (2.15 Mt), so the cargo is probably counted twice"
+"text": "Phosphoric acid exports of Morocco: 3.11 Mt in 2024 against 2 Mt in 2023 (CEPII BACI). On the 26 pairs that both sides declare to UN Comtrade, Morocco declares 4.31 Mt, 1.86 times the 2.32 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.21 Mt) and inward processing (2.15 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.4504,
+"C06": 1.4141
+},
+"partners": {
+"PAK": {
+"declared": 1.6011,
+"procedures": {
+"C03": 0.8005,
+"C06": 0.8005
+},
+"theirs": 0.7816
+},
+"IND": {
+"declared": 1.2015,
+"procedures": {
+"C03": 0.6008,
+"C06": 0.6008
+},
+"theirs": 0.4251
+},
+"TUR": {
+"declared": 0.3525,
+"procedures": {
+"C03": 0.1768,
+"C06": 0.1757
+},
+"theirs": 0.2835
+},
+"ESP": {
+"declared": 0.3017,
+"procedures": {
+"C03": 0.1717,
+"C06": 0.1299
+},
+"theirs": 0.2842
+},
+"BEL": {
+"declared": 0.2941,
+"procedures": {
+"C03": 0.1471,
+"C06": 0.1471
+},
+"theirs": 0.2136
+},
+"NLD": {
+"declared": 0.1429,
+"procedures": {
+"C03": 0.0715,
+"C06": 0.0715
+},
+"theirs": 0.005
+},
+"BRA": {
+"declared": 0.1313,
+"procedures": {
+"C03": 0.0682,
+"C06": 0.0631
+},
+"theirs": 0.1112
+},
+"MEX": {
+"declared": 0.1263,
+"procedures": {
+"C03": 0.0632,
+"C06": 0.0631
+},
+"theirs": 0.0655
+},
+"FRA": {
+"declared": 0.1036,
+"procedures": {
+"C03": 0.0518,
+"C06": 0.0518
+},
+"theirs": 0.0932
+},
+"BGD": {
+"declared": 0.038,
+"procedures": {
+"C03": 0.019,
+"C06": 0.019
+},
+"theirs": null
+},
+"USA": {
+"declared": 0.0258,
+"procedures": {
+"C03": 0.0129,
+"C06": 0.0129
+},
+"theirs": 0.0255
+},
+"ITA": {
+"declared": 0.0127,
+"procedures": {
+"C03": 0.0063,
+"C06": 0.0063
+},
+"theirs": 0.012
+},
+"PRT": {
+"declared": 0.0073,
+"procedures": {
+"C03": 0.0037,
+"C06": 0.0036
+},
+"theirs": 0.0069
+},
+"POL": {
+"declared": 0.0059,
+"procedures": {
+"C03": 0.0029,
+"C06": 0.0029
+},
+"theirs": 0.0055
+},
+"EGY": {
+"declared": 0.0027,
+"procedures": {
+"C03": 0.0027
+},
+"theirs": 0.0019,
+"est": true
+},
+"SWZ": {
+"declared": 0.0023,
+"procedures": {
+"C03": 0.0023
+},
+"theirs": null
+},
+"GTM": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.001
+},
+"theirs": 0.0009
+},
+"NIC": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"theirs": 0.0005
+},
+"ARG": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"theirs": 0.0002
+},
+"COL": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"theirs": 0.0002
+},
+"ISR": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"theirs": null
+},
+"CIV": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": 0.0001
+},
+"PAN": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": null
+},
+"PER": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": 0.0001
+},
+"PRY": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": 0.0001
+},
+"SLV": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": null
+},
+"ZAF": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": 0.0001
+}
+}
 },
 {
 "check": "K15",
@@ -6796,7 +7853,432 @@
 "C06": 0.6568
 },
 "level": "flag",
-"text": "Sugar exports of Morocco: 1.13 Mt in 2024 against 0.507 Mt in 2023 (CEPII BACI). On the 31 pairs that both sides declare to UN Comtrade, Morocco declares 0.492 Mt, 4.04 times the 0.122 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (0.657 Mt) and inward processing (0.657 Mt), so the cargo is probably counted twice"
+"text": "Sugar exports of Morocco: 1.13 Mt in 2024 against 0.507 Mt in 2023 (CEPII BACI). On the 31 pairs that both sides declare to UN Comtrade, Morocco declares 0.492 Mt, 4.04 times the 0.122 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (0.657 Mt) and inward processing (0.657 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 0.4405,
+"C06": 0.4399
+},
+"partners": {
+"TUR": {
+"declared": 0.3583,
+"procedures": {
+"C03": 0.1791,
+"C06": 0.1791
+},
+"theirs": null
+},
+"LBN": {
+"declared": 0.1502,
+"procedures": {
+"C03": 0.0751,
+"C06": 0.0751
+},
+"theirs": 0.0347,
+"est": true
+},
+"LBY": {
+"declared": 0.1,
+"procedures": {
+"C03": 0.05,
+"C06": 0.05
+},
+"theirs": null
+},
+"GHA": {
+"declared": 0.0936,
+"procedures": {
+"C03": 0.0468,
+"C06": 0.0468
+},
+"theirs": 0.023
+},
+"CIV": {
+"declared": 0.0921,
+"procedures": {
+"C03": 0.0461,
+"C06": 0.0461
+},
+"theirs": null
+},
+"ESP": {
+"declared": 0.0921,
+"procedures": {
+"C03": 0.046,
+"C06": 0.046
+},
+"theirs": 0.0331
+},
+"ISR": {
+"declared": 0.0814,
+"procedures": {
+"C03": 0.0407,
+"C06": 0.0407
+},
+"theirs": null
+},
+"JOR": {
+"declared": 0.0607,
+"procedures": {
+"C03": 0.0304,
+"C06": 0.0304
+},
+"theirs": null
+},
+"GIN": {
+"declared": 0.0483,
+"procedures": {
+"C03": 0.0241,
+"C06": 0.0241
+},
+"theirs": null
+},
+"MRT": {
+"declared": 0.0322,
+"procedures": {
+"C03": 0.0161,
+"C06": 0.0161
+},
+"theirs": 0.0001
+},
+"TUN": {
+"declared": 0.0274,
+"procedures": {
+"C03": 0.0137,
+"C06": 0.0137
+},
+"theirs": 0.0042,
+"est": true
+},
+"SLE": {
+"declared": 0.024,
+"procedures": {
+"C03": 0.012,
+"C06": 0.012
+},
+"theirs": null
+},
+"TGO": {
+"declared": 0.0226,
+"procedures": {
+"C03": 0.0113,
+"C06": 0.0113
+},
+"theirs": 0.0022
+},
+"LBR": {
+"declared": 0.014,
+"procedures": {
+"C03": 0.007,
+"C06": 0.007
+},
+"theirs": 0.0042
+},
+"CMR": {
+"declared": 0.0135,
+"procedures": {
+"C03": 0.0067,
+"C06": 0.0067
+},
+"theirs": null
+},
+"AGO": {
+"declared": 0.0119,
+"procedures": {
+"C03": 0.0059,
+"C06": 0.0059
+},
+"theirs": 0.0041
+},
+"SYR": {
+"declared": 0.0081,
+"procedures": {
+"C03": 0.0041,
+"C06": 0.0041
+},
+"theirs": null
+},
+"SEN": {
+"declared": 0.0078,
+"procedures": {
+"C03": 0.0039,
+"C06": 0.0039
+},
+"theirs": 0.0026
+},
+"IRQ": {
+"declared": 0.0066,
+"procedures": {
+"C03": 0.0033,
+"C06": 0.0033
+},
+"theirs": null
+},
+"USA": {
+"declared": 0.006,
+"procedures": {
+"C03": 0.003,
+"C06": 0.003
+},
+"theirs": 0.0005
+},
+"BEN": {
+"declared": 0.005,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"theirs": 0.002
+},
+"GRC": {
+"declared": 0.005,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"theirs": null
+},
+"MEX": {
+"declared": 0.0049,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"theirs": null
+},
+"MLI": {
+"declared": 0.0042,
+"procedures": {
+"C03": 0.0021,
+"C06": 0.0021
+},
+"theirs": null
+},
+"BFA": {
+"declared": 0.004,
+"procedures": {
+"C03": 0.002,
+"C06": 0.002
+},
+"theirs": null
+},
+"CHE": {
+"declared": 0.0037,
+"procedures": {
+"C03": 0.0019,
+"C06": 0.0019
+},
+"theirs": 0.0024
+},
+"NLD": {
+"declared": 0.0033,
+"procedures": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"theirs": 0.0001
+},
+"FRA": {
+"declared": 0.0032,
+"procedures": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"theirs": 0.0016,
+"est": true
+},
+"ITA": {
+"declared": 0.003,
+"procedures": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"theirs": 0.0007
+},
+"MNE": {
+"declared": 0.003,
+"procedures": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"theirs": 0.0012
+},
+"CPV": {
+"declared": 0.0028,
+"procedures": {
+"C03": 0.0014,
+"C06": 0.0014
+},
+"theirs": 0.001
+},
+"GNQ": {
+"declared": 0.0022,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": null
+},
+"TCD": {
+"declared": 0.0021,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"theirs": null
+},
+"CHL": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"theirs": 0.0008
+},
+"GAB": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"theirs": null
+},
+"MLT": {
+"declared": 0.0017,
+"procedures": {
+"C03": 0.0009,
+"C06": 0.0009
+},
+"theirs": 0.0003
+},
+"CYP": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"theirs": 0.0012
+},
+"ZAF": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"theirs": 0.0008
+},
+"NER": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"theirs": 0.0003
+},
+"HTI": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": null
+},
+"PSE": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": null
+},
+"DOM": {
+"declared": 0.0007,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null
+},
+"BGR": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0
+},
+"CUB": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null
+},
+"GMB": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null
+},
+"OMN": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0003
+},
+"STP": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0003
+},
+"BEL": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0001
+},
+"theirs": 0.0002
+},
+"CAN": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0001,
+"est": true
+},
+"COG": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0
+},
+"HRV": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null
+},
+"GNB": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": null
+}
+}
 },
 {
 "check": "K15",
@@ -6819,14 +8301,18 @@
 },
 "level": "flag",
 "text": "Sulphur imports of Morocco: 12.8 Mt in 2024 against 6.44 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare to UN Comtrade, Morocco declares 10.8 Mt, 2.25 times the 4.8 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (8.29 Mt) and inward processing (8.28 Mt), so the cargo is probably counted twice",
-"sellers": {
+"values": {
+"C01": 0.9163,
+"C06": 0.9155
+},
+"partners": {
 "KAZ": {
 "declared": 8.1148,
 "procedures": {
 "C01": 4.0574,
 "C06": 4.0574
 },
-"seller": 3.6066
+"theirs": 3.6066
 },
 "ARE": {
 "declared": 5.0817,
@@ -6834,7 +8320,7 @@
 "C01": 2.5409,
 "C06": 2.5409
 },
-"seller": null
+"theirs": null
 },
 "SAU": {
 "declared": 1.8303,
@@ -6842,7 +8328,7 @@
 "C01": 0.9153,
 "C06": 0.915
 },
-"seller": 0.8267
+"theirs": 0.8267
 },
 "KWT": {
 "declared": 0.462,
@@ -6850,7 +8336,7 @@
 "C01": 0.231,
 "C06": 0.231
 },
-"seller": null
+"theirs": null
 },
 "QAT": {
 "declared": 0.4154,
@@ -6858,7 +8344,7 @@
 "C01": 0.2077,
 "C06": 0.2077
 },
-"seller": 0.2086
+"theirs": 0.2086
 },
 "ESP": {
 "declared": 0.2905,
@@ -6866,7 +8352,7 @@
 "C01": 0.1475,
 "C06": 0.143
 },
-"seller": 0.0568
+"theirs": 0.0568
 },
 "POL": {
 "declared": 0.2004,
@@ -6874,7 +8360,7 @@
 "C01": 0.1002,
 "C06": 0.1002
 },
-"seller": null
+"theirs": null
 },
 "USA": {
 "declared": 0.0753,
@@ -6882,7 +8368,7 @@
 "C01": 0.0376,
 "C06": 0.0376
 },
-"seller": 0.0743
+"theirs": 0.0743
 },
 "LBY": {
 "declared": 0.0515,
@@ -6890,7 +8376,7 @@
 "C01": 0.0257,
 "C06": 0.0257
 },
-"seller": null
+"theirs": null
 },
 "ROU": {
 "declared": 0.0353,
@@ -6898,7 +8384,7 @@
 "C01": 0.0177,
 "C06": 0.0177
 },
-"seller": 0.018
+"theirs": 0.018
 },
 "ITA": {
 "declared": 0.0152,
@@ -6906,21 +8392,21 @@
 "C01": 0.0076,
 "C06": 0.0076
 },
-"seller": 0.0077
+"theirs": 0.0077
 },
 "RUS": {
 "declared": 0.0011,
 "procedures": {
 "C01": 0.0011
 },
-"seller": null
+"theirs": null
 },
 "TUR": {
 "declared": 0.0003,
 "procedures": {
 "C01": 0.0003
 },
-"seller": 0.0008
+"theirs": 0.0008
 }
 }
 },
@@ -6944,7 +8430,352 @@
 "C06": 2.5365
 },
 "level": "flag",
-"text": "Superphosphates exports of Morocco: 3.54 Mt in 2024 against 1.67 Mt in 2023 (CEPII BACI). On the 34 pairs that both sides declare to UN Comtrade, Morocco declares 4.1 Mt, 1.90 times the 2.16 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.6 Mt) and inward processing (2.54 Mt), so the cargo is probably counted twice"
+"text": "Superphosphates exports of Morocco: 3.54 Mt in 2024 against 1.67 Mt in 2023 (CEPII BACI). On the 34 pairs that both sides declare to UN Comtrade, Morocco declares 4.1 Mt, 1.90 times the 2.16 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.6 Mt) and inward processing (2.54 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.341,
+"C06": 1.3141
+},
+"partners": {
+"BRA": {
+"declared": 2.1842,
+"procedures": {
+"C03": 1.0995,
+"C06": 1.0846
+},
+"theirs": 1.0865
+},
+"BGD": {
+"declared": 0.9038,
+"procedures": {
+"C03": 0.4519,
+"C06": 0.4519
+},
+"theirs": null
+},
+"IND": {
+"declared": 0.8147,
+"procedures": {
+"C03": 0.4073,
+"C06": 0.4073
+},
+"theirs": 0.3824
+},
+"CIV": {
+"declared": 0.1726,
+"procedures": {
+"C03": 0.0865,
+"C06": 0.0862
+},
+"theirs": 0.0768
+},
+"USA": {
+"declared": 0.17,
+"procedures": {
+"C03": 0.085,
+"C06": 0.085
+},
+"theirs": 0.1249
+},
+"FRA": {
+"declared": 0.1446,
+"procedures": {
+"C03": 0.0727,
+"C06": 0.0719
+},
+"theirs": 0.0853
+},
+"ARG": {
+"declared": 0.1007,
+"procedures": {
+"C03": 0.0504,
+"C06": 0.0504
+},
+"theirs": 0.0515
+},
+"CHL": {
+"declared": 0.073,
+"procedures": {
+"C03": 0.0365,
+"C06": 0.0365
+},
+"theirs": 0.045
+},
+"BEL": {
+"declared": 0.0667,
+"procedures": {
+"C03": 0.0336,
+"C06": 0.033
+},
+"theirs": 0.0291
+},
+"URY": {
+"declared": 0.0615,
+"procedures": {
+"C03": 0.0308,
+"C06": 0.0308
+},
+"theirs": 0.0106
+},
+"TUR": {
+"declared": 0.0551,
+"procedures": {
+"C03": 0.0277,
+"C06": 0.0274
+},
+"theirs": 0.0217
+},
+"POL": {
+"declared": 0.048,
+"procedures": {
+"C03": 0.0255,
+"C06": 0.0225
+},
+"theirs": 0.0155
+},
+"GBR": {
+"declared": 0.041,
+"procedures": {
+"C03": 0.0219,
+"C06": 0.0191
+},
+"theirs": 0.0179
+},
+"GHA": {
+"declared": 0.036,
+"procedures": {
+"C03": 0.0181,
+"C06": 0.0179
+},
+"theirs": 0.0181
+},
+"IDN": {
+"declared": 0.0315,
+"procedures": {
+"C03": 0.0213,
+"C06": 0.0101
+},
+"theirs": 0.0165
+},
+"TZA": {
+"declared": 0.0312,
+"procedures": {
+"C03": 0.0156,
+"C06": 0.0156
+},
+"theirs": null
+},
+"VNM": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"theirs": null
+},
+"DJI": {
+"declared": 0.02,
+"procedures": {
+"C03": 0.01,
+"C06": 0.01
+},
+"theirs": null
+},
+"AUS": {
+"declared": 0.0184,
+"procedures": {
+"C03": 0.0099,
+"C06": 0.0084
+},
+"theirs": 0.0015
+},
+"LTU": {
+"declared": 0.0148,
+"procedures": {
+"C03": 0.0074,
+"C06": 0.0074
+},
+"theirs": 0.0074
+},
+"MYS": {
+"declared": 0.0114,
+"procedures": {
+"C03": 0.0114
+},
+"theirs": 0.0017
+},
+"ITA": {
+"declared": 0.011,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"theirs": 0.0083
+},
+"TGO": {
+"declared": 0.01,
+"procedures": {
+"C03": 0.005,
+"C06": 0.005
+},
+"theirs": null
+},
+"ESP": {
+"declared": 0.0094,
+"procedures": {
+"C03": 0.005,
+"C06": 0.0044
+},
+"theirs": 0.0327
+},
+"NZL": {
+"declared": 0.0086,
+"procedures": {
+"C03": 0.0086
+},
+"theirs": 0.0054
+},
+"ROU": {
+"declared": 0.008,
+"procedures": {
+"C03": 0.004,
+"C06": 0.004
+},
+"theirs": 0.0983
+},
+"IRL": {
+"declared": 0.0066,
+"procedures": {
+"C03": 0.0033,
+"C06": 0.0033
+},
+"theirs": 0.0033
+},
+"PER": {
+"declared": 0.0063,
+"procedures": {
+"C03": 0.0032,
+"C06": 0.0032
+},
+"theirs": 0.0034
+},
+"GUY": {
+"declared": 0.0029,
+"procedures": {
+"C03": 0.0029
+},
+"theirs": 0.0029
+},
+"PAK": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.002
+},
+"theirs": 0.0025
+},
+"COD": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0014
+},
+"theirs": null
+},
+"JPN": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"theirs": 0.0003
+},
+"CAN": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": null
+},
+"LKA": {
+"declared": 0.0007,
+"procedures": {
+"C03": 0.0007
+},
+"theirs": null
+},
+"AGO": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"theirs": 0.0003
+},
+"COG": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"theirs": null
+},
+"KOR": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0003
+},
+"MMR": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"theirs": null
+},
+"MUS": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0005
+},
+"theirs": 0.0003
+},
+"PSE": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null
+},
+"DOM": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"theirs": null
+},
+"OMN": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0004
+},
+"GRC": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": 0.0001
+},
+"SLE": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"theirs": null
+}
+}
 }
 ]
 }

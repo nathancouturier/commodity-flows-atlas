@@ -32,6 +32,8 @@ A profile holds:
             "up to" where the chokepoint page of the passage caps its own "up to" for that group at IMF PortWatch; a
             group that is an Atlas estimate as a whole (spodumene) is marked and credited to the atlas on every row
   gaps      the caveats of data/freight/caveats.json for this origin (exports customs data miss, hubs)
+  twice     the one note on the country's cargoes that the customs file probably holds twice (caveat kind "counted-twice", caveats.country_note), with what UN Comtrade
+            holds of them; `once` on their lines is the tonnage and the value counted once
   hubs      trading or refining hub, a derived label: exports and imports of the same product both large, and no
             production line for it in the atlas
   infra, companies (headquarters in the country, every commodity they are listed for), operators (of the assets)
@@ -51,6 +53,7 @@ sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "freight"))
 from hs_map import HS  # noqa: E402
 from clean import CODE_FIX, clean  # noqa: E402  (BACI code S19 is Taiwan: one mapping for all builders)
+import caveats as CV  # noqa: E402
 
 TOP_RANK = 10
 CACHE = os.path.join(ROOT, "pipeline", "cache")
@@ -451,6 +454,34 @@ def caveat_concerns(t, iso, names):
     return not about or iso in about
 
 
+def without_twice(caveat, caveats):
+    """The warning of a table without the text on a cargo that one country declares twice: the page of that country has one note for all its cargoes (`twice`), and the row
+    of a partner has the sentence on its own pair."""
+    for e in caveats.values():
+        if e["kind"] == "counted-twice":
+            for text in (e["text"], e["partners"]):
+                caveat = (caveat or "").replace(text, "").strip()
+    return caveat
+
+
+def counted_once(p, iso, caveats, places):
+    """Put on the lines of a country what is counted once for each of its cargoes that the customs file probably holds twice: `v`, the tonnage, on a line whose tonnage is
+    that file's, and `usd`, bn USD, on a line whose value is (sugar: the tonnage is USDA's, the value is not); `part` where the file does not hold the whole cargo twice.
+    places: {group: (commodity, key of the exports table, key of the imports table)}."""
+    for e in caveats.values():
+        if e["kind"] != "counted-twice" or iso not in (e["o"], e["d"]):
+            continue
+        k, exports, imports = places[e["group"]]
+        side, table = ("exports", exports) if e["o"] else ("imports", imports)
+        for line in p[side]:
+            if line["k"] != k or line["t"] != table:
+                continue
+            once = {**({"v": e["sum"]["once"]} if line["s"] == "baci" and line["y"] == e["y"] else {}),
+                    **({"usd": e["sum"]["usdOnce"]} if line.get("usdY") == e["y"] and "usdOnce" in e["sum"] else {})}
+            if once:
+                line["once"] = {**once, **({"part": True} if e["sum"].get("part") else {})}
+
+
 def bn(x):
     """A value in billions of US dollars: three decimals from 1 bn, three significant digits below it, so that a small line (USD 340,000)
     keeps its value and is not written 0.0 (review GNC1.9)."""
@@ -566,6 +597,8 @@ def main():
     data = os.path.join(ROOT, "data")
     idx = load_json(os.path.join(data, "commodities", "index.json"))
     names = {c["c"]: c["name"] for c in load_json(os.path.join(data, "countries", "index.json"))}
+    cav_path = os.path.join(data, "freight", "caveats.json")
+    caveats = load_json(cav_path) if os.path.exists(cav_path) else {}
     tables, hist = {}, {}
     for c in idx:
         p = os.path.join(data, "commodities", f"{c['id']}.json")
@@ -650,8 +683,9 @@ def main():
                     e["n"] = r["n"]
                 if r.get("conv"):
                     e["conv"] = True  # the row is the atlas's conversion of the source's figure (EIA LPG, United States): the line says so
-                if t.get("caveat") and caveat_concerns(t, r["c"], names):
-                    e["warn"] = t.get("caveatShort") or t["caveat"]  # warning of the whole table (trade hubs, gross weight...), short form for a profile row
+                warning = without_twice(t.get("caveat"), caveats)
+                if warning and caveat_concerns({**t, "caveat": warning}, r["c"], names):
+                    e["warn"] = t.get("caveatShort") or warning  # warning of the whole table (trade hubs, gross weight...), short form for a profile row
                 if t.get("norank"):
                     e["_norank"] = True  # the order of the table is not a world ranking (LNG customs tonnage): no rank is printed
                 e["t"] = tkey
@@ -995,14 +1029,21 @@ def main():
                 x.pop("_every", None)
 
     # ---- gaps: what customs data miss for this origin (caveats of the engine)
-    cav_path = os.path.join(data, "freight", "caveats.json")
-    if os.path.exists(cav_path):
-        gk = {g: m["k"] for g, m in pair_meta.items()}
-        for cid, cv in load_json(cav_path).items():
-            if cv.get("d") is None and cv.get("o"):
-                p = prof(cv["o"])
-                p.setdefault("gaps", []).append({"id": cid, "k": gk.get(cv["group"], GROUP_K.get(cv["group"], cv["group"])), "g": cv["group"],
-                                                 "kind": cv["kind"], "text": cv["text"]})
+    gk = {g: m["k"] for g, m in pair_meta.items()}
+    for cid, cv in caveats.items():
+        if cv.get("d") is None and cv.get("o") and cv["kind"] != "counted-twice":
+            p = prof(cv["o"])
+            p.setdefault("gaps", []).append({"id": cid, "k": gk.get(cv["group"], GROUP_K.get(cv["group"], cv["group"])), "g": cv["group"],
+                                             "kind": cv["kind"], "text": cv["text"]})
+
+    # ---- the cargoes of the country that the customs file probably holds twice: one note, and what is counted once on their lines
+    places = {g: (k, ek, ik) for k, ek, ik, g, _ in products() if g}
+    for iso in sorted({cv["o"] or cv["d"] for cv in caveats.values() if cv["kind"] == "counted-twice"}):
+        p = prof(iso)
+        p["twice"] = CV.country_note(caveats, iso)
+        for r in p["twice"]["rows"]:
+            r["k"] = places[r["g"]][0]  # the page of the cargo
+        counted_once(p, iso, caveats, places)
 
     # ---- infrastructure, operators and companies
     by_country, operators = {}, defaultdict(lambda: defaultdict(set))

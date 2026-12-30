@@ -471,7 +471,7 @@ export default function CommodityView({ id }: { id: string }) {
         figures: tiles.map(({ key, f, label, note }) => ({ key, label, s: f.s, y: f.y, note: f.n, alt: note === f.n ? undefined : f.alt?.n })),
         lanes: hasLanes,
         gaps: d?.gaps?.map((g) => g.text) ?? [],
-        flows: flows.map((f) => ({ caveat: f.caveat && caveats?.[f.caveat] ? caveatText(caveats[f.caveat], f.o) : undefined, est: f.est ? f.n : undefined })),
+        flows: flows.map((f) => ({ caveat: f.caveat && caveats?.[f.caveat] ? caveatText(caveats[f.caveat], f.o, f.d) : undefined, est: f.est ? f.n : undefined })),
         flowsShown: flowsAll ? flows.length : firstFlows,
         notes: d?.notes ?? [],
         discrepancies: d?.discrepancies ?? [],

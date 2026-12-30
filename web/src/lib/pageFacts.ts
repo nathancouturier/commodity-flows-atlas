@@ -1161,6 +1161,9 @@ export const NOT_REPRINTED = 'Figure not reprinted on this page';
 /** The words of the closing line of a block whose list goes on in the application, with the words that link there. */
 export const IN_APP = 'the application';
 const goesOn = (n: number): string => `The list goes on in ${IN_APP}: it holds ${n} lines there.`;
+/** The heading of the text on the cargoes that customs data probably count twice (the profile's `twice`), before the lists, and the sentence that ends it. */
+const TWICE_HEADING = 'Figures probably counted twice';
+export const TWICE_IN_APP = `The declarations that this rests on are in ${IN_APP}.`;
 /** The words of a country page's list, in the order of its blocks, for the description. */
 const COUNTRY_BLOCK_WORDS: Record<(typeof COUNTRY_LISTS)[number][0], string> = { exports: 'exports', imports: 'imports', production: 'production' };
 
@@ -1182,6 +1185,15 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
   if (!profile || profile.none) return null;
   const { sources, cat = {} } = ctx;
   const p = new Page('country', sources);
+  // the note that the application prints above the lists: its text is about the customs file, the declarations under it are UN Comtrade's and stay out
+  if (profile.twice) {
+    const fact = `country:${entry.c}:twice`;
+    const at = { s: 'baci', y: profile.twice.y };
+    const why = sourceReason(at.s, sources);
+    if (why) p.skip(fact, why, at.s, 0);
+    else p.add(TWICE_HEADING, { label: '', value: `${profile.twice.text} ${TWICE_IN_APP}`, source: factSource(at, sources), fact, kind: 'text', inApp: IN_APP, refs: [at] });
+    p.skip(`${fact}.rows`, sourceReason('comtrade-mirror', sources) ?? 'names a source the rule leaves out', 'comtrade-mirror', 4 * profile.twice.rows.length);
+  }
   for (const [list, heading] of COUNTRY_LISTS) {
     const lines = profile[list] ?? [];
     // the first five lines of the profile's list, in the order the application gives them: a line the rule leaves out keeps its place and is printed by its name
@@ -1198,6 +1210,7 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
           e.share != null ? `${pct(e.share, e.v > 0)} of world` : null,
           e.scope ? `${e.scope} table` : null,
           e.basis ?? null,
+          e.once ? `${e.once.v == null ? 'value ' : ''}probably counted twice${e.once.part ? ' in part' : ''}` : null,
           mark && !saysMethod(e.basis) && !(method && /^Atlas (estimate|conversion)/i.test(method)) ? mark : null,
         ]
           .filter(Boolean)
@@ -1236,9 +1249,9 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
 }
 
 /**
- * The facts of a country page: for exports, imports and production, the first five lines of the profile's own list in the order the application gives them,
- * each with the commodity's name (a link when its page exists). A line whose source the rule allows has the value as the app prints it, its share of the
- * world, and the publisher and year; a line whose figure the rule leaves out keeps its place and is printed by its name with the statement that its figure is
+ * The facts of a country page: the text on the cargoes that customs data probably count twice, where the profile has one, then for exports, imports and production the
+ * first five lines of the profile's own list in the order the application gives them, each with the commodity's name (a link when its page exists). A line whose source the
+ * rule allows has the value as the app prints it, its share of the world, and the publisher and year; a line whose figure the rule leaves out keeps its place and is printed by its name with the statement that its figure is
  * not reprinted here, no value, share, year or publisher; a list that holds more lines than the page prints ends with a line that says it goes on in the
  * application and how many lines it holds. No company, operator, asset, balance, basket or price. Null when the country has no profile or an empty one,
  * no line of the first five passes the rule (a page of names alone is not written), its name is too long for a description, or its region is missing from

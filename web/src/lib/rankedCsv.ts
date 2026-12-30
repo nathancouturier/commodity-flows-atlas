@@ -45,8 +45,8 @@ function methodOf(data: Ranked): string {
 
 /**
  * Sources that a page quotes in a sentence beside its own figures and of which no file is offered (registry entries `comtrade-mirror`, `office-des-changes` and
- * `ocp-reference-document`: what the sellers of a cargo counted twice declare). A file leaves out the sentences that name one of them; the first sentence of such a text says
- * what is wrong with the figure and names none (pipeline/trade/caveats.py).
+ * `ocp-reference-document`: what is known of a cargo counted twice). A file leaves out the sentences that name one of them; the first sentence of such a text says what is wrong
+ * with the figure and names none (pipeline/trade/caveats.py).
  */
 const QUOTED = /\bUN Comtrade\b|\bOffice des Changes\b|\bOCP S\.A\b/;
 export const forFile = (text: string): string => (QUOTED.test(text) ? joined(pieces(text).filter((p) => !QUOTED.test(p.text))) : text);

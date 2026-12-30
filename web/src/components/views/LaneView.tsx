@@ -5,7 +5,7 @@ import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { drawnVoyage, otherPortsLine } from '../../lib/coasts';
-import { LANE_GROUPS, altOptions, beyondWarning, caveatText, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
+import { LANE_GROUPS, altOptions, beyondWarning, caveatText, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, pairSaid, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
 import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
@@ -105,8 +105,8 @@ export default function LaneView({ id }: { id: string }) {
   const yi = yr != null ? file.years.indexOf(yr) : -1;
   const past = yi >= 0 && yr !== lane.flow.y;
   const caveat = lane.caveat ? caveats?.[lane.caveat] : undefined;
-  // a warning on the importer's whole cargo opens with the sentence on this lane, and its text is folded under it
-  const warning = caveat && caveatText(caveat, lane.o);
+  // a warning on a country's whole cargo opens with the sentence on this lane, and its text is folded under it
+  const warning = caveat && caveatText(caveat, lane.o, lane.d);
   // the note on the flow describes the latest year, not the one the timeline shows (a past year has its own, if any); the warning above it is not said again
   const n = past ? lane.histNotes?.[String(yr)] : beyondWarning(lane.flow.n, warning);
   const flowV = past ? lane.hist[yi] : lane.flow.v;
@@ -217,7 +217,7 @@ export default function LaneView({ id }: { id: string }) {
             }
           />
         </div>
-        <LaneMonthly file={file} lane={lane} color={color} twice={caveat?.pairs?.[lane.o]?.v !== undefined} />
+        <LaneMonthly file={file} lane={lane} color={color} said={pairSaid(caveat, lane.o, lane.d)} />
         {lane.vclass.length > 0 && (
           <Section title="Typical vessels">
             <div class="chips">{lane.vclass.map((v) => <VesselChip key={v} id={v} />)}</div>

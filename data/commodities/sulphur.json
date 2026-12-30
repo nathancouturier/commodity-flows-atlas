@@ -13,14 +13,14 @@
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent; Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here (CEPII BACI). Counted once, they are 8.29 Mt in Morocco's declaration to UN Comtrade"
+   "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent; The total holds Morocco's sulphur imports, probably counted twice: 12.8 Mt (CEPII BACI); counted once, 8.29 Mt (UN Comtrade)"
   },
   "seaborne": {
    "v": 42.22,
    "u": "Mt",
    "y": 2024,
    "s": "baci",
-   "n": "seaborne subset of BACI flows (sulphur) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.48 Mt whose split between sea and land is not known are not in it; 2% of this tonnage estimated from value; Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here (CEPII BACI). Counted once, they are 8.29 Mt in Morocco's declaration to UN Comtrade"
+   "n": "seaborne subset of BACI flows (sulphur) under the atlas's mode rule (method in the About window): trade by sea, or by sea through a foreign port for a landlocked country; 1.48 Mt whose split between sea and land is not known are not in it; 2% of this tonnage estimated from value; The total holds Morocco's sulphur imports, probably counted twice: 12.8 Mt (CEPII BACI); counted once, 8.29 Mt (UN Comtrade)"
   }
  },
  "kpis": {
@@ -127,12 +127,12 @@
    {
     "c": "ARE",
     "v": 9.49,
-    "n": "The 5.08 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 5.08 Mt from the United Arab Emirates, 2.54 Mt cleared for home use and 2.54 Mt in inward processing, and there is no declaration by the United Arab Emirates"
+    "n": "The 5.08 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 2.54 Mt in Morocco's declaration to UN Comtrade"
    },
    {
     "c": "SAU",
     "v": 9.052,
-    "n": "The 2.62 Mt to Morocco in 2024 are probably counted more than once (CEPII BACI). In UN Comtrade Morocco declares 1.83 Mt from Saudi Arabia, 0.915 Mt cleared for home use and 0.915 Mt in inward processing, and Saudi Arabia declares 0.827 Mt"
+    "n": "The 2.62 Mt to Morocco in 2024 are probably counted more than once (CEPII BACI). Counted once, they are 0.915 Mt in Morocco's declaration to UN Comtrade and 0.827 Mt in Saudi Arabia's"
    },
    {
     "c": "KAZ",
@@ -141,7 +141,7 @@
    {
     "c": "QAT",
     "v": 4.817,
-    "n": "Customs data record 1.13 Mt of sulphur from Qatar to Switzerland in 2024 (23.5% of Qatar's recorded exports and 98.8% of Switzerland's recorded imports, CEPII BACI). Switzerland has no coast and is a trading centre for commodities, so the cargo probably ends elsewhere and the customs record only the declared country: a possible reading, not established here. The tonnes stay in the tables and are counted at the passages of the route to its declared destination; no generated route is built from this pair; The 0.401 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.415 Mt from Qatar, 0.208 Mt cleared for home use and 0.208 Mt in inward processing, and Qatar declares 0.209 Mt"
+    "n": "Customs data record 1.13 Mt of sulphur from Qatar to Switzerland in 2024 (23.5% of Qatar's recorded exports and 98.8% of Switzerland's recorded imports, CEPII BACI). Switzerland has no coast and is a trading centre for commodities, so the cargo probably ends elsewhere and the customs record only the declared country: a possible reading, not established here. The tonnes stay in the tables and are counted at the passages of the route to its declared destination; no generated route is built from this pair; The 0.401 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.208 Mt in Morocco's declaration to UN Comtrade and 0.209 Mt in Qatar's"
    },
    {
     "c": "CAN",
@@ -154,7 +154,7 @@
    {
     "c": "KWT",
     "v": 1.738,
-    "n": "The 0.462 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.462 Mt from Kuwait, 0.231 Mt cleared for home use and 0.231 Mt in inward processing, and there is no declaration by Kuwait"
+    "n": "The 0.462 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.231 Mt in Morocco's declaration to UN Comtrade"
    },
    {
     "c": "KOR",
@@ -188,12 +188,12 @@
    {
     "c": "POL",
     "v": 0.3775,
-    "n": "The 0.2 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.2 Mt from Poland, 0.1 Mt cleared for home use and 0.1 Mt in inward processing, and there is no declaration by Poland"
+    "n": "The 0.2 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.1 Mt in Morocco's declaration to UN Comtrade"
    },
    {
     "c": "ESP",
     "v": 0.3588,
-    "n": "The 0.251 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.29 Mt from Spain, 0.147 Mt cleared for home use and 0.143 Mt in inward processing, and Spain declares 0.0568 Mt"
+    "n": "The 0.251 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.147 Mt in Morocco's declaration to UN Comtrade and 0.0568 Mt in Spain's"
    },
    {
     "c": "NLD",
@@ -243,12 +243,12 @@
    {
     "c": "LBY",
     "v": 0.1315,
-    "n": "15% of tonnage estimated from value; The 0.0515 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.0515 Mt from Libya, 0.0257 Mt cleared for home use and 0.0257 Mt in inward processing, and there is no declaration by Libya"
+    "n": "15% of tonnage estimated from value; The 0.0515 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0258 Mt in Morocco's declaration to UN Comtrade"
    },
    {
     "c": "ITA",
     "v": 0.1242,
-    "n": "The 0.0137 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.0152 Mt from Italy, 0.0076 Mt cleared for home use and 0.0076 Mt in inward processing, and Italy declares 0.0077 Mt"
+    "n": "The 0.0137 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0076 Mt in Morocco's declaration to UN Comtrade and 0.0077 Mt in Italy's"
    },
    {
     "c": "TKM",
@@ -269,7 +269,7 @@
    {
     "c": "ROU",
     "v": 0.0785,
-    "n": "The 0.0315 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.0353 Mt from Romania, 0.0177 Mt cleared for home use and 0.0177 Mt in inward processing, and Romania declares 0.018 Mt"
+    "n": "The 0.0315 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0176 Mt in Morocco's declaration to UN Comtrade and 0.018 Mt in Romania's"
    },
    {
     "c": "CHN",
@@ -401,9 +401,9 @@
     "v": 0.0016
    }
   ],
-  "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent · Morocco's sulphur imports of 2024 are probably counted twice, so the exports of most of its sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 2.5 Mt for the United Arab Emirates, 1.7 Mt for Saudi Arabia, 0.23 Mt for Kuwait and 0.19 Mt for Qatar, and less for 5 others (the warning of the table of importers has the sellers' own declarations). The figures of Kazakhstan and the United States match their own declarations.",
+  "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent · Morocco's sulphur imports of 2024 are probably counted twice, so the exports of 9 of its 12 sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 2.5 Mt for the United Arab Emirates, 1.7 Mt for Saudi Arabia, 0.23 Mt for Kuwait and 0.19 Mt for Qatar, and less for 5 others. The figures of Kazakhstan and the United States match their own declarations.",
   "basis": "sulphur, gross weight",
-  "caveat": "Morocco's sulphur imports of 2024 are probably counted twice, so the exports of most of its sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 2.5 Mt for the United Arab Emirates, 1.7 Mt for Saudi Arabia, 0.23 Mt for Kuwait and 0.19 Mt for Qatar, and less for 5 others (the warning of the table of importers has the sellers' own declarations). The figures of Kazakhstan and the United States match their own declarations.",
+  "caveat": "Morocco's sulphur imports of 2024 are probably counted twice, so the exports of 9 of its 12 sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 2.5 Mt for the United Arab Emirates, 1.7 Mt for Saudi Arabia, 0.23 Mt for Kuwait and 0.19 Mt for Qatar, and less for 5 others. The figures of Kazakhstan and the United States match their own declarations.",
   "caveatYears": [
    2024
   ]
@@ -794,9 +794,9 @@
     "v": 0.001
    }
   ],
-  "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent · Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here, against 6.44 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare, the sellers declare 4.8 Mt and Morocco 10.8 Mt: Kazakhstan 3.61 against 8.11 Mt, Saudi Arabia 0.827 against 1.83 Mt, Qatar 0.209 against 0.415 Mt, Spain 0.0568 against 0.29 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 16.6 Mt, is the sum of 8.29 Mt cleared for home use and 8.28 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once: 9,108 million dirhams, of which 9,102 in inward processing (annual report 2025). Counted once, the imports are 8.29 Mt in UN Comtrade; 8.29 Mt at the average price of the Office des Changes (Atlas calculation); OCP S.A., the phosphate company, gives about 7.89 Mt imported in 2024 (reference document for 2025). The atlas keeps the customs figures; those of Kazakhstan and the United States match the sellers' own declarations and are not doubled.",
+  "n": "CEPII BACI HS92 sulphur: crude or unrefined, sublimed, precipitated and colloidal (HS 250310, 250390, 280200), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted); 2% of world tonnage estimated from value where missing or inconsistent · Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here, against 6.44 Mt in 2023 (CEPII BACI). Counted once, they are 8.29 Mt in Morocco's declaration to UN Comtrade; 8.29 Mt at the average price of the Office des Changes (Atlas calculation); OCP S.A., the phosphate company, gives about 7.89 Mt imported in 2024 (reference document for 2025). On the 9 pairs that both sides declare, the sellers declare 4.8 Mt and Morocco 10.8 Mt: Kazakhstan 3.61 against 8.11 Mt, Saudi Arabia 0.827 against 1.83 Mt, Qatar 0.209 against 0.415 Mt, Spain 0.0568 against 0.29 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 16.6 Mt, is the sum of 8.29 Mt cleared for home use and 8.28 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once: 9,108 million dirhams, of which 9,102 in inward processing (annual report 2025). The atlas keeps the customs figures; those of Kazakhstan and the United States match the sellers' own declarations and are not doubled.",
   "basis": "sulphur, gross weight",
-  "caveat": "Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here, against 6.44 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare, the sellers declare 4.8 Mt and Morocco 10.8 Mt: Kazakhstan 3.61 against 8.11 Mt, Saudi Arabia 0.827 against 1.83 Mt, Qatar 0.209 against 0.415 Mt, Spain 0.0568 against 0.29 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 16.6 Mt, is the sum of 8.29 Mt cleared for home use and 8.28 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once: 9,108 million dirhams, of which 9,102 in inward processing (annual report 2025). Counted once, the imports are 8.29 Mt in UN Comtrade; 8.29 Mt at the average price of the Office des Changes (Atlas calculation); OCP S.A., the phosphate company, gives about 7.89 Mt imported in 2024 (reference document for 2025). The atlas keeps the customs figures; those of Kazakhstan and the United States match the sellers' own declarations and are not doubled.",
+  "caveat": "Morocco's sulphur imports of 2024 are probably counted twice: 12.8 Mt here, against 6.44 Mt in 2023 (CEPII BACI). Counted once, they are 8.29 Mt in Morocco's declaration to UN Comtrade; 8.29 Mt at the average price of the Office des Changes (Atlas calculation); OCP S.A., the phosphate company, gives about 7.89 Mt imported in 2024 (reference document for 2025). On the 9 pairs that both sides declare, the sellers declare 4.8 Mt and Morocco 10.8 Mt: Kazakhstan 3.61 against 8.11 Mt, Saudi Arabia 0.827 against 1.83 Mt, Qatar 0.209 against 0.415 Mt, Spain 0.0568 against 0.29 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 16.6 Mt, is the sum of 8.29 Mt cleared for home use and 8.28 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once: 9,108 million dirhams, of which 9,102 in inward processing (annual report 2025). The atlas keeps the customs figures; those of Kazakhstan and the United States match the sellers' own declarations and are not doubled.",
   "caveatYears": [
    2024
   ]

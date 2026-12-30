@@ -109,29 +109,32 @@ test('on every commodity page, the CSV of a table never carries a warning that c
   assert.ok(tables > 20, `${tables} tables read`);
 });
 
-test('the CSV of the tables of a cargo counted twice says so on the total row and on the rows of its sellers, without the sentences that quote other publications', () => {
+test('the CSV of the tables of a cargo counted twice says so on the total row and on the rows of its partners, without the sentences that quote other publications', () => {
   for (const id of QUOTED_IDS) assert.ok(registry.find((s) => s.id === id).licence.includes('(terms to be confirmed)'), `${id}: the registry has no permission for these figures`);
   assert.match(registry.find((s) => s.id === 'comtrade-mirror').licence, /No file and no download of these figures is offered/);
   const entries = Object.values(json('data/freight/caveats.json')).filter((e) => e.kind === 'counted-twice');
-  const page = { sulphur: json('data/commodities/sulphur.json'), ammonia: json('data/commodities/urea.json') };
-  let sellers = 0;
+  const dir = path.join(root, 'data', 'commodities');
+  const tables = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).flatMap((f) => { const p = json(`data/commodities/${f}`); return [p.exports, p.imports, ...(p.extra ?? []).map((x) => x.table)]; }).filter(Boolean);
+  let read = 0;
   for (const e of entries) {
-    const table = (sec) => page[e.group].extra?.find((x) => x.key === `${e.group}-${sec}`)?.table ?? page[e.group][sec];
-    const [exporters, importers] = ['exports', 'imports'].map(table);
-    for (const t of [exporters, importers]) {
+    const [mine, theirs] = [e.text, e.partners].map((text) => tables.filter((t) => t.caveat === text));
+    // the sugar tables are USDA's: the warning is on no table of the page
+    assert.deepEqual([mine.length, theirs.length], e.group === 'sugar' ? [0, 0] : [1, 1], e.group);
+    if (!mine.length) continue;
+    for (const [t] of [mine, theirs]) {
       const { text } = rankedCsv(t, 'a table');
       const kept = pieces(t.caveat).filter((p) => !QUOTED.test(p.text));
       assert.ok(kept.length < pieces(t.caveat).length, 'the premise: the warning quotes one of them');
       assert.match(kept[0].text, /are probably counted twice/);
       for (const p of kept) assert.ok(text.includes(p.text.replace(/\.$/, '')), `${e.group}: "${p.text}"`);
     }
-    const lines = rankedCsv(exporters, 'a table').text.split('\r\n');
-    for (const r of exporters.rows.filter((x) => e.pairs[x.c]?.v !== undefined)) {
+    const lines = rankedCsv(theirs[0], 'a table').text.split('\r\n');
+    for (const r of theirs[0].rows.filter((x) => e.pairs[x.c]?.v !== undefined)) {
       assert.ok(lines.find((l) => l.split(',').includes(r.c)).includes(pieces(e.pairs[r.c].n)[0].text), `${e.group}: the row of ${r.c}`);
-      sellers++;
+      read++;
     }
   }
-  assert.ok(!entries.length || sellers >= 6, `${sellers} rows of sellers read`);
+  assert.ok(!entries.length || read >= 20, `${read} rows of partners read`);
 });
 
 test('forFile takes out the sentences that quote one of these publications and nothing else', () => {

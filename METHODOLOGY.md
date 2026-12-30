@@ -298,7 +298,7 @@ The numbers 19 to 22 are not in use: the sections keep their numbers, so that ev
   tonnage is kept as reported ("kept"), and a year with no record at all stays empty with "no
   customs record" ("nodata"). Sustained changes (two years or more) are never touched: China's
   2021–22 ban on Australian coal, for example, spans two years. A year that a check finds in
-  conflict with another source (check K2), or whose tonnage is probably counted twice (check K15), carries its note ("check").
+  conflict with another source (check K2), or whose tonnage is probably counted twice or too high (check K15), carries its note ("check").
 - **Checks** (`pipeline/trade/checks.py`) compare the cleaned customs data with the other sources
   on disk. They never change a figure and never stop a build: their findings go to
   `pipeline/cache/trade_checks.json`, to `pipeline/commodities/QA.md`, and, where stated below, to
@@ -321,7 +321,7 @@ The numbers 19 to 22 are not in use: the sections keep their numbers, so that ev
   | K12 | the gateways | a pair of 0.5 Mt or more whose main route is more than 2.5× the great-circle distance of its ports (QA file only: it points at a wrong gateway) |
   | K13 | the usual unit value of the product (tonne-weighted median of the group-year) | a pair of one product (unwrought metals, alumina, coke, pig iron, direct-reduced iron...) declared under half of it, 10 kt or more and 1% of the group; the caveat names the cheaper product that may be declared under the code: scrap or alloy by default, coal for coke, iron ore or scrap for pig iron and direct-reduced iron |
   | K14 | EIA production of the product (coke: series 21-1, with the metallurgical coal series 130-1, production, and 130-4, exports, of the Metallurgical coal page, not all coal, series 7-4; the coke export series 21-4 is read for the note on what a page leaves out) | an exporter of 1% or more of the group's recorded exports that has a series in the EIA file and no production in its latest year (it finds Zimbabwe, 0.893 Mt, of coke in 2024; Mozambique's coke, 1.63 Mt, is dropped by rule 5 of section 1 and is no longer a finding); a country with no series is not reported. The note on the row, the page and the lanes says what the customs data record and what the EIA series reads, and that the tonnes may be another product declared under the code (metallurgical coal where the page's EIA tables show the country as a producer or exporter of it). Where the series has production in an earlier year the note quotes its last two years with production (Zimbabwe: 399 kt in 2022 and 5 kt in 2023) and gives two readings the same weight, that the series no longer covers the country's plants (a series that falls to nothing may be a series that stopped) or that part of the tonnes is another product declared under the code; neither is established here. Where the series reads 0 in every year, the second reading only |
-  | K15 | UN Comtrade: what the importers and the exporters of a cargo each declare for the year, and by customs procedure where a country gives it (a reading by hand, kept as sums in `pipeline/cache/comtrade_mirror.json`) | an importer or an exporter that declares one cargo about twice: its tonnage in the customs file is at least 1.5 times that of the year before and 100 kt above it, and on the pairs that both sides declare it declares 1.6 to 2.6 times what its partners do, those pairs holding at least a third of its declared total; or two customs procedures of its declaration hold the same tonnes, within 5%, and it declares at least 1.6 times what its partners do. "flag" where two procedures hold the same tonnes, "watch" where the two declarations are only far apart, which proves no double count. In 2024: 18 cargoes, 8 of them "flag", all of Morocco. A finding is in the QA file only, except for the cargoes that were read seller by seller (`REVIEWED` of `comtrade_mirror.py`: Morocco's sulphur and ammonia), which have a warning (below) |
+  | K15 | UN Comtrade: what the importers and the exporters of a cargo each declare for the year, and by customs procedure where a country gives it (a reading by hand, kept as sums in `pipeline/cache/comtrade_mirror.json`) | an importer or an exporter that declares one cargo about twice: its tonnage in the customs file is at least 1.5 times that of the year before and 100 kt above it, and on the pairs that both sides declare it declares 1.6 to 2.6 times what its partners do, those pairs holding at least a third of its declared total; or two customs procedures of its declaration hold the same tonnes, within 5%, and it declares at least 1.6 times what its partners do. "flag" where two procedures hold the same tonnes, "watch" where the two declarations are only far apart, which proves no double count. In 2024: 18 cargoes, 8 of them "flag", all of Morocco. A finding is in the QA file only, except for the cargoes that were read partner by partner (`REVIEWED` of `comtrade_mirror.py`: these eight, two imported and six exported), which have a warning (below) |
 
 - **No "provisional" label on the latest year.** Neither CEPII's BACI page nor the readme of the
   release says that the latest year is provisional or will be revised, and the pairs that halve
@@ -338,11 +338,11 @@ The numbers 19 to 22 are not in use: the sections keep their numbers, so that ev
   (Iranian urea, Belarusian, Uzbek and Turkmen potash), flows that rest on importers' declarations
   (Russian grain and refined products, with the USDA export figures beside), unchecked origins
   (LPG from Oman and the United Arab Emirates to China), the Mexican S19 destination, re-export
-  hubs (refined products of the Netherlands, Belgium and Singapore; Dutch crude), the imports that a country probably declares twice (kind `counted-twice`:
-  Morocco's sulphur and ammonia of 2024, described below), and the declared destination or origin that is a landlocked trading centre
+  hubs (refined products of the Netherlands, Belgium and Singapore; Dutch crude), the cargoes that a country probably declares twice (kind `counted-twice`:
+  eight of Morocco in 2024, described below), and the declared destination or origin that is a landlocked trading centre
   (kind `landlocked-centre`: Qatar → Switzerland sulphur, 1.13 Mt, 23.5% of Qatar's exports and 98.8% of Switzerland's imports; Zambia → Switzerland refined
   copper; Malaysia → Switzerland and Switzerland → Malaysia iron ore; the cargo probably ends, or started, elsewhere, a possible reading; the tonnes stay in the
-  tables and are counted at the passages of the route to the declared country, and no generated route is built from the pair). 37 are active for
+  tables and are counted at the passages of the route to the declared country, and no generated route is built from the pair). 43 are active for
   2024. They are shown on the lane, the flow rows, the commodity tables, the country profiles, the
   Route finder and the notes of the chokepoint shares. Rules of writing: every number in a caveat
   is filled by the builder from the data (none is typed in the registry); a cause is worded as a
@@ -369,40 +369,70 @@ The numbers 19 to 22 are not in use: the sections keep their numbers, so that ev
   Trans-Panama pipeline is named only while the engine's gateway rows of Panama say that it carries crude. The note is not a registry entry: it tags no lane,
   has no text in the Route finder and no check, and no flow, lane, total or rank changes. The customs year of the tonnage and the year of the demand differ
   and are both printed. The United States note is described in section 10 ("United States crude, by customs district").
-- **A cargo counted twice (check K15): Morocco's sulphur and ammonia of 2024.** CEPII BACI makes one figure from the two declarations of a flow. A tonnage that one side
-  counts twice therefore enters the atlas, and nothing in the file shows it. UN Comtrade has the two declarations side by side.
-  - *What was read.* The annual declarations of 2024, on 30 December 2026, by hand (`pipeline/trade/fetch_comtrade_mirror.py`; "Source: UN Comtrade."). For each of the 365 cargoes
-    of a country, 213 imported and 152 exported, that rise in the customs file by half or more and by 100 kt or more between 2023 and 2024: what the country declares, what its partners
-    declare on the same pairs, and the country's customs procedures where it gives them (35 of the 151 countries of the reading do). Both sides are read under the same codes, listed in
-    `CODES` of `pipeline/trade/comtrade_mirror.py` (net weight). Two of the 71 cargo groups are not read, spodumene and rare earths, for the reasons that the same file gives.
-  - *What was found.* Morocco's data of 2024 are its first with a breakdown by customs procedure. Its total is the sum of the goods cleared for home use and of the goods in inward
-    processing (goods to be processed and exported again), and for these two cargoes both parts hold nearly the same tonnes, seller by seller: 8,290.0 and 8,283.8 kt of sulphur (HS 2503),
-    1,848.7 and 1,848.6 kt of ammonia (HS 281410). The sellers that declare their exports to Morocco declare about half of what Morocco does: 4,799.5 against 10,777.1 kt of sulphur on nine
-    pairs, 1,500.5 against 3,093.7 kt of ammonia on seven. Morocco's own publications count the goods once. In value, the annual report of the Office des Changes gives 9,108 million dirhams of raw
-    sulphur, 9,102 of them in inward processing, and 8,815 million dirhams of ammonia, 8,812 of them in inward processing. In tonnes, that value at the report's average price is 8.29 Mt of
-    sulphur, and OCP S.A., the phosphate company, gives about 7.89 Mt of sulphur imported and 1.8 Mt of ammonia used. No page read says that the total of UN Comtrade counts the goods
-    twice: this is the atlas's reading, and the pages say "probably". The figures of the two Moroccan publications are in `pipeline/cache/morocco_statements.json`, each with its
-    page, its table and its cell; none is typed in a text.
-  - *What the pages say.* No figure is replaced. The whole warning stands under the table of importers of the cargo, on Morocco's line and in its list of suppliers. The table of exporters
-    has its own: by how much the figures of the largest sellers are above Morocco's single count. The lane, the row of a flow, the country page of a seller and the Route finder have one sentence
-    on the pair, with the two declarations; the page of the lane folds the whole warning under it. The year 2024 of the lane's chart is marked. The note of a year's total says it too, and the note of a
-    passage and of a generated route gives the tonnage that the second count adds, from 0.05 Mt. The difference with the single count, 4.51 Mt of sulphur (12.798 less 8.290) and 1.72 Mt of
-    ammonia (3.565 less 1.849), is therefore still in the tables, the shares, the ranks and the world totals of 2024. Over the doubled pairs alone the excess of sulphur is larger, 4.92 Mt,
-    because the figure that the customs file keeps for Kazakhstan is below the one that Morocco declares.
-  - *Which pairs are said to be doubled.* A pair whose figure is at least 1.5 times (`TWICE` in `caveats.py`) the tonnes that Morocco declares once, unless that figure is within 5% (`OWN`) of the
-    seller's own declaration. Two sellers of sulphur are in this second case and are said to match: Kazakhstan, for which the customs file keeps the seller's 3.61 Mt where Morocco
-    declares 8.11, and the United States (0.075 Mt). Saudi Arabia's sulphur, 2.62 Mt, is above even the 1.83 Mt of Morocco's total and is said to be counted "more than once": Saudi Arabia declares
-    0.826 Mt of it as HS 2802 and Morocco declares it as HS 2503, both codes are in the atlas's group, and CEPII BACI works code by code, so the same cargo probably stands under each of them. That
-    is a reading of the figures, not established by a source.
-  - *What is not shown.* The other sixteen findings of the check are in `pipeline/commodities/QA.md` and on no page. Ten are "watch". The six others are exports of Morocco (diammonium and
-    monoammonium phosphate, superphosphates, two-nutrient compound fertilisers, phosphoric acid and sugar), whose declaration holds the same tonnes under outright exportation and inward processing
-    too; whether their pages say so is the owner's decision.
-  - *A second cause, which this check does not cover.* The two sides of a flow can declare the same cargo under two codes of one group of the atlas. CEPII BACI then keeps both, and the group holds
-    their sum. Coal from the United States to Morocco in 2024, 11.53 Mt here, is 7.22 Mt that Morocco declares as HS 270119 and 4.31 Mt that the United States declares as HS 270112 (UN Comtrade, read
-    on 30 December 2026); sulphur from Saudi Arabia to Indonesia, China and Brazil is in the same case. Of the pairs that both sides declare for 2024, 46 are at least 30% and 0.1 Mt above both
-    declarations, 22 of them of coal. No check of the atlas looks for them yet, and no page says so.
-  - *When the year changes.* The reading is of one year. When a newer CEPII BACI makes another year the latest, the warnings of the tables and of the flows stop, the marks of 2024 stay under the
-    charts, and the build prints that the new year has no reading. [`docs/UPDATING.md`](docs/UPDATING.md) says how to make one.
+- **A cargo counted twice (check K15): eight cargoes of Morocco in 2024.** CEPII BACI makes one figure from the two declarations of a flow. A tonnage that one side counts twice therefore
+  enters the atlas, whole or in part, and nothing in the file shows it. UN Comtrade has the two declarations side by side.
+  - *What was read.* The annual declarations of 2024, on 30 December 2026, by hand (`pipeline/trade/fetch_comtrade_mirror.py`; "Source: UN Comtrade."). For each of the 365 cargoes of a
+    country, 213 imported and 152 exported, that rise in the customs file by half or more and by 100 kt or more between 2023 and 2024, and for those of which two customs procedures of a
+    country hold the same tonnes: what the country declares, what its partners declare on the same pairs, and the country's customs procedures where it gives them (35 of the 151 countries of
+    the reading do). Both sides are read under the same codes, listed in `CODES` of `pipeline/trade/comtrade_mirror.py` (net weight). Two of the 71 cargo groups are not read, spodumene and
+    rare earths, for the reasons that the same file gives. The eight cargoes of the table below were read partner by partner too, with their value (`REVIEWED`).
+  - *What was found.* Morocco's data of 2024 are its first with a breakdown by customs procedure. Its total is the sum of two procedures: for imports, the goods cleared for home use and
+    those in inward processing (goods to be processed and exported again); for exports, those exported outright and those exported after inward processing (made from imported goods). For
+    these eight cargoes both hold nearly the same tonnes, partner by partner. The partners that declare their side of the flow declare about half of what Morocco does. For two of the cargoes
+    they say less: the pairs that both sides declare hold a quarter of Morocco's total of two-nutrient fertilisers and 37% of its sugar, and the buyers declare there 38% and 25% of what
+    Morocco does.
+
+    | Thousand tonnes, 2024 (source: UN Comtrade) | Morocco's total | Home use, or outright | Inward processing | Pairs that both sides declare | Partners, on these pairs | Morocco, on these pairs |
+    |---|---|---|---|---|---|---|
+    | Imports of sulphur (HS 2503) | 16,573.8 | 8,290.0 | 8,283.8 | 9 | 4,799.5 | 10,777.1 |
+    | Imports of ammonia (HS 281410) | 3,697.3 | 1,848.7 | 1,848.6 | 7 | 1,500.5 | 3,093.7 |
+    | Exports of DAP (HS 310530) | 7,830.6 | 3,937.3 | 3,893.3 | 46 | 3,229.5 | 5,875.5 |
+    | Exports of MAP (HS 310540) | 7,523.7 | 3,763.9 | 3,759.9 | 37 | 3,431.7 | 7,022.3 |
+    | Exports of superphosphates (HS 3103) | 5,139.1 | 2,602.6 | 2,536.5 | 34 | 2,156.0 | 4,102.6 |
+    | Exports of phosphoric acid (HS 2809) | 4,361.5 | 2,208.8 | 2,152.7 | 26 | 2,317.1 | 4,311.7 |
+    | Exports of two-nutrient compound fertilisers (HS 310551, 310559, 310560) | 2,246.4 | 1,123.2 | 1,123.1 | 11 | 216.8 | 564.6 |
+    | Exports of sugar (HS 1701) | 1,313.9 | 657.1 | 656.8 | 31 | 121.8 | 492.4 |
+
+  - *What Morocco publishes.* Two Moroccan publications count the goods of 2024 once. The annual report 2025 of the Office des Changes, the exchange office, gives 9,108 million dirhams of
+    raw sulphur, 9,102 of them in inward processing (8.29 Mt at the report's average price, an Atlas calculation), 8,815 million dirhams of ammonia, 8,812 of them in inward processing, 2.21
+    Mt of phosphoric acid, 0.657 Mt of sugar and 12.4 Mt of fertilisers of every kind, where the four fertilisers of the table make 11.4 Mt counted once; 98 to 100% of the value of these
+    exports leaves after inward processing. The reference document of OCP S.A., the phosphate company, gives about 7.89 Mt of sulphur imported, 1.8 Mt of ammonia used and, sales in Morocco
+    and by its trading companies included, 4.16 Mt of DAP, 3.77 of MAP, 2.69 of triple superphosphate and 1.16 of NPS sold. No page read says that the total of UN Comtrade counts the goods
+    twice: this is the atlas's reading, and the pages say "probably". The figures of the two publications are in `pipeline/cache/morocco_statements.json`, each with its page, its table and
+    its cell; none is typed in a text.
+  - *What the pages say.* No figure is replaced. On the page of a cargo the whole warning stands under the table where Morocco is, the importers or the exporters. The table on the other side
+    has its own: by how much the figures of the largest partners are above Morocco's single count. A page with several of these cargoes says once what is the same for all. The lane, the row
+    of a flow, the partner's line on its country page and the Route finder have a sentence on the pair, with the declarations; the page of the lane folds the whole warning under it. The year
+    2024 of the lane's chart is marked. The note of a year's total says it too, and the note of a passage and of a route gives the tonnage that the second count adds, from 0.05 Mt. The page
+    of Morocco has one warning for the eight, above its lists: it names them, and folded under it are the declarations of both sides, in a table that holds UN Comtrade's figures alone, and
+    what the two publications give. Each of their lines there gives the tonnage and the value counted once, and the lists of customers and suppliers say in a few words what the figure of a
+    pair probably is.
+  - *What stays in the figures.* The second count is still in the tables, the shares, the ranks and the world totals of 2024. In the customs file, less Morocco's single count: 4.51 Mt of
+    sulphur (12.798 less 8.290), 1.72 of ammonia (3.565 less 1.849), 2.31 of DAP (6.250 less 3.937), 1.13 of MAP (4.891 less 3.764), 0.94 of superphosphates (3.545 less 2.603), 0.90 of
+    phosphoric acid (3.108 less 2.209), 0.90 of two-nutrient fertilisers (2.025 less 1.123) and 0.48 of sugar (1.134 less 0.657). Over the doubled pairs alone the excess of sulphur is
+    larger, 4.92 Mt, because the figure that the customs file keeps for Kazakhstan is below the one that Morocco declares. With the single count in its place, and the figures of the others
+    as they are, Morocco would be second and not first for the imports of sulphur and the exports of DAP (after China), third and not first for the imports of ammonia (after India and the
+    United States), fourth and not second for the exports of two-nutrient fertilisers, 13th and not 8th for those of sugar in the customs file, and still first for MAP, superphosphates and
+    phosphoric acid (`rank` in the entries of `data/freight/caveats.json`). Its page says that some of the ranks are too high and prints no other one: it would set one source against
+    another.
+  - *Which pairs are said to be doubled.* The customs file does not hold every pair twice: its one figure for a flow can be either declaration, or lie between the two. A pair is said to be
+    "counted twice" when its figure is at least 1.5 times (`TWICE` in `caveats.py`) the larger of its two single counts, Morocco's and the partner's (83 pairs), and "too high" from 1.1 times
+    on (`RAISED`, 47 pairs). A figure within 5% (`OWN`) of the partner's own declaration is said to match it (21 pairs), and nothing is said of the others. The whole cargo is said to be
+    counted twice "in part" when the file holds less than 1.5 times Morocco's single count: MAP, superphosphates and phosphoric acid. Brazil's superphosphates are an example of a match: 1.09
+    Mt, as Brazil declares, where Morocco declares 2.18. Two sellers of sulphur match too: Kazakhstan, for which the customs file keeps the seller's 3.61 Mt where Morocco declares 8.11, and
+    the United States (0.075 Mt). Saudi Arabia's sulphur, 2.62 Mt, is above even the 1.83 Mt of Morocco's total and is said to be counted "more than once": Saudi Arabia declares 0.826 Mt of
+    it as HS 2802 and Morocco declares it as HS 2503, both codes are in the atlas's group, and CEPII BACI works code by code, so the same cargo probably stands under each of them. That is a
+    reading of the figures, not established by a source.
+  - *What is not shown.* The other ten findings of the check, all "watch", are in `pipeline/commodities/QA.md` and on no page. One of them is Morocco's: its exports of NPK (HS 310520, 1.14
+    Mt in the customs file) hold 774.7 kt outright and 714.7 kt after inward processing, further apart than the 5% of the check. The list of all goods on Morocco's page has no warning
+    either, and probably holds the second count: UN Comtrade's total of 97.95 billion dollars of imports is 76.57 cleared for home use and 21.38 in inward processing, that of 80.57 billion
+    of exports 45.90 outright and 34.67 after inward processing (read on 30 December 2026), and the list has 95.1 and 59.9 (CEPII BACI).
+  - *A second cause, which this check does not cover.* The two sides of a flow can declare the same cargo under two codes of one group of the atlas. CEPII BACI then keeps both, and the group
+    holds their sum. Coal from the United States to Morocco in 2024, 11.53 Mt here, is 7.22 Mt that Morocco declares as HS 270119 and 4.31 Mt that the United States declares as HS 270112 (UN
+    Comtrade, read on 30 December 2026); sulphur from Saudi Arabia to Indonesia, China and Brazil is in the same case. Of the pairs that both sides declare for 2024, 46 are at least 30% and
+    0.1 Mt above both declarations, 22 of them of coal. No check of the atlas looks for them yet, and no page says so.
+  - *When the year changes.* The reading is of one year. When a newer CEPII BACI makes another year the latest, the warnings of the tables and of the flows and the one of Morocco's page
+    stop, the marks of 2024 stay under the charts, and the build prints that the new year has no reading. [`docs/UPDATING.md`](docs/UPDATING.md) says how to make one.
 - **Pipeline gas tonnage** in customs data is often estimated from value. North American flows
   (Canada → US, US → Mexico) are understated about fivefold, so EIA bcm figures are used for
   production and consumption.
@@ -545,7 +575,7 @@ India (its imports, from UN Comtrade).
   base-year sum the reporter declared for the pair divided by the extract's figure of the pair (two decimals), and `xk`, that figure in thousand tonnes (one decimal):
   both or neither. The page of the lane prints one sentence that names the CEPII BACI figure, "the atlas's extract, all modes", so it never reads as a comparison with
   the figure that the page prints above it (a lane that prints an estimate of the atlas as its yearly figure keeps its `x` for that reason). The sentence ends with "the atlas does not
-  establish why", except on a lane whose own warning says that its yearly figure is probably counted twice (check K15: ammonia from the United States to Morocco), where it says that instead.
+  establish why", except on a lane whose own warning says that its yearly figure is probably counted twice or too high (check K15: ammonia from the United States to Morocco), where it says that instead.
   The footnote of the commodity page's table stays the general one.
 - **Revisions and lag.** Eurostat's metadata page says of the monthly news release on international trade in goods, not of the dataset, that it is
   published "around 46 days after the reference month"; the atlas's reading of the dataset on 2 December 2026 held September 2026 as its latest month
@@ -2478,9 +2508,9 @@ totals of the series by year are the same for every country: they are in one fil
   and years are printed under it. Consumption, reserves and stocks are not counted.
 - **Warnings** of a commodity table (trade hubs that re-export, gross weight against contained metal)
   are repeated on the lines built from it, except a warning about one country ("The United States is
-  converted...", "Kyrgyzstan: EIA raised its estimate...", "Morocco's sulphur imports of 2024 are probably counted twice..."),
-  which stays on that country's line. In the last case the line of a seller, and the lists of its customers and of Morocco's
-  suppliers, have the sentence on their own pair.
+  converted...", "Kyrgyzstan: EIA raised its estimate..."), which stays on that country's line. The warning on a cargo that customs
+  data probably count twice (section 1) is not repeated on a line. The page of the country has one for all its cargoes, above the
+  lists, and its lines give the tonnage and the value counted once; the line of a partner has the sentence on its own pair.
 
 ## 7. Prices
 
@@ -5192,7 +5222,7 @@ inside the sentences of another), and so does a figure of the atlas that its own
 **Notes by clause.** A note or a warning that the app prints under a figure is printed clause by clause. It is cut at "; ", at " · " (the app joins a figure's note, its conversion's note and its table's warning with it) and after a full stop that ends
 a sentence, outside brackets, with decimals and abbreviations ("i.e.", "U.S.", "e.g.") kept whole; the clauses that name a source the rule leaves out are taken out, the rest is printed in the app's words and, when a clause was taken out,
 the note ends with one sentence, the same on every page: "One clause of this note cites a figure of another publisher and is not reprinted here." A note of which every clause names such a source is that sentence alone. The names it looks for are those of the held-back publishers and of the sources that are quoted without a stated permission: UN Comtrade, the Office des Changes and OCP S.A. are among them, so a static page says
-that Morocco's sulphur and ammonia of 2024 are probably counted twice, with the figures of CEPII BACI, and leaves out what the sellers and the two Moroccan publications give. The CSV file of a table does the same (`forFile` in `web/src/lib/rankedCsv.ts`).
+that eight cargoes of Morocco in 2024 are probably counted twice, whole or in part, with the figures of CEPII BACI, and leaves out what its partners and the two Moroccan publications give. The CSV file of a table does the same (`forFile` in `web/src/lib/rankedCsv.ts`).
 A letter flag ("FAO flag: X")
 is printed only with a clause that gives its meaning (the commodity's note lists the FAO's flags, a country line does not carry the list), and otherwise goes without a sentence of its own. What is taken out is recorded among the omissions. The sentence
 and the cut are in `reprint()` and `clausesOf()` of `web/src/lib/pageFacts.ts`; `web/scripts/page-facts.test.mjs` counts from the data the notes printed in full, in part and taken out.
@@ -5292,7 +5322,8 @@ app prints them (a figure that the atlas estimated is rounded to two significant
 and the table it belongs to when the profile says so, and, under it, the publisher and the year exactly as the file gives them (a market year such as
 2026/27 is printed as it is). Under a line the page also prints, in the app's words, what the app prints visibly under the same line: the line's own note (for an
 estimate, its method) and the warning of its table (for gold, silver and the platinum-group metals, and for refined products, that the ranking is of customs trade and
-not of mine supply or refinery output); what the app gives only in a tooltip is not printed. A text of that kind that names a source the rule leaves out is not printed
+not of mine supply or refinery output); what the app gives only in a tooltip is not printed. The page of a country whose cargoes customs data probably count twice (Morocco, section 1) prints first, under
+"Figures probably counted twice", the app's warning that names them, with the sentence that the declarations it rests on are in the application, and each of their lines says "probably counted twice". A text of that kind that names a source the rule leaves out is not printed
 and is recorded as left out (see "Notes by clause" above); the words of the app that point to a place a page does not have are dropped and the rest of the sentence stands: "see the notes of the page", "(see the notes on the commodity page)" and "(method in the About window)", and the clause "which each row's note gives" of the tables of gold, silver and the platinum-group metals, whose row notes the app shows as a tooltip. The page ends with the line that names the publisher and the licence short name of every source of its lines and a link
 into the app at the address the app writes for the country. No page has a script, a font or an image.
 
@@ -5307,7 +5338,7 @@ imports and production, figures with sources and years, in the order of the app'
 notes of its commodity's table say was made from a source the rule leaves out (a conversion of a held-back source's production figure) is left out with that source. A line of the atlas that is
 no conversion carries the word the app's source line gives it ("Atlas estimate"), and a line the atlas estimated prints its own note, which gives the method and the inputs, after the share
 and the basis, as the app does under the line, unless that note names a source the rule leaves out. Nothing else of a profile is printed: not the value of a line in USD, its world rank, its
-history, its warnings, the consumption, reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
+history, its other warnings, the consumption, reserves, stocks and capacity tables, the goods outside the catalogue, the balance, the basket of all goods, the freight block, the infrastructure, the
 operators or the companies; their sources are mixed and several are press or company pages.
 
 **Which countries.** An entry of the index has a page when at least one of the first five lines of its lists passes the rule: a page of names alone, with no figure, is not written. A profile that says the atlas has no

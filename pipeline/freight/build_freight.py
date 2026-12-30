@@ -287,19 +287,20 @@ def unrecorded_through(df, active, latest):
 
 
 def second_counts(df, findings):
-    """The pairs that the customs file probably holds twice (check K15, caveats.counted_twice), in every year read: {(group, origin, destination, year): the part of
-    the pair's tonnage that is the second count}. ``findings``: the records of trade_checks.json, which build_lanes.py wrote."""
-    return {(g, o, d, y): 1 - p["once"] / p["v"] for (g, d, y), c2 in CV.counted_twice(df, findings).items() for o, p in c2["pairs"].items() if p.get("twice")}
+    """The pairs that the customs file probably holds twice, whole or in part (check K15, caveats.counted_twice), in every year read: {(group, origin, destination, year):
+    (the part of the pair's tonnage that is the second count, the cargo that it belongs to)}. ``findings``: the records of trade_checks.json, which build_lanes.py wrote."""
+    return {(g, *CV.ends(side, c, p), y): (1 - x["once"] / x["v"], c2) for (side, c, g, y), c2 in CV.counted_twice(df, findings).items() for p, x in CV.too_high(c2).items()}
 
 
 def second_count(again, rows, year):
     """(Mt, the words on whose cargo it is) of the second count that the tonnage of ``rows`` holds, rows of (group, origin, destination, Mt); None under SECOND_COUNT_MIN."""
-    by = defaultdict(float)
+    adds, whose = 0.0, {}
     for g, o, d, t in rows:
-        by[(g, d)] += t * again.get((g, o, d, year), 0.0)
-    if sum(by.values()) < SECOND_COUNT_MIN:
-        return None
-    return sum(by.values()), " and ".join(f"{CV.possessive(K._name(d))} {label_of(g)} imports of {year}" for (g, d), v in sorted(by.items()) if v > 0) + " are probably counted twice"
+        part, c2 = again.get((g, o, d, year), (0.0, None))
+        if c2 and t > 0:
+            adds += t * part
+            whose[(c2["r"]["side"], c2["r"]["country"], g)] = c2
+    return (adds, CV.counted([whose[k] for k in sorted(whose)])) if adds >= SECOND_COUNT_MIN else None
 
 
 def _wiki_name(url):
@@ -1142,7 +1143,7 @@ def main():
             series, marks = history_flags([round(hist_t[y], 2) for y in years], [hist_v[y] for y in years])
             y0 = max((f[0] for f in late), default=0)
             out["history"] = [{"y": y, "v": v} for y, v in zip(years, series) if v is not None and y >= y0]
-            flags, twice = {str(years[i]): m for i, m in marks.items() if m != "kept"}, [str(y) for y in years if y in hist_2]
+            flags, twice = {str(years[i]): m for i, m in marks.items() if m != "kept"}, {str(y): CV.SAID["raised"] for y in years if y in hist_2}
             hn = BL.hist_note({**{y: "check" for y in twice}, **flags}, years, twice=twice)
             if mixed_na:
                 hn = "All modes: the volume includes trade that moves both by sea and overland (split not known)" + (f". {hn}" if hn else "")

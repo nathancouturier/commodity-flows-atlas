@@ -3,7 +3,7 @@ Registry of caveats for origins that customs data understate, relabel or route t
 (trade-engine plan, section 2.8; METHODOLOGY.md §1). Replaces KNOWN_GAPS of build_lanes.py.
 
     import caveats
-    active = caveats.build(clean(df), checks.run(...), 2024)   # {id: {kind, text, group, o, d, check}} (and `short`, `y`, `pairs` for a cargo counted twice)
+    active = caveats.build(clean(df), checks.run(...), 2024)   # {id: {kind, text, group, o, d, check}} (and more for a cargo counted twice: _counted_twice)
     caveats.lookup(active, "crude-oil", "MYS", "CHN")          # -> "crude-mys"
 
 Rules of writing (binding for every entry):
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from common import constants as CN  # noqa: E402
 import checks as K  # noqa: E402
-import comtrade_mirror as CM  # noqa: E402  (the cargoes read seller by seller, for the entries of check K15)
+import comtrade_mirror as CM  # noqa: E402  (the cargoes read partner by partner, for the entries of check K15)
 from clean import S19_UNSPECIFIED, XAS  # noqa: E402
 
 HYPOTHESIS = "is a plausible cause; it is not established here."
@@ -487,7 +487,7 @@ def _statements(path=None):
 
 
 def morocco():
-    """What two Moroccan publications give for the country's imports of sulphur and ammonia: the file, read once ({} while it cannot be read)."""
+    """What two Moroccan publications give for the country's cargoes counted twice: the file, read once ({} while it cannot be read)."""
     return _statements(MOROCCO_FILE)
 
 
@@ -539,11 +539,24 @@ def _with_statement(base, statement):
     return text
 
 
-# ---- a cargo that its importer declares twice (check K15)
-TWICE = 1.5    # a pair of the customs file is counted twice when it holds at least this many times what the importer declares once
-OWN = 0.05     # and it is the seller's own declaration when it is within this share of it
-NAMED = 4      # sellers whose two declarations the text gives, the largest first
-NAMED_MT = 0.1  # and the tonnage that the importer declares from a seller named
+# ---- a cargo that a country declares twice (check K15)
+TWICE = 1.5    # a pair of the customs file is counted twice when it holds at least this many times the larger of its two single counts (the country's, the partner's)
+RAISED = 1.1   # and too high in part from this many times on: the file lies between a declaration that holds the cargo twice and one that does not
+OWN = 0.05     # it is the partner's own declaration when it is within this share of it, and a value is not too high within this share of the one counted once
+NAMED = 4      # partners that a text names, the largest first
+NAMED_MT = 0.1  # the tonnage that an importer declares from a seller named with its two declarations
+NAMED_EXCESS = 0.01  # and the excess, in Mt, of a partner that the text on the other side names
+
+# side -> (the column of the country and that of its partners in the customs file, what the partners are, the side of their own table,
+#          the word before the country in "the tonnage to Morocco", the word before a partner in "Morocco declares so much from Kuwait")
+SIDE = {"imports": ("d", "o", "sellers", "exports", "to", "from"), "exports": ("o", "d", "buyers", "imports", "from", "to")}
+# the words of a text for the customs procedures of UN Comtrade (comtrade_mirror.PROCEDURE has the list's own), and what inward processing means for each side
+PROCEDURE_WORDS = {"imports": {"C01": "cleared for home use", "C06": "in inward processing"}, "exports": {"C03": "exported outright", "C06": "after inward processing"}}
+INWARD = {"imports": "goods to be processed and exported again", "exports": "made from imported goods"}
+# what the figure of a pair probably is, by its kind (counted_twice)
+SAID = {"twice": "counted twice", "raised": "too high"}
+# the name of a cargo before "imports" or "exports", where it is not that of a sentence (K.label)
+BEFORE_NOUN = {"superphosphates": "superphosphate", "npk-two-nutrient": "two-nutrient compound fertiliser"}
 
 
 def _num(v):
@@ -574,140 +587,284 @@ def _and(parts):
 
 
 def counted_twice(df, findings):
-    """The importers' cargoes that check K15 finds declared under two customs procedures, whose sellers were read one by one (comtrade_mirror.REVIEWED), in each year read:
-    {(group, importer, year): {"r": the finding, "v": Mt of the customs file, "once": Mt that the importer declares, one of the two procedures left out, "pairs": {seller:
-    {"v": Mt of the customs file, "once", "twice" | "own": True, or neither}}}}. A seller is in `pairs` when the importer declares its cargo under both procedures and the
-    customs file has the pair. A cargo of which the customs file holds no pair twice is not in it: a later version of that file may hold a corrected declaration, and the
-    reading of the first one says nothing of it."""
+    """The cargoes that check K15 finds declared under two customs procedures, whose partners were read one by one (comtrade_mirror.REVIEWED), in each year read:
+    {(side, country, group, year): {"r": the finding, "v": Mt of the customs file, "once": Mt that the country declares, one of the two procedures left out, "usd" and
+    "usdOnce": the same in bn USD (None where the file or the reading has no value), "n": the partners of the customs file, "pairs": {partner: {"v": Mt of the customs file,
+    "once", "kind": "twice", "raised" or "own"}}}}. A partner is in `pairs` when the country declares its cargo under both procedures and the figure of the customs file is
+    too high ("twice", "raised") or is the partner's own declaration ("own"). A cargo of which the customs file holds no pair twice is not in it: a later version of that
+    file may hold a corrected declaration, and the reading of the first one says nothing of it."""
     out = {}
     for r in findings:
-        if r["check"] != "K15" or r["level"] != "flag" or r["side"] != "imports" or not r.get("sellers"):
+        if r["check"] != "K15" or r["level"] != "flag" or not r.get("partners"):
             continue
-        g, d, y = r["group"], r["country"], r["year"]
+        side, c, g, y = r["side"], r["country"], r["group"], r["year"]
+        mine, other = SIDE[side][:2]
         again = list(r["procedures"])[1]  # the smaller of the two: the one that the total adds to a figure that already holds it
-        x = df[(df["group"] == g) & (df["d"] == d) & (df["year"] == y)].groupby("o")["t"].sum() / 1e6
+        rows = df[(df["group"] == g) & (df[mine] == c) & (df["year"] == y)]
+        x = rows.groupby(other)["t"].sum() / 1e6
         pairs = {}
-        for o, s in r["sellers"].items():
-            v, once = float(x.get(o, 0.0)), s["declared"] - s["procedures"].get(again, 0.0)
+        for p, s in r["partners"].items():
+            v, once = float(x.get(p, 0.0)), s["declared"] - s["procedures"].get(again, 0.0)
             if v <= 0 or again not in s["procedures"] or once <= 0:
                 continue
-            own = s["seller"] is not None and not s.get("est") and abs(v - s["seller"]) <= OWN * s["seller"]
-            pairs[o] = {"v": v, "once": once, **({"own": True} if own else {"twice": True} if v >= TWICE * once else {})}
-        if not any(p.get("twice") for p in pairs.values()):
+            theirs = None if s.get("est") else s["theirs"]  # a weight that UN Comtrade estimated is no second count
+            times = v / max(once, theirs or 0.0)
+            kind = "own" if theirs and abs(v - theirs) <= OWN * theirs else "twice" if times >= TWICE else "raised" if times >= RAISED else None
+            if kind:
+                pairs[p] = {"v": v, "once": once, "kind": kind}
+        if not any(p["kind"] == "twice" for p in pairs.values()):
             continue
-        out[(g, d, y)] = {"r": r, "v": float(x.sum()), "once": r["declared"] - r["procedures"][again], "pairs": pairs}
+        values = r.get("values") or {}
+        out[(side, c, g, y)] = {"r": r, "v": float(x.sum()), "once": r["declared"] - r["procedures"][again], "n": int((x > 0).sum()), "pairs": pairs,
+                                "usd": float(rows["usd"].sum()) / 1e6 if "usd" in rows else None, "usdOnce": sum(values.values()) - values[again] if again in values else None}
     return out
 
 
-def _cargo(c2):
-    """"Morocco's sulphur imports of 2024"."""
-    r = c2["r"]
-    return f"{_cap(possessive(name(r['country'])))} {K.label(r['group'])} imports of {r['year']}"
+def too_high(c2):
+    """The partners whose tonnage in the customs file is too high (counted twice, whole or in part), with it."""
+    return {p: x for p, x in c2["pairs"].items() if x["kind"] != "own"}
+
+
+def ends(side, c, p):
+    """(origin, destination) of a country's cargo with a partner."""
+    return (p, c) if side == "imports" else (c, p)
+
+
+def _cargoes(c2s):
+    """The cargoes of a text, by country and side: "Morocco's DAP and MAP exports"."""
+    by = {}
+    for r in (c2["r"] for c2 in c2s):
+        by.setdefault((r["country"], r["side"]), []).append(BEFORE_NOUN.get(r["group"], K.label(r["group"])))
+    return " and ".join(f"{possessive(name(c))} {_and(gs)} {side}" for (c, side), gs in by.items())
+
+
+def counted(c2s):
+    """The subject and the verb of a text on one cargo or on several of one year: "Morocco's DAP exports of 2024 are probably counted twice", "... counted twice in part" when
+    the customs file holds less than TWICE times the single count, "Morocco's DAP and MAP exports of 2024 are probably counted twice, in whole or in part"."""
+    return f"{_cap(_cargoes(c2s))} of {c2s[0]['r']['year']} are probably counted twice{_how([_in_part(c2) for c2 in c2s])}"
+
+
+def _in_part(c2):
+    """Whether the customs file holds only a part of the second count of a cargo: less than TWICE times the single count."""
+    return c2["v"] < TWICE * c2["once"]
+
+
+def _how(part):
+    """The words after "counted twice" for one cargo or several (whether each is in part): "", " in part" or ", in whole or in part"."""
+    return " in part" if all(part) else ", in whole or in part" if any(part) else ""
 
 
 def _short(c2):
-    """What the note of a total that holds a cargo counted twice says of it (a year of the lanes, a passage, a world total)."""
-    return (f"{_cargo(c2)} are probably counted twice: {_printed(c2['v'])} here (CEPII BACI). Counted once, they are {mt(c2['once'])} "
-            f"in {possessive(name(c2['r']['country']))} declaration to UN Comtrade")
+    """What the note of a total says of a cargo counted twice that it holds (a year of the lanes, the world's exports). The figure of UN Comtrade is a clause of its own."""
+    return (f"The total holds {_cargoes([c2])}, probably counted twice{_how([_in_part(c2)])}: {_printed(c2['v'])} (CEPII BACI); "
+            f"counted once, {mt(c2['once'])} (UN Comtrade)")
 
 
-def _exporters(c2):
-    """The warning of the table of exporters, where the same tonnes raise the figures of the sellers: by how much, the largest parts first. The sellers' own declarations are in the
-    text of the importer."""
-    again = sorted(((p["v"] - p["once"], o) for o, p in c2["pairs"].items() if p.get("twice")), key=lambda x: (-x[0], x[1]))
-    own = sorted(name(o) for o, p in c2["pairs"].items() if p.get("own"))
-    s = f"{_cargo(c2)} are probably counted twice, so the exports of {'most of ' if own else ''}its sellers are too high here (CEPII BACI). "
-    s += (f"Against {possessive(name(c2['r']['country']))} declaration to UN Comtrade counted once, the excess is about "
-          + _and([f"{about(v)} for {name(o)}" for v, o in again[:NAMED]]) + (f", and less for {len(again) - NAMED} others" if len(again) > NAMED + 1 else "")
-          + " (the warning of the table of importers has the sellers' own declarations).")
-    return s + (f" The figures of {_and(own)} match their own declarations." if own else "")
+def _partners_table(c2):
+    """The warning of the table on the other side (the exporters, for an import), where the same tonnes raise the figures of the partners: of how many, and by how much, the
+    largest parts first. The two declarations of each stand on its own row (`row_text`)."""
+    side, c = c2["r"]["side"], name(c2["r"]["country"])
+    who, other = SIDE[side][2:4]
+    again = sorted(((x["v"] - x["once"], p) for p, x in too_high(c2).items()), key=lambda t: (-t[0], t[1]))
+    named = [f"{about(v)} for {name(p)}" for v, p in again[:NAMED] if v >= NAMED_EXCESS]
+    rest = len(again) - len(named)
+    own = [name(p) for p, _ in sorted(((p, x["v"]) for p, x in c2["pairs"].items() if x["kind"] == "own"), key=lambda t: (-t[1], t[0]))]
+    whose = f"its {who}" if len(again) == c2["n"] else f"{len(again)} of its {c2['n']} {who}"
+    s = f"{counted([c2])}, so the {other} of {whose} are too high here (CEPII BACI)."
+    if named:
+        s += (f" Against {possessive(c)} declaration to UN Comtrade counted once, the excess is about {_and(named)}"
+              + (f", and less for {'one other' if rest == 1 else f'{rest} others'}" if rest else "") + ".")
+    if len(own) > NAMED + 1:
+        own = own[:NAMED] + [f"{len(own) - NAMED} others"]
+    return s + (f" The figure{'s' if len(own) > 1 else ''} of {_and(own)} match{'' if len(own) > 1 else 'es'} {'their own declarations' if len(own) > 1 else 'its own declaration'}." if own else "")
 
 
 def twice_totals(df, findings):
-    """{(group, year): [the sentence on each importer's cargo that the total of the group holds twice]}, for every year read."""
+    """{(group, year): [the sentence on each cargo that the total of the group holds twice]}, for every year read."""
     out = {}
-    for (g, _, y), c2 in sorted(counted_twice(df, findings).items()):
+    for (_, _, g, y), c2 in sorted(counted_twice(df, findings).items()):
         out.setdefault((g, y), []).append(_short(c2))
     return out
 
 
-def _pair_text(c2, o):
-    """What a page says of one pair of a cargo counted twice: the figure of the customs file first, in a sentence of its own, then the two declarations at UN Comtrade."""
-    r, p = c2["r"], c2["pairs"][o]
-    s, d, y = r["sellers"][o], name(r["country"]), r["year"]
-    parts = " and ".join(f"{mt(s['procedures'][k])} {PROCEDURE_WORDS[k]}" for k in r["procedures"])
-    if p.get("own"):
-        head, tail = f"The {_printed(p['v'])} to {d} in {y} match {possessive(name(o))} own declaration (CEPII BACI)", ", probably the same cargo twice,"
-    else:
-        # a figure above the importer's own doubled one: the customs file holds the cargo under another code too
-        times = "more than once" if p["v"] > 1.1 * s["declared"] else "twice"
-        head, tail = f"The {_printed(p['v'])} to {d} in {y} are probably counted {times} (CEPII BACI)", ","
-    seller = (f"there is no declaration by {name(o)}" if s["seller"] is None else
-              f"{name(o)} declares {mt(s['seller'])}" + (" (a weight estimated by UN Comtrade)" if s.get("est") else ""))
-    return f"{head}. In UN Comtrade {d} declares {mt(s['declared'])} from {name(o)}, {parts}{tail} and {seller}"
+def _head(c2, p):
+    """The figure of the customs file for a pair and what is wrong with it, in a sentence of its own (it stands alone on a static page, which prints nothing of UN Comtrade)."""
+    r, x = c2["r"], c2["pairs"][p]
+    s = f"The {_printed(x['v'])} {SIDE[r['side']][4]} {name(r['country'])} in {r['year']}"
+    if x["kind"] == "own":
+        return f"{s} match {possessive(name(p))} own declaration (CEPII BACI)."
+    # a figure above the country's own doubled one: the customs file holds the cargo under another code too
+    more = x["v"] > 1.1 * r["partners"][p]["declared"]
+    return f"{s} are probably {'counted more than once' if more and x['kind'] == 'twice' else SAID[x['kind']]} (CEPII BACI)."
 
 
-# the words of a text for the customs procedures of UN Comtrade (comtrade_mirror.PROCEDURE has the list's own)
-PROCEDURE_WORDS = {"C01": "cleared for home use", "C06": "in inward processing"}
+def _theirs(s, p):
+    return f"there is no declaration by {name(p)}" if s["theirs"] is None else f"{name(p)} declares {mt(s['theirs'])}" + (" (a weight estimated by UN Comtrade)" if s.get("est") else "")
+
+
+def _pair_text(c2, p):
+    """What a page says of one pair of a cargo counted twice (a lane, a flow, the route finder): the figure of the customs file, then the two declarations at UN Comtrade."""
+    r, x = c2["r"], c2["pairs"][p]
+    s, side, c = r["partners"][p], r["side"], name(r["country"])
+    parts = " and ".join(f"{mt(s['procedures'][k])} {PROCEDURE_WORDS[side][k]}" for k in r["procedures"])
+    same = ", probably the same cargo twice," if x["kind"] == "own" else ","
+    return f"{_head(c2, p)} In UN Comtrade {c} declares {mt(s['declared'])} {SIDE[side][5]} {name(p)}, {parts}{same} and {_theirs(s, p)}"
+
+
+def row_text(e, p):
+    """The same for the row of the partner in a table, which its country page prints, in fewer words (the lane of the pair has the rest). ``e``: the entry of the cargo."""
+    x, c = e["pairs"][p], name(e["o"] or e["d"])
+    theirs = f" and {mt(x['theirs'])} in {possessive(name(p))}" if x.get("theirs") else ""
+    return f"{x['n'].split(' (CEPII BACI). ', 1)[0]} (CEPII BACI). Counted once, they are {mt(x['once'])} in {possessive(c)} declaration to UN Comtrade{theirs}"
+
+
+def pair_of(e, o, d):
+    """What an entry on a cargo counted twice has of one pair, or None: its pairs are named by the partner."""
+    return e.get("pairs", {}).get(d if e["o"] else o)
 
 
 def twice_marks(df, findings):
-    """{(group, seller, importer, year): (the sentence on the pair, the words of its year under a history chart)} of the pairs that the customs file holds twice."""
-    return {(g, o, d, y): (_pair_text(c2, o), f"Probably counted twice: {mt(p['once'])} counted once ({possessive(name(d))} declaration, UN Comtrade)")
-            for (g, d, y), c2 in counted_twice(df, findings).items() for o, p in c2["pairs"].items() if p.get("twice")}
+    """{(group, origin, destination, year): (the sentence on the pair, the words of its year under a history chart, "counted twice" or "too high")} of the pairs that are too
+    high in the customs file."""
+    return {(g, *ends(side, c, p), y): (_pair_text(c2, p), f"Probably {SAID[x['kind']]}: {mt(x['once'])} counted once ({possessive(name(c))} declaration, UN Comtrade)", SAID[x["kind"]])
+            for (side, c, g, y), c2 in counted_twice(df, findings).items() for p, x in too_high(c2).items()}
 
 
-def _national(g, y):
-    """What two Moroccan publications give for a cargo of year ``y``: (the sentence on how the exchange office counts it, the parts of the sentence on the tonnage counted once).
-    Every figure is read from the statements file; (None, []) while it cannot give them, or for another year."""
+def _national(side, c, g, y):
+    """What two Moroccan publications give for a cargo of Morocco in year ``y``: (the sentence on how the exchange office counts it, None for an export; the parts of the
+    sentence on the tonnage counted once). Every figure is read from the statements file; (None, []) for another country or year, or while the file cannot give them."""
     try:
-        doc = morocco()
-        oc, ocp = doc["oc"], doc["ocp"]
+        oc, ocp = _publications(c, y)
+        office, company = f"the {oc['publisher']}, {oc['who']},", f"{ocp['publisher']}, {ocp['who']},"
+        if side == "exports":
+            a, b = oc["exports"].get(g), ocp["sales"].get(g)
+            return None, ([f"{office} gives {mt(a['v'] / 1e3)} (annual report {oc['report']})"] if a else []) + (
+                [f"{company} sold {mt(b['v'] / 1e3)}{' of ' + b['product'] if b.get('product') else ''} in {y}, its sales in Morocco included (reference document for {ocp['report']})"]
+                if b else [])
         a, b = oc[g], ocp[g]
-        if oc["y"] != y or ocp["y"] != y:
-            return None, []
-        counts = (f"The {oc['publisher']}, {oc['who']}, counts them once: {a['v']:,} {a['u']}, of which {a['inward']:,} in inward processing (annual report {oc['report']}).")
+        counts = f"{_cap(office)} counts them once: {a['v']:,} {a['u']}, of which {a['inward']:,} in inward processing (annual report {oc['report']})"
         parts = [f"{mt(a['v'] / a['price'])} at the average price of the {oc['publisher']} (Atlas calculation)"] if a.get("price") else []
-        said = f"{b['approx']} " if b.get("approx") else ""
-        return counts, parts + [f"{ocp['publisher']}, {ocp['who']}, gives {said}{b['v']:g} {b['u']} {b['what']} in {y} (reference document for {ocp['report']})"]
+        return counts, parts + [f"{company} gives {_figure(b)} {b['u']} {b['what']} in {y} (reference document for {ocp['report']})"]
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
         return None, []
 
 
-def _counted_twice(g, d, national=None):
-    """The imports of one cargo by one country that UN Comtrade's total for that country holds twice (check K15, level "flag"): the customs figure and that of the year before,
-    what the sellers declare, the two customs procedures that hold the same tonnes, and the tonnage counted once, beside what ``national`` gives. Active only while the check
-    fires for the latest year. The entry has, beside the text, `short` (two sentences for a total that holds the cargo), `exporters` (the warning of the table of exporters), the
-    year `y` and `pairs`: the sellers whose cargo it is about, each with its own sentence (`n`), and `v` and `once`, Mt, where the customs file holds it twice. The figures of the
-    flows are not changed."""
-    def entry(c):
-        c2 = counted_twice(c.df, c.findings).get((g, d, c.y))
+def _publications(c, y):
+    """The parts of the statements file on the Office des Changes and on OCP S.A.; KeyError for another country, or when they are not both about year ``y``."""
+    doc = morocco() if c == "MAR" else {}
+    if doc["oc"]["y"] != y or doc["ocp"]["y"] != y:
+        raise KeyError(y)
+    return doc["oc"], doc["ocp"]
+
+
+def _pair(c2, p):
+    """What an entry has of one partner: its own sentence (`n`) and, where the figure of the customs file is too high, Mt: that figure (`v`), what the country declares once
+    (`once`) and what the partner declares (`theirs`, when it does); `raised` where the file does not hold the whole cargo twice."""
+    x, s = c2["pairs"][p], c2["r"]["partners"][p]
+    if x["kind"] == "own":
+        return {"n": _pair_text(c2, p)}
+    r4 = lambda v: round(v, 3 if v >= 1 else 4)  # noqa: E731
+    return {"n": _pair_text(c2, p), "v": r4(x["v"]), "once": r4(x["once"]), **({"theirs": r4(s["theirs"])} if s["theirs"] and not s.get("est") else {}),
+            **({"raised": True} if x["kind"] == "raised" else {})}
+
+
+def _counted_twice(side, c, g, national=None):
+    """One cargo of a country that UN Comtrade's total for that country holds twice (check K15, level "flag"): the customs figure, with that of the year before when the cargo
+    rose; the tonnage counted once, beside what ``national`` gives; what the partners declare; the two customs procedures that hold the same tonnes. Active only while the
+    check fires for the latest year. The entry has, beside the text: `short` (one sentence for a total that holds the cargo), `partners` (the warning of the table on the
+    other side), the year `y`, `sum` (Mt and bn USD of the customs file and counted once; the `rank` of the country in that file, and with the single count in its place, the
+    figures of the others unchanged; at UN Comtrade the total `declared` and, on the `n` pairs that both sides declare, what the country and its partners declare) and
+    `pairs`, by partner (_pair). The figures of the flows are not changed."""
+    def entry(ctx):
+        c2 = counted_twice(ctx.df, ctx.findings).get((side, c, g, ctx.y))
         if not c2:
             return None
-        r, who, y = c2["r"], name(d), c.y
+        r, y = c2["r"], ctx.y
+        mine, _, who, _, _, to = SIDE[side]
+        whose = possessive(name(c))
         a, b = list(r["procedures"])
-        s = (f"{_cargo(c2)} are probably counted twice: {_printed(c2['v'])} here, against {_printed(c.imports(g, d, y - 1))} in {y - 1} (CEPII BACI). "
-             f"On the {r['pairs']} pairs that both sides declare, the sellers declare {mt(r['reference'])} and {who} {mt(r['own'])}")
-        named = sorted(((o, x) for o, x in r["sellers"].items() if x["seller"] is not None and not x.get("est") and x["declared"] >= NAMED_MT),
-                       key=lambda t: (-t[1]["declared"], t[0]))[:NAMED]
-        if named:
-            s += ": " + ", ".join(f"{name(o)} {_num(x['seller'])} against {mt(x['declared'])}" for o, x in named)
-        s += (f" (source: UN Comtrade, read on {_day(r['read'])}). {_cap(possessive(who))} total in UN Comtrade, {mt(r['declared'])}, is the sum of "
-              f"{mt(r['procedures'][a])} {PROCEDURE_WORDS[a]} and {mt(r['procedures'][b])} {PROCEDURE_WORDS[b]} (goods to be processed and exported again): "
-              "nearly the same tonnes")
-        # seller by seller: the tonnes of the second procedure that the first one has too, from the same seller
-        same = sum(min(x["procedures"].get(a, 0.0), x["procedures"].get(b, 0.0)) for x in r["sellers"].values())
-        s += (" from the same sellers." if same >= (1 - CM.SAME) * r["procedures"][b] else ".")
-        counts, others = national(g, y) if national else (None, [])
-        if counts:
-            s += f" {counts}"
-        s += f" Counted once, the imports are {mt(c2['once'])} in UN Comtrade" + "".join(f"; {x}" for x in others) + "."
-        own = sorted(name(o) for o, p in c2["pairs"].items() if p.get("own"))
-        s += " The atlas keeps the customs figures" + (f"; those of {_and(own)} match the sellers' own declarations and are not doubled." if own else ".")
-        return {"text": s, "y": y, "short": _short(c2), "exporters": _exporters(c2),
-                "pairs": {o: {"n": _pair_text(c2, o), **({"v": round(p["v"], 3), "once": round(p["once"], 3)} if p.get("twice") else {})}
-                          for o, p in c2["pairs"].items() if p.get("twice") or p.get("own")}}
+        before = float(ctx.df[(ctx.df["group"] == g) & (ctx.df[mine] == c) & (ctx.df["year"] == y - 1)]["t"].sum()) / 1e6
+        others_mt = ctx.df[(ctx.df["group"] == g) & (ctx.df[mine] != c) & (ctx.df["year"] == y)].groupby(mine)["t"].sum() / 1e6
+        rank = [1 + int((others_mt > v).sum()) for v in (c2["v"], c2["once"])]
+        rose = before > 0 and c2["v"] >= CM.RISE * before
+        counts, others = national(side, c, g, y) if national else (None, [])
+        # partner by partner: the tonnes of the second procedure that the first one has too, with the same partner
+        same = sum(min(x["procedures"].get(a, 0.0), x["procedures"].get(b, 0.0)) for x in r["partners"].values())
+        whole = sum(x["procedures"].get(b, 0.0) for x in r["partners"].values())
+        alike = "nearly the same tonnes" + (f" {to} the same {who}" if whole and same >= (1 - CM.SAME) * whole else "")
+        said = [f"{counted([c2])}: {_printed(c2['v'])} here{f', against {_printed(before)} in {y - 1}' if rose else ''} (CEPII BACI)",
+                f"Counted once, they are {mt(c2['once'])} in {whose} declaration to UN Comtrade" + (f", which holds {mt(r['declared'])}" if side == "exports" else "") + "".join(f"; {x}" for x in others)]
+        pairs = f"On the {r['pairs']} pairs that both sides declare, the {who} declare {mt(r['reference'])} and {name(c)} {mt(r['own'])}"
+        read = f"(source: UN Comtrade, read on {_day(r['read'])})"
+        if side == "exports":
+            # word for word the same for every cargo of the country: a page that has several says it once (web/src/lib/commodityNotes.ts)
+            said += [f"{pairs} {read}", f"{_cap(whose)} totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing ({INWARD[side]}), that hold {alike}"]
+        else:
+            named = sorted(((p, x) for p, x in r["partners"].items() if x["theirs"] is not None and not x.get("est") and x["declared"] >= NAMED_MT), key=lambda t: (-t[1]["declared"], t[0]))[:NAMED]
+            said += [pairs + (": " + ", ".join(f"{name(p)} {_num(x['theirs'])} against {mt(x['declared'])}" for p, x in named) if named else "") + f" {read}",
+                     f"{_cap(whose)} total in UN Comtrade, {mt(r['declared'])}, is the sum of {mt(r['procedures'][a])} {PROCEDURE_WORDS[side][a]} and {mt(r['procedures'][b])} "
+                     f"{PROCEDURE_WORDS[side][b]} ({INWARD[side]}): {alike}"]
+            said += [counts] if counts else []
+            own = sorted(name(p) for p, x in c2["pairs"].items() if x["kind"] == "own")
+            said += ["The atlas keeps the customs figures" + (f"; those of {_and(own)} match the sellers' own declarations and are not doubled" if own else "")]
+        s = ". ".join(said) + "."
+        money = {"usd": round(c2["usd"], 3), "usdOnce": round(c2["usdOnce"], 3)} if c2["usd"] and c2["usdOnce"] else {}
+        return {"text": s, "y": y, "short": _short(c2), "partners": _partners_table(c2),
+                "sum": {"v": round(c2["v"], 3), "once": round(c2["once"], 3), **({"part": True} if _in_part(c2) else {}), **money, "rank": rank, "declared": round(r["declared"], 3),
+                        "own": round(r["own"], 3), "theirs": round(r["reference"], 3), "n": r["pairs"], "read": r["read"]},
+                "pairs": {p: _pair(c2, p) for p in c2["pairs"]}}
     return entry
+
+
+def country_note(active, c):
+    """The one warning of a country's page on its cargoes counted twice, or None: {"y", "read", "text": which cargoes, and that they are too high; "rows": what UN Comtrade
+    holds, in Mt, [{"side", "g", "label", "declared", "once", "theirs", "own"}], exports first; "notes": why the total holds the tonnes twice, and what the national
+    publications give}. No figure of the customs file stands in the rows: a table holds one source. The texts of the entries stand under the tables of the commodity pages:
+    here eight cargoes would be eight notes."""
+    mine = [(side, e) for side in ("exports", "imports") for e in active.values() if e["kind"] == "counted-twice" and e[SIDE[side][0]] == c]
+    if not mine:
+        return None
+    y, read = mine[0][1]["y"], max(e["sum"]["read"] for _, e in mine)
+    listed = {side: [e for s, e in mine if s == side] for side in ("exports", "imports")}
+    which = "; ".join(f"{side} of {_and([K.label(e['group']) for e in es])}" for side, es in listed.items() if es)
+    dear = [e for _, e in mine if "usd" in e["sum"] and e["sum"]["usd"] > (1 + OWN) * e["sum"]["usdOnce"]]
+    fair = [e for _, e in mine if e not in dear]
+    how = _how([bool(e["sum"].get("part")) for _, e in mine])
+    text = f"{'These cargoes' if len(mine) > 1 else 'This cargo'} of {name(c)} in {y} {'are' if len(mine) > 1 else 'is'} probably counted twice{how}, so too high here (CEPII BACI): {which}."
+    # a share of a total that holds the second count too is too high with it, and a rank when another country lies between the two figures
+    its, s = ("their", "s") if len(mine) > 1 else ("its", "")
+    lower = [e for _, e in mine if e["sum"]["rank"][1] > e["sum"]["rank"][0]]
+    too = [f"{its} share{s} of the world"] + ([f"{'some of ' if len(lower) < len(mine) else ''}{its} rank{s}"] if lower else [])
+    if dear and fair:
+        too = f"{', '.join(too)} and, {_and([K.label(e['group']) for e in fair])} apart, {its} value"
+    else:
+        too = _and(too + ([f"{its} value"] if dear else []))
+    text += f" So {'are' if len(mine) > 1 or lower or dear else 'is'} {too}."
+    words = [f"{side}, {_and([PROCEDURE_WORDS[side][k] for k in sorted(PROCEDURE_WORDS[side])])} ({INWARD[side]})" for side, es in listed.items() if es]
+    notes = [f"{_cap(possessive(name(c)))} total in UN Comtrade adds two customs procedures that hold nearly the same tonnes with the same partners: for {'; for '.join(words)}. "
+             "The last two columns hold only the pairs that both sides declare."]
+    notes += _national_notes(c, y, [(s, e["group"]) for s, e in mine])
+    rows = [{"side": s, "g": e["group"], "label": K.cap_label(e["group"]), **{k: e["sum"][k] for k in ("declared", "once", "theirs", "own")}} for s, e in mine]
+    return {"y": y, "read": read, "text": text, "rows": rows, "notes": notes}
+
+
+def _national_notes(c, y, shown):
+    """What the two Moroccan publications count once, a sentence for each, for the cargoes shown ([(side, group)]); [] for another country or year, or while the file cannot
+    give every figure."""
+    try:
+        oc, ocp = _publications(c, y)
+        made = {g: x for g, x in oc["exports"].items() if g == "fertilisers" or ("exports", g) in shown}
+        goods = [f"{mt(x['v'] / 1e3)} of {x['product']}" for x in made.values()]
+        inward = ", nearly all of it after inward processing" if made and all(x["inward"] >= (1 - CM.SAME) * x["value"] for x in made.values()) else ""
+        bought = [f"{K.label(g)} for {oc[g]['v']:,} {oc[g]['u']}" for s, g in shown if s == "imports"]
+        parts = ([f"exports of {_and(goods)}{inward}"] if goods else []) + ([f"imports of {_and(bought)}"] if bought else [])
+        out = [f"The {oc['publisher']}, {oc['who']}, counts them once: {'; '.join(parts)} (annual report {oc['report']})."]
+        sold = [f"{mt(x['v'] / 1e3)} of {x.get('product') or K.label(g)}" for g, x in ocp["sales"].items() if ("exports", g) in shown]
+        used = [f"{ocp[g]['what']} {_figure(ocp[g])} {ocp[g]['u']} of {K.label(g)}" for s, g in shown if s == "imports"]
+        parts = ([f"sold {_and(sold)}, its sales in Morocco included"] if sold else []) + used
+        return out + [f"{ocp['publisher']}, {ocp['who']}, in {y}: {'; '.join(parts)} (reference document for {ocp['report']})."]
+    except (KeyError, TypeError, ValueError):
+        return []
 
 
 REF_YEAR = min(S19_UNSPECIFIED.values()) - 1  # the last year before Iran's crude was recorded under "Other Asia"
@@ -747,8 +904,10 @@ REGISTRY = [
     ("copper-refined-zmb-che", "landlocked-centre", "copper-refined", "ZMB", "CHE", None, _centre("copper-refined", "ZMB", "CHE", "d")),
     ("iron-ore-mys-che", "landlocked-centre", "iron-ore", "MYS", "CHE", None, _centre("iron-ore", "MYS", "CHE", "d")),
     ("iron-ore-che-mys", "landlocked-centre", "iron-ore", "CHE", "MYS", None, _centre("iron-ore", "CHE", "MYS", "o")),
-    # an importer whose declared total holds a cargo twice (check K15): the entry has no origin and applies to the pairs it names (`pairs`); it does not widen the passages
-    *[(f"double-{g}-{d.lower()}", "counted-twice", g, None, d, "K15", _counted_twice(g, d, _national)) for d, gs in CM.REVIEWED.items() for g in gs],
+    # a country whose declared total holds a cargo twice (check K15): the entry has the country alone, as the origin of an export or the destination of an import, and
+    # applies to the pairs it names (`pairs`); it does not widen the passages
+    *[(f"double-{g}-{c.lower()}", "counted-twice", g, c if side == "exports" else None, c if side == "imports" else None, "K15", _counted_twice(side, c, g, _national))
+      for side, c, g in CM.reviewed()],
     # metals (audit C-035): groups without lanes, built by build_commodities.py from the same registry
     ("pgm-are-ind", "declaration", "pgm", "ARE", "IND", None, _price_gap("pgm", "platinum-group metals", "ARE", "IND", "platinum-m", "platinum")),
 ]
@@ -788,16 +947,16 @@ def no_production_entries(df, year):
 
 
 def lookup(active, group, o, d):
-    """Id of the caveat that applies to a pair, or None. An entry for the pair wins over one for the importer's cargo (no origin, the pair among its `pairs`), which
-    wins over one for the origin. The site has the same rule (web/src/lib/caveats.ts, `caveatFor`)."""
+    """Id of the caveat that applies to a pair, or None. An entry for the pair wins over one for a cargo counted twice (the pair among its `pairs`), which wins over one for
+    the origin. The site has the same rule (web/src/lib/caveats.ts, `caveatFor`)."""
     best = cargo = None
     for cid, e in active.items():
-        if e["group"] != group or e.get("d") not in (None, d):
+        if e["group"] != group or e["o"] not in (None, o) or e.get("d") not in (None, d):
             continue
-        if e["o"] is None:
-            cargo = cargo or (cid if e.get("d") == d and o in e.get("pairs", {}) else None)
-        elif e["o"] == o:
-            if e.get("d") == d:
-                return cid
+        if "pairs" in e:
+            cargo = cargo or (cid if pair_of(e, o, d) else None)
+        elif e["o"] and e.get("d"):
+            return cid
+        elif e["o"]:
             best = best or cid
     return cargo or best

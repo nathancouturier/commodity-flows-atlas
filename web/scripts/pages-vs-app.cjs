@@ -13,6 +13,7 @@
  *  - the banner of a disruption: its text. The app credits it with a link, not with a line;
  *  - the notes of a route and the sentences of an event: the text, which the app prints in its Notes and What happened sections (the page adds the line "Text adapted
  *    from Wikipedia", which the app does not print: it is checked to be on a Wikipedia event only, and the source link is checked against the app's own);
+ *  - the note of a country page on the cargoes that customs data probably count twice: the text, without the sentence that the page adds to it (the declarations are in the application);
  *  - the places a route joins: the region and each port, each looked for in the app's text;
  *  - a line of a country's profile (`country:<ISO3>:exports.<i>` and the like): the name beside the value, the share the app prints under it ("of world") and the
  *    year; what the line says of its table (the scope) and of what the tonnage measures, each looked for in the app's text. The app prints the profile's lines in
@@ -59,6 +60,8 @@ const kindOf = (fact) =>
         ? 'line'
         : /^route:[^:]+:(?:notes|cargoNote)$|^event:[^:]+:(?:summary|impact|checked)$/.test(fact)
           ? 'prose'
+          : /^country:[^:]+:twice$/.test(fact)
+          ? 'twice'
           : /^(?:event|chokepoint):[^:]+:credit$/.test(fact)
             ? 'credit'
             : /:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line';
@@ -215,6 +218,10 @@ async function settled(page, selector) {
           }
         } else if (kind === 'prose') {
           if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
+        } else if (kind === 'twice') {
+          // the note above a country's lists; the page adds a sentence that says where the declarations are
+          const said = f.value.replace(/ The declarations that this rests on are in the application\.$/, '');
+          if (said === f.value || !text.includes(norm(said))) missing.push(`${f.fact}: the text "${said.slice(0, 80)}" is not in the app, or the page does not say where its figures are`);
         } else if (kind === 'credit') {
           // an event's source is a link to the article; a passage's summary rests on pages the app names under it ("Wikipedia, Cape Horn")
           const grounded = f.fact.startsWith('chokepoint:') ? text.includes('wikipedia, ') : sourceHrefs.some((h) => /^https:\/\/en\.wikipedia\.org\//.test(h));

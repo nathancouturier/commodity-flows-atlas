@@ -12,7 +12,7 @@ pipeline/common/fetch.py. An answer already on disk under its name is not asked 
     availability_<year>.json     the annual datasets of the year: which countries have declared, which with a breakdown by procedure, and since when
     mirror_<year>_<nn>.json      the imports and the exports that every country declares, by partner, for the codes of BATCHES (partner2Code 0, motCode 0, customsCode C00)
     procedures_<year>_<M|X>.json the same codes by customs procedure, all partners together, for the countries with a breakdown
-    detail_<year>_<ISO3>.json    the reviewed cargoes of a country (comtrade_mirror.REVIEWED) by partner and by procedure
+    detail_<year>_<ISO3>_<M|X>.json the reviewed cargoes of a country (comtrade_mirror.REVIEWED) by partner and by procedure, its imports (M) or its exports (X)
 
 The answers as received stay under raw/comtrade-mirror (git ignores raw/) and are never committed. The cache, pipeline/cache/comtrade_mirror.json, holds sums only.
 """
@@ -62,7 +62,7 @@ BATCHES = [b.split() for b in (
 GROUP_OF = {c: g for g, cs in CM.CODES.items() for c in cs}
 
 COLUMNS = ["side", "country", "group", "declared", "own", "partners", "pairs", "procedures"]
-DETAIL_COLUMNS = ["partner", "declared", "procedures", "seller", "seller_estimated"]
+DETAIL_COLUMNS = ["partner", "declared", "procedures", "theirs", "theirs_estimated"]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the answers
@@ -174,16 +174,23 @@ def case(side, c, g, table, procedures):
     return [side, c, g, kt(declared) if declared else None, kt(a) if n else None, kt(b) if n else None, n, parts]
 
 
-def detail(c, g, table, by_partner):
-    """The partners of a reviewed cargo of an importer (DETAIL_COLUMNS), largest first: what the importer declares from each, by procedure, and what the seller declares."""
+def detail(side, c, g, table, by_partner):
+    """The partners of a reviewed cargo (DETAIL_COLUMNS), largest first: what the country declares with each, by procedure, and what the partner declares."""
     out = []
-    for p, entries in (by_partner.get(("M", c, g)) or {}).items():
+    mine, theirs = FLOWS[side]
+    for p, entries in (by_partner.get((mine, c, g)) or {}).items():
         parts = parts_of(entries) if p != WORLD else None
         if parts:
-            theirs = (table.get(("X", p, g)) or {}).get(c)
-            seller = weight(theirs)
-            out.append([p, kt(entries["C00"][0]), parts, kt(seller) if seller else None, bool(seller and theirs[3])])
+            entry = (table.get((theirs, p, g)) or {}).get(c)
+            said = weight(entry)
+            out.append([p, kt(entries["C00"][0]), parts, kt(said) if said else None, bool(said and entry[3])])
     return sorted(out, key=lambda x: (-x[1], x[0]))
+
+
+def values(side, c, g, procedures):
+    """The declared value of a reviewed cargo by procedure, million USD, in the order of the tonnages (parts_of)."""
+    of = (procedures.get((FLOWS[side][0], c, g)) or {}).get(WORLD)
+    return {code: round((of[code][1] + of[code][2]) / 1e6, 1) for code in parts_of(of) or {}}
 
 
 def reduce_year(year, answers, frame, read_date):
@@ -197,9 +204,10 @@ def reduce_year(year, answers, frame, read_date):
     for flow in ("M", "X"):
         by_procedure(rows_of(answers(f"procedures_{year}_{flow}"), year, (flow,), set(GROUP_OF), set(split)), iso, procedures)
     code = {v: k for k, v in sorted(iso.items(), reverse=True)}
-    for c, groups in CM.REVIEWED.items():
-        asked = {x for g in groups for x in CM.CODES[g]}
-        by_procedure(rows_of(answers(f"detail_{year}_{c}"), year, ("M",), asked, {code[c]}), iso, by_partner)
+    for c, sides in CM.REVIEWED.items():
+        for side, groups in sides.items():
+            flow, asked = FLOWS[side][0], {x for g in groups for x in CM.CODES[g]}
+            by_procedure(rows_of(answers(f"detail_{year}_{c}_{flow}"), year, (flow,), asked, {code[c]}), iso, by_partner)
     up = CM.rises(frame[frame["group"].isin(CM.CODES)], year)
     keys = set(up)
     keys |= {("imports" if flow == "M" else "exports", c, g) for (flow, c, g), of in procedures.items() if CM.same_tonnes(parts_of(of.get(WORLD)))}
@@ -210,7 +218,8 @@ def reduce_year(year, answers, frame, read_date):
             "rising": {s: sum(1 for k in up if k[0] == s) for s in FLOWS},
             "columns": COLUMNS, "cases": [case(*k, table, procedures) for k in sorted(keys, key=lambda k: (order[k[0]], k[2], k[1]))],
             "detailColumns": DETAIL_COLUMNS,
-            "detail": {c: {g: detail(c, g, table, by_partner) for g in groups} for c, groups in CM.REVIEWED.items()}}
+            "values": {c: {side: {g: values(side, c, g, procedures) for g in groups} for side, groups in sides.items()} for c, sides in CM.REVIEWED.items()},
+            "detail": {c: {side: {g: detail(side, c, g, table, by_partner) for g in groups} for side, groups in sides.items()} for c, sides in CM.REVIEWED.items()}}
 
 
 # ------------------------------------------------------------------------------------------------------------------ the plan and the sitting
@@ -232,9 +241,11 @@ def plan(year, avail=None):
         out.append((f"procedures_{year}_{flow}", DATA_URL,
                     [("reporterCode", who), ("period", year), ("cmdCode", every), ("flowCode", flow), ("partnerCode", 0), ("partner2Code", 0), ("motCode", 0)]))
     number = {v: k for k, v in sorted(names().items(), reverse=True)}
-    for c, groups in CM.REVIEWED.items():
-        out.append((f"detail_{year}_{c}", DATA_URL,
-                    [("reporterCode", number[c]), ("period", year), ("cmdCode", ",".join(x for g in groups for x in CM.CODES[g])), ("flowCode", "M"), ("partner2Code", 0), ("motCode", 0)]))
+    for c, sides in CM.REVIEWED.items():
+        for side, groups in sides.items():
+            flow = FLOWS[side][0]
+            out.append((f"detail_{year}_{c}_{flow}", DATA_URL,
+                        [("reporterCode", number[c]), ("period", year), ("cmdCode", ",".join(x for g in groups for x in CM.CODES[g])), ("flowCode", flow), ("partner2Code", 0), ("motCode", 0)]))
     return out
 
 

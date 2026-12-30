@@ -311,7 +311,7 @@ const PAGES = data('commodities/index.json').flatMap(({ id }) => {
   if (!d) return [];
   const hist = optional(`commodities/history/${id}.json`)?.t ?? {};
   const tables = [...allTables(pageTables(d, id)).map((t) => ({ t, data: t.data, series: hist[t.key]?.n, estimate: t.data.s === 'atlas' })), ...(d.balance ? [balanceTable(d.balance)] : [])];
-  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat && caveats[f.caveat] ? caveatText(caveats[f.caveat], f.o) : undefined, est: f.est ? f.n : undefined }));
+  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat && caveats[f.caveat] ? caveatText(caveats[f.caveat], f.o, f.d) : undefined, est: f.est ? f.n : undefined }));
   const lanes = !!LANE_GROUPS[id]?.length;
   const input = {
     tables, lanes, flows, flowsShown: flows.length, gaps: (d.gaps ?? []).map((g) => g.text), notes: d.notes ?? [], discrepancies: d.discrepancies ?? [],
@@ -324,8 +324,11 @@ const PAGES = data('commodities/index.json').flatMap(({ id }) => {
   const printed = [
     ...tables.flatMap(({ t }) => [out.tables[t.key].n, out.tables[t.key].caveat, ...out.tables[t.key].series]), ...out.figures.map((f) => f.text), ...input.gaps, ...out.flows.flatMap((f) => [f.caveat, f.est]), ...out.flowsFoot,
     ...out.notes, ...out.discrepancies,
-    // the table of the lanes prints it (LaneTable.tsx)
-    ...(LANE_GROUPS[id] ?? []).map((g) => optional(`freight/lanes/${g}.json`)?.breakNote),
+    // the block of the lanes prints the first, and the sentence of its latest year on a cargo counted twice (LaneTable.tsx, `yearNote`)
+    ...(LANE_GROUPS[id] ?? []).flatMap((g) => {
+      const l = optional(`freight/lanes/${g}.json`);
+      return [l?.breakNote, /^The total holds .+?, probably counted twice.+? \(UN Comtrade\)/.exec(l?.yearNotes?.[String(l.y)] ?? '')?.[0]];
+    }),
   ].filter(Boolean);
   return [{ id, d, hist, input, out, printed }];
 });

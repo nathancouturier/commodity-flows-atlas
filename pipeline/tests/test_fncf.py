@@ -416,6 +416,7 @@ class F5ReleasedRoutes(unittest.TestCase):
         "TC26": (("notes", "a", "distanceNm", "days"), "its line starts at Karsto, which the table of ports now has, and no longer at Stavanger"),
         "C10_14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
         "C14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
+        "morocco-india-phosphate": (("historyNote",), "the DAP that Morocco exported in 2024 is probably counted twice (check K15): the chart of the corridor marks the year"),
     }
 
     def test_the_hand_written_routes_are_identical_field_by_field(self):
@@ -513,7 +514,7 @@ class F5ReleasedRoutes(unittest.TestCase):
 
     def test_the_pairs_are_those_that_were_recorded(self):
         """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States
-        took the ports of arrival of its customs file, and the pairs of sulphur and ammonia into Morocco their marks): a later change of a port rule that moves a pair is
+        took the ports of arrival of its customs file, and the pairs of Morocco that are probably counted twice their marks): a later change of a port rule that moves a pair is
         made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         now = record_pairs()
@@ -948,7 +949,9 @@ class F11TransitPortOfALandlockedCountry(unittest.TestCase):
         d = load(DATA, "commodities", "npk.json")
         t = next(x["table"] for x in d["extra"] if x["key"] == "two-nutrient-imports")
         i, row = next((k, r) for k, r in enumerate(t["rows"]) if r["c"] == "DJI")
-        note = row["n"]
+        # the row has the sentence on the tonnes from Morocco first, which are probably counted twice (check K15)
+        twice, note = re.fullmatch(r"(?:(The [\d.]+ Mt from Morocco in 2024 are probably counted twice .+?); )?(Customs data record .+)", row["n"]).groups()
+        self.assertEqual(twice is not None, "double-npk-two-nutrient-mar" in load(DATA, "freight", "caveats.json"))
         self.assertIn(f"Customs data record {row['v']:.2f} Mt of ", note)
         self.assertIn(f"imported by Djibouti in 2024 (rank {i + 1}, {100 * row['v'] / t['world']:.1f}% of the world imports), against 0.04 Mt in 2015", note)
         self.assertIn("Djibouti is the port that the atlas's transit tables give Ethiopia, which has no coast", note)

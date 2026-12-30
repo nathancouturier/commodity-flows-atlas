@@ -231,20 +231,36 @@ rejects('a lane port missing from the ports table', (d) => (d.lane.lanes[0].load
 rejects('a lane port without "s"', (d) => delete d.lane.ports.AAAAA.s, 'has no "s"');
 rejects('a transit port without a source', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS' }), 'transit port has no source');
 rejects('a caveat that does not exist', (d) => (d.lane.lanes[0].caveat = 'nope'), 'caveat "nope"');
-// ---- a caveat about the cargo of one importer, counted twice: no origin, its sellers in `pairs`
+// ---- a caveat about the cargo of one country, counted twice: its partners in `pairs`, its two figures and what both sides declare in `sum`
+const SUM = { v: 1.2, once: 0.6, rank: [1, 2], declared: 1.2, own: 1.2, theirs: 0.6, n: 1 };
 const twice = (more = {}, bits = 6) => (d) => {
-  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } }, ...more };
+  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, sum: SUM, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } }, ...more };
   d.pairs.rows[0][10] = bits;
 };
+/** The same for the cargo that Australia exports: its buyer is named in `pairs`. */
+const sold = (more = {}, bits = 6) => twice({ o: 'AUS', d: null, pairs: { CHN: { n: 'y', v: 1.2, once: 0.6 } }, ...more }, bits);
 test('a caveat about an importer and its sellers passes', () => assert.deepEqual(run(twice()).errors, []));
-test('a seller whose figure is its own declaration has its sentence and no figure', () => assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y' } } })).errors, []));
+test('a caveat about an exporter and its buyers passes', () => assert.deepEqual(run(sold()).errors, []));
+test('a partner whose figure is its own declaration has its sentence and no figure', () => {
+  assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y' } } })).errors, []);
+  assert.deepEqual(run(sold({ pairs: { CHN: { n: 'y' } } })).errors, []);
+});
 rejects('a caveat without a text', twice({ text: '' }), 'has no text');
-rejects('a caveat with no origin and no seller', twice({ pairs: {} }), 'has no origin');
-rejects('a caveat with no origin and no year', twice({ y: undefined }), 'has no origin');
+rejects('a caveat with no origin and no seller', twice({ pairs: {} }), 'has pairs, or no origin');
+rejects('a caveat with no origin and no pairs', twice({ pairs: undefined }), 'has pairs, or no origin');
+rejects('a caveat with no origin and no year', twice({ y: undefined }), 'has pairs, or no origin');
+rejects('a caveat with pairs on an exporter and an importer', twice({ o: 'AUS' }), 'not both');
+rejects('a caveat with pairs and no sum', twice({ sum: undefined }), 'its sum has no v');
+rejects('a cargo counted once that is above the one counted twice', twice({ sum: { ...SUM, once: 1.3 } }), 'is not below that of the customs file');
+rejects('a cargo counted twice without the ranks', twice({ sum: { ...SUM, rank: undefined } }), 'its rank is not that of the customs file');
+rejects('a rank that is better with the single count', twice({ sum: { ...SUM, rank: [2, 1] } }), 'its rank is not that of the customs file');
+test('a rank that the single count leaves as it is passes', () => assert.deepEqual(run(twice({ sum: { ...SUM, rank: [1, 1] } })).errors, []));
 rejects('a seller without a sentence', twice({ pairs: { AUS: { v: 1.2, once: 0.6 } } }), 'no sentence for AUS');
+rejects('a buyer without a sentence', sold({ pairs: { CHN: { v: 1.2, once: 0.6 } } }), 'no sentence for CHN');
 rejects('a seller with one figure of the two', twice({ pairs: { AUS: { n: 'y', v: 1.2 } } }), 'both v and once');
 rejects('a figure counted once that is above the one counted twice', twice({ pairs: { AUS: { n: 'y', v: 0.6, once: 1.2 } } }), 'both v and once');
 rejects('a seller whose row has no caveat bit', twice({}, 4), 'the row AUS-CHN has no caveat bit');
+rejects('a buyer whose row has no caveat bit', sold({}, 4), 'the row AUS-CHN has no caveat bit');
 // ---- a voyage in two ships, with a pipeline between them: a sentence with the pages it rests on
 const twoShips = (page, way = {}) => (d) => {
   d.sources = [{ id: 'atlas' }, { id: 'baci' }, { id: 'wikipedia' }, { id: 'trade-press' }];

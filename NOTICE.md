@@ -578,10 +578,11 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   a small tracked file (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them)
   and publishes none of the answers as a file. UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication; the
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
-- **UN Comtrade, yearly declarations of importers and exporters** (the warnings on Morocco's imports of sulphur and ammonia in 2024: the pages of sulphur and of urea and nitrogen, of
-  Morocco, of its sellers, of the lanes between them, and the Route finder): read by hand on 30 December 2026 with the key of a free account. Credit: "Source: UN Comtrade.". The atlas relies on the
-  policy page named in the entry above. It prints a few figures of two cargoes of one country, in sentences, and offers no file of them; the static pages and the CSV files leave these sentences out. The
-  repository keeps the atlas's sums, one row for each cargo that check K15 compares and the sellers of the two cargoes (`pipeline/cache/comtrade_mirror.json`), and no answer of the service.
+- **UN Comtrade, yearly declarations of importers and exporters** (the warnings on eight cargoes of Morocco in 2024, imports of sulphur and ammonia, exports of DAP, MAP, superphosphates, phosphoric acid,
+  two-nutrient fertilisers and sugar: the pages of sulphur, of urea and nitrogen, of phosphate, of NPK fertilisers and of sugar, of Morocco, of its partners, of the lanes between them, and the Route
+  finder): read by hand on 30 December 2026 with the key of a free account. Credit: "Source: UN Comtrade.". The atlas relies on the policy page named in the entry above. It prints a few figures of these
+  cargoes of one country, in sentences and in one small table on its page, and offers no download of them; the static pages and the CSV files leave them out. The repository keeps the atlas's sums, one row
+  for each cargo that check K15 compares and the partners of the eight cargoes (`pipeline/cache/comtrade_mirror.json`), and no answer of the service.
 - **Office des Changes and OCP S.A.** (the same warnings): figures of the annual report "Commerce extérieur du Maroc 2025" of the Office des Changes, Morocco's exchange office
   (https://www.oc.gov.ma/sites/default/files/2026-10/Rapport%20Annuel%20Commerce%20Ext%C3%A9rieur%202025_0.pdf), and of the "Document de référence relatif à l'exercice 2025" of OCP S.A.
   (https://www.ammc.ma/sites/default/files/DR_OCP_007_2026_1.pdf), both read on 30 December 2026. No terms of reuse were found in either (terms to be confirmed). The atlas quotes a few figures in
