@@ -1,0 +1,1276 @@
+{
+ "country": "SYR",
+ "sites": [
+  {
+   "id": "al-sharqiyah-phosphate-mines",
+   "name": "Al Sharqiyah phosphate mines (Palmyra)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "The largest phosphate mines of the country: with the two smaller mines near Palmyra, Khunayfis and South Al Abthar, they supply the phosphate rock that Syria exports (1.02 Mt in 2024 in the atlas, 1.57 Mt from January to mid-December 2026).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "General Company for Phosphate and Mines, GECOPHAM (Government of Syria 100%)",
+     "year": 2024,
+     "quote": "General Company for Phosphate and Al Abter Mine Homs Governorate NA NA phosphate rock Mines (GECOPHAM) (Government of Syria, 100%) [...] do. Mine at Al Sharqiyah A",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 1.2,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight, one figure for the mines A and B together (mark C2: shared)",
+     "orig": "1,200,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mine at Al Sharqiyah A Al Sharqiyah A, Palmyra, 1,200,000C2 t [...] Mine at Al Sharqiyah B do. 1,200,000C2 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 1.2,
+     "unit": "Mt/y",
+     "of": "washed and dried phosphate, the washing and drying plant of the Al Sharqiyah mines, not the mines themselves",
+     "orig": "1.2 million t a year",
+     "year": 2025,
+     "planned": false,
+     "quote": "المصنع بدأ الإنتاج بالفعل بعد اكتمال عمليات التأهيل الشاملة، والذي تصل طاقته إلى 1.2 مليون طن سنوياً من الفوسفات المغسول والمجفف",
+     "url": "https://sana.sy/economy/2336689/",
+     "pageDate": "2025-11-25",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "capacity",
+     "value": 2.4,
+     "unit": "Mt/y",
+     "of": "phosphate, the output that a proposed plan foresees for 2027, not a nameplate capacity",
+     "orig": "2.4 million tons",
+     "year": 2027,
+     "planned": true,
+     "quote": "Under the proposed 2027 plan, Al-Sharqiya would produce 2.4 million tons, South Al-Abthar 450,000 tons and Khneifis 150,000 tons.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.86,
+     "unit": "Mt/y",
+     "of": "phosphate, the three mines of the country together (Al Sharqiyah, Khunayfis, South Al Abthar), January to mid-December 2026, not a full year; no page gives Al Sharqiyah alone",
+     "orig": "more than 1.86 million tons",
+     "year": 2026,
+     "quote": "Syria’s three main phosphate mines, in the desert around Palmyra in central Syria, produced more than 1.86 million tons from the start of the year through mid-December.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.57,
+     "unit": "Mt/y",
+     "of": "phosphate exports of the whole country, January to mid-December 2026, not a full year",
+     "orig": "about 1.57 million metric tons",
+     "year": 2026,
+     "quote": "Syria exported about 1.57 million metric tons of phosphate from the start of 2026 through mid-December, earning more than $98 million",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.8,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight, all mines of the country, estimated (columns: 2020 to 2024)",
+     "orig": "800,000e t",
+     "year": 2024,
+     "quote": "Phosphate rock 420,000e 1,100,000 800,000e 800,000e 800,000e",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "El responsable indicó que la producción total desde comienzos de año hasta mediados de diciembre superó los 1,86 millones de toneladas [...] donde se encuentran las tres principales minas de producción: Al-Sharqiya, Khneifis y Janub al-Abthar.",
+     "url": "https://sana.sy/es/economy/2351623/",
+     "pageDate": "2026-12-28",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The mine, also called Al Sawwana Al Sharqiyah, lies 45 km south-west of the town of Palmyra (Tadmur). No page read prints its coordinates.",
+     "quote": "ويُعرف أيضًا باسم منجم الصوانة الشرقية، ويقع على بُعد 45 كيلومترًا جنوب غرب مدينة تدمر، ويُعد من أكبر مناجم الفوسفات في البلاد.",
+     "url": "https://attaqa.net/2025/05/30/%d8%a3%d8%a8%d8%b1%d8%b2-5-%d9%85%d9%86%d8%a7%d8%ac%d9%85-%d9%81%d9%8a-%d8%b3%d9%88%d8%b1%d9%8a%d8%a7-%d9%83%d9%86%d9%88%d8%b2-%d9%88%d8%ab%d8%b1%d9%88%d8%a7%d8%aa-%d8%b6%d8%ae%d9%85%d8%a9/",
+     "pageDate": "2025-05-30",
+     "publisher": "Attaqa"
+    },
+    {
+     "field": "other",
+     "value": "The washing and drying plant of the mines went back to work on 25 November 2025, for the first time in ten years.",
+     "quote": "تشغيل معمل الفوسفات في مناجم الشرقية بعد انتهاء عمليات إعادة تأهيله وعودته للإنتاج للمرة الأولى منذ عشر سنوات",
+     "url": "https://sana.sy/economy/2336689/",
+     "pageDate": "2025-11-25",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "In August 2026 the Syrian Mining Company signed a memorandum with the French company Lodi Consulting on running the washing plant.",
+     "quote": "وقعت الشركة السورية للتعدين مذكرة تفاهم مع شركة لودي الفرنسية (‏LODI ‎CONSULTING‏) للتعاون في تشغيل واستثمار معمل غسيل الفوسفات بحمص بطاقة ‏إنتاجية تبلغ 1.2 مليون طن سنوياً",
+     "url": "https://sana.sy/economy/syrian-economy/2567654/",
+     "pageDate": "2026-08-31",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "A decree of April 2026 set up the Syrian Mining Company, a state holding that takes over the working and the sale of raw minerals, phosphate above all.",
+     "quote": "مرسوم إحداث الشركة السورية للتعدين (SMC) كشركة عامة قابضة ذات طابع اقتصادي [...] من خلال استلام الشركة مهام استثمار الخامات وتسويقها [...] (وخاصة الفوسفات)",
+     "url": "https://sana.sy/economy/2452343/",
+     "pageDate": "2026-04-16",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "In December 2026 the phosphate moved by truck: rail freight was suspended pending repairs.",
+     "quote": "Rail freight is suspended pending repairs, some land crossings have been slow to become operational, and truck arrivals have been irregular.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The mines are 265 km by rail from the port of Tartous.",
+     "quote": "by railway to Tortuous' port 265 km away from mines.",
+     "url": "https://www.ashgill.com.au/pdfs/General Company for Phosphate and Mines copy.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "General Company for Phosphate and Mines (undated paper, copy on the site of a mining adviser)"
+    },
+    {
+     "field": "other",
+     "value": "Buyers of Syrian phosphate in 2026, to mid-December: India (453,000 t), Romania (396,000 t), Turkey (175,000 t) and Lebanon (89,000 t).",
+     "quote": "India was the largest export destination, receiving about 453,000 tons, followed by Romania with more than 396,000 tons, Turkey with about 175,000 tons and Lebanon with more than 89,000 tons.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Contracts since the change of government: 1.5 Mt for Teryaq of the Serbian group Elixir (December 2025) and 1 Mt for Sharkia Trading and Contracting (January 2026).",
+     "quote": "Under the first deal, Sharkia Trading and Contracting Company will invest in one million tons of phosphate from Syrian mines [...] Recent agreements, such as the December 2025 deal with Serbia’s TERYAQ/ELIXIR Group to export 1.5 million tons of phosphate by 2026",
+     "url": "https://sana.sy/en/investment/2291311/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Its geological reserves are put at 1.7 to 1.8 billion t, of which about 1.15 billion t can be developed.",
+     "quote": "Al-Sharqiya has an estimated 1.7 billion to 1.8 billion tons in geological reserves, of which about 1.15 billion tons are available for development",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "Capacity of the mines: 1,200,000 t a year for A and B together (USGS, August 2026, for 2024); 800,000 t for A and 700,000 t for B (USGS, January 2025, for 2020, and Attaqa, 30 May 2025); 1.1 Mt for A and 700,000 t for B (USGS, August 2023, for 2019). An undated paper of GECOPHAM gives 2,650,000 t for its two sites, 800,000 t of it at Khunayfis, and prints 185000 t for the rest, which must be 1,850,000 t.",
+    "Output of 2024: the USGS estimates 800,000 t for the whole country (August 2026), less than the 1.02 Mt of phosphate rock exported in 2024 in the atlas (customs data)."
+   ]
+  },
+  {
+   "id": "khunayfis-phosphate-mine",
+   "name": "Khunayfis (Khneifis) phosphate mine (Palmyra)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "One of the three phosphate mines near Palmyra that supply the phosphate rock that Syria exports (1.02 Mt in 2024 in the atlas): it was large in the past and is to give 150,000 t of the 3 Mt planned for 2027.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "General Company for Phosphate and Mines, GECOPHAM (Government of Syria 100%)",
+     "year": 2024,
+     "quote": "General Company for Phosphate and Al Abter Mine Homs Governorate NA NA phosphate rock Mines (GECOPHAM) (Government of Syria, 100%) [...] do. Mine at Khunayfis",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 3.5,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight, one figure for the Khunayfis mine and the Eastern Mine at Khunayfis together (mark C3: shared)",
+     "orig": "3,500,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Eastern Mine Khunayfis, Palmyra, 3,500,000C3 t [...] Mine at Khunayfis do. 3,500,000C3 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 1.1,
+     "unit": "Mt/y",
+     "of": "phosphate rock, the Khunayfis mine alone (first of three figures)",
+     "orig": "1.1 million metric tons per year",
+     "year": 2020,
+     "planned": false,
+     "quote": "Khunayfis, the Al Sharqiyah A, and the Al Sharqiyah B Mines, [...] which had production capacities of 1.1 million metric tons [...] per year (Mt/yr), 800,000 t/yr, and 700,000 t/yr, respectively.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2020-21/myb3-2020-21-syria.pdf",
+     "pageDate": "2025-01",
+     "publisher": "U.S. Geological Survey (Minerals Yearbook 2020-2021)"
+    },
+    {
+     "field": "capacity",
+     "value": 0.15,
+     "unit": "Mt/y",
+     "of": "phosphate, the output that a proposed plan foresees for 2027, not a nameplate capacity",
+     "orig": "150,000 tons",
+     "year": 2027,
+     "planned": true,
+     "quote": "Under the proposed 2027 plan, Al-Sharqiya would produce 2.4 million tons, South Al-Abthar 450,000 tons and Khneifis 150,000 tons.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.8,
+     "unit": "Mt/y",
+     "of": "phosphate, the Khunayfis mine; the last year that a page gives for this mine alone",
+     "orig": "about 800 thousand t",
+     "year": 2009,
+     "quote": "الإنتاج: بلغ نحو 800 ألف طن في 2009، مع طاقة إنتاجية تصل إلى 1.1 مليون طن سنويًا.",
+     "url": "https://attaqa.net/2025/05/30/%d8%a3%d8%a8%d8%b1%d8%b2-5-%d9%85%d9%86%d8%a7%d8%ac%d9%85-%d9%81%d9%8a-%d8%b3%d9%88%d8%b1%d9%8a%d8%a7-%d9%83%d9%86%d9%88%d8%b2-%d9%88%d8%ab%d8%b1%d9%88%d8%a7%d8%aa-%d8%b6%d8%ae%d9%85%d8%a9/",
+     "pageDate": "2025-05-30",
+     "publisher": "Attaqa"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "El responsable indicó que la producción total desde comienzos de año hasta mediados de diciembre superó los 1,86 millones de toneladas [...] donde se encuentran las tres principales minas de producción: Al-Sharqiya, Khneifis y Janub al-Abthar.",
+     "url": "https://sana.sy/es/economy/2351623/",
+     "pageDate": "2026-12-28",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies 50 km south-west of Palmyra (Tadmur) and was developed from the 1970s. No page read prints its coordinates.",
+     "quote": "يقع منجم خنيفيس على بُعد 50 كيلومترًا جنوب غرب تدمر، وبدأ تطويره في السبعينيات",
+     "url": "https://attaqa.net/2025/05/30/%d8%a3%d8%a8%d8%b1%d8%b2-5-%d9%85%d9%86%d8%a7%d8%ac%d9%85-%d9%81%d9%8a-%d8%b3%d9%88%d8%b1%d9%8a%d8%a7-%d9%83%d9%86%d9%88%d8%b2-%d9%88%d8%ab%d8%b1%d9%88%d8%a7%d8%aa-%d8%b6%d8%ae%d9%85%d8%a9/",
+     "pageDate": "2025-05-30",
+     "publisher": "Attaqa"
+    },
+    {
+     "field": "other",
+     "value": "It has a drying plant of 650,000 t a year.",
+     "quote": "البنية التحتية: يضم معمل تجفيف بطاقة 650 ألف طن سنويًا.",
+     "url": "https://attaqa.net/2025/05/30/%d8%a3%d8%a8%d8%b1%d8%b2-5-%d9%85%d9%86%d8%a7%d8%ac%d9%85-%d9%81%d9%8a-%d8%b3%d9%88%d8%b1%d9%8a%d8%a7-%d9%83%d9%86%d9%88%d8%b2-%d9%88%d8%ab%d8%b1%d9%88%d8%a7%d8%aa-%d8%b6%d8%ae%d9%85%d8%a9/",
+     "pageDate": "2025-05-30",
+     "publisher": "Attaqa"
+    },
+    {
+     "field": "other",
+     "value": "A cargo loaded at Tartous for Romania in May 2025 came from this mine, by truck.",
+     "quote": "Alloush stated that the phosphate is sourced from the Khneifis mines in Homs Governorate, one of Syria’s richest phosphate areas. He explained that transportation is carried out via specially equipped trucks to Tartous Port",
+     "url": "https://sana.sy/en/economic/354507/",
+     "pageDate": "2025-05-05",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Its geological reserves are put at about 100 Mt, of which about 25 Mt can be developed.",
+     "quote": "Khneifis has about 100 million tons in geological reserves, including about 25 million tons available for development.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 3,500,000 t a year shared with the \"Eastern Mine\" (USGS, August 2026, for 2024); 1.1 Mt (USGS, January 2025, for 2020, and Attaqa, 30 May 2025); 800,000 t (USGS, August 2023, for 2019, and an undated paper of GECOPHAM)."
+   ]
+  },
+  {
+   "id": "port-of-tartous",
+   "name": "Port of Tartous",
+   "type": "port",
+   "commodities": [
+    "phosphate",
+    "wheat",
+    "crude-oil",
+    "refined-products"
+   ],
+   "why": "The port with the most cargo in the country: the phosphate rock that Syria exports by sea (1.02 Mt of exports in 2024 in the atlas) leaves here, and wheat comes in.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "State of Syria; DP World develops and runs the port under a 30-year concession",
+     "year": 2026,
+     "quote": "اتفاقية امتياز تطوير وتشغيل مرفأ طرطوس مع مجموعة موانئ دبي العالمية (DP World)، لمدة 30 عاماً وفق نظام البناء والتشغيل ونقل الملكية (BOT)، وبقيمة تبلغ 800 مليون دولار.",
+     "url": "https://sana.sy/reports/2663799/",
+     "pageDate": "2026-12-13",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "phosphate"
+     ],
+     "quote": "The port of Tartous received 298 ships during the first quarter of this year, including 266 cargo ships and 32 maintenance vessels, with trade volume surging to 2.75 million tons, including 2.25 million tons imported and 500,000 tons of phosphate exported",
+     "url": "https://sana.sy/en/economic/2315641/",
+     "pageDate": "2026-05-09",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "wheat"
+     ],
+     "quote": "Three ships carrying 70,000 tons of wheat arrived at Tartous Port on Wednesday",
+     "url": "https://sana.sy/en/syria/2310670/",
+     "pageDate": "2026-04-15",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "refined-products"
+     ],
+     "quote": "Tartous runs a smaller crude and products business alongside its dry trade, 0.62m bbl in and 4.07m bbl out.",
+     "url": "https://www.hellenicshippingnews.com/?p=1145249",
+     "pageDate": "2026-08-25",
+     "publisher": "Hellenic Shipping News (Signal Ocean and AXSMarine data)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 6.546,
+     "unit": "Mt/y",
+     "of": "all cargo handled, in and out, whole port, calendar year 2025",
+     "orig": "6,546,276 t",
+     "year": 2025,
+     "quote": "شهد مرفأ طرطوس وصول 924 باخرة بينها 775 تحمل بضائع عامة و 102 باخرة صيانة و 47 باخرة حاويات، بكمية بضائع متناولة بلغت 6,546,276 أطنان",
+     "url": "https://sana.sy/economy/2378298/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 6.64,
+     "unit": "Mt/y",
+     "of": "all cargo handled, in and out, whole port, January to October 2026, not a full year",
+     "orig": "6.64 million t",
+     "year": 2026,
+     "quote": "بلغ ‏إجمالي البضائع المناولة فيه خلال الأشهر العشرة الأولى من عام 2026 نحو ‌‏6.64 ملايين طن، فيما وصلت الصادرات عبره إلى نحو 1.5 مليون طن",
+     "url": "https://sana.sy/economy/syrian-economy/2650986/",
+     "pageDate": "2026-12-02",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.5,
+     "unit": "Mt/y",
+     "of": "all exports through the port, every cargo, January to October 2026, not a full year",
+     "orig": "1.5 million t",
+     "year": 2026,
+     "quote": "بلغ ‏إجمالي البضائع المناولة فيه خلال الأشهر العشرة الأولى من عام 2026 نحو ‌‏6.64 ملايين طن، فيما وصلت الصادرات عبره إلى نحو 1.5 مليون طن",
+     "url": "https://sana.sy/economy/syrian-economy/2650986/",
+     "pageDate": "2026-12-02",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "capacity",
+     "value": 7,
+     "unit": "Mt/y",
+     "of": "general cargo facilities of the operator, the page does not say whether phosphate is counted",
+     "orig": "up to 7 million tonnes",
+     "year": null,
+     "planned": false,
+     "quote": "Our general cargo facilities handle timber, metals, granite, clinker and grain, with an annual capacity of up to 7 million tonnes.",
+     "url": "https://www.dpworld.com/en/ports-terminals/tartus",
+     "pageDate": "read 2026-12",
+     "publisher": "DP World"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "استقبل مرفأ طرطوس نحو 1750 باخرة منذ التحرير وحتى نهاية الشهر الماضي",
+     "url": "https://sana.sy/economy/syrian-economy/2650986/",
+     "pageDate": "2026-12-02",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "position",
+     "lat": 34.9054,
+     "lon": 35.8549,
+     "of": "the port",
+     "quote": "Latitude: 34.9054 Longitude: 35.8549",
+     "url": "https://ports.marinelink.com/ports/port/tartous",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink (port directory)"
+    },
+    {
+     "field": "other",
+     "value": "DP World took over the port in November 2025.",
+     "quote": "DP World has commenced operations at Tartus Port following a formal handover from the Syrian General Authority for Land and Sea Ports",
+     "url": "https://www.dpworld.com/en/news/dp-world-commences-operations-at-tartus-port",
+     "pageDate": "2025-11-12",
+     "publisher": "DP World"
+    },
+    {
+     "field": "other",
+     "value": "In December 2026 two berths (18 and 19) were out of use and the port loaded too little phosphate: export contracts on FOB terms were suspended.",
+     "quote": "Al-Hariri said limited loading capacity at the port of Tartous and the outage of berths 18 and 19 had led to the suspension of export contracts on free-on-board (FOB) terms.",
+     "url": "https://sana.sy/en/investment/2371919/",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Dredging under way in December 2026 is to let in ships of 12.7 to 12.8 m draught and more than 56,000 t.",
+     "quote": "ما يسمح باستقبال سفن بغواطس تتراوح بين 12.7 و12.8 متراً، ‏وحمولات تزيد على 56 ألف طن.‏",
+     "url": "https://sana.sy/economy/syrian-economy/2676543",
+     "pageDate": "2026-12-27",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Syria imported about 1.3 Mt of wheat on 57 ships from December 2024 to April 2026; the page, on wheat ships at Tartous, does not say that all of it came through this port.",
+     "quote": "approximately 1.3 million tons of wheat have been imported since liberation via 57 vessels",
+     "url": "https://sana.sy/en/syria/2310670/",
+     "pageDate": "2026-04-15",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The oil tanks at Tartous hold about 3 million barrels.",
+     "quote": "المقدّرة بنحو 3.5 ملايين برميل في بانياس ‌‏و3 ملايين برميل في طرطوس",
+     "url": "https://sana.sy/economy/syrian-economy/2668618/",
+     "pageDate": "2026-12-18",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "From January to 20 August 2025 about 308,000 t of phosphate had been exported.",
+     "quote": "adding to the total quantities exported since the beginning of this year, which amounted to approximately 308,000 tons",
+     "url": "https://sana.sy/en/economic/2262505/",
+     "pageDate": "2025-08-20",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The state took over quay 4, 630 m long, under a memorandum with Russia (page of December 2026).",
+     "quote": "وفي مرفأ طرطوس، تولت الدولة السورية إدارة الرصيف الرابع بموجب مذكرة التفاهم مع روسيا، ويبلغ طول الرصيف 630 متراً",
+     "url": "https://sana.sy/reports/2663799/",
+     "pageDate": "2026-12-13",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "In May 2026 a first ship left with 10,000 t of Iraqi sulphur in transit; about 1 Mt is planned.",
+     "quote": "شهد مرفأ طرطوس تصدير أول باخرة كبريت ترانزيت محملة بنحو 10 آلاف طن. [...] فيما تبلغ الكمية الإجمالية المخطط تصديرها عبر المرفأ نحو مليون طن",
+     "url": "https://sana.sy/video/2485124/",
+     "pageDate": "2026-05-25",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "The 298 ships and 2.75 Mt are given for the first quarter of 2026 by SANA (9 May 2026), for the first four months by SP Today (6 June 2026).",
+    "Position: the same directory page prints 34.9054, 35.8549 at its top and 34.9026, 35.8768 in its text."
+   ]
+  },
+  {
+   "id": "baniyas-refinery",
+   "name": "Baniyas refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "The larger of the two oil refineries of the country, fed by imported crude and by the fields of the north-east; it was shut in autumn 2026 for its first full overhaul and has run again since mid-December.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Banias Refinery Co. (Government of Syria 100%)",
+     "year": 2021,
+     "quote": "Banias Refinery Co. (Government, 100%) and Distribution Refinery at Banias 48,545",
+     "url": "https://pubs.usgs.gov/myb/vol3/2020-21/myb3-2020-21-syria.pdf",
+     "pageDate": "2025-01",
+     "publisher": "U.S. Geological Survey (Minerals Yearbook 2020-2021)"
+    },
+    {
+     "field": "capacity",
+     "value": 131,
+     "unit": "kb/d",
+     "of": "crude oil, design capacity of the whole refinery",
+     "orig": "131 thousand barrels a day",
+     "year": 2026,
+     "planned": false,
+     "quote": "تبلغ الطاقة التكريرية التصميمية لمصفاة بانياس نحو 131 ألف برميل يومياً، فيما تستهدف أعمال التأهيل رفع قدرتها التشغيلية إلى نحو 130 ألف برميل يومياً.",
+     "url": "https://www.almodon.com/economy/2026/12/14/%D9%85%D8%B5%D9%81%D8%A7%D8%A9-%D8%A8%D8%A7%D9%86%D9%8A%D8%A7%D8%B3-%D8%AA%D8%B9%D9%88%D8%AF-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%87%D9%84-%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%AA-%D8%B7%D8%A7%D9%82%D8%AA%D9%87%D8%A7",
+     "pageDate": "2026-12-14",
+     "publisher": "Al-Modon"
+    },
+    {
+     "field": "capacity",
+     "value": 80,
+     "unit": "kb/d",
+     "of": "crude oil, what the refinery could run before the overhaul of autumn 2026",
+     "orig": "80,000 barrels per day",
+     "year": 2026,
+     "planned": false,
+     "quote": "The Syrian Petroleum Company (SPC) aims to increase the refinery’s capacity from about 80,000 barrels per day to 130,000 barrels per day through maintenance and rehabilitation of key production units and infrastructure.",
+     "url": "https://sana.sy/en/economic/2341184/",
+     "pageDate": "2026-09-08",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "capacity",
+     "value": 130,
+     "unit": "kb/d",
+     "of": "crude oil, aim of the overhaul of autumn 2026; no page read says that the refinery reached it after its restart",
+     "orig": "130,000 barrels per day",
+     "year": null,
+     "planned": true,
+     "quote": "The Syrian Petroleum Company (SPC) aims to increase the refinery’s capacity from about 80,000 barrels per day to 130,000 barrels per day through maintenance and rehabilitation of key production units and infrastructure.",
+     "url": "https://sana.sy/en/economic/2341184/",
+     "pageDate": "2026-09-08",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "opened",
+     "value": 1982,
+     "quote": "The refinery, which started operations in 1982, has an NCI of 7.4.",
+     "url": "https://www.offshore-technology.com/marketdata/banias-refinery-syria/",
+     "pageDate": "2021-10-27",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "استأنفت مصفاة بانياس عمليات التكرير منذ بداية الأسبوع الجاري، بعد انتهاء أعمال إعادة التأهيل والعمرة",
+     "url": "https://www.almodon.com/economy/2026/12/14/%D9%85%D8%B5%D9%81%D8%A7%D8%A9-%D8%A8%D8%A7%D9%86%D9%8A%D8%A7%D8%B3-%D8%AA%D8%B9%D9%88%D8%AF-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%87%D9%84-%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%AA-%D8%B7%D8%A7%D9%82%D8%AA%D9%87%D8%A7",
+     "pageDate": "2026-12-14",
+     "publisher": "Al-Modon"
+    },
+    {
+     "field": "position",
+     "lat": 35.21694,
+     "lon": 35.95944,
+     "of": "the refinery",
+     "quote": "35.21694°N 35.95944°E",
+     "url": "https://en.wikipedia.org/wiki/Baniyas_Refinery",
+     "pageDate": "2026-07-06",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The overhaul of autumn 2026 was the first of this scale in its history.",
+     "quote": "SPC CEO Youssef Qablawi told SANA during a tour of the facility that the work was progressing ahead of schedule and represented the first comprehensive overhaul of this scale in the refinery’s history.",
+     "url": "https://sana.sy/en/economic/2341184/",
+     "pageDate": "2026-09-08",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Since a decree of October 2025 the state refining corporation and its companies belong to the Syrian Petroleum Company, a holding wholly owned by the state.",
+     "quote": "شركة عامة قابضة ذات طابع اقتصادي، مملوكة بالكامل للدولة [...] تحل الشركة المحدثة بموجب هذا المرسوم محل كل من المؤسسة العامة للنفط والشركات التابعة لها والمؤسسة العامة للتكرير والشركات التابعة لها",
+     "url": "https://sana.sy/presidency/2298248/",
+     "pageDate": "2025-10-02",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Before the overhaul it ran 90,000 to 100,000 b/d, the energy minister said.",
+     "quote": "وكان وزير الطاقة محمد البشير قد ذكر أن مصفاة بانياس كانت تكرر ما بين 90 و100 ألف برميل يومياً، مقابل 40 إلى 50 ألف برميل يومياً في مصفاة حمص.",
+     "url": "https://www.almodon.com/economy/2026/12/14/%D9%85%D8%B5%D9%81%D8%A7%D8%A9-%D8%A8%D8%A7%D9%86%D9%8A%D8%A7%D8%B3-%D8%AA%D8%B9%D9%88%D8%AF-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%87%D9%84-%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%AA-%D8%B7%D8%A7%D9%82%D8%AA%D9%87%D8%A7",
+     "pageDate": "2026-12-14",
+     "publisher": "Al-Modon"
+    },
+    {
+     "field": "other",
+     "value": "The pipeline that takes its products to Homs was damaged in October 2026.",
+     "quote": "On October 15, the Syrian Petroleum Company said the pipeline carrying petroleum products from Baniyas to Homs was damaged near the village of Hadida in western Homs countryside",
+     "url": "https://www.aljazeera.com/news/2026/11/3/syria-arrests-cell-it-links-to-isis-over-plot-against-oil-refinery",
+     "pageDate": "2026-11-03",
+     "publisher": "Al Jazeera"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 131,000 b/d by design (Al-Modon, 14 December 2026); 48,545 thousand barrels a year, or 133,000 b/d (USGS, January 2025, for 2021); 130,000 b/d (Offshore Technology, October 2021); 125,000 b/d (Wikipedia, July 2026).",
+    "Crude run before the overhaul: about 80,000 b/d (Syrian Petroleum Company, 8 September 2026) or 90,000 to 100,000 b/d (energy minister, in Al-Modon, 14 December 2026); MEED (4 June 2026) gives only 50,000 b/d for Baniyas and Homs together, the minister a refining capacity of 150,000 b/d for the country (20 September 2026)."
+   ]
+  },
+  {
+   "id": "baniyas-oil-terminal",
+   "name": "Baniyas oil terminal",
+   "type": "port",
+   "commodities": [
+    "crude-oil",
+    "refined-products",
+    "lpg"
+   ],
+   "why": "The oil port of the country: nearly all the crude, fuels and LPG that Syria imports come in here, and since April 2026 Iraqi fuel oil brought by truck leaves here for export.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Syrian Petroleum Company (state), which pilots and moors the tankers",
+     "year": 2026,
+     "quote": "وأوضح رئيس قسم الإرشاد وربط الناقلات في الشركة السورية للبترول، جميل وحود لـ سانا اليوم الثلاثاء، أن عدد الناقلات الموجودة في المصب يبلغ 15 ناقلة",
+     "url": "https://sana.sy/economy/syrian-economy/2605677/",
+     "pageDate": "2026-10-13",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "capacity",
+     "value": 3.5,
+     "unit": "Mb",
+     "of": "storage capacity of the oil tanks at Baniyas, crude and products, as put by the Syrian Company for Oil Transport",
+     "orig": "3.5 million barrels",
+     "year": 2026,
+     "planned": false,
+     "quote": "المقدّرة بنحو 3.5 ملايين برميل في بانياس ‌‏و3 ملايين برميل في طرطوس",
+     "url": "https://sana.sy/economy/syrian-economy/2668618/",
+     "pageDate": "2026-12-18",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "refined-products",
+      "lpg"
+     ],
+     "quote": "ناقلة النفط الخام GRINCH بحمولة 99698 طنّاً مترياً، وناقلة البنزين JAN بحمولة 29583.085 طنّاً مترياً، وناقلة المازوت APATE بحمولة 60979.787 طنّاً مترياً، وناقلة الغاز GAS ZUMA بحمولة 2040.416 طنّاً مترياً.",
+     "url": "https://sana.sy/locals/2429622/",
+     "pageDate": "2026-03-18",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "imports",
+     "value": 3.465,
+     "unit": "Mt/y",
+     "of": "oil products unloaded from 112 tankers, as the page says; it does not name crude apart; calendar year 2025",
+     "orig": "3,465,448 t",
+     "year": 2025,
+     "quote": "وصل إليه خلال العام الماضي 112 ناقلة تحمل مشتقات نفطية، بوزن إجمالي بلغ 3,465,448 أطنان",
+     "url": "https://sana.sy/economy/2378298/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "imports",
+     "value": 3.23,
+     "unit": "Mt/y",
+     "of": "oil cargoes unloaded from 108 tankers, January to early August 2026, not a full year",
+     "orig": "about 3.23 million tons",
+     "year": 2026,
+     "quote": "receiving 108 tankers carrying about 3.23 million tons of various petroleum products and handling the transit of more than two million tons of Iraqi oil",
+     "url": "https://sana.sy/en/economic/2334795/",
+     "pageDate": "2026-08-07",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2,
+     "unit": "Mt/y",
+     "of": "Iraqi oil in transit, loaded on 30 tankers, January to early August 2026, not a full year; a minimum (\"more than two million tons\")",
+     "orig": "more than two million tons",
+     "year": 2026,
+     "quote": "receiving 108 tankers carrying about 3.23 million tons of various petroleum products and handling the transit of more than two million tons of Iraqi oil",
+     "url": "https://sana.sy/en/economic/2334795/",
+     "pageDate": "2026-08-07",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "three tankers loaded with Russian crude have arrived off the port of Baniyas since mid-November",
+     "url": "https://syrianobserver.com/foreign-actors/russia-resumes-crude-oil-shipments-to-syria-after-months-long-hiatus.html",
+     "pageDate": "2026-12-15",
+     "publisher": "The Syrian Observer"
+    },
+    {
+     "field": "position",
+     "lat": 35.2159,
+     "lon": 35.9403,
+     "of": "the port of Baniyas",
+     "quote": "Latitude: 35.2159 Longitude: 35.9403",
+     "url": "https://ports.marinelink.com/ports/port/baniyas",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink (port directory)"
+    },
+    {
+     "field": "other",
+     "value": "In the two years to December 2026 it took in 8.7 Mt of oil on 310 tankers and sent out 4.7 Mt on 71.",
+     "quote": "استقبلت حركة الاستيراد 310 ناقلات نفطية، بإجمالي كميات بلغ 8 ملايين و700 ألف طن، في حين سجلت حركة التصدير مغادرة 71 ناقلة، نقلت 4 ملايين و700 ألف طن من النفط.",
+     "url": "https://sana.sy/reports/2663799/",
+     "pageDate": "2026-12-13",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Iraqi fuel oil comes by lorry and is pumped straight on to tankers; it does not go through the refinery.",
+     "quote": "The lorries unload at Baniyas on the Mediterranean coast in western Syria, from where the fuel oil is pumped on to tankers for export rather than processed at the port's refinery.",
+     "url": "https://thenationalnews.com/business/energy/2026/07/28/syria-has-moved-21m-tonnes-of-iraqi-fuel-to-europe-by-road-since-april",
+     "pageDate": "2026-07-28",
+     "publisher": "The National"
+    },
+    {
+     "field": "other",
+     "value": "Russian crude came back in November 2026, after months without a cargo: about 70,000 b/d in December.",
+     "quote": "Bloomberg estimates that Syrian imports of Russian crude will average around 70,000 barrels per day in December",
+     "url": "https://syrianobserver.com/foreign-actors/russia-resumes-crude-oil-shipments-to-syria-after-months-long-hiatus.html",
+     "pageDate": "2026-12-15",
+     "publisher": "The Syrian Observer"
+    },
+    {
+     "field": "other",
+     "value": "In December 2026 the state oil company finished repairing the Jambur pipeline, idle since 2015, which is to bring crude of central Syria to Homs, Tartous and Baniyas in place of trucks.",
+     "quote": "أنجزت الكوادر الفنية والهندسية في الشركة السورية للبترول أعمال صيانة وتأهيل خط “جمبور” لنقل النفط، المتوقف عن العمل منذ عام 2015 [...] باتجاه حمص وطرطوس وبانياس عبر شبكة الأنابيب",
+     "url": "https://sana.sy/economy/syrian-economy/2671831/",
+     "pageDate": "2026-12-21",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The old pipeline from Kirkuk in Iraq ends here; a memorandum of July 2026 foresees its return to service.",
+     "quote": "Syria and Iraq signed a memorandum of understanding with international companies in late July to reactivate the Kirkuk-Baniyas oil pipeline.",
+     "url": "https://sana.sy/en/economic/2334608/",
+     "pageDate": "2026-08-06",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "Position: the same directory page prints 35.2159, 35.9403 at its top and 35°11'N, 35°57'E in its text.",
+    "Tanker trade from January to July 2026: 16.41 million barrels in and 11.35 million out (Signal Ocean data, Hellenic Shipping News, 25 August 2026); from January to early August 3.23 Mt in and more than 2 Mt out (SANA, 7 August 2026)."
+   ]
+  },
+  {
+   "id": "homs-refinery",
+   "name": "Homs refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "The older of the two oil refineries of the country: it works for the home market on crude from the north-east, and is to close once a new refinery is built at Furqlus.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Homs Refinery Co. (Government of Syria 100%)",
+     "year": 2024,
+     "quote": "Homs Refinery Co. (Government of Plant at Homs do. 40,000 t Syria, 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 120,
+     "unit": "kb/d",
+     "of": "refined products, whole refinery; 43,800 thousand 42-gallon barrels a year divided by 365 days",
+     "orig": "43,800 thousand barrels a year",
+     "year": 2021,
+     "planned": false,
+     "quote": "Homs Refinery Co. (Government, 100%) Refinery at Homs 43,800",
+     "url": "https://pubs.usgs.gov/myb/vol3/2020-21/myb3-2020-21-syria.pdf",
+     "pageDate": "2025-01",
+     "publisher": "U.S. Geological Survey (Minerals Yearbook 2020-2021)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.7,
+     "unit": "Mt/y",
+     "of": "crude oil, design capacity of unit 21 alone, one of its atmospheric distillation units, back at work in June 2026",
+     "orig": "1,7 million t a year",
+     "year": 2026,
+     "planned": false,
+     "quote": "la unidad volvió a funcionar con una capacidad de diseño de unos 1,7 millones de toneladas anuales",
+     "url": "https://sana.sy/es/economy/2315286/",
+     "pageDate": "2026-06-09",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "capacity",
+     "value": 1,
+     "unit": "Mt/y",
+     "of": "crude oil, design capacity of unit 10 alone, one of its atmospheric distillation units, repaired in October 2026",
+     "orig": "one million tons of crude oil annually",
+     "year": 2026,
+     "planned": false,
+     "quote": "Last October, the atmospheric distillation unit “10” was rehabilitated and maintained with a design capacity of one million tons of crude oil annually",
+     "url": "https://sana.sy/en/syria/2355223/",
+     "pageDate": "2026-11-01",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "opened",
+     "value": 1959,
+     "quote": "Recordó que la instalación, fundada en 1959, ha entrado en una fase de obsolescencia al haber cumplido su vida útil.",
+     "url": "https://sana.sy/es/local/2278542/",
+     "pageDate": "2025-11-15",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "The Homs refinery is one of Syria’s two oil refineries, along with the Baniyas refinery, and plays a key role in securing petroleum products.",
+     "url": "https://www.aljazeera.com/news/2026/11/3/syria-arrests-cell-it-links-to-isis-over-plot-against-oil-refinery",
+     "pageDate": "2026-11-03",
+     "publisher": "Al Jazeera"
+    },
+    {
+     "field": "position",
+     "lat": 34.73083,
+     "lon": 36.70944,
+     "of": "the city of Homs, not the refinery, which stands west of the city",
+     "quote": "34.73083°N 36.70944°E",
+     "url": "https://en.wikipedia.org/wiki/Homs",
+     "pageDate": "2026-12-29",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The refinery stands west of the city of Homs.",
+     "quote": "the oil refinery west of the city which opened in 1959",
+     "url": "https://en.wikipedia.org/wiki/Homs",
+     "pageDate": "2026-12-29",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "It ran 40,000 to 50,000 b/d in 2026, the energy minister said.",
+     "quote": "وكان وزير الطاقة محمد البشير قد ذكر أن مصفاة بانياس كانت تكرر ما بين 90 و100 ألف برميل يومياً، مقابل 40 إلى 50 ألف برميل يومياً في مصفاة حمص.",
+     "url": "https://www.almodon.com/economy/2026/12/14/%D9%85%D8%B5%D9%81%D8%A7%D8%A9-%D8%A8%D8%A7%D9%86%D9%8A%D8%A7%D8%B3-%D8%AA%D8%B9%D9%88%D8%AF-%D8%A5%D9%84%D9%89-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%87%D9%84-%D8%A7%D8%B3%D8%AA%D8%B9%D8%A7%D8%AF%D8%AA-%D8%B7%D8%A7%D9%82%D8%AA%D9%87%D8%A7",
+     "pageDate": "2026-12-14",
+     "publisher": "Al-Modon"
+    },
+    {
+     "field": "other",
+     "value": "The government keeps it at work, in poor technical condition, until a new refinery can replace it (September 2026).",
+     "quote": "The minister said the government is keeping the Homs refinery operating despite its poor technical condition until new refining capacity can be established.",
+     "url": "https://sana.sy/en/syria/2344294/",
+     "pageDate": "2026-09-20",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "It is to run until a new refinery at Furqlus, near Homs, is finished.",
+     "quote": "continuará sus operaciones hasta que concluya la construcción y puesta en marcha de la nueva refinería ubicada en la zona de Furqlus",
+     "url": "https://sana.sy/es/local/2278542/",
+     "pageDate": "2025-11-15",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 43,800 thousand barrels a year, or 120,000 b/d (USGS, January 2025, for 2021); 110,000 b/d (MEED, 28 September 2017); 60,000 to 70,000 b/d once two units are repaired (SANA, 15 November 2025).",
+    "New refinery at Furqlus: 150,000 b/d (SANA, 15 November 2025, and MEED, 4 June 2026) or 210,000 b/d (MEES, 19 June 2026)."
+   ]
+  },
+  {
+   "id": "rumeilan-oil-fields",
+   "name": "Rumeilan (Rmelan) oil fields",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The largest group of oil fields of the country, in its far north-east: 70,000 to 80,000 b/d in February 2026, when the whole country pumped about 105,000 b/d. Syria pumps less than it needs, so this oil stays at home.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "HKN Energy, operator (60% of the oil), Syrian Petroleum Company (state, 32%), a local services company (8%), under a 25-year contract",
+     "year": 2026,
+     "quote": "Under the contract, production is split three ways: 60 percent to the American operator, 32 percent to the state-owned Syrian Petroleum Company, and 8 percent to a local oil-services company operating in the region.",
+     "url": "https://sp-today.com/en/news/hkn-energy-begins-25-year-rmeilan-oilfield-operation",
+     "pageDate": "2026-06-14",
+     "publisher": "SP Today"
+    },
+    {
+     "field": "capacity",
+     "value": 110,
+     "unit": "kb/d",
+     "of": "crude oil, production capacity of the whole Rumeilan sector (Rmeilan, Suwaidiyah, Qarachok, Hamza, Alyan, Sazabeh, Ode and Tigris fields), as its director gave it",
+     "orig": "110,000 barrels per day",
+     "year": 2026,
+     "planned": false,
+     "quote": "Ibrahim said production capacity stands at 110,000 barrels per day, but output has fallen over the past 10 to 12 days to between 70,000 and 80,000 barrels per day due to access constraints.",
+     "url": "https://www.rudaw.net/english/middleeast/syria/110220265",
+     "pageDate": "2026-02-11",
+     "publisher": "Rudaw"
+    },
+    {
+     "field": "capacity",
+     "value": 200,
+     "unit": "kb/d",
+     "of": "crude oil, output aimed at by the Syrian Petroleum Company and HKN Energy, no date given",
+     "orig": "approximately 200,000 barrels per day",
+     "year": null,
+     "planned": true,
+     "quote": "the targeted timeline to gradually increase field output to approximately 200,000 barrels per day",
+     "url": "https://sana.sy/en/economic/2334281/",
+     "pageDate": "2026-08-04",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "In mid-July, Qablawi visited the Rmelan field to review operations following HKN Energy’s takeover of its operations.",
+     "url": "https://sana.sy/en/economic/2334281/",
+     "pageDate": "2026-08-04",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "position",
+     "lat": 37.0,
+     "lon": 41.95,
+     "of": "the town of Rmelan, among the fields",
+     "quote": "37.000°N 41.950°E",
+     "url": "https://en.wikipedia.org/wiki/Rmelan",
+     "pageDate": "2026-11-29",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Output was 70,000 to 80,000 b/d in February 2026, just before the state took the fields back.",
+     "quote": "output has fallen over the past 10 to 12 days to between 70,000 and 80,000 barrels per day due to access constraints",
+     "url": "https://www.rudaw.net/english/middleeast/syria/110220265",
+     "pageDate": "2026-02-11",
+     "publisher": "Rudaw"
+    },
+    {
+     "field": "other",
+     "value": "The field was found in 1962 and is the oldest and largest of the country.",
+     "quote": "The Rmelan field, discovered in 1962, is the largest and oldest oil field in Syria, located in the far northeastern corner of the country near the borders with Türkiye and Iraq.",
+     "url": "https://sana.sy/en/economic/2334281/",
+     "pageDate": "2026-08-04",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The fields have more than 1,300 wells.",
+     "quote": "covering the rehabilitation and management of production at Rmeilan, which holds more than 1,300 wells and represents the largest single concentration of oil in Syria",
+     "url": "https://sp-today.com/en/news/hkn-energy-begins-25-year-rmeilan-oilfield-operation",
+     "pageDate": "2026-06-14",
+     "publisher": "SP Today"
+    },
+    {
+     "field": "other",
+     "value": "All the fields of the country together gave about 112,000 b/d in September 2026; 200,000 b/d more had to be imported.",
+     "quote": "domestic oil production currently stands at about 112,000 barrels per day, while Syria faces a supply gap of about 200,000 barrels per day that is covered by imports",
+     "url": "https://sana.sy/en/syria/2344294/",
+     "pageDate": "2026-09-20",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "Sabotage hit an oil pipeline of the province on 7 October 2026; it was repaired the next day.",
+     "quote": "أنهت الشركة السورية للبترول أعمال صيانة وإصلاح خط النفط الذي تعرض أمس لاعتداء تخريبي قرب النقطة الكيلومترية 50 قبل منطقة تل حميس في ريف الحسكة.",
+     "url": "https://sana.sy/locals/2600966/",
+     "pageDate": "2026-10-08",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    }
+   ],
+   "conflicts": [
+    "Output before 2011: 180,000 to 200,000 b/d (SP Today, 14 June 2026), up to 120,000 b/d (MEED, 16 June 2026), 300,000 b/d (SANA, 4 August 2026), about 90,000 b/d (Noon Post, 19 January 2026).",
+    "Output at the start of 2026: 70,000 to 80,000 b/d (director of the fields, Rudaw, 11 February 2026) or 9,000 b/d (Noon Post, 19 January 2026).",
+    "SP Today wrote on 16 June 2026 that the daily running of the fields was still in the hands of the Syrian Democratic Forces; MEED (16 June 2026) wrote that the government had taken control earlier in the year."
+   ]
+  },
+  {
+   "id": "al-omar-oil-field",
+   "name": "Al-Omar oil field",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The largest single oil field of the country, near Deir ez-Zor: its light crude suits the Baniyas refinery, but the war left only a fraction of its former output.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "State of Syria (Syrian Petroleum Company), which was settling with Shell, the company that worked it before, to own the field in full",
+     "year": 2026,
+     "quote": "العمل جارٍ على تسوية مع شركة شل التي كانت تستثمره سابقاً، بهدف نقل ملكيته كاملة إلى الدولة السورية",
+     "url": "https://sana.sy/economy/2378660/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5,
+     "unit": "kb/d",
+     "of": "crude oil, whole field, \"no more than\" this in January 2026, as the head of the Syrian Petroleum Company said; not a yearly average",
+     "orig": "5 thousand barrels",
+     "year": 2026,
+     "quote": "وبيّن أن الحقل كان ينتج نحو 50 ألف برميل يومياً قبل استيلاء المجموعات الإرهابية عليه، بينما لا يتجاوز إنتاجه الحالي 5 آلاف برميل",
+     "url": "https://sana.sy/economy/2378660/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-01",
+     "quote": "Company officials said technical teams are now overseeing extraction, loading, and transportation operations across several fields, including al-Omar, al-Taym, al-Thawra, and Jbessa",
+     "url": "https://sana.sy/en/economic/2292574/",
+     "pageDate": "2026-01-26",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "position",
+     "lat": 35.15167,
+     "lon": 40.57583,
+     "of": "the field",
+     "quote": "35.15167°N 40.57583°E",
+     "url": "https://en.wikipedia.org/wiki/Al-Omar_field",
+     "pageDate": "2026-08-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The government took the field back from the Syrian Democratic Forces on 18 January 2026.",
+     "quote": "On 18 January 2026, the army of the Syrian transitional government retook the field following the SDF's withdrawal",
+     "url": "https://en.wikipedia.org/wiki/Al-Omar_field",
+     "pageDate": "2026-08-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Its crude has gone by truck to the Baniyas refinery since 25 January 2026.",
+     "quote": "the arrival of the first official shipment of crude oil from al-Omar and al-Tanak fields in Deir Ezzor province to Baniyas refinery",
+     "url": "https://sana.sy/en/economic/2292574/",
+     "pageDate": "2026-01-26",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The state company plans to bring it back to 40,000 to 50,000 b/d; no date given.",
+     "quote": "الشركة وضعت خطة لإعادة تأهيل الحقل ورفع الإنتاج وفق معايير عالمية إلى مستويات تتراوح بين 40 و50 ألف برميل يومياً.",
+     "url": "https://sana.sy/economy/2378660/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "other",
+     "value": "The field was found in 1986.",
+     "quote": "Al-Omar oil field, discovered in 1986, was operated by Al-Furat Petroleum Company (AFPC), subsidiary of the Syrian Petroleum Company.",
+     "url": "https://en.wikipedia.org/wiki/Al-Omar_field",
+     "pageDate": "2026-08-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Its recoverable reserves are put at about 520 million barrels.",
+     "quote": "It is Syria’s largest oilfield, with recoverable reserves estimated at around 520 million barrels",
+     "url": "https://www.middleeasteye.net/news/inside-syria-largest-oil-field-after-battle-control",
+     "pageDate": "2026-01-28",
+     "publisher": "Middle East Eye"
+    }
+   ],
+   "conflicts": [
+    "Output: no more than 5,000 b/d (Syrian Petroleum Company, 19 January 2026), about 20,000 b/d (SANA, 26 January 2026, and Noon Post, 19 January 2026), about 14,000 b/d at the end of 2025 (Middle East Eye, 28 January 2026).",
+    "Output before the war: about 50,000 b/d (Syrian Petroleum Company, 19 January 2026) or 80,000 b/d (SANA, 26 January 2026)."
+   ]
+  },
+  {
+   "id": "port-of-latakia",
+   "name": "Port of Latakia",
+   "type": "port",
+   "commodities": [
+    "wheat"
+   ],
+   "why": "The container port of the country, with general cargo and wheat ships: it explains imports, not the exports of phosphate and oil, which use Tartous and Baniyas.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "State of Syria; CMA CGM runs the container terminal under a 30-year agreement",
+     "year": 2026,
+     "quote": "اتفاقية مع شركة CMA CGM الفرنسية لتشغيل وتوسعة محطة الحاويات في مرفأ اللاذقية لمدة 30 عاماً، بقيمة 230 مليون يورو، تتضمن بناء رصيف جديد وتطوير المحطة.",
+     "url": "https://sana.sy/reports/2663799/",
+     "pageDate": "2026-12-13",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "wheat"
+     ],
+     "quote": "A cargo ship named MOAYADY arrived at Lattakia port from Ukraine carrying about 23,500 tons of wheat",
+     "url": "https://sana.sy/en/economic/2275540/",
+     "pageDate": "2025-11-02",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.255,
+     "unit": "Mt/y",
+     "of": "all cargo handled, in and out, whole port, calendar year 2025",
+     "orig": "3,255,307 t",
+     "year": 2025,
+     "quote": "رسى على مرفأ اللاذقية 512 باخرة منها 214 محملة ببضائع عامة، و26 باخرة صيانة، و272 باخرة حاويات، حيث بلغت كمية البضائع المتناولة 3,255,307 أطنان",
+     "url": "https://sana.sy/economy/2378298/",
+     "pageDate": "2026-01-19",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.7,
+     "unit": "Mt/y",
+     "of": "general cargo and cargo in containers, whole port, January to September 2026, not a full year",
+     "orig": "more than 3.7 million t",
+     "year": 2026,
+     "quote": "سجل مرفأ اللاذقية تداول أكثر من 3.7 ملايين طن من البضائع العامة وبضائع الحاويات حتى نهاية شهر أيلول 2026",
+     "url": "https://sana.sy/economy/syrian-economy/2597269/",
+     "pageDate": "2026-10-05",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "سجل مرفأ اللاذقية تداول أكثر من 3.7 ملايين طن من البضائع العامة وبضائع الحاويات حتى نهاية شهر أيلول 2026، مع استمرار عمليات استقبال السفن ومناولة البضائع على مدار الساعة.",
+     "url": "https://sana.sy/economy/syrian-economy/2597269/",
+     "pageDate": "2026-10-05",
+     "publisher": "Syrian Arab News Agency (SANA)"
+    },
+    {
+     "field": "position",
+     "lat": 35.51333,
+     "lon": 35.77056,
+     "of": "the port",
+     "quote": "35.51333°N 35.77056°E",
+     "url": "https://en.wikipedia.org/wiki/Port_of_Latakia",
+     "pageDate": "2026-06-24",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "AD Ports Group agreed in November 2025 to buy 20% of the container terminal from CMA CGM.",
+     "quote": "to acquire a 20% stake in the Latakia International Container Terminal (LICT) for AED 81 million (USD 22 million).",
+     "url": "https://www.adportsgroup.com/en/news-and-media/2025/11/06/ad-ports-group-signs-agreement-with-cma-cgm-group-to-acquire-minority-stake-in-latakia-terminal",
+     "pageDate": "2025-11-06",
+     "publisher": "AD Ports Group"
+    },
+    {
+     "field": "other",
+     "value": "The terminal could handle 250,000 containers (TEU) a year in 2025; 625,000 were planned for the end of 2026.",
+     "quote": "LICT’s current capacity stands at 250K TEUs with plans to increase it to 625K TEUs by the end of 2026.",
+     "url": "https://www.adportsgroup.com/en/news-and-media/2025/11/06/ad-ports-group-signs-agreement-with-cma-cgm-group-to-acquire-minority-stake-in-latakia-terminal",
+     "pageDate": "2025-11-06",
+     "publisher": "AD Ports Group"
+    },
+    {
+     "field": "other",
+     "value": "No oil tanker called there in the first seven months of 2025 and 2026.",
+     "quote": "Latakia records no tanker cargo at all, in either year or either direction.",
+     "url": "https://www.hellenicshippingnews.com/?p=1145249",
+     "pageDate": "2026-08-25",
+     "publisher": "Hellenic Shipping News (Signal Ocean and AXSMarine data)"
+    }
+   ],
+   "conflicts": [
+    "Containers in 2025: SANA (19 January 2026) prints the same number, 176,930, for Latakia and for Tartous; one of the two must be a slip."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "South Al Abthar phosphate mine",
+   "why": "The smallest of the three phosphate mines at work (450,000 t planned for 2027, SANA, 27 December 2026); the USGS gives no capacity and no page read gives its output or its position. Told under Al Sharqiyah."
+  },
+  {
+   "site": "Kirkuk to Baniyas oil pipeline",
+   "why": "Not in use: a memorandum of July 2026 foresees its return, and only a section inside Syria was repaired by December 2026. Told under the Baniyas oil terminal."
+  },
+  {
+   "site": "Gas fields and gas plants (Conoco, Jibissa, Shaer)",
+   "why": "Their gas goes to the power stations of the country (SANA, 26 January 2026)."
+  },
+  {
+   "site": "Fertiliser plant of Homs",
+   "why": "Not a type of the layer."
+  },
+  {
+   "site": "Arab Gas Pipeline",
+   "why": "Already on the map."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://english.enabbaladi.net/archives/2025/07/direct-exports-and-aspirations-to-boost-syrian-phosphate-production/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.dailysabah.com/world/syrian-crisis/syria-restarts-homs-phosphate-plant-after-10-year-hiatus",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.newarab.com/news/basra-baniyas-iraq-expands-energy-exports-through-syria",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://iraqinews.com/iraq/iraqs-oil-shipments-to-syrias-baniyas-port-hit-150000-bpd",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://english.aawsat.com/arab-world/5239106-damascus-govt-takes-over-control-rmeilan-field-says-syrias-oil-belongs-all",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://nti.org/?p=32813",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://studylib.net/doc/27635847/syrian-rock-phosphate",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://splash247.com/ad-ports-buys-into-syrias-latakia-terminal-in-cma-cgm-deal/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.aljarida.com/articles/1462415794426665900/amp",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.globalsecurity.org/wmd/world/syria/palmyra.htm",
+   "what": "HTTP 402"
+  },
+  {
+   "url": "https://www.redalyc.org/journal/568/56871786004/56871786004.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://data.zhenzhi.com/details/1/880626107",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.worldports.org/?p=648940",
+   "what": "HTTP 403"
+  }
+ ]
+}

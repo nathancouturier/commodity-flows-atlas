@@ -1,0 +1,31 @@
+[
+ {
+  "q": "CMR-U-1",
+  "answer": "One row, under 'Aluminum, metal': company ALUCAM-Socatral Joint Venture [Compagnie Camerounaise de l'Aluminium (ALUCAM), NA%; Société de transformation de l'aluminium (Socatral), NA%], where NA means that the shares are not available; facility Smelter at Edea; location Edea, Littoral Region; capacity 100,000, with no mark; unit t. The name carries no raised 1, so the smelter is not marked as inactive.",
+  "value": "100,000",
+  "unit": "t",
+  "year": 2024,
+  "of": "Aluminum, metal",
+  "quote": "Aluminum, metal | ALUCAM-Socatral Joint Venture [Compagnie Camerounaise de l’Aluminium (ALUCAM), NA%; Société de transformation de l’aluminium (Socatral), NA%] | Smelter at Edea | Edea, Littoral Region | 100,000 | t",
+  "pageDate": "2026-08",
+  "remark": "No e and no C: neither estimated nor shared. It is a capacity, not an output: the Production table gives 28,600 metric tons of primary aluminum for the country in 2024. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "CMR-U-2",
+  "answer": "2024 column (the last of the table): 'Aluminum, primary, metal' 28,600 (metric tons, gross weight). It has no e, and the note says 'All data are reported unless otherwise noted', so it is reported, not estimated.",
+  "value": "28,600",
+  "unit": "metric tons, gross weight",
+  "year": 2024,
+  "of": "Aluminum, primary, metal",
+  "quote": "Aluminum, primary, metal 47,500 36,500 45,700 47,200 28,600 / All data are reported unless otherwise noted",
+  "pageDate": "2026-08",
+  "remark": "Total for the country: the page does not attribute it to the smelter at Edea, which is the only aluminum facility in its Facilities table. The quoted row gives 2020, 2021, 2022, 2023 and 2024 in that order. The table includes data available through August 25, 2025."
+ },
+ {
+  "q": "CMR-U-3",
+  "answer": "The text does not name the Edea smelter, nor Minim-Martap, nor any iron ore project. What it says that touches on them: aluminum is among the other mineral commodities produced in the country (2024); between 2019 and 2024 several international companies signed mining agreements with the Government for the mining of bauxite, gold, iron ore and marble; and the timelines for commencing operations are defined in the individual mining conventions. It gives no company, no site, no output and no start date for bauxite or iron ore.",
+  "quote": "Other mineral commodities produced in the country included aluminum, cement, clay, construction aggregates (stone, sand, and gravel), diamond, and gold / Between 2019 and 2024, several international companies signed mining agreements with the Government for the mining of bauxite, gold, iron ore, and marble / Specific timelines for commencing operations are defined in the individual mining conventions",
+  "pageDate": "2026-08",
+  "remark": "For the Edea smelter, Minim-Martap and any named iron ore project, the text of the chapter does not say. The smelter is only in the Facilities table, which has no row for bauxite or iron ore. The text speaks of agreements signed for mining, not of bauxite or iron ore mines in operation."
+ }
+]

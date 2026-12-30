@@ -1,0 +1,284 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://news.cision.com/panoro-energy-asa/r/panoro-energy---completion-of-acquisition,c4364733",
+  "remark": ""
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/general-interest/news/55360028/panoro-to-acquire-non-operated-interest-in-assets-offshore-equatorial-guinea-from-kosmos",
+  "remark": "The page named on the sheet (Cision) prints only the 54.625% of Panoro. The 40.375% of Trident, as operator, and the 5% of GEPetrol are on this one. Together 100%."
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://mb.cision.com/Public/399/4338170/bf934bd977f9a51d.pdf",
+  "remark": "Gross, on p. 8 of the report; p. 80 gives 7.44 million barrels for the year, which agrees."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www.offshore-mag.com/regional-reports/africa/news/55360977/panoro-energy-panoro-to-become-majority-shareholder-in-producing-block-g-offshore-equatorial-guinea",
+  "remark": "The year is that of Ceiba; no page gives the start of Okume."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.inderes.dk/en/releases/panoro-energy-trading-statement-and-operations-update-19",
+  "remark": "Ceiba is only partly back: \"partial restoration achieved\"."
+ },
+ {
+  "n": 6,
+  "verdict": "differs",
+  "page": "https://www.offshore-mag.com/regional-reports/africa/news/55360977/panoro-energy-panoro-to-become-majority-shareholder-in-producing-block-g-offshore-equatorial-guinea",
+  "remark": "Six fields, not two: \"The Ceiba Field and Okume Complex assets comprise six oil fields\". The Okume Complex alone is \"comprised of five producing oil fields\" (Oil & Gas Journal, 25 February 2026)."
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/general-interest/news/55360028/panoro-to-acquire-non-operated-interest-in-assets-offshore-equatorial-guinea-from-kosmos",
+  "remark": "The page says \"about 35 km off the west coast of Africa\"."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/general-interest/news/55360028/panoro-to-acquire-non-operated-interest-in-assets-offshore-equatorial-guinea-from-kosmos",
+  "remark": ""
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQ1SE",
+  "remark": ""
+ },
+ {
+  "n": 10,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQ1SE",
+  "remark": "The text prints 1.41, 9.23; the data in the page carry 1.4092 and 9.2283."
+ },
+ {
+  "n": 11,
+  "verdict": "ok",
+  "page": "https://www.nsenergybusiness.com/?p=244584",
+  "remark": ""
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/exploration-development/article/55128270/gepetrol-to-develop-zafiro-field-offshore-equatorial-guinea",
+  "remark": "No share is printed."
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://www.nsenergybusiness.com/?p=244584",
+  "remark": ""
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/exploration-development/article/55128270/gepetrol-to-develop-zafiro-field-offshore-equatorial-guinea",
+  "remark": "No page of 2026 says it. The last to do so: \"the producing offshore Zafiro Field\" (Offshore, 21 October 2023), and this page, of 24 July 2024, on a plan \"aimed at increasing production\"."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://www.nsenergybusiness.com/?p=244584",
+  "remark": "\"West\" is not printed, but follows from the positions: the Serpentina lies 0.64 degrees west of the Punta Europa Terminal, at the same latitude."
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://offshore-mag.com/production/article/14300532/gepetrol-sees-life-ahead-for-offshore-zafiro-oil-field",
+  "remark": ""
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/exploration-development/article/55128270/gepetrol-to-develop-zafiro-field-offshore-equatorial-guinea",
+  "remark": ""
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQSER",
+  "remark": "Only one page of 2026 on the list concerns the site, this one, and it says nothing of production."
+ },
+ {
+  "n": 19,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQSER",
+  "remark": ""
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQSER",
+  "remark": "The text prints 3.80, 8.08; the data in the page carry 3.8 and 8.0833."
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "For the field the page counts NGL, not LPG. Gas comes first: 149 million cubic feet a day are about 25,000 barrels of oil equivalent, against 8,000 of crude oil and 5,000 of NGL."
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": ""
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "149 x 365 days are 54.4 billion cubic feet, or 1.54 billion cubic metres. \"Average Daily Net Production\", so the share of ConocoPhillips."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/home/article/17214938/expansions-hike-gasliquids-production-capacity-off-west-africa",
+  "remark": ""
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/news/opinion/equatorial-guinea-turns-stranded-gas-into-a-regional-hub-strategy/",
+  "remark": ""
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/drilling-production/article/17250917/marathon-oil-begins-gas-production-at-alba-b3-off-equatorial-guinea",
+  "remark": ""
+ },
+ {
+  "n": 27,
+  "verdict": "differs",
+  "page": "https://www.ogj.com/drilling-production/article/17250917/marathon-oil-begins-gas-production-at-alba-b3-off-equatorial-guinea",
+  "remark": "Small, the source: in the Oil & Gas Journal the condensate goes in with the gas \"for processing into various products, including propane and butane\"; it does not say that the plant takes condensate out. The report of ConocoPhillips does (\"extracts condensate and LPG from the natural gas stream\"). Add that source. The rest is right."
+ },
+ {
+  "n": 28,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/NG1AL",
+  "remark": "The page puts the field in another country: \"In Nigeria, at 3.98 N, 8.52 E.\""
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/NG1AL",
+  "remark": "The data in the page carry 3.9787 and 8.5164. The point is 31 km from the Punta Europa Terminal, which fits the 32 km from Malabo."
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://www.glencore.com/.rest/api/v1/documents/static/6b870441-0667-4f26-9ab2-de8aee1b3046/Glencore_EMTN%20Supplement%20April%202026%20(Final).pdf",
+  "remark": "No page says which of the two is larger today; this one lists oil, condensate and gas in that order."
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.glencore.com/.rest/api/v1/documents/static/6b870441-0667-4f26-9ab2-de8aee1b3046/Glencore_EMTN%20Supplement%20April%202026%20(Final).pdf",
+  "remark": "The page prints the shares at 31 December 2025, not the operator, who is on the Offshore Technology pages (2011 and 2016). A change may come: africa.com, 7 April 2026, reports an agreement that takes the stake of GEPetrol in the gas project of Aseng \"from 5% to over 30%\"."
+ },
+ {
+  "n": 32,
+  "verdict": "differs",
+  "page": "https://www.offshore-technology.com/projects/aseng-field/",
+  "remark": "Small, one word: the page prints \"an oil production capacity of 80,000 barrels of oil per day (bopd)\" and does not call it a design capacity."
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/aseng-field/",
+  "remark": "The year is that of Aseng; Alen began in July 2013."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/news/opinion/equatorial-guinea-turns-stranded-gas-into-a-regional-hub-strategy/",
+  "remark": "October 2026 is for the gas of Alen. For the oil of Aseng the last page is of 2 April 2026 (\"currently produces oil\")."
+ },
+ {
+  "n": 35,
+  "verdict": "differs",
+  "page": "https://www.offshore-technology.com/projects/alen-gas-condensate-field/",
+  "remark": "Alen did not deliver gas from July 2013: \"The stripped gas is re-injected into the wells\", and only the condensate went out. Its gas goes out since 2021: \"Alen tieback came onstream in 2021\" (Wood Mackenzie). The rest is right."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.glencore.com/.rest/api/v1/documents/static/a8114247-02e8-4bd8-bc04-81f411ba631c/GLEN_2025-FY-Production-Report.pdf",
+  "remark": "15,691 kboe on the \"Gross basis\". The report names the country only, not the fields."
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://www.bairdmaritime.com/amp/story/shipping/tankers/gas/equatorial-guinea-pins-lng-survival-on-chevrons-2028-project-startup",
+  "remark": "An expectation: \"Probably the first gas that we expect is in 2028\"."
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQATE",
+  "remark": ""
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQATE",
+  "remark": "The text prints 3.38, 9.14; the data in the page carry 3.3757 and 9.138."
+ },
+ {
+  "n": 40,
+  "verdict": "differs",
+  "page": "https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf",
+  "remark": "LPG is not the main one: the study has \"65,000 bpd of condensate\" against \"20,000 bpd LPG\", and the Oil & Gas Journal of 2000 has 6,700 against 1,700 b/d. LNG is missing: the study counts \"5 shipments per month\" of it, and the one ship in port on 30 December 2026 was counted as LNG (Maritime Optima). The study also names methanol, but the plant \"is currently offline\" (ConocoPhillips, report for 2025)."
+ },
+ {
+  "n": 41,
+  "verdict": "differs",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "The three shares are right, but for Alba Plant LLC, \"which operates an onshore liquified petroleum gas (LPG) processing plant\". No page says who owns or runs the terminal, and EG LNG and AMPCO have their own plants beside it."
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf",
+  "remark": "Capacity of the plant, not of the terminal, as the statement says."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQPET",
+  "remark": "Drawn from the ships: one gas carrier in port and 11 departures in three days on 30 December 2026. The page says nothing of the plants."
+ },
+ {
+  "n": 44,
+  "verdict": "differs",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "The second half is right. The first is on no page: ConocoPhillips names neither the terminal nor Punta Europa (\"located on Bioko Island\"), and Wood Mackenzie speaks of \"an LNG export terminal at Punta Europa\"."
+ },
+ {
+  "n": 45,
+  "verdict": "differs",
+  "page": "https://africa.com/apo/can-equatorial-guinea-reposition-as-west-africas-gas-hub",
+  "remark": "Wrong author: the page is a press release \"Distributed by APO Group on behalf of Energy Capital&Power\". The African Energy Chamber is not named on it. The date is right, and so is the LNG plant in the same complex."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQPET",
+  "remark": ""
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/GQPET",
+  "remark": "The text prints 3.79, 8.72; the data in the page carry 3.7874 and 8.7235."
+ }
+]

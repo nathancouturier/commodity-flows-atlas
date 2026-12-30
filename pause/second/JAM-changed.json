@@ -1,0 +1,62 @@
+[
+ {
+  "n": 8,
+  "verdict": "differs",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": "'over 18 km' reads as more than 18 km; the page says \"by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km\". Only that word is at fault: 18 km by rail has one meaning."
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The place of the port is on a second page: https://marineinsight.com/know-more/10-major-ports-in-jamaica (\"Port Rhoades in Discovery Bay\")."
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://woodmac.com/reports/metals-discovery-bay-bauxite-mine-16177434",
+  "remark": "Louisiana is on a second page: https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean (\"refinery in Gramercy, Louisiana\"); Saint Ann is in the USGS chapter."
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://ports.marinelink.com/ports/port/port-rhoades",
+  "remark": "The page: \"The port is situated near the town of Discovery Bay, in the parish of Saint Ann\"."
+ },
+ {
+  "n": 48,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+  "remark": "Second half: https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean"
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "remark": "The town is on a second page: https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility (\"The Petrojam complex in Kingston\")."
+ },
+ {
+  "n": 78,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": ""
+ },
+ {
+  "n": 80,
+  "verdict": "not on the pages",
+  "page": "https://past.jamaica-gleaner.com/article/business/20260204/consumer-goods-clog-jamaicas-profitable-ports",
+  "remark": "The first half is right (\"Jamaica’s main port\"). 'containers' is on neither page: the bulletin counts \"TRANSSHIPMENT CARGO\" in tonnes, defines it in its glossary as cargo in transit, destined for another port, and does not say that it is in containers. The word cargo in the place of containers would be right. Marine Insight, which is in two other lists of this sheet but not in this one, comes near: Kingston among the \"World’s Top 100 Container Ports in 2005\" and \"the leading trans-shipment port in the Latin American and the Caribbean region\"."
+ },
+ {
+  "n": 81,
+  "verdict": "not on the pages",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The second half is right (2024, columns headed \"PETROJAM\": \"507,896\" and \"642,888\", no port named). 'The refinery of Petrojam stands in the city' is on neither of the two pages of this list; it is true by the pages of the refinery, for instance https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility (\"The Petrojam complex in Kingston\"), so the list of the port lacks one of them."
+ }
+]

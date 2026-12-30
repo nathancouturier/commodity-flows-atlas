@@ -1,0 +1,494 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": "The page speaks of bauxite mining and alumina refining; the atlas label bauxite is its page Bauxite & alumina."
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/11/03/govt-sell-45-stake-jamalco/",
+  "remark": "The shares are on the cited page, but it prints the partner as \"Century Alumina Company\"; the 10-K and the call print Century Aluminum Company, which is the right name. The cited page names no operator; the 10-K says \"Century is the operating partner at Jamalco through its wholly owned subsidiary General Alumina Jamaica Limited\"."
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": "A page of the Rocky Point list gives another figure: \"full annual capacity of 1.2 million tonnes of alumina\" (The Gleaner, 20 September 2024)."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": ""
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": ""
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+  "remark": "Not in so many words: the call speaks of a plant at work (\"the team continues to work through the bauxite quality issue\", a new turbine that \"is producing well\")."
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": ""
+ },
+ {
+  "n": 8,
+  "verdict": "differs",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": "18.0 km is the length of the trip by rail: \"Alumina is transported from the refinery by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km\". The same page puts the port \"approximately 8.7mi to the southeast of the refinery\", which is 14 km, and the two points of the sheet (11 and 57) are 14.2 km apart. Only the wording is at fault: 18 km by rail, not '18 km away'."
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+  "remark": "Second half: https://www.jamaicaobserver.com/2026/11/03/govt-sell-45-stake-jamalco/"
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this position or names OpenStreetMap. The 10-K gives its own coordinates of the refinery (see 11)."
+ },
+ {
+  "n": 11,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page gives this point. For comparison, the 10-K puts the refinery at \"17°54’N and 77°14’30’’W\", 0.2 km from it."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": "The page speaks of alumina; ok because the atlas label bauxite is its page Bauxite & alumina."
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 14,
+  "verdict": "not on the pages",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": "The figure, the year of the chapter and \"Estimated\" are right. The word 'annual' and the period (a year) are not on the page: the column is headed \"Capacity\", the unit is \"t\", and no note gives a period. A second page of the list gives another capacity, which the sheet does not mention: \"capacity rose to 650ktpa of smelter grade alumina\" (Wood Mackenzie, 8 December 2025)."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/metals-ewarton-alumina-refinery-16434284",
+  "remark": ""
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": "The page: \"Windalco runs the Ewarton alumina refinery\", with \"repairs continue at both Jamalco and Windalco\"."
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 19,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 20,
+  "verdict": "differs",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": "The headline says it flatly, but the text gives it as a report, not as a fact: Rusal \"has started looking for buyers for its Windalco alumina complex in Jamaica and its bauxite operations in Guyana, US-based Bloomberg News reported, citing people familiar with the matter\"; \"the plans remain at an early stage and a sale may not happen\"; \"Rusal declined to comment to Bloomberg on any potential sale\". The statement leaves out that this is reported."
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/metals-ewarton-alumina-refinery-16434284",
+  "remark": ""
+ },
+ {
+  "n": 22,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this position or names OpenStreetMap."
+ },
+ {
+  "n": 23,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": "The page speaks of alumina; ok because the atlas label bauxite is its page Bauxite & alumina."
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 26,
+  "verdict": "not on the pages",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": "The figure, the year of the chapter and \"Estimated\" are right. The word 'annual' and the period (a year) are not on the page: the column is headed \"Capacity\", the unit is \"t\", and no note gives a period."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/11/23/new-ministry-marks-major-shift-jamaicas-mineral-resource-management-witter-says/",
+  "remark": ""
+ },
+ {
+  "n": 28,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/09/11/export-rebound-blocked-us155m-mining-hit/",
+  "remark": "Second half: https://www.jamaicaobserver.com/2026/11/23/new-ministry-marks-major-shift-jamaicas-mineral-resource-management-witter-says/ ; the page of 8 July 2026 had given other dates (\"within the next 20 months\", an \"official launch before next June\")."
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/07/08/alpart-resume-operations-june-2027/",
+  "remark": ""
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/05/16/alpart-reopening-push/",
+  "remark": "The words of the page are \"significant damage done to the Port Kaiser facility\", said by the minister of what the Alpart team told him in December."
+ },
+ {
+  "n": 32,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this position or names OpenStreetMap."
+ },
+ {
+  "n": 33,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": ""
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": ""
+ },
+ {
+  "n": 36,
+  "verdict": "not on the pages",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "remark": "The figure, the year of the chapter and \"Estimated\" are right. The word 'annual' and the period (a year) are not on the page: the column is headed \"Capacity\", the unit is \"t\", and no note gives a period."
+ },
+ {
+  "n": 37,
+  "verdict": "not on the pages",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The figure, the year and the cargo are right (Table 6:1, BAUXITE, PORT RHOADES, 2024: \"2,021,829\"). 'the port of the mine' is on none of the five pages: the bulletin names Port Rhoades without a place or a mine, and it is the only page of the whole sheet that names it; the other four pages name no port for Discovery Bay."
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 39,
+  "verdict": "differs",
+  "page": "https://woodmac.com/reports/metals-discovery-bay-bauxite-mine-16177434",
+  "remark": "Right: \"the only mine that exports bauxite in Jamaica\", \"to third-parties\", and the date. 'which belongs to the same company' is the trouble: the page says \"supplying the company's Gramercy refinery in the US\" and does not name that company; The Gleaner of 25 September 2026 says \"Discovery Bauxite mines ore in St Ann and ships it to Atlantic Alumina’s refinery in Gramercy, Louisiana\"; and the USGS chapter gives the mine to the Government of Jamaica (51%) and Discovery Bauxite Operation Ltd. (49%). Read with statement 35, the sentence would give the Government a share of the refinery, which no page says."
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+  "remark": "The page calls its figures \"preliminary\"."
+ },
+ {
+  "n": 41,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this position or names OpenStreetMap."
+ },
+ {
+  "n": 42,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": ""
+ },
+ {
+  "n": 44,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list prints a port code or a PortWatch number; the PortWatch database is not among the pages."
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The bauxite column is not marked imported or exported; the title of the table is \"KEY EXPORTED / IMPORTED COMMODITIES BY FACILITY\"."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": ""
+ },
+ {
+  "n": 47,
+  "verdict": "not on the pages",
+  "page": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+  "remark": "On the page: \"JBM owns two ports, including one in Discovery Bay, St Ann\" and \"We do the largest export of raw bauxite through our Discovery Bay port\". On no page of the list: that Jamaica Bauxite Mining is a 'State company' (the page has only \"Jamaica Bauxite Mining Limited\", \"a key player in Jamaica’s economy\"); 'on the north coast'; and that this port is Port Rhoades (that name is only in the tables of the Port Authority, without a place). The part on Gramercy is right (The Gleaner, 25 September 2026)."
+ },
+ {
+  "n": 48,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch database is not among the pages of the list."
+ },
+ {
+  "n": 49,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The bulletin lists Rocky Point under ALUMINA, not under BAUXITE; ok because the atlas label bauxite is its page Bauxite & alumina."
+ },
+ {
+  "n": 51,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list prints a port code or a PortWatch number; the PortWatch database is not among the pages."
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": ""
+ },
+ {
+  "n": 53,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": ""
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": ""
+ },
+ {
+  "n": 55,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job",
+  "remark": "'part of its conveyor' is in the 10-K (\"a portion of the alumina conveyor was damaged\"); The Gleaner gives no day for the reopening, it is the date of the article."
+ },
+ {
+  "n": 56,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch database is not among the pages of the list."
+ },
+ {
+  "n": 57,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page gives this point. For comparison, the 10-K puts the port at \"17°49’N and 77°10’W\", rounded to the minute, 2.4 km from it, and \"approximately 8.7mi to the southeast of the refinery\" (14 km; the points 11 and 57 are 14.2 km apart)."
+ },
+ {
+  "n": 58,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The bulletin lists Port Esquivel under ALUMINA, not under BAUXITE; ok because the atlas label bauxite is its page Bauxite & alumina."
+ },
+ {
+  "n": 59,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list prints a port code or a PortWatch number; the PortWatch database is not among the pages."
+ },
+ {
+  "n": 60,
+  "verdict": "ok",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": ""
+ },
+ {
+  "n": 61,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "remark": ""
+ },
+ {
+  "n": 62,
+  "verdict": "ok",
+  "page": "https://jamaica-gleaner.com/article/shipping/20201020/exploring-jamaicas-outports-port-esquivel-and-port-kaiser",
+  "remark": "Second page: https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean"
+ },
+ {
+  "n": 63,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch database is not among the pages of the list."
+ },
+ {
+  "n": 64,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page gives this point. For comparison, The Gleaner says \"about 22 miles west of Kingston\", and the points 64 and 82 are 22.4 miles apart."
+ },
+ {
+  "n": 65,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "remark": ""
+ },
+ {
+  "n": 66,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "remark": ""
+ },
+ {
+  "n": 67,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "remark": "The page prints \"The 36,000 barrel-per-day hydroskimming refinery\". Second page: https://our.today/jamaica-pushing-ahead-with-petrojam-us22-54-million-expansion/"
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "remark": ""
+ },
+ {
+  "n": 69,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "remark": "The page speaks of its refining in the present tense and of no closure; the Planning Institute counts a closure of \"twenty-five days during the quarter\" (July to September 2026) without dates."
+ },
+ {
+  "n": 70,
+  "verdict": "differs",
+  "page": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "remark": "The pages say \"the country’s sole oil refinery\" (Jamaica Observer, 20 September 2026) and \"Jamaica’s sole petroleum refinery\" (The Gleaner, 31 May 2024). Without the word oil, 'only refinery' is not what they say, and the sheet itself has three alumina refineries in Jamaica."
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://www.jamaicaobserver.com/2025/05/25/petrojam-earns-us500m-4-5-million-barrels-exports-vaz/",
+  "remark": "The page prints it both ways: \"the sale of 4.5 million barrels of petroleum products by Petrojam in 2024\" and, in the words of the minister, \"approximately 4.5 million barrels of petroleum products\"."
+ },
+ {
+  "n": 72,
+  "verdict": "ok",
+  "page": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+  "remark": "Second half: https://jamaica-gleaner.com/article/news/20260829/petrojam-refinery-fire-extinguished-no-injuries-or-disruption-fuel-supplies ; that page prints \"Thursday night\" and the date \"August 28 2026\", a Friday, so 27 August is a deduction."
+ },
+ {
+  "n": 73,
+  "verdict": "cannot check",
+  "page": "https://jamaica-gleaner.com/article/news/20260829/petrojam-refinery-fire-extinguished-no-injuries-or-disruption-fuel-supplies",
+  "remark": "The point itself cannot be checked. The second half is on the pages: \"the Petrojam refinery on Marcus Garvey Drive in Kingston\"."
+ },
+ {
+  "n": 74,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ },
+ {
+  "n": 75,
+  "verdict": "not on the pages",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The two oil columns of Table 6:1 are headed \"PETROJAM\", with no place, and no page of the list says that oil is landed at Kingston; The Gleaner names \"full container loads, lumber, steel, motor vehicles\". If the link is taken from the pages of the refinery, the order is right for 2024: \"642,888\" of other petroleum products against \"507,896\" of crude oil."
+ },
+ {
+  "n": 76,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list prints a port code or a PortWatch number; the PortWatch database is not among the pages."
+ },
+ {
+  "n": 77,
+  "verdict": "differs",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "5,930,340, and 5.90 against 5.93, are right. '17.5 Mt moved from ship to ship' is not what that figure counts: 17,542,182 is the transshipment cargo handled, \"9,307,219\" discharged plus \"8,234,963\" loaded, so by these two columns a tonne that goes from one ship to another is counted twice, and the cargo that changed ships is about half of the figure."
+ },
+ {
+  "n": 78,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20260204/consumer-goods-clog-jamaicas-profitable-ports",
+  "remark": ""
+ },
+ {
+  "n": 79,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20260204/consumer-goods-clog-jamaicas-profitable-ports",
+  "remark": ""
+ },
+ {
+  "n": 80,
+  "verdict": "not on the pages",
+  "page": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "remark": "The two figures are right (\"507,896\" and \"642,888\", 2024, both columns headed \"PETROJAM\"), and so is the transshipment. 'there' is not on the pages: the table gives no place for Petrojam. The bulletin does not let one assume it for the whole either: in January 2024 the two columns add up to 99,890 t, more than all the liquid bulk discharged that month at the Kingston sufferance wharves (\"67,000\" t, Table 5:1); the same in January 2025 (144,215 t against \"140,660\" t)."
+ },
+ {
+  "n": 81,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch database is not among the pages of the list."
+ },
+ {
+  "n": 82,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the list gives this point."
+ }
+]

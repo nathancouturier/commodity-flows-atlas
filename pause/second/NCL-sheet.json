@@ -1,0 +1,422 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/lusine-pyrometallurgique-de-doniambo/",
+  "remark": ""
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+  "remark": "P. 32: \"In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%.\""
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/nickel-la-sln-vise-un-retour-a-la-rentabilite-d-ici-2029-2030",
+  "remark": "The page prints \"capacité nominale (environ 60 000 tonnes)\"; that it is nickel in ferronickel comes from the USGS table (60,000 t, estimated, \"Ni content\"). Another page of the site points lower: the registration document, p. 73, calls 3,000 t a month \"approximately 75% of the nominal amount\", so about 4,000 t a month, 48,000 t a year."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+  "remark": "P. 73. The IEOM report prints 36 182 t for the same year (p. 116), LNC 36 000."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/lusine-pyrometallurgique-de-doniambo/",
+  "remark": ""
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+  "remark": ""
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "P. 109: SLN and Prony Resources are the two still at work (\"Les deux métallurgistes encore en activité\"), and Prony makes nickel hydroxide cake, not ferronickel; Koniambo is stopped since 2024."
+ },
+ {
+  "n": 8,
+  "verdict": "differs",
+  "page": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+  "remark": "Too narrow since November 2026: ore of Koniambo, which is not one of SLN's own mines, also feeds the smelter (first ship in the middle of November: Outremers360, listed for Koniambo). LNC, 18 December 2026: \"l’arrivée du minerai de Koniambo dans les fours de Doniambo\". The rest is right in general: \"Mining production is partly shipped to the Doniambo plant\" (registration document, p. 73), and for Népoui \"expédier le minerai par bateaux vers l’usine métallurgique de Doniambo (Nouméa)\" (SLN). Two weaker points: none of the ten pages of this site names Tiébaghi as a source of its ore (the la 1ère page listed for Tiébaghi does: \"le minerai extrait à Tiebaghi continuera d'être valorisé à l'usine de Doniambo\"); and for Kouaoua SLN wrote on 12 June 2026: \"Depuis plus de deux ans, l'évacuation du minerai est impossible\"."
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+  "remark": ""
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position."
+ },
+ {
+  "n": 11,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position. For information, the GeoNames page of the site puts \"Usine de Doniambo\" at S 22°15′12″, E 166°26′32″, about 300 m from this point."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": ""
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+  "remark": ""
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": "The USGS table prints 50,000 t, estimated, without the word annual; the IEOM report has it per year (p. 113: \"capacité (estimée à 50 000 tonnes par an)\"). Another page of the site differs: Kitco (Reuters), 16 December 2026, prints \"annual capacity of 55,000 metric tons\"."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": ""
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "P. 112: \"L’usine qui est entrée en production en 2013\". Kitco (Reuters) gives another year for the inauguration: \"its plant’s 2014 inauguration\"."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/usine-du-nord-comment-kns-prepare-son-redemarrage-apres-l-annonce-du-rachat-par-la-smsp-1766372.html",
+  "remark": ""
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-du-minerai-du-koniambo-dans-les-fours-de-doniambo",
+  "remark": "The month differs from page to page: February 2024 (IEOM, p. 112), end of August 2024 and September 2024 (the two Outremers360 pages)."
+ },
+ {
+  "n": 19,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/usine-du-nord-comment-kns-prepare-son-redemarrage-apres-l-annonce-du-rachat-par-la-smsp-1766372.html",
+  "remark": "The word of the page is immediate: \"Sur le volet métallurgique, aucun redémarrage immédiat n’est envisagé.\""
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-du-minerai-du-koniambo-dans-les-fours-de-doniambo",
+  "remark": ""
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": ""
+ },
+ {
+  "n": 22,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 23,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Goro_mine",
+  "remark": ""
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/prony-resources-l-etat-accorde-un-nouveau-pret-face-a-la-hausse-du-prix-du-soufre",
+  "remark": ""
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": "The USGS table prints 40,000 t (not marked estimated) and 4,500 t of cobalt (estimated), without the word annual; the Wikipedia page has nickel per year, as a target: \"targeted to produce about 40,000 tonnes of nickel per year\"."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": ""
+ },
+ {
+  "n": 28,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Goro_mine",
+  "remark": ""
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+  "remark": "At work at a reduced pace: \"le ralentissement de la production\"."
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "P. 112 (plant, \"dans le Grand Sud\") and p. 148 (port): \"Les ports de Doniambo, Vavouto, ou de Prony, en eau profonde, ont été aménagés à proximité des installations industrielles\". The page does not say who owns the port."
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+  "remark": "The words \"accord de principe\" are those of the ministry in Paris, in a text dated 11 December; the province announced the agreement on 12 December. The page prints \"d’ici à la fin janvier\", without the year."
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Goro_mine",
+  "remark": ""
+ },
+ {
+  "n": 33,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position."
+ },
+ {
+  "n": 34,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position. For information, the Wikipedia page of the site prints 22.336°S 166.912°E, about 50 m from this point."
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "remark": ""
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+  "remark": "P. 32 for the 66%; that the mine is SLN's comes from the SLN page and from la 1ère."
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "remark": ""
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "remark": ""
+ },
+ {
+  "n": 39,
+  "verdict": "differs",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "remark": "The page does not say that the conveyor loads ships, and no page of the site speaks of ships at Tiébaghi: \"Tiébaghi dispose d’un convoyeur en mer long de 1,8 km dont 1,3 km sur la mer.\" \"Open-pit\" is not said of the nickel mine either: the page has it only for the old chrome mining (\"l’exploitation du chrome (à ciel ouvert et en souterrain) jusque dans les années 1950\"). The date printed on the page is 6 August 2024 (\"2024-08-06T10:53:09+11:00\"); 5 August is the same moment in UTC, and it is the date of the last change. Right: Koumac, west coast, 1.8 km, most of it over the sea."
+ },
+ {
+  "n": 40,
+  "verdict": "differs",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "remark": "A forecast, not a present flow. The page: \"Après l’arrêt de l’UTM, environ 300 000 tonnes de minerai extraites chaque année et jusqu’ici concernées par ce traitement devraient être orientées vers l’usine métallurgique de Doniambo, à Nouméa.\" So this is the ore washed until now, and the page uses the conditional: it is due to go to Doniambo once the washing plant has stopped. \"Without washing\" is a deduction, not printed. Right: the stop planned for the end of December 2026, the mine going on."
+ },
+ {
+  "n": 41,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 42,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "remark": ""
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "remark": "The page gives the names as examples (\"parmi lesquels NMC, Ballande et Gemini\"), then \"la société Pokwetaa a repris Gemini\"; the full name Nickel Mining Company is on the la 1ère page."
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "remark": ""
+ },
+ {
+  "n": 46,
+  "verdict": "not on the pages",
+  "page": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "remark": "Only \"on the east coast\" is missing: neither of the two pages of the site says on which coast Nakéty lies. The LNC page listed for Ouaco does: \"Nakéty et Kouaoua sur la côte Est\". The rest is on the DNC page: \"dans la baie de Nakéty\", \"Nakéty exporte son riche minerai à travers le monde\"."
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "remark": ""
+ },
+ {
+  "n": 48,
+  "verdict": "differs",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/nickel-la-reouverture-des-exploitations-minieres-se-prepare-a-canala-1623488.html",
+  "remark": "Loaded, not said to have left: \"depuis samedi, 33 000 tonnes de minerais ont été chargées sur un minéralier à destination du Japon.\" Right: \"immobilisé sur le bord de mer depuis avril 2024\", 33,000 t, Japan as the destination, the date of the page."
+ },
+ {
+  "n": 49,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 50,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": ""
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": ""
+ },
+ {
+  "n": 53,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+  "remark": "Read from \"les quatre sites miniers qu’elle exploite (Ouaco et Poya sur la côte Ouest\"; nothing is said of Ouaco alone, and the company warned that it could stop paying by the middle of December 2025."
+ },
+ {
+  "n": 54,
+  "verdict": "not on the pages",
+  "page": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+  "remark": "Only \"ferronickel\" is missing: the LNC page says \"l’usine métallurgique offshore, située à Gwangyang, en Corée du Sud\", not what it makes, and the USGS chapter does not name that plant. The IEOM report, not listed for this site, has \"l’usine de production de ferronickel SNNC de Gwangyang\" (p. 112), and adds that the plant also makes matte (target for 2024: 45 000 t, \"dont la moitié en matte\", p. 113). The rest is right: \"elle n’a pas dépassé 2,7 millions de tonnes de minerai en 2025\", in an article of 3 December 2025, before the end of the year."
+ },
+ {
+  "n": 55,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 56,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 57,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": ""
+ },
+ {
+  "n": 58,
+  "verdict": "not on the pages",
+  "page": "https://portwatch.imf.org/pages/610fe4d96faa4479b7d39f3d72bba74a",
+  "remark": "NCKOU is on none of the pages of the site. The PortWatch page prints only \"Port Page: port94 Baie De Kouaoua\", so port94 is right."
+ },
+ {
+  "n": 59,
+  "verdict": "not on the pages",
+  "page": "https://mfn.se/all/a/eramet/eramet-solid-operational-momentum-in-q3-and-progress-on-the-funding-plan-c3ea32b2",
+  "remark": "No page says that the port was at work in October 2026. The release of 29 October 2026 speaks of the mining site in the third quarter: \"resumed activity at the Kouaoua site\". SLN, 12 June 2026: \"Depuis plus de deux ans, l'évacuation du minerai est impossible\", and the delivery of the bridges for the trucks was \"prévue en septembre 2026\". The IEOM report for 2025 only describes the port in general (p. 148: \"reçoivent essentiellement des vraquiers\")."
+ },
+ {
+  "n": 60,
+  "verdict": "not on the pages",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/kouaoua-porteur-davenir/",
+  "remark": "Borne for SLN only: the shore installations of its Kouaoua centre, \"au fond d’une baie abritée, les installations de chargement en mer\". For NMC no page of the site says where its ore is loaded; the USGS table only lists a \"Kouaoua Mine\" of NMC. As worded, the sentence also reads as the loading place of all the east coast mines of the two companies; the SLN page speaks of its Kouaoua centre alone."
+ },
+ {
+  "n": 61,
+  "verdict": "differs",
+  "page": "https://www.lnc.nc/article/nickel-la-sln-annonce-une-reprise-de-l-activite-au-centre-minier-de-kouaoua",
+  "remark": "The page of 28 May 2026 announces a gradual restart, it does not report one: \"va reprendre progressivement son activité à compter de lundi 1er juin\". The rest is right: \"Bloqué depuis le 30 mars\"; the conveyor (SLN, 12 June 2026: \"Depuis plus de deux ans\", which fits 2024, though the year is not printed there); the trucks \"via une piste dédiée\"."
+ },
+ {
+  "n": 62,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position. The PortWatch page, as its text reads, prints neither a position nor a code."
+ },
+ {
+  "n": 63,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ },
+ {
+  "n": 64,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/port-de-noumea-l-activite-en-net-recul-en-2024-plombee-par-les-emeutes",
+  "remark": ""
+ },
+ {
+  "n": 65,
+  "verdict": "not on the pages",
+  "page": "https://portwatch.imf.org/pages/59755013b8c54d81b68ee534d285168e",
+  "remark": "NCNOU is on none of the pages of the site. The PortWatch page prints only \"Port Page: port832 Noumea\", so port832 is right."
+ },
+ {
+  "n": 66,
+  "verdict": "differs",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "The port at work is borne, the date is not: July 2026 is only the printing of the IEOM report (imprint on its last pages: \"Achevé d’imprimer en juillet 2026\"), whose traffic figures stop at 2025 (p. 148: \"se redresse en 2025\"). The two newspaper pages are of April 2026 and give the traffic of 2024."
+ },
+ {
+  "n": 67,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+  "remark": "Outremers360 says only that the ore moves \"entre les sites d’extraction et les unités de transformation\"; that the 2.2 Mt land at Doniambo is in the IEOM report, p. 149 (2 210 thousand tonnes in 2024)."
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+  "remark": ""
+ },
+ {
+  "n": 69,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position. The PortWatch page, as its text reads, prints neither a position nor a UN/LOCODE."
+ },
+ {
+  "n": 70,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "Statement on a position: no page of the site prints one."
+ }
+]

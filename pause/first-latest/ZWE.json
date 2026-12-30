@@ -1,0 +1,1306 @@
+{
+ "country": "ZWE",
+ "sites": [
+  {
+   "id": "arcadia-lithium-mine",
+   "name": "Arcadia lithium mine",
+   "type": "mine",
+   "commodities": [
+    "lithium"
+   ],
+   "why": "Lithium mine with a design capacity of 450,000 t of concentrate a year, second to Bikita in the USGS table, and site of the first lithium sulphate exports of the country: behind the 0.98 Mt of spodumene concentrate exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Prospect Lithium Zimbabwe (Zhejiang Huayou Cobalt 100% since December 2025, 90% before)",
+     "year": 2025,
+     "quote": "Shareholding ratio Shareholding ratio Name of subsidiary Time of change before change after change Prospect Lithium December 2025 90.00 100.00",
+     "url": "https://www.huayou.com/Public/Uploads/uploadfile2/files/20260407/2025AnnualReportofHuayouCobalt.pdf",
+     "pageDate": "2026-04",
+     "publisher": "Zhejiang Huayou Cobalt, 2025 annual report"
+    },
+    {
+     "field": "owners",
+     "value": "Prospect Lithium Zimbabwe (Zhejiang Huayou Cobalt 100%)",
+     "year": 2026,
+     "quote": "Zhejiang Huayou Cobalt has completed a full takeover of Zimbabwe's largest lithium operation ... it has acquired the remaining minority stake in Prospect Lithium Zimbabwe, bringing its ownership to 100%",
+     "url": "https://bulawayo24.com/index-id-news-sc-national-byo-264227.html",
+     "pageDate": "2026-04-26",
+     "publisher": "Bulawayo24"
+    },
+    {
+     "field": "capacity",
+     "value": 0.45,
+     "unit": "Mt/y",
+     "of": "lithium concentrates, whole mine, design capacity: 250,000 t of spodumene and 200,000 t of petalite",
+     "orig": "about 450,000 t/yr",
+     "year": 2024,
+     "planned": false,
+     "quote": "at the Arcadia Mine in early 2023 with a design capacity of ... about 450,000 t/yr of lithium concentrates (comprising ... 250,000 t of spodumene and 200,000 t of petalite).",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 4.5,
+     "unit": "Mt/y",
+     "of": "lithium ore treated, size of the mine and plant project as its name gives it (\"mine and concentrator for 4.5 million t of lithium ore a year\"), whole site; half-year report of 2025",
+     "orig": "450 万吨",
+     "year": null,
+     "planned": false,
+     "quote": "津巴布韦 Arcadia 年处理 450 万吨锂矿采选厂项目",
+     "url": "https://pdf.dfcfw.com/pdf/H2_AN202508171729229154_1.pdf",
+     "pageDate": "2025-08",
+     "publisher": "Zhejiang Huayou Cobalt, 2025 half-year report in Chinese (as filed, at Eastmoney)"
+    },
+    {
+     "field": "capacity",
+     "value": 50,
+     "unit": "kt/y",
+     "of": "lithium sulphate, plant of the same owner in Zimbabwe, in trial production from the first quarter of 2026",
+     "orig": "50,000-ton",
+     "year": 2026,
+     "planned": false,
+     "quote": "In Zimbabwe, through supplementary exploration, the remaining resources of the Arcadia lithium mine have increased ... The 50,000-ton lithium sulfate project was completed and put into trial production in the first quarter of this year",
+     "url": "https://www.huayou.com/Public/Uploads/uploadfile2/files/20260407/2025AnnualReportofHuayouCobalt.pdf",
+     "pageDate": "2026-04",
+     "publisher": "Zhejiang Huayou Cobalt, 2025 annual report"
+    },
+    {
+     "field": "opened",
+     "value": 2023,
+     "quote": "Zhejiang Huayou Cobalt Co. Ltd. of China, began production ... at the Arcadia Mine in early 2023",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104152904-smm-analysis-zimbabwes-lithium-product-exports-top-us2159-billion-in-first-three-quarters-of-2026",
+     "pageDate": "2026-10-12",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "position",
+     "lat": -17.783,
+     "lon": 31.317,
+     "of": "the village of Arcturus, not the mine (USGS prints the mine as \"near Arcturus\")",
+     "quote": "Coordinates: 17°47′S 31°19′E / 17.783°S 31.317°E",
+     "url": "https://en.wikipedia.org/wiki/Arcturus,_Zimbabwe",
+     "pageDate": "2026-10-04",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine is about 30 km east of Harare",
+     "quote": "Arcadia Mine, located about 30 kilometres east of Harare",
+     "url": "https://bulawayo24.com/index-id-news-sc-national-byo-264227.html",
+     "pageDate": "2026-04-26",
+     "publisher": "Bulawayo24"
+    },
+    {
+     "field": "other",
+     "value": "In August 2026 this owner ran the only lithium sulphate plant of Zimbabwe; its salt exports began in April 2026",
+     "quote": "Another Chinese miner, Zhejiang Huayou Cobalt 603799.SS, currently operates Zimbabwe’s sole lithium sulphate plant, from which it began Africa’s first ever lithium salt exports in April.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe sold 33,807 t of lithium sulphate for about US$191 million in January to September 2026",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104152904-smm-analysis-zimbabwes-lithium-product-exports-top-us2159-billion-in-first-three-quarters-of-2026",
+     "pageDate": "2026-10-12",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "A ship with 9,200 t of concentrate from Arcadia went from the port of Beira straight to the port of Yulin in Guangxi in September 2025",
+     "quote": "On September 18th, a cargo ship carrying 9,200 tons of lithium concentrate successfully docked at Yulin Seaport Wharf in Guangxi. This marks the first direct shipment of Huayou's Arcadia lithium ore from Beira Port in Africa to Yulin Port",
+     "url": "https://www.huayou.com/en/news/corporate-news/367.html",
+     "pageDate": "2025-10-02",
+     "publisher": "Zhejiang Huayou Cobalt"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe taxes lithium concentrate exports at 10% and has announced a ban on them from January 2027",
+     "quote": "A 10% export tax will, meanwhile, continue to be levied on lithium concentrate exports until a January 2027 ban on concentrate shipments comes into force.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-04-09/zimbabwe-introduce-lithium-export-quotas-sets-conditions-resumption",
+     "pageDate": "2026-04-09",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "other",
+     "value": "The ban may be put off and quotas go on (24 December 2026)",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/NFRKBI2VWP4QJGJG33RJKXF7EI6TYZAT3BGIN7Q-zimbabwe-may-delay-lithium-concentrate-export-ban-grant-quotas",
+     "pageDate": "2026-12-24",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe sent 1.128 million t of spodumene concentrate to China in 2025",
+     "quote": "In 2025, Zimbabwe exported 1.128 million metric tons of lithium-bearing spodumene concentrate to China",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-04-09/zimbabwe-introduce-lithium-export-quotas-sets-conditions-resumption",
+     "pageDate": "2026-04-09",
+     "publisher": "Reuters, at Kitco News"
+    }
+   ],
+   "conflicts": [
+    "Rank: \"Zimbabwe's largest lithium operation\" (Bulawayo24, 2026-04-26); second to Bikita by yearly capacity of concentrate in the USGS table (450,000 t and 600,000 t, 2024).",
+    "Distance from Harare: about 30 km east (Bulawayo24, 2026-04-26); \"38 km E from Harare\" (https://miningdataonline.com/property/3231/Arcadia-Mine.aspx, read 2026-12).",
+    "Huayou prints 4,500,000 t under \"Annual output\" of the Arcadia mine in the table of its own mines (2025 annual report, 2026-04), the same number as the size of the plant in its half-year report of 2025: it cannot be read as the ore really mined in 2025. No page gives the concentrate made at Arcadia in a year.",
+    "The sulphate plant: completed and in trial production in the first quarter of 2026 (annual report, 2026-04), \"expected to be officially commissioned soon\" (SMM, 2026-05-28, https://news.metal.com/newscontent/103927166-plz-completes-constructing-sulphate-plant-and-begins-exports), in commercial production (SMM, 2026-10-12).",
+    "The export ban on concentrates: from January 2027 (Reuters, 2026-04-09 and 2026-08-25); may be put off and quotas go on (SMM, 2026-12-24)."
+   ]
+  },
+  {
+   "id": "bikita-lithium-mine",
+   "name": "Bikita lithium mine",
+   "type": "mine",
+   "commodities": [
+    "lithium"
+   ],
+   "why": "The largest lithium concentrate capacity of the country in the USGS table (600,000 t a year of spodumene and petalite concentrate), behind the 0.98 Mt of spodumene concentrate that Zimbabwe exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Bikita Minerals (Sinomine Resource Group 100%)",
+     "year": 2026,
+     "quote": "Bikita, fully owned by Sinomine, is one of Africa’s largest operational lithium mines, with an annual production capacity of about 600,000 tons of concentrate.",
+     "url": "https://www.yicaiglobal.com/news/chinese-miners-say-impact-of-zimbabwes-sudden-lithium-exports-ban-will-be-minimal",
+     "pageDate": "2026-02-26",
+     "publisher": "Yicai Global"
+    },
+    {
+     "field": "capacity",
+     "value": 0.6,
+     "unit": "Mt/y",
+     "of": "spodumene and petalite concentrate together, two plants, whole site, as stated in August 2026",
+     "orig": "600,000 tons",
+     "year": null,
+     "planned": false,
+     "quote": "Sinomine operates two plants at Bikita with a combined capacity to produce 600,000 tons of spodumene concentrate, the dominant feedstock for many lithium plants, as well as petalite concentrate",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "capacity",
+     "value": 0.3,
+     "unit": "Mt/y",
+     "of": "spodumene concentrate only, designed capacity of the plant brought online in late 2023 (a second plant is designed for 300,000 t of petalite concentrate)",
+     "orig": "300,000 t/yr",
+     "year": 2023,
+     "planned": false,
+     "quote": "a major expansion at the Bikita Mine and brought new plants ... online in late 2023, with designed capacity of 300,000 t/yr of ... spodumene concentrate and 300,000 t/yr of petalite ... concentrate.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 0.4,
+     "unit": "Mt/y",
+     "of": "spodumene concentrate only, after a technical upgrade described as recent in August 2026",
+     "orig": "400,000 tons",
+     "year": null,
+     "planned": true,
+     "quote": "A recent technical upgrade will boost Bikita’s yearly spodumene concentrate production capacity to 400,000 tons, Sinomine said.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "capacity",
+     "value": 3,
+     "unit": "Mt/y",
+     "of": "spodumene ore put through the plant, up from about 2 million t, by the second quarter of 2027",
+     "orig": "3 million mt",
+     "year": 2027,
+     "planned": true,
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104149179-smm-news-sinomines-bikita-to-lift-annual-spodumene-processing-capacity-50-to-3-million-mt-by-q2-2027",
+     "pageDate": "2026-10-09",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "capacity",
+     "value": 100,
+     "unit": "kt/y",
+     "of": "lithium sulphate, plant under construction at Bikita, expected in mid-2027",
+     "orig": "100,000 ton per year",
+     "year": 2027,
+     "planned": true,
+     "quote": "Sinomine says it is building a 100,000 ton per year lithium sulphate plant at Bikita which is expected to be completed in mid-2027.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "The Chinese company said the supply of lithium concentrate from Bikita had returned to normal after the February to April stoppages",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "position",
+     "lat": -19.9572,
+     "lon": 31.436,
+     "of": "the mine",
+     "quote": "Coordinates: 19°57′26″S 31°26′10″E / 19.9572°S 31.4360°E",
+     "url": "https://en.wikipedia.org/wiki/Bikita_mine",
+     "pageDate": "2026-07-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Sinomine got export quotas for 200,000 t of concentrate in April 2026 and 300,000 t more in July 2026",
+     "quote": "has secured an export quota for an additional 300,000 metric tons of lithium concentrate from Zimbabwe ... it was granted the additional export quota in July after getting the first, for 200,000 tons, in April",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-08-25/sinomine-secures-additional-zimbabwe-lithium-export-quota",
+     "pageDate": "2026-08-25",
+     "publisher": "Reuters, at Kitco News"
+    },
+    {
+     "field": "other",
+     "value": "Exports had stopped from February 2026 and started again in May 2026 with a new licence",
+     "quote": "announced Thursday that it has resumed lithium concentrate exports after securing an export license ... The export resumption followed the Zimbabwean government's suspension of raw mineral and lithium concentrate exports in February",
+     "url": "https://www.thestar.com.my/news/world/2026/05/15/lithium-miner-in-zimbabwe-confirms-resumption-of-exports",
+     "pageDate": "2026-05-15",
+     "publisher": "Xinhua, at The Star"
+    },
+    {
+     "field": "other",
+     "value": "The mine has worked for more than 70 years (April 2026)",
+     "quote": "Sinomine’s Bikita Minerals has rapidly expanded operations at its historic mine, which has operated for over 70 years.",
+     "url": "https://miningzimbabwe.com/only-large-scale-lithium-concentrate-producers-have-been-approved-for-export/",
+     "pageDate": "2026-04-14",
+     "publisher": "Mining Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "Sinomine bought the mine in 2022, for a reported US$180 million",
+     "quote": "Sinomine acquired Bikita Minerals in 2022 for a reported US$180m, according to industry reporting.",
+     "url": "https://furtherafrica.com/2026/10/15/bikita-minerals-expansion-eyes-us1b-by-2027/",
+     "pageDate": "2026-10-15",
+     "publisher": "FurtherAfrica"
+    }
+   ],
+   "conflicts": [
+    "What the 600,000 t count: \"600,000 tons of spodumene concentrate ... as well as petalite concentrate\" (Reuters, 2026-08-25); 300,000 t of spodumene and 300,000 t of petalite concentrate (USGS, 2026-08, plants of late 2023); 600,000 t shared by the mine and the plants (USGS table, 2024).",
+    "Ore capacity after the expansion: 3 million t a year (SMM, 2026-10-09) or 3.3 million t (FurtherAfrica, 2026-10-15).",
+    "Sulphate plant: 100,000 t a year, mid-2027 (Reuters, 2026-08-25; SMM, 2026-10-12, July 2027); first phase of 60,000 t a year in the second quarter of 2027 (Financial Afrik, 2026-07-11, https://www.financialafrik.com/en/2026/07/11/zimbabwe-bikita-prepares-a-lithium-sulfate-plant-as-part-of-a-400-million-program/).",
+    "Price paid in 2022: US$180 million (FurtherAfrica, 2026-10-15) or $200 million (Wikipedia, 2026-07-11).",
+    "No page gives the concentrate made at Bikita in a year, nor the year the mine opened (only \"over 70 years\" of work, Mining Zimbabwe, 2026-04-14)."
+   ]
+  },
+  {
+   "id": "zimasco-kwekwe-smelter",
+   "name": "ZIMASCO ferrochrome smelter, Kwekwe",
+   "type": "smelter",
+   "commodities": [
+    "ferro-alloys"
+   ],
+   "why": "One of the two largest ferrochrome smelters of the country, 180,000 t a year each, behind the 0.42 Mt of ferro-chromium exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Zimasco (Pvt.) Ltd. (majority shareholder Sinosteel Corporation, a state-owned company of China; the percentage is not printed)",
+     "year": null,
+     "quote": "The majority shareholder is Sinosteel Corporation, a State Owned Enterprise of the People’s Republic of China",
+     "url": "https://zimasco.co.zw/overview/",
+     "pageDate": "read 2026-12",
+     "publisher": "ZIMASCO"
+    },
+    {
+     "field": "owners",
+     "value": "Zimasco (Sinosteel of China; share not printed)",
+     "year": 2025,
+     "quote": "Zimasco, owned by China's Sinosteel",
+     "url": "https://bulawayo24.com/news/national/251295",
+     "pageDate": "2025-03-17",
+     "publisher": "Bulawayo24"
+    },
+    {
+     "field": "capacity",
+     "value": 0.18,
+     "unit": "Mt/y",
+     "of": "high carbon ferrochrome, whole smelter, five 18 MVA submerged arc furnaces",
+     "orig": "180 000 tonnes",
+     "year": null,
+     "planned": false,
+     "quote": "The smelter produces a high carbon ferrochrome product and has an annual production capacity of 180 000 tonnes. The smelting complex has five, 18 MVA submerged electric arc furnaces",
+     "url": "https://zimasco.co.zw/business-operations/",
+     "pageDate": "read 2026-12",
+     "publisher": "ZIMASCO"
+    },
+    {
+     "field": "capacity",
+     "value": 0.18,
+     "unit": "Mt/y",
+     "of": "ferrochromium, whole smelter at Kwekwe",
+     "orig": "180,000 metric tons per year",
+     "year": 2024,
+     "planned": false,
+     "quote": "owned Zimbabwe Mining and Smelting Co. (ZIMASCO) ... (Pvt.) Ltd. and Afrochine Smelting (Pvt.) Ltd. each had a ... ferrochromium production capacity of 180,000 metric tons per ... year (t/yr).",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "opened",
+     "value": 1962,
+     "quote": "Smelting operations commenced in 1962",
+     "url": "https://zimasco.co.zw/overview/",
+     "pageDate": "read 2026-12",
+     "publisher": "ZIMASCO"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/en/newscontent/104019042-smm-chromium-news",
+     "pageDate": "2026-07-22",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "position",
+     "lat": -18.917,
+     "lon": 29.817,
+     "of": "the town of Kwekwe, not the smelter (the operator says the smelting operations are \"situated at Kwekwe\")",
+     "quote": "Coordinates: 18°55′S 29°49′E / 18.917°S 29.817°E",
+     "url": "https://en.wikipedia.org/wiki/Kwekwe",
+     "pageDate": "2026-10-27",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "In May 2026 only two of its eight furnaces were running, because of the price of electricity",
+     "quote": "Due to the high energy tariffs, ferro chrome producer Zimasco is only running two out of eight furnaces and is starting to favour producing more chrome concentrates.",
+     "url": "https://www.opis.com/blog/zimbabwe-to-expand-export-ban-to-chrome-concentrate/",
+     "pageDate": "2026-05-04",
+     "publisher": "OPIS (McCloskey)"
+    },
+    {
+     "field": "other",
+     "value": "The ferrochrome goes by rail to the port of Maputo in Mozambique",
+     "quote": "Zimasco’s Ferrochrome is transported by rail to the port of Maputo in Mozambique.",
+     "url": "https://zimasco.co.zw/business-operations/",
+     "pageDate": "read 2026-12",
+     "publisher": "ZIMASCO"
+    },
+    {
+     "field": "other",
+     "value": "The rail line to Mozambique was open again in July 2026 after a closure of four months",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/en/newscontent/104019042-smm-chromium-news",
+     "pageDate": "2026-07-22",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "In September 2026 the national railway put back into service 100 wagons and three locomotives repaired under a US$2.8 million partnership with the company",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104123638-smm-chromium-flash-nrz-commissions-refurbished-wagons-under-28m-zimasco-rail-partnership",
+     "pageDate": "2026-09-18",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "The High Court placed the company under corporate rescue in March 2025, over debts of US$77 million",
+     "quote": "A note from the Master of the High Court reveals that Zimasco has accumulated debts totaling US$77 million. ... The High Court agreed and, last Wednesday, appointed ... as the corporate rescue practitioner, placing Zimasco under administration",
+     "url": "https://bulawayo24.com/news/national/251295",
+     "pageDate": "2025-03-17",
+     "publisher": "Bulawayo24"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 180,000 t a year (operator, read 2026-12; USGS for 2024) or 70,000 t a year (Bulawayo24, 2025-03-17).",
+    "Furnaces: five of 18 MVA at the smelting complex (operator, read 2026-12, page not dated) or eight, two of them running (OPIS, 2026-05-04).",
+    "Corporate rescue since March 2025 (Bulawayo24, 2025-03-17): no page read says whether it has ended.",
+    "No page gives the output of this smelter in a year."
+   ]
+  },
+  {
+   "id": "afrochine-selous-smelter",
+   "name": "Afrochine ferrochrome smelter, Selous",
+   "type": "smelter",
+   "commodities": [
+    "ferro-alloys"
+   ],
+   "why": "The other of the two largest ferrochrome smelters of the country (180,000 t a year), of the Tsingshan group, behind the 0.42 Mt of ferro-chromium exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Afrochine Smelting (Tsingshan Iron and Steel Co. Ltd., share not available)",
+     "year": 2024,
+     "quote": "Afrochine Smelting (Pty.) Ltd. Smelter at Selous Selous, Mashonaland 180,000 t ... (Tsingshan Iron and Steel Co. Ltd., ... NA%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 0.18,
+     "unit": "Mt/y",
+     "of": "ferrochromium, whole smelter at Selous",
+     "orig": "180,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Afrochine Smelting (Pty.) Ltd. Smelter at Selous Selous, Mashonaland 180,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/en/newscontent/104019042-smm-chromium-news",
+     "pageDate": "2026-07-22",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "position",
+     "lat": -18.083,
+     "lon": 30.45,
+     "of": "the village of Selous, not the smelter (USGS prints the smelter \"at Selous\")",
+     "quote": "Coordinates: 18°05′S 30°27′E / 18.083°S 30.450°E",
+     "url": "https://en.wikipedia.org/wiki/Selous,_Zimbabwe",
+     "pageDate": "2026-11-08",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Its ferrochrome goes into the stainless steel chain of the Tsingshan group (USGS, on 2024)",
+     "quote": "Afrochine’s ferrochrome output was integrated into ... Tsingshan Holding Group’s stainless-steel supply chain",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "In October 2026 it secured US$155.5 million for a 115 MW solar plant that is to feed the smelter; start aimed at July 2027",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104160239-smm-chromium-flash-afrochine-secures-us1555-million-financing-for-115-mw-solar-project",
+     "pageDate": "2026-10-15",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe has set 2026 as the deadline for its ferrochrome smelters to have their own power",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104061332-smm-chromium-flash-zimbabwes-ferrochrome-smelters-race-against-2026-captive-power-deadline-amid-beneficiation-push",
+     "pageDate": "2026-08-14",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe sold 433,293 t of ferro-alloys for US$372 million in 2025, 19% more tonnes than in 2024",
+     "quote": "mineral exports in 2025 ... Combined ferro-alloy sales, including high carbon ferrochrome, medium carbon ferrochrome, and ferro-silicon chrome, reached 433,293 metric tonnes and generated US$372 million, marking a 19% increase in volume and 11% increase in value compared to 2024",
+     "url": "https://bulawayo24.com/index-id-news-sc-national-byo-261741.html",
+     "pageDate": "2026-02-05",
+     "publisher": "Bulawayo24"
+    }
+   ],
+   "conflicts": [
+    "What the 433,293 t of 2025 count: sales of all ferro-alloys (Bulawayo24, 2026-02-05), ferrochrome production (OPIS, 2026-05-04) or ferrochrome exports (Mining Zimbabwe, 2026-04-16; SMM, 2026-08-11).",
+    "Number of ferrochrome smelters working in Zimbabwe: 14 (OPIS, 2026-05-04) or 17 (Mining Zimbabwe, 2026-04-16, https://miningzimbabwe.com/zimbabwe-chrome-smelters-to-generate-their-own-power-as-beneficiation-drive-intensifies/).",
+    "No page gives the output of this smelter in a year, nor the year it opened; a comment of June 2025 speaks of \"large producers like Afrochine doing about 180,000 tons\" (Mining Zimbabwe, 2025-06-11, https://miningzimbabwe.com/making-sense-of-zimbabwes-new-chrome-mining-policy/), which is its capacity in the USGS table."
+   ]
+  },
+  {
+   "id": "african-chrome-fields",
+   "name": "African Chrome Fields, alluvial chrome of the Great Dyke",
+   "type": "mine",
+   "commodities": [
+    "chromium"
+   ],
+   "why": "The largest chrome ore row of the USGS table (about 360,000 t of concentrate in 2024), on the Great Dyke in Midlands Province, behind the 1.31 Mt of chromium ore exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "African Chrome Fields Ltd. (Moti Group, share not available)",
+     "year": 2024,
+     "quote": "African Chrome Fields Ltd. [Moti ... Group (Pty.) Ltd., NA%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 0.504,
+     "unit": "Mt/y",
+     "of": "chrome concentrate from alluvial ore, all plants of the company, 42,000 t a month times 12; page not dated",
+     "orig": "42,000 tonnes per month",
+     "year": null,
+     "planned": false,
+     "quote": "Now operational, it has boosted ACF’s overall production capacity to 42,000 tonnes per month",
+     "url": "https://www.africanchromefields.com/ourjourney",
+     "pageDate": "read 2026-12",
+     "publisher": "African Chrome Fields"
+    },
+    {
+     "field": "capacity",
+     "value": 0.72,
+     "unit": "Mt/y",
+     "of": "chrome concentrate, nine wash plants, 60,000 t a month times 12, phase two of 2026 to 2030",
+     "orig": "60,000 tonnes per month",
+     "year": 2030,
+     "planned": true,
+     "quote": "Phase two, set for roll-out between 2026 and 2030, will see further expansion to a total of nine wash plants, increasing chrome production to 60,000 tonnes per month",
+     "url": "https://www.africanchromefields.com/ourjourney",
+     "pageDate": "read 2026-12",
+     "publisher": "African Chrome Fields"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.36,
+     "unit": "Mt/y",
+     "of": "chromium concentrate, all alluvial workings of the company",
+     "orig": "about 360,000 metric tons (t)",
+     "year": 2024,
+     "quote": "In 2024, African Chrome Fields Ltd. (ACF) of South ... Africa mined and processed alluvial chromite ore along the ... and Lalapanzi regions, and produced about 360,000 metric ... tons (t) of chromium concentrate.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "position",
+     "lat": -19.333,
+     "lon": 30.183,
+     "of": "the town of Lalapanzi, one of the three areas worked, not a mine",
+     "quote": "Coordinates: 19°20′S 30°11′E / 19.333°S 30.183°E",
+     "url": "https://en.wikipedia.org/wiki/Lalapanzi",
+     "pageDate": "2026-09-01",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The company counts seven wash plants at Lalapanzi, Ngezi and Chinyika Ranch, with an eighth to start in 2026 (its own page, not dated)",
+     "quote": "Today, our seven wash plants across Lalapanzi, Ngezi, and Chinyika Ranch demonstrate our focus on responsible resource development and long-term commitment to the country, with an eighth plant set to become operational in 2026.",
+     "url": "https://www.africanchromefields.com/alluvialchromitemining",
+     "pageDate": "read 2026-12",
+     "publisher": "African Chrome Fields"
+    },
+    {
+     "field": "other",
+     "value": "The workings lie in valleys of Midlands Province near Kwekwe",
+     "quote": "Situated in the remote valleys of Zimbabwe’s Midlands province, near KweKwe",
+     "url": "https://www.africanchromefields.com/alluvialchromitemining",
+     "pageDate": "read 2026-12",
+     "publisher": "African Chrome Fields"
+    },
+    {
+     "field": "other",
+     "value": "The concentrate was to go by road to ports in Mozambique (2018)",
+     "quote": "would be transported by road to ports in Mozambique for export",
+     "url": "https://africanminingmarket.com/zimbabwes-african-chrome-fields-eyes-equity-sale-to-fund-expansion/2127/",
+     "pageDate": "2018-07-27",
+     "publisher": "African Mining Market"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe has banned the export of raw chrome ore since February 2026",
+     "quote": "Zimbabwe in February banned the export of chrome ore, lithium and other raw materials to promote local beneficiation and prevent illegal trade.",
+     "url": "https://www.opis.com/blog/zimbabwe-to-expand-export-ban-to-chrome-concentrate/",
+     "pageDate": "2026-05-04",
+     "publisher": "OPIS (McCloskey)"
+    },
+    {
+     "field": "other",
+     "value": "A ban on exports of unprocessed ores and concentrates is set for 1 January 2027",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/NGUPRQDSD4KF5QYZJQVZ4TV5RZBWQAWLYDLR35Y-smm-chromium-flash-zimbabwe-chrome-producers-form-interim-committee-ahead-of-january-2027-export-ban",
+     "pageDate": "2026-12-22",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe's chrome output fell by 61.7% in the first quarter of 2026, to 178,425 t",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104081287-smm-chromium-flash-zimbabwes-q1-chrome-output-falls-61-as-alluvial-deposits-run-dry",
+     "pageDate": "2026-08-26",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe exported 886,752 t of chrome concentrate in 2025",
+     "quote": "mineral exports in 2025 ... Chrome concentrates saw marginal growth in export volumes to 886,752 metric tonnes",
+     "url": "https://bulawayo24.com/index-id-news-sc-national-byo-261741.html",
+     "pageDate": "2026-02-05",
+     "publisher": "Bulawayo24"
+    }
+   ],
+   "conflicts": [
+    "Status left out: no dated page of 2025 or 2026 says whether the company works. Its own page speaks of seven wash plants \"today\" but bears no date (Copyright 2026). The USGS table marks \"Alluvial mines in the Great Dyke region\" with the note \"Inactive\", while the USGS text says that the company produced about 360,000 t there in 2024.",
+    "The miners' association lays the fall of early 2026 to \"the exhaustion of alluvial chrome deposits\" (SMM, 2026-08-26), the kind of ore this company works.",
+    "Size: a capacity of 42,000 t a month (the \"Our journey\" page of the company, read 2026-12), a monthly output of 42,000 t (its \"Alluvial chromite mining\" page, read 2026-12) or of 30,000 t (its \"Mining Smelting\" page, read 2026-12, https://www.africanchromefields.com/miningsmelting; African Mining Market, 2024-10-16, https://africanminingmarket.com/african-chrome-fields-sets-sights-on-global-chrome-dominance/20145/). The 360,000 t of USGS are 30,000 t a month.",
+    "Aim for 2030: 60,000 t a month, which is 720,000 t a year (the company, read 2026-12); 800,000 t a year (USGS, 2026-08; African Mining Market, 2024-10-16)."
+   ]
+  },
+  {
+   "id": "zimplats-ngezi-selous",
+   "name": "Zimplats: Ngezi mines and Selous smelter",
+   "type": "mine",
+   "commodities": [
+    "pgm",
+    "nickel",
+    "copper"
+   ],
+   "why": "The leading platinum metals producer of Zimbabwe; its matte, with 5,782 t of nickel in the year to June 2026, is part of the 0.034 Mt of nickel intermediates exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Zimplats Holdings (Impala Platinum 87%, other shareholders 13%)",
+     "year": 2026,
+     "quote": "The Company is 87% owned by Implats and 13% by independent shareholders.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "owners",
+     "value": "Zimbabwe Platinum Mines (Zimplats Holdings 90%, Zimplats Employee Share Ownership Trust 10%)",
+     "year": 2024,
+     "quote": "Zimbabwe Platinum Mines (Pvt.) ... Ltd. (Zimplats Holdings Ltd., 90%; ... Zimplats Employee ... Ownership Trust, 10%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 7.9,
+     "unit": "Mt/y",
+     "of": "ore milled, all concentrators together (Ngezi and Selous), as stated in November 2026",
+     "orig": "7.9Mt/annum",
+     "year": null,
+     "planned": false,
+     "quote": "Combined capacity at 7.9Mt/annum",
+     "url": "https://www.implats.co.za/pdf/presentations/2026/zimplats-site-visit-2026.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Zimplats, site visit slides (Impala Platinum Holdings)"
+    },
+    {
+     "field": "output",
+     "what": "ore milled",
+     "value": 8.05,
+     "unit": "Mt/y",
+     "of": "ore milled, whole operation, financial year",
+     "orig": "8 046 401 tonnes",
+     "year": "FY to June 2026",
+     "quote": "STATISTICS REVIEW FY2026 FY2025 FY2024 ... Ore milled (tonnes) 8 046 401 7 470 724 7 912 302",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 18.86,
+     "unit": "t/y",
+     "of": "platinum, palladium, rhodium, ruthenium, iridium and gold (6E) in final product, whole operation; 606,294 oz times 31.1035 g",
+     "orig": "606 294 oz",
+     "year": "FY to June 2026",
+     "quote": "STATISTICS REVIEW FY2026 FY2025 FY2024 ... 6E oz in final product 606 294 606 343 645 911",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5.78,
+     "unit": "kt/y",
+     "of": "nickel in matte, whole operation; nickel content, not the weight of the matte",
+     "orig": "5 782 tonnes",
+     "year": "FY to June 2026",
+     "quote": "Zimplats – key statistics FY2026 FY2025 ... Nickel in matte* (tonnes) 5 782 5 874",
+     "url": "https://www.implats-ir.co.za/results/2026/annual-results-2026/pdf/key-operating-statistics.pdf",
+     "pageDate": "2026",
+     "publisher": "Impala Platinum Holdings, key operating statistics FY2026",
+     "note": "pages of the results booklet for the year ended 30 June 2026, which print no day of publication"
+    },
+    {
+     "field": "opened",
+     "value": 2001,
+     "quote": "Our operations ... began in 2001",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Zimplats Mined volumes were stable ... Tonnes milled improved by 2% to 2.02 million tonnes ... 6E production in matte declined by 3% to 139 000 ounces — the scheduled 60-day furnace ring maintenance commenced in September",
+     "url": "https://www.implats.co.za/pdf/quarterly-production-reports/2026/Implats-1Q27-production-update.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Impala Platinum Holdings, production report for July to September 2026"
+    },
+    {
+     "field": "position",
+     "lat": -18.6658,
+     "lon": 30.3564,
+     "of": "the Ngezi mine",
+     "quote": "Coordinates: 18°39′57″S 30°21′23″E / 18.6658°S 30.3564°E",
+     "url": "https://en.wikipedia.org/wiki/Ngezi_mine",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The smelter at Selous is 80 km west-south-west of Harare and 77 km north of the Ngezi mines",
+     "quote": "Hartley Platinum Mine and SMC are located 80km west-south-west of Harare and 77km north of the ... Ngezi mines in the Darwendale sub-chamber",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "other",
+     "value": "Four underground mines, three concentrators at Ngezi, one more concentrator and the smelter at the Selous Metallurgical Complex (SMC)",
+     "quote": "operations span four underground mines, three concentrator plants at Ngezi, together with a further concentrator plant and ... smelting facilities at the Selous Metallurgical Complex (SMC)",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "other",
+     "value": "A new 38 MW furnace was completed in December 2024",
+     "quote": "installation of a 38MW furnace and ancillaries completed in December 2024 at a cost of US$383",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "other",
+     "value": "Matte and concentrate go to one customer, Impala Platinum",
+     "quote": "Matte and concentrate sold to our sole customer, Impala Platinum Limited, fell by 2% to 598 369 ounces (oz)",
+     "url": "https://announcements.asx.com.au/asxpdf/20260928/pdf/074m46sm6ymm7s.pdf",
+     "pageDate": "2026-09-25",
+     "publisher": "Zimplats Holdings, integrated annual report for the year to June 2026 (at the ASX)"
+    },
+    {
+     "field": "other",
+     "value": "From 8.0 Mt of ore the works make 235.2 kt of concentrate, 45.0 kt of furnace matte and 14.9 kt of converter matte (slide without a year, November 2026)",
+     "quote": "ORE CONCENTRATE FURNACE MATTE CONVERTER PGM FILTER CAKE PGMs MATTE 8.0Mt 235.2kt 45.0kt ... 14.9kt",
+     "url": "https://www.implats.co.za/pdf/presentations/2026/zimplats-site-visit-2026.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Zimplats, site visit slides (Impala Platinum Holdings)"
+    }
+   ],
+   "conflicts": [
+    "The USGS table marks \"Ngezi Mine\" with the note \"Inactive\" in the rows of cobalt, copper and nickel, but not in those of gold and the platinum metals, and its text calls Zimplats the leading producer in 2024: the mark is contradicted by the reports of the operator.",
+    "Mill capacity 7.9 Mt a year (site visit slides, 2026-11) and 8.05 Mt milled in the year to June 2026 (annual report, 2026-09-25): the plant ran above the stated capacity.",
+    "One concentrator is printed with 1.1 Mt a year on the slides (2026-11) and 1.2 Mt in the annual report (2026-09-25)."
+   ]
+  },
+  {
+   "id": "mimosa-platinum-mine",
+   "name": "Mimosa platinum mine",
+   "type": "mine",
+   "commodities": [
+    "pgm",
+    "nickel"
+   ],
+   "why": "The second platinum mine of the country with a nickel by-product (3,615 t of nickel in concentrate in the year to June 2026): part of the platinum metals and nickel that leave Zimbabwe, here as concentrate bought by Impala.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Mimosa (Impala Platinum 50%, Sibanye-Stillwater 50%)",
+     "year": 2026,
+     "quote": "Currently, Implats and Sibanye-Stillwater each own half of Mimosa",
+     "url": "https://www.mining-technology.com/news/implats-to-buy-sibanye-stillwaters-50-stake-mimosa/",
+     "pageDate": "2026-12-18",
+     "publisher": "Mining Technology"
+    },
+    {
+     "field": "capacity",
+     "value": 3.6,
+     "unit": "t/y",
+     "of": "platinum in concentrate, whole mine, estimated by USGS",
+     "orig": "3.6e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mimosa Mine Zvishavane, Midlands 3.6e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.44,
+     "unit": "t/y",
+     "of": "platinum, palladium, rhodium, ruthenium, iridium and gold (6E) in concentrate, whole mine; 239,100 oz times 31.1035 g",
+     "orig": "239.1 thousand oz",
+     "year": "FY to June 2026",
+     "quote": "Mimosa – key statistics FY2026 FY2025 ... 6E in concentrate (000oz) 239.1 253.9",
+     "url": "https://www.implats-ir.co.za/results/2026/annual-results-2026/pdf/key-operating-statistics.pdf",
+     "pageDate": "2026",
+     "publisher": "Impala Platinum Holdings, key operating statistics FY2026",
+     "note": "pages of the results booklet for the year ended 30 June 2026, which print no day of publication"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.62,
+     "unit": "kt/y",
+     "of": "nickel in concentrate, whole mine",
+     "orig": "3 615 tonnes",
+     "year": "FY to June 2026",
+     "quote": "Mimosa – key statistics FY2026 FY2025 ... Nickel in concentrate (tonnes) 3 615 3 650",
+     "url": "https://www.implats-ir.co.za/results/2026/annual-results-2026/pdf/key-operating-statistics.pdf",
+     "pageDate": "2026",
+     "publisher": "Impala Platinum Holdings, key operating statistics FY2026",
+     "note": "pages of the results booklet for the year ended 30 June 2026, which print no day of publication"
+    },
+    {
+     "field": "output",
+     "what": "ore milled",
+     "value": 2.87,
+     "unit": "Mt/y",
+     "of": "ore milled, whole mine",
+     "orig": "2 872 thousand t",
+     "year": "FY to June 2026",
+     "quote": "Mimosa – key statistics FY2026 FY2025 ... Tonnes milled (000t) 2 872 2 913",
+     "url": "https://www.implats-ir.co.za/results/2026/annual-results-2026/pdf/key-operating-statistics.pdf",
+     "pageDate": "2026",
+     "publisher": "Impala Platinum Holdings, key operating statistics FY2026",
+     "note": "pages of the results booklet for the year ended 30 June 2026, which print no day of publication"
+    },
+    {
+     "field": "opened",
+     "value": 1995,
+     "quote": "1995 – Current operations started @ 212tpd.",
+     "url": "https://en.wikipedia.org/wiki/Mimosa_mine",
+     "pageDate": "2026-08-13",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Operational performance at Mimosa was affected by intermittent power interruptions and scheduled concentrator maintenance early in the period. Tonnes milled declined by 6% to 698 000 tonnes",
+     "url": "https://www.implats.co.za/pdf/quarterly-production-reports/2026/Implats-1Q27-production-update.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Impala Platinum Holdings, production report for July to September 2026"
+    },
+    {
+     "field": "position",
+     "lat": -20.3179,
+     "lon": 29.8368,
+     "of": "the mine",
+     "quote": "Coordinates: 20°19′04″S 29°50′12″E / 20.3179°S 29.8368°E",
+     "url": "https://en.wikipedia.org/wiki/Mimosa_mine",
+     "pageDate": "2026-08-13",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "On 18 December 2026 Impala Platinum agreed to buy Sibanye-Stillwater's half for US$220 million; closing is expected in the second quarter of 2027",
+     "quote": "Implats will acquire the remaining 50% shareholding in Mimosa Investments Limited ... A cash consideration of US$220 million ... is expected to close in the second quarter of 2027",
+     "url": "http://www.profiledata.co.za/JSE_SENS_PDF/history/2026/12/18/SENS_20261218_S608655.pdf",
+     "pageDate": "2026-12-18",
+     "publisher": "Impala Platinum Holdings, announcement to the Johannesburg stock exchange"
+    },
+    {
+     "field": "other",
+     "value": "All of the mine's concentrate is bought by Impala Refining Services",
+     "quote": "All Mimosa’s concentrate production is purchased by Impala Refining Services for downstream processing and sale.",
+     "url": "http://www.profiledata.co.za/JSE_SENS_PDF/history/2026/12/18/SENS_20261218_S608655.pdf",
+     "pageDate": "2026-12-18",
+     "publisher": "Impala Platinum Holdings, announcement to the Johannesburg stock exchange"
+    }
+   ],
+   "conflicts": [
+    "Two pairs of coordinates on the same Wikipedia page (2026-08-13): 20.3179 S, 29.8368 E at the head and 20.3279 S, 29.8253 E in the box.",
+    "Start: \"1926 - 60oz extracted from oxides\" and \"1995 - Current operations started\" on the same page."
+   ]
+  },
+  {
+   "id": "hwange-colliery",
+   "name": "Hwange Colliery",
+   "type": "mine",
+   "commodities": [
+    "thermal-coal",
+    "met-coal"
+   ],
+   "why": "Coal mine of a state company at Hwange, where coke plants stand as well: Zimbabwe exported 0.39 Mt of coal and 0.89 Mt of coke in 2024 (customs data). Its own coke ovens stood idle from 2014 to July 2026, so the coke of 2024 came from other plants.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Hwange Colliery Company Limited, called state-owned; shares not printed",
+     "year": 2026,
+     "quote": "State-owned Hwange Colliery Company Limited (HCCL) has restarted metallurgical coke production for the first time in 12 years",
+     "url": "https://www.miningindex.co.zw/2026/07/27/hwange-revives-coke-production-after-12-year-shutdown-in-beneficiation-drive/",
+     "pageDate": "2026-07-27",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 15,
+     "unit": "Mt/y",
+     "of": "coal, all grades, \"up to\", as the company said in June 2026; basis not stated",
+     "orig": "up to 15 million tonnes",
+     "year": 2026,
+     "planned": false,
+     "quote": "now has the capacity to produce up to 15 million tonnes of coal annually",
+     "url": "https://www.miningindex.co.zw/2026/06/29/hwange-eyes-markets-after-production-boost/",
+     "pageDate": "2026-06-29",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7,
+     "unit": "Mt/y",
+     "of": "coal, yearly rate named by a minister in August 2025 (\"over\"), not the total of a closed year; basis not stated",
+     "orig": "over seven million metric tonnes",
+     "year": 2025,
+     "quote": "Hwange Colliery is now delivering over seven million metric tonnes annually",
+     "url": "https://bulawayo24.com/news/national/256072",
+     "pageDate": "2025-08-07",
+     "publisher": "Bulawayo24"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "State-owned Hwange Colliery Company Limited (HCCL) has restarted metallurgical coke production for the first time in 12 years",
+     "url": "https://www.miningindex.co.zw/2026/07/27/hwange-revives-coke-production-after-12-year-shutdown-in-beneficiation-drive/",
+     "pageDate": "2026-07-27",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "position",
+     "lat": -18.36472,
+     "lon": 26.5,
+     "of": "the town of Hwange, not the mine (the page on the colliery says that its mines are near the town)",
+     "quote": "Coordinates: 18°21′53″S 26°30′00″E / 18.36472°S 26.50000°E",
+     "url": "https://en.wikipedia.org/wiki/Hwange",
+     "pageDate": "2026-11-14",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The company dates from 1899",
+     "quote": "It was founded in 1899. Its mines are near Hwange",
+     "url": "https://en.wikipedia.org/wiki/Hwange_Colliery",
+     "pageDate": "2026-12-10",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Its coke ovens stood idle from 2014 to 2026",
+     "quote": "revives a strategic industrial asset that had remained idle since operations were suspended in 2014",
+     "url": "https://www.miningindex.co.zw/2026/07/27/hwange-revives-coke-production-after-12-year-shutdown-in-beneficiation-drive/",
+     "pageDate": "2026-07-27",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "Aim named in June 2025 for the coke ovens: more than 18,000 t a month",
+     "quote": "The move is expected to boost monthly coke production to over 18 000 tonnes",
+     "url": "https://www.miningindex.co.zw/2025/06/13/hwange-colliery-restarts-coke-oven-battery/",
+     "pageDate": "2025-06-13",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "The company expected about 7 million t of coal in its current financial year and 10 million t the next (June 2026)",
+     "quote": "The company expects to produce about seven million tonnes during the current financial year before increasing output to 10 million tonnes next year",
+     "url": "https://www.miningindex.co.zw/2026/06/29/hwange-eyes-markets-after-production-boost/",
+     "pageDate": "2026-06-29",
+     "publisher": "Mining Index Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "Another coke plant in Hwange, of Zhong Jin He Li Energy, makes about 250,000 t a year (May 2026)",
+     "quote": "Zhong Jin He Li Energy project in Hwange moves into Phase Two expansion ... The plant currently produces about 250,000 tonnes annually",
+     "url": "https://bulawayo24.com/index-id-news-sc-national-byo-264676.html",
+     "pageDate": "2026-05-12",
+     "publisher": "Bulawayo24"
+    },
+    {
+     "field": "other",
+     "value": "Zimbabwe exported 764,868 t of coke in January to September 2025, 15% more than a year before",
+     "quote": "with export volumes jumping 15% to 764,868 metric tonnes in the first nine months of 2025",
+     "url": "https://miningzimbabwe.com/zimbabwes-coke-exports-fuel-growth-with-15-volume-surge/",
+     "pageDate": "2025-11-17",
+     "publisher": "Mining Zimbabwe"
+    },
+    {
+     "field": "other",
+     "value": "Coal and coke exports of Zimbabwe in the first quarter of 2026: 491,318 t, on demand from the region, above all from South Africa",
+     "quote": "Coal and coke exports posted solid gains, reaching 491,318 metric tonnes valued at US$50.77 million, a 30% increase in volumes, driven mainly by sustained regional demand, particularly from South Africa.",
+     "url": "https://zimbabwenow.co.zw/articles/22596/mmcz-hits-us9838m-q1-sales-as-export-ban-drives-79-revenue-surge",
+     "pageDate": "2026-05-14",
+     "publisher": "Zimbabwe Now"
+    }
+   ],
+   "conflicts": [
+    "Coke: a page of June 2025 says that the battery was being restarted (Mining Index, 2025-06-13); pages of July 2026 say that production had only then begun again after 12 years (Mining Index, 2026-07-27).",
+    "The owners are not printed with their shares on any page read; the company was still under an administrator in June 2026 (Mining Index, 2026-06-29).",
+    "The coal exported in 2024 may come from other mines of the district as well: no page read gives the exports of this mine."
+   ]
+  },
+  {
+   "id": "blanket-gold-mine",
+   "name": "Blanket gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "Gold mine with an output of 2.4 t in 2025, the one with full figures on open pages; Zimbabwe exported 32.7 t of gold in 2024 (customs data), and the USGS table gives 20 t of yearly capacity to \"sites in various locations\".",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Blanket Mine (Caledonia Mining 64%, Zimbabwean shareholders 36%)",
+     "year": 2026,
+     "quote": "Ownership: 64% Caledonia Mining; 36% Zimbabwean shareholders",
+     "url": "https://www.caledoniamining.com/operations/blanket-gold-mine/",
+     "pageDate": "2026-10-20",
+     "publisher": "Caledonia Mining Corporation"
+    },
+    {
+     "field": "owners",
+     "value": "Blanket Mine (1983) (Pvt.) Ltd. (Caledonia Mining 64%, National Indigenisation and Economic Empowerment Fund 16%, Blanket Employee Trust Services 10%, Gwanda Community Share Ownership Trust 10%)",
+     "year": 2024,
+     "quote": "[Caledonia Mining Corp., 64%; ... National Indigenisation and ... Economic Empowerment Fund, ... 16%; Blanket Employee Trust ... Services (Pvt.) Ltd., 10%; Gwanda ... Community Share Ownership Trust, ... 10%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "capacity",
+     "value": 2,
+     "unit": "t/y",
+     "of": "gold content, whole mine, estimated by USGS",
+     "orig": "2e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Blanket Mine (1983) (Pvt.) Ltd. Blanket Mine Matabeleland South 2e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Zimbabwe"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.37,
+     "unit": "t/y",
+     "of": "gold, whole mine; 76,213 oz times 31.1035 g",
+     "orig": "76,213 oz",
+     "year": 2025,
+     "quote": "Blanket Mine (\"Blanket\") produced 76,213 ounces (\"oz\") of gold in FY 2025",
+     "url": "https://pdf.dfcfw.com/pdf/H22_AN202603231820699370_1.pdf",
+     "pageDate": "2026-03-23",
+     "publisher": "Caledonia Mining Corporation, results for 2025 (as filed, at Eastmoney)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.38,
+     "unit": "t/y",
+     "of": "gold, whole mine; 76,656 oz times 31.1035 g",
+     "orig": "76,656 oz",
+     "year": 2024,
+     "quote": "12-Months 12-Months Q4 2025 Q4 2024 %∆ 2025 2024 %∆ ... Gold production (oz) 17,367 19,841 -12.5% 76,213 76,656 -0.6%",
+     "url": "https://pdf.dfcfw.com/pdf/H22_AN202603231820699370_1.pdf",
+     "pageDate": "2026-03-23",
+     "publisher": "Caledonia Mining Corporation, results for 2025 (as filed, at Eastmoney)"
+    },
+    {
+     "field": "opened",
+     "value": 1904,
+     "quote": "Gold mining at Blanket began in approximately 1904.",
+     "url": "https://www.caledoniamining.com/operations/blanket-gold-mine/",
+     "pageDate": "2026-10-20",
+     "publisher": "Caledonia Mining Corporation"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "These issues have now been resolved and production has been normalised. ... Blanket Mine (\"Blanket\") produced 17,030 (Q3 2025: 19,106) ounces of gold (\"oz\") in Q3 2026",
+     "url": "https://www.valuethemarkets.com/news/press-releases/caledonia-mining-corporation-plc-abridged-and-unaudited-qua",
+     "pageDate": "2026-11-12",
+     "publisher": "Caledonia Mining Corporation, results for July to September 2026 (at ValueTheMarkets)"
+    },
+    {
+     "field": "position",
+     "lat": -20.8602167,
+     "lon": 28.9102222,
+     "of": "the mine and its village",
+     "quote": "20°51′36.78″S 28°54′36.80″E / 20.8602167°S 28.9102222°E",
+     "url": "https://en.wikipedia.org/wiki/Blanket_Mine",
+     "pageDate": "2026-06-15",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine is about 15 km north-west of Gwanda and 140 km south of Bulawayo",
+     "quote": "It is located about 15 km north-west of Gwanda and 140 km south of Bulawayo.",
+     "url": "https://en.wikipedia.org/wiki/Blanket_Mine",
+     "pageDate": "2026-06-15",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Output fell in July to September 2026 (17,030 oz after 19,106 oz) for want of compressed air; the aim for 2026 was cut to 69,000 to 72,500 oz (about 2.2 t)",
+     "quote": "gold production in the Quarter was adversely affected by compressed air shortages ... produced 17,030 (Q3 2025: 19,106) ounces of gold (\"oz\") in Q3 2026 ... Blanket production guidance was revised to 69,000-72,500 oz",
+     "url": "https://www.valuethemarkets.com/news/press-releases/caledonia-mining-corporation-plc-abridged-and-unaudited-qua",
+     "pageDate": "2026-11-12",
+     "publisher": "Caledonia Mining Corporation, results for July to September 2026 (at ValueTheMarkets)"
+    },
+    {
+     "field": "other",
+     "value": "Caledonia bought the mine from Kinross in 2006 and started it again in April 2009",
+     "quote": "Caledonia acquired the mine from Kinross in 2006 and restarted production in April 2009.",
+     "url": "https://www.caledoniamining.com/operations/blanket-gold-mine/",
+     "pageDate": "2026-10-20",
+     "publisher": "Caledonia Mining Corporation"
+    }
+   ],
+   "conflicts": [
+    "The USGS table gives larger gold capacities to Freda Rebecca (4 t a year, estimated) and to \"sites in various locations\" (20 t, estimated); no open page with dated figures was read for Freda Rebecca."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Sabi Star lithium mine (Max Mind, Shenzhen Chengxin Lithium)",
+   "why": "Limit of nine sites. Smaller than Arcadia and Bikita: about 300,000 t of concentrate a year (Yicai, 2026-02-26; USGS for 2024), 290,000 t (Mining Zimbabwe, 2026-04-14)."
+  },
+  {
+   "site": "Kamativi lithium mine (Sichuan Yahua)",
+   "why": "Limit of nine sites. The pages disagree on its size: 50,000 t of concentrate a year planned (USGS for 2024), 350,000 t (Yicai, 2026-02-26); a sulphate plant is under construction there (Reuters, 2026-08-25)."
+  },
+  {
+   "site": "Gwanda lithium mine (Tsingshan)",
+   "why": "Limit of nine sites; plant of 200,000 t of concentrate a year (USGS for 2024), 1,500 t of concentrate a day (Mining Zimbabwe, 2026-04-14)."
+  },
+  {
+   "site": "Unki platinum mine and smelter",
+   "why": "Limit of nine sites; third of the three platinum producers (USGS: 3.3 t of platinum a year, estimated, 2024)."
+  },
+  {
+   "site": "Freda Rebecca and How gold mines",
+   "why": "Only the USGS capacities were read (4 t and 1 t of gold a year, estimated, 2024); no dated page on output or status was found."
+  },
+  {
+   "site": "Manhize steel works (Dinson Iron and Steel)",
+   "why": "Limit of nine sites. Steel is not in the list of what the atlas shows for the country (146,314 t sold in 2025, Bulawayo24, 2026-02-05)."
+  },
+  {
+   "site": "Palm River ferrochrome complex, Beitbridge",
+   "why": "Limit of nine sites; first furnace in March 2025, still being built up in August 2026 (OPIS, 2026-05-04; SMM, 2026-08-11)."
+  },
+  {
+   "site": "Coke plants of Dinson Colliery and of Zhong Jin He Li, Hwange",
+   "why": "Limit of nine sites; the second is named under Hwange Colliery. A coke plant has no type of its own in the layer."
+  },
+  {
+   "site": "Hard rock chrome mines of the Great Dyke (ZIMASCO and others)",
+   "why": "No page read gives their own output; USGS has only capacities, most of them without the name of a mine (340,000 t for the southern and 230,000 t for the northern Great Dyke, 2024)."
+  },
+  {
+   "site": "Any port",
+   "why": "Zimbabwe is landlocked. The pages name the ports of Maputo (Mozambique) and Beira for ferrochrome, chrome and lithium."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://www.mining.com/web/chinas-huayou-reports-first-lithium-salt-exports-from-zimbabwe/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.miningweekly.com/article/zimbabwes-sole-lithium-salt-plant-unable-to-process-third-party-metal-official-says-2026-07-17",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://riotimesonline.com/zimbabwe-keeps-raw-mineral-export-ban-lithium-2027",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.scmp.com/news/china/diplomacy/article/3354484/will-zimbabwes-lithium-strategy-help-it-break-value-adding-game",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.plz.co.zw/",
+   "what": "HTTP 403 (operator of Arcadia)"
+  },
+  {
+   "url": "https://www.heraldonline.co.zw/zimasco-prioritises-furnace-optimisation-amid-market-volatility/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sundaymail.co.zw/zimasco-placed-under-corporate-rescue",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.chronicle.co.zw/?p=689569",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://zbcnews.co.zw/featured/dinson-colliery-eyes-expansion",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sundaynews.co.zw/new-hwange-coke-oven-nears-completion/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://fingaz.co.zw/2026/07/27/hccl-revives-coke-production-after-hiatus/amp/",
+   "what": "paywall, only the first lines are open"
+  },
+  {
+   "url": "https://dialogue.earth/en/business/can-zimbabwes-steel-ambitions-be-green-2/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.mimosa.co.zw/",
+   "what": "HTTP 403 (operator of Mimosa)"
+  },
+  {
+   "url": "https://www.lse.co.uk/rns/VALT/production-report-for-the-second-quarter-2026-qguem6p7bosau86.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://finviz.com/news/400733/caledonia-mining-corporation-blanket-mine-q3-production-update-and-revised-guidance-for-2026",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://global.morningstar.com/en-gb/news/alliance-news/1786353325411686000/caledonia-mining-profit-rises-hikes-cost-target-to-ramp-up-production",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.accessnewswire.com/viewarticle.aspx?id=1150516",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sec.gov/Archives/edgar/data/0000766011/000168316826008520/caledonia_ex9901.htm",
+   "what": "not asked: the site had refused another reader before"
+  },
+  {
+   "url": "https://www.gem.wiki/Hwange_Colliery",
+   "what": "not asked: the site had refused another reader before"
+  },
+  {
+   "url": "https://allafrica.com/stories/202509290084.html",
+   "what": "not asked: the site had refused another reader before"
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+[
+ {
+  "q": "TGO-1",
+  "answer": "The page never names Hahotoé or Kpogamé: its figures are for the whole of Togo. The table of mining output (page A13), column 'Togo, Phosphates de calcium', in tonnes, gives a PRODUCTION of 1,618,518 in 2025 (an estimate), 1,496,089 in 2024, 1,517,478 in 2023, 1,541,772 in 2022, 1,456,368 in 2021, 1,321,345 in 2020, 703,573 in 2019, 1,020,121 in 2018, 732,503 in 2017, 843,466 in 2016 and 1,150,194 in 2015. The same column gives VENTES (sales) of 1,496,089 in 2024, 1,451,792 in 2023 and 1,583,180 in 2022, and none for 2025. The text says that Togo's production rose by 8.2% in 2025.",
+  "value": 1618518,
+  "unit": "tonnes",
+  "year": 2025,
+  "of": "production of calcium phosphates of Togo as a whole, full year, estimate",
+  "quote": "2025 (*) 82 704 23 141 62 660 48 294 2 166 943 29 128 2 162 533 22 176 36 100 1 618 518 1 671 175 ... Sénégal (+9,9%) et au Togo (+8,2%).",
+  "pageDate": "2026-07",
+  "remark": "2025 is marked (*) 'Estimations'; the years to 2024 are not. In the row, the last cell but one is Togo's phosphates; the last one (1,671,175) is Togo's clinker, and 2,162,533 is Senegal's phosphates. The 3,781,051 tonnes of the text are Senegal and Togo together. The sales of 2024 are printed with exactly the same figure as the production of 2024. The page does not say if the tonnes are wet or dry, nor their grade."
+ },
+ {
+  "q": "TGO-2",
+  "answer": "The page names neither mine and makes no direct statement on their state. It says, in the present tense, that the extractive sector rests above all on phosphate, limestone and clinker, worked notably by the Société nouvelle des phosphates du Togo (SNPT) and Scan Togo, so phosphate mining is running, and that the extractive industries grew by 20.9% in the second quarter of 2026, after a fall of 0.8% a year earlier.",
+  "quote": "Les industries extractives ont progressé de 20,9 % au deuxième trimestre 2026, contre un recul de 0,8 % un an plus tôt. ... Le secteur extractif repose surtout sur le phosphate, le calcaire et le clinker, exploités notamment par la Société nouvelle des phosphates du Togo",
+  "pageDate": "2026-11-18",
+  "remark": "The 20.9% is for all the extractive industries (phosphate, limestone and clinker together) in the national accounts, not for phosphate alone, and it is a growth rate, not a tonnage. It speaks of the second quarter of 2026; the page is dated 18 November 2026."
+ },
+ {
+  "q": "TGO-3",
+  "answer": "By rail: SNPT carries the phosphates on a private railway line of 37 km between Ahatoé and the specialised maritime terminal of Kpémé, and the line is one of SNPT's own assets. In 2022 the line carried 3,502,856 tonnes, more than 90% of the country's rail freight; for 2023 the report says that no published official figure gives the volume carried.",
+  "value": 3502856,
+  "unit": "tonnes",
+  "year": 2022,
+  "of": "rail freight carried on the private line between Ahatoé and the terminal of Kpémé",
+  "quote": "ont été transportés sur la ligne privée entre Ahatoé et le terminal maritime spécialisé de Kpémé (37 km). Cette ligne est utilisée pour acheminer les phosphates par la SNPT.",
+  "pageDate": "2025-12-30",
+  "remark": "This passage writes 'Ahatoé' for Hahotoé and does not name Kpogamé. The 3,502,856 tonnes are rail freight, not production: the same report gives 1,541,772 tonnes of phosphate produced in 2022, and does not explain the difference. The page does not say if SNPT pays a fee for the use of the line. The report covers the year 2023."
+ },
+ {
+  "q": "TGO-4",
+  "answer": "The page describes two layers. The first, the 'couche meuble' (loose layer), worked since 1961, is now being exhausted. The second, the 'carbonatée' (carbonated) layer, estimated at about 2 billion gross tonnes, had not been worked until now because its chemistry is harder to treat. What has begun is the work to mine the carbonated phosphates in the prefectures of Vo and Zio, together with a programme to rehouse people, run by SNPT and the municipality of Vo 3.",
+  "value": 2,
+  "unit": "milliards de tonnes brutes (billion gross tonnes)",
+  "year": 2026,
+  "of": "estimated reserve of the second, carbonated layer",
+  "quote": "Mais cette couche est aujourd'hui en voie d'épuisement. ... une réserve estimée à environ 2 milliards de tonnes brutes, restée jusqu'ici inexploitée ... Le démarrage des travaux d'exploitation des phosphates carbonatés dans les préfectures de Vo et de Zio",
+  "pageDate": "2026-09-14",
+  "remark": "The page names the prefectures of Vo and Zio, not Hahotoé or Kpogamé. It speaks of the start of the works, gives no date for it, and does not say that carbonated ore is already being produced or sold. The tonnage left in the first layer is not given. 'Brutes' means gross tonnes of ore, not concentrate."
+ },
+ {
+  "q": "TGO-5",
+  "answer": "The page calls Kpémé the port of the Société Nouvelle des Phosphates du Togo (SNPT). It gives no share, and names no owner or operator beyond that wording. The report is of September 2022 and covers 2019 to 2022.",
+  "quote": "Le port de la Société Nouvelle des Phosphates du Togo (SNPT) est dédié au chargement du phosphate.",
+  "pageDate": "2022-09",
+  "remark": "'Le port de la SNPT' says whose port it is, without saying if SNPT owns or only runs it. The page does not say who holds SNPT."
+ },
+ {
+  "q": "TGO-6",
+  "answer": "Phosphate only, and loaded: the port is specialised in the export of phosphate and dedicated to loading it. The page gives no tonnage and no year for it, and names no cargo unloaded there.",
+  "quote": "spécialisé dans l’exportation du phosphate ... est dédié au chargement du phosphate.",
+  "pageDate": "2022-09",
+  "remark": "The page also spells the place 'PKEME'. The clinker it mentions is spilled along the ore berth of the port of Lomé, not at Kpémé."
+ },
+ {
+  "q": "TGO-7",
+  "answer": "In 1961: the page says that the wharf has been operational since 1961.",
+  "value": 1961,
+  "unit": "year",
+  "year": 1961,
+  "of": "the steel wharf of Kpémé, year since which it has been in operation",
+  "quote": "Operational since 1961, this 1,000 m-long steel wharf is an important installation for phosphate mining company SNPT",
+  "pageDate": "2017-12-28",
+  "remark": "The date is for the wharf; the page gives none for the processing plant next to it. The works of 24 months that were to start in January 2018 are a repair of the wharf, not its opening."
+ },
+ {
+  "q": "TGO-8",
+  "answer": "It is a steel wharf 1,000 m long, which the phosphate mining company SNPT uses to load the ore onto bulk carriers. The page adds that it is connected to the processing plant by a seawater pipe, and that its loading facilities have three docks on foundation piles, two feeders, connecting bridges and a pump barge.",
+  "value": 1000,
+  "unit": "m",
+  "year": 2017,
+  "of": "length of the steel wharf",
+  "quote": "this 1,000 m-long steel wharf is an important installation for phosphate mining company SNPT (Société Nouvelle des Phosphates du Togo), which uses it to load the ore onto bulk carriers.",
+  "pageDate": "2017-12-28",
+  "remark": "The page is the news of a contract to repair the wharf, with works of 24 months to start in January 2018; it does not say how they ended."
+ },
+ {
+  "q": "TGO-9",
+  "answer": "The largest ship handled at Kpémé was the Atlantic Sovereign, of 68,642 DWT and a draught of 12.7 m. Apart from that record, the page gives the limits of the loading pier: ships of at most 225 m overall length, 33 m beam and 11.9 m draught.",
+  "value": 68642,
+  "unit": "DWT",
+  "of": "deadweight of the largest vessel handled, the Atlantic Sovereign",
+  "quote": "The largest vessel handled here was the Atlantic Sovereign, measuring 68,642 DWT with a draught of 12.7 m. ... The loading pier can accommodate carriers with a maximum LOA of 225 m, 33 m beam and an 11.9 m draught.",
+  "pageDate": "2026-09-08",
+  "remark": "The two statements do not fit together as printed: the record ship's draught of 12.7 m is more than the 11.9 m given as the most the pier takes, and the page does not explain it. It gives no date for the call. A third set of limits (180 m long, 11.8 m draught) is for the 'tanker berth'. First published on 12 July 2022, changed on 8 September 2026."
+ },
+ {
+  "q": "TGO-10",
+  "answer": "Togo Invest Corporation, the state's investment holding company, has the whole of COMPEL: the Togolese government transferred its 100% stake to it in 2019. The page names no other operator than the company COMPEL itself.",
+  "value": 100,
+  "unit": "%",
+  "year": 2019,
+  "of": "stake in COMPEL transferred by the Togolese government to Togo Invest Corporation",
+  "quote": "In 2019, the Togolese government transferred its 100% stake in COMPEL to Togo Invest Corporation, alongside a 40% stake in the Société Togolaise de Stockage de Lomé and a 79.34% stake in Togo Oil Company.",
+  "pageDate": "2026-09-29",
+  "remark": "The date of the share is 2019; the article of September 2026 speaks of no change since. The 40% is another company, the Société Togolaise de Stockage de Lomé (STSL), and the 79.34% is Togo Oil Company. The page does not say who runs the depot day to day."
+ },
+ {
+  "q": "TGO-11",
+  "answer": "The existing operational storage capacity of the depot is about 244,000 cubic metres (September 2026). An expansion of 170,000 cubic metres is planned: its financing was approved on 24 September 2026. If it is fully commissioned, the depot would have more than 400,000 cubic metres, about 70% more than now.",
+  "value": 244000,
+  "unit": "cubic metres",
+  "year": 2026,
+  "of": "existing operational storage capacity for petroleum products of the whole COMPEL depot",
+  "quote": "The project will add 170,000 cubic metres to COMPEL’s existing operational storage capacity of about 244,000 cubic metres. If the additional capacity is fully commissioned, the complex would have more than 400,000 cubic metres of operational storage",
+  "pageDate": "2026-09-29",
+  "remark": "Installed: about 244,000. Planned and not built: 170,000 and the total of more than 400,000. The page gives no date for the completion of the works."
+ },
+ {
+  "q": "TGO-12",
+  "answer": "The depot lies in the industrial zone of Lomé, about 3.5 kilometres from the Port Autonome de Lomé.",
+  "value": 3.5,
+  "unit": "kilometres",
+  "year": 2026,
+  "of": "distance from the COMPEL depot to the Port Autonome de Lomé",
+  "quote": "COMPEL is located in Lomé’s industrial zone, about 3.5 kilometres from the Port Autonome de Lomé.",
+  "pageDate": "2026-09-29",
+  "remark": "The page adds that its infrastructure includes a petroleum terminal for ships of up to 250 metres and dedicated pipelines, and does not say at what distance from the depot the terminal is. No coordinates."
+ },
+ {
+  "q": "TGO-13",
+  "answer": "The tanks of the Société togolaise de stockage de Lomé (STSL) can hold about 244,400 m³ of petroleum products. It is the capacity in place, given in the present tense on 22 November 2026.",
+  "value": 244400,
+  "unit": "m³",
+  "year": 2026,
+  "of": "petroleum products that the tanks of STSL can hold",
+  "quote": "À leur arrivée, ils sont transférés dans les réservoirs de la STSL, qui peuvent contenir environ 244 400 m³ de produits pétroliers.",
+  "pageDate": "2026-11-22",
+  "remark": "The page speaks of STSL only and never names COMPEL. It says 'environ' (about) in the text and '244 400 m³ de capacité' without it under the picture. It mentions no extension."
+ },
+ {
+  "q": "TGO-14",
+  "answer": "It is running: the page of 22 November 2026 describes in the present tense how the imported fuels are moved on arrival into the tanks of STSL, which keeps them, delivers them to the distributors and also manages the security stocks. It reports no stop, reduction or building work.",
+  "quote": "À leur arrivée, ils sont transférés dans les réservoirs de la STSL ... La STSL gère aussi les stocks de sécurité pour le compte des distributeurs agréés.",
+  "pageDate": "2026-11-22",
+  "remark": "The page speaks of STSL and never names COMPEL. It is a general description of the activity: the only date is that of the page."
+ },
+ {
+  "q": "TGO-15",
+  "answer": "Togo's re-exports of petroleum products came to 73,574 million FCFA in 2024 (printed '73.574 millions'), 40.1% less than the 122,830 million of 2023. They were for the most part fuel supplied to aircraft and ships, and went mainly to France, Ghana, Mali, Nigeria, Burkina, Côte d'Ivoire and Gambia. By product, in millions of FCFA: jet fuel 46,497, gas oil 10,995, other products 14,079, petroleum bitumen 1,965, oil for two-stroke engines 38.",
+  "value": 73574,
+  "unit": "millions (franc CFA)",
+  "year": 2024,
+  "of": "value of the re-exports of petroleum products of Togo as a whole",
+  "quote": "Les réexportations de produits pétroliers se chiffrent à 73.574 millions en 2024, en régression de 40,1% par rapport aux 122.830 millions enregistrés en 2023. ... Pour l'essentiel de ces transactions, il s'agit d'avitaillement d'aéronefs et de navires.",
+  "pageDate": "2026-09",
+  "remark": "A value in money, not a volume: the page gives no tonnes or cubic metres. It is national and never names the depot, COMPEL or STSL. The point in 73.574 marks the thousands. The franc CFA is the currency of the whole document unless it says otherwise."
+ }
+]

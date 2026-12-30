@@ -1,0 +1,1425 @@
+{
+ "country": "CIV",
+ "sites": [
+  {
+   "id": "baleine-oil-field",
+   "name": "Baleine oil and gas field",
+   "type": "field",
+   "commodities": [
+    "crude-oil",
+    "natural-gas"
+   ],
+   "why": "The largest oil field of a country that exports nearly all its crude oil: half of the 16.2 million barrels produced in 2024, and over 57,000 barrels a day in September 2026; its gas is for the domestic market.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Eni 37.25%, Vitol 30%, Petroci 22.75%, Socar 10%",
+     "year": 2026,
+     "quote": "is now owned by Eni (37.25%), Vitol (30%), Socar (10%) and Petroci (22.75%).",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+     "pageDate": "2026-09-16",
+     "publisher": "Eni"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 57,
+     "unit": "kb/d",
+     "of": "crude oil, whole field (100%), phases 1 and 2; the rate stated in September 2026 (\"over\"), not a yearly average",
+     "orig": "over 57,000 barrels of oil per day",
+     "year": 2026,
+     "quote": "Currently, Baleine produces over 57,000 barrels of oil and more than 78 million cubic feet of gas per day from Phases 1 and 2.",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+     "pageDate": "2026-09-16",
+     "publisher": "Eni"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.81,
+     "unit": "bcm/y",
+     "of": "natural gas, whole field (100%), phases 1 and 2; the rate stated in September 2026 (\"more than\"), as a yearly pace: 78 million cubic feet a day x 365 x 0.0283168 m³",
+     "orig": "more than 78 million cubic feet of gas per day",
+     "year": 2026,
+     "quote": "Currently, Baleine produces over 57,000 barrels of oil and more than 78 million cubic feet of gas per day from Phases 1 and 2.",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+     "pageDate": "2026-09-16",
+     "publisher": "Eni"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 22.1,
+     "unit": "kb/d",
+     "of": "crude oil, blocks CI-101 and CI-802, whole field; barrels of the year divided by 366 days (phase 2 started only in December 2024)",
+     "orig": "8 096 517 barils",
+     "year": 2024,
+     "quote": "Production en barils de pétrole brut de 2015 à 2024 | CI-101 | CI-802 | 2 079 461 | 8 096 517",
+     "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+     "pageDate": "2025-11-13",
+     "publisher": "Portal of the Ivorian economy (government), source: ministry of mines, petroleum and energy, DGH yearbook"
+    },
+    {
+     "field": "capacity",
+     "value": 150,
+     "unit": "kb/d",
+     "of": "crude oil, whole field, once phase 3 is complete; investment decided on 25 May 2026",
+     "orig": "150,000 barrels per day",
+     "year": null,
+     "planned": true,
+     "quote": "The full-field Phase 3 development will increase oil production from 60,000 to 150,000 barrels per day and gas output from 80 to 200 million cubic feet per day.",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+     "pageDate": "2026-05-25",
+     "publisher": "Eni"
+    },
+    {
+     "field": "capacity",
+     "value": 2.07,
+     "unit": "bcm/y",
+     "of": "natural gas, whole field, once phase 3 is complete; 200 million cubic feet a day x 365 x 0.0283168 m³",
+     "orig": "200 million cubic feet per day",
+     "year": null,
+     "planned": true,
+     "quote": "The full-field Phase 3 development will increase oil production from 60,000 to 150,000 barrels per day and gas output from 80 to 200 million cubic feet per day.",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+     "pageDate": "2026-05-25",
+     "publisher": "Eni"
+    },
+    {
+     "field": "opened",
+     "value": 2023,
+     "quote": "mise en production du champ Baleine le 27 août 2023",
+     "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+     "pageDate": "2025-11-13",
+     "publisher": "Portal of the Ivorian economy (government), source: ministry of mines, petroleum and energy, DGH yearbook"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Currently, Baleine produces over 57,000 barrels of oil and more than 78 million cubic feet of gas per day from Phases 1 and 2.",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+     "pageDate": "2026-09-16",
+     "publisher": "Eni"
+    },
+    {
+     "field": "other",
+     "value": "Place: deep water, about 60 km off the coast; no page read prints the coordinates of the field.",
+     "quote": "The well was drilled about 60 kilometers off the coast, in about 1,200 meters of water depth",
+     "url": "https://www.eni.com/en-IT/media/press-release/2021/09/eni-announces-major-oil-discovery-block-ci-101.html",
+     "pageDate": "2021-09-01",
+     "publisher": "Eni"
+    },
+    {
+     "field": "other",
+     "value": "Eni operates the two blocks of the field, CI-101 and CI-802 (statement of 2023; the pages of 2026 do not name the operator).",
+     "quote": "The Baleine field lies in Ivorian deepwater blocks CI-101 and CI-802 which are operated by Eni Cote d’Ivoire",
+     "url": "https://www.offshore-technology.com/projects/baleine-field-cote-divoire/",
+     "pageDate": "2023-06-14",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "other",
+     "value": "All the gas goes to the domestic market.",
+     "quote": "All gas produced will be allocated to the domestic market",
+     "url": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+     "pageDate": "2026-05-25",
+     "publisher": "Eni"
+    },
+    {
+     "field": "other",
+     "value": "Phase 3 is due to start in 2028 and to reach 150,000 barrels a day from 2029.",
+     "quote": "le démarrage de l’exploitation est prévu en 2028. Cette phase devrait porter la production du champ Baleine à environ 150 000 barils/jour de pétrole brut et 170 millions de pieds cubes par jour de gaz naturel à partir de 2029",
+     "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+     "pageDate": "2025-11-13",
+     "publisher": "Portal of the Ivorian economy (government), source: ministry of mines, petroleum and energy, DGH yearbook"
+    },
+    {
+     "field": "other",
+     "value": "Phase 2 gave its first oil in December 2024.",
+     "quote": "First oïl de la phase 2 du champ Baleine supporté par huit (8) puits, en décembre 2024",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 99, Petroci Holding"
+    },
+    {
+     "field": "other",
+     "value": "Nearly all the crude oil of the country is exported: 94% in 2024.",
+     "quote": "La majeure partie de la production de pétrole brut est exportée. En 2024, les exportations représentent 94,23% de la production.",
+     "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+     "pageDate": "2025-11-13",
+     "publisher": "Portal of the Ivorian economy (government), source: ministry of mines, petroleum and energy, DGH yearbook"
+    }
+   ],
+   "conflicts": [
+    "Present output: 60,000 barrels a day (Eni, 2026-05-25) against over 57,000 (Eni, 2026-09-16).",
+    "Gas after phase 3: 200 million cubic feet a day (Eni, 2026-05-25) against 170 million from 2029 (government portal, 2025-11-13).",
+    "Place: block CI-101 about 50 km south of Abidjan and block CI-802 80 km south-west of Abidjan (Offshore Technology, 2023-06-14, https://www.offshore-technology.com/projects/baleine-field-cote-divoire/) against about 60 km off the coast (Eni, 2021-09-01)."
+   ]
+  },
+  {
+   "id": "baobab-oil-field",
+   "name": "Baobab oil field (block CI-40)",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The second oil field of the country: 5.7 million barrels in 2024, 35% of the crude oil; stopped in January 2025 while its production ship was rebuilt, and back in production since June 2026.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "CNR (Canadian Natural Resources) 57.6% (operator), Vaalco 27.4%, Petroci Holding 15%",
+     "year": 2026,
+     "quote": "CNR is operator of Baobab (57.6%) with partners VAALCO (27.4%) and Petroci Holding (15%).",
+     "url": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+     "pageDate": "2026-12-28",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 15.5,
+     "unit": "kb/d",
+     "of": "crude oil, block CI-40, whole field; barrels of the year divided by 366 days",
+     "orig": "5 684 736 barils",
+     "year": 2024,
+     "quote": "Production en barils de pétrole brut de 2015 à 2024 | CI-40 | 6 235 621 | 5 684 736",
+     "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+     "pageDate": "2025-11-13",
+     "publisher": "Portal of the Ivorian economy (government), source: ministry of mines, petroleum and energy, DGH yearbook"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 4.1,
+     "unit": "kb/d",
+     "of": "crude oil (379,000 barrels in 92 days), Vaalco's working interest only (27.4% of the block), average of the third quarter of 2026, not a year; no page found gives the whole field",
+     "orig": "4,121 BOEPD",
+     "year": 2026,
+     "quote": "WI PRODUCTION DATA | Côte d'Ivoire Crude oil (MBbl) | 379 | Côte d'Ivoire Average daily production volumes (BOEPD) | 4,121",
+     "url": "https://www.vaalco.com/investors/news-events/press-releases/detail/456/vaalco-energy-inc-announces-third-quarter-2026-results",
+     "pageDate": "2026-11-05",
+     "publisher": "Vaalco Energy, results of the third quarter of 2026"
+    },
+    {
+     "field": "capacity",
+     "value": 70,
+     "unit": "kb/d",
+     "of": "crude oil, processing capacity of the production ship Baobab Ivoirien as built, before its refurbishment of 2025 and 2026",
+     "orig": "70,000bpd",
+     "year": null,
+     "planned": false,
+     "quote": "The FPSO has a processing capacity of 70,000bpd of oil and 75 million cubic feet of natural gas.",
+     "url": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+     "pageDate": "2020-09-03",
+     "publisher": "Offshore Technology (first published 2013-01-22, modified 2020-09-03)"
+    },
+    {
+     "field": "opened",
+     "value": 2005,
+     "quote": "Production at Baobab was commenced in August 2005.",
+     "url": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+     "pageDate": "2020-09-03",
+     "publisher": "Offshore Technology (first published 2013-01-22, modified 2020-09-03)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "CNR completed and brought the P26 (Bailly) development well online at Baobab, with initial production of about 6,000 gross bo/d.",
+     "url": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+     "pageDate": "2026-12-28",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "position",
+     "lat": 4.9667,
+     "lon": -4.55,
+     "of": "the marine terminal of the field, that is the production ship Baobab Ivoirien",
+     "quote": "Baobab Marine Terminal, also known as Baobab Ivoirien MV10 | 4.9667°N, 4.5500°W",
+     "url": "https://aisvesseltracker.com/port/baobab_marine_terminal_ci_bao",
+     "pageDate": "read 2026-12",
+     "publisher": "Voyage Radar (AIS vessel tracker)"
+    },
+    {
+     "field": "other",
+     "value": "The production ship stopped in January 2025, spent nine months in a yard in Dubai and came back early in the second quarter of 2026.",
+     "quote": "In line with the project timeline, the FPSO at Baobab ceased hydrocarbon operations in January 2025; | Following a nine-month refurbishment in Dubai, the FPSO returned to Côte d’Ivoire in early Q2 2026",
+     "url": "https://www.energy-pedia.com/news/cote-divoire/vaalco-energy-announces-baobab-field-production-resumes-after-successful-fpso-refurbishment-204198",
+     "pageDate": "2026-06-09",
+     "publisher": "energy-pedia"
+    },
+    {
+     "field": "other",
+     "value": "Production resumed in June 2026 and the first cargo left in August 2026.",
+     "quote": "Production resumed from all producer wells in June 2026, and the first crude oil lifting was completed in August 2026.",
+     "url": "https://www.vaalco.com/investors/news-events/press-releases/detail/456/vaalco-energy-inc-announces-third-quarter-2026-results",
+     "pageDate": "2026-11-05",
+     "publisher": "Vaalco Energy, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "First well of a new drilling campaign on stream in December 2026, at about 6,000 barrels a day.",
+     "quote": "Production ramp-up and stabilization continues, with initial flow rate of approximately 6,000 gross barrels of oil per day",
+     "url": "https://www.vaalco.com/investors/news-events/press-releases/detail/458/vaalco-energy-inc-announces-positive-drilling-update-in-cte-divoire",
+     "pageDate": "2026-12-23",
+     "publisher": "Vaalco Energy"
+    },
+    {
+     "field": "other",
+     "value": "The licence of block CI-40 runs to 2038.",
+     "quote": "We have the CI-40 Block license extended through 2038",
+     "url": "https://www.offshore-mag.com/production/news/55383248/vaalco-energy-baobab-field-offshore-cote-divoire-back-in-production",
+     "pageDate": "2026-06-09",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 65 km south-west of Abidjan.",
+     "quote": "located about 65 km southwest of Abidjan",
+     "url": "https://www.offshore-mag.com/production/news/55383248/vaalco-energy-baobab-field-offshore-cote-divoire-back-in-production",
+     "pageDate": "2026-06-09",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 25 km off the coast, in 900 to 1,300 m of water.",
+     "quote": "Baobab lies in Block CI-40, located about 25km off the coast of Cote d’ Ivoire (Ivory Coast). Water depths at the location range from 900m (2,952.7ft) to 1,300m (4,265ft).",
+     "url": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+     "pageDate": "2020-09-03",
+     "publisher": "Offshore Technology (first published 2013-01-22, modified 2020-09-03)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "sir-abidjan-refinery",
+   "name": "SIR refinery, Abidjan (Vridi)",
+   "type": "refinery",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "Source of the country's refined product exports: 5.2 Mt of products sold in 2024, of which 42% abroad.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Ivoirienne de Raffinage (Petroci 45.74%, Sahara 27.33%, Sonangol 20%, Burkina Faso 5.39%, State of Côte d'Ivoire 1.54%)",
+     "year": null,
+     "quote": "Actionnariat | PETRO-CI (45,74%) | SONANGOL (20%) | SAHARA LMT (27,33%) | BURKINA-FASO (5,39%) | COTE D'IVOIRE (1,54%)",
+     "url": "https://www.sir.ci/societe/",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Ivoirienne de Raffinage (SIR)"
+    },
+    {
+     "field": "owners",
+     "value": "Société Ivoirienne de Raffinage (Petroci Holding 45.74%, Total Côte d'Ivoire 20.35%, Sonangol 20%, Sahara Energy 6.98%, Sonabhy 5.39%, State of Côte d'Ivoire 1.54%)",
+     "year": 2024,
+     "quote": "ETAT DE COTE D'IVOIRE 1,54 | PETROCI HOLDING 45,74 | TOTAL CI 20,35 | SONANGOL 20,00 | SAHARA ENERGY 6,98 | SONABHY 5,39",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 100, SIR"
+    },
+    {
+     "field": "capacity",
+     "value": 80,
+     "unit": "kb/d",
+     "of": "crude oil, per stream day, as a press page states it; it does not fit the 5.4 Mt treated in 2024 (see conflicts)",
+     "orig": "80,000 barrels per stream day",
+     "year": 2026,
+     "planned": false,
+     "quote": "Société Ivoirienne de Raffinage has been processing crude in Abidjan since 1962 and runs at 80,000 barrels per stream day.",
+     "url": "https://energy-news-network.com/?p=18177",
+     "pageDate": "2026-08-10",
+     "publisher": "Energy News Network"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5.11,
+     "unit": "Mt/y",
+     "of": "refined products, whole refinery",
+     "orig": "5 112 KT",
+     "year": 2024,
+     "quote": "la production affiche une hausse de 4%, passant de 4 906 KT en 2023 à 5 112 KT en 2024",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 100, SIR"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 5.4,
+     "unit": "Mt/y",
+     "of": "crude oil treated, whole refinery",
+     "orig": "5,4 millions tonnes",
+     "year": 2024,
+     "quote": "5,4 millions tonnes de pétrole brut traitées et +4,5% de hausse au niveau de la production (5,13 millions tonnes produits)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 100, SIR"
+    },
+    {
+     "field": "opened",
+     "value": 1965,
+     "quote": "De nouvelles unités installées après le démarrage de la première en 1965",
+     "url": "https://www.sir.ci/",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Ivoirienne de Raffinage (SIR)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "Société Ivoirienne de Raffinage has been processing crude in Abidjan since 1962 and runs at 80,000 barrels per stream day.",
+     "url": "https://energy-news-network.com/?p=18177",
+     "pageDate": "2026-08-10",
+     "publisher": "Energy News Network"
+    },
+    {
+     "field": "position",
+     "lat": 5.25983,
+     "lon": -3.994811,
+     "of": "the refinery; the table swaps the headings of latitude and longitude",
+     "quote": "La raffinerie | 5.259830 | -3.994811",
+     "url": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+     "pageDate": "2022-04-14",
+     "publisher": "SIR, environmental and social impact study of the diesel desulphurisation complex"
+    },
+    {
+     "field": "other",
+     "value": "58% of the 5.2 Mt sold in 2024 stayed in the country, so 42% was exported by land and by sea.",
+     "quote": "5,2 millions tonnes de produits commercialisées (en hausse de 8%) dont 58% sur le marché national | l'Export | terre (+4,1%) et l'Export Mer (+21,5%)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 100, SIR"
+    },
+    {
+     "field": "other",
+     "value": "Rate of use of the refinery: 74% in 2024, after 72.3% in 2023.",
+     "quote": "le taux d’utilisation de la raffinerie a enregistré une hausse de 1,7 point, passant de 72,3% en 2023 à 74% en 2024",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 100, SIR"
+    },
+    {
+     "field": "other",
+     "value": "In 2021 its website gave two distillation units of 75,000 barrels a day; the sentence does not say whether each or both together.",
+     "quote": "Équipée de deux (2) unités de distillation atmosphérique de 75 000 barils par jour et d'un hydrocraqueur de 18 000 barils par jour, la SIR traite aujourd'hui 3,8 millions de tonnes par an",
+     "url": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+     "pageDate": "2022-04-14",
+     "publisher": "SIR, environmental and social impact study of the diesel desulphurisation complex"
+    },
+    {
+     "field": "other",
+     "value": "The crude oil arrives through two offshore moorings, for cargoes of 80,000 t and 250,000 t.",
+     "quote": "Deux postes en mer pour des cargaisons respectivement de 80 000 et de 250 000 tonnes alimentent la raffinerie en brut.",
+     "url": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+     "pageDate": "2022-04-14",
+     "publisher": "SIR, environmental and social impact study of the diesel desulphurisation complex"
+    },
+    {
+     "field": "other",
+     "value": "A unit to take the sulphur out of diesel, 200 t an hour, is being prepared for 2030.",
+     "quote": "HDS prévoit de construire et mettre en service, d’ici 2030, une unité de désulfuration du gasoil d’une capacité de 200 t/h",
+     "url": "https://www.sir.ci/wp-content/uploads/2026/05/Rapport-AES-Tome-1-V4-19-05-2026-2007-VF.pdf",
+     "pageDate": "2026-05-18",
+     "publisher": "SIR, environmental and social audit of the desulphurisation project"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 80,000 barrels a day (Energy News Network, 2026-08-10); 76,300 (Oil & Gas Journal, 2019-01-14, https://www.ogj.com/refining-processing/refining/optimization/article/17278950/ivory-coast-secures-loan-to-support-refinery-revamp); two distillation units of 75,000, each or together not said (SIR study, 2022-04-14, from its website in March 2021). My arithmetic: the 5.4 Mt of crude treated in 2024 are about 108,000 barrels a day at 7.33 barrels a tonne, more than 76,300 or 80,000; with the rate of use of 74% on the same sheet they point to about 146,000, near to two units of 75,000 each.",
+    "Start: the first unit dates from 1965 (SIR's own site, read 2026-12), the company from 3 October 1962 (same page); Energy News Network writes that it has processed crude since 1962 (2026-08-10).",
+    "Owners: the State sheet for 2024 gives Total CI 20.35% and Sahara 6.98% (DGBF, October 2025); SIR's own page, undated, gives Sahara 27.33% and no Total (read 2026-12). 20.35 + 6.98 = 27.33.",
+    "Output of 2024: 5.13 Mt and 5,112 kt on the same sheet (DGBF, October 2025)."
+   ]
+  },
+  {
+   "id": "foungbesso-moyango-nickel-mines",
+   "name": "Foungbesso and Moyango nickel mines (Compagnie Minière du Bafing)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "All the nickel ore of the country came from this company in 2024: 1.48 Mt mined and 1.36 Mt exported unprocessed.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Compagnie Minière du Bafing (CMB): Polynickel West Africa Holding, a subsidiary of CoreX Holding, 70%; State of Côte d'Ivoire and SODEMI the rest",
+     "year": 2026,
+     "quote": "Polynickel détient une participation de 70 % dans CMB, le reste du capital social étant détenu par le gouvernement de la Côte d’Ivoire et par la société minière publique SODEMI.",
+     "url": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+     "pageDate": "2026-06-17",
+     "publisher": "European Bank for Reconstruction and Development, project summary"
+    },
+    {
+     "field": "owners",
+     "value": "State of Côte d'Ivoire 25% and SODEMI 5% (30% together) after a purchase approved on 3 June 2026",
+     "year": 2026,
+     "quote": "Through the acquisition of 1,500 shares worth CFA 3.5 billion, the State’s stake rises from 10% to 25%, while SODEMI maintains its 5% shareholding, bringing total public participation to 30%.",
+     "url": "https://incotedivoire.net/article/headlines/Council%20of%20Ministers:%20infrastructure,%20climate,%20mining%20and%20oil%20at%20the%20center%20of%20government%20decisions",
+     "pageDate": "2026-06",
+     "publisher": "incotedivoire.net, report on the Council of Ministers of 3 June 2026"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.48,
+     "unit": "Mt/y",
+     "of": "nickel ore, gross weight, whole company; wet or dry not stated",
+     "orig": "1,48 million de tonnes",
+     "year": 2024,
+     "quote": "1,48 million de tonnes de minerai de nickel extraites et 1,36 millions de tonnes de nickel exportées (-40% par rapport à 2023)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 71, CMB"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.36,
+     "unit": "Mt/y",
+     "of": "nickel ore, gross weight, whole company; wet or dry not stated",
+     "orig": "1,36 millions de tonnes",
+     "year": 2024,
+     "quote": "1,48 million de tonnes de minerai de nickel extraites et 1,36 millions de tonnes de nickel exportées (-40% par rapport à 2023)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 71, CMB"
+    },
+    {
+     "field": "opened",
+     "value": 2018,
+     "quote": "Les activités minières ont débuté en 2018 et portent sur deux mines à ciel ouvert relativement peu profondes, Foungbesso et Moyango",
+     "url": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+     "pageDate": "2026-06-17",
+     "publisher": "European Bank for Reconstruction and Development, project summary"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "CMB operates the largest DSO (“Direct Shipping Ore”) nickel project in Africa, including the Foungbesso and Moyango open-pit mines, with approximately 47 million WMT of high-quality nickel laterite deposits.",
+     "url": "https://mcbgroup.com/news/article/mcb-participates-in-a-usd180m-financing-to-corex-holding-",
+     "pageDate": "2026-06-29",
+     "publisher": "MCB Group"
+    },
+    {
+     "field": "position",
+     "lat": 7.95,
+     "lon": -7.667,
+     "of": "the town of Foungbesso (department of Touba), not the pit; no page read prints a point for the mine",
+     "quote": "7°57′N 7°40′W | 7.950°N 7.667°W",
+     "url": "https://en.wikipedia.org/wiki/Foungbesso",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia (English)"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes by truck over about 500 km to the port of San Pedro.",
+     "quote": "Ore from the mine is transported over a long distance (approximately 500 km) via third-party contractor trucks to the port of San Pedro for onward shipping and beneficiation.",
+     "url": "https://ewsdata.rightsindevelopment.org/projects/57074-compagnie-miniere-du-bafing-sa/",
+     "pageDate": "2026-06-24",
+     "publisher": "Early Warning System, copy of the EBRD project disclosure"
+    },
+    {
+     "field": "other",
+     "value": "In 2024 the nickel exports moved from the port of Abidjan to the port of San Pedro.",
+     "quote": "L’arrêt des exportations de nickel par le Port Autonome d’Abidjan au profit du Port Autonome de San-Pedro",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 71, CMB"
+    },
+    {
+     "field": "other",
+     "value": "The deposits hold about 47 Mt of ore, wet weight.",
+     "quote": "including the Foungbesso and Moyango open-pit mines, with approximately 47 million WMT of high-quality nickel laterite deposits",
+     "url": "https://mcbgroup.com/news/article/mcb-participates-in-a-usd180m-financing-to-corex-holding-",
+     "pageDate": "2026-06-29",
+     "publisher": "MCB Group"
+    },
+    {
+     "field": "other",
+     "value": "A third deposit, Viala, is not to be opened before 2033.",
+     "quote": "A third deposit within the mining permit, Viala, is situated northeast of the Moyango deposit and is expected to be developed no earlier than 2033.",
+     "url": "https://ewsdata.rightsindevelopment.org/projects/57074-compagnie-miniere-du-bafing-sa/",
+     "pageDate": "2026-06-24",
+     "publisher": "Early Warning System, copy of the EBRD project disclosure"
+    },
+    {
+     "field": "other",
+     "value": "It was the only nickel producer of the country in 2024, when output fell from 2.48 Mt to 1.48 Mt.",
+     "quote": "Nickel : 1,48 million de tonnes contre 2,48 millions de tonnes en 2023, produites uniquement par la CMB",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 67"
+    }
+   ],
+   "conflicts": [
+    "Output of 2023: 2.48 Mt in the overview against 2.598 Mt in the chart of the company sheet (both DGBF, October 2025).",
+    "Owners: State 10%, SODEMI 5%, IC Nickel 15%, CoreX Resources 70% in 2024 (DGBF, October 2025), before the State bought 15% more in June 2026.",
+    "Nickel contained in the ore: USGS estimates 37,000 t in 2023 and 22,000 t in 2024 (August 2026); no page gives the grade of the ore shipped."
+   ]
+  },
+  {
+   "id": "ity-gold-mine",
+   "name": "Ity gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The largest of the gold mines whose output of 2025 could be read: 9.9 t, after 10.7 t in 2024.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Endeavour Mining 85%, State of Côte d'Ivoire 10%, SODEMI 5%",
+     "year": 2026,
+     "quote": "Ownership | 85% Endeavour, 10% Government of Côte d’Ivoire, 5% SODEMI",
+     "url": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+     "pageDate": "read 2026-12",
+     "publisher": "Endeavour Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 9.91,
+     "unit": "t/y",
+     "of": "gold, whole mine (100%); ounces x 31.1035 g",
+     "orig": "318,659 oz",
+     "year": 2025,
+     "quote": "Operating data | 31 December | 2025 | 2024 | Gold produced | oz | 318,659 | 342,864",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 10.66,
+     "unit": "t/y",
+     "of": "gold, whole mine (100%); ounces x 31.1035 g",
+     "orig": "342,864 oz",
+     "year": 2024,
+     "quote": "Operating data | 31 December | 2025 | 2024 | Gold produced | oz | 318,659 | 342,864",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "capacity",
+     "value": 9,
+     "unit": "t/y",
+     "of": "gold contained, whole mine; below the output of 2024 and 2025 (see conflicts)",
+     "orig": "9 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Société des Mines d'Ity [Endeavour | Ity Mine | Montagnes Autonomous | 9 | t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Côte d'Ivoire chapter"
+    },
+    {
+     "field": "opened",
+     "value": 1991,
+     "of": "the mine; its present plant dates from 2019",
+     "quote": "The first gold pour occurred in 1991",
+     "url": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+     "pageDate": "read 2026-12",
+     "publisher": "Endeavour Mining"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "(All amounts in koz, on a 100% basis) | Ity | 70 | 79 | 77 | 218 | 245",
+     "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 6.8711,
+     "lon": -8.1083,
+     "of": "the deposits, printed as 06°52'16\" north and 08°06'30\" west",
+     "quote": "are centered on 06°52'16\" north latitude and 08°06'30\" west longitude",
+     "url": "https://minedocs.com/21/Endeavour-AIF-2020.pdf",
+     "pageDate": "2021-03-31",
+     "publisher": "Endeavour Mining, annual information form for 2020 (copy on minedocs.com)"
+    },
+    {
+     "field": "other",
+     "value": "Output of the first nine months: 218,000 ounces (6.8 t) in 2026 against 245,000 in 2025.",
+     "quote": "(All amounts in koz, on a 100% basis) | Ity | 70 | 79 | 77 | 218 | 245",
+     "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "The plant was built for 4 Mt of ore a year and raised by a quarter to 5 Mt before the end of 2019.",
+     "quote": "Following the commissioning of the 4.0Mtpa plant in April 2019, Endeavour launched optimization and de- | bottlenecking work to increase the plant capacity by 25% to 5.0Mtpa.",
+     "url": "https://minedocs.com/21/Endeavour-AIF-2020.pdf",
+     "pageDate": "2021-03-31",
+     "publisher": "Endeavour Mining, annual information form for 2020 (copy on minedocs.com)"
+    },
+    {
+     "field": "other",
+     "value": "The plant milled 7.36 Mt of ore in 2025.",
+     "quote": "Operating data | 31 December | 2025 | 2024 | Tonnes milled | kt | 7,357 | 7,122",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "other",
+     "value": "In the west of the country, prefecture of Zouan-Hounien, 480 km from Abidjan.",
+     "quote": "The Ity mine is located in western Côte d'Ivoire, 480 km west-northwest from Abidjan, in the prefecture of Zouan-Hounien.",
+     "url": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+     "pageDate": "read 2026-12",
+     "publisher": "Endeavour Mining"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 9 t of gold a year (USGS, August 2026, for 2024), below the output of 10.66 t in 2024 and 9.91 t in 2025 (Endeavour, March 2026).",
+    "Output of 2024: 342,864 ounces for the whole mine (Endeavour, March 2026); 226,336 ounces for Société des Mines d'Ity alone, one of the three companies of the complex (DGBF, October 2025)."
+   ]
+  },
+  {
+   "id": "yaoure-gold-mine",
+   "name": "Yaouré gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The second of the gold mines whose output of 2025 could be read: 7.0 t, after 7.5 t in 2024.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Perseus Mining 90%, State of Côte d'Ivoire 10%",
+     "year": 2024,
+     "quote": "ETAT DE COTE D’IVOIRE 10,00 | PERSEUS COTE D’IVOIRE LIMITED 90,00",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 78, Perseus Mining Yaouré"
+    },
+    {
+     "field": "owners",
+     "value": "Perseus Mining 90%",
+     "year": 2026,
+     "quote": "90% owned by Perseus",
+     "url": "https://perseusmining.com/yaoure-mine/",
+     "pageDate": "2026-08-26",
+     "publisher": "Perseus Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.05,
+     "unit": "t/y",
+     "of": "gold, whole mine, calendar year; ounces x 31.1035 g",
+     "orig": "226,532 ounces",
+     "year": 2025,
+     "quote": "For the calendar year 2025 (CY2025), Yaouré produced 226,532 ounces of gold",
+     "url": "https://perseusmining.com/wp-content/uploads/2026/01/03049898.pdf",
+     "pageDate": "2026-01-29",
+     "publisher": "Perseus Mining, report on the December 2025 quarter"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.45,
+     "unit": "t/y",
+     "of": "gold, whole mine; ounces x 31.1035 g",
+     "orig": "239 636 onces",
+     "year": 2024,
+     "quote": "6,87 millions de tonnes de minerai extraites pour 239 636 onces d’or produites",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 78, Perseus Mining Yaouré"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5.07,
+     "unit": "t/y",
+     "of": "gold recovered, whole mine, financial year; ounces x 31.1035 g; the last digit of 162,9281 on the page is the mark of a footnote; open pits 152,850 ounces, underground 10,078",
+     "orig": "162,928 ounces",
+     "year": "FY to June 2026",
+     "quote": "TOTAL GOLD RECOVERED (OUNCES) | 2026 FINANCIAL | Yaouré | 36,5661 | 38,9121 | 75,4781 | 162,9281",
+     "url": "https://announcements.asx.com.au/asxpdf/20260730/pdf/0726bb737bsmhn.pdf",
+     "pageDate": "2026-07-30",
+     "publisher": "Perseus Mining, report on the June 2026 quarter"
+    },
+    {
+     "field": "capacity",
+     "value": 10,
+     "unit": "t/y",
+     "of": "gold contained; one figure shared by the mines of Yaouré and Sissingué (both rows carry the mark C1)",
+     "orig": "10C1 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Perseus Mining Yaouré SA (Perseus | Yaoure Mine | 10C1 | Sissingue Mine | 10C1",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Côte d'Ivoire chapter"
+    },
+    {
+     "field": "opened",
+     "value": 2020,
+     "quote": "Yaouré Gold Mine, in central Côte d’Ivoire, poured first gold in December 2020",
+     "url": "https://perseusmining.com/yaoure-mine/",
+     "pageDate": "2026-08-26",
+     "publisher": "Perseus Mining"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "YAOURÉ GOLD MINE – SEPTEMBER QUARTER PERFORMANCE | 36.6koz",
+     "url": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+     "pageDate": "2026-10-27",
+     "publisher": "Perseus Mining, presentation of the September 2026 quarter"
+    },
+    {
+     "field": "position",
+     "lat": 7.0274,
+     "lon": -5.5279,
+     "of": "the north pond in the old open pits of Yaouré, a water sampling point of the impact study; printed as UTM 220719 E, 777535 N (zone 30N, as elsewhere in the study), converted by me",
+     "quote": "YNP | 220719 | 777535 | the north pond in the old open pits (YNP) | GPS Coordinates: 30N x=0220 205; y=0775 058",
+     "url": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+     "pageDate": "2018-04-05",
+     "publisher": "Perseus Yaoure SARL, environmental and social impact assessment, 2018 update"
+    },
+    {
+     "field": "other",
+     "value": "In the centre of the country, about 40 km north-west of Yamoussoukro and 25 km from Bouaflé.",
+     "quote": "The Project is approximately 40 km northwest of the political capital Yamoussoukro, 260 km northwest of the commercial capital Abidjan and 25 km from the regional capital Bouaflé.",
+     "url": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+     "pageDate": "2018-04-05",
+     "publisher": "Perseus Yaoure SARL, environmental and social impact assessment, 2018 update"
+    },
+    {
+     "field": "other",
+     "value": "Its underground mine, CMA, reached commercial production on 1 July 2026.",
+     "quote": "CMA Underground – Commercial production achieved on 1st | July 2026.",
+     "url": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+     "pageDate": "2026-10-27",
+     "publisher": "Perseus Mining, presentation of the September 2026 quarter"
+    },
+    {
+     "field": "other",
+     "value": "Output planned for the financial year to June 2027: 150,000 to 170,000 ounces (4.7 to 5.3 t).",
+     "quote": "FY27 guidance 150–170koz at an AISC of US$1,955–2,205/oz.",
+     "url": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+     "pageDate": "2026-10-27",
+     "publisher": "Perseus Mining, presentation of the September 2026 quarter"
+    },
+    {
+     "field": "other",
+     "value": "Villagers of Angovia and Allahou-Bazi held a strike from 4 to 6 April 2024 that destroyed vehicles and installations.",
+     "quote": "Importante grève communautaire du 04 au 06 Avril 2024 dans les villages de Angovia et Allahou-Bazi. Elle a eu, pour conséquences, la destruction de plusieurs véhicules et installations de PERSEUS",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 78, Perseus Mining Yaouré"
+    }
+   ],
+   "conflicts": [
+    "Distance from Yamoussoukro: about 40 km (impact study of 2018) against 35 km (https://miningdataonline.com/property/4497/Yaoure-Mine.aspx, read 2026-12)."
+   ]
+  },
+  {
+   "id": "lafigue-gold-mine",
+   "name": "Lafigué gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The third of the gold mines whose output of 2025 could be read: 5.8 t, in its first full year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Endeavour Mining 80%, State of Côte d'Ivoire 10%, SODEMI 10%",
+     "year": 2026,
+     "quote": "Ownership | 80% EDV; 10% Côte d’Ivoire; 10% SODEMI",
+     "url": "https://www.endeavourmining.com/our-portfolio/lafigue-mine/",
+     "pageDate": "read 2026-12",
+     "publisher": "Endeavour Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5.82,
+     "unit": "t/y",
+     "of": "gold, whole mine (100%); ounces x 31.1035 g",
+     "orig": "187,030 oz",
+     "year": 2025,
+     "quote": "Operating data | 31 December | 2025 | 2024 | Gold produced | oz | 187,030 | 95,660",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.98,
+     "unit": "t/y",
+     "of": "gold, whole mine (100%), from the end of June 2024 only; ounces x 31.1035 g",
+     "orig": "95,660 oz",
+     "year": 2024,
+     "quote": "Operating data | 31 December | 2025 | 2024 | Gold produced | oz | 187,030 | 95,660",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "opened",
+     "value": 2024,
+     "quote": "the first gold pour from the Lafigué mine in Côte d’Ivoire was achieved on 28 June 2024",
+     "url": "https://www.endeavourmining.com/news-and-media/news/endeavour-achieves-first-gold-pour-at-lafigue-mine-in-cote-divoire/",
+     "pageDate": "2024-07-02",
+     "publisher": "Endeavour Mining"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "(All amounts in koz, on a 100% basis) | Lafigué | 51 | 52 | 38 | 158 | 135",
+     "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 8.2755,
+     "lon": -4.6422,
+     "of": "the project site, noise measuring point of the impact study; printed as UTM zone 30 P, 319136 E, 915127 N, converted by me",
+     "quote": "Co-ordinates (P30 UTM) | Project Site | 319136 mE/915127 mN",
+     "url": "https://minedocs.com/19/Lafigu%C3%A9-Fetekro-FS-06012022.pdf",
+     "pageDate": "2022-11-30",
+     "publisher": "Endeavour Mining, definitive feasibility study of Lafigué, NI 43-101 (copy on minedocs.com)"
+    },
+    {
+     "field": "other",
+     "value": "The plant was designed for 4 Mt of ore a year.",
+     "quote": "The Lafigué mine is expected to achieve commercial production and ramp up to its nameplate capacity of 4.0Mtpa in Q3-2024.",
+     "url": "https://www.endeavourmining.com/news-and-media/news/endeavour-achieves-first-gold-pour-at-lafigue-mine-in-cote-divoire/",
+     "pageDate": "2024-07-02",
+     "publisher": "Endeavour Mining"
+    },
+    {
+     "field": "other",
+     "value": "Output of the first nine months: 158,000 ounces (4.9 t) in 2026 against 135,000 in 2025.",
+     "quote": "(All amounts in koz, on a 100% basis) | Lafigué | 51 | 52 | 38 | 158 | 135",
+     "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "In the centre-north of the country, about 330 km north of Abidjan.",
+     "quote": "Located approximately 330km north of Abidjan",
+     "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+     "pageDate": "2026-03",
+     "publisher": "Endeavour Mining, annual report 2025, p. 26"
+    },
+    {
+     "field": "other",
+     "value": "The licence area lies about 18 km west-south-west of the town of Dabakala, at its nearest corner.",
+     "quote": "The northwest corner of PR 329 lies approximately 18 km west-southwest of Dabakala, and PE 58 lies within the boundary perimeter of PR 329",
+     "url": "https://minedocs.com/19/Lafigu%C3%A9-Fetekro-FS-06012022.pdf",
+     "pageDate": "2022-11-30",
+     "publisher": "Endeavour Mining, definitive feasibility study of Lafigué, NI 43-101 (copy on minedocs.com)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "lauzoua-manganese-mine",
+   "name": "Lauzoua manganese mine (Compagnie Minière du Littoral)",
+   "type": "mine",
+   "commodities": [
+    "manganese"
+   ],
+   "why": "The largest of the manganese mines: 57% of the 838,000 t of ore mined in the country in 2024, and 506,000 t exported.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Compagnie Minière du Littoral (CML): SODEMI 51%, CGM 39%, State of Côte d'Ivoire 10%",
+     "year": 2024,
+     "quote": "Participation Financière Publique : 61% (dont 51% d’actionnariat indirect via SODEMI) | ETAT DE COTE D’IVOIRE 10,00 | SODEMI 51,00 | CGM 39,00",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 72, CML",
+     "of": "the 39,00 is read on the page itself: a copy of the text of the PDF drops these digits"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 474,
+     "unit": "kt/y",
+     "of": "manganese ore, gross weight, whole mine",
+     "orig": "473 845 tonnes",
+     "year": 2024,
+     "quote": "473 845 tonnes de minerai produites (-8% par rapport à 2023)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 72, CML"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 506,
+     "unit": "kt/y",
+     "of": "manganese ore, gross weight, whole company (with ore from the stocks)",
+     "orig": "506 408 tonnes",
+     "year": 2024,
+     "quote": "506 408 tonnes de manganèse exportées (+23% par rapport à 2023)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 72, CML"
+    },
+    {
+     "field": "capacity",
+     "value": 300,
+     "unit": "kt/y",
+     "of": "manganese contained, by the heading of the table (\"Manganese, mine, ore, Mn content\"), not the weight of the ore; the text of the chapter gives the same figure without saying which",
+     "orig": "300,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Manganese, mine, | ore, Mn content | Compagnie Minière du Littoral | Lauzoua-Mokta Mine | 300,000 | production capacity of 300,000 metric tons per year (t/yr).",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Côte d'Ivoire chapter"
+    },
+    {
+     "field": "capacity",
+     "value": 1,
+     "unit": "Mt/y",
+     "of": "manganese ore, gross weight; output expected \"from the year 2025\" after the works then under way",
+     "orig": "1 million tons",
+     "year": 2025,
+     "planned": true,
+     "quote": "The operations to strengthen and modernize production tools currently underway should result in increasing annual production to 1 million tons from the year 2025.",
+     "url": "https://www.manganese.org/en/news/compagnie-miniere-du-littoral-cml-just-joined-imni",
+     "pageDate": "2024-10-15",
+     "publisher": "International Manganese Institute"
+    },
+    {
+     "field": "opened",
+     "value": 2012,
+     "of": "mining by the present company",
+     "quote": "Depuis 2012, la CML exploite la mine de manganèse de Lauzoua",
+     "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+     "pageDate": "2025-01-10",
+     "publisher": "Koaci"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-01",
+     "quote": "Depuis 2012, la CML exploite la mine de manganèse de Lauzoua",
+     "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+     "pageDate": "2025-01-10",
+     "publisher": "Koaci"
+    },
+    {
+     "field": "position",
+     "lat": 5.2,
+     "lon": -5.317,
+     "of": "the town of Lauzoua, not the pit",
+     "quote": "5°12′N 5°19′W | 5.200°N 5.317°W",
+     "url": "https://en.wikipedia.org/wiki/Lauzoua",
+     "pageDate": "2026-10-10",
+     "publisher": "Wikipedia (English)"
+    },
+    {
+     "field": "other",
+     "value": "Trucks take the ore to the port of San Pedro or to that of Abidjan.",
+     "quote": "Acquisition de 15 camions de transport pour | l’acheminement du minerai de la mine au port de San | Pédro ou d’Abidjan",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 72, CML"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies 187 km from the port of San Pedro and 200 km from the port of Abidjan.",
+     "quote": "à 200 km du port d’Abidjan et à 187 km du port de San Pedro",
+     "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+     "pageDate": "2025-01-10",
+     "publisher": "Koaci"
+    },
+    {
+     "field": "other",
+     "value": "The first of its production lines has been stopped since the end of December 2024; a fourth was due in the third quarter of 2025.",
+     "quote": "réceptionner au 3ème trimestre 2025, la 4ème ligne de production ... la 1ère | ligne de production, en arrêt depuis fin décembre 2024",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 72, CML"
+    },
+    {
+     "field": "other",
+     "value": "The ore holds about 36% manganese.",
+     "quote": "Its annual production is estimated at 700,000 tons of manganese ore with an average content of 36% Mn.",
+     "url": "https://www.manganese.org/en/compagnie-miniere-du-littoral-cml",
+     "pageDate": "read 2026-12",
+     "publisher": "International Manganese Institute"
+    },
+    {
+     "field": "other",
+     "value": "It gave 57% of the manganese ore of the country in 2024.",
+     "quote": "Manganèse : 837 639 tonnes contre 1,175 million de tonnes en 2023, portée principalement par la société CML (57% de part de marché)",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 67"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 300,000 t a year, headed as manganese contained (USGS, August 2026, for 2024), against an annual production estimated at 700,000 t of ore (International Manganese Institute, 2024-10-15) and 473,845 t of ore mined in 2024 (DGBF, October 2025).",
+    "The last 10% of the company: the State (DGBF, October 2025; Koaci, 2025-01-10, which gives 61% to the State in all) against private investors (USGS, August 2026, which names the holder of the 39% China National Geological and Mining Corp.).",
+    "Manganese ore of the whole country in 2024: 837,639 t (DGBF, October 2025), 856,000 t (USGS, August 2026), 360,000 t (trade.gov, 2026-01-13, https://www.trade.gov/market-intelligence/cote-divoire-mining-and-critical-minerals-market-growth); the last may be metal contained, which USGS puts at 343,000 t."
+   ]
+  },
+  {
+   "id": "port-of-san-pedro",
+   "name": "Port of San Pedro",
+   "type": "port",
+   "commodities": [
+    "cocoa",
+    "coffee",
+    "nickel",
+    "manganese",
+    "palm-oil",
+    "cotton",
+    "lithium",
+    "iron-ore"
+   ],
+   "why": "The second port of the country and, by its own account, the first in the world for the export of cocoa: 7.8 Mt of traffic in 2025, with 0.73 Mt of coffee and cocoa and 1.55 Mt of ores shipped out.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port Autonome de San Pedro, 100% State of Côte d'Ivoire",
+     "year": 2024,
+     "quote": "Participation Financière Publique : 100% | ETAT DE COTE D'IVOIRE 100,00",
+     "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Côte d'Ivoire, Direction Générale du Budget et des Finances, companies of the State portfolio in 2024 (annex 9 to the 2026 budget bill), p. 137, Port Autonome de San Pedro"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "coffee",
+      "cocoa",
+      "palm-oil",
+      "cotton"
+     ],
+     "quote": "EXPORTATIONS (en tonne) | Café / Cacao | 732 665 | Palme et Dérivés | 94 707 | Coton fibre | 60 177 | Minerais | 1 548 637",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "cocoa",
+      "nickel",
+      "manganese"
+     ],
+     "quote": "Nous sommes le premier port mondial d’exportation de cacao ... nous avons commencé de nouveaux trafics comme le nickel, le manganèse, les produits cimentiers, etc.",
+     "url": "https://news.abidjan.net/articles/747526/port-autonome-de-san-pedro-le-terminal-industriel-polyvalent-renforce-loffre-de-services",
+     "pageDate": "2026-04-14",
+     "publisher": "Abidjan.net, text of the government information centre (CICG)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "lithium",
+      "nickel",
+      "manganese",
+      "iron-ore"
+     ],
+     "quote": "introducing Lithium Spodumene exports alongside established mineral commodities such as Nickel, Manganese, and Iron Ore",
+     "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+     "pageDate": "2026-03-19",
+     "publisher": "Dry Cargo International"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 7.77,
+     "unit": "Mt/y",
+     "of": "all goods, in and out, with transit and transhipment",
+     "orig": "7 768 858 t",
+     "year": 2025,
+     "quote": "TOTAL MARCHANDISES (en tonne) | 6 114 810 | 6 241 503 | 7 023 763 | 7 401 713 | 7 768 858",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 7.4,
+     "unit": "Mt/y",
+     "of": "all goods, in and out, with transit and transhipment",
+     "orig": "7 401 713 t",
+     "year": 2024,
+     "quote": "TOTAL MARCHANDISES (en tonne) | 6 114 810 | 6 241 503 | 7 023 763 | 7 401 713 | 7 768 858",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.733,
+     "unit": "Mt/y",
+     "of": "coffee and cocoa together (beans or products not stated), national exports without transit",
+     "orig": "732 665 t",
+     "year": 2025,
+     "quote": "EXPORTATIONS (en tonne) | Café / Cacao | 1 141 635 | 1 094 720 | 1 015 422 | 818 075 | 732 665",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.549,
+     "unit": "Mt/y",
+     "of": "ores of all kinds; the table does not split nickel and manganese",
+     "orig": "1 548 637 t",
+     "year": 2025,
+     "quote": "EXPORTATIONS (en tonne) | Minerais | 1 298 473 | 1 837 895 | 2 090 797 | 1 855 971 | 1 548 637",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 6,
+     "unit": "Mt/y",
+     "of": "bulk terminal TIPSP only (ores, clinker, fertiliser), not the whole port",
+     "orig": "6mtpa",
+     "year": 2026,
+     "planned": false,
+     "quote": "TIPSP has ambitious expansion plan to double its capacity from 6mtpa (million metric tonnes per annum) to 12mtpa",
+     "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+     "pageDate": "2026-03-19",
+     "publisher": "Dry Cargo International"
+    },
+    {
+     "field": "capacity",
+     "value": 12,
+     "unit": "Mt/y",
+     "of": "bulk terminal TIPSP only, after a second berth; no date",
+     "orig": "12mtpa",
+     "year": null,
+     "planned": true,
+     "quote": "TIPSP has ambitious expansion plan to double its capacity from 6mtpa (million metric tonnes per annum) to 12mtpa",
+     "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+     "pageDate": "2026-03-19",
+     "publisher": "Dry Cargo International"
+    },
+    {
+     "field": "opened",
+     "value": 1972,
+     "of": "the page writes \"from 1972 to 2010\" over \"from its creation to 2010\"; it prints no opening date as such",
+     "quote": "De 1972 à 2010 : 40 ans de stagnation | De sa création jusqu'en 2010, le trafic global annuel moyen réalisé au port de San Pedro a oscillé autour de 1,2 million de tonnes",
+     "url": "https://sanpedro-portci.com/",
+     "pageDate": "read 2026-12",
+     "publisher": "Port Autonome de San Pedro"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-05",
+     "quote": "TRAFIC GLOBAL MARCHANDISES | 635 920 | 567 739 | 910 666 | 727 598 | 721 598 | 2 787 611 | 3 563 521 | 775 910 | 28%",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/TRAFIC-DU-PORT-AUTONOME-DE-SAN-PEDRO-FIN-MAI-2026.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, traffic of January to May 2026"
+    },
+    {
+     "field": "position",
+     "lat": 4.743,
+     "lon": -6.615,
+     "of": "the port (point of a port directory)",
+     "quote": "Latitude: 4.743 | Longitude: -6.615",
+     "url": "https://ports.marinelink.com/ports/port/san-pedro-cispy",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink ports directory"
+    },
+    {
+     "field": "other",
+     "value": "Second port of the country after Abidjan.",
+     "quote": "San Pedro is the second-largest port in Côte d’Ivoire, following the Port of Abidjan.",
+     "url": "https://ports.marinelink.com/ports/port/san-pedro-cispy",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink ports directory"
+    },
+    {
+     "field": "other",
+     "value": "The iron ore comes in transit from Mali and Guinea; no page gives its tonnage, nor that of lithium.",
+     "quote": "Iron ore transit (Mali & Guinea): TIPSP enables San Pedro to function as a regional bulk export corridor.",
+     "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+     "pageDate": "2026-03-19",
+     "publisher": "Dry Cargo International"
+    },
+    {
+     "field": "other",
+     "value": "January to May 2026 against the same months of 2025: coffee and cocoa up 30% to 495,309 t, ores down 34% to 539,887 t.",
+     "quote": "Café / Cacao | 380 725 | 495 309 | 30% | Minerais | 823 409 | 539 887 | -34%",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/TRAFIC-DU-PORT-AUTONOME-DE-SAN-PEDRO-FIN-MAI-2026.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, traffic of January to May 2026"
+    },
+    {
+     "field": "other",
+     "value": "Clinker and other cement products come in here: 776,066 t in 2025.",
+     "quote": "IMPORTATIONS (en tonne) | Produits Cimentiers | 786 636 | 589 271 | 545 867 | 651 283 | 776 066",
+     "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Port Autonome de San Pedro, statistics 2021 to 2025"
+    },
+    {
+     "field": "other",
+     "value": "A ship of 89,521 t of nickel ore for CMB and a ship of 71,000 t of manganese ore for CML were loaded in February 2024, both records.",
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://www.financialafrik.com/2024/03/12/le-terminal-industriel-polyvalent-de-san-pedro-tipsp-un-mois-de-fevrier-exceptionnel-avec-des-records-de-chargement-pour-le-nickel-et-le-manganese",
+     "pageDate": "2024-03-12",
+     "publisher": "Financial Afrik"
+    },
+    {
+     "field": "other",
+     "value": "The bulk terminal, open since 2022, has a berth of 270 m for ships drawing 14 m and handled about 3.3 Mt in 2025.",
+     "quote": "handling approximately 3.3mt (million [metric] tonnes) of cargo in 2025 ... featuring a 270-metre quay with a 14-metre vessel draft",
+     "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+     "pageDate": "2026-03-19",
+     "publisher": "Dry Cargo International"
+    },
+    {
+     "field": "other",
+     "value": "The older berths take ships drawing 9 to 12 m; the channel is dredged to 13.5 m.",
+     "quote": "Chenal d’accès dragué à -13,5 m, long de 650 m et large de 150 m | 9 à 12 m de tirant d’eau à quai",
+     "url": "https://sanpedro-portci.com/infrastructures-portuaires/",
+     "pageDate": "read 2026-12",
+     "publisher": "Port Autonome de San Pedro"
+    }
+   ],
+   "conflicts": [
+    "Storage at the bulk terminal: about 250,000 t (government information centre, 2026-04-14) against 600,000 t (Dry Cargo International, 2026-03-19).",
+    "Position: the MarineLink directory prints 4.743, -6.615 at the top of its page and 4° 44.5' N, 6° 38.0' W in the text; MagicPort gives the first point (https://magicport.ai/ports/ivory-coast/san-pedro-port-cispy, read 2026-12)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Port of Abidjan",
+   "why": "Already on the map; not researched, as asked."
+  },
+  {
+   "site": "Espoir oil field (block CI-26)",
+   "why": "Small: 1,627,074 barrels in 2024, 4.4 kb/d (government portal, 2025-11-13). CNR handed the field to Petroci Holding on 24 July 2026 (https://www.financialafrik.com/en/2026/07/28/ivory-coast-petroci-holding-takes-control-of-the-espoir-field/); a decree of 25 November 2026 lets Petroci run it for the State for two years (https://beninwebtv.bj/en/ivory-coast-petroci-receives-a-two-year-mandate-to-exploit-the-espoir-field/). Point printed: 5.004, -4.465 (https://ports.marinelink.com/oilrigs/rig/espoir). The tenth site if one is wanted."
+  },
+  {
+   "site": "Sipilou nickel deposit (Nickel de l'Ouest)",
+   "why": "Not producing: in 2024 all the nickel ore came from CMB (DGBF, October 2025, p. 67)."
+  },
+  {
+   "site": "Séguéla gold mine (Fortuna)",
+   "why": "137,781 ounces in 2024 (DGBF, October 2025, p. 80), below the three mines kept; the site of the company refuses readers, so its output of 2025 was not read."
+  },
+  {
+   "site": "Tongon gold mine",
+   "why": "118,000 ounces for the whole mine in 2025, up to its sale by Barrick to the Atlantic Group on 1 December 2025 (https://s25.q4cdn.com/322814910/files/doc_financial/quarterly_results/2025/q4/Barrick_Q4_2025_Mine_Stats.pdf), below the three mines kept."
+  },
+  {
+   "site": "Abujar gold mine (Zhaojin Mining)",
+   "why": "The annual report of 2025 of its owner gives the reserves but no output for the mine, so it could not be ranked."
+  },
+  {
+   "site": "Agbaou, Bonikro and Sissingué gold mines",
+   "why": "Smaller: USGS gives Agbaou and Bonikro a capacity of 3 t a year each (August 2026)."
+  },
+  {
+   "site": "Bondoukou manganese mine",
+   "why": "107,459 t mined and 100,995 t exported in 2024 (DGBF, October 2025, p. 70), a fifth of Lauzoua; Navodaya Trading DMCC 89.996%, State 10%."
+  },
+  {
+   "site": "Lagnonkaha manganese mine (Shiloh, Korhogo)",
+   "why": "197,000 t mined and 315,581 t exported in 2024 (DGBF, October 2025, p. 86); second manganese mine of the country, left out for want of room."
+  },
+  {
+   "site": "Kaniasso manganese mine (Odienné)",
+   "why": "54,729 t mined and 51,392 t exported in 2024 (DGBF, October 2025, p. 75)."
+  },
+  {
+   "site": "Bauxite mine of Bénéné (RMM, formerly LEB)",
+   "why": "633,044 t in 2024 (DGBF, October 2025, p. 67); bauxite is not among the exports named in the task."
+  },
+  {
+   "site": "Second refinery, San Pedro",
+   "why": "Only planned: 170,000 barrels a day, for about 2032 (https://lanouvelletribune.info/2026/12/apres-dangote-au-nigeria-la-cote-divoire-avance-sur-une-deuxieme-raffinerie-avec-un-partenaire-americain/, 2026-12-16)."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://economie-ivoirienne.ci/activites-sectorielles/vue-densemble-du-secteur-mine.html",
+   "what": "HTTP 403, after the page on oil and gas had been served"
+  },
+  {
+   "url": "https://www.dgbf.ci/wp-content/uploads/2026/11/",
+   "what": "HTTP 403, after the annex had been served"
+  },
+  {
+   "url": "https://www.globenewswire.com/news-release/2026/03/05/3249856/0/en/Endeavour-Reports-Strong-FY-2025-Results.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.aip.ci/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sikafinance.com/marches/la-sir-obtient-un-pret-de-254-milliards-fcfa-structure-par-la-boad-pour-produire-un-gasoil-a-faible-teneur-en-soufre_62219",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.afdb.org/en/news-and-events/press-releases/cote-divoire-african-development-bank-grants-eu200-million-financing-strengthen-production-low-sulfur-fuels-95681",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.afrique-sur7.fr/raffinerie-de-san-pedro-sir-gfb-consulting",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.saipem.com/en/saipem-worldwide-projects/baleine-phase-1-surf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.helis.com/database/gps/espoir_ivoirien_ci/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.fratmat.info/article/2640493/economie/port-autonome-de-san-pedro/port-autonome-de-san-pedro-les-grands-chantiers-du-plan-2024-2026-executes-a-plus-de-65-",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.iaphworldports.org/memberports/port-autonome-de-san-pedro/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.gouv.ci/uploads/publications/178051559860.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sodemi.ci/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://sodemi.ci/",
+   "what": "HTTP 403; asked in the same loop as the address with www, before that refusal was seen"
+  },
+  {
+   "url": "https://fortunamining.com/mines-and-projects/producing-mines/seguela/",
+   "what": "HTTP 403"
+  }
+ ]
+}

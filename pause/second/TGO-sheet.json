@@ -1,0 +1,170 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": ""
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": "The table prints \"(Government of Togo,\"."
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": "Both mines carry the mark C1, a shared capacity. The table prints tonnes and no period: \"per year\" is not on the page."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://ns2.bceao.int/sites/default/files/2026-07/Rapport_Annuel_2025_BCEAO_vf.pdf",
+  "remark": "1 496 089 is printed for 2024 as production, and once more as the sales of the same year. The same table has 1 618 518 for 2025, marked as an estimate. The USGS prints its own figure for 2024, 1,600,000, estimated."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/eco-finance/une-croissance-soutenue-au-deuxieme-trimestre-selon-l-inseed",
+  "remark": "The page of 18 November 2026 speaks of the phosphate of SNPT in the present tense and does not name the two mines; its figure is for the second quarter of 2026."
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": ""
+ },
+ {
+  "n": 7,
+  "verdict": "differs",
+  "page": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+  "remark": "Small, the source: the EITI report prints the railway (37 km) and only \"le terminal maritime spécialisé de Kpémé\". It does not name the plant, which is on the USGS page (\"Plant at Kpeme\"). Drop the plant, or add that source."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/eco-finance/nouvelle-ere-pour-le-phosphate",
+  "remark": "The page prints \"2 milliards de tonnes brutes\", so gross tonnes, and calls it an estimate."
+ },
+ {
+  "n": 9,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position for the mines."
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position for the mines."
+ },
+ {
+  "n": 11,
+  "verdict": "ok",
+  "page": "https://iho.int/uploads/user/Inter-Regional%20Coordination/RHC/EAtHC/EAtHC17/EAtHC17_2022_06.16A_Rev1_FR_TOGO_DV%2025092022.pdf",
+  "remark": "Marine Insight adds other goods: \"It handles shipments of phosphates and breakbulk.\""
+ },
+ {
+  "n": 12,
+  "verdict": "not on the pages",
+  "page": "",
+  "remark": "None of the pages of the sheet prints a code for Kpémé. Saved pages outside the sheet print TGKPE, for example https://www.seabaycargo.com/seaport/detail/Kpeme_TGKPE.html, which I did not read further."
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://iho.int/uploads/user/Inter-Regional%20Coordination/RHC/EAtHC/EAtHC17/EAtHC17_2022_06.16A_Rev1_FR_TOGO_DV%2025092022.pdf",
+  "remark": "That the port is that of SNPT is on this page (\"Le port de la Société Nouvelle des Phosphates du Togo (SNPT)\"). The USGS row is for the plant at Kpémé, and gives the 100% of the State."
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://www.vinci.com/en/newsroom/news/rehabilitation-wharf-kpeme",
+  "remark": "The year is that of the wharf."
+ },
+ {
+  "n": 15,
+  "verdict": "differs",
+  "page": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+  "remark": "An omission more than an error: two pages describe the port at work. \"It handles shipments of phosphates and breakbulk.\" (Marine Insight, changed on 8 September 2026); \"est dédié au chargement du phosphate\" (Togo to the IHO, September 2022). Neither gives the date of an observation."
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.vinci.com/en/newsroom/news/rehabilitation-wharf-kpeme",
+  "remark": "Marine Insight prints other lengths: \"a 1250 m steel bridge used for transporting phosphate\" and \"an 850 m long steel railway bridge\"."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": "The table prints \"Plant at Kpeme\"."
+ },
+ {
+  "n": 18,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position for Kpémé."
+ },
+ {
+  "n": 19,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position for Kpémé."
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": ""
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": "The page is dated 22 November 2026, so the statement can carry that date. On the open point: the other page treats them as two companies, and gives the State's holding Togo Invest 100% of COMPEL and \"a 40% stake in the Société Togolaise de Stockage de Lomé\", since 2019."
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": "244,400 cubic metres are 1.537 million barrels. The page is dated 22 November 2026 and speaks in the present tense. The other page gives \"about 244,000 cubic metres\" to COMPEL."
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": ""
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": ""
+ },
+ {
+  "n": 25,
+  "verdict": "differs",
+  "page": "https://www.bceao.int/sites/default/files/2026-09/Balance%20des%20Paiements%20et%20Position%20Ext%C3%A9rieure%20Globale%202024%20-%20Togo.pdf",
+  "remark": "\"Much of its fuel\" is not on the page: the re-exports were 73,574 million FCFA in 2024, 40.1% less than in 2023, against 339,470 million of imported energy and lubricants, about a fifth in value. The second part is right: \"il s'agit d'avitaillement d'aéronefs et de navires\"."
+ },
+ {
+  "n": 26,
+  "verdict": "differs",
+  "page": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+  "remark": "Small, one word: the page never says \"loan\". The bank \"has approved CFA37 billion\", and the page speaks of \"The financing\". The month and the volume are right."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+  "remark": "The 3.5 km are printed for the depot of COMPEL. That the point is the port cannot be checked on the pages."
+ },
+ {
+  "n": 28,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position for the depot or for the port of Lomé."
+ }
+]

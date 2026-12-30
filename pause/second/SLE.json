@@ -1,0 +1,307 @@
+[
+ {
+  "q": "SLE-1",
+  "answer": "The page names no owner and no operator in so many words and prints no share. It says that Leone Rock Metal Group (LRMG) awarded Metso the order for Phase III of the Tonkolili iron ore project, and that this group was established by China Kingho Group in Sierra Leone in 2010 and operates in mining, processing, transport and steel production. The press release is of 22 December 2025.",
+  "quote": "Leone Rock Metals Group, established by China Kingho Group in Sierra Leone in 2010, operates in mining, processing, transport, and steel production.",
+  "pageDate": "2025-12-22",
+  "remark": "No percentage and no date for the ownership. That LRMG runs the mine is read from its order for the project, it is not stated. The name is spelled both Metal Group and Metals Group."
+ },
+ {
+  "q": "SLE-2",
+  "answer": "The page gives two figures for a plant still to be completed: once complete, it will process 30 million tonnes of ore annually and produce 10 million tonnes of iron concentrate. It is the magnetite concentrator of Phase III, for which Metso received the equipment order (press release of 22 December 2025), so it is planned, not installed. No completion date is given, and no capacity for what runs today.",
+  "value": 30,
+  "unit": "million tonnes of ore annually",
+  "of": "ore to be processed by the Phase III magnetite concentrator once complete (output: 10 million tonnes of iron concentrate)",
+  "quote": "Once complete, the plant will process 30 million tonnes of ore annually, producing 10 million tonnes of iron concentrate.",
+  "pageDate": "2025-12-22",
+  "remark": "30 million tonnes is ore fed to the plant, 10 million tonnes is the concentrate that comes out. The page calls it the 'Phase III 30-million-tonne magnetite concentrator' and does not say whether the 30 million tonnes are Phase III alone or all three phases together."
+ },
+ {
+  "q": "SLE-3",
+  "answer": "The page says that the raw ore processing capacity of the magnetic beneficiation plant of New Tonkolili will reach 20 million mt per year with Phase II in operation, which started up on 29 April 2026. Phase I was put into operation in April 2025; Phase III broke ground on 22 January 2026 and is under construction. 30 million mt is the figure in the name of the whole plant.",
+  "value": 20,
+  "unit": "million mt per year",
+  "year": 2026,
+  "of": "raw ore processing capacity of the magnetic beneficiation plant with Phase II in operation",
+  "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+  "pageDate": "2026-05-11",
+  "remark": "Raw ore put through the plant, not concentrate produced. The page prints 'will reach' although it says that Phase II is completed and in operation. The 30 million mt of the plant's name are not installed yet, since the third phase is being built. 'April 29' and 'January 22 this year' are printed without the year, which is that of the article (2026)."
+ },
+ {
+  "q": "SLE-4",
+  "answer": "The page gives no production under the name Tonkolili; it gives that of Kingho Mining Company Ltd, iron ore, region North. For 2023 the company reported 7,660,606 WMT (in two rows, 6,874,209 and 786,397) and the agency NMA gives 7,293,555. For 2022 the company reported 5,871,870 WMT and NMA gives 5,339,812.",
+  "value": "7,660,606 (company) or 7,293,555 (NMA)",
+  "unit": "WMT",
+  "year": 2023,
+  "of": "iron ore produced by Kingho Mining Company Ltd in 2023",
+  "quote": "Kingho Mining Company Ltd Iron Ore North ML4/2014 WMT 5,871,870 8,296,511,920 | Kingho Mining Iron Ore 5,871,870 8,296,511,920 5,339,812 | Kingho Mining Iron Ore 7,660,606 13,488,174,533 12,689,935,189 367,051 798,239,344 Company Ltd 7,293,555",
+  "pageDate": "2024-12-30",
+  "remark": "Tables 80 to 83. The report does not say in words that this company runs the Tonkolili mine; Annex 5 books its surface rent in Tonkolili (Simiria chiefdom). WMT is not spelled out, and the tables with the NMA figures print no unit. The report itself warns that NMA gave two versions of its iron ore output: 10,413,287 or 10,066,540 WMT for the country in 2023, 7,586,499 or 3,914,966 in 2022. Exports are other figures: 7,545,054 WMT in 2023."
+ },
+ {
+  "q": "SLE-5",
+  "answer": "The page gives the share by company, not by mine: Kingho Mining Company Ltd (iron ore) made 49.95% of the value of the mining exports in 2023 (Le 13,645,270,935) and 29.89% in 2022 (Le 5,274,112,746), by the data of the agency NMA.",
+  "value": 49.95,
+  "unit": "%",
+  "year": 2023,
+  "of": "share of Kingho Mining Company Ltd in the value of the mining exports of the country (NMA data)",
+  "quote": "Kingho Mining Company Ltd Iron ore 13,645,270,935 49.95% 49.95% | Iron ore 5,274,112,746 29.89% 29.89%",
+  "pageDate": "2024-12-30",
+  "remark": "Table 49. A share by value of the mining exports, not of all exports (mining was 77.74% of all exports in 2023) and not a share of tonnes. The table names the company, not the Tonkolili mine. Iron ore as a whole, with Marampa, made 69.63% in 2023 and 51.03% in 2022. The report notes that NMA gave a second version of the 2023 data, with a lower value for iron ore."
+ },
+ {
+  "q": "SLE-6",
+  "answer": "For Marampa Mines Ltd (iron ore, region North, licence ML 4/2021) the company reported 2,869,464 DMT in 2023 and 2,046,976 DMT in 2022. The agency NMA gives 3,119,732 for 2023 and 2,246,687 for 2022, in tables that print no unit.",
+  "value": "2,869,464 (company) or 3,119,732 (NMA)",
+  "unit": "DMT for the company's figure, no unit printed for NMA's",
+  "year": 2023,
+  "of": "iron ore produced by Marampa Mines Ltd in 2023",
+  "quote": "Marampa Mines Ltd Iron Ore North ML 4/2021 DMT 2,869,464 3,746,588,555 | Marampa Mines Iron Ore 2,869,464 3,746,588,555 6,164,661,298 (250,268) (2,418,072,743) Ltd 3,119,732 | Marampa Mines Iron Ore 2,046,976 2,296,603,788 2,246,687",
+  "pageDate": "2024-12-30",
+  "remark": "Tables 80 to 83. The two sources do not seem to count the same tonnes: the company's are headed DMT, while the agency's, added to those of Kingho, make the totals that Table 43 prints in WMT (10,413,287 in 2023, 7,586,499 in 2022). The abbreviations are not spelled out. Exports are other figures: in 2023, 2,894,022 WMT by the company and 2,658,800 by NMA."
+ },
+ {
+  "q": "SLE-7",
+  "answer": "The Government of Sierra Leone (GoSL), which took over the port and rail infrastructure in 2020, leases the port transhipment and loading facilities of Pepel and the railway to Kingho Railway and Port Company Limited, which has the right to occupy, manage, use, operate, maintain and rehabilitate them (lease signed on 8 January 2021). The annexes give Wa Hing Fok as the owner of 100.00% of that company. The report is of 30 December 2024 and covers 2022 and 2023.",
+  "quote": "Pursuant to the lease agreement signed on 8 January 2021, the GoSL agreed with the company ‘Kingho Railway and Port Company Limited’ on the lease of the port transhipment and loading facilities in the port of Pepel",
+  "pageDate": "2024-12-30",
+  "remark": "The report does not print the word owner for the port: the State appears as lessor, without a share. The 10% held by the GoSL that stands in the same passage is in African Rail and Port Services (SL) Limited, the company of the former operator (African Minerals, later Shandong Steel). Annex 10 dates the establishment of the lessee 3/23/2021, after the lease."
+ },
+ {
+  "q": "SLE-8",
+  "answer": "The lease, signed on 8 January 2021, runs until January 2027 and can be extended if both parties consent.",
+  "quote": "rehabilitate the leased facilities until January 2027 with the possibility to extend the term upon consent between both parties",
+  "pageDate": "2024-12-30",
+  "remark": "The lease also covers the 200 km railway from Pepel to Tonkolili. Rent: US$ 1,250,000 per annum. The report says that the agreement is not publicly available on the website of the NMA, and it mentions no extension already agreed."
+ },
+ {
+  "q": "SLE-9",
+  "answer": "The page does not say it of any mine or port called Port Loko: the name is printed only as a district, that of the Marampa mine and of the Pepel railway and port. For the bauxite company CTC Mining (SL) Ltd, whose place it does not give, it prints the legal owners: MM Mining Limited 48.00%, CTC Enerji Madencilik Sanayi Ve Ticaret 43.00% and Baometal Minerals International Trade Ltd 9.00% (report of 30 December 2024 on 2022 and 2023).",
+  "quote": "MM Mining 48.00% Company | CTC Enerji Madencilik | 43.00% Company | Baometal Minerals 9.00% Company",
+  "pageDate": "2024-12-30",
+  "remark": "That CTC works in Port Loko is not on this page, so the shares answer the question only if another page ties the two. Annex 10 gives no date for these shares, and Annex 9 marks the beneficial owners as NP (not provided). CTC holds two large scale bauxite licences that start on 18/11/2022."
+ },
+ {
+  "q": "SLE-10",
+  "answer": "Production started in November 2011, under African Minerals, with the first shipment in the same month. The page adds a shutdown that began in December 2014, a licence cancelled in 2019, and a restart by Kingho: operations from September 2020, first shipment in January 2021, full scale from March 2021.",
+  "year": 2011,
+  "quote": "The first phase of development commenced direct shipping iron ore production in November 2011. | Kingho started operations at the mine in September 2020.",
+  "pageDate": "2021-06-11",
+  "remark": "Two starts, to be kept apart: the first production of the mine (2011) and the restart by the present operator (September 2020 to March 2021). Part of the text is older than the rest: its first line still says that African Minerals is developing the mine."
+ },
+ {
+  "q": "SLE-11",
+  "answer": "The page speaks of the operations in Tonkolili as going on and growing, and mentions no stop: new locomotives have arrived to strengthen the mining, railway and port system, and the logistic capability grew almost four times from 2021 to 2025. It speaks of the time of publication, 28 August 2026.",
+  "quote": "strengthening the integrated mining, railway and port system that connects the company’s operations in Tonkolili to the Pepel Port",
+  "pageDate": "2026-08-28",
+  "remark": "The state is read from the text, the word running is not printed. The article is about locomotives, reads like a text of the company and gives no production figure."
+ },
+ {
+  "q": "SLE-12",
+  "answer": "The ore goes by rail: on the railway corridor of Leone Rock Metal Group, approximately 192 kilometres, from the mine to Pepel Port, and from there to international markets.",
+  "quote": "supporting the efficient movement of iron ore across LRMG’s approximately 192-kilometre railway corridor to Pepel Port",
+  "pageDate": "2026-08-28",
+  "remark": "No tonnage is given. The new locomotives had arrived but were still to enter service."
+ },
+ {
+  "q": "SLE-13",
+  "answer": "The page names one cargo, iron ore, which comes by rail from the mine to Pepel Port and goes on to international markets. It gives no tonnage and no year for it, and names no cargo unloaded there.",
+  "quote": "supporting the efficient movement of iron ore across LRMG’s approximately 192-kilometre railway corridor to Pepel Port",
+  "pageDate": "2026-08-28",
+  "remark": "That the ore is loaded on ships at Pepel is read from the sentence on the chain that begins at the mine, goes through the railway and 'extends to the port and ultimately to international markets'."
+ },
+ {
+  "q": "SLE-14",
+  "answer": "The page speaks of the port as working and expanding, and mentions no stop: locomotives have arrived to support the company's expanding railway and port operations. It speaks of the time of publication, 28 August 2026.",
+  "quote": "with the arrival of locomotives to support the company’s expanding railway and port operations",
+  "pageDate": "2026-08-28",
+  "remark": "The state is read from the text, the word running is not printed. No figure for the port."
+ },
+ {
+  "q": "SLE-15",
+  "answer": "Marampa Mines Limited operates the mine. It is 90% owned by Gerald Group, which the page calls an American company, and 10% by the Government of Sierra Leone. The article is of 8 November 2026 and gives no other date for the shares.",
+  "quote": "Marampa Mines Limited operates an open-pit iron ore mine in Lunsar, Marampa Chiefdom, Port Loko District. The company is 90% owned by Gerald Group, an American company, and 10% owned by the Government of Sierra Leone.",
+  "pageDate": "2026-11-08",
+  "remark": "The article is about the financial crisis of the mine; it mentions no change of owner."
+ },
+ {
+  "q": "SLE-16",
+  "answer": "The mine is stopped for the time being: the company announced a temporary suspension of operations 'last month', which is October 2026, because of financial challenges, and filed a suspension notice with the Minister of Mines. The article is of 8 November 2026 and gives no date for a restart.",
+  "quote": "It announced a temporary suspension of operations last month due to financial challenges. | Officials of the company have filed a temporary suspension notice to the Minister of Mines and Mineral Resources.",
+  "pageDate": "2026-11-08",
+  "remark": "No day is printed for the stop. The page adds that the workforce was reduced from 4,200 to 3,725 and that the mine 'has never consistently operated at its target of 3.75 million tonnes'."
+ },
+ {
+  "q": "SLE-17",
+  "answer": "The report gives a production capacity of 3.75 million dry metric tonnes per annum for Marampa Mines Limited, as of 31 December 2025. It counts iron ore concentrate, covers the mine as a whole, and is presented as achieved by the expansion programme, not as a plan.",
+  "value": 3.75,
+  "unit": "million dry metric tonnes per annum",
+  "year": 2025,
+  "of": "production capacity of Marampa Mines Limited, iron ore concentrate, as of 31 December 2025",
+  "quote": "Marampa Mines Limited Overview (as of 31 December 2025) | 3.75m | Dry metric tonnes per | annum production capacity | expansion and investment program, achieving 3.75 | million metric tonnes of concentrate per annum.",
+  "pageDate": "2026-04",
+  "remark": "A capacity, not an output: the report prints no tonnage produced in 2025, and the 10.8m dry metric tonnes beside it are all exports since June 2021. It dates the expansion in two ways: delivered in 2025 (p. 43), completed in 2024 (p. 56). A note on p. 42 says that iron ore means concentrate and that production statistics are in dry metric tonnes."
+ },
+ {
+  "q": "SLE-18",
+  "answer": "The concentrate goes by road truck to the company's Thofeyim River Terminal (TRT), 45 km west of the mine. There it is loaded on seven single hold river coasters (2,100 wmt intake each), carried 70 km down the Bankasoka River to Tangrin Bay, then moved to an offshore transshipment point in Freetown Harbor, where a transhipper serves the ocean-going vessels.",
+  "quote": "MML’s TRT is located 45 km west of the mine site. | hold river coasters with 2,100 wmt intake each and | transported 70 km down the Bankasoka River to | offshore transshipment point in Freetown Harbor for | export via ocean-going vessel.",
+  "pageDate": "2026-04",
+  "remark": "Page 63, with pp. 54 and 55 for the trucks and the transhipper; the road leg is read from 'road trucks, river coasters, and a transhipper that haul iron ore concentrate to ocean-going vessels'. The railway is not part of this route: the report says that the mine 'would benefit from securing access to existing rail and port facilities'."
+ },
+ {
+  "q": "SLE-19",
+  "answer": "The report names one cargo, the iron ore concentrate of Marampa, passed from river coasters to ocean-going vessels at an offshore transshipment point in Freetown Harbor for export. It gives no tonnage for Freetown; its only export total is 10.8 million dry metric tonnes since June 2021, as of 31 December 2025, for the company as a whole. It names no cargo unloaded.",
+  "quote": "Iron ore concentrate is loaded onto seven single | offshore transshipment point in Freetown Harbor for | export via ocean-going vessel.",
+  "pageDate": "2026-04",
+  "remark": "The transfer is made offshore, not at the quays of the port of Freetown. The report is that of a mining and trading group and does not describe the port."
+ },
+ {
+  "q": "SLE-20",
+  "answer": "The page gives an old and a new start. The Marampa lease was mined from 1933 to 1975 by the Development Corporation of Sierra Leone (DELCO). Full development of the new project of London Mining began on 11 February 2010, with output expected by 2011.",
+  "year": 1933,
+  "quote": "which was mined extensively between 1933 and 1975 by the Development Corporation of Sierra Leone (DELCO) | Full development of the project began on 11 February 2010 on receiving final parliamentary approval.",
+  "pageDate": "2010-08-11",
+  "remark": "A text of August 2010: the output of 2011 is a forecast, and so is the completion in 2013. The page contradicts itself on the end of the old mine: mined until 1975 in one place, suspended in the 1960s because of low iron ore prices in another."
+ },
+ {
+  "q": "SLE-21",
+  "answer": "The chief executive, Paul Lombard, named rising international freight rates, increased fuel costs and a challenging global iron ore market. On a restart he spoke of the company's commitment to restarting operations as a stronger and more sustainable business, without a date, and the Labour Minister said that some workers could return when operations resume (4 November 2026).",
+  "quote": "rising international freight rates, increased fuel costs and challenging global iron ore market conditions had placed considerable pressure on the business | commitment to restarting operations as a stronger and more sustainable business",
+  "pageDate": "2026-11-04",
+  "remark": "The page gives these as the causes of the restructuring and of the redundancies. That the mine is stopped is only implied by the words on restarting and resuming, and no date is given for the stop."
+ },
+ {
+  "q": "SLE-22",
+  "answer": "It did not reach it in a steady way: in an update to staff on 22 September (2026) the company said that its operations had not yet achieved the consistency required to sustainably reach its targeted M3.75 production level at competitive costs.",
+  "quote": "its operations have also not yet achieved the consistency required to sustainably reach its targeted M3.75 production level at competitive costs",
+  "pageDate": "2026-10-05",
+  "remark": "M3.75 is printed without a unit or a period. The page gives no figure for what was produced and does not say whether the level was ever reached for a short time."
+ },
+ {
+  "q": "SLE-23",
+  "answer": "The page names two parties and no shares: the Sierra Leone Ports and Harbours Authority (SLPHA), which signs and oversees the concession, and NSBt Limited, which handles bulk and break-bulk cargo at the Freetown Port under it. The revised agreement was signed on 3 June 2025. The page names no owner of the port in so many words and no owner of NSBt.",
+  "quote": "Sierra Leone Ports and Harbours Authority (SLPHA) and NSBt Limited have officially signed the final review of the existing bulk and break-bulk concession agreement | NSBt Limited, a key operator in the bulk and break-bulk handling sector at the Freetown Port",
+  "pageDate": "2025-06-09",
+  "remark": "Only bulk and break-bulk cargo: the page says nothing about containers or about who handles them. The length of the concession is not given."
+ },
+ {
+  "q": "SLE-24",
+  "answer": "For the bulk terminal of Nectar at the Queen Elizabeth Quay the page gives 400,000mts handled in 2016, and 800,000mts as the level to reach by doubling it in 9 years. It names clinker, cement, rice, palm oil, fertilizers, wheat, bauxite and iron ore, without saying which are loaded and which unloaded and without a figure for any of them.",
+  "value": 400000,
+  "unit": "mts",
+  "year": 2016,
+  "of": "all cargo handled by the Nectar bulk terminal at the Queen Elizabeth Quay in 2016",
+  "quote": "double tonnage handled in 9 years from 400,000mts in 2016 to 800,000mts at the Quay. The company also handles clinker, cement, rice, palm oil, fertilizers, wheat and has further developed the handling of bauxite and iron ore.",
+  "pageDate": "2022-04-14",
+  "remark": "The 800,000mts stand in a list of growth objectives, without a year: an aim, not a result. One terminal, not the whole port; containers are not covered. The page describes the unloading of vessels at more length than loading."
+ },
+ {
+  "q": "SLE-25",
+  "answer": "The page names 15,000 metric tonnes of petrol received by NP (SL) Ltd at its Kissy Terminal in Freetown with the berthing of MT Kriti on 25 May 2024. It also mentions an earlier import of fuel by MT Seaways Juju, printed as 7.4 metric tonnes, 'equivalent to over 10 million liters'. Both are cargoes unloaded; nothing loaded is named.",
+  "value": 15000,
+  "unit": "metric tonnes",
+  "year": 2024,
+  "of": "petrol, one cargo received at the NP (SL) Kissy Terminal on 25 May 2024",
+  "quote": "NP (SL) Ltd received 15,000 metric tonnes of petrol on Saturday 25th May, 2024 with the berthing of MT Kriti at the petroleum importing and marketing entity’s Kissy Terminal in the East End of Freetown.",
+  "pageDate": "2024-05-27",
+  "remark": "One ship, not the total of a year. The second figure cannot be right as printed (7.4 tonnes are not 10 million liters, a word seems to be missing) and has no date."
+ },
+ {
+  "q": "SLE-26",
+  "answer": "The page shows the bulk terminal at work: at the end of November (2026) Nectar Sierra Leone Bulk Terminal (NSBT) received the Ministry for its annual occupational health and safety audit and demonstrated its terminal operations. It mentions no stop, no reduction and no building work.",
+  "quote": "At the end of November, Nectar Sierra Leone Bulk Terminal (NSBT) welcomed the Ministry of Health and Safety (MoHS) for its annual Occupational Health and Safety audit of our terminal facility.",
+  "pageDate": "2026-12-02",
+  "remark": "Only the bulk terminal, not the whole port of Freetown. The state is read from the audit visit; the page is news of the operator itself and gives no cargo figure."
+ },
+ {
+  "q": "SLE-27",
+  "answer": "The page says that the company (Leone Rock Metal Group) has upgraded the port at Pepel to achieve a 30 million metric ton annual export loading capacity. It presents this as done, without a date for the upgrade and without naming the cargo; the article is of 16 April 2025.",
+  "value": 30,
+  "unit": "million metric ton annual",
+  "of": "export loading capacity of the port at Pepel after the upgrade",
+  "quote": "The company has upgraded the port at Pepel to achieve a 30 million metric ton annual export loading capacity.",
+  "pageDate": "2025-04-16",
+  "remark": "Loading capacity of the port, not tonnes shipped, and no year is printed for it. The other figures of the page, 32 million tons and a new plant of 10 million tons, are ore processing, not the port."
+ },
+ {
+  "q": "SLE-28",
+  "answer": "Until 1 September 2023 the bauxite mine in Sierra Leone was operated by Sierra Mineral Holdings I, Ltd. (SMHL), held 100% by Global Aluminium Ltd, itself held 100% by Alum S.A., a subsidiary of Alro (effective share of Alro at 31 December 2022: 99.40%, voting rights 100.00%). The sale of 100% of Global Aluminum Ltd. was completed on 1 September 2023. The report does not name the buyer, so it does not say who has owned the mine since.",
+  "quote": "Alum held until 2023 investments in GAL Group, which included Global Aluminium Ltd and its 100% shareholding in a bauxite mine in Sierra Leone, Sierra Mineral Holdings I, Ltd. | the disposal of Global Aluminum Ltd. was completed on 1 September 2023.",
+  "pageDate": "2024-03-25",
+  "remark": "A past ownership: the shares are those before the sale. The name Gondama is not printed; the report speaks of bauxite mines in the Southern province of Sierra Leone. Price: USD 2,000 thousand less USD 1,300 thousand of intercompany debt."
+ },
+ {
+  "q": "SLE-29",
+  "answer": "The mine produced 910,344 tonnes of bauxite in 2022 and 1,396,678 tonnes in 2021 (printed 910.344 and 1.396.678, the point separates the thousands).",
+  "value": 910344,
+  "unit": "tone (tonnes)",
+  "year": 2022,
+  "of": "bauxite produced by the mine in Sierra Leone in 2022",
+  "quote": "mina de bauxită din Sierra Leone, cu o bază de resurse de aproximativ 31 milioane de tone de bauxită, a produs 910.344 tone în 2022 (2021: 1.396.678 tone)",
+  "pageDate": "2023-07-10",
+  "remark": "The article speaks of the bauxite mine in Sierra Leone held through Global Aluminium; it names neither Gondama nor Sierra Mineral Holdings. It does not say whether the tonnes are wet or dry. On 10 July 2023 the shareholders of Alum decided to sell the mine; the article does not say that the sale was completed."
+ },
+ {
+  "q": "SLE-30",
+  "answer": "The page describes the mine as running: it calls Sierra Mineral Holdings I Limited (SMHL) the largest operational bauxite mining company in the country and gives a current production of 1.7 million tonnes per annum of washed bauxite. It mentions no stop and no restart. It speaks of the time of publication, 26 August 2025.",
+  "quote": "As the largest operational bauxite mining company in the country | SMHL’s current production of premium washed bauxite is 1.7 million tonnes per annum (t/pa).",
+  "pageDate": "2025-08-26",
+  "remark": "A company profile in a trade magazine; the page's metadata show a change on 27 March 2026. The 1.7 million tonnes are a yearly rate without a year. A new plant of more than 4.5 million tonnes is a plan. The name Gondama is not printed."
+ },
+ {
+  "q": "SLE-31",
+  "answer": "After washing, the ore is hauled to the Nitti-2 loading port, sorted, stockpiled and sun dried. Barges and push boats then carry it to a deep-water loading buoy (Buoy 4) 32 nautical miles offshore, where vessels of up to 60,000 tonnes deadweight are loaded.",
+  "quote": "The dried bauxite is then transhipped using barges and push boats from Nitti-2 to a deep-water loading buoy | located 32 nautical miles offshore | loading vessels with a deadweight tonnage of up to 60,000 tonnes at this offshore facility",
+  "pageDate": "2025-08-26",
+  "remark": "Ships of up to 200,000 tonnes deadweight are a plan. Trucks are named for the leg from the pit to the plant; from the plant to the port the page says haulage, mostly outsourced."
+ },
+ {
+  "q": "SLE-32",
+  "answer": "The page says that SMHL had been under care and maintenance for over six months and that normal operations restarted in January 2025. It prints neither the year 2024 nor the day or the cause of the stop, and speaks only of the company's recent challenges, one of the most challenging periods in its history.",
+  "quote": "following the successful restart of normal operations in January 2025 | SMHL had been under care and maintenance for over six months",
+  "pageDate": "2025-01-21",
+  "remark": "News of the company itself, of 21 January 2025, which still speaks of a restart phase. An offtake agreement is said to be secured; the new plant at Mokanji (4 million tonnes annually) is a plan."
+ },
+ {
+  "q": "SLE-33",
+  "answer": "The page says that the lease, 321.7 km2, lies along the same belt as the bauxite deposit of Guinea. It places the main operating area in the Moyamba District, and the sites, the Gondama plant and the Nitti port harbour, in Moyamba District, Southern Province.",
+  "quote": "Sierra Mineral Holdings I Limited holds this mining lease of 321.7 km2 that lies along the same belt with the World known Guinea bauxite deposit. | our main operating area is in the Moyamba District in Sierra Leone",
+  "pageDate": "2025-03-12",
+  "remark": "The page does not list the districts or chiefdoms that the lease covers, nor its coordinates."
+ },
+ {
+  "q": "SLE-34",
+  "answer": "The page does not name Port Loko and gives no start date for a mine or a port there. It says that CTC Mining Sierra Leone Limited has moved its first 50 tons of bauxite to Pepel Port for export (article of 25 April 2023), after a memorandum signed with Kingho Railway and Port on 17 March 2023, and that the first export consignment, 175,000 tons, was to be loaded in May 2023.",
+  "year": 2023,
+  "of": "first bauxite of CTC Mining moved to Pepel Port",
+  "quote": "CTC Mining Sierra Leone Limited (Ltd.) has achieved a significant milestone by transporting its first 50 tons of Bauxite to Pepel Port for exportation.",
+  "pageDate": "2023-04-25",
+  "remark": "The first bauxite delivered to a port, not the start of mining; the page already speaks of the 'CTC operational mine'. The loading of May 2023 was an intention."
+ },
+ {
+  "q": "SLE-35",
+  "answer": "The page says two things about CTC Mining. Its title calls the company fully operational, but in the text the chief executive confirms that mining was temporarily halted in April 2026 because of the market (the cost of freight to China) and says that operations will resume when conditions improve. The article is of 3 July 2026.",
+  "quote": "EXCLUSIVE: CTC Mining Fully Operational, Meets 100% Safety Compliance Standards | He confirmed that mining activities were temporarily halted in April 2026 but stressed that the decision was driven entirely and purely by prevailing global market conditions",
+  "pageDate": "2026-07-03",
+  "remark": "The text, not the title, gives the state of the mine: halted since April 2026, no date for the restart. The page speaks of the company and does not name Port Loko or a port."
+ },
+ {
+  "q": "SLE-36",
+  "answer": "The bauxite imports of China ('domestic imports') from Sierra Leone reached around 1.0353 million mt in January to May 2026, a significant increase on the same months of 2025. The page does not name Port Loko or any company of Sierra Leone.",
+  "value": 1.0353,
+  "unit": "million mt",
+  "year": 2026,
+  "of": "bauxite imported by China from Sierra Leone, January to May 2026",
+  "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+  "pageDate": "2026-07-08",
+  "remark": "Five months, not a year, for the whole country, by customs data: tonnes that arrived in China, not tonnes mined. The figure of the year before is not printed. That domestic means China is read from the prices, given as CIF China."
+ },
+ {
+  "q": "SLE-37",
+  "answer": "The CTC Multi-Functional Seaport stands in Maforki Chiefdom, Port Loko District, and was commissioned on Friday 9 May 2025. The ore reaches it by road: its infrastructure includes a dedicated haul road of 32 kilometres.",
+  "quote": "The state-of-the-art facility, located in Maforki Chiefdom, Port Loko District, is 50% Sierra Leonean-owned | which includes a 32-kilometre dedicated haul road, a fully equipped export terminal and an integrated logistics system",
+  "pageDate": "2025-05-12",
+  "remark": "The page names neither the water on which the port stands nor the way ships are loaded, and does not say where the haul road starts. The terminal was developed by CTC Ports and Logistics Limited; who holds the other 50% is not said. Five million tonnes of bauxite 'this year' and 7.5 million next year are export targets."
+ }
+]

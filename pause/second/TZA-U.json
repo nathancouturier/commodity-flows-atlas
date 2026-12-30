@@ -1,0 +1,62 @@
+[
+ {
+  "q": "TZA-U-1",
+  "answer": "The Geita Mine is on two rows, both with the company Geita Gold Mining Ltd. (AngloGold Ashanti plc, 100%) and the location 'Near Nyakabale, Mwanza Region'. (1) Gold, mine, 'Ore, Au content': capacity 20e (estimated, no C mark), unit t. (2) Silver, mine, 'Ore, Ag content': capacity 2.3e (estimated, no C mark), unit t. The name carries no mark for inactive on either row.",
+  "value": 20,
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, Ore, Au content",
+  "quote": "Do. Geita Gold Mining Ltd. (AngloGold Geita Mine Near Nyakabale, Mwanza 20e t / Ashanti plc, 100%) Region / Ore, Ag content Geita Gold Mining Ltd. (AngloGold Geita Mine Near Nyakabale, Mwanza 2.3e t",
+  "pageDate": "2026-08",
+  "remark": "Both capacities are estimated (e). 'Plant at Geita' (gold, 'Refinery, primary, gross weight', 145 t, Geita, Geita Region) is another facility, of another company, Geita Gold Refinery Ltd. The text of the chapter does not name the Geita Mine. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "TZA-U-2",
+  "answer": "North Mara Mine, two rows, both with the company Twiga Minerals Corp. (Barrick Gold Corp., 84%; Government of Tanzania, 16%) and the location Tarime District, Mara Region: (1) Gold, mine, 'Ore, Au content': capacity 11.5, without a mark, unit t; (2) Silver, mine, 'Ore, Ag content': capacity 3.3e, unit t. Bulyanhulu Mine, three rows: (3) Gold, mine, 'Concentrates, Au content', company Twiga Minerals Corp. (Barrick Gold Corp., 84%; Government of Tanzania, 16%), location Kahama District, Shinyanga Region: capacity 10.5, without a mark, unit t; (4) Silver, mine, 'Concentrates, Ag content', same company, owners and location: capacity 2.6e, unit t; (5) Copper, mine, 'Concentrates, Cu content', company Bulyanhulu Gold Mine Ltd. (no owner printed), location 'Near Kahama, Shinyanga Region': capacity 3,200, without a mark, unit t. No row has a C mark and neither name carries the mark for inactive.",
+  "value": [
+   11.5,
+   10.5
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: North Mara Mine, gold, mine, Ore, Au content; Bulyanhulu Mine, gold, mine, Concentrates, Au content",
+  "quote": "Do. Twiga Minerals Corp. (Barrick Gold North Mara Mine Tarime District, Mara 11.5 t / Concentrates, Twiga Minerals Corp. (Barrick Gold Bulyanhulu Mine Kahama District, 10.5 t / Corp., 84%; Government of / Tanzania, 16%) / Do. Twiga Minerals Corp. (Barrick Gold North Mara Mine Tarime District, Mara 3.3e t / Concentrates, Twiga Minerals Corp. (Barrick Gold Bulyanhulu Mine Kahama District, 2.6e t / Concentrates, Bulyanhulu Gold Mine Ltd. Bulyanhulu Mine Near Kahama, Shinyanga 3,200 t",
+  "pageDate": "2026-08",
+  "remark": "The gold and copper capacities have no mark, the silver ones are estimated (e). On the copper row the table names another company for the Bulyanhulu Mine, without an owner. The text of the chapter names neither mine. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "TZA-U-3",
+  "answer": "Both are listed only under 'Graphite, natural concentrates'. Lindi Jumbo Graphite Mine: company Walkabout Resources (no owner or share printed), location Ruangwa District, Lindi Region, capacity 40,000, unit t. Ruangwa Graphite Mine: company Zeal Mining (Pvt.) Ltd. (no owner or share printed), location 'do.', that is Ruangwa District, Lindi Region, capacity 58,000, unit t. Neither row has an e mark or a C mark, and neither name carries the mark for inactive.",
+  "value": [
+   40000,
+   58000
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Lindi Jumbo Graphite Mine, Graphite, natural concentrates; Ruangwa Graphite Mine, Graphite, natural concentrates",
+  "quote": "Graphite, natural Walkabout Resources Lindi Jumbo Graphite Ruangwa District, Lindi 40,000 t / concentrates Mine Region / Do. Zeal Mining (Pvt.) Ltd. Ruangwa Graphite Mine do. 58,000 t",
+  "pageDate": "2026-08",
+  "remark": "The text of the chapter names the operator of the Lindi Jumbo project as Lindi Jumbo Ltd., a subsidiary of Walkabout Resources of Australia, and gives 40,000 t per year as what the mine 'is expected to produce' at full capacity, with a start of production in 2024: it is not an output. The text does not name the Ruangwa Graphite Mine. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "TZA-U-4",
+  "answer": "2024 column. Gold: 61,680, unit kilograms, row 'Gold, mine, Au content (kilograms)', without the mark for estimated. Graphite: 38,140, unit metric tons, gross weight, row 'Graphite, concentrates', without the mark for estimated but with the raised note mark 3, which means 'Reported exports'. Coal: the page does not say (the table has no row for coal).",
+  "value": [
+   61680,
+   38140
+  ],
+  "unit": "kilograms (gold); metric tons, gross weight (graphite)",
+  "year": 2024,
+  "of": "in this order: Gold, mine, Au content; Graphite, concentrates (reported exports)",
+  "quote": "Gold, mine, Au content (kilograms) 55,508 59,638 56,943 54,760 61,680 / Graphite, concentrates 2,2503 2,8903 7,2703 13,5003 38,1403 / Reported exports. / All data are reported unless otherwise noted.",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020 to 2024, the last one is 2024. In the flattened text the raised note mark 3 sticks to the graphite figures: '38,1403' is 38,140 with note 3. The graphite figure counts exports, although the text of the chapter calls the same 38,140 t production. Gold is in kilograms, not in tons. Data available through January 13, 2026."
+ },
+ {
+  "q": "TZA-U-5",
+  "answer": "Graphite: (2024) Tanzania was the world's 5th-ranked producer of natural graphite, with about 2% of global production; (2024) production increased to 38,140 t, from 13,500 t in 2023; (2024) the Lindi Jumbo Graphite Mine, in Ruangwa District, Lindi Region, started production, and the project was operated by Lindi Jumbo Ltd., a subsidiary of Walkabout Resources of Australia; (no year printed) mineral ore reserves of 5.5 million metric tons with a grade of 17.9% graphitic carbon, for a contained 987,000 t of graphite, and an estimated mine life of 24 years; (no year printed) the mine is expected to produce 40,000 t of graphite per year at full capacity. Gold: the text names no gold mine and no gold project; in the overview of 2024 it lists gold among the commodities produced and says that diamond and gold exports together accounted for about 41% of total exports by value. Coal mines: the page does not say. Nickel projects: the page does not say.",
+  "quote": "In 2024, Tanzania was the world’s 5th-ranked producer of natural graphite accounting for about 2% of global production / In 2024, the production of graphite increased to 38,140 metric tons (t), from 13,500 t in 2023. / The Lindi Jumbo Graphite Mine, which is part of the Lindi Jumbo project, was in Ruangwa District, Lindi Region, and started production in 2024. / The Lindi Jumbo project was operated by Lindi Jumbo Ltd., a subsidiary of Walkabout Resources of Australia. / The Lindi Jumbo project has mineral ore reserves of 5.5 million metric tons with a grade of 17.9% graphitic carbon for a cont [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The commodity review of the chapter has one paragraph, on graphite. The 38,140 t and 13,500 t that the text calls production are marked 'Reported exports' in the Production table. The 40,000 t per year is an expectation at full capacity, not an output. The 41% is for diamond and gold together, not for gold alone."
+ }
+]

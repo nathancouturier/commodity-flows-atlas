@@ -1,0 +1,55 @@
+[
+ {
+  "q": "LBR-U-1",
+  "answer": "Two rows, both under iron and steel, iron ore, mine. Row 1: ArcelorMittal Liberia Ltd. (ArcelorMittal S.A., 85%; Government of Liberia, 15%), Mine at Mt. Tokadeh deposit, location Mt. Tokadeh deposit, Yekepa, Nimba County, 5,000,000eC1 t. Row 2: the same company and owners (printed 'do.'), Mine at Mt. Gangra deposit, location Mt. Gangra deposit, Yekepa, Nimba County, 5,000,000eC1 t. e means estimated, C1 that the two mines share one capacity of 5,000,000 t. Neither name carries the mark for inactive.",
+  "value": "5,000,000eC1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, iron and steel, iron ore, mine, shared by the mines at the Mt. Tokadeh and Mt. Gangra deposits",
+  "quote": "Iron and steel, iron ore, mine | ArcelorMittal Liberia Ltd. (ArcelorMittal S.A., 85%; Government of Liberia, 15%) | Mine at Mt. Tokadeh deposit | Mt. Tokadeh deposit, Yekepa, Nimba County | 5,000,000eC1 | t / Do. | do. | Mine at Mt. Gangra deposit | Mt. Gangra deposit, Yekepa, Nimba County | 5,000,000eC1 | t / C# Capacity shared with similarly numbered facilities.",
+  "pageDate": "2026-08",
+  "remark": "Estimated, and one capacity shared by the two mines, not 5,000,000 t each. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "LBR-U-2",
+  "answer": "One row, under iron and steel, iron ore, mine (the commodity cell prints 'Do.'). Company: China Union Investment (Liberia) Bong Mines Co.; the cell prints no owner and no share. Facility: Bong Mine. Location: Fuamah District, Bong County. Capacity: 1,000,000e t, estimated, with no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "1,000,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, iron and steel, iron ore, mine",
+  "quote": "Do. | China Union Investment (Liberia) Bong Mines Co. | Bong Mine | Fuamah District, Bong County | 1,000,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. No owner or share is given, unlike the other iron ore rows. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "LBR-U-3",
+  "answer": "One row, under gold, mine. Company: Bea Mountain Mining Corp. (Avesoro Resources Inc., 90%; Government of Liberia, 10%). Facility: New Liberty gold mine. Location: Grand Cape Mount County. Capacity: 4e t, estimated, with no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "4e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, gold, mine",
+  "quote": "Gold, mine | Bea Mountain Mining Corp. (Avesoro Resources Inc., 90%; Government of Liberia, 10%) | New Liberty gold mine | Grand Cape Mount County | 4e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated, and in t (metric tons), while the production table gives gold in kilograms. The commodity cell reads only 'Gold, mine' and does not say 'Au content'. The production table gives 11,300e kilograms of industrial gold for the country in 2024, more than this capacity, and the facilities table gives no figure (NA) for the only other gold row. The column is headed only 'Capacity': the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "LBR-U-4",
+  "answer": "For 2024 the production table gives four lines. Iron ore, mine: 5,205,000 metric tons, gross weight. Iron ore, mine, Fe content: 3,250,000 metric tons. Neither has an e, so both are reported. Gold, mine, Au content (kilograms): 2,450e2, estimated, and note 2 says 'From artisanal mining'. Gold, mine, industrial, Au content (kilograms): 11,300e, estimated. The table prints no sum of the two gold lines.",
+  "value": "iron ore, mine 5,205,000; iron ore, mine, Fe content 3,250,000; gold, mine, Au content 2,450e2; gold, mine, industrial, Au content 11,300e",
+  "unit": "metric tons for iron ore, kilograms for gold",
+  "year": 2024,
+  "of": "production of the whole country: Iron ore, mine (gross weight); Iron ore, mine, Fe content; Gold, mine, Au content (from artisanal mining); Gold, mine, industrial, Au content",
+  "quote": "Iron ore, mine | 5,100,000 | 5,000,000 | 5,000,000 | 5,050,000 | 5,205,000 / Iron ore, mine, Fe content | 3,050,000 | 3,130,000 | 3,130,000 | 3,160,000 | 3,250,000 / Gold, mine, Au content (kilograms) | 2,700e2 | 4,800e2 | 8,700e2 | 8,600e2 | 2,450e2 / Gold, mine, industrial, Au content (kilograms) | 1,600e | 3,000e | 3,000e | 5,000e | 11,300e / From artisanal mining. / (Metric tons, gross weight, unless otherwise specified)",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020, 2021, 2022, 2023 and 2024. The first gold line is artisanal output only: its name does not say so, only note 2 does (the 2 after the e is the number of the note, not a digit). The two iron ore lines are the same ore counted in two ways and are not to be added. Data available through July 28, 2025."
+ },
+ {
+  "q": "LBR-U-5",
+  "answer": "The text speaks of iron ore and gold only for the whole country. (1) 2024: production of diamond, gold and iron ore contributed 18.5% to Liberia's gross domestic product. (2) 2024: exports of these commodities accounted for $1.1 billion or 85% of the country's total goods exports. (3) No year printed: most mineral commodities were produced by large-scale mining companies, small-scale producers and artisanal producers. (4) 2024: Liberia was not a globally significant producer of mineral commodities. The text names no mine and says nothing on the output of a mine, on an expansion or on a port.",
+  "year": 2024,
+  "of": "diamond, gold and iron ore together, for the whole country",
+  "quote": "Production of diamond, gold, and iron ore contributed 18.5% to Liberia’s gross domestic product. / Exports of these commodities accounted for $1.1 billion or 85% of the country’s total goods exports. / Most mineral commodities were produced by large-scale mining companies, small-scale producers, and artisanal producers / In 2024, Liberia was not a globally significant producer of mineral commodities.",
+  "pageDate": "2026-08",
+  "remark": "The sentences with 18.5% and $1.1 billion print no year of their own: 2024 comes from the first sentence of the paragraph. Both figures put diamond, gold and iron ore together, with no split."
+ }
+]

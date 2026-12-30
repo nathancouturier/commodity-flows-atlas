@@ -1,0 +1,72 @@
+[
+ {
+  "q": "JAM-U-1",
+  "answer": "One row, under aluminum, alumina (the commodity cell prints 'Do.'). Company: Jamaica Aluminum Co. (Jamalco) (Century Aluminum Co., 55%; Government of Jamaica, 45%). Facility: Refinery at Halse Hall. Location: Halse Hall, Clarendon Parish. Capacity: 1,400,000e t, estimated, with no C. The name does not carry the mark for inactive. The refinery is listed under no other commodity.",
+  "value": "1,400,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, alumina",
+  "quote": "Do. | Jamaica Aluminum Co. (Jamalco) (Century Aluminum Co., 55%; Government of Jamaica, 45%) | Refinery at Halse Hall | Halse Hall, Clarendon Parish | 1,400,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output: the production table gives 1,481,234 t of alumina for the whole country in 2024."
+ },
+ {
+  "q": "JAM-U-2",
+  "answer": "One row, under aluminum, alumina (the commodity cell prints 'Do.'). Company: West Indies Alumina Co. (Windalco) (UC RUSAL Alumina Jamaica Ltd., 100%). Facility: Refinery at Ewarton Works. Location: Ewarton Works, Saint Catherine Parish. Capacity: 600,000e t, estimated, with no C. The name does not carry the mark for inactive. The refinery is listed under no other commodity.",
+  "value": "600,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, alumina",
+  "quote": "Do. | West Indies Alumina Co. (Windalco) (UC RUSAL Alumina Jamaica Ltd., 100%) | Refinery at Ewarton Works | Ewarton Works, Saint Catherine Parish | 600,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output."
+ },
+ {
+  "q": "JAM-U-3",
+  "answer": "Two rows, both with the same company, Alumina Partners of Jamaica (Alpart) [Jiuquan Iron & Steel (Group) Co. Ltd., 100%], and the same location, Nain, Saint Elizabeth Parish. (1) Aluminum, alumina: Refinery at Nain, 1,650,000e t. (2) Aluminum, bauxite: Mine at Nain, 4,900,000e t. Both figures are estimated, with no C. Both names carry the raised 1, which the note at the foot of the table explains as 'Inactive'.",
+  "value": "Refinery at Nain, alumina 1,650,000e; Mine at Nain, bauxite 4,900,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity: aluminum, alumina (refinery); aluminum, bauxite (mine)",
+  "quote": "Alumina | Alumina Partners of Jamaica (Alpart) [Jiuquan Iron & Steel (Group) Co. Ltd., 100%] | Refinery at Nain1 | Nain, Saint Elizabeth Parish | 1,650,000e | t / Bauxite | Alumina Partners of Jamaica (Alpart) [Jiuquan Iron & Steel (Group) Co. Ltd., 100%] | Mine at Nain1 | Nain, Saint Elizabeth Parish | 4,900,000e | t / 1Inactive.",
+  "pageDate": "2026-08",
+  "remark": "Marked as inactive, refinery and mine, so these are capacities of sites that the table shows as not working; the chapter does not say since when. Estimated. One figure is alumina, the other bauxite. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "JAM-U-4",
+  "answer": "One row, under aluminum, bauxite (the commodity cell prints 'Do.'). Company: Discovery Bauxite Partners (Discovery Bauxite Operation Ltd., 49%; Government of Jamaica, 51%). Facility: Mine at Discovery Bay. Location: Discovery Bay, Saint Ann Parish. Capacity: 5,400,000e t, estimated, with no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "5,400,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, bauxite",
+  "quote": "Do. | Discovery Bauxite Partners (Discovery Bauxite Operation Ltd., 49%; Government of Jamaica, 51%) | Mine at Discovery Bay | Discovery Bay, Saint Ann Parish | 5,400,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. The table does not say whether the bauxite is dry or wet (the production table is on a dry basis)."
+ },
+ {
+  "q": "JAM-U-5",
+  "answer": "Three rows, all under aluminum, bauxite. (1) Jamaica Aluminum Co. (Jamalco) (Century Aluminum Co., 55%; Government of Jamaica, 45%), Mine at Manchester, Manchester Parish, 1,800,000e t. (2) West Indies Alumina Co. (Windalco) (UC RUSAL Alumina Jamaica Ltd., 100%), Mines at Russell Place, location Russell Place, Manchester Parish, 4,000,000eC1 t. (3) The same company and owner as (2) (printed 'do.'), Mines at Schwallenburgh, location Schwallenburgh, Saint Ann Parish, 4,000,000eC1 t. All are estimated, and C1 means that Russell Place and Schwallenburgh share one capacity of 4,000,000 t. No name carries the mark for inactive.",
+  "value": "Mine at Manchester 1,800,000e; Mines at Russell Place 4,000,000eC1; Mines at Schwallenburgh 4,000,000eC1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, bauxite; the figure with C1 is shared by Russell Place and Schwallenburgh",
+  "quote": "Do. | Jamaica Aluminum Co. (Jamalco) (Century Aluminum Co., 55%; Government of Jamaica, 45%) | Mine at Manchester | Manchester Parish | 1,800,000e | t / Do. | West Indies Alumina Co. (Windalco) (UC RUSAL Alumina Jamaica Ltd., 100%) | Mines at Russell Place | Russell Place, Manchester Parish | 4,000,000eC1 | t / Do. | do. | Mines at Schwallenburgh | Schwallenburgh, Saint Ann Parish | 4,000,000eC1 | t / C# Capacity shared with similarly numbered facilities.",
+  "pageDate": "2026-08",
+  "remark": "4,000,000 t is one capacity shared by Russell Place and Schwallenburgh, not 4,000,000 t each. Russell Place is in Manchester Parish too, but it is Windalco's; the 'Mine at Manchester' is Jamalco's. All estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "JAM-U-6",
+  "answer": "For 2024 the production table gives alumina 1,481,234 and bauxite, dry basis 5,888,924, in metric tons, gross weight unless otherwise specified. Neither figure has an e, so both are reported, not estimated.",
+  "value": "alumina 1,481,234; bauxite, dry basis 5,888,924",
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "production of the whole country: Alumina; Bauxite, dry basis",
+  "quote": "Alumina | 1,620,943 | 1,158,450 | 634,103 | 1,400,828 | 1,481,234 / Bauxite, dry basis | 7,546,139 | 5,950,299 | 4,364,729 | 5,988,079 | 5,888,924 / (Metric tons, gross weight, unless otherwise specified) / All data are reported unless otherwise noted.",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020, 2021, 2022, 2023 and 2024. Bauxite is on a dry basis. The table is for the country, with no split by refinery or mine. Data available through January 8, 2026."
+ },
+ {
+  "q": "JAM-U-7",
+  "answer": "the page does not say"
+ }
+]

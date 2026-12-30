@@ -1,0 +1,202 @@
+[
+ {
+  "q": "GNQ-1",
+  "url": "https://www.ogj.com/general-interest/news/55360028/panoro-to-acquire-non-operated-interest-in-assets-offshore-equatorial-guinea-from-kosmos",
+  "question": "Ceiba and Okume (Block G): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-2",
+  "url": "https://www.ogj.com/general-interest/news/55360028/panoro-to-acquire-non-operated-interest-in-assets-offshore-equatorial-guinea-from-kosmos",
+  "question": "Ceiba and Okume (Block G): what does the page say about where the Ceiba field lies?"
+ },
+ {
+  "q": "GNQ-3",
+  "url": "https://news.cision.com/panoro-energy-asa/r/panoro-energy---completion-of-acquisition,c4364733",
+  "question": "Ceiba and Okume (Block G): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-4",
+  "url": "https://mb.cision.com/Public/399/4338170/bf934bd977f9a51d.pdf",
+  "question": "Ceiba and Okume (Block G): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "GNQ-5",
+  "url": "https://www.offshore-mag.com/regional-reports/africa/news/55360977/panoro-energy-panoro-to-become-majority-shareholder-in-producing-block-g-offshore-equatorial-guinea",
+  "question": "Ceiba and Okume (Block G): when did it start, according to this page?"
+ },
+ {
+  "q": "GNQ-6",
+  "url": "https://www.offshore-mag.com/regional-reports/africa/news/55360977/panoro-energy-panoro-to-become-majority-shareholder-in-producing-block-g-offshore-equatorial-guinea",
+  "question": "Ceiba and Okume (Block G): what does the page say about how the oil of the Okume Complex is exported?"
+ },
+ {
+  "q": "GNQ-7",
+  "url": "https://www.inderes.dk/en/releases/panoro-energy-trading-statement-and-operations-update-19",
+  "question": "Ceiba and Okume (Block G): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "GNQ-8",
+  "url": "https://www.inderes.dk/en/releases/panoro-energy-trading-statement-and-operations-update-15",
+  "question": "Ceiba and Okume (Block G): what does the page say about the production of the block in August 2026?"
+ },
+ {
+  "q": "GNQ-9",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQ1SE",
+  "question": "Ceiba and Okume (Block G): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "GNQ-10",
+  "url": "https://www.ogj.com/exploration-development/article/55128270/gepetrol-to-develop-zafiro-field-offshore-equatorial-guinea",
+  "question": "Zafiro (Block B): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-11",
+  "url": "https://www.nsenergybusiness.com/?p=244584",
+  "question": "Zafiro (Block B): when did it start, according to this page?"
+ },
+ {
+  "q": "GNQ-12",
+  "url": "https://www.nsenergybusiness.com/?p=244584",
+  "question": "Zafiro (Block B): what does the page say about how the oil of the field is stored and loaded?"
+ },
+ {
+  "q": "GNQ-13",
+  "url": "https://offshore-mag.com/production/article/14300532/gepetrol-sees-life-ahead-for-offshore-zafiro-oil-field",
+  "question": "Zafiro (Block B): what does the page say about the Zafiro Producer platform, and the output since?"
+ },
+ {
+  "q": "GNQ-14",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQSER",
+  "question": "Zafiro (Block B): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "GNQ-15",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQSER",
+  "question": "Zafiro (Block B): what does the page say about the ships at the terminal at the end of December 2026?"
+ },
+ {
+  "q": "GNQ-16",
+  "url": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "question": "Alba: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-17",
+  "url": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "question": "Alba: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "GNQ-18",
+  "url": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "question": "Punta Europa: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-19",
+  "url": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "question": "Punta Europa: what does the page say about what the plant takes out of the gas, and what becomes of it?"
+ },
+ {
+  "q": "GNQ-20",
+  "url": "https://www.ogj.com/home/article/17214938/expansions-hike-gasliquids-production-capacity-off-west-africa",
+  "question": "Alba: when did it start, according to this page?"
+ },
+ {
+  "q": "GNQ-21",
+  "url": "https://www.ogj.com/home/article/17214938/expansions-hike-gasliquids-production-capacity-off-west-africa",
+  "question": "Punta Europa: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "GNQ-22",
+  "url": "https://www.woodmac.com/news/opinion/equatorial-guinea-turns-stranded-gas-into-a-regional-hub-strategy/",
+  "question": "Alba: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "GNQ-23",
+  "url": "https://www.woodmac.com/news/opinion/equatorial-guinea-turns-stranded-gas-into-a-regional-hub-strategy/",
+  "question": "Aseng and Alen (Blocks I and O): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "GNQ-24",
+  "url": "https://www.ogj.com/drilling-production/article/17250917/marathon-oil-begins-gas-production-at-alba-b3-off-equatorial-guinea",
+  "question": "Alba: what does the page say about where the gas and the condensate of the field go?"
+ },
+ {
+  "q": "GNQ-25",
+  "url": "https://www.ogj.com/drilling-production/article/17250917/marathon-oil-begins-gas-production-at-alba-b3-off-equatorial-guinea",
+  "question": "Alba: what does the page say about where the field lies?"
+ },
+ {
+  "q": "GNQ-26",
+  "url": "https://maritimeoptima.com/public/ports/pages/NG1AL",
+  "question": "Alba: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "GNQ-27",
+  "url": "https://www.glencore.com/.rest/api/v1/documents/static/6b870441-0667-4f26-9ab2-de8aee1b3046/Glencore_EMTN%20Supplement%20April%202026%20(Final).pdf",
+  "question": "Aseng and Alen (Blocks I and O): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "GNQ-28",
+  "url": "https://www.glencore.com/.rest/api/v1/documents/static/a8114247-02e8-4bd8-bc04-81f411ba631c/GLEN_2025-FY-Production-Report.pdf",
+  "question": "Aseng and Alen (Blocks I and O): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "GNQ-29",
+  "url": "https://www.offshore-technology.com/projects/aseng-field/",
+  "question": "Aseng and Alen (Blocks I and O): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "GNQ-30",
+  "url": "https://www.offshore-mag.com/vessels/news/55295549/sbm-offshore-gepetrol-set-to-acquire-offshore-equatorial-guinea-aseng-fpso",
+  "question": "Aseng and Alen (Blocks I and O): when did it start, according to this page?"
+ },
+ {
+  "q": "GNQ-31",
+  "url": "https://www.offshore-mag.com/subsea/news/55368338/subsea7-chevron-picks-subsea7-for-aseng-gas-tieback-offshore-equatorial-guinea",
+  "question": "Aseng and Alen (Blocks I and O): what does the page say about when the first of the two fields began, and what it gives?"
+ },
+ {
+  "q": "GNQ-32",
+  "url": "https://www.offshore-technology.com/projects/alen-gas-condensate-field/",
+  "question": "Aseng and Alen (Blocks I and O): what does the page say about the start of Alen?"
+ },
+ {
+  "q": "GNQ-33",
+  "url": "https://www.offshore-technology.com/projects/alen-gas-condensate-field/",
+  "question": "Aseng and Alen (Blocks I and O): what does the page say about where the two fields lie, and where the condensate of Alen goes?"
+ },
+ {
+  "q": "GNQ-34",
+  "url": "https://www.bairdmaritime.com/amp/story/shipping/tankers/gas/equatorial-guinea-pins-lng-survival-on-chevrons-2028-project-startup",
+  "question": "Aseng and Alen (Blocks I and O): what does the page say about the gas of Aseng: when it is to start?"
+ },
+ {
+  "q": "GNQ-35",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQATE",
+  "question": "Aseng and Alen (Blocks I and O): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "GNQ-36",
+  "url": "https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf",
+  "question": "Punta Europa: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "GNQ-37",
+  "url": "https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf",
+  "question": "Punta Europa: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "GNQ-38",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQPET",
+  "question": "Punta Europa: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "GNQ-39",
+  "url": "https://maritimeoptima.com/public/ports/pages/GQPET",
+  "question": "Punta Europa: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "GNQ-40",
+  "url": "https://africa.com/apo/can-equatorial-guinea-reposition-as-west-africas-gas-hub",
+  "question": "Punta Europa: what does the page say about the plants that stand at Punta Europa?"
+ }
+]

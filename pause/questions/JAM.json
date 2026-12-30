@@ -1,0 +1,227 @@
+[
+ {
+  "q": "JAM-1",
+  "url": "https://www.jamaicaobserver.com/2026/11/03/govt-sell-45-stake-jamalco/",
+  "question": "Jamalco (Halse Hall): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-2",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "JAM-3",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-4",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): when did it start, according to this page?"
+ },
+ {
+  "q": "JAM-5",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "JAM-6",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): what does the page say about how the alumina leaves the refinery, and where the port is?"
+ },
+ {
+  "q": "JAM-7",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Jamalco (Halse Hall): what does the page say about where the bauxite of the refinery comes from, and who buys the alumina?"
+ },
+ {
+  "q": "JAM-8",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Rocky Point: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-9",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Rocky Point: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "JAM-10",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+  "question": "Jamalco (Halse Hall): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-11",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Ewarton (Windalco): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-12",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Ewarton (Windalco): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-13",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Ewarton (Windalco): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-14",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Ewarton (Windalco): what does the page say about a sale of the company?"
+ },
+ {
+  "q": "JAM-15",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Ewarton (Windalco): what does the page say about the bauxite that feeds the refinery, and how much was mined?"
+ },
+ {
+  "q": "JAM-16",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Alpart (Nain): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-17",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Discovery Bay: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-18",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Port Rhoades (Discovery Bay): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-19",
+  "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+  "question": "Port Esquivel: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-20",
+  "url": "https://www.woodmac.com/reports/metals-ewarton-alumina-refinery-16434284",
+  "question": "Ewarton (Windalco): when did it start, according to this page?"
+ },
+ {
+  "q": "JAM-21",
+  "url": "https://www.jamaicaobserver.com/2026/07/08/alpart-resume-operations-june-2027/",
+  "question": "Alpart (Nain): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "JAM-22",
+  "url": "https://www.jamaicaobserver.com/2026/09/11/export-rebound-blocked-us155m-mining-hit/",
+  "question": "Alpart (Nain): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-23",
+  "url": "https://www.jamaicaobserver.com/2026/05/16/alpart-reopening-push/",
+  "question": "Alpart (Nain): what does the page say about the damage to the port of the refinery, and what it changed?"
+ },
+ {
+  "q": "JAM-24",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Discovery Bay: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-25",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Port Rhoades (Discovery Bay): which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-26",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Rocky Point: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-27",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Port Esquivel: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-28",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Kingston: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "JAM-29",
+  "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+  "question": "Kingston: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "JAM-30",
+  "url": "https://woodmac.com/reports/metals-discovery-bay-bauxite-mine-16177434",
+  "question": "Discovery Bay: what does the page say about which mines of the country export ore, and to whom?"
+ },
+ {
+  "q": "JAM-31",
+  "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+  "question": "Discovery Bay: what does the page say about the output of crude bauxite and of alumina between July and September 2026?"
+ },
+ {
+  "q": "JAM-32",
+  "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+  "question": "Kingston (Petrojam): what does the page say about the closure of the refinery between July and September 2026?"
+ },
+ {
+  "q": "JAM-33",
+  "url": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+  "question": "Port Rhoades (Discovery Bay): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-34",
+  "url": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+  "question": "Port Rhoades (Discovery Bay): which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "JAM-35",
+  "url": "https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job",
+  "question": "Rocky Point: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "JAM-36",
+  "url": "https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job",
+  "question": "Rocky Point: what does the page say about the damage to the port, the repairs and the date of its return?"
+ },
+ {
+  "q": "JAM-37",
+  "url": "https://jamaica-gleaner.com/article/shipping/20201020/exploring-jamaicas-outports-port-esquivel-and-port-kaiser",
+  "question": "Port Esquivel: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "JAM-38",
+  "url": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "question": "Kingston (Petrojam): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "JAM-39",
+  "url": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+  "question": "Kingston (Petrojam): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "JAM-40",
+  "url": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "question": "Kingston (Petrojam): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "JAM-41",
+  "url": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "question": "Kingston (Petrojam): when did it start, according to this page?"
+ },
+ {
+  "q": "JAM-42",
+  "url": "https://our.today/jamaica-pushing-ahead-with-petrojam-us22-54-million-expansion/",
+  "question": "Kingston (Petrojam): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "JAM-43",
+  "url": "https://www.jamaicaobserver.com/2025/05/25/petrojam-earns-us500m-4-5-million-barrels-exports-vaz/",
+  "question": "Kingston (Petrojam): what does the page say about the oil products sold abroad in 2024: how much, by whom?"
+ },
+ {
+  "q": "JAM-44",
+  "url": "https://jamaica-gleaner.com/article/news/20260829/petrojam-refinery-fire-extinguished-no-injuries-or-disruption-fuel-supplies",
+  "question": "Kingston (Petrojam): what does the page say about the fire of August 2026 and what stayed shut?"
+ },
+ {
+  "q": "JAM-45",
+  "url": "https://past.jamaica-gleaner.com/article/business/20260204/consumer-goods-clog-jamaicas-profitable-ports",
+  "question": "Kingston: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ }
+]

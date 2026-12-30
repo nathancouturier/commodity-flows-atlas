@@ -1,0 +1,47 @@
+[
+ {
+  "q": "NCL-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Facilities table, Doniambo plant: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NCL-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Facilities table, Koniambo plant and Koniambo mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NCL-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Facilities table, Goro plant and Goro open pit mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NCL-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Facilities table, the mines of Société Le Nickel at Kouaoua, Nepoui-Kopeto, Tiebaghi and Thio: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NCL-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Facilities table, the mines of Nickel Mining Co. (NMC): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NCL-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Text of the chapter: how much ferronickel did the Doniambo plant make in 2024, and how was the plant running?"
+ },
+ {
+  "q": "NCL-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Text of the chapter: what does it say about the Goro (Prony Resources) complex in 2024: output of nickel and of cobalt, months without output?"
+ },
+ {
+  "q": "NCL-U-8",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Text of the chapter: what does it say about the Koniambo complex in 2024 (status, since when, plans)?"
+ },
+ {
+  "q": "NCL-U-9",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "question": "Text of the chapter: how much nickel ore was exported in 2024 (figure, wet or dry) and to which countries?"
+ }
+]

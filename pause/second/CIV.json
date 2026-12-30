@@ -1,0 +1,494 @@
+[
+ {
+  "q": "CIV-1",
+  "answer": "Since the completion of the sale of 10% to SOCAR, announced on 16 September 2026, the Baleine project is owned by Eni (37.25%), Vitol (30%), Socar (10%) and Petroci (22.75%). The page does not name the operator of Baleine in so many words.",
+  "quote": "The Baleine project is the country’s main offshore development and is now owned by Eni (37.25%), Vitol (30%), Socar (10%) and Petroci (22.75%).",
+  "pageDate": "2026-09-16",
+  "remark": "The four shares add up to 100%. The sale is completed, not pending. On this page the word operator is used only for Calao and Calao South (\"Eni 90% and operator\"), not for Baleine."
+ },
+ {
+  "q": "CIV-2",
+  "answer": "Baleine currently produces over 57,000 barrels of oil per day and more than 78 million cubic feet of gas per day, from Phases 1 and 2 (page of 16 September 2026). With the launch of Phase 3 production is expected to rise to 150,000 barrels of oil and 200 million cubic feet of gas per day: a target, with no year given.",
+  "value": 57000,
+  "unit": "barrels of oil per day",
+  "year": 2026,
+  "of": "oil produced by the Baleine field from Phases 1 and 2, daily rate at the date of the page (\"over 57,000\")",
+  "quote": "Currently, Baleine produces over 57,000 barrels of oil and more than 78 million cubic feet of gas per day from Phases 1 and 2.",
+  "pageDate": "2026-09-16",
+  "remark": "A daily rate (\"Currently\"), not a yearly output, and both figures are printed as minimums (\"over\", \"more than\"). 150,000 and 200 are expected after Phase 3, not reached."
+ },
+ {
+  "q": "CIV-3",
+  "answer": "Baleine is producing: on 16 September 2026 the page says that it currently produces from Phases 1 and 2. Production was achieved in 2023. Phase 3 is not producing yet: the page speaks of its launch as still to come.",
+  "quote": "it achieved production in record time, in 2023. Currently, Baleine produces over 57,000 barrels of oil and more than 78 million cubic feet of gas per day from Phases 1 and 2.",
+  "pageDate": "2026-09-16"
+ },
+ {
+  "q": "CIV-4",
+  "answer": "Crude oil of blocks CI-101 and CI-802 (Baleine field): 2 079 461 barrels in 2023 and 8 096 517 barrels in 2024. Natural gas of the Baleine field: 0,435 million MMBTU in 2023 and 7,53 million MMBTU in 2024. The page also gives a target: about 150 000 barrels of crude oil and 170 million cubic feet of gas per day from 2029, with Phase 3, whose start is planned in 2028.",
+  "value": 8096517,
+  "unit": "barils",
+  "year": 2024,
+  "of": "crude oil produced by blocks CI-101 and CI-802 (Baleine field), full year",
+  "quote": "CI-101 CI-802 | - | - | - | - | - | - | - | - | 2 079 461 | 8 096 517 ... Baleine | - | - | - | - | - | - | - | - | 0,435 | 7, 53",
+  "pageDate": "2025-11-13",
+  "remark": "2023 counts only from the start on 27 August 2023. The gas cell for 2024 is printed \"7, 53\", with a space; its unit is millions of MMBTU, not cubic feet. The columns add up to the printed totals of the country (the gas within rounding). 150 000 and 170 are targets."
+ },
+ {
+  "q": "CIV-5",
+  "answer": "The page says that the Baleine field was brought into production on 27 August 2023.",
+  "quote": "du fait de la mise en production du champ Baleine le 27 août 2023",
+  "pageDate": "2025-11-13"
+ },
+ {
+  "q": "CIV-6",
+  "answer": "Crude oil of block CI-40 (Baobab field), in barrels, full years: 4 985 527 in 2015, 9 846 649 in 2016, 7 951 194 in 2017, 7 966 586 in 2018, 9 639 055 in 2019, 7 641 883 in 2020, 6 512 587 in 2021, 6 554 106 in 2022, 6 235 621 in 2023 and 5 684 736 in 2024. Natural gas of the same block, in millions of MMBTU, for the same years 2015 to 2024: 1,08; 4,66; 2,68; 3,39; 3,85; 0; 0,74; 0,86; 0,70; 0,50.",
+  "value": 5684736,
+  "unit": "barils",
+  "year": 2024,
+  "of": "crude oil produced by block CI-40 (Baobab field), full year",
+  "quote": "CI-40 | 4 985 527 | 9 846 649 | 7 951 194 | 7 966 586 | 9 639 055 | 7 641 883 | 6 512 587 | 6 554 106 | 6 235 621 | 5 684 736",
+  "pageDate": "2025-11-13",
+  "remark": "The tables stop at 2024: no figure for 2025 or 2026. The columns add up to the printed totals of the country (the gas within rounding)."
+ },
+ {
+  "q": "CIV-7",
+  "answer": "The page gives no figure that it calls a capacity, and none for the new production ship (FPSO). It gives the planned output of the whole field: with Phase 3, whose final investment decision was approved on 25 May 2026, oil is to go from 60,000 to 150,000 barrels per day and gas from 80 to 200 million cubic feet per day. No year is given for reaching it.",
+  "value": 150000,
+  "unit": "barrels per day",
+  "of": "planned oil output of the full Baleine field after Phase 3 (60,000 before it); no year given",
+  "quote": "The full-field Phase 3 development will increase oil production from 60,000 to 150,000 barrels per day and gas output from 80 to 200 million cubic feet per day.",
+  "pageDate": "2026-05-25",
+  "remark": "Planned, not installed, and an output rather than a capacity. 60,000 and 80 are the output before Phase 3, in round figures."
+ },
+ {
+  "q": "CIV-8",
+  "answer": "The page says that all the gas produced will go to the domestic market of Côte d'Ivoire, for the country's energy needs, for electricity generation and for industry.",
+  "quote": "All gas produced will be allocated to the domestic market, contributing to Côte d’Ivoire’s energy needs, expanding electricity generation and supporting the country’s industrial development.",
+  "pageDate": "2026-05-25",
+  "remark": "Written in the future tense, in the text on Phase 3. No split between power stations and industry is given."
+ },
+ {
+  "q": "CIV-9",
+  "answer": "The discovery (well Baleine-1x) lies in block CI-101, offshore Côte d'Ivoire, about 60 kilometres off the coast in about 1,200 metres of water; the structure extends into block CI-802.",
+  "quote": "The well was drilled about 60 kilometers off the coast, in about 1,200 meters of water depth ... the overall structure that extends into block CI-802",
+  "pageDate": "2021-09-01",
+  "remark": "This is the place of the discovery well, not of the production ships. The page gives no coordinates."
+ },
+ {
+  "q": "CIV-10",
+  "answer": "On 28 December 2026 the page names CNR (Canadian Natural Resources Ltd.) as operator with 57.6%, with VAALCO at 27.4% and Petroci Holding at 15%.",
+  "quote": "CNR is operator of Baobab (57.6%) with partners VAALCO (27.4%) and Petroci Holding (15%).",
+  "pageDate": "2026-12-28",
+  "remark": "The three shares add up to 100%. The page speaks of no change to come."
+ },
+ {
+  "q": "CIV-11",
+  "answer": "Baobab is producing, with drilling going on, on 28 December 2026: the well P26 (Bailly) was placed on production with an initial flow of about 6,000 bo/d, drilling has started on the well P25 (Bakayoko), and more wells are expected online in 2027.",
+  "quote": "successfully drilled, completed, and placed on production the P26 (Bailly) lateral development well in Baobab field ... Phase Five drilling continues in Baobab with drilling started on the P25 (Bakayoko) well",
+  "pageDate": "2026-12-28",
+  "remark": "The page contradicts itself: its title and first sentence say that CNR \"completed the Phase Five drilling program\", further down \"Phase Five drilling continues\". 6,000 bo/d is one well, initial rate, gross. No output is given for the whole field, and no stoppage is mentioned."
+ },
+ {
+  "q": "CIV-12",
+  "answer": "The page says that production at Baobab started in August 2005, the month in which its production ship (FPSO) was installed.",
+  "quote": "Production at Baobab was commenced in August 2005.",
+  "pageDate": "2013-01-22",
+  "remark": "The field was discovered in March 2001. The page is dated 22 January 2013 and was modified on 3 September 2020 (its own metadata)."
+ },
+ {
+  "q": "CIV-13",
+  "answer": "The page gives 4.9667°N, 4.5500°W for the Baobab Marine Terminal, also known as Baobab Ivoirien MV10, an open roadstead port (UN/LOCODE CI BAO), 14 km from the Espoir Marine Terminal and 67 km from Abidjan.",
+  "quote": "Baobab Marine Terminal, also known as Baobab Ivoirien MV10 ... Coordinates4.9667°N, 4.5500°W",
+  "pageDate": "undated (read 2026-12-30)",
+  "remark": "A point given by a ship tracking site for a port entry (the production ship and its anchorage), not a survey of the field or of block CI-40. It looks rounded to the minute (4°58'N, 4°33'W). The page also prints an anchorage depth of 23.2 m. Live page without a date."
+ },
+ {
+  "q": "CIV-14",
+  "answer": "The production ship (FPSO) ceased hydrocarbon operations in January 2025 and was refurbished for nine months in Dubai, to extend its life. It came back in early Q2 2026 and was moored and reconnected. On 9 June 2026 the page says that production has resumed from four wells, with three more expected shortly.",
+  "quote": "the FPSO at Baobab ceased hydrocarbon operations in January 2025 ... Following a nine-month refurbishment in Dubai, the FPSO returned to Côte d’Ivoire in early Q2 2026 ... Production has resumed from four producing wells",
+  "pageDate": "2026-06-09",
+  "remark": "News taken over from an announcement by Vaalco, one of the partners. The day on which production resumed is not given, nor any volume."
+ },
+ {
+  "q": "CIV-15",
+  "answer": "Production resumed from all producer wells in June 2026. Before that the dry dock refurbishment of the production ship was completed in February 2026 and the ship was reconnected in early April 2026. The first lifting was completed in August 2026, Phase Five drilling began in September 2026, and the first new well is planned near the end of 2026.",
+  "quote": "successfully reconnected to field infrastructure in early April 2026. Production resumed from all producer wells in June 2026, and the first crude oil lifting was completed in August 2026.",
+  "pageDate": "2026-11-05",
+  "remark": "The volumes that the page gives for Côte d'Ivoire are Vaalco's own working interest, not the whole field: 106 MBbl in the second quarter and 379 MBbl in the third quarter of 2026."
+ },
+ {
+  "q": "CIV-16",
+  "answer": "Under \"Actionnariat\" the page lists PETRO-CI 45,74%, SONANGOL 20%, SAHARA LMT 27,33%, BURKINA-FASO 5,39% and COTE D'IVOIRE 1,54%. It gives no date for these shares. It is the page of the refining company itself (Société Ivoirienne de Raffinage) and names no other operator.",
+  "quote": "PETRO-CI (45,74% ... SONANGOL (20%) ... SAHARA LMT (27,33%) ... BURKINA-FASO (5,39% ... COTE D'IVOIRE (1,54%",
+  "pageDate": "undated (read 2026-12-30)",
+  "remark": "The five shares add up to 100%. The letter on the same page speaks of 2024 and gives wishes for 2025; the foot of the page says 2026. The quote is cut because the page has an invisible character before three of the closing brackets."
+ },
+ {
+  "q": "CIV-17",
+  "answer": "The page says that the refinery of Société Ivoirienne de Raffinage in Abidjan runs at 80,000 barrels per stream day (crude processed, whole refinery). It does not say whether this is the installed or the design capacity, and gives no date for it other than its own, 10 August 2026.",
+  "value": 80000,
+  "unit": "barrels per stream day",
+  "year": 2026,
+  "of": "crude oil processed by the whole refinery (\"runs at\"); present tense in an article of August 2026, no other year",
+  "quote": "Société Ivoirienne de Raffinage has been processing crude in Abidjan since 1962 and runs at 80,000 barrels per stream day.",
+  "pageDate": "2026-08-10",
+  "remark": "\"runs at\" can be read as a rate of work rather than as a capacity. Per stream day, that is per day of operation, not per calendar day. No capacity is given for the diesel hydrodesulfurisation complex planned for 2029."
+ },
+ {
+  "q": "CIV-18",
+  "answer": "The refinery is running on 10 August 2026. A diesel hydrodesulfurisation complex of €833 million is \"being built\", with commissioning in 2029 and €633 million still to be raised.",
+  "quote": "has been processing crude in Abidjan since 1962 and runs at 80,000 barrels per stream day ... the complex being built to change that carries a bill of €833 million",
+  "pageDate": "2026-08-10",
+  "remark": "The page also calls it \"one of the largest working refineries in West Africa\", and mentions no stoppage. Of the new complex it does not say that works have started on the site: the balance of the money is still being sought, and the jobs \"are expected on site during construction\". It also speaks of a financing signed in Lomé on 11 June for a gasoil desulfurisation unit."
+ },
+ {
+  "q": "CIV-19",
+  "answer": "For the refinery the page gives two atmospheric distillation units of 75 000 barrels per day and a hydrocracker of 18 000 barrels per day (installed equipment), and says that the SIR now treats 3,8 million tonnes per year, against 700 000 tonnes in 1965. For the planned diesel hydrodesulfurisation complex it gives 3 550 kg/h of pure hydrogen (design capacity of the hydrogen unit) and 80 tonnes per day for the sulphur recovery unit (SRU).",
+  "value": 75000,
+  "unit": "barils par jour",
+  "year": 2022,
+  "of": "two atmospheric distillation units, installed (not said whether each or together)",
+  "quote": "Équipée de deux (2) unités de distillation atmosphérique de 75 000 barils par jour et d'un hydrocraqueur de 18 000 barils par jour, la SIR traite aujourd'hui 3,8 millions de tonnes par an",
+  "pageDate": "2022-04-14",
+  "remark": "It is not clear whether 75 000 is for each distillation unit or for the two together: 3,8 million tonnes a year is about 76 000 barrels a day by my own conversion (7.3 barrels a tonne), which fits the two together. \"aujourd'hui\" is the date of the report (final version, 14 April 2022); no year is printed for the figures, and the paragraph cites the company's website as consulted in March 2021. No capacity is given for the diesel unit itself, only the flow of its feed pumps (200 t/h)."
+ },
+ {
+  "q": "CIV-20",
+  "answer": "The page gives two sets. Table 9: six points (P1 to P6) of the site of the planned hydrodesulfurisation complex, about 9 ha inside the SIR enclosure, in metres, longitude 389 475 to 389 714 and latitude 581 474 to 581 903. Table 34: one point for the refinery itself, 5.259830 and -3.994811, 200 m from the project site. Place: industrial zone of Vridi, commune of Port-Bouët, Abidjan.",
+  "quote": "Longitude 389 475 389 608 389 643 389 687 389 714 389 549 ... Latitude 581 877 581 903 581 690 581 693 581 503 581 474 ... La raffinerie 5.259830 -3.994811 200",
+  "pageDate": "2022-04-14",
+  "remark": "Table 34 has its heads the wrong way round and calls the values UTM: 5.259830 stands under \"Longitude\" and -3.994811 under \"Latitude\", but they are decimal degrees, latitude 5.259830 N and longitude 3.994811 W. Table 9 prints no zone or datum: read as UTM zone 30N, its points lie about 0.26 km from the point of Table 34 (my own conversion), so the two sets agree."
+ },
+ {
+  "q": "CIV-21",
+  "answer": "The page says that the company was created on 3 October 1962 and that its first unit was started in 1965.",
+  "quote": "a été créée le 03 octobre 1962 par le gouvernement ivoirien ... De nouvelles unités installées après le démarrage de la première en 1965",
+  "pageDate": "undated (read 2026-12-30)",
+  "remark": "Two dates that must not be mixed: 1962 is the creation of the company, 1965 the start of its first unit. The page writes its accents as separate characters, and the quote is kept that way."
+ },
+ {
+  "q": "CIV-22",
+  "answer": "For 2024 the page gives 5,4 million tonnes of crude oil processed. For the products made it gives two figures: 5,13 million tonnes (+4,5%) in the summary box, and 5 112 KT (+4%, from 4 906 KT in 2023) in the text and the chart. The chart gives the products made, in KT: 3.494 in 2020, 3.981 in 2021, 4.362 in 2022, 4.906 in 2023 and 5.112 in 2024.",
+  "value": 5.4,
+  "unit": "millions tonnes",
+  "year": 2024,
+  "of": "crude oil processed by the refinery (SIR), full year",
+  "quote": "5,4 millions tonnes de pétrole brut traitées ... niveau de la production (5,13 millions tonnes produits) ... affiche une hausse de 4%, passant de 4 906 KT en 2023 à 5 112 KT en 2024.",
+  "pageDate": "2025-10",
+  "remark": "The page contradicts itself on the products of 2024: 5,13 million tonnes and +4,5% in the box, 5 112 KT and +4% in the text. Crude processed rose by 252 KT and the use rate of the refinery went from 72,3% to 74%. In the chart (printed page 100, read on the image) the point marks the thousands."
+ },
+ {
+  "q": "CIV-23",
+  "answer": "58% of the 5,2 million tonnes of products sold in 2024 were sold on the national market.",
+  "value": 58,
+  "unit": "%",
+  "year": 2024,
+  "of": "share of the products sold by the SIR (5,2 million tonnes) that went to the national market, full year",
+  "quote": "5,2 millions tonnes de produits commercialisées (en hausse de 8%) ... dont 58% sur le marché national",
+  "pageDate": "2025-10",
+  "remark": "The text gives the sales as 5 204 KT; they grew by 6,4% in Côte d'Ivoire, 4,1% for export by land and 21,5% for export by sea. The tonnage sold in the country is not printed."
+ },
+ {
+  "q": "CIV-24",
+  "answer": "The page names the company (Compagnie Minière du Bafing, CMB) and the region of Bafing, not the two pits. It gives 1,48 million tonnes of nickel ore extracted in 2024, 43% less than in 2023. The company's chart gives, in million tonnes, 1,348 in 2020, 1,764 in 2021, 1,841 in 2022, 2,598 in 2023 and 1,483 in 2024; the page on the mining sector gives 2,48 million tonnes for 2023.",
+  "value": 1.48,
+  "unit": "million de tonnes",
+  "year": 2024,
+  "of": "nickel ore extracted by the company CMB, full year",
+  "quote": "1,48 million de tonnes de minerai de nickel extraites ... Nickel : 1,48 million de tonnes contre 2,48 millions de tonnes en 2023, produites uniquement par la CMB",
+  "pageDate": "2025-10",
+  "remark": "The page contradicts itself for 2023: 2,598 million tonnes in the company's chart (which fits the fall of 43%), 2,48 in the sector's list. Ore, not metal; wet or dry is not said. The chart is read on the image of printed page 71."
+ },
+ {
+  "q": "CIV-25",
+  "answer": "The company CMB exported 1,36 million tonnes in 2024, 40% less than in 2023 (2,25 million tonnes). The two pits are not named.",
+  "value": 1.36,
+  "unit": "million de tonnes",
+  "year": 2024,
+  "of": "nickel ore exported by the company CMB, full year",
+  "quote": "Par ailleurs, 1,36 million de tonnes ont été exportées à un coût moyen unitaire de ... 21 314 FCFA, contre 2,25 millions de tonnes en 2023 à 20 498 FCFA la tonne",
+  "pageDate": "2025-10",
+  "remark": "The summary box writes \"tonnes de nickel exportées\", but beside 1,48 million tonnes of ore extracted the tonnage can only be ore, not metal. Wet or dry is not said."
+ },
+ {
+  "q": "CIV-26",
+  "answer": "Among the highlights of 2024 the page says that the exports of nickel through the port of Abidjan were stopped in favour of the port of San-Pedro. For 2025 the company means to strengthen its logistics, notably at the port of San Pédro.",
+  "quote": "L’arrêt des exportations de nickel par le Port Autonome ... d’Abidjan au profit du Port Autonome de San-Pedro",
+  "pageDate": "2025-10",
+  "remark": "The month of the change and the tonnage of each port are not given."
+ },
+ {
+  "q": "CIV-27",
+  "answer": "At the close of the accounts of 2024 (31 December 2024) the Compagnie Minière du Littoral (CML), which works the deposit of Lauzoua, is held by the State of Côte d'Ivoire (10,00%), SODEMI (51,00%) and CGM (39,00%). Public holding: 61%, of which 51% through SODEMI.",
+  "quote": "ETAT DE COTE D’IVOIRE 10,00 ... SODEMI 51,00 ... Participation Financière Publique : 61% (dont 51% ... d’actionnariat indirect via SODEMI)",
+  "pageDate": "2025-10",
+  "remark": "The saved text garbles CGM's share to \"00\": 39,00 is read on the image of printed page 72, and the three shares add up to 100."
+ },
+ {
+  "q": "CIV-28",
+  "answer": "CML produced 473 845 tonnes of manganese ore in 2024, 8% less than in 2023 (517 608 tonnes). The chart gives, in thousand tonnes of ore produced, 424 in 2020, 441 in 2021, 461 in 2022, 518 in 2023 and 474 in 2024.",
+  "value": 473845,
+  "unit": "tonnes",
+  "year": 2024,
+  "of": "manganese ore produced by the company CML (Lauzoua), full year",
+  "quote": "473 845 tonnes de minerai produites (-8% par rapport à 2023) ... chiffrant à 473 845 tonnes contre 517 608 tonnes en 2023",
+  "pageDate": "2025-10",
+  "remark": "Ore, not manganese contained; grade and wet or dry are not said. The first production line has been stopped since the end of December 2024. The chart is read on the image of printed page 72."
+ },
+ {
+  "q": "CIV-29",
+  "answer": "CML exported 506 408 tonnes of manganese in 2024, 23% more than in 2023; the text gives the same figure as sales, helped by 90 000 tonnes of stock. The chart gives manganese sold, in thousand tonnes: 485 in 2020, 517 in 2021, 475 in 2022, 372 in 2023 and 506 in 2024.",
+  "value": 506408,
+  "unit": "tonnes",
+  "year": 2024,
+  "of": "manganese ore exported by the company CML, full year (the text calls the same figure sales)",
+  "quote": "506 408 tonnes de manganèse exportées (+23% par rapport à 2023).",
+  "pageDate": "2025-10",
+  "remark": "The page contradicts itself on the rise: from the 372 of its chart to 506 is +36%, not +23%. A tonnage of ore, above the ore produced in the year (473 845) because of the stock. The chart is read on the image of printed page 72."
+ },
+ {
+  "q": "CIV-30",
+  "answer": "The page gives CML 57% (\"de part de marché\") of the manganese produced in the country in 2024, which was 837 639 tonnes.",
+  "value": 57,
+  "unit": "%",
+  "year": 2024,
+  "of": "share of the company CML in the 837 639 tonnes of manganese ore produced by the industrial mining companies, full year",
+  "quote": "Manganèse : 837 639 tonnes contre 1,175 million de tonnes en 2023, portée principalement par la société CML (57% de part de marché)",
+  "pageDate": "2025-10",
+  "remark": "The share is one of production: 473 845 of 837 639 tonnes is 56,6%, which fits. The total is that of the industrial mining companies."
+ },
+ {
+  "q": "CIV-31",
+  "answer": "At the close of the accounts of 2024 (31 December 2024) the company Perseus Mining Yaouré (PMY), which works the mine, is held by Perseus Côte d'Ivoire Limited (90,00%) and the State of Côte d'Ivoire (10,00%).",
+  "quote": "ETAT DE COTE D’IVOIRE 10,00 ... PERSEUS COTE D’IVOIRE LIMITED 90,00 ... commercialisation des métaux issus des gisements de la mine de Yaouré.",
+  "pageDate": "2025-10",
+  "remark": "The two shares add up to 100%."
+ },
+ {
+  "q": "CIV-32",
+  "answer": "The page lists the port company, Port Autonome de San Pedro (PASP), as a State company held 100% by the State of Côte d'Ivoire, at the close of the accounts of 2024 (31 December 2024). It names no other operator of the port. One terminal, the Terminal Industriel Polyvalent de San Pedro (TIPSP), is under a concession, whose holder is not named.",
+  "quote": "Participation Financière Publique : 100% ... ETAT DE COTE D'IVOIRE 100,00 ... concession, liée à l'intégration partielle du ticket d’entrée sur la concession du ... Terminal Industriel Polyvalent de San Pedro (TIPSP).",
+  "pageDate": "2025-10"
+ },
+ {
+  "q": "CIV-33",
+  "answer": "Polynickel West Africa Holding B.V., itself held 100% by CoreX Holding B.V., holds 70% of the company CMB. The rest is held by the government of Côte d'Ivoire and the State mining company SODEMI; the page does not give their shares one by one. CMB works the deposit, in a mine that the page calls under the control of CoreX.",
+  "quote": "Polynickel détient une participation de 70 % dans CMB, le reste du capital social étant détenu par le gouvernement de la Côte d’Ivoire et par la société minière publique SODEMI. CMB exploite l’un des gisements de nickel",
+  "pageDate": "2026-06-17",
+  "remark": "The shares bear no date of their own: the loan was approved on 25 March 2026 and the project summary published in English on 17 June 2026. The loan turns into a long-term one the bridge loan that paid for the purchase of this majority stake: the page speaks of the purchase as made, not as to come."
+ },
+ {
+  "q": "CIV-34",
+  "answer": "The page says that mining began in 2018, in two rather shallow open pits, Foungbesso and Moyango.",
+  "quote": "Les activités minières ont débuté en 2018 et portent sur deux mines à ciel ouvert relativement peu profondes, Foungbesso et Moyango",
+  "pageDate": "2026-06-17",
+  "remark": "A third deposit, Viala, is not to be developed before 2033."
+ },
+ {
+  "q": "CIV-35",
+  "answer": "The page reports that the Council of Ministers of 3 June 2026 approved an increase in the State's share of the Compagnie Minière du Bafing (CMB), from 10% to 25%, by buying 1,500 shares for CFA 3.5 billion, while SODEMI keeps 5%: public holding 30%. It names neither the holders of the rest nor an operator.",
+  "quote": "the State’s stake rises from 10% to 25%, while SODEMI maintains its 5% shareholding, bringing total public participation to 30%.",
+  "pageDate": "2026-06",
+  "remark": "An increase approved by the government on 3 June 2026: the page does not say that the purchase is closed, nor who sells the shares. The two pits are not named. The article prints no date of its own."
+ },
+ {
+  "q": "CIV-36",
+  "answer": "The page speaks of the mine as working on 29 June 2026: the company CMB operates the deposit, and the loan is to help its long-term operation. It gives no output and mentions no stop or restart.",
+  "quote": "CMB operates one of the largest nickel deposits in the world ... This investment will help to secure the long-term, sustainable operation of the mine",
+  "pageDate": "2026-06-29",
+  "remark": "The page names the company, not the two pits."
+ },
+ {
+  "q": "CIV-37",
+  "answer": "The ore leaves by trucks of outside contractors, over about 500 km of existing roads, to the port of San Pedro, from where it is shipped for beneficiation.",
+  "quote": "Ore from the mine is transported over a long distance (approximately 500 km) via third-party contractor trucks to the port of San Pedro for onward shipping and beneficiation.",
+  "pageDate": "2026-06-24",
+  "remark": "No processing on the site: \"limited to excavation and export\". No tonnage is given."
+ },
+ {
+  "q": "CIV-38",
+  "answer": "The page says that CML has worked the manganese mine of Lauzoua since 2012; the company itself was created in 2010.",
+  "quote": "Depuis 2012, la CML exploite la mine de manganèse de Lauzoua",
+  "pageDate": "2025-01-10",
+  "remark": "Two dates that must not be mixed: 2010 is the creation of the company, 2012 the start of the mining."
+ },
+ {
+  "q": "CIV-39",
+  "answer": "The mine is being worked, in the open, in January 2025: the page of 10 January 2025 speaks in the present tense and reports 15 new trucks for the ore, handed over on 9 January 2025. No stop or reduction is mentioned.",
+  "quote": "Depuis 2012, la CML exploite la mine de manganèse de Lauzoua ... L’exploitation est opérée à ciel ouvert selon les règles de l’art",
+  "pageDate": "2025-01-10"
+ },
+ {
+  "q": "CIV-40",
+  "answer": "The manganese goes by truck to two ports, San-Pédro and Abidjan. The mine lies 200 km from the port of Abidjan and 187 km from the port of San Pedro.",
+  "quote": "ces camions joueront un rôle crucial dans le transport du manganèse vers les ports stratégiques de San-Pédro et Abidjan ... à 200 km du port d’Abidjan et à 187 km du port de San Pedro",
+  "pageDate": "2025-01-10",
+  "remark": "The page gives no tonnage for either port."
+ },
+ {
+  "q": "CIV-41",
+  "answer": "The page gives 85% Endeavour, 10% Government of Côte d'Ivoire and 5% SODEMI. Endeavour's stake has been 85% since 2018. The page presents Ity as one of Endeavour's own mines but does not use the word operator.",
+  "quote": "85% Endeavour, 10% Government of Côte d’Ivoire, 5% SODEMI",
+  "pageDate": "undated (read 2026-12-30)",
+  "remark": "No date is printed next to the shares; the page shows the results of 2025 and the guidance for 2026. Mining method: \"Open Pit/Contractor Mining\"."
+ },
+ {
+  "q": "CIV-42",
+  "answer": "The first gold was poured in 1991; the CIL plant of today started production in 2019.",
+  "quote": "The first gold pour occurred in 1991 and the mine has produced more than 1.4Moz of gold since. ... 2019 for the CIL Plant",
+  "pageDate": "undated (read 2026-12-30)",
+  "remark": "Two dates: 1991 for the mine, 2019 for the present plant (given as \"Production start date\"). The \"more than 1.4Moz\" is out of date: the page's own table adds up to about 2.2 Moz for 2015 to 2025 alone."
+ },
+ {
+  "q": "CIV-43",
+  "answer": "Gold produced at Ity: 318,659 oz in 2025 (319koz in round figures) and 342,864 oz in 2024. The same table gives, for 2025 and 2024: ore mined 8,392 and 7,954 kt, ore milled 7,357 and 7,122 kt, grade milled 1.51 and 1.64 g/t, recovery 90.4 and 91.0%, gold sold 321,080 and 343,809 oz. Guidance for 2026: 285 to 330koz, a target.",
+  "value": 318659,
+  "unit": "oz",
+  "year": 2025,
+  "of": "gold produced at the Ity mine, full year",
+  "quote": "Gold produced oz 318,659 342,864 ... Tonnes ore mined kt 8,392 7,954 ... 319koz",
+  "pageDate": "2026-03-04",
+  "remark": "The table beside it on the same page (187,030 and 95,660 oz) is that of Lafigué. The page does not say whether the ounces are those of the whole mine or of Endeavour's share."
+ },
+ {
+  "q": "CIV-44",
+  "answer": "Ity is running: the release of 12 November 2026 gives 70koz of gold for the quarter ended 30 September 2026, less than the 79koz of the second quarter because of lower grades, and says that the mine remains on track for its 2026 guidance of 285koz to 330koz. It mentions no stoppage of Ity other than scheduled mill maintenance; an employee was found unresponsive in the processing plant on 7 October 2026 and later died.",
+  "quote": "Production decreased from 79koz in Q2-2026 to 70koz in Q3-2026 due to lower grades processed ... Ity remains on track to achieve its FY-2026 production guidance of 285koz - 330koz",
+  "pageDate": "2026-11-12",
+  "remark": "The suspension of underground mining since 28 October 2026 on the same page concerns the Mana mine, in Burkina Faso, not Ity."
+ },
+ {
+  "q": "CIV-45",
+  "answer": "Ity produced 218koz of gold in the first nine months of 2026, against 245koz in the first nine months of 2025. The page puts the fall down to lower grades mined and processed and to slightly lower throughput (scheduled mill maintenance), partly offset by better recovery.",
+  "value": 218,
+  "unit": "koz",
+  "year": 2026,
+  "of": "gold produced at Ity, nine months ended 30 September 2026, on a 100% basis (245 for the same months of 2025)",
+  "quote": "Production decreased from 245koz in YTD-2025 to 218koz in YTD-2026 due to lower average grades mined and processed from the Walter, Bakatouo and Le Plaque pits",
+  "pageDate": "2026-11-12",
+  "remark": "Nine months ended 30 September, not a full year. Table 3 heads the figures \"on a 100% basis\": the whole mine, not Endeavour's share."
+ },
+ {
+  "q": "CIV-46",
+  "answer": "The page gives 06°52'16\" north latitude and 08°06'30\" west longitude as the centre of the Ity deposits, which belong to three companies (SMI, SMD and SMF). Place: western Côte d'Ivoire, prefecture of Zouan-Hounien, 480km from Abidjan, near the border with Liberia and Guinea.",
+  "quote": "are centered on 06°52'16\" north latitude and 08°06'30\" west longitude. The Ity gold deposits are located in western Côte d'Ivoire, 480km from the economic capital of Abidjan, near the border with Liberia and Guinea.",
+  "pageDate": "2021-03-31",
+  "remark": "A centre of several deposits on three licences, not the point of the processing plant, which stands on the SMI licence. Document of 31 March 2021 for the year 2020."
+ },
+ {
+  "q": "CIV-47",
+  "answer": "The page says that the Yaouré mine is \"90% owned by Perseus\" and counts it among the operations of Perseus. It names neither the holder of the other 10% nor a date for the share.",
+  "quote": "90% owned by Perseus",
+  "pageDate": "2026-08-26",
+  "remark": "Date of the last change of the page, from its own metadata; the page shows the production of the financial year FY26."
+ },
+ {
+  "q": "CIV-48",
+  "answer": "The first gold was poured in December 2020 and commercial production was declared in March 2021. Development had started in May 2019.",
+  "quote": "poured first gold in December 2020, becoming Perseus’s third operation. Perseus declared Commercial Production at Yaouré in March 2021.",
+  "pageDate": "2026-08-26",
+  "remark": "The underground mine is later: first stoping in April 2026."
+ },
+ {
+  "q": "CIV-49",
+  "answer": "Gold produced at Yaouré: 226,532 ounces in the calendar year 2025; 139,081 in the half year to June 2025; 55,405 in the September 2025 quarter; 32,045 in the December 2025 quarter; 87,450 in the half year to December 2025. Gold poured in 2025: 224,752 ounces. Ore mined in 2025: 6,797,796 tonnes; ore milled: 3,942,974 tonnes. Guidance for the financial year to June 2026 (FY26): 168,000 to 184,000 ounces, a target.",
+  "value": 226532,
+  "unit": "ounces",
+  "year": 2025,
+  "of": "gold produced (recovered) at Yaouré, calendar year 2025",
+  "quote": "For the calendar year 2025 (CY2025), Yaouré produced 226,532 ounces of gold ... 32,045 ounces were produced, 42% lower than the previous quarter",
+  "pageDate": "2026-01-29",
+  "remark": "Financial years end in June, so the figure of a calendar year is not that of a financial year. The page does not say whether the ounces are those of the whole mine. It contradicts itself on cost, not on ounces: US$1,110 per ounce for the September quarter in the text, US$1,188 in the tables."
+ },
+ {
+  "q": "CIV-50",
+  "answer": "Yaouré is running: for the September 2026 quarter the presentation of 27 October 2026 gives 36.6koz of gold, 6% less than in the quarter before, from the open pit and the CMA underground mine together. Production is expected to be higher in the second half of the financial year FY27.",
+  "quote": "YAOURÉ GOLD MINE – SEPTEMBER QUARTER PERFORMANCE ... 36.6koz ... Down 6% on Q4 ... Ounces produced includes ounces produced from open pit operations and the CMA Underground.",
+  "pageDate": "2026-10-27",
+  "remark": "Guidance for FY27: 150 to 170koz, a target. No stop is mentioned."
+ },
+ {
+  "q": "CIV-51",
+  "answer": "The page says that the CMA underground mine reached commercial production on 1 July 2026, that its ounces are counted in the 36.6koz of the September 2026 quarter together with those of the open pit, and that its production is to increase in the second half of the financial year FY27.",
+  "quote": "CMA Underground – Commercial production achieved on 1st July 2026. ... Production is weighted to H2 as the open pit accesses higher grade ore and CMA Underground production increases",
+  "pageDate": "2026-10-27",
+  "remark": "No tonnage and no ounces are given for the underground mine alone."
+ },
+ {
+  "q": "CIV-52",
+  "answer": "The page gives no single point for the mine. The nearest thing is a noise monitoring station \"On the mine site\" (site 3 of Table 6-42), printed 7° 1'30,91\"N, 5°30'53,18\"E. It also gives points in metres for boreholes, villages and camps, for instance the operational mine camp at 223549, 778988, and maps in WGS 1984 UTM Zone 30N.",
+  "quote": "3 On the mine site 7° 1'30,91\"N 5°30'53,18\"E ... Operational Mine Camp (Western Fringe) – Easting 223549, 778988.",
+  "pageDate": "2018-04-05",
+  "remark": "The \"E\" is a misprint for W: the study's maps and its other points are in UTM zone 30N, west of Greenwich, and read as west the stations at the villages fall within about 0.15 km of the study's own UTM points of the same villages (my own conversion). The point is that of a noise measurement of February 2015, not of the pit or the plant, and is older than the present mine."
+ },
+ {
+  "q": "CIV-53",
+  "answer": "The Yaoure Gold Project lies in the Bouaflé Prefecture of the Marahoué Region, about 40 km northwest of Yamoussoukro, 260 km northwest of Abidjan and 25 km from Bouaflé. The mine is said to lie about 6 km west from Lake Kossou and its hydro-power station.",
+  "quote": "located in the Bouaflé Prefecture of the Marahoué Region in Côte d’Ivoire. The Project is approximately 40 km northwest of the political capital Yamoussoukro, 260 km northwest of the commercial capital Abidjan and 25 km from the regional capital Bouaflé.",
+  "pageDate": "2018-04-05",
+  "remark": "The study contradicts itself on the lake: 6 km to the west of it in the text, but on its own map (Figure 1-2) the shore is about 2 km north of the mine site and the power station 4 to 5 km to the east (read by eye). It was written for the project, before the present mine."
+ },
+ {
+  "q": "CIV-54",
+  "answer": "In tonnes. Unloaded in 2025 (IMPORTATIONS): cement products 776 066, foodstuffs 69 833, fertiliser 240 195, other goods 661 586, total 1 747 680 (in 2024: 651 283, 47 419, 135 084, 619 429, total 1 453 215). Loaded in 2025 (EXPORTATIONS): wood 20 757, coffee and cocoa 732 665, rubber 802 162, palm products 94 707, cashew nuts in shell 18 928, cotton fibre 60 177, ores 1 548 637, other goods 389 139, total 3 667 172 (in 2024: 21 023, 818 075, 663 438, 143 068, 4 827, 59 274, 1 855 971, 377 573, total 3 943 249). Transit (1 835 979 in 2025) and transshipment (518 027 in 2025) are counted apart, without naming the goods. The same lines are given for 2021, 2022 and 2023.",
+  "value": 1548637,
+  "unit": "tonnes",
+  "year": 2025,
+  "of": "ores (Minerais) exported, the largest single cargo loaded, full year; the other cargoes are in the answer",
+  "quote": "Produits Cimentiers 786 636 589 271 545 867 651 283 776 066 ... Minerais 1 298 473 1 837 895 2 090 797 1 855 971 1 548 637",
+  "pageDate": "2026-07",
+  "remark": "The columns are 2021, 2022, 2023, 2024 and 2025. \"Minerais\" is one line: nickel, manganese and other ores are not split."
+ },
+ {
+  "q": "CIV-55",
+  "answer": "All goods (TOTAL MARCHANDISES), in tonnes, full years: 6 114 810 in 2021, 6 241 503 in 2022, 7 023 763 in 2023, 7 401 713 in 2024 and 7 768 858 in 2025 (+5%). Of which imports and exports of the country itself (Trafic National): 5 396 464 in 2024 and 5 414 852 in 2025. Containers (EVP, that is TEU): 221 877 in 2024 and 226 701 in 2025. Calls of ships: 370 in 2024 and 388 in 2025.",
+  "value": 7768858,
+  "unit": "tonnes",
+  "year": 2025,
+  "of": "all goods of the port: imports, exports, transit and transshipment, full year",
+  "quote": "TOTAL MARCHANDISES (en tonne) 6 114 810 6 241 503 7 023 763 7 401 713 7 768 858 5% ... À fin 2025, le PASP affiche un résultat de 7 768 861 tonnes",
+  "pageDate": "2026-07",
+  "remark": "The page prints three totals for 2025: 7 768 858 in the main table (the sum of its four parts), 7 768 861 in the sentence below it and 7 768 859 in the table of containers. In that last table the column of changes prints 8% on every line, which is wrong for most of them (from 95 424 to 95 040 is a fall)."
+ },
+ {
+  "q": "CIV-56",
+  "answer": "Exports (TOTAL EXPORT), in tonnes, full years: 3 379 195 in 2021, 3 929 308 in 2022, 4 243 703 in 2023, 3 943 249 in 2024 and 3 667 172 in 2025 (-7%). By cargo in 2025: ores 1 548 637 (1 855 971 in 2024), rubber 802 162, coffee and cocoa 732 665, other goods 389 139, palm products 94 707, cotton fibre 60 177, wood 20 757, cashew nuts in shell 18 928. Counted apart from this total in 2025: transit export 70 235 and transshipment export 275 712.",
+  "value": 3667172,
+  "unit": "tonnes",
+  "year": 2025,
+  "of": "all exports of the country through the port, without transit and transshipment, full year",
+  "quote": "Minerais 1 298 473 1 837 895 2 090 797 1 855 971 1 548 637 -17% ... TOTAL EXPORT 3 379 195 3 929 308 4 243 703 3 943 249 3 667 172 -7%",
+  "pageDate": "2026-07",
+  "remark": "The columns are 2021 to 2025, then the change 2025/2024. \"Minerais\" is not split between nickel, manganese and other ores. The parts add up to the printed totals."
+ },
+ {
+  "q": "CIV-57",
+  "answer": "The page names cocoa as an export (\"premier port mondial d'exportation de cacao\") and, with the new terminal opened in 2022, nickel, manganese and cement products as new traffics, without saying which are loaded or unloaded and without a tonnage for any of them. The only figure is for the whole port: about 7 400 000 tonnes in 2024.",
+  "value": 7400000,
+  "unit": "tonnes",
+  "year": 2024,
+  "of": "all traffic of the port, not one cargo (\"environ\")",
+  "quote": "Nous sommes le premier port mondial d’exportation de cacao ... nous avons commencé de nouveaux trafics comme le nickel, le manganèse, les produits cimentiers, etc. ... En 2024, le trafic portuaire a atteint environ 7 400 000 tonnes",
+  "pageDate": "2026-04-14",
+  "remark": "The cargoes are named in the words of a member of the port's communication service."
+ },
+ {
+  "q": "CIV-58",
+  "answer": "For the terminal TIPSP, one part of the port, the page names as exports nickel, manganese, iron ore and, newly, lithium spodumene; as imports clinker, gypsum, limestone and slag for the cement industry, and also fertilizer. The only tonnage is for all the cargo of the terminal: approximately 3.3mt in 2025. The iron ore is transit from Mali and Guinea.",
+  "value": 3.3,
+  "unit": "mt (million [metric] tonnes)",
+  "year": 2025,
+  "of": "all cargo handled by the terminal TIPSP (\"approximately\"), loaded and unloaded, not the whole port",
+  "quote": "handling approximately 3.3mt (million [metric] tonnes) of cargo in 2025 ... introducing Lithium Spodumene exports alongside established mineral commodities such as Nickel, Manganese, and Iron Ore ... such as clinker, gypsum, limestone, and slag",
+  "pageDate": "2026-03-19",
+  "remark": "Not the whole port. No tonnage by cargo or by direction; the figures printed beside the cargoes are jobs and GDP expected by 2030."
+ },
+ {
+  "q": "CIV-59",
+  "answer": "The port is running: the page gives its traffic month by month up to the end of May 2026, 3 563 521 tonnes from January to May 2026, 28% more than in the same months of 2025 (2 787 611), of which 721 598 tonnes in May 2026. It mentions no stop and no works.",
+  "quote": "TRAFIC DU PORT AUTONOME DE SAN PEDRO FIN MAI 2026 ... TRAFIC GLOBAL MARCHANDISES 635 920 567 739 910 666 727 598 721 598 2 787 611 3 563 521 775 910 28%",
+  "pageDate": "2026-07",
+  "remark": "The page contradicts itself on ships: the table of calls prints 0 for May 2026 and a total of 147 (-10%), while the table of movements has 42 ships in and 42 out in May 2026 and a rise of 16%. Exports alone are down by 10%, ores by 34% (539 887 tonnes)."
+ }
+]

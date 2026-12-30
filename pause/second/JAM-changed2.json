@@ -1,0 +1,20 @@
+[
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "remark": "Right for the line from the refinery to the port: \"by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km\". The same page gives the railway another stretch of the same length, for the bauxite: \"From St. Jago, the bauxite is transported to the alumina refinery by a dedicated 18.0 km rail system\", so 18 km is not the length of the whole railway."
+ },
+ {
+  "n": 80,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20260204/consumer-goods-clog-jamaicas-profitable-ports",
+  "remark": "Second half: https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf (\"TRANSSHIPMENT CARGO\", Port of Kingston, discharged and loaded)."
+ },
+ {
+  "n": 81,
+  "verdict": "ok",
+  "page": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+  "remark": "First half: \"The Petrojam complex in Kingston\", \"the Kingston-based refinery\". Second half: https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf (2024, columns headed \"PETROJAM\": \"507,896\" and \"642,888\")."
+ }
+]

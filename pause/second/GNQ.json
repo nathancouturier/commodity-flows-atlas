@@ -1,0 +1,360 @@
+[
+ {
+  "q": "GNQ-1",
+  "answer": "Trident Energy operates Block G and holds 40.375%; Kosmos Energy has 40.375%, Panoro Energy 14.25% and GEPetrol 5%. These are the shares of 25 February 2026, before a sale that was agreed and not closed: Panoro is to buy the Kosmos subsidiary that holds the 40.375%, with completion expected by mid-year 2026.",
+  "quote": "As operator, Trident Energy holds 40.375% interest. Partners before Panoro’s acquisition of Kosmos’s share are Kosmos Energy (40.375%), Panoro Energy (14.25%), and GEPetrol (5%).",
+  "pageDate": "2026-02-25",
+  "remark": "The government of Equatorial Guinea had approved the sale; the approval of the Central African Economic and Monetary Community was still awaited. The page does not print what Panoro will hold afterwards."
+ },
+ {
+  "q": "GNQ-2",
+  "answer": "The Ceiba field lies in 600 to 800 m of water on the slope of the southern Rio Muni basin, about 35 km off the west coast of Africa.",
+  "quote": "Ceiba field lies in 600-800 m of water on the slope of the southern Rio Muni basin about 35 km off the west coast of Africa.",
+  "pageDate": "2026-02-25",
+  "remark": "No coordinates. The sentence is for Ceiba only; the page gives no place for the five fields of the Okume complex, apart from a 25 km pipeline that takes their oil to an FPSO."
+ },
+ {
+  "q": "GNQ-3",
+  "answer": "Panoro Energy holds 54.625% of Block G since the completion, announced on 17 June 2026, of its purchase of the Kosmos Energy subsidiary with 40.375%; it had 14.25% since early 2021. The interest bought is called non-operated. The page names neither the operator nor the holders of the rest.",
+  "value": 54.625,
+  "unit": "per cent",
+  "year": 2026,
+  "of": "Panoro's interest in Block G after the completion of the acquisition",
+  "quote": "As a result of the Acquisition Panoro’s interest in Block G has now increased to 54.625 per cent.",
+  "pageDate": "2026-06-17",
+  "remark": "The sale is closed: the consideration of USD 127 million was paid at completion. Kosmos no longer has a share through that subsidiary."
+ },
+ {
+  "q": "GNQ-4",
+  "answer": "For the whole block (gross): 20,376 barrels of oil a day on average in 2025, which the report also gives as 7.44 million barrels for the year. For Panoro's own part, its country table gives a net production of 2,919 barrels a day in Equatorial Guinea in 2025.",
+  "value": 20376,
+  "unit": "bopd",
+  "year": 2025,
+  "of": "gross oil production of Block G (Ceiba field and Okume Complex together), daily average of the year",
+  "quote": "Gross daily ... production in 2025 at Block G averaged 20,376 ... Production from Block G during 2025 amounted to ... 7.44 MMbbls gross.",
+  "pageDate": "2026-04-21",
+  "remark": "20,376 and 7.44 million are the whole block; 2,919 is Panoro's own net production, for an interest of 14.25% (14.25% of 20,376 would be 2,904, so the two do not match to the barrel). The report adds that downtime of subsea equipment cut the output of Ceiba in 2025. The 703,140 barrels of 2025 and 1,352,474 barrels of 2024 are Panoro's own sales (liftings) from the block, not production."
+ },
+ {
+  "q": "GNQ-5",
+  "answer": "Ceiba came onstream in 2000. The page gives no start date for the Okume Complex.",
+  "value": 2000,
+  "unit": "year",
+  "year": 2000,
+  "of": "first production of the Ceiba field",
+  "quote": "Ceiba, which came onstream in 2000, has been developed in phases, initially by Amerada Hess",
+  "pageDate": "2026-03-02",
+  "remark": "The date is for Ceiba only, not for the whole block."
+ },
+ {
+  "q": "GNQ-6",
+  "answer": "After processing, the oil of the Okume Complex is taken to the Ceiba FPSO, from which it is exported.",
+  "quote": "Following processing, the oil is transported to the Ceiba FPSO for export.",
+  "pageDate": "2026-03-02",
+  "remark": "The page does not say how the oil gets to the FPSO, over which distance, nor in which quantity."
+ },
+ {
+  "q": "GNQ-7",
+  "answer": "It is running: on 18 November 2026 Panoro reports strong production at Block G, thanks to a programme of well interventions at the Okume Complex that is still going on. Ceiba is only partly restored, and the work to bring it back to its full potential continues.",
+  "quote": "successful and ongoing well intervention programme at the Okume Complex together with good progress being made towards restoration of production at Ceiba (partial restoration achieved). Work will continue in 2026 to regain full potential and ensure reliability",
+  "pageDate": "2026-11-18",
+  "remark": "The statement covers the third quarter of 2026 and the date of the release. 'Strong' is said of Panoro's working interest production, which also grew because its share went up to 54.625%. The page gives no output for the block alone, and does not say here what had stopped at Ceiba."
+ },
+ {
+  "q": "GNQ-8",
+  "answer": "On 6 August 2026 the current gross production of Block G was approximately 22,000 barrels of oil a day.",
+  "value": 22000,
+  "unit": "bopd",
+  "year": 2026,
+  "of": "gross production of the whole of Block G, current rate at the date of the release",
+  "quote": "Current gross production at Block G (Panoro 54.625 percent) is approximately 22,000 bopd",
+  "pageDate": "2026-08-06",
+  "remark": "A rounded rate at the start of August, not an average of the month or of the year, and unaudited. It is the whole block, not Panoro's share: Panoro's own part in Equatorial Guinea is given as 9,456 bopd for the second quarter of 2026 and 9,089 bopd for the first half (pro forma). Ceiba was only partly restored at that date."
+ },
+ {
+  "q": "GNQ-9",
+  "answer": "1.41 N, 9.23 E, given for the 'Sendje Ceiba FPSO', which the page lists as a port of Equatorial Guinea. It is the place of the floating production and storage vessel, not of the fields or of the block.",
+  "value": "1.41 N, 9.23 E",
+  "of": "the Sendje Ceiba FPSO",
+  "quote": "In Equatorial Guinea, at 1.41 N, 9.23 E.",
+  "pageDate": "2026-12-30",
+  "remark": "Decimal degrees rounded to two places. The page names neither Block G nor Okume. It puts the point 34 nautical miles from Cogo and 39 from Bata."
+ },
+ {
+  "q": "GNQ-10",
+  "answer": "GEPetrol, the national oil company, operates Block B since 2024: it took over from ExxonMobil when the production sharing contract expired. ExxonMobil had said that it would leave in the second quarter of 2024 and return its interests to the government. The page prints no share.",
+  "quote": "GEPetrol assumed operatorship of Block B from ExxonMobil this year following the expiration of the production sharing contract.",
+  "pageDate": "2024-07-24",
+  "remark": "The page speaks of July 2024. It says who operates, not in so many words who owns. Petrofac has a technical service contract of five years for the block (April 2024); it is a contractor, not a holder."
+ },
+ {
+  "q": "GNQ-11",
+  "answer": "In August 1996.",
+  "value": "August 1996",
+  "unit": "month and year",
+  "year": 1996,
+  "of": "start of production of the Zafiro oil field",
+  "quote": "The Zafiro oil field came on-stream in August 1996.",
+  "pageDate": "2020-01-23",
+  "remark": "The field was discovered in March 1995. The page is of January 2020 and still names an ExxonMobil subsidiary as the operator."
+ },
+ {
+  "q": "GNQ-12",
+  "answer": "The oil from the Zafiro Producer and from the Jade platform goes through the FPSO Serpentina, which stores it and loads it onto tankers. Before that, a floating storage vessel, the MT Magnolia, did this work, until it was scrapped in 2007.",
+  "quote": "The production from the Zafiro Producer and Jade platform is being routed through the Serpentina FPSO for storage and offloading.",
+  "pageDate": "2020-01-23",
+  "remark": "The state of January 2020: the page still counts the Zafiro Producer as working. The Serpentina has been in service in the south of the field since 2003. The page gives no storage capacity. It calls the MT Magnolia an FSO in one sentence and an FPSO in another. 'Onto tankers' is my reading of 'offloading'."
+ },
+ {
+  "q": "GNQ-13",
+  "answer": "The floating production unit Zafiro Producer was shut down in 2022 ('last year' in a page of October 2023) and then scrapped, and the output of Zafiro has dwindled since. The page gives no figure for the output, and still calls the field producing.",
+  "quote": "Production from Zafiro has dwindled following last year’s shutdown and subsequent scrapping of the Zafiro Producer floating production unit.",
+  "pageDate": "2023-10-21",
+  "remark": "It is a floating unit, not a fixed platform. The page does not say why it was shut down. On the ownership to come the page says two things: that GEPetrol will take full ownership in 2025, and that ExxonMobil, in partnership with GEPetrol, will take 100%."
+ },
+ {
+  "q": "GNQ-14",
+  "answer": "3.80 N, 8.08 E, given for the 'Serpentina Terminal' (UN/LOCODE GQSER) in Equatorial Guinea, where the vessel Serpentina lies. It is not given for the Zafiro field.",
+  "value": "3.80 N, 8.08 E",
+  "of": "the Serpentina Terminal",
+  "quote": "In Equatorial Guinea, at 3.80 N, 8.08 E.",
+  "pageDate": "2026-12-30",
+  "remark": "Decimal degrees rounded to two places. The page names neither Zafiro nor Block B."
+ },
+ {
+  "q": "GNQ-15",
+  "answer": "On 30 December 2026 at 19:46 UTC one ship was at the terminal, the Serpentina, listed as a tanker and there since 5 December 2019. Four departures were counted in the last three days, three of them in the last 24 hours.",
+  "value": 1,
+  "unit": "vessels in port",
+  "year": 2026,
+  "of": "ships at the Serpentina Terminal on 30 December 2026, 19:46 UTC",
+  "quote": "SERPENTINA | Tanker | Thu, 05 Dec 2019 11:40:19 UTC ... Serpentina Terminal had 4 departures in the last 3 days, 3 of them in the last 24 hours.",
+  "pageDate": "2026-12-30",
+  "remark": "The page counts the Serpentina as 'Oil service' in its table by type. It does not name the ships that left, nor say whether they were tankers or service boats, nor what they carried. The date of 2019 is the arrival in the page's own records."
+ },
+ {
+  "q": "GNQ-16",
+  "answer": "ConocoPhillips operates the Alba Unit and has a 64.2% interest in it, according to its report on the year 2025. The page does not name the holders of the other 35.8%.",
+  "value": 64.2,
+  "unit": "%",
+  "year": 2025,
+  "of": "ConocoPhillips' interest in the Alba Unit, the offshore field",
+  "quote": "Alba Unit 64.2 % ConocoPhillips ... We operate in both the Alba and Block D PSCs that form the Alba Unit located offshore Equatorial Guinea.",
+  "pageDate": "2026-02-17",
+  "remark": "Not to be confused with Alba Plant LLC, the gas plant on land, whose holders are ConocoPhillips 52.2%, Chevron 27.8% and SONAGAS 20%. ConocoPhillips came in with the purchase of Marathon Oil, completed in November 2024. The 35.8% is my subtraction."
+ },
+ {
+  "q": "GNQ-17",
+  "answer": "For 2025, as a daily average and for ConocoPhillips' own share only: 8 thousand barrels of crude oil, 5 thousand barrels of natural gas liquids and 149 million cubic feet of natural gas a day, in all 38 thousand barrels of oil equivalent a day.",
+  "value": 38,
+  "unit": "MBOED (thousand barrels of oil equivalent per day)",
+  "year": 2025,
+  "of": "average daily net production of the Alba Unit for ConocoPhillips: crude oil 8 MBD, NGL 5 MBD, natural gas 149 MMCFD",
+  "quote": "Alba Unit 64.2 % ConocoPhillips 8 5 149 38",
+  "pageDate": "2026-02-17",
+  "remark": "'Net' production: the company's share (interest 64.2%), not the whole field. Column heads: Crude Oil MBD, NGL MBD, Natural Gas MMCFD, Total MBOED. The page gives no gross figure for the field and no other year for Alba."
+ },
+ {
+  "q": "GNQ-18",
+  "answer": "The page describes three companies on Bioko Island, as of the report on 2025. Alba Plant LLC, which operates the LPG plant: ConocoPhillips 52.2%, Chevron 27.8%, SONAGAS 20%. EG LNG, which operates the LNG plant of 3.7 MTPA: ConocoPhillips 56%, SONAGAS 37.9%, Marubeni Gas Development UK Limited 6.1%. AMPCO, which operates the methanol plant: ConocoPhillips 45%, Chevron 45%, SONAGAS 10%.",
+  "quote": "We own a 52.2 percent interest in the Alba Plant LLC ... We own a 56 percent interest in EG LNG, our joint venture with SONAGAS (37.9 percent) and Marubeni ... We own a 45 percent interest in Atlantic Methanol Production Company LLC (AMPCO)",
+  "pageDate": "2026-02-17",
+  "remark": "The page never prints 'Punta Europa': it says 'located on Bioko Island'. Each plant is operated by its own joint venture, not by ConocoPhillips directly. The methanol plant 'is currently offline'."
+ },
+ {
+  "q": "GNQ-19",
+  "answer": "The LPG plant of Alba Plant LLC takes condensate and LPG out of the natural gas and sells them at market prices; the processed gas then goes to EG LNG, which turns it into LNG and stores it.",
+  "quote": "processing plant extracts condensate and LPG from the natural gas stream and sells it at market prices ... Processed natural gas is delivered to Equatorial Guinea LNG Holdings Limited (EG LNG) for liquefaction and storage.",
+  "pageDate": "2026-02-17",
+  "remark": "The page gives no quantity for the condensate and the LPG. The gas comes from the Alba Unit under a long-term contract at a fixed rate; the plants also process third-party gas from the Alen field for a fee and a share of the profit."
+ },
+ {
+  "q": "GNQ-20",
+  "answer": "Production of the Alba field began in 1991.",
+  "value": 1991,
+  "unit": "year",
+  "year": 1991,
+  "of": "start of production of the Alba field",
+  "quote": "Since production began in 1991, natural gas from the Alba field has been flared to recover the high concentration of liquids contained in the gas.",
+  "pageDate": "2000-08-28",
+  "remark": "It was a start with the liquids: in 2000 the gas was still flared after they were taken out."
+ },
+ {
+  "q": "GNQ-21",
+  "answer": "The page names condensate and gas liquids as what can be exported from the gas plant on Bioko Island, and says that a methanol plant was under construction. It gives no cargo tonnage. What it gives is output in 2000: the plant on land recovered 6,700 barrels a day of condensate and 1,700 barrels a day of LPG.",
+  "value": 6700,
+  "unit": "b/d",
+  "year": 2000,
+  "of": "condensate recovered by the gas plant on land; for LPG 1,700 b/d",
+  "quote": "will increase the amount of condensate and gas liquids that can be exported from an existing gas-processing plant ... the onshore gas plant recovers 6,700 b/d of condensate and 1,700 b/d of LPG.",
+  "pageDate": "2000-08-28",
+  "remark": "The page does not name Punta Europa, only 'Bioko Island'. The 6,700 and 1,700 are production, not cargoes loaded. The page is of August 2000; it expected 10,000 b/d more liquids once the methanol plant (design capacity 2,500 tonnes a day) was completed. No cargo unloaded is named."
+ },
+ {
+  "q": "GNQ-22",
+  "answer": "Alba is still producing but declining: on 5 October 2026 the page says that the field is well into its late life. Infill drilling was done there in 2025, and Alen and Alba together currently supply around 175 million cubic feet of feed gas a day.",
+  "quote": "But Alba is well into its late life. ... followed by Alba infill drilling in 2025. ... Alen and Alba currently supply around 175 mmcfd of feed gas",
+  "pageDate": "2026-10-05",
+  "remark": "The 175 mmcfd is for Alen and Alba together: the page gives no figure for Alba alone and no date for its end."
+ },
+ {
+  "q": "GNQ-23",
+  "answer": "Alen is running: its gas tieback came onstream in 2021 and, with Alba, it currently supplies around 175 million cubic feet a day (October 2026). The gas of Aseng is not producing yet: Chevron sanctioned it in April 2026, as a tieback of a single well in Block I.",
+  "quote": "Chevron’s Alen tieback came onstream in 2021 ... In April 2026, Chevron sanctioned Aseng, a single-well tieback in Block I. ... rising to more than 300 mmcfd once Aseng starts production.",
+  "pageDate": "2026-10-05",
+  "remark": "The page speaks of gas only: it does not say whether oil is being produced at Aseng or condensate at Alen, and gives no start date for the gas of Aseng. More than 300 mmcfd is an expectation for Alen, Alba and Aseng together."
+ },
+ {
+  "q": "GNQ-24",
+  "answer": "In July 2016 the gas and the condensate of the field were sent to the gas plant on land at Punta Europa, which processes them into various products, including propane and butane.",
+  "quote": "where gas and condensate are currently sent to an onshore gas plant at Punta Europa for processing into various products, including propane and butane.",
+  "pageDate": "2016-07-14",
+  "remark": "The state of July 2016. The page gives no quantity."
+ },
+ {
+  "q": "GNQ-25",
+  "answer": "The Alba gas and condensate field lies 32 km offshore Malabo, in the Gulf of Guinea.",
+  "quote": "the Alba gas and condensate field, 32 km offshore Malabo in the Gulf of Guinea.",
+  "pageDate": "2016-07-14",
+  "remark": "No direction and no coordinates."
+ },
+ {
+  "q": "GNQ-26",
+  "answer": "3.98 N, 8.52 E, given for the 'Alba Oil and Gas Field', which the page lists as a port of Nigeria.",
+  "value": "3.98 N, 8.52 E",
+  "of": "the Alba Oil and Gas Field, as a place in the page's register of ports",
+  "quote": "Where is the Port of Alba Oil and Gas Field? In Nigeria, at 3.98 N, 8.52 E.",
+  "pageDate": "2026-12-30",
+  "remark": "The page puts the field in Nigeria, not in Equatorial Guinea. The same page puts the point 17 nautical miles from the Punta Europa Terminal, 9 from the Moudi Terminal and 10 from the Massongo Terminal. Decimal degrees rounded to two places."
+ },
+ {
+  "q": "GNQ-27",
+  "answer": "At 31 December 2025, Block I: Noble Energy Inc. 38%, Atlas Petroleum International Ltd. 27.55%, Glencore 23.75%, Gunvor Resources Limited 5.7%, GEPetrol 5%. Block O: Noble Energy Inc. 45%, GEPetrol 30%, Glencore 25%. The page does not say who operates.",
+  "quote": "ownership interest at 31 December 2025 ... 23.75% 38% Noble Energy Inc.; ... 27.55% Atlas Petroleum ... 5.7% Gunvor Resources ... 25% 45% Noble Energy Inc.; ... 30% GEPetrol",
+  "pageDate": "2026-04-09",
+  "remark": "The table names the blocks, not Aseng or Alen. Noble Energy is printed under its own name, and the document never names Chevron. In each row the first percentage is Glencore's, the second column gives the other holders."
+ },
+ {
+  "q": "GNQ-28",
+  "answer": "The page gives one total for Glencore's assets in Equatorial Guinea and names no field or block. For 2025: 15,691 thousand barrels of oil equivalent on a gross basis (21,267 in 2024) and 2,834 thousand on the basis of Glencore's entitlement interest (3,772 in 2024). For the fourth quarter of 2025 alone: 3,068 gross and 567 for Glencore.",
+  "value": 15691,
+  "unit": "kboe",
+  "year": 2025,
+  "of": "gross production of Glencore's non-operated oil assets in Equatorial Guinea, all together, full year; Glencore's own entitlement is 2,834 kboe",
+  "quote": "Equatorial Guinea kboe 5,329 4,629 4,750 3,244 3,068 15,691 21,267 (26) (42) ... Equatorial Guinea kboe 895 841 824 602 567 2,834 3,772 (25) (37)",
+  "pageDate": "2026-01-29",
+  "remark": "Barrels of oil equivalent, so gas is counted with the oil and condensate. Aseng, Alen and Blocks I and O are not named on the page. Columns of the row: Q4 2024, Q1, Q2, Q3 and Q4 2025, then the years 2025 and 2024. The fall of 2025 is put down to natural decline and to some production being temporarily curtailed."
+ },
+ {
+  "q": "GNQ-29",
+  "answer": "The page gives the capacities of the FPSO Aseng: 80,000 barrels of oil a day, 174 million cubic feet of gas a day, 150,000 barrels a day of water injection, and storage for 1.5 million barrels. They are given as installed, on a vessel whose conversion was completed in October 2011. It gives no capacity for Alen.",
+  "value": 80000,
+  "unit": "barrels of oil per day (bopd)",
+  "year": 2011,
+  "of": "oil production capacity of the FPSO Aseng",
+  "quote": "It has a total cargo storage capacity of 1.5 million barrels with an oil production capacity of 80,000 barrels of oil per day (bopd) and gas production capacity of 174 million cubic feet of gas per day.",
+  "pageDate": "2011-10-27",
+  "remark": "It is the vessel's capacity, not the output: the page says that the field produced about 50,000 barrels of oil a day when it was commissioned. The page is dated 27 October 2011 but speaks of November 2011 as past, so its text was changed after its date."
+ },
+ {
+  "q": "GNQ-30",
+  "answer": "The FPSO Aseng produced first oil in November 2011, on the Aseng field in Block I. The page gives no start date for Alen.",
+  "value": "November 2011",
+  "unit": "month and year",
+  "year": 2011,
+  "of": "first oil of the FPSO Aseng on the Aseng field",
+  "quote": "FPSO Aseng produced first oil in November 2011 on the Aseng Field in offshore Block I in 1,000 m water depth, for Noble Energy (since acquired by Chevron).",
+  "pageDate": "2025-06-06",
+  "remark": "The page is about the sale of SBM Offshore's interest in the FPSO to GEPetrol, signed but still subject to conditions and approvals in June 2025."
+ },
+ {
+  "q": "GNQ-31",
+  "answer": "The page does not say when the first of the two fields began. It says that the Aseng field currently (April 2026) produces oil, through subsea wells connected to an FPSO, and that a project will add gas from a single well, tied back to the Alen platform.",
+  "quote": "The Aseng Field currently produces oil via subsea wells connected to an FPSO. ... The project involves a single-well tieback in 800 m water depth to connect the Aseng Field to the Alen platform.",
+  "pageDate": "2026-04-02",
+  "remark": "No start date and no output figure for Aseng. The gas is to come: the offshore work should start later in 2026, and the page gives no date for the first gas."
+ },
+ {
+  "q": "GNQ-32",
+  "answer": "Production of Alen began in July 2013. The page gives with it a projection of 37,500 barrels a day (gross) of oil, and of up to 440 million cubic feet of natural gas a day.",
+  "value": "July 2013",
+  "unit": "month and year",
+  "year": 2013,
+  "of": "first production of the Alen gas and condensate field",
+  "quote": "Production began in July 2013 and is projected to flow at a gross rate of 37,500 barrels of oil a day (bpd).",
+  "pageDate": "2016-06-09",
+  "remark": "The two rates are projections, not measured output. The page prints '440 million metric cubic feet a day (MMcfd)' for the gas. At that time the gas was put back into the wells and only the condensate was sent out. Changed on 26 November 2021, after its date of 9 June 2016."
+ },
+ {
+  "q": "GNQ-33",
+  "answer": "Alen lies in Block O, about 32 km off the east coast of Bioko Island, in about 76 m of water. The FPSO Aseng is in Block I, about 24 km to the south of it. The condensate of Alen, once separated from the gas on the platform, goes by pipeline to that FPSO.",
+  "quote": "located in Block O, about 32km off the east coast of Bioko Island ... The condensate liquids are transported via a pipeline to the Aseng floating production, storage and offloading vessel (FPSO), which is deployed in Block I about 24km to the south.",
+  "pageDate": "2016-06-09",
+  "remark": "The place in Block I is that of the FPSO Aseng, not of the field itself. No coordinates."
+ },
+ {
+  "q": "GNQ-34",
+  "answer": "The first gas of Aseng is expected in 2028. Chevron took the final investment decision, for 690 million dollars, earlier in 2026, and plans to bring in a drilling rig, 'likely early next year', so early in 2027.",
+  "value": 2028,
+  "unit": "year",
+  "year": 2028,
+  "of": "expected first gas of the Aseng gas project (a target)",
+  "quote": "is on track to deliver the first gas from its offshore Aseng gas project in Equatorial Guinea in 2028 ... \"Probably the first gas that we expect is in 2028,\" he said.",
+  "pageDate": "2026-10-15",
+  "remark": "A target, with a 'probably' from the company's own director, who spoke on 'Wednesday', so 14 October 2026 by the date of the page. The gas was not flowing at that date."
+ },
+ {
+  "q": "GNQ-35",
+  "answer": "3.38 N, 9.14 E, given for the 'Aseng FPSO' (UN/LOCODE GQATE) in Equatorial Guinea, the place of the production vessel. The page gives nothing for Alen, nor for the fields themselves.",
+  "value": "3.38 N, 9.14 E",
+  "of": "the Aseng FPSO",
+  "quote": "In Equatorial Guinea, at 3.38 N, 9.14 E.",
+  "pageDate": "2026-12-30",
+  "remark": "Decimal degrees rounded to two places. The page puts the point 32 nautical miles from Malabo and 35 from the Punta Europa Terminal."
+ },
+ {
+  "q": "GNQ-36",
+  "answer": "All the cargoes named are loaded, for export: LNG, with 5 shipments a month and all of it sold so far to BG Group (3.4 million tonnes a year, for 17 years from 2007); methanol, carried by two methanol carriers of 300,000 tons; and LPG. Condensate is processed there, but the page does not say that it is shipped. The study is of May 2014.",
+  "value": 5,
+  "unit": "shipments per month",
+  "year": 2014,
+  "of": "shipments of LNG",
+  "quote": "with 5 shipments per month ... All LNG produced so far has been sold to BG group ... is produced for export via ... 300,000 ton methanol carriers. ... LPG that is currently being exported.",
+  "pageDate": "2014-05",
+  "remark": "The contract tonnage is printed '3.4 mpta', a slip for mtpa. '2- 300,000 ton methanol carriers' is read here as two ships of 300,000 tons, and the page does not make it clearer. No cargo unloaded is named. The shareholders planned to keep some of the LPG for the domestic market."
+ },
+ {
+  "q": "GNQ-37",
+  "answer": "As of May 2014, plant by plant. LPG plant: processes up to 20,000 barrels a day of LPG and 65,000 barrels a day of condensate. Methanol plant (AMPCO): 3,000 gross tonnes of methanol produced a day, and reportedly storage for 900,000 barrels. LNG plant: its Train 1 is designed to process 3 trillion cubic feet of gas from the Alba field (the page gives no period for it), and the plant received 700 million cubic feet of gas a day (600 in 2007). Power plant: 10.4 MW built in 1999, 17 MW added by 2004 and 120 MW in 2011.",
+  "value": 20000,
+  "unit": "bpd",
+  "year": 2014,
+  "of": "LPG that the LPG plant processes at most; with it, 65,000 bpd of condensate",
+  "quote": "The plant processes up to 20,000 bpd LPG and 65,000 bpd of condensate. ... 3,000 gross tonnes of methanol is produced daily. ... plant reportedly has a storage capacity of 900,000 bbls. ... Train 1 is designed to process 3 Tcf",
+  "pageDate": "2014-05",
+  "remark": "Only the LPG plant ('up to'), the storage, Train 1 ('designed') and the power plant are capacities; the 3,000 tonnes a day of methanol is an output. The page gives no LNG capacity in tonnes a year: 3.4 is the yearly tonnage of the sales contract. It also prints an LNG production 'close to 883 Mcf/d', which does not fit the 700 Mmcf/d of gas received."
+ },
+ {
+  "q": "GNQ-38",
+  "answer": "The page does not speak of the state of the plants. It shows that the terminal is in use: on 30 December 2026 at 19:46 UTC a gas carrier, the Lake Morskie Oko, was in port, there since 29 December, and 11 departures were counted in the last three days, one of them in the last 24 hours.",
+  "quote": "LAKE MORSKIE OKO | Gas Carrier | Tue, 29 Dec 2026 06:16:05 UTC ... Punta Europa Terminal had 11 departures in the last 3 days, 1 of them in the last 24 hours.",
+  "pageDate": "2026-12-30",
+  "remark": "Ship movements only. That the terminal is in use is drawn from them, the page does not state it. It classes the vessel as LNG, does not say if it was loading, and does not name the ships that left."
+ },
+ {
+  "q": "GNQ-39",
+  "answer": "3.79 N, 8.72 E, given for the 'Punta Europa Terminal' (UN/LOCODE GQPET) in Equatorial Guinea, a port and not the plants.",
+  "value": "3.79 N, 8.72 E",
+  "of": "the Punta Europa Terminal",
+  "quote": "In Equatorial Guinea, at 3.79 N, 8.72 E.",
+  "pageDate": "2026-12-30",
+  "remark": "Decimal degrees rounded to two places. The page puts the point 3 nautical miles from Malabo."
+ },
+ {
+  "q": "GNQ-40",
+  "answer": "The Punta Europa complex, on Bioko Island, has LNG, methanol and LPG facilities already in place (April 2026). The page calls it one of the most advanced gas processing hubs of sub-Saharan Africa, and says that its challenge is to find enough gas as the output of old fields such as Alba declines.",
+  "quote": "the Punta Europa complex on Bioko Island, one of sub-Saharan Africa’s most advanced gas processing hubs, with LNG, methanol and LPG facilities already in place.",
+  "pageDate": "2026-04-07",
+  "remark": "A press release for an investment forum, so the praise is that of its promoters. 'In place' does not say that each plant is running. No capacity and no owner are given."
+ }
+]

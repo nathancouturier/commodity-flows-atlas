@@ -1,0 +1,347 @@
+[
+ {
+  "q": "LBR-1",
+  "answer": "One figure: a design capacity of 20 million mt, for the Liberian mining operation of ArcelorMittal as a whole. The operation is expected to reach annualized production and shipment rates in line with it during the fourth quarter (of 2026): it is a design figure, not an output of the year. The page does not name Mount Tokadeh, Mount Gangra or Yekepa, and gives no capacity for the new concentrator alone.",
+  "value": 20,
+  "unit": "million mt",
+  "year": 2026,
+  "of": "design capacity of the Liberian operation (annualized production and shipment rates)",
+  "quote": "The operation is expected to achieve annualized production and shipment rates consistent with its 20 million mt design capacity during the fourth quarter.",
+  "pageDate": "2026-11-05",
+  "remark": "The figure is printed without a unit of time: that it is a yearly rate follows from \"annualized\". The same paragraph expects only about 16 million mt of shipments for the full year."
+ },
+ {
+  "q": "LBR-2",
+  "answer": "Running and ramping up. In the third quarter of 2026 the new Liberian concentrator was in its ramp-up, and the operation is expected to reach rates in line with its design capacity during the fourth quarter. Prolonged heavy rainfall reduced the shipments expected for the year. The page mentions no stoppage. It speaks of the third quarter of 2026, in an article of 5 November 2026.",
+  "quote": "combined output increased by 13.4 percent year on year to 9.7 million mt, supported by the ramp-up of the new Liberian concentrator.",
+  "pageDate": "2026-11-05",
+  "remark": "The 9.7 million mt are the Canadian and the Liberian operations together, for one quarter: the page gives no output for Liberia alone. It says only \"Liberia\" and does not name the mine."
+ },
+ {
+  "q": "LBR-3",
+  "answer": "About 16 million mt of shipments are expected from Liberia for the full year 2026. The page says that prolonged heavy rainfall reduced this figure; it does not say what was expected before.",
+  "value": 16,
+  "unit": "million mt",
+  "year": 2026,
+  "of": "Liberia's expected full-year shipments",
+  "quote": "However, prolonged heavy rainfall reduced Liberia's expected full-year shipments to approximately 16 million mt.",
+  "pageDate": "2026-11-05",
+  "remark": "An expectation for the full year, approximate, not an actual figure. The page does not name the mine."
+ },
+ {
+  "q": "LBR-4",
+  "answer": "For Liberia (AML) the page gives 9.7 Mt of own iron ore production in 2025. It sets apart the shipments: a record annual shipment of 10 Mt in 2025, annualised shipments expected above 18 Mtpa by end-2026, and a target of 20 Mtpa.",
+  "value": 9.7,
+  "unit": "Mt",
+  "year": 2025,
+  "of": "own iron ore production, Liberia (AML)",
+  "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+  "pageDate": "2026-05-21",
+  "remark": "Production (9.7 Mt) and shipments (10 Mt) of 2025 are two counts. The page names only Liberia (AML), not the mine, and does not say wet or dry. It contradicts itself twice: the introduction says \"iron ore shipments from Liberia surged 37.5%\", but the Mining section gives 37.5% for the whole segment (\"Iron Ore Shipments: 36.3 Mt (2024: 26.4 Mt), up 37.5% YoY\"); and 20 Mtpa is a \"production target\" in one line and a \"shipment target\" in another. A notice at the foot of the page forbids copying its contents without the written consent of the publisher."
+ },
+ {
+  "q": "LBR-5",
+  "answer": "2011: ArcelorMittal commenced mining of the Mount Tokadeh deposit at Yekepa in 2011. Mount Gangra is not named on the page. The new concentrator is said to have been inaugurated in July 2025.",
+  "quote": "In 2011 ArcelorMittal commenced mining of the Mount Tokadeh deposit at Yekepa",
+  "pageDate": "2025-12",
+  "remark": "The start is that of the ArcelorMittal mine; the page calls the older Nimba Range deposit next to it exhausted."
+ },
+ {
+  "q": "LBR-6",
+  "answer": "The page gives two runs: the mine was operated by the Bong Mining Company between 1965 and 1990, so it started in 1965, and it was most recently worked by China Union between 2011 and 2015.",
+  "quote": "The mine was operated by the Bong Mining Company between 1965 and 1990",
+  "pageDate": "2025-12",
+  "remark": "Second run, in the words of the page: \"was most recently worked by China Union between 2011 and 2015\". The report covers the year 2023."
+ },
+ {
+  "q": "LBR-7",
+  "answer": "The page gives them for the company Western cluster, not for Bomi Hills by name. Iron ore, calendar year 2023: 413,421 DMT worth US$ 49.86 million according to the Ministry of Mines and Energy (nothing in 2022), against 2,263,656 DMT worth US$ 93,483,294 according to the company itself.",
+  "value": 413421,
+  "unit": "DMT",
+  "year": 2023,
+  "of": "iron ore exports of Western cluster, figure of the Ministry of Mines and Energy (Table 72)",
+  "quote": "Western cluster Iron Ore DMT 413,421 49.86 4.29%",
+  "pageDate": "2025-12",
+  "remark": "The two figures are for the same year; the report prints their difference, 1,850,235 (Table 144), and gives no reason next to it. The company declared the same 2,263,656 DMT as its production. The link with the mine is made only in the section on environment: \"Bomi Hill Concession operating permit that expired in June 2024\"."
+ },
+ {
+  "q": "LBR-8",
+  "answer": "The page gives them for the company Bea Mountain Mining Corp, not for New Liberty alone. Gold, according to the Ministry of Mines and Energy: 12,146 kg in 2023, worth US$ 653.60 million, and 8,524 kg in 2022, worth US$ 450.10 million. The company itself reported 12,545 kg and US$ 691,254,539 for 2023.",
+  "value": 12146,
+  "unit": "Kg",
+  "year": 2023,
+  "of": "gold exports of Bea Mountain Mining Corp, figure of the Ministry of Mines and Energy (Table 72)",
+  "quote": "Bea Mountain Gold Kg 12,146 653.60 56.30% 8,524 450.10 52.38% Mining Corp",
+  "pageDate": "2025-12",
+  "remark": "Ministry's figure (Table 72) and company's figure (Tables 143 and 144) differ by 399 kg. The company also has other pits: the report speaks of an impact study for \"the Matambo open pit mine\"."
+ },
+ {
+  "q": "LBR-9",
+  "answer": "First gold was poured from the process plant on 31 May 2015, gold sales commenced in August 2015, and commercial production was declared on 1 March 2016. Construction had commenced in April 2014.",
+  "quote": "first gold poured from the process plant on 31 May 2015",
+  "pageDate": "2025-12",
+  "remark": "Two dates can be taken for the start: first gold in 2015, commercial production in 2016 (\"Production was declared at New Liberty on 1 March 2016\")."
+ },
+ {
+  "q": "LBR-10",
+  "answer": "The page gives it for the company Bea Mountain Mining Corp, not for New Liberty alone. Gold, year 2023: 12,545 kg disclosed by the company, worth US$ 691,254,539 (Table 141), against 12,146 kg from the government agency (Table 142), a difference of 399 kg.",
+  "value": 12545,
+  "unit": "Kg",
+  "year": 2023,
+  "of": "gold production of Bea Mountain Mining Corp, disclosed by the company (Table 141)",
+  "quote": "Bea Mountain Mining Corp Mining Gold Kg 12,545 691,254,539",
+  "pageDate": "2025-12",
+  "remark": "The company's figure is put here because the table of production by company has only the companies' own figures. The 12,379 kg of Table 69 are the whole country. The text on the monthly output of the company contradicts itself: \"a minimum of 917 kg/month compared to a maximum of 925/kg\", then \"a peak of 1,271 kg\" in July 2023."
+ },
+ {
+  "q": "LBR-11",
+  "answer": "The new concentrator is in Yekepa, Nimba County, and was to be officially dedicated on Thursday, June 5 (2025), the day after the article. It is connected to the Tokadeh mine by an overland conveyor.",
+  "quote": "will officially dedicated a state-of-the-art iron ore concentrator in Yekepa on Thursday, June 5, marking a transformative milestone in its Phase II expansion project.",
+  "pageDate": "2025-06-04",
+  "remark": "\"will officially dedicated\" is printed so. The page contradicts itself on the time: it expects the first shipment of concentrate from the new plant \"in early 2025\", a date already past, and says the output should \"triple\" from 5 million to 20 million tonnes annually, which is four times."
+ },
+ {
+  "q": "LBR-12",
+  "answer": "By rail to the port of Buchanan, on the Yekepa-to-Buchanan line, 250 kilometers long, which the company agreed to rebuild in 2005. ArcelorMittal held exclusive use of it for two decades; the page says that this is ending, other users being let in. The railway is being upgraded to carry up to 30 million tons a year should the company expand further.",
+  "quote": "signed a Mineral Development Agreement to restart mining in Nimba and rebuild the 250-kilometer (155-mile) railway to Buchanan.",
+  "pageDate": "2026-10-20",
+  "remark": "The 30 million tons a year are a plan tied to a further expansion, not the present traffic. Other words of the page: \"For two decades, ArcelorMittal held exclusive use of the Yekepa-to-Buchanan line.\""
+ },
+ {
+  "q": "LBR-13",
+  "answer": "ArcelorMittal Liberia accounts for roughly 90 percent of the country's iron ore exports.",
+  "value": 90,
+  "unit": "percent",
+  "of": "share of ArcelorMittal Liberia in the country's iron ore exports",
+  "quote": "ArcelorMittal Liberia remains the anchor of the sector, accounting for roughly 90 percent of the country’s iron ore exports.",
+  "pageDate": "2026-10-20",
+  "remark": "Rounded (\"roughly\"); the page gives neither the year nor the source of the share."
+ },
+ {
+  "q": "LBR-14",
+  "answer": "Bea Mountain Mining Corporation, controlled by the Turkish businessman Murathan Günal through Avesoro Resources; the government holds a 5 percent stake in the operation. No share is given for Avesoro Resources. As of 20 October 2026, the date of the article.",
+  "quote": "Bea Mountain Mining Corporation, controlled by Turkish businessman Murathan Günal through Avesoro Resources, is the country’s largest industrial gold producer.",
+  "pageDate": "2026-10-20",
+  "remark": "The page never says in one sentence that Bea Mountain owns or runs New Liberty: it names the mine in another paragraph and links the two through the \"record of rescuing the mine\" of the company. It says that \"The government holds a 5 percent stake in the operation\", and that two senators ask for the agreement to be renegotiated."
+ },
+ {
+  "q": "LBR-15",
+  "answer": "The page does not state it in so many words, but it presents the mine as producing: New Liberty began production in 2016, and Bea Mountain is the country's largest industrial gold producer, planning to double its plant capacity. No stoppage, reduction or restart is mentioned. It speaks as of 20 October 2026, the date of the article.",
+  "quote": "is the country’s largest industrial gold producer. It plans to double plant capacity and says the expansion will create more than 2,000 jobs.",
+  "pageDate": "2026-10-20",
+  "remark": "The state is said of the company, not of the mine by name. The page also recalls cyanide spills and protests that turned deadly in 2024. On the mine itself: \"New Liberty in Grand Cape Mount County, which began production in 2016\"."
+ },
+ {
+  "q": "LBR-16",
+  "answer": "The National Port Authority (NPA), a state-owned corporation, plans, builds and manages the port. The page names no private operator for Buchanan and gives no shares. As of the first quarter of 2025.",
+  "quote": "The NPA is responsible for planning, building, and managing Liberia’s ports, which currently include the Freeport of Monrovia, Port of Buchanan, Port of Greenville, and Port of Harper.",
+  "pageDate": "2025-05",
+  "remark": "The page does not use the word owner: it calls the NPA \"a state-owned corporation established by an Act of Legislature in 1967 and amended in 1970\" which manages the ports. ArcelorMittal Liberia is named only in a list of private stakeholders, without a port. The report covers January 1 to March 31, 2025; the month is that of the PDF file."
+ },
+ {
+  "q": "LBR-17",
+  "answer": "The National Port Authority (NPA), a state-owned corporation, plans, builds and manages the port; APM Terminals holds a 25-year concession, signed in October 2010 and set to expire in 2035. No shares are given. As of the first quarter of 2025, when a review of the concession was starting.",
+  "quote": "APM Terminals has agreed to review its 25-year concession agreement with Liberia, marking a major shift after years of failed attempts by previous administrations. The agreement, signed in October 2010 and set to expire in 2035",
+  "pageDate": "2025-05",
+  "remark": "The concession is under review, so its terms may change. The page does not spell out which part of the port it covers: its graphs name three berths of APM Terminals, and other piers next to them. The report covers January 1 to March 31, 2025; the month is that of the PDF file."
+ },
+ {
+  "q": "LBR-18",
+  "answer": "Iron ore exports of 3.44 million metric tons in 2024. All exports of the port together, whatever the cargo: 3.55 million in 2024.",
+  "value": 3.44,
+  "unit": "million metric tons",
+  "year": 2024,
+  "of": "iron ore exports at the Port of Buchanan",
+  "quote": "At the Port of Buchanan, iron ore exports surged to 3.44 million metric tons, replacing clinker exports, which plummeted.",
+  "pageDate": "2025-07",
+  "remark": "Two counts: iron ore only, and all cargo (\"Total Exports stand at 4.82 million, with Buchanan leading at 3.55 million\", no unit printed there, metric tons in the tables). No tonnage of 2023 is given for Buchanan. Wet or dry is not said. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-19",
+  "answer": "Loaded in 2024: iron ore, 3.44 million metric tons; logs, up 193.7% on 2023; crude palm oil, in decline; clinker exports, which plummeted. Unloaded in 2024: petroleum, up 11.38%; equipment, up 1045.1%. The page gives tonnes only for the iron ore. Containers: 187 TEUs in 2023 and 221 TEUs in 2024. All cargo in 2024: a throughput of 3.63 million, of which 3.55 million of exports. Elsewhere the port is called a key hub for exporting iron ore, rubber, timber and palm oil.",
+  "quote": "Liquid bulk cargo dropped by 20.5%, reflecting a decline in crude palm oil exports, while petroleum imports increased by 11.38%. General cargo saw a sharp 116.8% rise, led by a 193.7% increase in log exports",
+  "pageDate": "2025-07",
+  "remark": "On the iron ore and the clinker: \"At the Port of Buchanan, iron ore exports surged to 3.44 million metric tons, replacing clinker exports, which plummeted.\" The percentages compare 2024 with 2023, and no base tonnage is given for them. The table of cargoes in tonnes (Table 2) is for all ports together, not for Buchanan. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-20",
+  "answer": "A total cargo volume of 4,152,143.99 metric tons in 2024, all cargoes together, of which 3.11 million of imports, against 6,762,448.12 metric tons in 2023. Containers: 126,527 TEUs in 2024, against 114,328 in 2023.",
+  "value": 4152143.99,
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "total cargo volume at the Freeport of Monrovia, all cargoes, loaded and unloaded",
+  "quote": "The total cargo volume declined by 38.6%, dropping from 6,762,448.12 metric tons in 2023 to 4,152,143.99 metric tons in 2024.",
+  "pageDate": "2025-07",
+  "remark": "The page contradicts itself: its Table 2 gives 4,110,569.76 metric tons for all the ports together in 2023, less than the 6,762,448.12 of Monrovia alone, so the fall of 38.6% is doubtful; the 2024 figure agrees with the rest (8,043,368.65 for the four ports). The table of containers headed Freeport of Monrovia prints 126,748 TEUs for 2024 (126,527 plus the 221 of Buchanan), and the next one 126,744. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-21",
+  "answer": "700,997 metric tons of iron ore were exported from Monrovia in 2024; the page says that there were none in 2023.",
+  "value": 700997,
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "iron ore exports at the Freeport of Monrovia",
+  "quote": "the introduction of 700,997 metric tons of iron ore exports, which were absent in 2023.",
+  "pageDate": "2025-07",
+  "remark": "The page contradicts itself on 2023. Table 2 (all ports) prints no iron ore for 2023, but its variance for iron ore, 3,648,780.07, and the \"744.64% surge in iron ore exports\" only work with 490,003.16 metric tons in 2023, a figure printed on the row of gypsum and counted as an export in the sub-total; and section 3.4 speaks of a \"substantial rise in iron ore shipments (700,997 metric tons)\", not of a first shipment. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-22",
+  "answer": "1960: the port was built in 1960, principally for iron ore exports.",
+  "quote": "Built in 1960 principally for iron-ore exports, Buchanan has two breakwaters",
+  "pageDate": "undated",
+  "remark": "The head of the page says \"Established 1960\". Page read on 30 December 2026."
+ },
+ {
+  "q": "LBR-23",
+  "answer": "From January to June 2026 the port handled 7,186,168 metric tonnes in 148 vessel calls: 7,144,998 exported and 41,170 imported, and no containers (0 TEU).",
+  "value": 7186168,
+  "unit": "Metric Tonnes",
+  "year": 2026,
+  "of": "total throughput, January to June 2026, all cargoes",
+  "quote": "Import Quantity41,170Metric Tonnes Export Quantity7,144,998Metric Tonnes Total Throughput7,186,168Metric Tonnes",
+  "pageDate": "undated",
+  "remark": "All cargoes together: the page does not split them and does not say how much is iron ore. Six months, not a year. In the saved text the cells of the page are stuck together. Page read on 30 December 2026."
+ },
+ {
+  "q": "LBR-24",
+  "answer": "Running, with works under way. In the third quarter of 2026 (July to September) Buchanan was the leading cargo-handling port, with about 69.6% of the throughput of the four ports and 75 vessel calls, against 76 in the second quarter. The rehabilitation of the fenders and dolphins of its pier was in progress.",
+  "quote": "Buchanan remained the leading cargo-handling port, accounting for approximately 69.6% of total throughput during the quarter.",
+  "pageDate": "2026-12",
+  "remark": "The report calls Buchanan \"the busiest port in terms of vessel calls\" with 75 calls, but its own table gives 76 to Monrovia. It lays the lower cargo of the four ports largely to \"ongoing pier renovation works\". The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-25",
+  "answer": "Running, with works under way and vessels waiting. In the third quarter of 2026 (July to September) the Freeport recorded 76 vessel calls, against 80 in the second quarter. The fenders of the 600-meter quay of APM Terminals were being rehabilitated, the reconstruction of the LMC Pier was being prepared with Marsa Maroc, and some vessels were sent to the pier of Buchanan to ease the congestion. The dredging was only in preparation: the survey before it was completed.",
+  "quote": "The Freeport of Monrovia recorded 76 vessel calls during Quarter III 2026, with container vessels representing the largest category (38.2%), followed by bulk carriers (22.4%) and tankers (21.1%).",
+  "pageDate": "2026-12",
+  "remark": "On the works and the congestion: \"Operational adjustments were also implemented to ease vessel congestion during APM Terminals’ quay maintenance, including the use of Buchanan Pier to accommodate some vessels.\" The paragraph on the LMC and BMC piers (3.5.1) speaks of the second quarter. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-26",
+  "answer": "Loaded: iron ore, 179,620 MT verified at the BMC Pier in the second quarter of 2026, on four vessels. Unloaded: frozen fish, 49,750 bags at the same pier, where the page also names the discharge of rice, frozen products and other general cargo. Named without saying loaded or unloaded: clinker, petroleum products, palm oil, commercial rice, frozen products, break bulk, equipment. By category, first quarter then second quarter of 2026: dry bulk 448,444.00 and 713,418.76; liquid bulk 157,661.98 and 178,370.00; general cargo 48,899.30 and 154,894.17; vehicles 142.2 and 933.7. Containers: 44,891 TEUs in the second quarter.",
+  "quote": "Dry Bulk 448,444.00 713,418.76 264,974.76 59.10% Liquid Bulk 157,661.98 178,370.00 20,708.02 13.10% Freeport of Monrovia General Cargo 48,899.30 154,894.17",
+  "pageDate": "2026-09",
+  "remark": "Table 12 prints no unit. The page contradicts itself: the containers of the first quarter are 32,217.5 TEUs in one table and 46,000 in two others, so the second quarter is up 39.3% or down 2.4%; and the table of the BMC Pier has figures which the report itself says \"do not reconcile\" (24 calls, against 19 fishing vessels and 4 bulk vessels). The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-27",
+  "answer": "It is the BMC Pier (Bong Mines Company), which serves to load iron ore and to discharge rice, frozen products and other general cargo. It was identified for major rehabilitation. A mooring bollard was badly damaged during vessel operations, which hindered the berthing for a time, and the page speaks of an immediate repair. In the second quarter of 2026 four vessels exported iron ore there, 179,620 MT verified.",
+  "quote": "BMC Pier, which supports the loading of iron ore and the discharge of rice, frozen products,",
+  "pageDate": "2026-09",
+  "remark": "The sentence goes on over the page break: \"and other general cargo, was also identified for major rehabilitation\". On the damage: \"which temporarily impeded berthing activities, an immediate remedial intervention was undertaken to restore the facility\". The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-28",
+  "answer": "Unloaded: clinker, rice and wheat, all three reduced in the third quarter of 2025; vehicles; petroleum, by tankers at the LPRC Jetty and at the BMC Pier; containers, 13,089 units and 20,959 TEUs. Loaded: containers, 12,531 units and 20,100 TEUs, of which 9,444 units were empty and 3,087 laden, with agricultural commodities and processed goods. No tonnage is given cargo by cargo, and no iron ore is named for Monrovia: the page speaks of iron ore exports \"via Buchanan\". All cargo, second then third quarter of 2025, as printed: throughput 1,328,660.06 and 927,561.78; import 943,270.43 and 180,481.39; export 385,389.63 and 1,108,043.17.",
+  "quote": "This shift indicates changes in commodity flow, particularly reduced clinker, rice, and wheat imports.",
+  "pageDate": "2025-12",
+  "remark": "The third quarter column of Table 2 looks shifted by one row, so do not take 1,108,043.17 for exports: 927,561.78 + 180,481.39 = 1,108,043.17, and the four figures of the row \"export\" add up to 3,430,183.41, which the text gives as the total throughput. Read so, Monrovia would have 927,561.78 of imports, 180,481.39 of exports and 1,108,043.17 in all. The summary also says \"5.7M MT of cargo throughput\", which is the deadweight of the ships (5,725,643.01). In the saved text each figure of this table is cut over two lines. The month is that of the PDF file."
+ },
+ {
+  "q": "LBR-29",
+  "answer": "It was built by the United States military during the Second World War, and it is the largest port of the country (the largest in the network of the National Port Authority).",
+  "quote": "Constructed by the United States military during the Second World War, the Freeport of Monrovia is the largest port in the NPA network.",
+  "pageDate": "undated",
+  "remark": "The head of the page says \"Liberia’s largest port and principal commercial gateway.\" In its figures of January to September 2026, the import (3,082,221) and the export (1,775,453) add up to 4,857,674, while the page prints a total of 4,856,676. Page read on 30 December 2026."
+ },
+ {
+  "q": "LBR-30",
+  "answer": "Running again. Normal working activities have returned to the China Union concession after a riot, linked to a labor dispute, that had disrupted the operations the week before. As of 17 December 2026, the date of the article.",
+  "quote": "Normal working activities have returned to the China Union mining concession in Bong Mines, Bong County, following a violent riot linked to a labor dispute that disrupted operations",
+  "pageDate": "2026-12-17",
+  "remark": "The return is not said to be complete: further down, \"workers gradually returning to their respective posts\" and \"efforts to resume normal operations\". The page gives no output."
+ },
+ {
+  "q": "LBR-31",
+  "answer": "By railway to the Freeport of Monrovia. In December 2026, the week before the article of the 17th, a go-slow of workers of a contractor (CHRES) of China Union turned into a riot: the rioters blocked the railway for a time, a company transport train was attacked, property was destroyed and police officers were assaulted. 21 persons were arrested and charged, and work resumed after a mediation led by the Ministry of Labor.",
+  "quote": "The railway connecting the Bong Mines mining area to the Freeport of Monrovia was temporarily blocked by the rioters, disrupting iron ore transportation and affecting operations.",
+  "pageDate": "2026-12-17",
+  "remark": "No exact day is given for the riot (\"last week’s unrest\"). No tonnage is given for the railway."
+ },
+ {
+  "q": "LBR-32",
+  "answer": "China Union took over the Bong Mines concession in 2008 and shipped its first iron ore in 2014.",
+  "quote": "China Union took over the Bong Mines concession in 2008 and shipped its first iron ore in 2014.",
+  "pageDate": "2026-02-02",
+  "remark": "The first ore of China Union, not the first of the mine. The page adds \"an activity suspension ordered in August 2024 by Liberian environmental authorities\"."
+ },
+ {
+  "q": "LBR-33",
+  "answer": "Western Cluster Limited, a company of Liberia for iron ore mining, held at 100.00% by Bloom Fountain Limited (Mauritius), itself held at 100.00% by Vedanta Limited, as at 31 March 2026 and also as at 31 March 2025. The page names no other operator. It speaks of the \"Western Cluster\" in Liberia and does not name Bomi Hills.",
+  "quote": "27 Western Cluster Limited Iron ore mining Liberia Bloom Fountain 100.00 100.00",
+  "pageDate": "2026-04-29",
+  "remark": "A change was to come: the accounts list the company under the iron ore business, one of the undertakings to be demerged from Vedanta Limited, and the board decided in April 2026 \"To make the Scheme effective on 01 May 2026\", after the date of these shares. The page contradicts itself on a company of the scheme: a foot note says that Vedanta Iron and Steel Limited \"has been struck off\", while the list of subsidiaries shows it at 100.00. Vedanta Limited is itself held at 56.38% by Vedanta Resources Limited through subsidiaries. The date is that of the signatures of the accounts; the file is of July 2026."
+ },
+ {
+  "q": "LBR-34",
+  "answer": "June 2022: the mine of Western Cluster Limited operated from June 2022 to September 2024. This is the run of the present company: the page gives no earlier history and does not name Bomi Hills.",
+  "quote": "The mine operated from June 2022 to September",
+  "pageDate": "2026-04-29",
+  "remark": "The sentence goes on at the top of the next column: \"2024, producing and selling DSO and generating low grade magnetite ore.\""
+ },
+ {
+  "q": "LBR-35",
+  "answer": "The operations were suspended because the project became cash negative, due to high stripping requirements, lower grade ore and logistics constraints. The page adds a \"continued uncertainty in the viability of the project due to geopolitical factors\", for which the group recorded an impairment in the year ended 31 March 2026.",
+  "quote": "The impairment is a result of continued uncertainty in the viability of the project due to geopolitical factors including high stripping ratios, lower ore grades, logistical constraints.",
+  "pageDate": "2026-04-29",
+  "remark": "The quote is from note 36 (g), on the impairment. The sentence on the stoppage is in note 1, page 449, in a narrow column: \"Operations were suspended because the project became cash negative due to high stripping requirements, lower grade ore, and logistics constraints.\" The mine is called Western Cluster, not Bomi Hills. The company says that it plans concentrator plants, since the magnetite ore requires beneficiation."
+ },
+ {
+  "q": "LBR-36",
+  "answer": "Stopped: for the year ended 31 March 2026 the page speaks of a \"cessation of operations\" at Western Cluster, Liberia, and of a continued uncertainty in the viability of the project. But its overview of the group still says that, after a memorandum signed in the previous year to re-start the mining, commercial production and shipments were commenced. The results are dated 7 August 2026.",
+  "quote": "arising due to cessation of operations. The impairment is a result of continued uncertainty in the viability of the project due to geopolitical factors including high stripping ratios, lower ore grades and logistical constraints.",
+  "pageDate": "2026-08-07",
+  "remark": "The page contradicts itself; the other passage: \"to re-start its mining operations in Liberia post which commercial production and shipments of saleable ore were commenced\". It gives no month for the stop. A 3 MTPA magnetite concentrator in Liberia stays in the list of projects: US$ 280 million approved, 278 unspent on 31 March 2026. The mine is called Western Cluster, not Bomi Hills."
+ },
+ {
+  "q": "LBR-37",
+  "answer": "US $136 Million of impairment on property, plant and equipment and inventory of Western Cluster, Liberia, and besides a provision of US $31 Million for contractual obligations due to the cessation of operations, both in the year ended 31 March 2026. The table of special items puts them on one line, \"Impairment (charge) in iron ore assets\", of 167 (US$ million).",
+  "value": 136,
+  "unit": "US $ Million",
+  "year": 2026,
+  "of": "provision for impairment of assets (property, plant and equipment and inventory), Western Cluster, Liberia, year ended 31 March 2026",
+  "quote": "aggregating to US $136 Million and a provision for US $31 Million with respect to contractual obligations arising due to cessation of operations.",
+  "pageDate": "2026-08-07",
+  "remark": "Two sums, 136 for the assets and 31 for the obligations, 167 in all. The year is the fiscal year ended 31 March 2026. The page says Western Cluster, not Bomi Hills."
+ },
+ {
+  "q": "LBR-38",
+  "answer": "For the mine itself, the entry \"Bomi Hills Mine\", iron mine(s), Bomi County: N 6°53′51″, W 10°49′39″. Other entries of the same search: the hills called Bomi Hills, N 6°53′39″, W 10°49′43″; an airfield called Bomi Hills, N 6°52′15″, W 10°50′16″; and the town of Tubmanburg, seat of the county, N 6°52′14″, W 10°49′16″.",
+  "quote": "Bomi Hills MineLRSMNFE Iron mine(s)Bomi County15,Liberiaelev. ca. 72 mAfrica/MonroviaN 6°53′51″, W 10°49′39″",
+  "pageDate": "undated",
+  "remark": "Take the entry of the mine, not the airfield, about 3 km to the south, which has the same name as the hills. In the saved text the cells of the page are stuck together. Search read on 30 December 2026."
+ },
+ {
+  "q": "LBR-39",
+  "answer": "By road, in trucks, from the Bomi Hills side (Tubmanburg) to the Freeport of Monrovia, under a Road User Permit. The permit had been suspended for more than sixty days and was given back in September 2024, with conditions: ore moved only between 10:00 p.m. and 5:00 a.m., the road repaired and maintained by the company, and its trucks sent over the old bridge parallel to the St. Paul Bridge.",
+  "quote": "The Liberian government has reissued the Road User Permit to Western Cluster to continue the commercial hauling of iron ores along the Freeport of Monrovia and the Bomi Hills Road Corridor",
+  "pageDate": "2024-09-18",
+  "remark": "The page speaks of September 2024 and gives no tonnage and no length for the road. It says that the road has reached the end of its design life."
+ },
+ {
+  "q": "LBR-40",
+  "answer": "A production capacity of approximately 350,000 ounces (of gold) annually, for the whole operation of Bea Mountain Mining Corporation, New Liberty and its satellite mines, since a fourth satellite mine was commissioned in the Matambo Corridor in 2025. The page presents it as reached in 2025; it is an approximate figure of the company. It gives no capacity for New Liberty alone, and none for the plant in tonnes of ore.",
+  "value": 350000,
+  "unit": "ounces annually",
+  "year": 2025,
+  "of": "production capacity of the company (gold), New Liberty and its satellite mines together",
+  "quote": "In 2025, the commissioning of a fourth satellite mine in the Matambo Corridor increased production capacity to approximately 350,000 ounces annually.",
+  "pageDate": "2026-04-16",
+  "remark": "Capacity, not output. For the beginnings the page gives an output, \"producing roughly 10,000 ounces monthly\", and a target of about 800,000 ounces over eight years. It speaks of a \"fourth satellite mine\" but names only two others, Ndablama and Weaju."
+ },
+ {
+  "q": "LBR-41",
+  "answer": "The New Liberty processing plant treats the ore from all of the company's surrounding Liberian mines, not only the ore of New Liberty.",
+  "quote": "The New Liberty processing plant treats the ore from all of the company's surrounding Liberian mines.",
+  "pageDate": "undated",
+  "remark": "The page does not name these mines in its open part; the tables and a note on the production are masked for readers without a subscription. Its text speaks of August 2026. Page read on 30 December 2026."
+ },
+ {
+  "q": "LBR-42",
+  "answer": "The open pits are worked out: open pit mining ceased in June 2022. Since then the mine is underground, reached by declines from the sides of the pits at Larjor, Larjor West-West, Kinjor and Marvoe; the Larjor mine itself has been completed. A deep shaft was being developed in April 2026, and a two-shaft plan was announced in August 2026.",
+  "quote": "Its open pits are worked out (open pit mining ceased in June 2022) and the mine is now underground, accessed by declines from the sides of the pits at Larjor, Larjor West-West, Kinjor and Marvoe",
+  "pageDate": "undated",
+  "remark": "The latest date in the open text is August 2026. Page read on 30 December 2026."
+ }
+]

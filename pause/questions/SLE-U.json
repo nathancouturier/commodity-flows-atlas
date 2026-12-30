@@ -1,0 +1,27 @@
+[
+ {
+  "q": "SLE-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "question": "Facilities table, Tonkolili Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "SLE-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "question": "Facilities table, Marampa Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "SLE-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "question": "Facilities table, Sierra Minerals Mine and Godama Plant: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "SLE-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "question": "Production table, 2024 column: what is given for iron ore and bauxite (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "SLE-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "question": "Text of the chapter: what does it say about the owners, the output or the plans of the iron ore and bauxite mines (each with its year)?"
+ }
+]

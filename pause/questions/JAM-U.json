@@ -1,0 +1,37 @@
+[
+ {
+  "q": "JAM-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Facilities table, the refinery at Halse Hall: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "JAM-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Facilities table, the refinery at Ewarton Works: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "JAM-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Facilities table, the refinery at Nain and the mine at Nain: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "JAM-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Facilities table, the mine at Discovery Bay: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "JAM-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Facilities table, the bauxite mine at Manchester and the mines at Russell Place and Schwallenburgh: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "JAM-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Production table, 2024 column: what is given for alumina and bauxite (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "JAM-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+  "question": "Text of the chapter: what does it say about the output or the state of each alumina refinery and bauxite mine, with the year?"
+ }
+]

@@ -1,0 +1,282 @@
+[
+ {
+  "q": "ISL-1",
+  "url": "https://announcements.asx.com.au/asxpdf/20260227/pdf/06wvkcchbfvbtm.pdf",
+  "question": "Fjarðaál: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-2",
+  "url": "https://announcements.asx.com.au/asxpdf/20260227/pdf/06wvkcchbfvbtm.pdf",
+  "question": "Fjarðaál: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ISL-3",
+  "url": "https://ust.is/library/sida/atvinnulif/starfsleyfi-og-eftirlitsskyrslur/Alcoa_Fjardaal_Eftirlitsskyrsla_2026.pdf",
+  "question": "Fjarðaál: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-4",
+  "url": "https://ust.is/library/sida/atvinnulif/starfsleyfi-og-eftirlitsskyrslur/Alcoa_Fjardaal_Eftirlitsskyrsla_2026.pdf",
+  "question": "Fjarðaál: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-5",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+  "question": "Fjarðaál: when did it start, according to this page?"
+ },
+ {
+  "q": "ISL-6",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+  "question": "Fjarðaál: what does the page say about where its alumina of 2025 came from?"
+ },
+ {
+  "q": "ISL-7",
+  "url": "https://www.ust.is/library/sida/atvinnulif/2024_Utstreymisbokhald%20Alcoa%20Fjardaal.pdf",
+  "question": "Fjarðaál: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-8",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Norðurál (Grundartangi): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-9",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+  "question": "Norðurál (Grundartangi): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ISL-10",
+  "url": "https://nordural.is/wp-content/uploads/2026/06/NA_GB_A4_IS_2025-V3_FINAL.pdf",
+  "question": "Norðurál (Grundartangi): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-11",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+  "question": "Norðurál (Grundartangi): when did it start, according to this page?"
+ },
+ {
+  "q": "ISL-12",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+  "question": "Elkem Iceland (Grundartangi): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-13",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+  "question": "Elkem Iceland (Grundartangi): when did it start, according to this page?"
+ },
+ {
+  "q": "ISL-14",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+  "question": "Norðurál (Grundartangi): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-15",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+  "question": "Norðurál (Grundartangi): what does the page say about the current on potline 2 and the new transformers?"
+ },
+ {
+  "q": "ISL-16",
+  "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/%c3%9atstreymisb%c3%b3khald%20Nor%c3%b0ur%c3%a1ls%20%c3%a1%20Grundartanga%20%c3%a1ri%c3%b0%202025.pdf",
+  "question": "Norðurál (Grundartangi): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-17",
+  "url": "https://ust.is/library/sida/atvinnulif/Eftirlitsskyrsla_Nordural_Lokaskyrsla_010626.pdf",
+  "question": "Norðurál (Grundartangi): what does the page say about the stoppage of October 2025 and the restart?"
+ },
+ {
+  "q": "ISL-18",
+  "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/2026-09-30-Q3-10-Q.pdf",
+  "question": "Norðurál (Grundartangi): what does the page say about the production of the third quarter of 2026?"
+ },
+ {
+  "q": "ISL-19",
+  "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+  "question": "ISAL (Straumsvík): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-20",
+  "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+  "question": "ISAL (Straumsvík): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-21",
+  "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+  "question": "ISAL (Straumsvík): what does the page say about the production of the first nine months of 2026 and of 2025?"
+ },
+ {
+  "q": "ISL-22",
+  "url": "https://www.woodmac.com/reports/metals-straumsvik-aluminium-smelter-16048536",
+  "question": "ISAL (Straumsvík): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ISL-23",
+  "url": "https://www.woodmac.com/reports/metals-straumsvik-aluminium-smelter-16048536",
+  "question": "ISAL (Straumsvík): when did it start, according to this page?"
+ },
+ {
+  "q": "ISL-24",
+  "url": "https://ust.is/library/sida/atvinnulif/Umhverfisupplysingar_RT_2025.pdf",
+  "question": "ISAL (Straumsvík): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-25",
+  "url": "https://umhverfisstofnun.is/library/sida/atvinnulif/Utstreymisbokhald_ISAL_2025.pdf",
+  "question": "ISAL (Straumsvík): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-26",
+  "url": "https://mb.cision.com/Public/16930/4394254/874cb57406a5fe49.pdf",
+  "question": "Elkem Iceland (Grundartangi): what does the page say about what the owner intends to do with the Icelandic plant?"
+ },
+ {
+  "q": "ISL-27",
+  "url": "https://www.inderes.dk/en/releases/elkem-and-landsvirkjun-sign-long-term-power-agreement-in-iceland",
+  "question": "Elkem Iceland (Grundartangi): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ISL-28",
+  "url": "https://www.inderes.dk/en/releases/elkem-and-landsvirkjun-sign-long-term-power-agreement-in-iceland",
+  "question": "Elkem Iceland (Grundartangi): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-29",
+  "url": "https://ust.is/library/sida/atvinnulif/2176_Elkem_%c3%8dsland_ehf._-_Lokask%c3%bdrsla%20(1).pdf",
+  "question": "Elkem Iceland (Grundartangi): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-30",
+  "url": "https://www.visir.is/g/20262894685d/slokkva-a-ofni-vegna-verndar-rad-stafana-thetta-bitnar-a-krakkagreyjunum-",
+  "question": "Elkem Iceland (Grundartangi): what does the page say about the furnaces: how many, which one is stopped, when and why?"
+ },
+ {
+  "q": "ISL-31",
+  "url": "https://eurometal.net/eu-imposes-safeguards-on-silicon-and-manganese-based-ferroalloy-imports/",
+  "question": "Elkem Iceland (Grundartangi): what does the page say about the safeguard of the European Union on ferro-alloys?"
+ },
+ {
+  "q": "ISL-32",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Grundartangi: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-33",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Grundartangi: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-34",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Grundartangi: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-35",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Grundartangi: what does the page say about the quay for bulk ships: its length and depth?"
+ },
+ {
+  "q": "ISL-36",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Reykjavík: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-37",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Reykjavík: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-38",
+  "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+  "question": "Reykjavík: what does the page say about the oil quay: where it is, and its tanks?"
+ },
+ {
+  "q": "ISL-39",
+  "url": "https://verkis.com/projects/industry/nordural-aluminum-smelter/",
+  "question": "Grundartangi: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-40",
+  "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+  "question": "Grundartangi: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-41",
+  "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+  "question": "Mjóeyri (Reyðarfjörður): which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-42",
+  "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+  "question": "Straumsvík: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-43",
+  "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+  "question": "Reykjavík: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ISL-44",
+  "url": "https://faxafloahafnir.is/?p=6129",
+  "question": "Grundartangi: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-45",
+  "url": "https://faxafloahafnir.is/?p=6129",
+  "question": "Reykjavík: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-46",
+  "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+  "question": "Mjóeyri (Reyðarfjörður): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-47",
+  "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+  "question": "Mjóeyri (Reyðarfjörður): which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-48",
+  "url": "https://umhverfisstofnun.is/library/Skrar/Atvinnulif/Mengandi-starfsemi/2024_FJA_Samfelagsskyrsla-Loka.pdf",
+  "question": "Mjóeyri (Reyðarfjörður): which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-49",
+  "url": "https://www.eimskip.com/news/general-news/new-harbor-crane-in-reydarfjordur-in-2027/",
+  "question": "Mjóeyri (Reyðarfjörður): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-50",
+  "url": "https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/",
+  "question": "Straumsvík: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ISL-51",
+  "url": "https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/",
+  "question": "Straumsvík: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ISL-52",
+  "url": "https://ports.marinelink.com/ports/port/straumsvik",
+  "question": "Straumsvík: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-53",
+  "url": "https://ports.marinelink.com/ports/port/straumsvik",
+  "question": "Straumsvík: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ISL-54",
+  "url": "https://images.nyr.ruv.is/media/public/documents/22153_Straumsv%C3%ADk-umhverfismatssk%C3%BDrsla_3.pdf",
+  "question": "Straumsvík: when did it start, according to this page?"
+ },
+ {
+  "q": "ISL-55",
+  "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+  "question": "Reykjavík: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ISL-56",
+  "url": "https://www.faxafloahafnir.is/en/farmur",
+  "question": "Reykjavík: what does the page say about which port is the largest import port?"
+ }
+]

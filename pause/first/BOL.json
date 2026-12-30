@@ -1,0 +1,1557 @@
+{
+ "country": "BOL",
+ "sites": [
+  {
+   "id": "san-cristobal-mine",
+   "name": "San Cristóbal mine",
+   "type": "mine",
+   "commodities": [
+    "zinc",
+    "lead",
+    "silver"
+   ],
+   "why": "The largest zinc, lead and silver mine of the USGS table: 345,000 wet tonnes of zinc and silver concentrate in 2025, against 0.65 Mt of zinc concentrate exported by the whole country in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Minera San Cristóbal S.A. (San Cristobal Mining 100%)",
+     "year": 2026,
+     "quote": "San Cristobal Mining holds a 100% interest in Minera San Cristóbal S.A. (“MSC”)",
+     "url": "https://sancristobalmining.com/",
+     "pageDate": "2026-07-16",
+     "publisher": "San Cristobal Mining"
+    },
+    {
+     "field": "capacity",
+     "value": 18.98,
+     "unit": "Mt/y",
+     "of": "zinc, lead and silver ore put through the concentrator, whole mine; 52,000 t a day times 365",
+     "orig": "52,000 tons per day",
+     "year": null,
+     "planned": false,
+     "quote": "With a state-of-the-art 52,000 tons per day processing facility",
+     "url": "https://sancristobalmining.com/",
+     "pageDate": "2026-07-16",
+     "publisher": "San Cristobal Mining"
+    },
+    {
+     "field": "capacity",
+     "value": 270,
+     "unit": "kt/y",
+     "of": "zinc content, whole mine, estimated by USGS",
+     "orig": "270,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Empresa Minera San Cristóbal S.A. San Cristóbal Mine San Cristobal, Potosi 270,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "capacity",
+     "value": 82,
+     "unit": "kt/y",
+     "of": "lead content, whole mine, estimated by USGS",
+     "orig": "82,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Empresa Minera San Cristóbal S.A. San Cristóbal Mine do. 82,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "capacity",
+     "value": 526,
+     "unit": "t/y",
+     "of": "silver content, whole mine, estimated by USGS",
+     "orig": "526e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Empresa Minera San Cristóbal S.A. San Cristóbal Mine San Cristobal, Potosi 526e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 184,
+     "unit": "kt/y",
+     "of": "zinc, whole mine; SMM (2026-08-21) calls the same figure \"zinc metal\", so metal contained and not the weight of concentrate",
+     "orig": "184,000 tonnes",
+     "year": 2025,
+     "quote": "In 2025, the company achieved production outputs of approximately 17.6 million ounces of silver, 184,000 tonnes of zinc, and 50,000 tonnes of lead",
+     "url": "https://sancristobalmining.com/",
+     "pageDate": "2026-07-16",
+     "publisher": "San Cristobal Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 50,
+     "unit": "kt/y",
+     "of": "lead, whole mine; SMM (2026-08-21) calls the same figure \"lead metal\", so metal contained and not the weight of concentrate",
+     "orig": "50,000 tonnes",
+     "year": 2025,
+     "quote": "In 2025, the company achieved production outputs of approximately 17.6 million ounces of silver, 184,000 tonnes of zinc, and 50,000 tonnes of lead",
+     "url": "https://sancristobalmining.com/",
+     "pageDate": "2026-07-16",
+     "publisher": "San Cristobal Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 547,
+     "unit": "t/y",
+     "of": "silver, whole mine; 17.6 million oz times 31.1035 g",
+     "orig": "17.6 million ounces",
+     "year": 2025,
+     "quote": "In 2025, the company achieved production outputs of approximately 17.6 million ounces of silver, 184,000 tonnes of zinc, and 50,000 tonnes of lead",
+     "url": "https://sancristobalmining.com/",
+     "pageDate": "2026-07-16",
+     "publisher": "San Cristobal Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 345,
+     "unit": "kt/y",
+     "of": "zinc and silver concentrate, wet weight, whole mine",
+     "orig": "345 mil toneladas húmedas",
+     "year": 2025,
+     "quote": "En 2025, la empresa produjo 345 mil toneladas húmedas de concentrado de zinc-plata y 89.000 toneladas húmedas de concentrado de plomo-plata.",
+     "url": "https://correodelsur.com/ecos/20260705/minera-san-cristobal-sostenibilidad-con-resultados.html",
+     "pageDate": "2026-07-08",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 89,
+     "unit": "kt/y",
+     "of": "lead and silver concentrate, wet weight, whole mine",
+     "orig": "89.000 toneladas húmedas",
+     "year": 2025,
+     "quote": "En 2025, la empresa produjo 345 mil toneladas húmedas de concentrado de zinc-plata y 89.000 toneladas húmedas de concentrado de plomo-plata.",
+     "url": "https://correodelsur.com/ecos/20260705/minera-san-cristobal-sostenibilidad-con-resultados.html",
+     "pageDate": "2026-07-08",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 338,
+     "unit": "kt/y",
+     "of": "zinc and silver concentrate, wet weight, whole mine",
+     "orig": "338 mil toneladas húmedas",
+     "year": 2024,
+     "quote": "La empresa Minera San Cristóbal (MSC) tuvo una producción de 338 mil toneladas húmedas de concentrado de zinc-plata y 103 mil toneladas húmedas de concentrado de plomo-plata durante 2024",
+     "url": "https://correodelsur.com/economia/20250602/minera-san-cristobal-produjo-338-mil-toneladas-de-zinc-plata-en-2024.html",
+     "pageDate": "2025-06-02",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "opened",
+     "value": 2007,
+     "quote": "San Cristóbal opera en la provincia Nor Lípez de Potosí, desde agosto de 2007.",
+     "url": "https://correodelsur.com/economia/20250602/minera-san-cristobal-produjo-338-mil-toneladas-de-zinc-plata-en-2024.html",
+     "pageDate": "2025-06-02",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104072505-labrador-gold-invests-141m-in-bolivian-silver-zinc-lead-mine-operator",
+     "pageDate": "2026-08-21",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "position",
+     "lat": -21.0937,
+     "lon": -67.209,
+     "of": "the mine",
+     "quote": "Coordinates: 21°05′37″S 67°12′32″W / 21.0937°S 67.2090°W",
+     "url": "https://en.wikipedia.org/wiki/San_Crist%C3%B3bal_mine_(Bolivia)",
+     "pageDate": "2026-12-10",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine shipped 437,303 t of concentrates at the port in 2025",
+     "quote": "en 2025 se embarcaron 437.303 toneladas de concentrados en puerto",
+     "url": "https://correodelsur.com/ecos/20260705/minera-san-cristobal-sostenibilidad-con-resultados.html",
+     "pageDate": "2026-07-08",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "An incident at the port of Mejillones had left it 348 days without port activity; in 2024 the company worked to win back its output and exports",
+     "quote": "la gestión 2024 ha sido desafiante toda vez que concentraron sus esfuerzos en recuperar los niveles de producción y exportación afectados por los 348 días sin actividad portuaria causados por el incidente en Puerto Mejillones",
+     "url": "https://correodelsur.com/economia/20250602/minera-san-cristobal-produjo-338-mil-toneladas-de-zinc-plata-en-2024.html",
+     "pageDate": "2025-06-02",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "San Cristobal Mining bought the mine from Sumitomo Corporation in February 2023",
+     "quote": "San Cristobal Mining Inc. announced on February 13, 2023, that it has completed the acquisition of Minera San Cristóbal S.A. and all of its associated assets from Sumitomo Corporation.",
+     "url": "https://en.wikipedia.org/wiki/San_Crist%C3%B3bal_mine_(Bolivia)",
+     "pageDate": "2026-12-10",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "A second plant, for oxide ore, was given out to an engineering firm in August 2026; completion is expected in 2030 and the project was still in its feasibility stage",
+     "quote": "remains in the technical-financial and socio-environmental feasibility assessment phase. In August 2026 Lycopodium was awarded the EPCM contract for a new plant to treat oxidised material ... Completion is anticipated in 2030",
+     "url": "https://miningdataonline.com/property/538/San-Cristobal-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "other",
+     "value": "Bolivia exported 110,972 t of lead and 1,464 t of silver in 2024 (USGS; the page does not say in which form)",
+     "quote": "In 2024, exports of copper increased by 25.6% to 2,843 t ... lead exports, by 11.5% to 110,972 t; and ... silver exports, by 10.3% to 1,464 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    }
+   ],
+   "conflicts": [
+    "Place: 9 km north-west of the town of San Cristóbal (Mining Data Online, read 2026-12); the coordinates are those of Wikipedia (2026-12-10).",
+    "Wikipedia (2026-12-10) still names Sumitomo as the operator in its first lines and as parent in its box, and the sale of February 2023 further down; the owner itself states 100% (2026-07-16).",
+    "Silver exports of 2024: 1,464 t (USGS) against 218 t in the customs data of the atlas. The difference would fit silver inside zinc and lead concentrates, but no page read says so."
+   ]
+  },
+  {
+   "id": "bolivar-mine",
+   "name": "Bolívar mine",
+   "type": "mine",
+   "commodities": [
+    "zinc",
+    "silver",
+    "lead"
+   ],
+   "why": "The mine with the most silver of the Bolivian mines of Santacruz Silver in 2024, before its flood; with Porco and Caballo Blanco it stands behind part of the zinc concentrate (0.65 Mt), lead concentrate (0.14 Mt) and silver that Bolivia exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Minera Illapa S.A. (Santacruz Silver Mining 100%), under an agreement that gives 55% of the net profits to the state corporation COMIBOL and 45% to Illapa",
+     "year": 2026,
+     "quote": "its wholly owned Bolivian subsidiary, Minera Illapa S.A. (“Illapa”), has entered into an agreement with Corporación Minera de Bolivia (“COMIBOL”) ... COMIBOL will receive 55% of the net profits generated by the operations, and Illapa will receive the remaining 45%",
+     "url": "https://santacruzsilver.com/santacruz-silver-announces-15-year-renewal-of-net-profit-interest-agreement-with-comibol-for-its-bolivian-operations/",
+     "pageDate": "2026-12-24",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "capacity",
+     "value": 0.4,
+     "unit": "Mt/y",
+     "of": "zinc, silver and lead ore, plant of the mine, 1,100 t a day times 365",
+     "orig": "1,100 tonnes per day",
+     "year": null,
+     "planned": false,
+     "quote": "supported by a processing facility with a nominal capacity of approximately 1,100 tonnes per day",
+     "url": "https://santacruzsilver.com/operations/producing/bolivia/bolivar-mine-bolivia/",
+     "pageDate": "2026-10-27",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 32.96,
+     "unit": "t/y",
+     "of": "silver content, whole mine (100%); 1,059,846 oz times 31.1035 g",
+     "orig": "1,059,846 ounces",
+     "year": 2025,
+     "quote": "Bolivar Production Table (1) 2025 Q4 2025 Q3 Change Q4 vs Q3 2025 YTD 2024 YTD ... Silver (ounces) 202,193 132,146 53% 1,059,846 1,828,028",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 14.37,
+     "unit": "kt/y",
+     "of": "zinc content, whole mine (100%)",
+     "orig": "14,367 tonnes",
+     "year": 2025,
+     "quote": "Bolivar Production Table (1) 2025 Q4 2025 Q3 Change Q4 vs Q3 2025 YTD 2024 YTD ... Zinc (tonnes) 3,973 3,186 25% 14,367 19,395",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.67,
+     "unit": "kt/y",
+     "of": "lead content, whole mine (100%)",
+     "orig": "674 tonnes",
+     "year": 2025,
+     "quote": "Bolivar Production Table (1) 2025 Q4 2025 Q3 Change Q4 vs Q3 2025 YTD 2024 YTD ... Lead (tonnes) 187 104 80% 674 1,326",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 56.86,
+     "unit": "t/y",
+     "of": "silver content, whole mine (100%), the year before the flood; 1,828,028 oz times 31.1035 g",
+     "orig": "1,828,028 ounces",
+     "year": 2024,
+     "quote": "Bolivar Production Table (1) 2025 Q4 2025 Q3 Change Q4 vs Q3 2025 YTD 2024 YTD ... Silver (ounces) 202,193 132,146 53% 1,059,846 1,828,028",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 19.4,
+     "unit": "kt/y",
+     "of": "zinc content, whole mine (100%), the year before the flood",
+     "orig": "19,395 tonnes",
+     "year": 2024,
+     "quote": "Bolivar Production Table (1) 2025 Q4 2025 Q3 Change Q4 vs Q3 2025 YTD 2024 YTD ... Zinc (tonnes) 3,973 3,186 25% 14,367 19,395",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "with Bolivar’s silver production up 19% quarter-over-quarter to 408,087 ounces",
+     "url": "https://santacruzsilver.com/santacruz-silver-reports-q3-2026-production-results-producing-1500958-ounces-of-silver-and-22080-tonnes-of-zinc/",
+     "pageDate": "2026-10-21",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "The mine is in the municipality of Antequera, department of Oruro, 75 km by road from the city of Oruro",
+     "quote": "Bolivar Mine is located in the state of Oruro in Bolivia, and municipality of Antequera. Paved roads connect Bolivar to the capital city La Paz (298 km), Oruro City (75 km) and Poopó Rail Station (22 km)",
+     "url": "https://santacruzsilver.com/operations/producing/bolivia/bolivar-mine-bolivia/",
+     "pageDate": "2026-10-27",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "Grid position of the mine complex: UTM WGS-84 727293 E, 7959438 N (the zone is not printed)",
+     "quote": "complex has UTM WGS-84 coordinates of 727293.087E; 7959437.617N",
+     "url": "https://wp-santacruzsilver-2023.s3.us-west-2.amazonaws.com/media/2024/08/BOLIVAR-NI-43-101-Technical-Report_FINAL-2024.08.21.pdf",
+     "pageDate": "2024-08-21",
+     "publisher": "Santacruz Silver Mining, technical report on the Bolivar mine"
+    },
+    {
+     "field": "other",
+     "value": "The agreement with COMIBOL on Bolívar and Porco was renewed by a law of 23 December 2026: 15 more years, from June 2028 to June 2043",
+     "quote": "governing the Bolivar and Porco mines for a further 15 years, pursuant to Law No. 1814, dated December 23, 2026 ... The renewed term begins in June 2028, when the current agreement expires, and ends in June 2043.",
+     "url": "https://santacruzsilver.com/santacruz-silver-announces-15-year-renewal-of-net-profit-interest-agreement-with-comibol-for-its-bolivian-operations/",
+     "pageDate": "2026-12-24",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "A flood in May 2025 cut the output; the last flooded parts were to be recovered in the last quarter of 2026",
+     "quote": "The recovery plan at Bolivar remains on schedule, with full recovery of the areas affected by the May 2025 flooding expected during Q4 2026.",
+     "url": "https://santacruzsilver.com/santacruz-silver-reports-q3-2026-production-results-producing-1500958-ounces-of-silver-and-22080-tonnes-of-zinc/",
+     "pageDate": "2026-10-21",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "The concentrates go by truck and rail to a warehouse near Antofagasta in Chile",
+     "quote": "Concentrates are transported by truck from Bolivar process plant to the rail station at Poopó (concentrate warehouse and dispatch) from where it is transported to a warehouse at Portezuelo outer Harbor, located 35 km from the city of Antofagasta, Chile.",
+     "url": "https://santacruzsilver.com/operations/producing/bolivia/bolivar-mine-bolivia/",
+     "pageDate": "2026-10-27",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "The mine has worked without a break since 1993",
+     "quote": "has been in continuous production since 1993",
+     "url": "https://wp-santacruzsilver-2023.s3.us-west-2.amazonaws.com/media/2024/08/BOLIVAR-NI-43-101-Technical-Report_FINAL-2024.08.21.pdf",
+     "pageDate": "2024-08-21",
+     "publisher": "Santacruz Silver Mining, technical report on the Bolivar mine"
+    },
+    {
+     "field": "other",
+     "value": "Porco, the second mine under the same agreement, has a plant for 1,200 t of ore a day and lies 50 km south-west of the city of Potosí",
+     "quote": "supported by a processing facility with a nominal capacity of approximately 1,200 tonnes per day ... 50 km southwest of Potosí City",
+     "url": "https://santacruzsilver.com/operations/producing/bolivia/porco-mine-bolivia/",
+     "pageDate": "2026-10-27",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "Caballo Blanco, near Potosí, is wholly owned by Santacruz Silver; its Don Diego plant can treat about 1,300 t of ore a day",
+     "quote": "is a wholly owned silver-zinc-lead mining complex operated near Potosí, Bolivia. ... The Don Diego milling facility has a total milling capacity of approximately 1,300 tonnes per day",
+     "url": "https://santacruzsilver.com/operations/producing/bolivia/caballo-blanco-bolivia/",
+     "pageDate": "2026-10-27",
+     "publisher": "Santacruz Silver Mining"
+    },
+    {
+     "field": "other",
+     "value": "In 2025 Porco made 10,675 t of zinc (12,044 t in 2024) and Caballo Blanco 16,063 t (18,606 t in 2024)",
+     "quote": "Porco Production Table ... 2025 YTD 2024 YTD ... Zinc (tonnes) 2,727 2,488 10% 10,675 12,044 ... Caballo Blanco Group Production Table ... 2025 YTD 2024 YTD ... Zinc (tonnes) 4,409 4,131 7% 16,063 18,606",
+     "url": "https://investingnews.com/santacruz-silver-produces-3739019-silver-equivalent-ounces-in-q4-2025-comprised-of-1343607-ounces-of-silver-23846-tonnes-of-zinc-3000-tonnes-of-lead-and-287-tonnes-of-copper/",
+     "pageDate": "2026-01-26",
+     "publisher": "Santacruz Silver Mining, at Investing News Network"
+    }
+   ],
+   "conflicts": [
+    "Owners: a joint venture of COMIBOL 55% and Sociedad Minera Illapa 45% (USGS table for 2024); a net profit agreement with Minera Illapa, wholly owned by Santacruz Silver, 55% and 45% of the net profits (the company, 2026-12-24).",
+    "Size of the plant: 1,100 t a day (page of the company, 2026-10-27); designed for 1,150 t a day of company ore or 800 t of bought ore (technical report, 2024-08-21).",
+    "Start: continuous production since 1993 (technical report, 2024-08-21); production \"dating back to the early 19th century\" (page of the company, 2026-10-27).",
+    "Position: no latitude and longitude is printed. If the zone of the printed grid figures is 19 south, which the page does not say, they fall at about 18.443 S, 66.848 W (own calculation, not a fact of the page).",
+    "The USGS capacities of Bolívar are shared with Porco (36,000 t of zinc, 19 t of silver, both estimated, 2024) and are below the silver that the company reports for Bolívar alone."
+   ]
+  },
+  {
+   "id": "san-vicente-mine",
+   "name": "San Vicente mine",
+   "type": "mine",
+   "commodities": [
+    "silver",
+    "zinc"
+   ],
+   "why": "Silver and zinc mine of Pan American Silver, 6.5% of the silver mined in Bolivia in 2024 (USGS): part of the silver and of the zinc concentrate that the country exports.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Pan American Silver (Bolivia) S.A. (Pan American Silver 95%, COMIBOL 5%)",
+     "year": 2024,
+     "quote": "Pan American Silver owned ... 95% of the mine and the remaining 5% was owned by ... COMIBOL.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "owners",
+     "value": "Pan American Silver 95%, other holders 5%",
+     "year": 2026,
+     "quote": "less Pan American's non-controlling 5.0% interest in the San Vicente mine",
+     "url": "https://newshub.medianet.com.au/2026/11/pan-american-silver-reports-third-quarter-2026-financial-results/180306/",
+     "pageDate": "2026-11-05",
+     "publisher": "Pan American Silver, at Medianet",
+     "note": "The page words the 5% held by others as a non-controlling interest; its table of 2025 states the 95% of Pan American Silver"
+    },
+    {
+     "field": "capacity",
+     "value": 0.274,
+     "unit": "Mt/y",
+     "of": "ore, flotation plant built in 2008 and 2009, 750 t a day times 365",
+     "orig": "750 tonne per day",
+     "year": 2009,
+     "planned": false,
+     "quote": "Between 2008 and 2009, Pan American completed construction of a new 750 tonne per day capacity selective flotation plant",
+     "url": "https://minedocs.com/12/SanVicente_TechRep_12312014.pdf",
+     "pageDate": "2015-07",
+     "publisher": "Pan American Silver, technical report on San Vicente as of 31 December 2014 (at MineDocs)"
+    },
+    {
+     "field": "capacity",
+     "value": 140,
+     "unit": "t/y",
+     "of": "silver content, whole mine, estimated by USGS",
+     "orig": "140e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Compañía Minera Pan American San Vicente Mine San Vicente, Potosi 140e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 91.1,
+     "unit": "t/y",
+     "of": "silver, Pan American Silver's 95% share; 2.93 million oz times 31.1035 g",
+     "orig": "2.93 million ounces",
+     "year": 2025,
+     "quote": "Silver Production Gold Production (million ounces) (thousand ounces) Q4 2025 FY 2025 Q4 2025 FY 2025 ... San Vicente (Bolivia)(2) 0.76 2.93 ... (2) San Vicente data represents Pan American's 95.0% interest in the mine's production.",
+     "url": "https://s202.q4cdn.com/876548212/files/doc_news/Pan-American-Silver-Achieves-2025-Production-Guidance-and-Provides-Guidance-for-2026-2026.pdf",
+     "pageDate": "2026-01-20",
+     "publisher": "Pan American Silver"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 96.7,
+     "unit": "t/y",
+     "of": "silver content; basis not stated (whole mine or share of the owner)",
+     "orig": "96,700 kg",
+     "year": 2024,
+     "quote": "In 2024, silver production at the San Vicente ... Mine increased by 4.4% to 96,700 kg (reported as 3.109 ... million troy ounces)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 9.6,
+     "unit": "kt/y",
+     "of": "zinc content; basis not stated (whole mine or share of the owner)",
+     "orig": "9,600 t",
+     "year": 2024,
+     "quote": "The mine also produced 900 t of lead (a ... 9,600 t of ... zinc (a decrease of 1%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "opened",
+     "value": 2009,
+     "quote": "Commercial production commenced at the end of the first quarter of 2009.",
+     "url": "https://minedocs.com/12/SanVicente_TechRep_12312014.pdf",
+     "pageDate": "2015-07",
+     "publisher": "Pan American Silver, technical report on San Vicente as of 31 December 2014 (at MineDocs)",
+     "note": "start of commercial production under Pan American Silver; the state corporation COMIBOL had worked the mine until 1993 (same page)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "results from the operations that the Company has a 100% interest in, as well as from the operations, specifically Juanicipio and San Vicente, that the Company does not own a 100% interest in",
+     "url": "https://newshub.medianet.com.au/2026/11/pan-american-silver-reports-third-quarter-2026-financial-results/180306/",
+     "pageDate": "2026-11-05",
+     "publisher": "Pan American Silver, at Medianet"
+    },
+    {
+     "field": "position",
+     "lat": -21.2667,
+     "lon": -66.3167,
+     "of": "the property (21°16' south, 66°19' west, to the minute)",
+     "quote": "a latitude of 21°16’ south, longitude 66°19’ west, and an altitude of 4,500 metres above sea level",
+     "url": "https://minedocs.com/12/SanVicente_TechRep_12312014.pdf",
+     "pageDate": "2015-07",
+     "publisher": "Pan American Silver, technical report on San Vicente as of 31 December 2014 (at MineDocs)"
+    },
+    {
+     "field": "other",
+     "value": "The mine is 102 km south-east of Uyuni",
+     "quote": "102 km SE from Uyuni, Bolivia",
+     "url": "https://miningdataonline.com/property/515/San-Vicente-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "other",
+     "value": "Pan American Silver expected 2.70 to 2.90 million oz of silver (84 to 90 t) from its share in 2026",
+     "quote": "2026 Silver and Gold Production and AISC Forecasts ... (million ounces) (thousand ounces) ... San Vicente (Bolivia)(4) 2.70 - 2.90",
+     "url": "https://s202.q4cdn.com/876548212/files/doc_news/Pan-American-Silver-Achieves-2025-Production-Guidance-and-Provides-Guidance-for-2026-2026.pdf",
+     "pageDate": "2026-01-20",
+     "publisher": "Pan American Silver"
+    },
+    {
+     "field": "other",
+     "value": "The mine made 6.5% of the silver mined in Bolivia in 2024",
+     "quote": "San Vicente Mine accounted for 6.5% of Bolivia’s total silver ... mine output in 2024",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    }
+   ],
+   "conflicts": [
+    "Size of the plant: 750 t of ore a day (built in 2008 and 2009, technical report; the same 750 t for 2016 to 2018 at Mining Data Online, read 2026-12), while Mining Data Online prints 345,368 to 368,105 t milled a year from 2015 to 2019, more than 750 t a day times 365.",
+    "The other 5%: COMIBOL (USGS for 2024); an affiliate of Trafigura, with COMIBOL entitled to 37.5% of the operating cash flow (technical report as of 31 December 2014).",
+    "Silver of 2024: 96.7 t (USGS, basis not stated); the company states its figures for its 95% share.",
+    "Status: the report on July to September 2026 counts San Vicente among the operations that gave its results; it prints no output of the mine for 2026."
+   ]
+  },
+  {
+   "id": "huanuni-tin-mine",
+   "name": "Huanuni tin mine",
+   "type": "mine",
+   "commodities": [
+    "tin"
+   ],
+   "why": "The larger of the two state tin mines (7,961 t of tin in 2025): with Colquiri it feeds the Vinto smelter, which exports nearly all its metal; Bolivia exported 23.5 kt of tin in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Empresa Minera Huanuni (COMIBOL, the state mining corporation, 100%)",
+     "year": 2024,
+     "quote": "the Huanuni Mine (COMIBOL, 100%, through its ... subsidiary Empresa Minera Huanuni)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "owners",
+     "value": "Empresa Minera Huanuni, subsidiary of COMIBOL",
+     "year": 2026,
+     "quote": "La Empresa Minera Huanuni (EMH), filial de la Corporación Minera de Bolivia (COMIBOL)",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/829-huanuni-proyecta-invertir-us-193-millones-para-ampliar-su-produccion-y-generar-empleo",
+     "pageDate": "2026-11-30",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "capacity",
+     "value": 10,
+     "unit": "kt/y",
+     "of": "tin content of ore, whole mine, estimated by USGS",
+     "orig": "10,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Empresa Minera Huanuni Huanuni Mine Huanuni, Oruro 10,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.96,
+     "unit": "kt/y",
+     "of": "tin content (fine tonnes) in concentrates, whole mine",
+     "orig": "7.961,38 toneladas métricas finas",
+     "year": 2025,
+     "quote": "En 2025, Huanuni alcanzó una producción de 7.961,38 toneladas métricas finas de estaño",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/829-huanuni-proyecta-invertir-us-193-millones-para-ampliar-su-produccion-y-generar-empleo",
+     "pageDate": "2026-11-30",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 9.1,
+     "unit": "kt/y",
+     "of": "tin content (fine tonnes) in concentrates, whole mine",
+     "orig": "9.102,02 T.M.F.",
+     "year": 2024,
+     "quote": "EMPRESA MINERA HUANUNI PRODUCCIÓN DE CONCENTRADOS DE ESTAÑO GESTIÓN 2024 GESTIÓN 2025 PROD. • 9.102,02 Sn",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "La Empresa Minera Huanuni (EMH), filial de la Corporación Minera de Bolivia (COMIBOL), proyecta una inversión de $us 193 millones con recursos propios para ampliar su capacidad productiva",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/829-huanuni-proyecta-invertir-us-193-millones-para-ampliar-su-produccion-y-generar-empleo",
+     "pageDate": "2026-11-30",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "position",
+     "lat": -18.29,
+     "lon": -66.8383,
+     "of": "the town of Huanuni, not the mine",
+     "quote": "Coordinates: 18°17′24″S 66°50′18″W / 18.29°S 66.8383°W",
+     "url": "https://en.wikipedia.org/wiki/Huanuni",
+     "pageDate": "2026-12-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Aim for 2026: 9,165 t of tin in concentrates",
+     "quote": "la Empresa Minera Huanuni tiene como meta alcanzar 9.165 toneladas métricas finas de estaño en concentrados",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/804-comibol-proyecta-mas-de-bs-6-031-millones-en-ingresos-y-usd-786-5-millones-en-divisas-para-2026",
+     "pageDate": "2026-05-04",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "other",
+     "value": "Theft of ore (jukeo) costs the mine about US$236,679 a month (September 2026)",
+     "quote": "daño económico de alrededor de $us 236.679 al mes por el hurto de mineral (jukeo)",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/823-se-estima-un-dano-economico-de-us-236-679-al-mes-por-el-hurto-de-estano-jukeo-en-operaciones-de-comibol-en-huanuni",
+     "pageDate": "2026-09-28",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "other",
+     "value": "The mine reached only 60% to 65% of its output aims, its manager said in February 2026",
+     "quote": "La Empresa Minera Huanuni (EMH) solo logra cumplir entre el 60% y el 65% de sus metas de producción física debido a una combinación de factores externos, operativos y técnicos, según informó su gerente",
+     "url": "https://eju.tv/2026/02/minera-huanuni-solo-cumple-el-65-de-sus-metas-de-produccion-por-robo-de-mineral-y-fallas-tecnicas/",
+     "pageDate": "2026-02-25",
+     "publisher": "eju.tv (agency ANF)"
+    },
+    {
+     "field": "other",
+     "value": "In November 2026 the company proposed to invest US$193 million in new works, still to be approved by the board of COMIBOL",
+     "quote": "proyecta una inversión de $us 193 millones con recursos propios para ampliar su capacidad productiva ... están pendientes de consideración y aprobación por el Directorio de COMIBOL",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/829-huanuni-proyecta-invertir-us-193-millones-para-ampliar-su-produccion-y-generar-empleo",
+     "pageDate": "2026-11-30",
+     "publisher": "COMIBOL (state mining corporation)"
+    }
+   ],
+   "conflicts": [
+    "No page gives the year the mine opened, nor printed coordinates of the mine itself.",
+    "The USGS table also lists a tin smelter of the same company at Huanuni, the Lucianita plant (6,000 t a year, estimated, 2024); no other page read speaks of it."
+   ]
+  },
+  {
+   "id": "colquiri-mine",
+   "name": "Colquiri mine",
+   "type": "mine",
+   "commodities": [
+    "tin",
+    "zinc"
+   ],
+   "why": "The second state tin mine, with zinc as by-product (3,021 t of tin and 7,969 t of zinc in 2025): its tin goes to the Vinto smelter and its zinc concentrate is exported.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Empresa Minera Colquiri (COMIBOL, the state mining corporation, 100%)",
+     "year": 2024,
+     "quote": "and the Colquiri Mine for indium, silver, tin, and zinc ... (COMIBOL, 100%, through Empresa Minera Colquiri)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "owners",
+     "value": "Empresa Minera Colquiri, company of COMIBOL",
+     "year": 2026,
+     "quote": "La Empresa Minera Colquiri es una empresa productiva dependiente de COMIBOL",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/813-gobierno-comibol-y-sindicato-mixto-de-trabajadores-de-colquiri-suscriben-acuerdo-para-fortalecer-la-mineria-estatal",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.02,
+     "unit": "kt/y",
+     "of": "tin content (fine tonnes) in concentrates, whole mine",
+     "orig": "3.021 toneladas métricas finas",
+     "year": 2025,
+     "quote": "Según la Rendición Pública de Cuentas Final 2025 de la Corporación, la Empresa Minera Colquiri produjo 3.021 toneladas métricas finas de estaño y 7.969 toneladas métricas finas de zinc",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/814-colquiri-conmemora-14-anos-como-empresa-minera-estatal-filial-de-comibol",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.97,
+     "unit": "kt/y",
+     "of": "zinc content (fine tonnes) in concentrates, whole mine",
+     "orig": "7.969 toneladas métricas finas",
+     "year": 2025,
+     "quote": "Según la Rendición Pública de Cuentas Final 2025 de la Corporación, la Empresa Minera Colquiri produjo 3.021 toneladas métricas finas de estaño y 7.969 toneladas métricas finas de zinc",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/814-colquiri-conmemora-14-anos-como-empresa-minera-estatal-filial-de-comibol",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.98,
+     "unit": "kt/y",
+     "of": "tin content (fine tonnes) in concentrates, whole mine",
+     "orig": "3.984 T.M.F.",
+     "year": 2024,
+     "quote": "DE CONCENTRADOS DE ESTAÑO Y ZINC GESTIÓN 2024 GESTIÓN 2025 PROD. • Sn 3.984",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 9.81,
+     "unit": "kt/y",
+     "of": "zinc content (fine tonnes) in concentrates, whole mine",
+     "orig": "9.810 T.M.F.",
+     "year": 2024,
+     "quote": "DE CONCENTRADOS DE ESTAÑO Y ZINC GESTIÓN 2024 GESTIÓN 2025 ... • Zn 9.810",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "las 40.000 toneladas de concentrados de zinc subproducto de su mina de Colquiri siguen exportándose sin procesamiento",
+     "url": "https://correodelsur.com/economia/20260705/bolivia-mucho-valor-en-subsuelo-poco-valor-en-las-arcas-del-estado.html",
+     "pageDate": "2026-07-05",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "position",
+     "lat": -17.4,
+     "lon": -67.133,
+     "of": "the town of Colquiri, not the mine",
+     "quote": "Coordinates: 17°24′S 67°08′W / 17.400°S 67.133°W",
+     "url": "https://en.wikipedia.org/wiki/Colquiri",
+     "pageDate": "2026-10-02",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Aim for 2026: 5,050 t of tin and 17,329 t of zinc in concentrates",
+     "quote": "proyecta para Colquiri una producción de 5.050 toneladas métricas finas de estaño y 17.329 toneladas métricas finas de zinc en concentrados",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/814-colquiri-conmemora-14-anos-como-empresa-minera-estatal-filial-de-comibol",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "other",
+     "value": "Its zinc concentrate, 40,000 t, is exported because the state has no plant to treat it (July 2026)",
+     "quote": "las 40.000 toneladas de concentrados de zinc subproducto de su mina de Colquiri siguen exportándose sin procesamiento, por falta de una planta de procesamiento del concentrado, propia",
+     "url": "https://correodelsur.com/economia/20260705/bolivia-mucho-valor-en-subsuelo-poco-valor-en-las-arcas-del-estado.html",
+     "pageDate": "2026-07-05",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "The mine has a new concentrator of 2,000 t a day (shown with its results for 2025)",
+     "quote": "EMPRESA MINERA COLQUIRI ... NUEVA PLANTA CONCENTRADORA 2000 TPD",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "other",
+     "value": "To finish the commissioning of the plant of 2,000 t and to start running it is among the results expected for 2026",
+     "quote": "Conclusión de la puesta en ... marcha e inicio de operaciones de ... la planta de 2000 Toneladas de la ... EMC.",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/4.-PPT_RPCI_2026-COMIBOL.pdf",
+     "pageDate": "2026",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, first public account for 2026, COMIBOL",
+     "note": "the document prints only the year; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "other",
+     "value": "The state took the mine back in June 2012",
+     "quote": "el Estado boliviano asumió nuevamente el control del Centro Minero Colquiri mediante el Decreto Supremo N° 1264, de 20 de junio de 2012",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/814-colquiri-conmemora-14-anos-como-empresa-minera-estatal-filial-de-comibol",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    },
+    {
+     "field": "other",
+     "value": "Tin and zinc have been worked there since the end of the 19th century",
+     "quote": "hacia fines del siglo XIX comenzó a desarrollarse la explotación de estaño y zinc",
+     "url": "https://www.comibol.gob.bo/index.php/ultimas-noticias/814-colquiri-conmemora-14-anos-como-empresa-minera-estatal-filial-de-comibol",
+     "pageDate": "2026-06-19",
+     "publisher": "COMIBOL (state mining corporation)"
+    }
+   ],
+   "conflicts": [
+    "Capacity left out: the USGS table gives 18,000 t of tin and 2,700 t of zinc a year (both estimated, 2024), which does not fit outputs of 3,984 t of tin and 9,810 t of zinc in the same year (Ministry of Mining, public account for 2025).",
+    "Zinc: 40,000 t of concentrate (Correo del Sur, 2026-07-05, no year for the figure) and 7,969 t of zinc content in 2025 (COMIBOL, 2026-06-19) are different measures."
+   ]
+  },
+  {
+   "id": "vinto-tin-smelter",
+   "name": "Vinto tin smelter",
+   "type": "smelter",
+   "commodities": [
+    "tin"
+   ],
+   "why": "The state tin smelter: 10,644 t of tin metal made and 10,443 t exported in 2025; Bolivia exported 23.5 kt of tin in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Empresa Metalúrgica Vinto (Government of Bolivia 100%)",
+     "year": 2024,
+     "quote": "Empresa Metalúrgica Vinto S.A. Vinto Smelting Complex City of Oruro, Oruro 14,000e t ... (Government of Bolivia, 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "capacity",
+     "value": 16,
+     "unit": "kt/y",
+     "of": "tin metal (fine tonnes), whole smelter, installed",
+     "orig": "16.000 TMF",
+     "year": 2025,
+     "planned": false,
+     "quote": "PRODUCCIÓN DE ESTAÑO METÁLICO 2025 ... CAPACIDAD INSTALADA : 16.000TMF.",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "capacity",
+     "value": 14,
+     "unit": "kt/y",
+     "of": "tin content, whole smelter, estimated by USGS",
+     "orig": "14,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Empresa Metalúrgica Vinto S.A. Vinto Smelting Complex City of Oruro, Oruro 14,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Bolivia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 10.64,
+     "unit": "kt/y",
+     "of": "tin metal (fine tonnes), whole smelter",
+     "orig": "10,643.51 TMF",
+     "year": 2025,
+     "quote": "PRODUCCIÓN DE ESTAÑO METÁLICO 2025 ... Alcanzada 10,643.51 TMF.",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 12.68,
+     "unit": "kt/y",
+     "of": "tin metal (fine tonnes) in ingots, whole smelter",
+     "orig": "12,682.82 TMF",
+     "year": 2024,
+     "quote": "La producción anual de estaño metálico en lingotes en la gestión 2024 fue de 12,682.82 ... TMF",
+     "url": "https://vinto.gob.bo/wp-content/uploads/2025/07/MEMORIA-PARA-LA-WEB.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Empresa Metalúrgica Vinto, annual report 2024",
+     "note": "the annual report for 2024 prints no date; it stands in the folder 2025/07 of the smelter"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 10.44,
+     "unit": "kt/y",
+     "of": "tin metal (fine tonnes), whole smelter",
+     "orig": "10.443 TMF",
+     "year": 2025,
+     "quote": "RENDICIÓN PÚBLICA DE CUENTAS FINAL - 2025 LOGROS ... Exportación anual de 10.443 TMF de Estaño",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "opened",
+     "value": 1971,
+     "quote": "9 de enero de 1971, en el gobierno del General Juan José Tórrez, inicia sus operaciones con la puesta en marcha de la Fundición de Alta Ley",
+     "url": "https://vinto.gob.bo/wp-content/uploads/2025/07/MEMORIA-PARA-LA-WEB.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Empresa Metalúrgica Vinto, annual report 2024",
+     "note": "the annual report for 2024 prints no date; it stands in the folder 2025/07 of the smelter"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "Vinto procesa estaño y podría procesar antimonio",
+     "url": "https://correodelsur.com/economia/20260705/bolivia-mucho-valor-en-subsuelo-poco-valor-en-las-arcas-del-estado.html",
+     "pageDate": "2026-07-05",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "position",
+     "lat": -17.967,
+     "lon": -67.117,
+     "of": "the city of Oruro, not the smelter (USGS places the smelter in the \"City of Oruro\")",
+     "quote": "Coordinates: 17°58′S 67°07′W / 17.967°S 67.117°W",
+     "url": "https://en.wikipedia.org/wiki/Oruro,_Bolivia",
+     "pageDate": "2026-09-27",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "95% of the concentrates come from the mines of Huanuni and Colquiri",
+     "quote": "El 95% de los concentrados que procesamos provienen de la Empresa Minera Huanuni y la Empresa Minera Colquiri",
+     "url": "https://vinto.gob.bo/?page_id=110",
+     "pageDate": "read 2026-12",
+     "publisher": "Empresa Metalúrgica Vinto"
+    },
+    {
+     "field": "other",
+     "value": "Plan for 2026: 11,979 t of tin metal, of which 1,614 t had been made by the end of March",
+     "quote": "PROGRAMADA PRODUCCIÓN 2026 EJECUTADA TMF ... Marzo 2.591 44,00% 1.140 1.041 831 Abril 2.731 43,94% 1.200 1.096 Mayo ... TOTAL 29.815 44,00% 13.118 11.979 1.614 ... PRODUCCION DE ESTAÑO 11.979 TMF",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/9.-PPT_RPCI-2026-EMV-d.pdf",
+     "pageDate": "2026",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, first public account for 2026, Vinto",
+     "note": "table by month; the last two columns are the tin planned and the tin made; the document prints only the year; it stands in the folder 2026/04 of the ministry"
+    },
+    {
+     "field": "other",
+     "value": "The smelter missed its aim for 2025 by 1,955 t for want of concentrates from the two state mines and the cooperatives",
+     "quote": "PRODUCCIÓN DE ESTAÑO METÁLICO 2025 ... El déficit de producción igual a 1,955.49 TMF ... fue provocado por la falta de provisión de ... concentrados de Sn por la EMH y la EMC ... por la entrega menor a lo programado, por ... las cooperativas",
+     "url": "https://www.mineria.gob.bo/wp-content/uploads/2026/04/ARPCF2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Ministry of Mining and Metallurgy of Bolivia, final public account for 2025",
+     "note": "the document prints no date; it stands in the folder 2026/04 of the ministry"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 16,000 t a year installed (the smelter, in the public account for 2025); 14,000 t, estimated (USGS for 2024). The same account speaks of raising the use of the plant from 11,000 to 13,000 t.",
+    "Tin exports of Bolivia in 2024: 23.5 kt in the customs data of the atlas; 17,701 t (USGS, 2026-08). No page read explains the difference.",
+    "No page prints the coordinates of the smelter."
+   ]
+  },
+  {
+   "id": "margarita-huacaya-gas-field",
+   "name": "Margarita-Huacaya gas field (Caipipendi block)",
+   "type": "field",
+   "commodities": [
+    "natural-gas"
+   ],
+   "why": "The leading gas field of the country, about a third of its gas: behind the 4.6 bcm of natural gas exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Caipipendi block (Repsol 37.5%, operator; Shell 37.5%; PAE E&P Bolivia 25%)",
+     "year": 2025,
+     "quote": "AL MES DE DICIEMBRE DE 2025 ... REPSOL E&P BOLIVIA S.A. 37,50 REPSOL E&P BOLIVIA S.A. Caipipendi SHELL BOLIVIA CORPORATION SUCURSAL BOLIVIA 37,50 PAE E&P BOLIVIA LIMITED 25,00",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-07/12.%20YPFB%20NOTAS%20A%20LOS%20ESTADOS%20FINANCIEROS%202025.pdf",
+     "pageDate": "2026-02",
+     "publisher": "YPFB (state oil and gas company), notes to the financial statements 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 6.56,
+     "unit": "bcm/y",
+     "of": "gas processed by the Margarita plant, whole block; 635 million cubic feet a day times 0.0283168 times 365",
+     "orig": "635 MMPCD",
+     "year": 2017,
+     "planned": false,
+     "quote": "GESTION: 2017 ... CAPACIDAD [MMPCD] ... PLANTA MARGARITA MARGARITA-HUACAYA DEW POINT 635",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.91,
+     "unit": "bcm/y",
+     "of": "gas produced at the Margarita plant, whole block: a daily rate of 7.97 million m3 times 365, not a year's total; the map prints no period, the next map of the same report is a mean of 1 to 31 December 2025",
+     "orig": "7,97 MMm3d",
+     "year": 2025,
+     "quote": "Planta Margarita ... Vol. Producido MMm3d ... 7,97",
+     "url": "https://www.anh.gob.bo/InsideFiles/Documentos/Documentos_Id-1345-260304-0604-0.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Agencia Nacional de Hidrocarburos, final public account for 2025",
+     "note": "the map was also read on the page image (printed page 14); in the text the labels and figures stand apart"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.1,
+     "unit": "bcm/y",
+     "of": "gas of the Margarita field, whole field: the daily rate of June 2025, 8.50 million m3, times 365, not a year's total",
+     "orig": "8,50 MMmcd",
+     "year": 2025,
+     "quote": "en junio de 2024 producía 10,35 MMmcd de gas natural, pero en junio de este año solo produjo 8,50",
+     "url": "https://eju.tv/2025/07/conozca-como-cayo-en-un-ano-la-produccion-de-gas-natural-de-margarita-sabalo-y-otros-yacimientos-de-3250-a-2782-mmmcd/",
+     "pageDate": "2025-07-10",
+     "publisher": "eju.tv"
+    },
+    {
+     "field": "opened",
+     "value": 2004,
+     "quote": "La Planta de Gas Margarita se encuentra ubicada en el departamento de Tarija, ... OPERACIÓN Año 2004",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "start of the gas plant; the field was found in 1998 (same page); the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Margarita está en franca declinación y sus pozos productores se están llenando de agua, por el empuje hidráulico",
+     "url": "https://correodelsur.com/local/20261201/analista-anticipa-nuevos-pozos-de-repsol-en-territorio-chuquisaqueno.html",
+     "pageDate": "2026-12-01",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "position",
+     "lat": -21.8278,
+     "lon": -63.7414,
+     "of": "the town of Caraparí, the municipality of the gas plant, not the field",
+     "quote": "Coordinates: 21°49′40″S 63°44′29″W / 21.8278°S 63.7414°W",
+     "url": "https://en.wikipedia.org/wiki/Carapar%C3%AD",
+     "pageDate": "2026-10-01",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The gas plant stands in the municipality of Caraparí, Gran Chaco province, department of Tarija",
+     "quote": "provincia Gran Chaco, municipio de Caraparí dentro del bloque de contrato Caipipendi",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "other",
+     "value": "The field gives about a third of the gas of the country (November 2026)",
+     "quote": "donde están Margarita y Huacaya, campos que aportan aproximadamente un tercio del gas producido en el país",
+     "url": "https://prensamercosur.org/2026/11/06/bolivia-paz-busca-capitales-para-reactivar-el-gas-boliviano/",
+     "pageDate": "2026-11-06",
+     "publisher": "Prensa Mercosur"
+    },
+    {
+     "field": "other",
+     "value": "Its output peaked at 19 million m3 a day in 2015; it was about 8 million in March 2026",
+     "quote": "el principal campo del país en la actualidad es Margarita-Huacaya, con una producción de 8 MMmcd, aproximadamente ... PROD. MÁXIMA ... Margarita-Huacaya ... 19 MMmcd/Año 2015",
+     "url": "https://correodelsur.com/economia/20260302/campos-de-gas-se-alejan-de-sus-niveles-maximos.html",
+     "pageDate": "2026-03-02",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "The contract for the block runs until 2046",
+     "quote": "the operating agreement for Caipipendi (site of the Margarita-Huacaya field), one of the largest gas blocks in the world, was extended for an additional 15 years, until 2046",
+     "url": "https://www.repsol.com/en/about-us/where-we-work/repsol-worldwide/the-americas/bolivia/index.cshtml",
+     "pageDate": "2025-04-28",
+     "publisher": "Repsol"
+    }
+   ],
+   "conflicts": [
+    "Rate of output: 8.50 million m3 a day in June 2025 (eju.tv, 2025-07-10); 7.97 million, probably December 2025 (agency, 2026-03); about 8 million (Correo del Sur, 2026-03-02).",
+    "The processing capacity is that of 2017; no later page with a figure was found.",
+    "No page read prints the coordinates of the field."
+   ]
+  },
+  {
+   "id": "sabalo-gas-field",
+   "name": "Sábalo gas field (San Antonio block)",
+   "type": "field",
+   "commodities": [
+    "natural-gas"
+   ],
+   "why": "The second gas field of the country by output, in the department of Tarija like Margarita: behind the 4.6 bcm of natural gas exported in 2024 (customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "San Antonio block (Petrobras Bolivia 35%, operator; YPFB Andina 50%; TotalEnergies 15%)",
+     "year": 2025,
+     "quote": "AL MES DE DICIEMBRE DE 2025 ... PETROBRAS BOLIVIA S.A. 35,00 San Antonio YPFB ANDINA S.A. 50,00 TOTALENERGIES EP BOLIVIE SUCURSAL BOLIVIA 15,00",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-07/12.%20YPFB%20NOTAS%20A%20LOS%20ESTADOS%20FINANCIEROS%202025.pdf",
+     "pageDate": "2026-02",
+     "publisher": "YPFB (state oil and gas company), notes to the financial statements 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 7.7,
+     "unit": "bcm/y",
+     "of": "gas processed by the Sábalo plant, whole block; 745 million cubic feet a day times 0.0283168 times 365",
+     "orig": "745 MMPCD",
+     "year": 2017,
+     "planned": false,
+     "quote": "GESTION: 2017 ... CAPACIDAD [MMPCD] ... PLANTA SABALO SABALO DEW POINT 745",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.74,
+     "unit": "bcm/y",
+     "of": "gas produced at the Sábalo plant, whole block: a daily rate of 4.76 million m3 times 365, not a year's total; the map prints no period, the next map of the same report is a mean of 1 to 31 December 2025",
+     "orig": "4,76 MMm3d",
+     "year": 2025,
+     "quote": "Planta Sábalo ... Vol. Producido MMm3d ... 4,76",
+     "url": "https://www.anh.gob.bo/InsideFiles/Documentos/Documentos_Id-1345-260304-0604-0.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Agencia Nacional de Hidrocarburos, final public account for 2025",
+     "note": "the map was also read on the page image (printed page 14); in the text the labels and figures stand apart"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.77,
+     "unit": "bcm/y",
+     "of": "gas of the Sábalo field, whole field: the daily rate of June 2025, 4.85 million m3, times 365, not a year's total",
+     "orig": "4,85 MMmcd",
+     "year": 2025,
+     "quote": "la producción de gas en el campo Sábalo, operado por la brasileña Petrobras cayó de 5,87 a 4,85 MMmcd",
+     "url": "https://eju.tv/2025/07/conozca-como-cayo-en-un-ano-la-produccion-de-gas-natural-de-margarita-sabalo-y-otros-yacimientos-de-3250-a-2782-mmmcd/",
+     "pageDate": "2025-07-10",
+     "publisher": "eju.tv"
+    },
+    {
+     "field": "opened",
+     "value": 2003,
+     "quote": "La Planta Sábalo está ubicada en el Departamento de Tarija, ... OPERACIÓN 2003 (Tren 1 y 2); 2012 (Tren 3)",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "start of the gas plant (first two trains); the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "La producción de gas natural está concentrada en 17 pozos a nivel nacional, donde destacan los campos gasíferos Sábalo, Margarita y San Alberto, en el departamento de Tarija",
+     "url": "https://correodelsur.com/economia/20260706/ypfb-enciende-alerta-por-riesgo-de-abastecimiento-de-gas-al-mercado-interno.html",
+     "pageDate": "2026-07-06",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "position",
+     "lat": -21.26083,
+     "lon": -63.47611,
+     "of": "the town of Villamontes (Villa Montes), one of the two municipalities named for the gas plant, not the field",
+     "quote": "Coordinates: 21°15′39″S 63°28′34″W / 21.26083°S 63.47611°W",
+     "url": "https://en.wikipedia.org/wiki/Villamontes",
+     "pageDate": "2026-09-23",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The gas plant stands in the municipalities of Villa Montes and Caraparí, Gran Chaco province, department of Tarija",
+     "quote": "La Planta Sábalo está ubicada en el Departamento de Tarija, Provincia Gran Chaco, Municipio Villa ... Montes – Carapari.",
+     "url": "https://www.anh.gob.bo/InsideFiles/Inicio/Banner/Banner_Id-51-180314-0427-2.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Agencia Nacional de Hidrocarburos, gas processing plants 2017",
+     "note": "the document prints only the period, January to December 2017; its file was made in March 2018"
+    },
+    {
+     "field": "other",
+     "value": "Its output peaked at 18 million m3 a day in 2015; it was 5 to 6 million in March 2026",
+     "quote": "el campo Sábalo, que está entre 5 (MMmcd) y 6 (MMmcd) ... PROD. MÁXIMA ... Sábalo ... 18 MMmcd/Año 2015",
+     "url": "https://correodelsur.com/economia/20260302/campos-de-gas-se-alejan-de-sus-niveles-maximos.html",
+     "pageDate": "2026-03-02",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "San Alberto, once the giant field of the country, gave only 1.48 million m3 a day in the middle of 2025",
+     "quote": "San Alberto, el otrora megacampo que puso a Bolivia en el mapa mundial, hoy solo produce 1,48 millones",
+     "url": "https://eju.tv/2025/07/conozca-como-cayo-en-un-ano-la-produccion-de-gas-natural-de-margarita-sabalo-y-otros-yacimientos-de-3250-a-2782-mmmcd/",
+     "pageDate": "2025-07-10",
+     "publisher": "eju.tv"
+    },
+    {
+     "field": "other",
+     "value": "The wells of Tarija give 70% of the gas of the country (July 2026)",
+     "quote": "los pozos tarijeños aportan el 70% del total de la producción de gas natural en la actualidad",
+     "url": "https://correodelsur.com/economia/20260706/ypfb-enciende-alerta-por-riesgo-de-abastecimiento-de-gas-al-mercado-interno.html",
+     "pageDate": "2026-07-06",
+     "publisher": "Correo del Sur"
+    }
+   ],
+   "conflicts": [
+    "Size of the plant in the same document of 2017: 745 million cubic feet a day in the table, 780.3 million (22.1 million m3 a day) in the text of the plant.",
+    "Rate of output: 4.85 million m3 a day in June 2025 (eju.tv, 2025-07-10); 4.76 million, probably December 2025 (agency, 2026-03); 5 to 6 million (Correo del Sur, 2026-03-02).",
+    "No page read prints the coordinates of the field."
+   ]
+  },
+  {
+   "id": "bolivia-brazil-gas-pipeline",
+   "name": "Bolivia-Brazil gas pipeline (GASBOL)",
+   "type": "pipeline",
+   "commodities": [
+    "natural-gas"
+   ],
+   "why": "The pipe that takes Bolivian gas to Brazil: 4.6 bcm of natural gas exported by the country in 2024 (customs data); Argentine gas now goes to Brazil in transit as well.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Bolivian part: Gas TransBoliviano S.A. (YPFB Transporte 51%, 2B Ametrino AB 38%, Petrobras 11%)",
+     "year": 2025,
+     "quote": "Al 31 de diciembre de 2025 y 2024, la composición accionaria es la siguiente: YPFB TRANSPORTE S.A. 86.547 51% 2B AMETRINO AB 64.486 38% Petróleo Brasileiro S.A. - Petrobras 18.667 11%",
+     "url": "https://www.gastransboliviano.com.bo/wp-content/uploads/2026/10/EEFF-31.12.2025-BS.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Gas TransBoliviano (GTB), audited statements for 2025",
+     "note": "read on the page image; the file is a scan without text; PDF page 20, printed page 18"
+    },
+    {
+     "field": "owners",
+     "value": "Gas TransBoliviano S.A. (YPFB Transporte 51%) owns and runs the part in Bolivia; YPFB Transporte also holds 12% of TBG, owner of the part in Brazil",
+     "year": 2025,
+     "quote": "YPFB Transporte S.A. es propietaria del 51% del gasoducto Bolivia- Brasil en el lado boliviano y 12% en el lado brasilero",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-07/12.%20YPFB%20NOTAS%20A%20LOS%20ESTADOS%20FINANCIEROS%202025.pdf",
+     "pageDate": "2026-02",
+     "publisher": "YPFB (state oil and gas company), notes to the financial statements 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 11.99,
+     "unit": "bcm/y",
+     "of": "gas delivered to Brazil at Mutún, Bolivian part, total and installed capacity, as the operator printed it in February 2026; 32.85 million m3 a day times 365",
+     "orig": "32,85 MMmcd",
+     "year": null,
+     "planned": false,
+     "quote": "Capacidad Total de Transporte (MMmcd) | Capacidad Máxima Instalada (MMmcd) ... Tramo 2: Chiquitos – Mutún | 32,85 | 32,85",
+     "url": "https://www.gastransboliviano.com.bo/capacidades-y-presiones/",
+     "pageDate": "2026-02-23",
+     "publisher": "Gas TransBoliviano (GTB)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 5.43,
+     "unit": "bcm/y",
+     "of": "gas carried by the Bolivian part, for export and for the home market together; twelve monthly means in million m3 a day, each times the days of its month",
+     "orig": "13,11 to 18,78 MMmcd by month",
+     "year": 2024,
+     "quote": "Volumenes Efectivamente Transportados para el ME y MI - Total GTB - Gestión 2024 (Expresado en MMmcd) ENE 14,96 FEB 13,11 MAR 18,78 ABR 15,07 MAY 13,18 JUN 14,13 JUL 13,59 AGO 14,48 SEP 14,31 OCT 15,10 NOV 15,69 DIC 15,44",
+     "url": "https://www.gastransboliviano.com.bo/wp-content/uploads/2025/09/Memoria-GTB-2024.pdf",
+     "pageDate": "2025-03-14",
+     "publisher": "Gas TransBoliviano (GTB), annual report 2024",
+     "note": "read on the page image; the file is a scan without text; PDF page 19, printed page 37, chart; page date: the letter of the statutory auditors (Síndicos) in the report, its last printed date"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 4.79,
+     "unit": "bcm/y",
+     "of": "gas exported by the state company under all contracts, not only through this pipe; 13.11 million m3 a day times 365",
+     "orig": "13.11 MMmcd",
+     "year": 2025,
+     "quote": "EXPORTACIÓN DE GAS NATURAL POR CONTRATO 2010- 2026 (P) (MMmcd) ... 13.11",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-04/RPC%20INICIAL-2026-V5-15.4.26.pdf",
+     "pageDate": "2026",
+     "publisher": "YPFB (state oil and gas company), first public account for 2026",
+     "note": "chart; the year of each column was read on the page image (slide 8); the document prints only the year; its file name says 15.4.26"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 6.39,
+     "unit": "bcm/y",
+     "of": "gas exported by the state company under all contracts, to Brazil and Argentina, not only through this pipe; 17.46 million m3 a day times 366",
+     "orig": "17.46 MMmcd",
+     "year": 2024,
+     "quote": "EXPORTACIÓN DE GAS NATURAL POR CONTRATO 2010- 2026 (P) (MMmcd) ... 17.46",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-04/RPC%20INICIAL-2026-V5-15.4.26.pdf",
+     "pageDate": "2026",
+     "publisher": "YPFB (state oil and gas company), first public account for 2026",
+     "note": "chart; the year of each column was read on the page image (slide 8); the document prints only the year; its file name says 15.4.26"
+    },
+    {
+     "field": "opened",
+     "value": 1999,
+     "quote": "El sistema de transporte que inició su operación en julio de 1999.",
+     "url": "https://www.gastransboliviano.com.bo/perfil-de-la-empresa/",
+     "pageDate": "2025-09-26",
+     "publisher": "Gas TransBoliviano (GTB)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Bolivia prevé ingresos de hasta $us 14,6 millones por transportar gas argentino a Brasil ... La estatal ya generó $us 3,5 millones desde el inicio de estas operaciones en octubre",
+     "url": "https://correodelsur.com/economia/20261207/bolivia-preve-ingresos-de-hasta-us-14-6-millones-por-transportar-gas-argentino-a-brasil.html",
+     "pageDate": "2026-12-07",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "position",
+     "lat": -18.1931,
+     "lon": -62.9017,
+     "of": "the Río Grande station, start of the pipe, 65 km south-east of Santa Cruz; the page prints no letters for south and west",
+     "quote": "La estación Río Grande se encuentra ubicada al sudeste, a 65 km de Santa Cruz, con las siguientes coordenadas: Latitud: 18°11’35” Longitud: 62°54’6” Altitud: 341.6 msnm",
+     "url": "https://www.gastransboliviano.com.bo/sistema-de-transporte-y-gas/",
+     "pageDate": "2023-04-26",
+     "publisher": "Gas TransBoliviano (GTB)"
+    },
+    {
+     "field": "position",
+     "lat": -19.1097,
+     "lon": -57.8192,
+     "of": "the Mutún station, end of the Bolivian part, where the gas is handed over to Brazil; the page prints no letters for south and west",
+     "quote": "Latitud: 19º6’35” Longitud: 57º49’9” Altitud: 150 msnm",
+     "url": "https://www.gastransboliviano.com.bo/estacion-mutun/",
+     "pageDate": "2023-10-30",
+     "publisher": "Gas TransBoliviano (GTB)"
+    },
+    {
+     "field": "other",
+     "value": "The pipe is 3,150 km long and links Bolivia with São Paulo and Porto Alegre in Brazil",
+     "quote": "El gasoducto, con sus 3.150 km de longitud total, conecta las reservas del gas natural boliviano con los mercados de São Paulo y Porto Alegre",
+     "url": "https://www.gastransboliviano.com.bo/perfil-de-la-empresa/",
+     "pageDate": "2025-09-26",
+     "publisher": "Gas TransBoliviano (GTB)"
+    },
+    {
+     "field": "other",
+     "value": "The Bolivian part is 557 km long, from Río Grande to Mutún, and is run by Gas TransBoliviano",
+     "quote": "Red de gasoductos Sistema de transporte Longitud (km.) Empresa ... GTB - Rio Grande - Mutún 557 Gas Transboliviano",
+     "url": "https://www.anh.gob.bo/InsideFiles/Documentos/Documentos_Id-1345-260304-0604-0.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Agencia Nacional de Hidrocarburos, final public account for 2025"
+    },
+    {
+     "field": "other",
+     "value": "The Brazilian part, 2,593 km from Corumbá to Canoes, is run by TBG",
+     "quote": "A TBG opera o trecho brasileiro do gasoduto Bolívia-Brasil, com extensão de 2.593km desde Corumbá (MS) até Canoes (RS), atravessando cinco estados brasileiros.",
+     "url": "https://www.gov.br/anp/pt-br/assuntos/consultas-e-audiencias-publicas/consulta-audiencia-publica/2026/arquivos/cp-03-2026/sei_5726631_nota_tecnica_6.pdf",
+     "pageDate": "2026-02-23",
+     "publisher": "Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP), Brazil"
+    },
+    {
+     "field": "other",
+     "value": "Brazil took 8 million m3 a day of Bolivian gas in August 2026, 22% less than a year before; the mean of the year was 11 million",
+     "quote": "Gás Natural Média Variação no mês c/ Mês Mês de referência (em milhões m³/d) ano ano anterior ... Bolívia 8 11 -22,07% ago/26",
+     "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-estatisticos/de/re/2026/outubro-2026.pdf",
+     "pageDate": "2026-10",
+     "publisher": "Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP), Brazil",
+     "note": "columns: value of the month, mean of the year, change of the month on the same month of the year before, month"
+    },
+    {
+     "field": "other",
+     "value": "In July 2026 the state company put its exports to Brazil at 7 to 8 million m3 a day, about half of what the home market takes",
+     "quote": "15 millones de metros cúbicos por día (MMm3/d) se destinan a cubrir el mercado nacional y de 7 a 8 MMm3/d se exportan al mercado de Brasil",
+     "url": "https://correodelsur.com/economia/20260706/ypfb-enciende-alerta-por-riesgo-de-abastecimiento-de-gas-al-mercado-interno.html",
+     "pageDate": "2026-07-06",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "The firm transport contract of the state company was halved for 2026, from 12 to 6 million m3 a day",
+     "quote": "en fecha 31 de diciembre de 2025, GTB e YPFB suscribieron la Primera Enmienda al Contrato de Transporte en Servicio Firme, estableciendo un MAXDTQ de 6 MMmcd hasta el 31 de diciembre de 2026",
+     "url": "https://www.gastransboliviano.com.bo/wp-content/uploads/2026/10/EEFF-31.12.2025-BS.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Gas TransBoliviano (GTB), audited statements for 2025",
+     "note": "read on the page image; the file is a scan without text; PDF page 24, printed page 22, which also gives the 12 MMmcd of the contract before"
+    },
+    {
+     "field": "other",
+     "value": "Up to 4 million m3 a day of Argentine gas may cross Bolivia to Brazil: five pipeline companies were authorised in 2025",
+     "quote": "hitos logrados por la DTD en la gestión 2025 ... Se autorizó a 5 regulados que operan el Sistema de Gasoductos de Exportación para GAS EN TRANSITO desde Argentina al Brasil para un volumen de hasta 4 MMmcd.",
+     "url": "https://www.anh.gob.bo/InsideFiles/Documentos/Documentos_Id-1345-260304-0604-0.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Agencia Nacional de Hidrocarburos, final public account for 2025"
+    },
+    {
+     "field": "other",
+     "value": "Argentine gas has crossed Bolivia to Brazil since 1 October 2026; the state company has signed nine contracts for 2026 and 2027",
+     "quote": "transportar gas argentino a Brasil ... desde que comenzaron las operaciones el pasado 1 de octubre ... YPFB suscribió nueve contratos de agregación y transporte de gas natural en tránsito con empresas petroleras y comercializadoras que operarán durante el periodo 2026-2027",
+     "url": "https://correodelsur.com/economia/20261207/bolivia-preve-ingresos-de-hasta-us-14-6-millones-por-transportar-gas-argentino-a-brasil.html",
+     "pageDate": "2026-12-07",
+     "publisher": "Correo del Sur"
+    },
+    {
+     "field": "other",
+     "value": "Urea plant of Bulo Bulo (Cochabamba), of the state oil company: 594,140 t of urea in 2025, 525,570 t in 2024",
+     "quote": "PRODUCCIÓN HISTÓRICA DE UREA 2018 – 2025 (Expresado en miles de toneladas métricas) 700 594.14 600 525.57",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-03/RPC%20Final%202025-versi%C3%B3n%2014-03-2026-OFICIAL-FINAL%20v9.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "YPFB (state oil and gas company), final public account for 2025",
+     "note": "chart; the years 2025 and 2024 of the two columns stand under them on the page; the document prints no date; its file name says 14-03-2026"
+    },
+    {
+     "field": "other",
+     "value": "Urea plant of Bulo Bulo: capacity 2,100 t a day",
+     "quote": "PAU: Capacidad de producción 2.100 TMD",
+     "url": "https://www.ypfb.gob.bo/sites/default/files/2026-03/RPC%20Final%202025-versi%C3%B3n%2014-03-2026-OFICIAL-FINAL%20v9.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "YPFB (state oil and gas company), final public account for 2025",
+     "note": "the document prints no date; its file name says 14-03-2026"
+    },
+    {
+     "field": "other",
+     "value": "Urea plant of Bulo Bulo: 124,486 t exported in January to March 2026, 61% of it to Brazil, 23% to Argentina and 11% to Paraguay",
+     "quote": "venta de urea durante el primer trimestre de 2026 ... 124.486 TM se exportaron ... Brasil concentró el 61% de las exportaciones, seguido por Argentina con el 23% y Paraguay con el 11%.",
+     "url": "https://eju.tv/2026/04/ypfb-incrementa-en-76-sus-ingresos-por-venta-de-urea-en-el-primer-trimestre-de-2026/",
+     "pageDate": "2026-04-15",
+     "publisher": "eju.tv"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 32.85 million m3 a day at Mutún, which is 12.0 bcm a year (the operator, 2026-02-23); 11 bcm a year (Wikipedia, 2026-09-06, https://en.wikipedia.org/wiki/GASBOL).",
+    "Start: July 1999 (the operator, 2025-09-26); June 1999 (Wikipedia, 2026-09-06).",
+    "Status: the article of December 2026 speaks of the pipelines of the country towards Brazil and does not name this one; the Brazilian agency shows 8 million m3 a day of Bolivian gas arriving in August 2026 (ANP, 2026-10), and the operator states on 2 July 2026 that it runs the system (https://www.gastransboliviano.com.bo/).",
+    "First Argentine gas in transit: a first operation is reported on the news page of the operator with no date, between items of January and September 2025 (https://www.gastransboliviano.com.bo/comunicacion-y-prensa/); the deliveries of the nine contracts began on 1 October 2026 (Correo del Sur, 2026-12-07).",
+    "Exports of 2024: 17.46 million m3 a day under all contracts, or 6.4 bcm (YPFB, first public account for 2026), of which 13.45 million under the Brazil contract (4.9 bcm) and 3.26 million to ENARSA of Argentina (1.2 bcm); 4.6 bcm in the customs data of the atlas.",
+    "Exports of 2026: 9.11 million m3 a day projected for the year (YPFB, first public account for 2026); 7 to 8 million to Brazil (YPFB in Correo del Sur, 2026-07-06); 8 million in August (ANP, 2026-10).",
+    "Urea plant: 2,100 t a day (YPFB, public account for 2025) or 350,000 t a year, estimated (USGS table for 2024), while 525,570 t were made in 2024."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "San Alberto gas field",
+   "why": "Limit of nine sites; same partners as Sábalo, output down to 1.48 million m3 a day in June 2025. Named under Sábalo."
+  },
+  {
+   "site": "Incahuasi-Aquío gas field",
+   "why": "Limit of nine sites; third gas plant of the country by output, 4.28 million m3 a day in the account of the agency for 2025 (ANH, 2026-03, map without a period); operated by TotalEnergies."
+  },
+  {
+   "site": "Porco and Caballo Blanco mines (Santacruz Silver)",
+   "why": "Limit of nine sites; named under Bolívar with their plants and their zinc of 2025."
+  },
+  {
+   "site": "Oil refineries of Santa Cruz and Cochabamba",
+   "why": "No refined product is in the list of what the atlas shows for Bolivia."
+  },
+  {
+   "site": "Lithium and potash plants of YLB at Uyuni",
+   "why": "Neither product is in the list of what the atlas shows for Bolivia; only the USGS capacities were read (3,500 t of lithium carbonate and 84,000 t of potash a year, both estimated, 2024)."
+  },
+  {
+   "site": "Gold sites",
+   "why": "Bolivia exported 15 t of gold in 2024 (customs data), but the USGS table gives river sites of private holders in the department of La Paz (4 t a year shared by at least six of them, estimated, 2024) and two mines marked inactive; no single site stands out on the pages read."
+  },
+  {
+   "site": "Soymeal and oilseed plants",
+   "why": "No site type in the layer (soymeal, 2.0 Mt in 2024, customs data)."
+  },
+  {
+   "site": "Ammonia and urea plant of Bulo Bulo",
+   "why": "No site type in the layer; three facts are given under the gas pipeline, whose first station near Santa Cruz is the nearest gas site kept."
+  },
+  {
+   "site": "Tin smelter of Operaciones Metalúrgicas S.A., Oruro",
+   "why": "Limit of nine sites; private, only the USGS capacity was read (4,200 t of tin a year, estimated, 2024)."
+  },
+  {
+   "site": "Karachipampa smelter (lead, silver)",
+   "why": "No dated page shows it as a source of exports; COMIBOL planned a rotary furnace of 45 t a day there for 2026."
+  },
+  {
+   "site": "Any port",
+   "why": "Bolivia is landlocked. The pages name the port of Mejillones and a warehouse near Antofagasta in Chile for the concentrates."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://www.minerasancristobal.com/",
+   "what": "HTTP 403 (operator of San Cristóbal)"
+  },
+  {
+   "url": "https://www.marketscreener.com/news/santacruz-silver-mining-2026-first-quarter-report-md-a-ce7f5bd3dd8af120",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://eixos.com.br/gas-natural/mercado-de-gas/bolivia-projeta-reducao-de-30-nas-exportacoes-de-gas-natural-em-2026/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://mase.lmneuquen.com/gas/gas-transboliviano-estamos-preparados-transportar-14-mm3d-gas-vaca-muerta-n1265038",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://brasilenergia.com.br/brasilenergia/rio-oil-gas-energy-2026/tbg-cobra-revisao-tarifaria-e-prepara-inversao-do-gasbol",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.tbg.com.br/",
+   "what": "HTTP 403 (operator of the Brazilian part of the pipeline)"
+  },
+  {
+   "url": "https://bnamericas.com/en/company-profile/gas-transboliviano-sa",
+   "what": "not asked: the site had refused another reader before"
+  },
+  {
+   "url": "https://www.sec.gov/",
+   "what": "not asked: the site had refused another reader before"
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+[
+ {
+  "q": "BOL-U-1",
+  "answer": "The company is Empresa Minera San Cristóbal S.A. (San Cristobal Mining Inc., 100%); the location is San Cristobal, Potosi Department (on the lead row it is printed \"do.\", which repeats the cell above). San Cristóbal Mine is listed under three commodities: lead (Mine, Pb content) 82,000e, unit t; silver (Mine, Ag content) 526e, unit t; zinc (Mine, Zn content) 270,000e, unit t. All three are estimated (e), none has a mark C. The name does not carry the mark for inactive.",
+  "value": "82,000e lead / 526e silver / 270,000e zinc",
+  "unit": "t",
+  "year": 2024,
+  "of": "Mine, Pb content; Mine, Ag content; Mine, Zn content (each estimated)",
+  "quote": "Mine, Pb content / Empresa Minera San Cristóbal S.A. (San Cristobal Mining Inc., 100%) San Cristóbal Mine do. 82,000e t / Mine, Ag content / Empresa Minera San Cristóbal S.A. (San Cristobal Mining Inc., 100%) San Cristóbal Mine San Cristobal, Potosi Department 526e t / Mine, Zn content / Empresa Minera San Cristóbal S.A. (San Cristobal Mining Inc., 100%) San Cristóbal Mine San Cristobal, Potosi Department 270,000e t",
+  "pageDate": "2026-08",
+  "remark": "Not to be mixed up with the rows \"Mines in areas immediately surrounding the San Cristóbal Mine\" of Corporación Minera de Bolivia (COMIBOL): lead 10,200eC8 and zinc 85,000eC15, both shared with the Cerro Rico Mine. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-2",
+  "answer": "The company is Sinchi Wayra S.A. (Santacruz Silver Mining Ltd., 100%). The locations are: Colquechaquita Mine, Ollerias, Potosi Department; Reserva Mine, Villa Imperial de Potosi, Potosi Department; Tres Amigos Mine, Ollerias, Potosi Department. Each mine is listed under four commodities, unit t. Indium (mine, In content): 35eC6 for each of the three. Lead (Mine, Pb content): Colquechaquita 7,000eC8, Reserva 7,000eC9, Tres Amigos 7,000eC9. Silver (Mine, Ag content): 93eC12 for each of the three. Zinc (Mine, Zn content): Colquechaquita 120,000eC15, Reserva 120,000eC16, Tres Amigos 120,000eC16. The mark e means estimated and C with a number a capacity shared by the rows with the same mark, so the figure is one for the group and not one for each mine. None of the three names carries the mark for inactive.",
+  "value": "35eC6 indium / 7,000eC8 (Colquechaquita) and 7,000eC9 (Reserva, Tres Amigos) lead / 93eC12 silver / 120,000eC15 (Colquechaquita) and 120,000eC16 (Reserva, Tres Amigos) zinc",
+  "unit": "t",
+  "year": 2024,
+  "of": "Indium, mine, In content; Mine, Pb content; Mine, Ag content; Mine, Zn content: estimated and shared by the mines with the same mark",
+  "quote": "Indium, mine, In content / Sinchi Wayra S.A. (Santacruz Silver Mining Ltd., 100%) Colquechaquita Mine Ollerias, Potosi Department 35eC6 t / Reserva Mine Villa Imperial de Potosi, Potosi Department 35eC6 t / Tres Amigos Mine Ollerias, Potosi Department 35eC6 t / Mine, Pb content / Colquechaquita Mine Ollerias, Potosi Department 7,000eC8 t / Reserva Mine Villa Imperial de Potosi, Potosi Department 7,000eC9 t / Tres Amigos Mine Ollerias, Potosi Department 7,000eC9 t / Mine, Ag content / Colquechaquita Mine Ollerias, Potosi Department 93eC12 t / Reserva Mine Villa Imperial de Potosi, Potosi Depart [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "For lead and zinc the mark printed for Colquechaquita (C8, C15) is not the one of the two other mines (C9, C16), although the figure is the same. C8 and C15 are also the marks of the Cerro Rico Mine and of the mines around San Cristóbal of COMIBOL, whose figures are different (lead 10,200eC8, zinc 85,000eC15), so this looks like a slip in the table and the 7,000 and 120,000 are probably shared by the three mines. The table has no tin row for these mines, although the text of the chapter says that they mainly produced tin and zinc, with some lead and silver. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-3",
+  "answer": "The company of both mines is COMIBOL-SMI Joint Venture [Corporación Minera de Bolivia (COMIBOL), 55%; Sociedad Minera Illapa S.A., 45%]. The locations are: Bolivar Mine, Antequera, Oruro Department; Porco Mine, Porco, Potosi Department. Both are listed under the same four commodities with the same figures, unit t: indium (mine, In content) 35eC5; lead (Mine, Pb content) 1,000eC7; silver (Mine, Ag content) 19eC10; zinc (Mine, Zn content) 36,000eC14. The mark e means estimated and C with a number a capacity shared by the two mines, so each figure is one for the pair and not one for each mine. Neither name carries the mark for inactive.",
+  "value": "35eC5 indium / 1,000eC7 lead / 19eC10 silver / 36,000eC14 zinc",
+  "unit": "t",
+  "year": 2024,
+  "of": "Indium, mine, In content; Mine, Pb content; Mine, Ag content; Mine, Zn content: estimated, one capacity shared by Bolivar Mine and Porco Mine",
+  "quote": "Indium, mine, In content / COMIBOL-SMI Joint Venture [Corporación Minera de Bolivia (COMIBOL), 55%; Sociedad Minera Illapa S.A., 45%] Bolivar Mine Antequera, Oruro Department 35eC5 t / Porco Mine Porco, Potosi Department 35eC5 t / Mine, Pb content / Bolivar Mine Antequera, Oruro Department 1,000eC7 t / Porco Mine Porco, Potosi Department 1,000eC7 t / Mine, Ag content / Bolivar Mine Antequera, Oruro Department 19eC10 t / Porco Mine Porco, Potosi Department 19eC10 t / Mine, Zn content / Bolivar Mine Antequera, Oruro Department 36,000eC14 t / Porco Mine Porco, Potosi Department 36,000eC14 t",
+  "pageDate": "2026-08",
+  "remark": "Shared: the rows of the two mines must not be added. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-4",
+  "answer": "The company is Empresa Minera Colquiri [Corporación Minera de Bolivia (COMIBOL), 100%]; the location is Colquiri, La Paz Department. Colquiri Mine is listed under four commodities: tin (Mine, ore, Sn content) 18,000e, unit t; zinc (Mine, Zn content) 2,700e, unit t; indium (mine, In content) 5e, unit t; silver (Mine, Ag content) NA, unit NA (not available). The three figures are estimated (e), none has a mark C. The name does not carry the mark for inactive.",
+  "value": "18,000e tin / 2,700e zinc / 5e indium",
+  "unit": "t",
+  "year": 2024,
+  "of": "Mine, ore, Sn content; Mine, Zn content; Indium, mine, In content (each estimated)",
+  "quote": "Mine, ore, Sn content / Empresa Minera Colquiri [Corporación Minera de Bolivia (COMIBOL), 100%] Colquiri Mine Colquiri, La Paz Department 18,000e t / Mine, Zn content / Colquiri Mine Colquiri, La Paz Department 2,700e t / Indium, mine, In content / Colquiri Mine Colquiri, La Paz Department 5e t / Mine, Ag content / Colquiri Mine Colquiri, La Paz Department NA NA",
+  "pageDate": "2026-08",
+  "remark": "The silver capacity is not available, not zero. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-5",
+  "answer": "The company is Empresa Minera Huanuni [Corporación Minera de Bolivia (COMIBOL), 100%]; the location is Huanuni, Oruro Department. Huanuni Mine is listed under one commodity only: tin (Mine, ore, Sn content) 10,000e, unit t, estimated, without a mark C. The name does not carry the mark for inactive.",
+  "value": 10000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Tin, Mine, ore, Sn content (estimated)",
+  "quote": "Mine, ore, Sn content / Empresa Minera Huanuni [Corporación Minera de Bolivia (COMIBOL), 100%] Huanuni Mine Huanuni, Oruro Department 10,000e t",
+  "pageDate": "2026-08",
+  "remark": "The same company has two other rows which are not the Huanuni Mine: the Lucianita Plant in Huanuni, Oruro Department (Tin, Smelter, Sn content, 6,000e t) and, under silver, the Cerro Rico Mine in Villa Imperial de Potosi, Potosi Department (NA). The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-6",
+  "answer": "The company is Empresa Metalúrgica Vinto S.A. (Government of Bolivia, 100%); the location is City of Oruro, Oruro Department. Vinto Smelting Complex, tin (Smelter, Sn content): 14,000e, unit t. It is also listed under: tin (Smelter, Tin-lead alloys, gross weight) 200e t; antimony (Refinery, Regulus metal, gross weight) 6,000e t; bismuth (Refinery, Bi content) 90e t; lead (Refinery, Metal, gross weight) 120e t; lead (Refinery, Tin-lead alloys, gross weight) 200e t; silver (Refinery, Metal, gross weight) 2e t. All are estimated (e), none has a mark C. The name does not carry the mark for inactive on any row.",
+  "value": 14000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Tin, Smelter, Sn content (estimated)",
+  "quote": "Sn content Empresa Metalúrgica Vinto S.A. (Government of Bolivia, 100%) Vinto Smelting Complex City of Oruro, Oruro Department 14,000e t / Tin-lead alloys, gross weight Empresa Metalúrgica Vinto S.A. (Government of Bolivia, 100%) Vinto Smelting Complex City of Oruro, Oruro Department 200e t / Regulus metal, gross weight Empresa Metalúrgica Vinto S.A. (Government of Bolivia, 100%) Vinto Smelting Complex City of Oruro, Oruro Department 6,000e t / Vinto Smelting Complex City of Oruro, Oruro Department 90e t / Vinto Smelting Complex City of Oruro, Oruro Department 120e t / Tin-lead alloys, gross w [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The 200e t of tin-lead alloys is printed twice, under lead and under tin, for the same complex: it looks like one capacity. The \"Tin, smelter, primary\" of the Production table (17,702 t in 2024) is the whole country, not Vinto alone: the table of facilities also has two other tin smelters (Lucianita Plant 6,000e, plant in Huajara Industrial Park 4,200e). The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-7",
+  "answer": "The company is Compañía Minera Pan American Silver (Bolivia) S.A. [Pan American Silver Corp., 95%; Corporación Minera de Bolivia (COMIBOL), 5%]; the location is San Vicente, Potosi Department. San Vicente Mine is listed under five commodities, unit t: copper (mine, Cu content) 1,300e; indium (mine, In content) 15e; lead (Mine, Pb content) 700e; silver (Mine, Ag content) 140e; zinc (Mine, Zn content) 8,000e. All are estimated (e), none has a mark C. The name does not carry the mark for inactive.",
+  "value": "1,300e copper / 15e indium / 700e lead / 140e silver / 8,000e zinc",
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, mine, Cu content; Indium, mine, In content; Mine, Pb content; Mine, Ag content; Mine, Zn content (each estimated)",
+  "quote": "Copper, mine, Cu content Compañía Minera Pan American Silver (Bolivia) S.A. [Pan American Silver Corp., 95%; Corporación Minera de Bolivia (COMIBOL), 5%] San Vicente Mine San Vicente, Potosi Department 1,300e t / Indium, mine, In content / San Vicente Mine San Vicente, Potosi Department 15e t / Mine, Pb content / San Vicente Mine San Vicente, Potosi Department 700e t / Mine, Ag content / San Vicente Mine San Vicente, Potosi Department 140e t / Mine, Zn content / San Vicente Mine San Vicente, Potosi Department 8,000e t",
+  "pageDate": "2026-08",
+  "remark": "For lead and zinc the capacity is below the output that the text of the chapter gives for the mine in 2024 (900 t of lead, 9,600 t of zinc). The text prints the company as Compañía Minera PAS (Bolivia) S.A. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-8",
+  "answer": "The company is Empresa Minera Manquiri S.A. (Andean Precious Metals Corp., 100%); the location is Villa Imperial de Potosi, Potosi Department. San Bartolomé Plant is listed under one commodity only: silver (Mine, Ag content) 233e, unit t, estimated, without a mark C. The name does not carry the mark for inactive.",
+  "value": 233,
+  "unit": "t",
+  "year": 2024,
+  "of": "Silver, Mine, Ag content (estimated)",
+  "quote": "Mine, Ag content / Empresa Minera Manquiri S.A. (Andean Precious Metals Corp., 100%) San Bartolomé Plant Villa Imperial de Potosi, Potosi Department 233e t",
+  "pageDate": "2026-08",
+  "remark": "It is called a plant but stands under \"Mine, Ag content\". The row \"Mines in areas immediately surrounding the San Bartolome Mine\" (Private entity (generic), 280eC11 t, shared with the Candelaria Mine and the mines in the Cerro Rico deposit) is another one. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "BOL-U-9",
+  "answer": "For 2024 the Production table gives, for the mines: zinc (\"Zinc, mine, Zn content\") 518,266 metric tons; lead (\"Lead, mine, Pb content\") 112,809 metric tons; tin (\"Tin, mine, ore, Sn content\") 21,163 metric tons; silver (\"Silver, mine, Ag content\") 1,486,251 kilograms, with note 3, \"May include production of metallic silver.\"; gold (\"Gold, mine, Au content\") 21,390 kilograms, with note 2, \"May include production of metallic gold.\" None of the five is marked as estimated. Separate rows, which are not mine output: tin, smelter, primary 17,702 metric tons; lead, refinery, primary 284 metric tons; lead, refinery, secondary 4,000e metric tons; silver, refinery, primary, Ag content 143,070 kilograms; gold, refinery, metal, Au content 1,000e kilograms.",
+  "value": "518,266 (zinc) / 112,809 (lead) / 21,163 (tin) / 1,486,251 (silver) / 21,390 (gold)",
+  "unit": "metric tons of metal content for zinc, lead and tin; kilograms of metal content for silver and gold",
+  "year": 2024,
+  "of": "Zinc, mine, Zn content; Lead, mine, Pb content; Tin, mine, ore, Sn content; Silver, mine, Ag content; Gold, mine, Au content",
+  "quote": "Zinc, mine, Zn content 359,695 499,536 518,480 491,768 518,266 / Lead, mine, Pb content 64,619 93,246 90,115 102,937 112,809 / Tin, mine, ore, Sn content 14,709 19,628 17,613 18,693 21,163 / Silver, mine, Ag content (kilograms) 929,9093 / 1,350,2163 1,486,2513 / Gold, mine, Au content (kilograms) 23,2072 42,8162 53,2862 46,5342 21,3902",
+  "pageDate": "2026-08",
+  "remark": "In the quote, the last 3 of each silver figure and the last 2 of each gold figure are raised note marks, not digits: 1,486,251 with note 3 and 21,390 with note 2. The silver row is quoted in two parts, 2020 and then 2023 and 2024, because the text breaks it over several lines. A figure without the mark e is reported (\"All data are reported unless otherwise noted.\"). The table includes data available through April 30, 2026."
+ },
+ {
+  "q": "BOL-U-10",
+  "answer": "Only one mine has an output in the text, the San Vicente Mine (Pan American Silver Corp. 95%, COMIBOL 5%). 2024: 96,700 kg of silver (reported as 3.109 million troy ounces), 4.4% more than the 92,630 kg (2.978 million troy ounces) of 2023, and 6.5% of Bolivia's total silver mine output in 2024; also in 2024, 900 t of lead (10% less than in 2023), 600 t of copper (about the same as in 2023) and 9,600 t of zinc (1% less). Don Mario Mine (Orvana Minerals Corp.): no output; in care-and-maintenance status since 2020, permit conditions for a restart satisfied in 2024, restart of production projected for 2026. The other mines are named without any output and without a year of their own: San Cristóbal (lead, silver, zinc, operated by Empresa Minera San Cristóbal S.A.); Huanuni (COMIBOL, 100%); Colquiri (indium, silver, tin and zinc, COMIBOL, 100%); Bolivar and Porco (indium, lead, silver, zinc, COMIBOL 55%, Sociedad Minera Illapa S.A. 45%); Coro Coro (KOMIR 53%, COMIBOL 47%); Colquechaquita, Reserva and Tres Amigos (Sinchi Wayra S.A., mainly tin and zinc, with some lead and silver). Vinto and the other smelters: the page does not say, the text names none of them (they stand in the Facilities table only). Natural gas fields: the page does not say, natural gas is not mentioned anywhere in the chapter.",
+  "quote": "In 2024, silver production at the San Vicente Mine increased by 4.4% to 96,700 kg (reported as 3.109 million troy ounces) compared with 92,630 kg (reported as 2.978 million troy ounces) in 2023. / Silver production from the San Vicente Mine accounted for 6.5% of Bolivia’s total silver mine output in 2024. / The mine also produced 900 t of lead (a 10% decrease compared with that in 2023), 600 t of copper (about the same compared with that in 2023), and 9,600 t of zinc (a decrease of 1%). / The Don Mario Mine was put in care-and-maintenance status in 2020, while transitioning to the Oxides Stock [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The other figures of the text are for the whole country (exports of 2024 and 2023, ranks in world production). The lithium plants of the text (designed capacities of 14,000, 10,000 and 25,000 t/yr, agreements announced or signed in September and November, sources of 2024) are projects, without any output. For San Cristóbal, Huanuni, Colquiri and Vinto the chapter gives capacities only, in the Facilities table."
+ }
+]

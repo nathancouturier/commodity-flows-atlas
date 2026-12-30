@@ -1,0 +1,777 @@
+{
+ "country": "ERI",
+ "sites": [
+  {
+   "id": "bisha-mine",
+   "name": "Bisha mine",
+   "type": "mine",
+   "commodities": [
+    "zinc",
+    "copper",
+    "gold",
+    "silver"
+   ],
+   "why": "Eritrea's main source of zinc and copper: 83 kt of zinc and 23 kt of copper in concentrate in 2025, with 61 t of silver.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Bisha Mining Share Co. (Zijin Mining Group 55%, Eritrean National Mining Corp. (ENAMCO) 45%)",
+     "year": 2026,
+     "quote": "Zijin owns 55% of the Bisha operation, while the Eritrean National Mining (ENAMCO) holds the remaining 45%.",
+     "url": "https://mining.com.au/zijin-halts-bisha-processing-over-fuel-shortage/",
+     "pageDate": "2026-10-16",
+     "publisher": "Mining.com.au"
+    },
+    {
+     "field": "owners",
+     "value": "Bisha Mining Share Co. (Zijin Mining (Group) Co. Ltd. 55%, Eritrean National Mining Corp. (ENAMCO) 45%)",
+     "year": 2024,
+     "quote": "Copper, mine, Bisha Mining Share Co. [Zijin Bisha Mine near Bisha, Gash-Barka 32,000e t concentrates, Cu Mining (Group) Co. Ltd. (ZGC), Region content 55%; Eritrean National Mining Corp. (ENAMCO), 45%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 130,
+     "unit": "kt/y",
+     "of": "zinc contained in concentrate, whole mine, estimated by the USGS",
+     "orig": "130,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Zinc, mine, Zn Bisha Mining Share Co. [Zijin Bisha Mine near Bisha, Gash-Barka 130,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 32,
+     "unit": "kt/y",
+     "of": "copper contained in concentrate, whole mine, estimated by the USGS",
+     "orig": "32,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Copper, mine, Bisha Mining Share Co. [Zijin Bisha Mine near Bisha, Gash-Barka 32,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 1,
+     "unit": "t/y",
+     "of": "gold contained, whole mine, estimated by the USGS ('do.' repeats the row above: Bisha Mining Share Co., Bisha Mine)",
+     "orig": "1e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Gold, mine, Au do. do. do. 1e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 70,
+     "unit": "t/y",
+     "of": "silver contained, whole mine, estimated by the USGS",
+     "orig": "70e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Silver, mine, ore, Bisha Mining Share Co. [Zijin Bisha Mine near Bisha, Gash-Barka 70e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 2.9,
+     "unit": "Mt/y",
+     "of": "ore processed, whole mine",
+     "orig": "2.9 million tonnes per annum",
+     "year": 2024,
+     "planned": false,
+     "quote": "project’s processing capacity has been increased to 2.9 million tonnes per annum.",
+     "url": "https://www.zijinmining.com/upload/file/2025/04/25/3091791b98ac4361a5de4a3a393cec49.pdf",
+     "pageDate": "2025-03-21",
+     "publisher": "Zijin Mining Group, annual report 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 83.077,
+     "unit": "kt/y",
+     "of": "mine-produced zinc (metal in concentrate), whole mine; Zijin's 55% is the last cell",
+     "orig": "83,077 tonnes",
+     "year": 2025,
+     "quote": "Bisha, Eritrea 55% 83,077 - 83,077 45,692",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+     "pageDate": "2026-03-20",
+     "publisher": "Zijin Mining Group, annual results 2025 (HKEX)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 23.013,
+     "unit": "kt/y",
+     "of": "mine-produced copper (metal in concentrate), whole mine; Zijin's 55% is the last cell",
+     "orig": "23,013 tonnes",
+     "year": 2025,
+     "quote": "Bisha, Eritrea 55% 23,013 12,657",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+     "pageDate": "2026-03-20",
+     "publisher": "Zijin Mining Group, annual results 2025 (HKEX)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 61.342,
+     "unit": "t/y",
+     "of": "mine-produced silver, whole mine, 61,342 kg divided by 1,000; Zijin's 55% is the last cell",
+     "orig": "61,342 kg",
+     "year": 2025,
+     "quote": "Bisha, Eritrea 55% 61,342 33,738",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+     "pageDate": "2026-03-20",
+     "publisher": "Zijin Mining Group, annual results 2025 (HKEX)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 121.401,
+     "unit": "kt/y",
+     "of": "mine-produced zinc (metal in concentrate), whole mine; Zijin's 55% is the last cell",
+     "orig": "121,401 tonnes",
+     "year": 2024,
+     "quote": "Bisha, Eritrea 55% 121,401 — 121,401 66,771",
+     "url": "https://www.zijinmining.com/upload/file/2025/04/25/3091791b98ac4361a5de4a3a393cec49.pdf",
+     "pageDate": "2025-03-21",
+     "publisher": "Zijin Mining Group, annual report 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 19.914,
+     "unit": "kt/y",
+     "of": "mine-produced copper (metal in concentrate), whole mine; Zijin's 55% is the last cell",
+     "orig": "19,914 tonnes",
+     "year": 2024,
+     "quote": "Bisha, Eritrea 55% 19,914 10,953",
+     "url": "https://www.zijinmining.com/upload/file/2025/04/25/3091791b98ac4361a5de4a3a393cec49.pdf",
+     "pageDate": "2025-03-21",
+     "publisher": "Zijin Mining Group, annual report 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 64.986,
+     "unit": "t/y",
+     "of": "mine-produced silver, whole mine, 64,986 kg divided by 1,000; Zijin's 55% is the last cell",
+     "orig": "64,986 kg",
+     "year": 2024,
+     "quote": "Bisha, Eritrea 55% 64,986 35,742",
+     "url": "https://www.zijinmining.com/upload/file/2025/04/25/3091791b98ac4361a5de4a3a393cec49.pdf",
+     "pageDate": "2025-03-21",
+     "publisher": "Zijin Mining Group, annual report 2024"
+    },
+    {
+     "field": "opened",
+     "value": 2011,
+     "quote": "Gold production began in February 2011. Copper production from the mine commenced in December 2013, followed by zinc production in October 2016",
+     "url": "https://www.mining-technology.com/projects/bisha-project/",
+     "pageDate": "2024-04-04",
+     "publisher": "Mining Technology"
+    },
+    {
+     "field": "status",
+     "value": "suspended",
+     "asOf": "2026-10",
+     "quote": "Zijin Mining Group (HKEX:2899) has suspended processing at its Bisha copper-zinc mine in Eritrea after a regional fuel shortage disrupted operations.",
+     "url": "https://mining.com.au/zijin-halts-bisha-processing-over-fuel-shortage/",
+     "pageDate": "2026-10-16",
+     "publisher": "Mining.com.au"
+    },
+    {
+     "field": "position",
+     "lat": 15.5144184,
+     "lon": 37.5025054,
+     "of": "the middle of the mine area named 'Bisha Mine' on OpenStreetMap",
+     "quote": "\"lat\":\"15.5144184\",\"lon\":\"37.5025054\"",
+     "url": "https://nominatim.openstreetmap.org/search?q=Bisha+mine+Eritrea&format=jsonv2",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap (Nominatim)"
+    },
+    {
+     "field": "position",
+     "lat": 15.5210148,
+     "lon": 37.5020254,
+     "of": "a corner of the same mine area on OpenStreetMap",
+     "quote": "Location: 15.5210148, 37.5020254 Part of 2 ways 1276557446 Bisha Mine",
+     "url": "https://www.openstreetmap.org/node/3258400537",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap"
+    },
+    {
+     "field": "other",
+     "value": "The stoppage of October 2026 was to last about four weeks; no page read says that the plant has restarted",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104160505-fuel-shortage-brings-forward-bisha-maintenance-concentrate-deliveries-face-delays",
+     "pageDate": "2026-10-16",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "other",
+     "value": "The government of Eritrea spoke of maintenance and of a restart soon (October 2026)",
+     "quote": "Eritrea’s information minister Yemane Gebremeskel said the plant had been closed for maintenance and operations were expected to restart shortly, citing the mine’s management.",
+     "url": "https://miningmx.com/2026-10-16-fuel-shortage-disrupts-zijin-s-eritrea-copper-zinc-mine/",
+     "pageDate": "2026-10-16",
+     "publisher": "Miningmx"
+    },
+    {
+     "field": "other",
+     "value": "34,280 tonnes of zinc in concentrate in the first half of 2026 (whole mine)",
+     "quote": "Bisha, Eritrea 55% 34,280 - 34,280 18,854",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0823/2026082300141.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "Zijin Mining Group, interim results 2026 (HKEX)"
+    },
+    {
+     "field": "other",
+     "value": "Plan for 2026, made before the stoppage: 91 kt of zinc and 30 kt of copper",
+     "quote": "In 2026, it is planned to produce 91 thousand tonnes of mine-produced zinc and 30 thousand tonnes of mine-produced copper.",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+     "pageDate": "2026-03-20",
+     "publisher": "Zijin Mining Group, annual results 2025 (HKEX)"
+    },
+    {
+     "field": "other",
+     "value": "Two satellite mines, Asheli (underground) and Hambok (open pit), began production in 2025; Harena underground was planned for 2026",
+     "quote": "the Asheli underground mining project and the Hambok open-pit mining project completed construction and commenced production successively. The Harena underground mining project is planned to commence in 2026.",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+     "pageDate": "2026-03-20",
+     "publisher": "Zijin Mining Group, annual results 2025 (HKEX)"
+    },
+    {
+     "field": "other",
+     "value": "150 km west of Asmara, in the Gash-Barka region",
+     "quote": "The Bisha project is located 150km west of Asmara in the Gash-Barka region of Eritrea, East Africa.",
+     "url": "https://www.mining-technology.com/projects/bisha-project/",
+     "pageDate": "2024-04-04",
+     "publisher": "Mining Technology"
+    }
+   ],
+   "conflicts": [
+    "Silver in 2025: 61,342 kg (annual results of Zijin, 20 March 2026) against 63.4 t (web page of Zijin on the mine, https://www.zijinmining.com/global/program-detail-71760.htm, undated, read December 2026).",
+    "Ore processed: 2.4 Mt/y (Mining Technology, 4 April 2024) against 2.9 Mt/y after an increase (Zijin, annual report 2024 and web page).",
+    "Status: 'In production' on the undated web page of Zijin against the stoppage of October 2026 in the press (Mining.com.au, SMM and Miningmx, 16 October 2026). Cause: a regional fuel shortage in the press, maintenance brought forward because of it for Zijin, plain maintenance for the government.",
+    "Copper of 2024: 19,914 t for Bisha (Zijin) against 31,000 t estimated for the whole country (USGS); the first ore of the Asmara project left the country in that year."
+   ]
+  },
+  {
+   "id": "koka-mine",
+   "name": "Koka gold mine (Zara)",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "Eritrea's gold mine: a capacity of 3 t of gold a year against about 2.7 t for the output of the whole country in 2024 (estimate of the USGS).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Zara Mining Share Co. (China Shanghai Corporation for Foreign and Technological Cooperation (SFECO) 60%, Eritrean National Mining Corp. (ENAMCO) 40%)",
+     "year": 2024,
+     "quote": "Zara Mining Share Co. [China Koka Mine Anseba Region 3 t Shanghai Corporation for Foreign and Technological Cooperation (SFECO), 60%; Eritrean National Mining Corp. (ENAMCO), 40%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 3,
+     "unit": "t/y",
+     "of": "gold contained, whole mine",
+     "orig": "3 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Zara Mining Share Co. [China Koka Mine Anseba Region 3 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "opened",
+     "value": 2016,
+     "quote": "Zara Gold Mine | China Sfeco (60), Enamco (40) | In Produktion seit 2016 (Gold-Lagerstätte Koka)",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-bergbau-hofft-auf-schub-durch-kaliprojekt-1773540",
+     "pageDate": "2024-05-24",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-03",
+     "quote": "In a similar vein, Zara Mining Share Company (ZMSC), which is currently engaged in gold production, invites bids from international gold buyers through a transparent, competitive, and fair bidding process.",
+     "url": "https://shabait.com/2025/03/26/eritreas-mining-sector-government-policy-progress-to-date-future-prospects/",
+     "pageDate": "2025-03-26",
+     "publisher": "Eritrea Ministry of Information, text by ENAMCO"
+    },
+    {
+     "field": "position",
+     "lat": 16.5053971,
+     "lon": 37.9644579,
+     "of": "a corner of the mine area named 'Koka Gold Mine' on OpenStreetMap",
+     "quote": "Location: 16.5053971, 37.9644579 Part of 1 way Koka Gold Mine",
+     "url": "https://www.openstreetmap.org/node/5292578574",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap"
+    },
+    {
+     "field": "other",
+     "value": "Underground mining at Koka South began at the end of 2021",
+     "quote": "Zara Mining gab Ende 2021 den Beginn der Untertageförderung in seiner Goldlagerstätte Koka South bekannt.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-bergbau-hofft-auf-schub-durch-kaliprojekt-1773540",
+     "pageDate": "2024-05-24",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "Its gold has gone mainly to buyers in the Middle East",
+     "quote": "Over the past decade of its operational history, the successful buyers of ZMSC’s gold production have primarily been companies based in the Middle East region.",
+     "url": "https://shabait.com/2025/03/26/eritreas-mining-sector-government-policy-progress-to-date-future-prospects/",
+     "pageDate": "2025-03-26",
+     "publisher": "Eritrea Ministry of Information, text by ENAMCO"
+    },
+    {
+     "field": "other",
+     "value": "Gold output of the whole country, estimated by the USGS: 3.1 t in 2020, 2.2 t in 2021, 3.3 t in 2022, 2.7 t in 2023 and 2.7 t in 2024; no page read gives the output of the mine alone",
+     "quote": "Gold, mine, Au content (kilograms) 3,100e 2,200e 3,300e 2,700e 2,700e",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    }
+   ],
+   "conflicts": [
+    "Start: 2016 (GTAI, 24 May 2024; AidData gives 22 January 2016 as the official completion, https://china.aiddata.org/projects/30950) against the end of 2015 (ENAMCO, 25 March 2025: 'full-scale mining operations commencing at the end of 2015')."
+   ]
+  },
+  {
+   "id": "asmara-project",
+   "name": "Asmara copper-zinc-gold mines (Emba Derho, Debarwa, Adi Nefas, Gupo)",
+   "type": "mine",
+   "commodities": [
+    "copper",
+    "zinc",
+    "gold",
+    "silver"
+   ],
+   "why": "Eritrea's new copper and zinc mine: it began to ship copper ore from Debarwa in April 2024 and made its first concentrate in the spring of 2026; the feasibility study expected 29 kt of copper and 83 kt of zinc a year at full rate.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Asmara Mining Share Company (Sichuan Road and Bridge Mining Investment and Development 60%, Eritrean National Mining Corp. (ENAMCO) 40%)",
+     "year": 2025,
+     "quote": "The project is operated by Asmara Mining Share Company (AMSC), which is 60% held by Sichuan Road and Bridge Mining Investment and Development Co., LTD. (SRBM) and 40% held by Eritrean National Mining Company (ENAMCO).",
+     "url": "https://minedocs.com/30/Asmara-WebSite-05222025.pdf",
+     "pageDate": "2025-05-22",
+     "publisher": "Sichuan Road and Bridge Group, web page copied on MineDocs"
+    },
+    {
+     "field": "capacity",
+     "value": 4,
+     "unit": "Mt/y",
+     "of": "ore processed at full operation, whole project",
+     "orig": "4 million tons of raw ore",
+     "year": null,
+     "planned": true,
+     "quote": "After the project is fully put into operation, it can process 4 million tons of raw ore annually.",
+     "url": "https://www.seetaoe.com/details/262304.html",
+     "pageDate": "2026-04-08",
+     "publisher": "Seetao"
+    },
+    {
+     "field": "capacity",
+     "value": 29,
+     "unit": "kt/y",
+     "of": "copper, yearly average expected over the first eight years at full production in the feasibility study of 2013, amended in 2014; whole project",
+     "orig": "65 million lbs (29,000 tons)",
+     "year": null,
+     "planned": true,
+     "quote": "At full production, the mine is expected produce an average annual production of 65 million lbs (29,000 tons) copper, 184 million lbs (83,000 tons) zinc, 42,000 oz gold, and 1 million oz silver over the first 8 years.",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    },
+    {
+     "field": "capacity",
+     "value": 83,
+     "unit": "kt/y",
+     "of": "zinc, yearly average expected over the first eight years at full production in the feasibility study of 2013, amended in 2014; whole project",
+     "orig": "184 million lbs (83,000 tons)",
+     "year": null,
+     "planned": true,
+     "quote": "At full production, the mine is expected produce an average annual production of 65 million lbs (29,000 tons) copper, 184 million lbs (83,000 tons) zinc, 42,000 oz gold, and 1 million oz silver over the first 8 years.",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    },
+    {
+     "field": "capacity",
+     "value": 1.3,
+     "unit": "t/y",
+     "of": "gold, yearly average expected over the first eight years at full production in the feasibility study of 2013, amended in 2014; whole project; 42,000 troy ounces of 31.1035 g",
+     "orig": "42,000 oz",
+     "year": null,
+     "planned": true,
+     "quote": "At full production, the mine is expected produce an average annual production of 65 million lbs (29,000 tons) copper, 184 million lbs (83,000 tons) zinc, 42,000 oz gold, and 1 million oz silver over the first 8 years.",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    },
+    {
+     "field": "opened",
+     "value": 2024,
+     "of": "first ore shipped, from the Debarwa pit; the concentrator came later, in 2026",
+     "quote": "The first shipment of high-grade copper (from the the Debarwa deposit) to China took place in April 2024.",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "of": "concentrator in ramp-up after trial production, not yet at full rate",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104160505-fuel-shortage-brings-forward-bisha-maintenance-concentrate-deliveries-face-delays",
+     "pageDate": "2026-10-16",
+     "publisher": "Shanghai Metals Market (SMM)"
+    },
+    {
+     "field": "position",
+     "lat": 15.4164927,
+     "lon": 38.8890779,
+     "of": "a corner of the area named 'Emba Derho Deposit' on OpenStreetMap, the large deposit near which the ore of all the pits is to be processed (AidData); Debarwa, the pit that gave the first ore, is another place",
+     "quote": "Location: 15.4164927, 38.8890779 Part of 1 way Emba Derho Deposit",
+     "url": "https://www.openstreetmap.org/node/11867313874",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap"
+    },
+    {
+     "field": "other",
+     "value": "Trial production finished and first concentrate made by April 2026",
+     "quote": "constructed by China's Enfi, has successfully completed trial production and produced the first batch of concentrate.",
+     "url": "https://www.seetaoe.com/details/262304.html",
+     "pageDate": "2026-04-08",
+     "publisher": "Seetao"
+    },
+    {
+     "field": "other",
+     "value": "The copper ore of Debarwa goes in containers to the port of Massawa, 120 km away, and then to a smelter in China",
+     "quote": "crushed and loaded into containers, and transported 120 km to the port facility at Massawa for shipping and sale to a smelter in China",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    },
+    {
+     "field": "other",
+     "value": "In October 2025 the gold plant and the copper and zinc plant were still being built",
+     "quote": "As of October 2025, construction of gold CIL and Cu/Zn flotation plant is ongoing. Full production anticipated by 2026.",
+     "url": "https://miningdataonline.com/property/636/Asmara-Project.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "other",
+     "value": "Expected life of 17 years, with 381,000 t of copper and 850,000 t of zinc in all",
+     "quote": "The mine is expected to have a life of 17 years, producing an estimated 381,000 metric tons of copper, 850,000 tons of zinc, 436,000 ounces of gold, and 11 million ounces of silver.",
+     "url": "https://china.aiddata.org/projects/95440",
+     "pageDate": "read 2026-12",
+     "publisher": "AidData"
+    }
+   ],
+   "conflicts": [
+    "First shipment: April 2024 (AidData; Mining Data Online gives 8 April 2024; Martin Plaut, 4 April 2024, reports it as done) against 'expected at the end of May 2024' (GTAI, 24 and 31 May 2024)."
+   ]
+  },
+  {
+   "id": "colluli-potash",
+   "name": "Colluli potash project",
+   "type": "mine",
+   "commodities": [
+    "potash"
+   ],
+   "why": "Not an export yet: a potash mine that the World Bank expects to work by the end of 2027 and that would then become a new export of the country.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Colluli Mining Share Company (Sichuan Road and Bridge 50%, Eritrean National Mining Corp. (ENAMCO) 50%)",
+     "year": 2024,
+     "quote": "Colluli Potash | Sichuan Road and Bridge (50), Enamco (50)",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-bergbau-hofft-auf-schub-durch-kaliprojekt-1773540",
+     "pageDate": "2024-05-24",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "capacity",
+     "value": 472,
+     "unit": "kt/y",
+     "of": "potassium sulphate (SOP), product weight, first phase, whole project; plan of the former owner Danakali, before the sale of 2023",
+     "orig": "472,000 tpa",
+     "year": null,
+     "planned": true,
+     "quote": "Phase one, involving an estimated capital investment of £220m ($298m), is expected to produce 472,000 tonnes per annum (tpa) of high-quality SOP",
+     "url": "https://www.nsenergybusiness.com/projects/colluli-potash-mine/",
+     "pageDate": "2020-06-25",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "capacity",
+     "value": 944,
+     "unit": "kt/y",
+     "of": "potassium sulphate (SOP), product weight, both phases, whole project; plan of the former owner Danakali, before the sale of 2023",
+     "orig": "944,000tpa",
+     "year": null,
+     "planned": true,
+     "quote": "in phase two, the mine is expected to produce up to 944,000tpa of SOP from year six of the project",
+     "url": "https://www.nsenergybusiness.com/projects/colluli-potash-mine/",
+     "pageDate": "2020-06-25",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "status",
+     "value": "construction",
+     "asOf": "2026-10",
+     "quote": "GDP growth is expected to pick up to 3.6–3.7 percent in the near to medium term driven by construction of the Colluli mine, which could generate US$200mn annually once operational.",
+     "url": "https://thedocs.worldbank.org/en/doc/bae48ff2fefc5a869546775b3f010735-0500062021/related/mpo-eri.pdf",
+     "pageDate": "2026-10",
+     "publisher": "World Bank, Macro Poverty Outlook"
+    },
+    {
+     "field": "other",
+     "value": "Expected to start by the end of 2027 (World Bank, October 2026, which also names delays as a risk)",
+     "quote": "Once it becomes operational (expected by end-2027), it could contribute up to 10 percent of GDP.",
+     "url": "https://thedocs.worldbank.org/en/doc/bae48ff2fefc5a869546775b3f010735-0500062021/related/mpo-eri.pdf",
+     "pageDate": "2026-10",
+     "publisher": "World Bank, Macro Poverty Outlook"
+    },
+    {
+     "field": "other",
+     "value": "Sichuan Road and Bridge bought the 50% held by the Australian firm Danakali in March 2023, for $121 million",
+     "quote": "Das chinesische Unternehmen übernahm im März 2023 für 121 Millionen US$ die Anteile der australischen Firma Danakali, die das Vorkommen entwickelt hatte.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-bergbau-hofft-auf-schub-durch-kaliprojekt-1773540",
+     "pageDate": "2024-05-24",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "In the Danakil Depression, about 75 km from the Red Sea coast and 177 km south-east of Asmara; no page read prints coordinates",
+     "quote": "The Colluli potash project is located in the Danakil Depression region of Eritrea, in East Africa, approximately 75km away from the Red Sea coast and approximately 177km southeast of capital Asmara.",
+     "url": "https://www.nsenergybusiness.com/projects/colluli-potash-mine/",
+     "pageDate": "2020-06-25",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "other",
+     "value": "The potash is to leave through the port of Massawa, about 230 km to the north-west",
+     "quote": "The saleable SOP product will be trucked via road for sipping to the Massawa port which is located approximately 230km north-west of the project site.",
+     "url": "https://www.nsenergybusiness.com/projects/colluli-potash-mine/",
+     "pageDate": "2020-06-25",
+     "publisher": "NS Energy"
+    }
+   ],
+   "conflicts": [
+    "Stage: the World Bank counts on the construction of the mine for the growth of the near and medium term (October 2026), while GTAI wrote on 24 May 2024 that the project still hoped for its financing in 2025. No page read describes works on the site."
+   ]
+  },
+  {
+   "id": "massawa-port",
+   "name": "Port of Massawa",
+   "type": "port",
+   "commodities": [
+    "zinc",
+    "copper"
+   ],
+   "why": "The port of Eritrea's mines: Bisha alone shipped about 30,000 tonnes of copper and zinc ore or concentrate a month through it in 2024.",
+   "facts": [
+    {
+     "field": "cargo",
+     "value": [
+      "zinc",
+      "copper"
+     ],
+     "quote": "Die eritreisch-chinesische Mine Bisha exportiert über den Hafen aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 360,
+     "unit": "kt/y",
+     "of": "copper and zinc ore or concentrate of the Bisha mine alone, gross weight; rate of 30,000 tonnes a month told in May 2024, multiplied by 12; not a yearly count of the port",
+     "orig": "30.000 Tonnen pro Monat",
+     "year": 2024,
+     "quote": "Die eritreisch-chinesische Mine Bisha exportiert über den Hafen aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "There are 4 vessels in the Port of Massawa, 1 vessels are heading here and there were 4 departures in the last 3 days.",
+     "url": "https://maritimeoptima.com/public/ports/pages/ERMSW",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "position",
+     "lat": 15.6,
+     "lon": 39.45,
+     "of": "the port",
+     "quote": "In Eritrea, at 15.60 N, 39.45 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/ERMSW",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "position",
+     "lat": 15.60972,
+     "lon": 39.45,
+     "of": "the town of Massawa (degrees, minutes and seconds turned into decimals)",
+     "quote": "Coordinates: 15°36′35″N 39°27′00″E",
+     "url": "https://en.wikipedia.org/wiki/Massawa",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Mining products are by far its main cargo",
+     "quote": "Bergbauerzeugnisse sind das mit Abstand wichtigste Umschlagsgut von Massawa.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "The Asmara mines were expected to add about 20,000 tonnes a month from the middle of 2024",
+     "quote": "Aus dem neuen Bergwerk Asmara Mining erwartet man ab dem für Ende Mai 2024 geplanten Verschiffungsstart etwa 20.000 Tonnen pro Monat.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "Six berths, 1,100 m of quays, up to 12 m deep, for ships of up to 220 m",
+     "quote": "Der Hafen Massawa hat sechs Anlegestellen mit Molen von insgesamt 1.100 Meter Länge und kann mit einer Tiefe von bis zu zwölf Metern (bei Ebbe) Schiffe bis 220 Meter Länge aufnehmen",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "In 2024 land was being reclaimed beside the port for the potash of Colluli",
+     "quote": "Aktuell laufen Aufschüttungen am südöstlich angrenzenden Meeresteil, um später Kali aus der Mine Colluli verschiffen zu können.",
+     "url": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+     "pageDate": "2024-05-31",
+     "publisher": "Germany Trade & Invest (GTAI)"
+    },
+    {
+     "field": "other",
+     "value": "In September 2018 an Ethiopian ship came to load zinc of Bisha",
+     "quote": "Ethiopian Commercial ship “Mekele” that won the bid to transport zinc of Bisha Minining Company has arrived at Massawa Port today, 5 September.",
+     "url": "https://shabait.com/2018/09/05/ethiopian-commercial-ship-arrives-at-massawa-port/",
+     "pageDate": "2018-09-05",
+     "publisher": "Eritrea Ministry of Information"
+    },
+    {
+     "field": "other",
+     "value": "10,000 t of zinc concentrate of Bisha loaded in 2016, the first lot of the mine",
+     "quote": "Nevsun loaded a 10,000t lot at the Port of Massawa and sold the concentrate on the spot market.",
+     "url": "https://www.mining-technology.com/news/newsnevsun-ships-first-zinc-concentrate-from-bisha-mine-in-eritrea-5002673/",
+     "pageDate": "2016-09-11",
+     "publisher": "Mining Technology"
+    }
+   ],
+   "conflicts": []
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Asheli, Hambok and Harena",
+   "why": "Satellite deposits that feed the plant of Bisha; named under that mine."
+  },
+  {
+   "site": "Debarwa pit",
+   "why": "Part of the Asmara mines; named there. OpenStreetMap has an outline of the town of Debarwa only, not of the pit."
+  },
+  {
+   "site": "Mier gold deposit (Kerkebet Mining Share Company)",
+   "why": "Named by ENAMCO in March 2025 without a figure; not shown as producing."
+  },
+  {
+   "site": "Port of Assab",
+   "why": "No commercial traffic (GTAI, 31 May 2024), and no page names a cargo of the list there."
+  },
+  {
+   "site": "Anfile Bay",
+   "why": "Landing place planned for the potash of Colluli; not built."
+  },
+  {
+   "site": "Salt works of Assab and Massawa, Gedem cement plant",
+   "why": "In the USGS table, but not commodities of the layer."
+  },
+  {
+   "site": "Yearly traffic of the port of Massawa",
+   "why": "No page read gives it; the harbour master only told GTAI in 2024 that the port was not very busy."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://allafrica.com/stories/202503270022.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.capmad.com/post/egypteritrea-maritime-pact-brings-massawa-and-assab-back-into-the-red-sea-logistics-game",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://capmad.com/post/eritreas-mining-sector-quietly-gains-strategic-weight",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://intellinews.com/can-eritrea-s-mining-sector-flourish-under-autocratic-rule-365073/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.e-mj.com/features/rotainer-technology-converts-old-harbor-cranes-to-modern-material-handlers/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.tresor.economie.gouv.fr/PagesInternationales/Pages/de7b4508-6d10-4c9c-b685-cfade7060ef9/files/e856c477-fab6-4a7d-83f0-80fba7ae8131",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.mindat.org/locentry-883413.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.portstrategy.com/ps-directory/port-of-massawa/1051915.supplier",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.ceicdata.com/en/eritrea/port-congestion-number-of-vessels-by-port-and-vessel-type",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://atlas.flexport.com/oceanport/locode:ERMSW/cbp:/name:massawa-mitsiwa",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.noonsite.com/report/eritrea-massawa-once-again-a-safe-and-welcoming-stopover-in-the-red-sea/",
+   "what": "HTTP 403"
+  }
+ ]
+}

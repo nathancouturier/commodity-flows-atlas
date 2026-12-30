@@ -1,0 +1,44 @@
+[
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+  "remark": "The line runs \"entre Ahatoé et le terminal maritime spécialisé de Kpémé (37 km)\"."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+  "remark": "The page says it in the present, \"It handles shipments of phosphates and breakbulk.\", and gives no date for the port itself: September 2026 is the last change of an article of 12 July 2022."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+  "remark": "The other goods are \"breakbulk\". The hydrographic report of September 2022 has the port \"dédié au chargement du phosphate\"."
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+  "remark": "The table prints \"Plant at Kpeme\" under phosphate rock; VINCI calls it \"the processing plant\"."
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+  "remark": "The page is of 22 November 2026. The point to check stands: the other page has \"COMPEL's existing operational storage capacity of about 244,000 cubic metres\", and COMPEL is held by Togo Invest, the \"state investment holding company\"."
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://www.bceao.int/sites/default/files/2026-09/Balance%20des%20Paiements%20et%20Position%20Ext%C3%A9rieure%20Globale%202024%20-%20Togo.pdf",
+  "remark": "The page: \"il s'agit d'avitaillement d'aéronefs et de navires\", for \"l'essentiel de ces transactions\". That they call in the country is not printed, but follows."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+  "remark": "\"The project will add 170,000 cubic metres\"; the financing was approved on 24 September 2026."
+ }
+]

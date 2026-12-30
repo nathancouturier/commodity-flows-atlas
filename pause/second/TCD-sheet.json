@@ -1,0 +1,374 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"seven heavy oil fields\"."
+ },
+ {
+  "n": 2,
+  "verdict": "not on the pages",
+  "page": "https://www.clearygottlieb.com/news-and-insights/news-listing/societe-des-hydrocarbures-du-tchad-completes-acquisition-of-petronas-assets-in-chad-and-cameroon",
+  "remark": "Owners, share and date are right: \"SHT and the Republic of Chad hold a 100% interest in the consortium\", \"closed on May 22, 2023\". SHT as operator is right too (Wood Mackenzie, 24 December 2026: \"operated by SHT following the 2023 nationalisation\"). Not on the pages: that Tchad Petroleum Company may run the fields. No Tchadinfos page of January 2026 is listed, so its address is missing. Only the COTCO brochure names that company, as a shareholder and a shipper of the pipeline (\"Tchad Petroleum Company (TPC) S.A\", \"TPC: (TPC, SHT)\"), not as the operator of a field."
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"The CTF has a capacity of 225,000 b/d.\", without a year. The plant is in the Komé field, \"the development hub\" of the seven; the page names Bolobo and Miandoum as sending their crude to it."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"has since fallen 90% to 28 kb/d in 2023\". The page prints 28 kb/d, not 28,000 barrels a day: the same figure."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"The Doba Oil Project started production in 2003\"."
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "Page of 24 December 2026; of the wells, \"approximately 300 currently being produced\"."
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"The Doba Oil Project in southern Chad consists of seven heavy oil fields\"; Tchadinfos, 10 October 2023, on the pipeline: \"qui va relier Komé à Kribi sur le littoral camerounais\"."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-doba-oil-project-553146",
+  "remark": "\"Daily production peaked at 220 kb/d in 2004\"."
+ },
+ {
+  "n": 9,
+  "verdict": "differs",
+  "page": "https://tchadinfos.com/2023/03/24/letat-tchadien-devient-le-proprietaire-a-100-des-champs-petroliers-de-doba/",
+  "remark": "Savannah had bought a share of the fields, not the fields. The page gives the consortium as \"Etat tchadien 30%, Pétronas 30% et Esso Tchad 40%\", and what the decree took is \"tous les actifs et les droits d’Esso Tchad\". Camer.be, 16 December 2026: the sale covered \"des participations dans les champs du bassin de Doba\". Right: March 2023, Savannah, ExxonMobil, and May for Petronas (Cleary Gottlieb: \"closed on May 22, 2023\"). Suggested wording: In March 2023 Chad nationalised the share that Savannah Energy had bought from ExxonMobil (40% according to Tchadinfos), and in May its state company completed the purchase of the share of Petronas."
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the sheet gives a position for Miandoum. That one of the fields bears this name is right: \"The other two main fields are Bolobo and Miandoum.\" (Wood Mackenzie)."
+ },
+ {
+  "n": 11,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the sheet gives a point for the fields or for the town."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/105382",
+  "remark": "\"The consortium agreed to supply the refinery with crude oil\"."
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/105382",
+  "remark": "\"a joint venture of Cliveden Petroleum Co. Ltd. (40% ownership stake), CNPC International (Chad) Co., Ltd. (50% ownership stake), and SHT (10% ownership stake)\"; the first two belong to CNPC, so 40 + 50 = 90. The page does not use the word operator; Wood Mackenzie does: \"operated by China National Petroleum Corporation (CNPC)\"."
+ },
+ {
+  "n": 14,
+  "verdict": "not on the pages",
+  "page": "https://www.bjreview.com/China_Focus/Time/201901/t20190131_800155766.html",
+  "remark": "Figure, unit and scope are right: \"is approaching 80,000 barrels of oil per day (BOPD)\". The date is not given for the rate. The end of July 2018 is in the sentence before and dates the number of fields: \"By the end of July 2018, the company had developed six oil fields in Chad.\" The rate is in the present tense, in an article of 31 January 2019. Suggested wording: approaching this rate in 2018, not an average of the year."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://www.bjreview.com/China_Focus/Time/201901/t20190131_800155766.html",
+  "remark": "\"began production there in 2011\"."
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.alwihdainfo.com/tchad-chine-les-exportations-petrolieres-bondissent-de-plus-de-350/",
+  "remark": "Page of 11 November 2026: \"la compagnie exploite notamment les gisements du bassin de Bongor\"."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/72356",
+  "remark": "\"about 20 km to the south of the small town of Bousso\". Block H: Wood Mackenzie. Not numbered on the sheet: the title of the site puts Daniela in the Bongor basin. Only Wood Mackenzie names Daniela, as one of the \"other major fields in this asset\", without a basin, and it says that Block H has \"acreage in the north and south of the country\"."
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/104629",
+  "remark": "Project 72356: \"a 311 km pipeline connecting the Rônier and Mimosa oilfields\". Project 104629: \"CNPC acquired, at the beginning of 2014, a connection to the TOTCO-COTCO Pipeline\", \"at the Kome station\". 2014 is the year of the connection; the page does not say when oil first left by it."
+ },
+ {
+  "n": 19,
+  "verdict": "not on the pages",
+  "page": "https://www.alwihdainfo.com/tchad-la-cnpcic-representee-lors-dun-panel-au-fne-2026/",
+  "remark": "Figure, unit and date are right: \"des champs pétroliers d’une capacité de production annuelle de 6 millions de tonnes\". That CNPC gives the figure is not on the page: the newspaper writes it in its own voice, in a paragraph that presents CNPC Tchad, and names no source. Suggested wording: Alwihda Info gives the oil fields of CNPC in Chad a capacity of 6 Mt a year (22 November 2026)."
+ },
+ {
+  "n": 20,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the sheet gives a position for Rônier. See 21: the point does not fit the length of the line to the refinery."
+ },
+ {
+  "n": 21,
+  "verdict": "cannot check",
+  "page": "https://china.aiddata.org/projects/72356",
+  "remark": "No page of the sheet gives a point for the field. But this one does not fit the pages: it is more than 336 km in a straight line from the refinery (point of statement 50), and the pipe between the two is shorter: \"a 311 km pipeline connecting the Rônier and Mimosa oilfields in Bongor Basin\" to the refinery (AidData), \"a 311-kilometre pipeline linking Ronier\" (Wood Mackenzie). So it is at least 25 km too far away to be the start of that line."
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-badila-and-mangara-11931302",
+  "remark": "\"The Mangara, Badila and Krim oil fields\"."
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://www.energy-pedia.com/news/chad/perenco-completes-successful-twelve-well-campaign-on-the-badila-field--chad-202154",
+  "remark": "\"PetroChad Mangara (PCM), Perenco’s wholly owned Chad subsidiary\". SHT is not called an owner on this page; Offshore Technology does so, for Badila alone: \"The field is owned by Perenco Holdings and Societe des Hydrocarbures du Tchad.\" The COTCO brochure puts SHT among the shippers of PetroChad Mangara. No page gives shares."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://www.energy-pedia.com/news/chad/perenco-completes-successful-twelve-well-campaign-on-the-badila-field--chad-202154",
+  "remark": "\"has reached over 18,000 barrels of oil per day\", page of 2 December 2025. Further down the same page writes \"approximately 18,000 bopd\"."
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-badila-and-mangara-11931302",
+  "remark": "\"The Badila field was brought onstream in 2013, followed by the remote Mangara field in 2015.\""
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://www.energy-pedia.com/news/chad/perenco-completes-successful-twelve-well-campaign-on-the-badila-field--chad-202154",
+  "remark": "Page of 2 December 2025: \"today’s combined production from both fields\"."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-badila-and-mangara-11931302",
+  "remark": "\"located in the Doba basin of southern Chad\". The page adds a third field, Krim, which \"serves as an extension\" of Mangara."
+ },
+ {
+  "n": 28,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-badila-and-mangara-11931302",
+  "remark": "\"In 2020, Glencore suspended operations on the Mangara and Badila fields\"."
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-badila-and-mangara-11931302",
+  "remark": "\"Perenco acquired these fields and successfully resumed crude exports from the fields, via the CCP, in July 2022.\""
+ },
+ {
+  "n": 30,
+  "verdict": "not on the pages",
+  "page": "https://www.geonames.org/search.html?q=Badila&country=TD",
+  "remark": "The name Bariba is on no page of the sheet, and the OpenStreetMap object is cited without an address. GeoNames has only \"Badila\", a \"Populated place\" of \"Logone Oriental\", 0.6 km from the point, and gives no other name for it. Suggested wording: The point is the village of Badila; or add the address of the OpenStreetMap object."
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.geonames.org/search.html?q=Badila&country=TD",
+  "remark": "GeoNames puts Badila at \"N 8°21′12″, E 16°17′13″\", 0.6 km from this point."
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "\"The Benoy oil development\"."
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "\"Overseas Petroleum and Investment Corporation (OPIC), a subsidiary of Taiwan's national oil company, CPC, is the operator.\" No shares on the page; the COTCO brochure names CFEC and SHT beside OPIC as shippers."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "\"Phase 2 started in 2024, increasing the processing capacity of the field complex to 20,000 b/d.\""
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "\"Production from Benoy, Mbaikoro and Mouroumar fields started in 2020\"; Benoy West followed in 2022."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "Page of 3 August 2026: it gives the starts of 2020, 2022 and 2024 and no stop. Attaqa, 10 February 2026 (listed for Badila), names OPIC among the companies that went on producing."
+ },
+ {
+  "n": 37,
+  "verdict": "not on the pages",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780",
+  "remark": "Only 'in the south-west' is missing: the page says \"in the Doba basin of southern Chad\", and GeoNames gives only the province, \"Logone Occidental\". The rest is right. One nuance: the cargo of 2020 came from three of the four fields (\"Production from Benoy, Mbaikoro and Mouroumar fields started in 2020, with the first cargo arriving in Taiwan that year.\"); Benoy West \"came on stream in 2022\". Suggested wording: Four oil fields in the south."
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://www.geonames.org/search.html?q=Benoye&country=TD",
+  "remark": "GeoNames: \"Benoy\", \"also: Bénoye\", \"Populated place\", \"pop. 17,285\", 0.3 km from the point. OpenStreetMap is not among the pages."
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://www.geonames.org/search.html?q=Benoye&country=TD",
+  "remark": "GeoNames prints \"N 8°59′00″, E 16°19′12″\", 0.3 km from this point."
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://tchadinfos.com/2025/09/22/petrole-et-electricite-ce-que-lon-sait-des-nouveaux-accords-strategiques-tchad-cnpc/",
+  "remark": "\"la qualité du brut traité\"; \"produits raffinés\"."
+ },
+ {
+  "n": 41,
+  "verdict": "ok",
+  "page": "https://www.alwihdainfo.com/la-chine-offre-plusieurs-opportunites-pour-le-developpement-de-l-afrique-a135020/",
+  "remark": "The shares are right: \"détenue à 60 %\" by CNPC \"et à 40 % par la Société des Hydrocarbures du Tchad (SHT)\". This page does not name the Société de Raffinage de N'Djamena; AidData 72356 does: \"jointly owned by CNPC International Ltd. (60% equity stake)\". On the operator a page of the site says otherwise: \"PetroChina operates the N’Djamena refinery\" (Offshore Technology, 27 July 2022)."
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/marketdata/ndjamena-refinery-chad/",
+  "remark": "\"Crude Distillation Unit (mbd): 20\", 27 July 2022. Tchadinfos prints \"20 000 barils par jour\"."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/marketdata/ndjamena-refinery-chad/",
+  "remark": "\"started operations in 2011\"."
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://tchadinfos.com/2026/12/14/raffinerie-de-djarmaya-les-machines-redemarrent-et-la-chaine-dapprovisionnement-reprend-son-rythme/",
+  "remark": "Page of 14 December 2026: \"Les installations sont de nouveau opérationnelles.\""
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/72356",
+  "remark": "\"a 311 km pipeline connecting the Rônier and Mimosa oilfields in Bongor Basin\"."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://tchadinfos.com/2025/09/22/petrole-et-electricite-ce-que-lon-sait-des-nouveaux-accords-strategiques-tchad-cnpc/",
+  "remark": "\"elle plafonne depuis des années à environ 14 000, à cause de la qualité du brut traité\": a ceiling, so 'no more than about' would be closer. Attaqa, 10 February 2026 (listed for Badila), has 8,000 barrels a day pumped to a Chinese refinery."
+ },
+ {
+  "n": 47,
+  "verdict": "differs",
+  "page": "https://tchadinfos.com/2026/11/29/raffinerie-de-djarmaya-fin-des-operations-de-maintenance-dix-jours-avant-lecheance-prevue/",
+  "remark": "The two pages cited do not agree, and the statement hides it. 29 November, from the regulator: \"toutes les unités ont redémarré et fonctionnent à plein régime\". 14 December: \"les activités reprennent progressivement\", \"avec pour objectif de retrouver pleinement ses capacités opérationnelles\". Right: works \"lancés le 15 octobre 2026\", their end announced on 29 November. No page prints the day on which the refinery itself stopped. Suggested wording: It was stopped for maintenance begun on 15 October 2026; on 29 November the regulator said that all units ran at full rate again, but a report of 14 December still describes a gradual restart."
+ },
+ {
+  "n": 48,
+  "verdict": "ok",
+  "page": "https://www.alwihdainfo.com/tchad-cnpcic-un-accord-strategique-pour-booster-les-capacites-de-raffinage/",
+  "remark": "\"un protocole d’accord majeur portant sur l’extension des capacités de raffinage du pétrole\", signed \"ce mercredi 16 décembre 2026\" by CNPCIC, the company of CNPC in Chad. No figure and no calendar."
+ },
+ {
+  "n": 49,
+  "verdict": "ok",
+  "page": "https://www.openstreetmap.org/node/1857039467",
+  "remark": "The page is an OpenStreetMap node."
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://www.openstreetmap.org/node/1857039467",
+  "remark": "The page prints \"12.4111761, 15.0931683\"; the node is part of the way \"Raffinerie de Djarmaya\"."
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+  "remark": "\"le transport du Brut\"."
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-chad-cameroon-pipeline-553141",
+  "remark": "\"The first 178 kilometres of the pipeline runs through Chad, and the remaining 903 kilometres passes through Cameroon\"."
+ },
+ {
+  "n": 53,
+  "verdict": "ok",
+  "page": "https://www.clearygottlieb.com/news-and-insights/news-listing/societe-des-hydrocarbures-du-tchad-completes-acquisition-of-petronas-assets-in-chad-and-cameroon",
+  "remark": "Right for 22 May 2023: \"a 100% interest in the Chadian pipeline company and a 53.8% interest in the Cameroonian pipeline company\". The 53.8% may be out of date: Chad \"later removed Savannah as a shareholder in the pipeline companies COTCO and TOTCO\" (World Oil, 15 December 2026, listed for Doba), and the COTCO brochure no longer lists Savannah among the shareholders. No page gives the shares since."
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+  "remark": "\"250.000 Barils/jour\". The brochure, a picture read by eye, prints \"225.000 Barils/jour\" and \"225,000 barrels/day\"; its date is only in its address."
+ },
+ {
+  "n": 55,
+  "verdict": "ok",
+  "page": "https://snh.cm/wp-content/uploads/2026/07/Snh-infos_81_planche.pdf",
+  "remark": "\"48 852 082 barrels of crude oil as at 31 December 2025\"; over 365 days that is 133.8 thousand a day. The issue prints n° 81 and no month: July 2026 is in its address."
+ },
+ {
+  "n": 56,
+  "verdict": "ok",
+  "page": "https://www.woodmac.com/reports/upstream-oil-and-gas-chad-cameroon-pipeline-553141",
+  "remark": "\"was completed in 2003\"; Tchadinfos, 28 May 2026: \"Inauguré en 2003\"."
+ },
+ {
+  "n": 57,
+  "verdict": "ok",
+  "page": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+  "remark": "\"le transport du Brut\"."
+ },
+ {
+  "n": 58,
+  "verdict": "ok",
+  "page": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+  "remark": "\"1.081 km dont 903 km en terre camerounaise\". Tchadinfos, 28 May 2026, has \"plus de 1 070 km, dont 890 km\"."
+ },
+ {
+  "n": 59,
+  "verdict": "ok",
+  "page": "https://camer.be/actualites/economie/le-tchad-condamne-a-payer-187-millions-de-dollars-a-savannah-le-cameroun-implique",
+  "remark": "Page of 16 December 2026: \"achemine le pétrole tchadien vers le terminal de Komé-Kribi 1\". No page speaks of a stop."
+ },
+ {
+  "n": 60,
+  "verdict": "differs",
+  "page": "https://tchadinfos.com/2026/05/28/pipeline-tchad-cameroun-122-milliards-fcfa-de-droits-de-transit-percus-par-le-cameroun-pour-les-4-premiers-mois-de-2026/",
+  "remark": "The pages do not agree on 'only'. Camer.be, 16 December 2026: \"la seule voie d’exportation du pétrole tchadien\". But Tchadinfos, 28 May 2026: \"la principale voie d’exportation du pétrole tchadien vers les marchés internationaux\", and Alwihda Info, 11 November 2026 (listed for Bongor): \"exportés principalement via l'oléoduc Tchad-Cameroun\". Attaqa, 10 February 2026 (listed for Badila), sides with Camer.be: all but the refinery's part is exported by this line. The lengths are right, but the 12 km under the sea are part of the 903 km, not on top of them: \"the remaining 903 kilometres passes through Cameroon, including a 12-kilometre offshore section\" (Wood Mackenzie). Suggested wording: The main way out for the oil of Chad: 1,081 km (...), of which 903 km in Cameroon, including 12 km under the sea."
+ },
+ {
+  "n": 61,
+  "verdict": "cannot check",
+  "page": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+  "remark": "How the line is drawn is on no page. The stations are right: \"3 stations de pompage dont 1 en terre Tchadienne 2 en terre Camerounaise (à Dompta et à Belabo)\"; the one in Chad is at Komé, whose field has a \"pumping station\" (Wood Mackenzie, Doba). MarineLink prints the terminal at \"Latitude: 2.922543\", \"Longitude: 9.801545\"; the sheet does not give the points of the line, so they cannot be compared."
+ },
+ {
+  "n": 62,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A line drawn by hand; no page gives its route."
+ }
+]

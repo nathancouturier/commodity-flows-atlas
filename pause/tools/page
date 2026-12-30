@@ -1,0 +1,2 @@
+#!/bin/bash
+exec /home/user/commodity-flows-atlas/.venv/bin/python /tmp/claude-0/s/448338169709/scratchpad/tools/page.py "$@"

@@ -1,0 +1,383 @@
+[
+ {
+  "q": "JAM-1",
+  "answer": "The Government of Jamaica holds 45 per cent, managed by Clarendon Alumina Production Limited, and Century Alumina Company (the name as the page prints it) holds a controlling 55 per cent; they own Jamalco jointly. The page does not say who operates it. It speaks of the position in a news release of the Office of the Prime Minister issued on Monday (2 November 2026, counting from the date of the page), when the Government was looking to sell its 45 per cent: a mandate to prepare the sale, with no buyer and no closed deal.",
+  "quote": "THE Government is looking to divest its 45 per cent stake in Jamalco, the bauxite mining and alumina operation it owns jointly with Century Alumina Company, which has a controlling 55 per cent stake.",
+  "pageDate": "2026-11-03",
+  "remark": "The sale is only planned: the minister must first bring a transaction strategy to Cabinet, and a sale to the existing partner is to be compared with a competitive sale. The 45 per cent still stands on the date of the page."
+ },
+ {
+  "q": "JAM-2",
+  "answer": "Jamalco as a whole has an alumina production capacity of approximately 1.4 million tonnes; the sentence does not print \"per year\". Century's 55% share of that capacity is approximately 770,000 tpy (tonnes per year). Both stand in the report for the fiscal year ended December 31, 2025, and the page does not say whether the capacity is installed, designed or planned. The page also gives the refinery's annual capacity at its start in 1972, 0.5mdmt (millions of dry metric tonnes), and the capacity of the aerial ropeway that brings ore to St. Jago, up to 1,000 tonnes of bauxite per hour.",
+  "value": 1.4,
+  "unit": "million tonnes",
+  "year": 2025,
+  "of": "alumina production capacity of Jamalco, whole refinery (100%)",
+  "quote": "Jamalco has alumina production capacity of approximately 1.4 million tonnes, and produced approximately 1.0 million tonnes of alumina in 2025 and approximately 1.1 million tonnes of alumina in 2024.",
+  "pageDate": "2026-03-03",
+  "remark": "Rounded, marked \"approximately\". The 770,000 is Century's share alone, and the same page prints the same number, 770,000, for the yearly primary aluminum capacity of Century's three smelters. The text does not use the name Halse Hall; only the map printed as an image on page 27 does."
+ },
+ {
+  "q": "JAM-3",
+  "answer": "Jamalco produced approximately 1.0 million tonnes of alumina in the full year 2025 and approximately 1.1 million tonnes of alumina in the full year 2024 (whole refinery). Approximately 320,000 tonnes, or 31% of its alumina production of 2025, was sold to Century's aluminum smelters. For 2023 the page gives only a loss of production of approximately 84,000 tonnes after damage to the power generation unit. It gives no tonnage of bauxite mined.",
+  "value": 1.0,
+  "unit": "million tonnes",
+  "year": 2025,
+  "of": "alumina produced by Jamalco, full year, whole refinery (100%)",
+  "quote": "Jamalco has alumina production capacity of approximately 1.4 million tonnes, and produced approximately 1.0 million tonnes of alumina in 2025 and approximately 1.1 million tonnes of alumina in 2024.",
+  "pageDate": "2026-03-03",
+  "remark": "Rounded to one decimal and marked \"approximately\". By my own count, 320,000 tonnes at 31% would make about 1.03 million tonnes for 2025."
+ },
+ {
+  "q": "JAM-4",
+  "answer": "The alumina refinery in Clarendon commenced operations in 1972. Bauxite mining and exporting on the same property had begun in 1963, and Jamalco was formed in 1988, when the Government of Jamaica acquired a 50% interest.",
+  "year": 1972,
+  "of": "alumina refinery in Clarendon, commenced operations",
+  "quote": "The Company also built an alumina refinery in Clarendon that commenced operations in 1972 at an annual capacity of 0.5mdmt drawing on bauxites from the Mocho Mountain region upper Clarendon.",
+  "pageDate": "2026-03-03",
+  "remark": "Three dates to keep apart: 1963 is the mine, 1972 the refinery, 1988 the joint venture. The page also says that operations were curtailed in the second half of 2021 after a facility fire and restarted in the second half of 2022."
+ },
+ {
+  "q": "JAM-5",
+  "answer": "The page places Jamalco's refinery at 17°54’N and 77°14’30’’W, in Clarendon. The other points it gives are for other things: the dedicated port at Rocky Point at 17°49’N and 77°10’W, the center of the mining lease SML 130 at 18°02’N and 77°25’W, the center of the mining lease SML 169 at 18°10’24’’N and 77°33’15’’W, and the center of the exploration license SEPL 580 at approximately 18°04’N and 77°25’W.",
+  "quote": "Jamalco’s refinery is located at 17°54’N and 77°14’30’’W and the dedicated port is located at Rocky Point on Jamaica’s south coast at 17°49’N and 77°10’W approximately 8.7mi to the southeast of the refinery.",
+  "pageDate": "2026-03-03",
+  "remark": "The name Halse Hall is not in the text, only in the title block of the map printed as an image on page 27 (Clarendon Alumina Works, Halse Hall, Clarendon). The point of SEPL 580 does not fit the rest of the page: the text puts it on the same longitude as SML 130, but says that it lies in St. Catherine Parish in the southeastern region, and the map on page 27 draws it about 35 km east of SML 130."
+ },
+ {
+  "q": "JAM-6",
+  "answer": "The alumina goes from the refinery by rail to the Rocky Point Port on the southern coast, a distance of 18.0 km, and is shipped from there. The page places this dedicated port at Rocky Point on the south coast of Jamaica at 17°49’N and 77°10’W, approximately 8.7mi to the southeast of the refinery. When Hurricane Beryl damaged a portion of the alumina conveyor of the port facility in early July 2024, Jamalco secured alternative port arrangements while the repairs were ongoing.",
+  "quote": "Alumina is transported from the refinery by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km.",
+  "pageDate": "2026-03-03",
+  "remark": "Two distances for the same trip: 18.0 km by rail and approximately 8.7mi (about 14 km) as printed with the coordinates. By my own count the two printed points are about 12 km apart, as they are given to the minute or half minute only."
+ },
+ {
+  "q": "JAM-7",
+  "answer": "The bauxite comes from Jamalco's own mining leases, SML 130 and SML 169, in the parishes of Clarendon and Manchester: it goes to the central stockpile at St. Jago by private haul roads and an aerial ropeway, then to the refinery by a dedicated 18.0 km rail system. During 2025, 10% of the bauxite mined was from SML 169. The alumina goes to Century: it owns 55% of the output directly and purchases the remaining 45% from the Government of Jamaica, then uses it or sells it. In 2025 approximately 320,000 tonnes, or 31% of the production, was sold to its own aluminum smelters, and the refinery supplies a substantial amount of the alumina used at Grundartangi, Iceland.",
+  "quote": "The Company obtains direct ownership of our 55% share of Jamalco’s outputs and purchases the remaining 45% of the output from the Government of Jamaica.",
+  "pageDate": "2026-03-03",
+  "remark": "The buyers of the other 69% of the 2025 production are not named as such. The page says that Century sells certain amounts of alumina to Glencore ($206.6 million in 2025), but not that this alumina is from Jamalco."
+ },
+ {
+  "q": "JAM-8",
+  "answer": "The page gives no dated state for Rocky Point under its name. It describes the port as in use (\"Alumina is transported from the refinery by the rail line to the Rocky Point Port\"), and tells of a past disruption: in early July 2024 Hurricane Beryl damaged a portion of the alumina conveyor at the port facility, and alternative port arrangements served \"while the repairs to the conveyor were ongoing\". It does not say when the repairs ended. On Hurricane Melissa it reports no material damage to Jamalco's operations, only delays in restoring Jamalco to full production.",
+  "quote": "We suffered a disruption in our shipments of alumina as the port facility was impacted by the natural disaster, where a portion of the alumina conveyor was damaged.",
+  "pageDate": "2026-03-03",
+  "remark": "The damage is of July 2024 and is told in the past tense in a report on the year ended December 31, 2025, dated March 3, 2026. It is not the state of the port on the date of the report."
+ },
+ {
+  "q": "JAM-9",
+  "answer": "The page places Jamalco's dedicated port at Rocky Point, on the south coast of Jamaica, at 17°49’N and 77°10’W, approximately 8.7mi to the southeast of the refinery (18.0 km by the rail line).",
+  "quote": "the dedicated port is located at Rocky Point on Jamaica’s south coast at 17°49’N and 77°10’W approximately 8.7mi to the southeast of the refinery.",
+  "pageDate": "2026-03-03",
+  "remark": "Printed to the whole minute, so it can be off by about 1 km. The first point of the same sentence, 17°54’N and 77°14’30’’W, is the refinery and not the port."
+ },
+ {
+  "q": "JAM-10",
+  "answer": "On the call of November 5, 2026, Century speaks of Jamalco as at work, with a problem of ore quality not yet solved: the team \"continues to work through the bauxite quality issue we first discussed in May\", and the revised mine plan is being implemented but \"will take a few quarters to implement\". A new power generation turbine, TG4, came online in August and is producing well. The page gives no output for Jamalco and does not call it running, stopped or reduced.",
+  "quote": "At Jamalco, the team continues to work through the bauxite quality issue we first discussed in May. The revised mine plan is being implemented, and we are making progress",
+  "pageDate": "2026-11-05",
+  "remark": "The same call says that the third quarter of 2026 saw \"the return to full capacity across our assets for the first time in over a decade\". That sentence covers all of Century's sites, does not name Jamalco and sits badly with the bauxite quality issue there. The page does not mention Hurricane Melissa."
+ },
+ {
+  "q": "JAM-11",
+  "answer": "Rusal (UC Rusal) has owned all of Windalco since 2014, and Windalco runs the Ewarton alumina refinery in St Catherine, according to this page of 25 September 2026. The last 7 per cent came from the Government of Jamaica in 2014, for US$11 million. The page also reports that Rusal has started looking for buyers for Windalco, with no sale agreed.",
+  "quote": "Rusal has owned all of Windalco since 2014, when the Government of Jamaica sold its remaining 7 per cent stake to the company for US$11 million",
+  "pageDate": "2026-09-25",
+  "remark": "The search for buyers is a report by Bloomberg from unnamed people; the plans are at an early stage and a sale may not happen, so the owner is still Rusal on the date of the page."
+ },
+ {
+  "q": "JAM-12",
+  "answer": "Windalco produced 396,000 tonnes of alumina and 1.565 million tonnes of bauxite in the full year 2025, according to Rusal's annual report as cited by the page.",
+  "value": 396000,
+  "unit": "tonnes",
+  "year": 2025,
+  "of": "alumina produced by Windalco, full year (bauxite: 1.565 million tonnes)",
+  "quote": "It produced 1.565 million tonnes of bauxite and 396,000 tonnes of alumina in 2025, according to Rusal’s annual report.",
+  "pageDate": "2026-09-25",
+  "remark": "Printed for Windalco as a company; Ewarton is the only refinery that the page names for it. Two neighbouring figures are something else: 6.858 million tonnes is the alumina of all of Rusal, and 1.42 million tonnes the alumina exports of Jamaica."
+ },
+ {
+  "q": "JAM-13",
+  "answer": "The page speaks of the refinery as working, with repairs still going on: Windalco \"runs the Ewarton alumina refinery\", and \"repairs continue at both Jamalco and Windalco\" after Hurricane Melissa of October 2025. It speaks of 25 September 2026, the date of the page. It does not say at what rate the refinery runs, nor whether it was stopped.",
+  "quote": "Alumina production fell 30.3 per cent in the first quarter of 2026, and repairs continue at both Jamalco and Windalco.",
+  "pageDate": "2026-09-25",
+  "remark": "The fall of 30.3 per cent is that of the alumina production of Jamaica's industry as a whole, not of Ewarton. The page does not say which part of Windalco is under repair."
+ },
+ {
+  "q": "JAM-14",
+  "answer": "UC Rusal has started looking for buyers for its Windalco alumina complex in Jamaica, together with its bauxite operations in Guyana, as reported by Bloomberg News from people familiar with the matter. The plans are at an early stage and a sale may not happen. The page gives no buyer, no price and no date; Rusal declined to comment, and the paper was still waiting for answers from Rusal and from Mining Minister Floyd Green.",
+  "quote": "The sources told Bloomberg the plans remain at an early stage and a sale may not happen. Rusal declined to comment to Bloomberg on any potential sale.",
+  "pageDate": "2026-09-25",
+  "remark": "A press report from unnamed sources, not an announcement of the company. The sale of 2014 on the same page is another matter: the Government of Jamaica then sold its last 7 per cent to Rusal."
+ },
+ {
+  "q": "JAM-15",
+  "answer": "The page says that Windalco runs bauxite mines along with the Ewarton refinery and produced 1.565 million tonnes of bauxite in the full year 2025, according to Rusal's annual report. It does not name the mines or say where they are, and it does not say in so many words that their ore feeds Ewarton.",
+  "value": 1.565,
+  "unit": "million tonnes",
+  "year": 2025,
+  "of": "bauxite produced by Windalco, full year",
+  "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal. It produced 1.565 million tonnes of bauxite and 396,000 tonnes of alumina in 2025",
+  "pageDate": "2026-09-25",
+  "remark": "The page does not say whether the tonnage is wet or dry."
+ },
+ {
+  "q": "JAM-16",
+  "answer": "The Chinese state-owned Jiuquan Iron and Steel Company, or JISCO, owns the Alpart refinery in St Elizabeth, according to this page of 25 September 2026. The page prints no share and names no operator; it says that the refinery has been closed since 2019.",
+  "quote": "China’s state-owned Jiuquan Iron and Steel Company, or JISCO, owns the Alpart refinery in St Elizabeth, which has been closed since 2019.",
+  "pageDate": "2026-09-25",
+  "remark": "The page does not use the name Nain."
+ },
+ {
+  "q": "JAM-17",
+  "answer": "The page speaks of the mine as working, in the present tense: Discovery Bauxite \"mines ore in St Ann and ships it to Atlantic Alumina’s refinery in Gramercy, Louisiana\". It gives no date of its own for this, so it stands as of the page, 25 September 2026. It reports no stop, no cut and no damage there.",
+  "quote": "Discovery Bauxite mines ore in St Ann and ships it to Atlantic Alumina’s refinery in Gramercy, Louisiana.",
+  "pageDate": "2026-09-25",
+  "remark": "The page names the company, Discovery Bauxite, and the parish, St Ann, but not Discovery Bay. The word \"running\" is not used, and no rate or tonnage is given for the mine."
+ },
+ {
+  "q": "JAM-18",
+  "answer": "the page does not say"
+ },
+ {
+  "q": "JAM-19",
+  "answer": "Windalco runs the Port Esquivel shipping terminal, and Rusal has owned all of Windalco since 2014, according to this page of 25 September 2026.",
+  "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal.",
+  "pageDate": "2026-09-25",
+  "remark": "The page says that Windalco runs the terminal, not in so many words that it owns it; \"all\" is Rusal's share in Windalco. Rusal is reported to be looking for buyers for Windalco, with no sale agreed."
+ },
+ {
+  "q": "JAM-20",
+  "answer": "The Ewarton alumina refinery started production in 1959.",
+  "year": 1959,
+  "of": "start of production of the refinery",
+  "quote": "The refinery started production in 1959.",
+  "pageDate": "2025-12-08",
+  "remark": "From the public summary of a report for sale, dated 08 December 2025."
+ },
+ {
+  "q": "JAM-21",
+  "answer": "The page gives a planned capacity only: JISCO's redevelopment programme is designed to return the whole refinery to approximately two million tonnes of alumina annually, in two equal tranches over a two-year period. The facility was mothballed on the date of the page (8 July 2026), and the page gives no installed capacity for that day.",
+  "value": 2,
+  "unit": "million tonnes of alumina annually",
+  "of": "production capacity that the redevelopment programme is designed to return the refinery to, both phases together",
+  "quote": "JISCO’s redevelopment programme is designed to return the refinery to a production capacity of approximately two million tonnes of alumina annually, implemented in two equal tranches over a two-year period.",
+  "pageDate": "2026-07-08",
+  "remark": "A target, not a working capacity, and its date is not firm: the headline says that the programme is to be officially launched by June 2027, while the text says that operations are to resume within the next 20 months. The page also says \"Five years after its closure\" but dates the suspension to 2019."
+ },
+ {
+  "q": "JAM-22",
+  "answer": "Alpart is stopped: on 11 September 2026 the page says that it has been out of production since 2019. Plans are under way to rehabilitate the refinery, but it is not yet contributing to the export output of the country.",
+  "quote": "The sector also continues to operate without Alpart, which has been out of production since 2019. Plans are under way to rehabilitate the St Elizabeth refinery, but it is not yet contributing to current export output.",
+  "pageDate": "2026-09-11",
+  "remark": "The page does not use the name Nain. It gives no date for a restart."
+ },
+ {
+  "q": "JAM-23",
+  "answer": "Mining Minister Floyd Green says that significant damage was done to the Port Kaiser facility, the page tying it to Hurricane Melissa of October 28, 2025. For this reason the Alpart team said in December that it had to delay the reopening, and its owners asked for the development plan to be recrafted, to take in the costs to fix Port Kaiser and more resilience after two hurricanes in a row. On the Thursday before the page (14 May 2026, counting from its date) the minister said that the reopening was no longer being delayed and that the Government means to make it possible in 2026.",
+  "quote": "The team from Alpart came to us in December to say that they had to delay because there was significant damage done to the Port Kaiser facility",
+  "pageDate": "2026-05-16",
+  "remark": "The page gives no cost, no list of the damage and no new date for the reopening. The plant had been shuttered since 2019, so the storm delayed a restart and did not stop a running plant."
+ },
+ {
+  "q": "JAM-24",
+  "answer": "The publication does not use the name Discovery Bay. Its only bauxite column is headed PORT RHOADES: 2,021,829 M/T for the full year 2024, after 2,353,071 in 2023, 2,966,066 in 2022, 3,135,587 in 2021 and 3,732,480 in 2020, and 209,465 M/T for January 2025 alone.",
+  "value": 2021829,
+  "unit": "M/T",
+  "year": 2024,
+  "of": "bauxite, column PORT RHOADES of Table 6 : 1 (key exported / imported commodities by facility), total of the twelve months",
+  "quote": "Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888 47,871 641,459 46 600",
+  "pageDate": "2025-01",
+  "remark": "In the row quoted, 3,639,214 is bauxite and alumina together and the second figure, 2,021,829, is the bauxite. The last row of the table is January 2025 only, though it is labelled Total. The table names the port, not the mine or the shipper, and does not say whether the ore is wet or dry; its title covers exported and imported commodities, and the bauxite column itself is not marked as exported. The issue is that of January 2025; the address of the file carries April 2025."
+ },
+ {
+  "q": "JAM-25",
+  "answer": "The publication gives bauxite at Port Rhoades: 2,021,829 M/T for the full year 2024 (2,353,071 in 2023, 2,966,066 in 2022, 3,135,587 in 2021 and 3,732,480 in 2020), and 209,465 M/T for January 2025 alone. It names no other cargo for this port, and counts 51 vessel visits there in 2024.",
+  "value": 2021829,
+  "unit": "M/T",
+  "year": 2024,
+  "of": "bauxite, column PORT RHOADES of Table 6 : 1 (key exported / imported commodities by facility), total of the twelve months",
+  "quote": "Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888 47,871 641,459 46 600",
+  "pageDate": "2025-01",
+  "remark": "The title of the table covers exported and imported commodities, and the bauxite column itself is not marked as exported; Table 6, with 3,783,660 tonnes loaded at the other outports in 2024 for 3,639,214 of bauxite and alumina here, fits cargo loaded for export. The 2025 figure is one month. The publication does not say where Port Rhoades is."
+ },
+ {
+  "q": "JAM-26",
+  "answer": "The publication gives alumina at Rocky Point: 1,012,027 M/T for the full year 2024 (876,797 in 2023, 239,422 in 2022, 675,247 in 2021 and 1,088,410 in 2020), and 79,329 M/T for January 2025 alone.",
+  "value": 1012027,
+  "unit": "M/T",
+  "year": 2024,
+  "of": "alumina, column ROCKY POINT of Table 6 : 1 (key exported / imported commodities by facility), total of the twelve months",
+  "quote": "Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888 47,871 641,459 46 600",
+  "pageDate": "2025-01",
+  "remark": "In the same row 1,617,385 is the alumina of all ports and 605,358 that of Port Esquivel. The 2025 figure is one month. The table names the port, not the refinery or the shipper; its title covers exported and imported commodities, and the alumina columns themselves are not marked as exported."
+ },
+ {
+  "q": "JAM-27",
+  "answer": "The publication gives alumina at Port Esquivel: 605,358 M/T for the full year 2024 (481,338 in 2023, 359,253 in 2022, 334,503 in 2021 and 505,495 in 2020), and 36,446 M/T for January 2025 alone.",
+  "value": 605358,
+  "unit": "M/T",
+  "year": 2024,
+  "of": "alumina, column PORT ESQUIVEL of Table 6 : 1 (key exported / imported commodities by facility), total of the twelve months",
+  "quote": "Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888 47,871 641,459 46 600",
+  "pageDate": "2025-01",
+  "remark": "In the same row 1,617,385 is the alumina of all ports and 1,012,027 that of Rocky Point. The 2025 figure is one month. The table names the port, not the refinery or the shipper, so it does not say whose alumina this is; its title covers exported and imported commodities, and the alumina columns themselves are not marked as exported."
+ },
+ {
+  "q": "JAM-28",
+  "answer": "For the full year 2024 the publication gives, for the port of Kingston and in metric tonnes: transshipment cargo (9,307,219 discharged, 8,234,963 loaded) and domestic cargo (5,292,863 discharged, 637,477 loaded). Part of the domestic cargo is that of the Kingston Sufferance Wharves: liquid bulk (1,375,631 discharged, 12,671 loaded) and dry bulk (493,057 discharged, 256,837 loaded). It also counts motor units at KWL (47,871 imported, 46 exported). For the facility headed PETROJAM it gives imported crude oil, 507,896 M/T in 2024 (556,173 in 2023, 92,241 in January 2025), and other imported petroleum products, 642,888 M/T in 2024 (713,239 in 2023, 51,974 in January 2025).",
+  "value": 507896,
+  "unit": "M/T",
+  "year": 2024,
+  "of": "imported crude oil, column PETROJAM of Table 6 : 1, total of the twelve months (one of several cargoes, see the answer)",
+  "quote": "Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888 47,871 641,459 46 600",
+  "pageDate": "2025-01",
+  "remark": "The table names the facility Petrojam and does not say that it is in Kingston. The dry bulk is not split by product. For the domestic cargo loaded in 2024 the publication prints two figures: 637,477 in Tables 4.1 and 5, 604,919 in Table 4."
+ },
+ {
+  "q": "JAM-29",
+  "answer": "The publication prints no single total for the port of Kingston. For the full year 2024, in metric tonnes, it gives 17,542,182 of transshipment cargo (9,307,219 discharged, 8,234,963 loaded) and, for domestic cargo, 5,897,782 in Table 4 but 5,930,340 in Tables 4.1 and 5; by my own count the two parts make 23,439,964 or 23,472,522. For 2023 it gives 16,417,426 of transshipment cargo and 6,234,483 of domestic cargo, and for January 2025 alone 1,536,314 and 531,247.",
+  "value": 17542182,
+  "unit": "metric tonnes",
+  "year": 2024,
+  "of": "transshipment cargo, Port of Kingston, discharged plus loaded; the domestic cargo comes on top",
+  "quote": "Total 29,420,383 16,795,212 12,625,171 17,542,182 9,307,219 8,234,963 5,897,782 5,292,863 604,919 5,980,419 2,195,130 3,785,289",
+  "pageDate": "2025-01",
+  "remark": "29,420,383 is the grand total of all the ports of Jamaica, not Kingston. The two figures for domestic cargo part in June 2024: Table 4 prints 10,214 loaded, which is the figure of the Kingston Sufferance Wharves alone, where Tables 4.1 and 5 print 42,772. Table 3 counts the domestic cargo of the two public wharves in another unit, 6,569,909 wharf tons in 2024. The January 2025 figures of Kingston Wharves are based on averages."
+ },
+ {
+  "q": "JAM-30",
+  "answer": "Discovery Bay is the only mine that exports bauxite in Jamaica; it supplies its company's Gramercy refinery in the US, and third parties. The page adds that it is the largest bauxite mine in Jamaica by production.",
+  "quote": "Discovery Bay is the only mine that exports bauxite in Jamaica; supplying the company's Gramercy refinery in the US and to third-parties.",
+  "pageDate": "2026-01-15",
+  "remark": "From the public summary of a report for sale, dated 15 January 2026. The summary does not name the company or the third parties, and gives no tonnage."
+ },
+ {
+  "q": "JAM-31",
+  "answer": "The page gives figures for the whole country and does not name Discovery Bay: in July to September 2026, against the same quarter of 2025, crude bauxite production fell by 37.6% and alumina production by 24.5%. The average capacity utilization rate was 20.8% for bauxite, down 12.5 percentage points, and 28.6% for alumina, down 9.2 percentage points. The page gives no tonnage, and puts the lower output down to the lingering effects of Hurricane Melissa.",
+  "value": 37.6,
+  "unit": "% (fall)",
+  "year": 2026,
+  "of": "crude bauxite production of Jamaica, July to September 2026 against the corresponding quarter of 2025 (alumina: 24.5%)",
+  "quote": "Alumina production fell by 24.5%, reflecting a fall in the alumina capacity utilization rate to 28.6%, down 9.2 percentage points, compared with the corresponding quarter of 2025. Crude Bauxite production also decreased, with output down 37.6%.",
+  "pageDate": "2026-11-24",
+  "remark": "Preliminary estimates for one quarter and for the country, not for the mine. For October 2026 the page adds that alumina production increased by 4.9% while crude bauxite production declined."
+ },
+ {
+  "q": "JAM-32",
+  "answer": "The page says that the refinery was closed for twenty-five days during the quarter July to September 2026, which lowered the refinery service factor by 18.9 percentage points to 73.6%. Production of all the petroleum products surveyed fell against the same quarter of 2025: Automotive Diesel Oil by 70.3%, LPG by 60.8%, Turbo Fuel by 46.0% and Gasoline by 28.6%. The page gives neither the dates of the closure nor its cause.",
+  "value": 25,
+  "unit": "days",
+  "year": 2026,
+  "of": "closure of the refinery during the quarter July to September 2026 (printed \"twenty-five days\")",
+  "quote": "The refinery service factor declined by 18.9 percentage points to 73.6% due to the closure of the refinery for twenty-five days during the quarter.",
+  "pageDate": "2026-11-24",
+  "remark": "The page says \"the refinery\" and names neither Petrojam nor Kingston for it. Preliminary estimates."
+ },
+ {
+  "q": "JAM-33",
+  "answer": "Jamaica Bauxite Mining Limited (JBM) owns two ports, including one in Discovery Bay, St Ann, according to this page of 4 April 2025, which has it from its managing director, Donna Marie Howe. The page prints no share, does not say who owns JBM and does not say who operates the port.",
+  "quote": "JBM owns two ports, including one in Discovery Bay, St Ann.",
+  "pageDate": "2025-04-04",
+  "remark": "The page does not use the name Port Rhoades. It calls Discovery Bauxite JBM's \"partner in the US\", without saying that it runs the port."
+ },
+ {
+  "q": "JAM-34",
+  "answer": "The page names one cargo for the port in Discovery Bay: raw bauxite for export, with many customers in the US and the refinery in Louisiana as a destination. It gives no tonnage and no year, and names no cargo unloaded there.",
+  "quote": "We do the largest export of raw bauxite through our Discovery Bay port. A lot of our customers are in the US",
+  "pageDate": "2025-04-04",
+  "remark": "The sugar and limestone on the same page go through another port, Reynold’s Pier in Ocho Rios."
+ },
+ {
+  "q": "JAM-35",
+  "answer": "The page names one cargo loaded at Rocky Point, alumina, in the caption of its photo. It gives no tonnage for the port and names no cargo unloaded.",
+  "quote": "Alumina loading on the restored conveyor at Jamalco port, Rocky Point, Clarendon.",
+  "pageDate": "2024-09-20",
+  "remark": "The 1.2 million tonnes of alumina on the page is the full annual capacity that Jamalco's operations were on a path to hit, not a throughput of the port."
+ },
+ {
+  "q": "JAM-36",
+  "answer": "Hurricane Beryl, which passed offshore Jamaica on July 3, damaged the conveyor system at the Rocky Point port; Jamalco declared a force majeure and switched to other port arrangements, meeting its commitments only in part. The repairs cost about US$10 million, reinstated a 2,000-foot conveyor belt and were wrapped up in two months. The page of 20 September 2024 says that the port has reopened and that normal shipments are restored, without giving the day of the reopening.",
+  "quote": "Bauxite-alumina producer Jamalco has reopened its Rocky Point port following repairs, restoring normal shipments in the process.",
+  "pageDate": "2024-09-20",
+  "remark": "The year of the storm is that of the page, which prints only July 3. Further upgrades, to raise the conveyor belt above future hurricane waves, were still to come."
+ },
+ {
+  "q": "JAM-37",
+  "answer": "The page gives the export of alumina as the main business of Port Esquivel, and names animal feed for Jamaica Broilers (Hi-Pro), molasses for Caribbean Molasses, bunkers for West Indies Petroleum and heavy equipment, which is discharged there because it cannot go over certain bridges. It gives no tonnage and no year by cargo, only a traffic of about 16 vessels per month.",
+  "quote": "In addition to its main business, which is the export of alumina, Port Esquivel also handles animal feed for Jamaica Broilers (Hi-Pro); molasses for Caribbean Molasses; bunkers for West Indies Petroleum",
+  "pageDate": "2020-10-20",
+  "remark": "A page of 20 October 2020, so the cargoes and the traffic are of that time. For the feed, the molasses and the bunkers it does not say whether they are loaded or unloaded. The fuel oil, diesel oil and caustic soda on the page belong to Port Kaiser."
+ },
+ {
+  "q": "JAM-38",
+  "answer": "The page calls Petrojam a State-owned refinery and the sole oil refinery of the country, as of 20 September 2026. It prints no share, does not name the body that holds it, and names no operator other than Petrojam itself.",
+  "quote": "the State-owned refinery does not expect any interruption in Jamaica’s fuel supply in the foreseeable future.",
+  "pageDate": "2026-09-20",
+  "remark": "The page does not say where the refinery is."
+ },
+ {
+  "q": "JAM-39",
+  "answer": "The page does not state the condition of the refinery in so many words, but speaks of it as at work: it \"purchases crude oil on the international market for its refining operation\", and it \"has already secured crude oil for several months of production\". The statement is of Friday (18 September 2026, counting from the date of the page, 20 September 2026). The page mentions no stop, no cut and no restart.",
+  "quote": "The company said it has already secured crude oil for several months of production and has long-term supply agreements in place for refined petroleum products.",
+  "pageDate": "2026-09-20",
+  "remark": "Indirect evidence only: the page is about fuel supply and prices, and does not say that all units of the refinery were running."
+ },
+ {
+  "q": "JAM-40",
+  "answer": "The page gives 36,000 barrels per day for the whole hydroskimming refinery, as of 31 May 2024. It does not say whether this is installed or design capacity, nor whether it counts crude oil or products. Apart from this it gives an average rate of production of 28,000 to 30,000 barrels of petroleum products per day, taken from Petrojam's website, which is output and not capacity.",
+  "value": 36000,
+  "unit": "barrel-per-day",
+  "year": 2024,
+  "of": "Petrojam's hydroskimming refinery, whole plant",
+  "quote": "The 36,000 barrel-per-day hydroskimming refinery produces a variety of petroleum products",
+  "pageDate": "2024-05-31",
+  "remark": "The power facility in the headline is a substation of the plant, and the page gives no capacity for it."
+ },
+ {
+  "q": "JAM-41",
+  "answer": "The refinery was established by Esso in 1964, and the Government of Jamaica acquired it in 1982.",
+  "year": 1964,
+  "of": "establishment of the refinery by Esso",
+  "quote": "The electrical infrastructure to be replaced has been in place since the establishment of the refinery by Esso in 1964.",
+  "pageDate": "2024-05-31",
+  "remark": "The page says \"establishment\", not first production."
+ },
+ {
+  "q": "JAM-42",
+  "answer": "The page gives 35,000 barrels per day (b/d) for the whole plant in Kingston at Marcus Garvey Drive, as of 28 September 2024. It does not say whether this is installed or design capacity, nor whether it counts crude oil or products. It gives no new capacity: the planned US$22.54 million is for storage tanks, pipelines, electrical infrastructure and other capital maintenance.",
+  "value": 35000,
+  "unit": "barrels per day (b/d)",
+  "year": 2024,
+  "of": "Petrojam's plant in Kingston, whole refinery",
+  "quote": "to upgrade the terminal at the company’s 35,000 barrels per day (b/d) plant in Kingston at Marcus Garvey Drive.",
+  "pageDate": "2024-09-28",
+  "remark": "The address of the page says expansion, but the text speaks of an upgrade of the terminal and announces no rise in capacity. The page was changed on 30 June 2026 according to its own data, but still speaks of 2024."
+ },
+ {
+  "q": "JAM-43",
+  "answer": "Petrojam sold abroad approximately 4.5 million barrels of petroleum products in 2024, which earned over US$500 million, according to Energy Minister Daryl Vaz in the House of Representatives. They are part of the 11.1 million barrels that Petrojam supplied that year to local and export markets together.",
+  "value": 4.5,
+  "unit": "million barrels",
+  "year": 2024,
+  "of": "petroleum products exported by Petrojam",
+  "quote": "Jamaica earned over US$500 million from the sale of 4.5 million barrels of petroleum products by Petrojam in 2024.",
+  "pageDate": "2025-05-25",
+  "remark": "Rounded, \"approximately\" in the words of the minister. The volume supplied comes from refining and from finished products imported, so the exports are not all output of the refinery. The minister is quoted with \"From 2024\", the paper writes \"in 2024\"."
+ },
+ {
+  "q": "JAM-44",
+  "answer": "A fire broke out on Thursday night (27 August 2026, counting from the date of the page) at the Petrojam refinery on Marcus Garvey Drive in Kingston and was extinguished shortly after, with no injuries. It was confined to a section of the refinery and came from what Petrojam described as an operational incident. Some operational units, which the page does not name, stayed shut down as a precaution; the general manager said that the refinery continued to operate and that daily supplies went on as normal from the Kingston and Montego Bay loading racks.",
+  "quote": "Petrojam is conducting an initial assessment of the damage as part of a wider investigation into the incident. Some operational units remain shut down as a precaution.",
+  "pageDate": "2026-08-28",
+  "remark": "The state of the morning after the fire, 28 August 2026 (the address of the page carries 29 August). No size of the units shut and no date for their restart."
+ },
+ {
+  "q": "JAM-45",
+  "answer": "The page speaks of the terminal of Kingston Wharves as working normally, with a backlog in its warehouses: the handling of full container loads, lumber, steel and motor vehicles keeps its \"regular turnover time\", and the congestion \"is in the warehouse operation\", because importers do not collect personal goods promptly. It speaks of early February 2026 (page of 4 February 2026).",
+  "quote": "Uncollected personal items in bonded warehouses are creating backlogs, though commercial operations continue at normal pace, executives said.",
+  "pageDate": "2026-02-04",
+  "remark": "The page covers one operator in Kingston, Kingston Wharves, and Cargo Handlers in Montego Bay, not the whole port of Kingston. It gives no cargo figure and does not mention hurricane damage."
+ }
+]

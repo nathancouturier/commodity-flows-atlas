@@ -1,0 +1,67 @@
+[
+ {
+  "q": "SEN-U-1",
+  "answer": "One row, under 'Phosphate, Phosphate rock': company 'do.', which repeats Industries Chimiques du Sénégal Group [Indian Farmers Fertiliser Cooperative Ltd. (IFFCO), 85%; Government of Senegal, 15%], printed two rows higher; facility Taiba Mine; location 'do.' (Thies Region); capacity 2,000,000, with no mark; unit t. The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": "2,000,000",
+  "unit": "t",
+  "year": 2024,
+  "of": "Phosphate rock",
+  "quote": "Phosphate rock | do. | Taiba Mine | do. | 2,000,000 | t / Industries Chimiques du Sénégal Group [Indian Farmers Fertiliser Cooperative Ltd. (IFFCO), 85%; Government of Senegal, 15%] | Darou I plant | Thies Region",
+  "pageDate": "2026-08",
+  "remark": "No e and no C: neither estimated nor shared. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook). The owners may be out of date: the reference list of the chapter cites an article of March 13, 2026, titled 'Senegal to take back assets of phosphate giant ICS'."
+ },
+ {
+  "q": "SEN-U-2",
+  "answer": "Both plants are listed under 'Phosphate, Compounds, phosphoric acid, P2O5 content', one row each: (1) Darou I plant: Industries Chimiques du Sénégal Group [Indian Farmers Fertiliser Cooperative Ltd. (IFFCO), 85%; Government of Senegal, 15%], Thies Region, 600,000C1, t; (2) Darou II plant: company 'do.' (the same), location 'do.' (Thies Region), 600,000C1, t. C1 means one capacity shared by the two plants. Neither name carries the raised 1, so neither is marked as inactive.",
+  "value": "600,000C1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Phosphate compounds, phosphoric acid, P2O5 content: one capacity shared by the Darou I and Darou II plants (mark C1)",
+  "quote": "Compounds, phosphoric acid, P2O5 content | Industries Chimiques du Sénégal Group [Indian Farmers Fertiliser Cooperative Ltd. (IFFCO), 85%; Government of Senegal, 15%] | Darou I plant | Thies Region | 600,000C1 | t / Do. | do. | Darou II plant | do. | 600,000C1 | t / Capacity shared with similarly numbered facilities",
+  "pageDate": "2026-08",
+  "remark": "600,000 t is one figure for the two plants together, not for each, and it counts P2O5 content, not the weight of the acid. It has no e. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook). The owners may be out of date: the reference list of the chapter cites an article of March 13, 2026, titled 'Senegal to take back assets of phosphate giant ICS'."
+ },
+ {
+  "q": "SEN-U-3",
+  "answer": "All three are listed under 'Gold, mine, ore, Au content', in Kedougou Region, one row each: (1) Sabodala Mine: Sabodala Gold Operations S.A. (Endeavour Mining plc, 90%; Government of Senegal, 10%), location 'do.' (Kedougou Region), 7.1, t; (2) Massawa mine: company 'do.' (the same as Sabodala), location 'do.' (Kedougou Region), 0.5, t; (3) Mako Mine: Petowal Mining Co. S.A. (Resolute Mining Ltd., 90%; Government of Senegal, 10%), Kedougou Region, 4.5, t. No capacity carries a mark (no e, no C). None of the three names carries the raised 1, so none is marked as inactive.",
+  "value": [
+   "7.1",
+   "0.5",
+   "4.5"
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, ore, Au content, in this order: Sabodala Mine, Massawa mine, Mako Mine",
+  "quote": "Do. | Sabodala Gold Operations S.A. (Endeavour Mining plc, 90%; Government of Senegal, 10%) | Sabodala Mine | do. | 7.1 | t / Do. | do. | Massawa mine | do. | 0.5 | t / Gold, mine, ore, Au content | Petowal Mining Co. S.A. (Resolute Mining Ltd., 90%; Government of Senegal, 10%) | Mako Mine | Kedougou Region | 4.5 | t",
+  "pageDate": "2026-08",
+  "remark": "Sabodala and Massawa have the same company but separate capacities: there is no mark for a shared one. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "SEN-U-4",
+  "answer": "2024 column (the last of the table): 'Phosphate rock' 2,800,000e (metric tons, gross weight); 'Phosphate rock, P2O5 content' 950,000e (metric tons of P2O5 content); 'Phosphate, compounds, phosphoric acid, P2O5 content' 550,000e (metric tons of P2O5 content); 'Gold, mine, Au content (kilograms)' 15,000 (kilograms of gold content). The three phosphate figures carry the e: estimated. The gold figure has no e, and the note says 'All data are reported unless otherwise noted', so it is reported.",
+  "value": [
+   "2,800,000e",
+   "950,000e",
+   "550,000e",
+   "15,000"
+  ],
+  "unit": [
+   "metric tons, gross weight",
+   "metric tons",
+   "metric tons",
+   "kilograms"
+  ],
+  "year": 2024,
+  "of": "in this order: Phosphate rock; Phosphate rock, P2O5 content; Phosphate, compounds, phosphoric acid, P2O5 content; Gold, mine, Au content (kilograms)",
+  "quote": "Phosphate rock 2,000,000e 2,300,000e 2,500,000e 2,800,000e 2,800,000e / Phosphate rock, P2O5 content 684,000e 800,000e 860,000e 940,000e 950,000e / Phosphate, compounds, phosphoric acid, P2O5 content 550,000e 550,000e 550,000e 550,000e 550,000e / Gold, mine, Au content (kilograms) 12,000e 16,000e 15,000 13,000 15,000",
+  "pageDate": "2026-08",
+  "remark": "Totals for the country, not for one mine or plant. The quoted rows give 2020, 2021, 2022, 2023 and 2024 in that order. The two phosphate rock lines count the same rock, by gross weight and by P2O5 content: they are not to be added. Phosphoric acid counts P2O5 content, not the weight of the acid, and has the same estimate in each of the five years. The table includes data available through September 22, 2025."
+ },
+ {
+  "q": "SEN-U-5",
+  "answer": "Industries Chimiques du Sénégal (ICS): in September 2024 the Government announced a review of contracts that it held with foreign-owned mineral industry partners, including ICS, described as the largest phosphate fertilizer producer in Senegal. The review was intended to bring more benefits to the country from its mineral and energy industries, and it was ongoing as of the end of 2024. The text names no owner and no share of ICS, gives no output and says nothing on its concession; its owners are only in the Facilities table. The reference list cites an article of March 13, 2026, titled 'Senegal to take back assets of phosphate giant ICS'. Gold mines: the text says nothing on them. It only names gold among the other mineral commodities produced in the country (2024), with no mine, no company and no output.",
+  "quote": "In September 2024, the Government announced a review of contracts that it held with foreign-owned mineral industry partners, including Industries Chimiques du Senegal (ICS), the largest phosphate fertilizer producer in Senegal / The Government stated that the review was intended to bring more benefits to the country from its mineral and energy industries; the process was ongoing as of the end of 2024 / Barron’s, 2026, Senegal to take back assets of phosphate giant ICS: Barron’s, March 13 / Other mineral commodities produced in the country included cement and cement clinker, clays, gold, gravel [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "For the owners and the output of ICS, its concession and the gold mines, the text of the chapter does not say. The 2026 article is known here only by its title in the reference list: the text does not say how the review ended."
+ }
+]

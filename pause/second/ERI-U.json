@@ -1,0 +1,39 @@
+[
+ {
+  "q": "ERI-U-1",
+  "answer": "Four rows, all with the same company, Bisha Mining Share Co. [Zijin Mining (Group) Co. Ltd. (ZGC), 55%; Eritrean National Mining Corp. (ENAMCO), 45%], and the same location, near Bisha, Gash-Barka Region. (1) Copper, mine, concentrates, Cu content: 32,000e t. (2) Gold, mine, Au content: 1e t (company, facility and location printed 'do.'). (3) Silver, mine, ore, Ag content: 70e t. (4) Zinc, mine, Zn content: 130,000e t. All four are estimated, none has a C. The name does not carry the mark for inactive in any row.",
+  "value": "copper 32,000e; gold 1e; silver 70e; zinc 130,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity: Copper, mine, concentrates, Cu content; Gold, mine, Au content; Silver, mine, ore, Ag content; Zinc, mine, Zn content",
+  "quote": "Copper, mine, concentrates, Cu content | Bisha Mining Share Co. [Zijin Mining (Group) Co. Ltd. (ZGC), 55%; Eritrean National Mining Corp. (ENAMCO), 45%] | Bisha Mine | near Bisha, Gash-Barka Region | 32,000e | t / Gold, mine, Au content | do. | do. | do. | 1e | t / Silver, mine, ore, Ag content | Bisha Mine | near Bisha, Gash-Barka Region | 70e | t / Zinc, mine, Zn content | Bisha Mine | near Bisha, Gash-Barka Region | 130,000e | t",
+  "pageDate": "2026-08",
+  "remark": "All estimated, and all in metal content, not in weight of ore or concentrates. Gold and silver are in t here, while the production table gives them in kilograms. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "ERI-U-2",
+  "answer": "One row, under gold, mine, Au content (the commodity cell prints 'Do.'). Company: Zara Mining Share Co. [China Shanghai Corporation for Foreign and Technological Cooperation (SFECO), 60%; Eritrean National Mining Corp. (ENAMCO), 40%]. Facility: Koka Mine. Location: Anseba Region. Capacity: 3 t, printed with no e and no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "3",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, gold, mine, Au content",
+  "quote": "Do. | Zara Mining Share Co. [China Shanghai Corporation for Foreign and Technological Cooperation (SFECO), 60%; Eritrean National Mining Corp. (ENAMCO), 40%] | Koka Mine | Anseba Region | 3 | t",
+  "pageDate": "2026-08",
+  "remark": "In t of gold contained, while the production table gives gold in kilograms. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "ERI-U-3",
+  "answer": "For 2024 the production table gives copper, mine, concentrates, Cu content 31,000e and zinc, mine, Zn content 120,000e, both in metric tons of metal contained. Both carry e, estimated.",
+  "value": "copper 31,000e; zinc 120,000e",
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "production of the whole country: Copper, mine, concentrates, Cu content; Zinc, mine, Zn content",
+  "quote": "Copper, mine, concentrates, Cu content | 22,000e | 20,000e | 17,000e | 18,000e | 31,000e / Zinc, mine, Zn content | 120,000e | 130,000e | 120,000e | 120,000e | 120,000e / (Metric tons, gross weight, unless otherwise specified)",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020, 2021, 2022, 2023 and 2024. Estimated. Metal content, not the weight of the concentrates. The zinc figure is the same for 2022, 2023 and 2024. The table is for the country and names no mine. Data available through August 8, 2025."
+ },
+ {
+  "q": "ERI-U-4",
+  "answer": "the page does not say"
+ }
+]

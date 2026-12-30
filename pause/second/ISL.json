@@ -1,0 +1,452 @@
+[
+ {
+  "q": "ISL-1",
+  "answer": "The page is the annual report of Alcoa Corporation (Form 10-K) and lists Fjarðaál, Iceland, among \"Alcoa’s primary aluminum facilities\" as of December 31, 2025, with a nameplate capacity of 351 and an Alcoa Corporation consolidated capacity of 351 (000 mtpy). As the consolidated capacity is Alcoa's share of the nameplate capacity, Alcoa holds the whole smelter. No percentage is printed for Fjarðaál, and no partner and no separate operator is named.",
+  "quote": "Alcoa Corporation’s Consolidated Capacity represents its share of the Nameplate Capacity of these facilities.",
+  "pageDate": "2026-02-26",
+  "remark": "The full share is read from two equal capacities, it is not printed as 100%. The map of operations as of December 31, 2025 (a picture, printed page 32) shows Fjarðaál as smelter and casthouse without the mark \"Minority ownership, non-operating partner\". No sale or dispute about Fjarðaál is mentioned."
+ },
+ {
+  "q": "ISL-2",
+  "answer": "The page gives 351 thousand metric tons per year of nameplate capacity for the Fjarðaál smelter as of December 31, 2025, and the same 351 as Alcoa Corporation consolidated capacity (its share). In the words of the note, nameplate capacity is \"an estimate based on design capacity and normal operating efficiencies\".",
+  "value": 351,
+  "unit": "000 mtpy",
+  "year": 2025,
+  "of": "Nameplate Capacity of the primary aluminum facility Fjarðaál, as of December 31, 2025",
+  "quote": "Iceland Fjarðaál 351 351",
+  "pageDate": "2026-02-26",
+  "remark": "The unit is thousand metric tons per year, so 351 stands for 351,000. The two cells are nameplate capacity and Alcoa's share of it, not two years. The note adds that the figure \"does not necessarily represent maximum possible production\". It is a capacity, not production. Fjarðaál is not in the list of idle smelting capacity."
+ },
+ {
+  "q": "ISL-3",
+  "answer": "Alcoa Fjarðaál produced 351,059 tonnes of aluminium in 2025 (full year).",
+  "value": 351059,
+  "unit": "tonn",
+  "year": 2025,
+  "of": "Álframleiðsla Alcoa Fjarðaáls (aluminium production of Alcoa Fjarðaál)",
+  "quote": "Álframleiðsla Alcoa Fjarðaáls árið 2025 var 351.059 tonn og er starfsemin innan umfangs starfsleyfis, sem heimilar framleiðslu á allt að 360.000 tonnum af áli á ári.",
+  "pageDate": "2026-12-14",
+  "remark": "The report is on the visit of 30 October 2026, but the production is that of 2025. 360,000 tonnes a year is the ceiling of the operating licence, not production. The page does not say whether the figure is metal from the pots or products of the casthouse."
+ },
+ {
+  "q": "ISL-4",
+  "answer": "The page has no sentence on the state, but it describes a working smelter at the regular inspection of 30 October 2026: the inspectors toured the potrooms, the anode plant and the vehicle workshop, and the activity is within the operating licence. No stop, reduction or restart is mentioned.",
+  "quote": "Farið var í skoðunarferð um kerskála, skautsmiðju og farartækjaverkstæði, og settjarnir voru skoðaðar.",
+  "pageDate": "2026-12-14",
+  "remark": "That the smelter runs is inferred from the visit of 30 October 2026; the report was issued on 14 December 2026. One deviation was left open (oil and grease in the effluent of the settling ponds). The operator had rejected a dust measurement of January 2026 in the potrooms because of abnormal operating conditions in a storm; nothing more is said about that."
+ },
+ {
+  "q": "ISL-5",
+  "answer": "Alcoa Fjarðaál began to produce aluminium in the smelter by Reyðarfjörður at the beginning of April 2007, and production had reached full capacity in August 2008.",
+  "quote": "Alcoa Fjarðaál hóf framleiðslu á áli í álverinu við Reyðarfjörð í byrjun apríl 2007 og var framleiðslan komin í fulla afkastagetu í ágúst 2008.",
+  "pageDate": "2026-03",
+  "remark": "Two dates: start of production (April 2007) and full capacity (August 2008). The closing declaration of the report is dated \"Reyðarfjörður, mars 2026\"; the PDF file was created on 30 April 2026."
+ },
+ {
+  "q": "ISL-6",
+  "answer": "In 2025 Fjarðaál bought 61% of its alumina from Alcoa of Australia Alumina and 39% from \"Alcoa World Alumnia LCC\" in the United States (section 10.1). Section 6.4 of the same report says that the alumina comes from Australia.",
+  "quote": "Fjarðaáls á árinu 2025 voru 61% frá Alcoa",
+  "pageDate": "2026-03",
+  "remark": "The two-column layout cuts the sentence in the saved text; in full it reads \"Súrálskaup Fjarðaáls á árinu 2025 voru 61% frá Alcoa of Australia Alumina og 39% frá Alcoa World Alumnia LCC í Bandaríkjunum.\" (spelling as printed). These are the selling companies of the Alcoa group, not refineries or loading ports, so the 39% need not be alumina made in the United States. The sentence on Australia stands on a page that is a picture (PDF page 15, not in the saved text): \"Helstu innfluttu hráefni Fjarðaáls koma annars vegar frá Ástralíu (súrál) og hins vegar frá Noregi (forskaut).\" The same picture gives 668,886 tonnes of alumina used in 2025."
+ },
+ {
+  "q": "ISL-7",
+  "answer": "The page gives the coordinates 65'0203,25729''N and 14'0556,44232''V for the operating unit Alcoa Fjarðaál (parent company Alcoa Corp.), with the address Hraun 1, 730 Fjarðabyggð, Iceland.",
+  "quote": "Staðsetningarhnit 65'0203,25729''N og 14'0556,44232''V",
+  "pageDate": "2025-03-18",
+  "remark": "The marks for degrees, minutes and seconds are printed run together; 65°02'03.26\"N 14°05'56.44\"W is my reading of them (V = vestur, west). The page does not say which point of the site is meant. The account is for the year 2024; no date is printed, the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-8",
+  "answer": "The Grundartangi smelter is owned and operated by Nordural Grundartangi ehf., a wholly-owned subsidiary of Century Aluminum Company; the table of primary aluminum facilities gives an ownership percentage of 100%. The report is for the year ended December 31, 2025.",
+  "quote": "The Grundartangi facility, located in Grundartangi, Iceland, is a primary aluminum smelter owned and operated by our wholly-owned subsidiary, Nordural Grundartangi ehf.",
+  "pageDate": "2026-03-03",
+  "remark": "The land is leased: the list of properties has \"Facility 100% owned; long-term ground lease\". Glencore owned 36.4% of the common stock of Century itself as of December 31, 2025, which is a share in the parent company, not in the smelter. No sale or dispute about the smelter is mentioned."
+ },
+ {
+  "q": "ISL-9",
+  "answer": "The page gives an annual production capacity of 320,000 tonnes per year for the Grundartangi smelter as a whole, in the annual report for 2025; the text speaks of \"a current production capacity of approximately 320,000 tonnes\". It is an estimate of total production capacity based on plant design, historical operating results and operating efficiencies.",
+  "value": 320000,
+  "unit": "tpy",
+  "year": 2025,
+  "of": "Annual Production Capacity (tpy) of the Grundartangi facility",
+  "quote": "Grundartangi, Iceland 100% 1998 320,000 260,000",
+  "pageDate": "2026-03-03",
+  "remark": "The neighbouring cell, 260,000, is the actual production of 2025, not capacity; 1998 is the start year. The note says that the figure does not necessarily represent the maximum production capability. In October 2025 the larger of the two potlines was idled after an electrical failure and production fell by about two-thirds, so the capacity was not in full use at the end of 2025."
+ },
+ {
+  "q": "ISL-10",
+  "answer": "Norðurál produced 260,158 tonnes of pure aluminium in 2025 (full year), after 308,355 in 2024, 310,421 in 2023 and 306,267 in 2022.",
+  "value": 260158,
+  "unit": "Tonn",
+  "year": 2025,
+  "of": "Framleiðsla á hreinu áli (production of pure aluminium)",
+  "quote": "Framleiðsla á hreinu áli 306.267 310.421 308.355 260.158 Tonn",
+  "pageDate": "2026-04-29",
+  "remark": "The four columns are 2022, 2023, 2024 and 2025, so the first cell (306.267) is 2022 and the last (260.158) is 2025. The date is that of the auditor's statement."
+ },
+ {
+  "q": "ISL-11",
+  "answer": "The Norðurál smelter at Grundartangi was started in 1998.",
+  "quote": "Álver Norðuráls á Grundartanga var gangsett árið 1998 og hefur heimild til að framleiða 350.000 tonn af áli á ári.",
+  "pageDate": "2026-05-27",
+  "remark": "Only the year is given. The summary names 2007 as the year when all pots of the smelter were in operation. 350,000 tonnes a year is the permit, not production. The cover prints the date 06.11.2024 although the report is on the results of 2025; the date given here is that of the PDF file and of its name."
+ },
+ {
+  "q": "ISL-12",
+  "answer": "Elkem produced 104,800 tonnes of \"75% kísilmálmi\" (its silicon product at 75%) in 2025 (full year). For silica dust the page gives two different figures for 2025: 17,928 tonnes in chapter 2.2 and 19,928 tonnes in the summary.",
+  "value": 104800,
+  "unit": "tonn",
+  "year": 2025,
+  "of": "75% kísilmálmi (the silicon product at 75%), production of Elkem at Grundartangi",
+  "quote": "Árið 2025 framleiddi Elkem 104.800 tonn af 75% kísilmálmi og 17.928 tonn af kísilryki.",
+  "pageDate": "2026-05-27",
+  "remark": "The page contradicts itself on silica dust: the summary has \"104.800 tonn af 75% kísilmálmi og 19.928 tonn af kísilryki\". It calls the product kísilmálmur, literally silicon metal, at 75%. Not production: 120,000 tonnes is the yearly capacity of the plant, and 190,000 and 45,000 tonnes are the limits of the operating licence for the product and for silica dust."
+ },
+ {
+  "q": "ISL-13",
+  "answer": "The Elkem plant has been in operation at Grundartangi since 1979.",
+  "quote": "Kísilmálmverksmiðja Elkem hefur verið starfrækt á Grundartanga frá árinu 1979.",
+  "pageDate": "2026-05-27",
+  "remark": "Only the year is given, with no month and no dates for the single furnaces."
+ },
+ {
+  "q": "ISL-14",
+  "answer": "On the call of 5 November 2026 on the third quarter of 2026 the company describes the smelter as running again: it returned to its full number of pots in July 2026 after the restart of potline 2, which is back to \"near full production\". Line 2 still runs at reduced amperage, and full amperage is expected over the course of the first quarter (of 2027).",
+  "quote": "At Grundartangi, the smelter had an excellent production quarter after returning to full pot complement in July.",
+  "pageDate": "2026-11-05",
+  "remark": "All pots in operation is not yet full output. The call opens with a \"return to full capacity across our assets\", but further on it speaks of \"near full production\" and of \"reduced levels\" of amperage on Line 2. The line came back \"over six months sooner than we originally expected\"."
+ },
+ {
+  "q": "ISL-15",
+  "answer": "Line 2 has been running at a reduced amperage since its restart; it can be raised as the additional transformers come online, and the return to full amperage is anticipated over the course of the first quarter (of 2027). Three of the four replacement transformers have arrived in Iceland: the first new one is installed, another is being placed in service in November 2026, and the remaining two are expected to be installed over the next several months.",
+  "quote": "As the additional transformers come online, we can bring Line 2 amperage up from the reduced levels we have been running since the restart and return the plant to its full nameplate production.",
+  "pageDate": "2026-11-05",
+  "remark": "The page gives no figure in amperes and no tonnage lost by the lower amperage. The state is that of the call of 5 November 2026, and the later steps are expectations. In the answers to questions the company says that it will \"start to ramp that amperage back up in Q1\". About $18 million of the capital spending of the quarter was for the replacement of the transformers."
+ },
+ {
+  "q": "ISL-16",
+  "answer": "The page gives the coordinates 64°21,7487'N 21°46,5580'W for the operating unit Norðurál Grundartangi ehf (parent company Century Aluminum Company), with the address Grundartangi, 301 Akranes, Iceland.",
+  "quote": "Staðsetningarhnit 64°21,7487'N 21°46,5580'W",
+  "pageDate": "2026-04-30",
+  "remark": "Degrees and decimal minutes, with a decimal comma. The page does not say which point of the site is meant. The account is for the year 2025; no date is printed, the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-17",
+  "answer": "Potline 2 was taken out of operation on 21 October 2025 after a serious failure of electrical equipment, and production fell from just under 20,000 tonnes in October to a good 8,500 tonnes in November 2025. The start-up of the potline after the repair began at the end of April 2026 and was planned to last about three months.",
+  "quote": "Kerlína 2 var tekin úr rekstri þann 21. október 2025 í kjölfar alvarlegrar bilunar í rafbúnaði. Framleiðsla fór úr tæpum 20.000 tonnum í október í rúm 8.500 tonn í nóvember.",
+  "pageDate": "2026-06-01",
+  "remark": "The page speaks as of the inspection of 6 May 2026, so the end of the start-up is a plan there: \"Ræsing kerlínu í kjölfar viðgerðar hófst í lok apríl 2026 og er ráðgert að ræsingin standi yfir í um þrjá mánuði.\" The monthly tonnages are rounded."
+ },
+ {
+  "q": "ISL-18",
+  "answer": "During the three months ended September 30, 2026 production at Grundartangi was returned to near full production, after one of the two potlines had stopped in October 2025 and output had fallen by about two-thirds; the other potline remains in full production. The page gives no tonnage of production for the quarter.",
+  "quote": "During the three months ended September 30, 2026, production at Grundartangi was returned to near full production.",
+  "pageDate": "2026-11-05",
+  "remark": "It says \"near full\", not full. The only tonnage is shipments, not production: 75,300 tonnes of primary aluminium from Iceland in the third quarter of 2026, after 35,575 in the second and 29,197 in the first (71,739 in the third quarter of 2025)."
+ },
+ {
+  "q": "ISL-19",
+  "answer": "Rio Tinto holds an interest of 100% in the \"ISAL (Reykjavik) smelter\" in Iceland, as at 30 September 2026. The page names no separate operator.",
+  "quote": "Iceland ISAL (Reykjavik) smelter 100 %",
+  "pageDate": "2026-10-14",
+  "remark": "The column is \"Rio Tinto interest\"; the date comes from the note under the table: \"Rio Tinto percentage interest shown above is at 30 September 2026.\" The page places the smelter at Reykjavik and does not use the name Straumsvík. No sale or dispute about ISAL is mentioned."
+ },
+ {
+  "q": "ISL-20",
+  "answer": "The page has no sentence on the state of ISAL. Its table shows the smelter producing in every quarter, with 53 thousand tonnes in the third quarter of 2026, so it was running in the quarter to 30 September 2026. No stop, reduction or restart is mentioned.",
+  "quote": "ISAL (Reykjavik) smelter 100 % 51 52 52 53 53 150 157",
+  "pageDate": "2026-10-14",
+  "remark": "That the smelter runs is inferred from the production figures. The columns are Q3 2025, Q4 2025, Q1 2026, Q2 2026, Q3 2026, 9 months 2025 and 9 months 2026, in thousand tonnes."
+ },
+ {
+  "q": "ISL-21",
+  "answer": "ISAL produced 157 thousand tonnes of primary aluminium in the first nine months of 2026 and 150 thousand tonnes in the first nine months of 2025.",
+  "value": 157,
+  "unit": "'000 tonnes",
+  "year": 2026,
+  "of": "Primary aluminium production, 9 MTHS 2026 (nine months to 30 September 2026)",
+  "quote": "ISAL (Reykjavik) smelter 100 % 51 52 52 53 53 150 157",
+  "pageDate": "2026-10-14",
+  "remark": "Nine months, not a full year. The last two cells are \"9 MTHS 2025\" (150) and \"9 MTHS 2026\" (157), in that order. The figures are on a 100% basis, and as Rio Tinto holds 100% its share is the same. Rounded to thousand tonnes."
+ },
+ {
+  "q": "ISL-22",
+  "answer": "Capacity of the Straumsvik smelter as a whole \"reached 205ktpa by mid-2014\" after successive expansions and creep; it is given as a capacity reached, not as a plan.",
+  "value": 205,
+  "unit": "ktpa",
+  "year": 2014,
+  "of": "capacity of the Straumsvik aluminium smelter, reached by mid-2014",
+  "quote": "With successive expansions and creep, capacity reached 205ktpa by mid-2014.",
+  "pageDate": "2025-12-08",
+  "remark": "The page is dated 8 December 2025, but the capacity is that of mid-2014 and no later one is given. The page does not say whether it is installed, design or nameplate capacity. Only the public summary of a report for sale can be read."
+ },
+ {
+  "q": "ISL-23",
+  "answer": "The page says that Straumsvik was built in 1969 and was the first smelter in Iceland.",
+  "quote": "Built in 1969, Straumsvik was the first smelter in Iceland.",
+  "pageDate": "2025-12-08",
+  "remark": "The page says \"built\"; it gives no date for the first metal."
+ },
+ {
+  "q": "ISL-24",
+  "answer": "The potrooms of ISAL produced 202,500 tonnes in 2025 (full year), after 202,070 in 2024, 208,830 in 2023, 202,268 in 2022 and 202,811 in 2021.",
+  "value": 202500,
+  "unit": "tonn",
+  "year": 2025,
+  "of": "Framleiðsla í kerskálum (production in the potrooms)",
+  "quote": "Framleiðsla í kerskálum tonn 202.811 202.268 208.830 202.070 202.500",
+  "pageDate": "2026-04-24",
+  "remark": "The five columns are 2021 to 2025; the sixth column \"Markmið 2025\" (target 2025) is empty in this row. The figure is metal from the potrooms, not products of the casthouse. No date is printed; the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-25",
+  "answer": "The page gives the coordinates A352224,11/N397230,77 for the operating unit Rio Tinto á Íslandi hf. (parent company Rio Tinto inc.), with the address Straumsvík, 222 Hafnarfjörður, Iceland.",
+  "quote": "Staðsetningarhnit A352224,11/N397230,77",
+  "pageDate": "2026-04-14",
+  "remark": "These are not degrees but plane coordinates with a decimal comma (A = austur, east; N = norður, north); the page names neither the grid nor the unit, and does not say which point of the site is meant. The account is for the year 2025; no date is printed, the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-26",
+  "answer": "Elkem is assessing strategic options for the Icelandic plant, including a potential sale. In the second quarter of 2026 its management decided to explore strategic opportunities for Elkem's long-term ownership in Elkem Ísland ehf., and a process was started to identify potential long-term investors. Elkem Iceland is therefore presented as discontinued operations and as assets held for sale.",
+  "quote": "Strategic options are being assessed, including a potential sale. Elkem Iceland has therefore been reclassified as discontinued operations and assets held for sale.",
+  "pageDate": "2026-07-09",
+  "remark": "No buyer and no agreed sale is named. \"Discontinued operations\" is an accounting class here and does not say that the plant has stopped. The net carrying value is NOK 1.5 billion at 30.06.2026, with \"significant uncertainty regarding the sales value\"."
+ },
+ {
+  "q": "ISL-27",
+  "answer": "The plant of Elkem Iceland as a whole (three furnaces) has an annual production capacity of 120,000 metric tonnes, according to the release of 22 October 2026, which calls it a ferrosilicon facility.",
+  "value": 120000,
+  "unit": "metric tonnes (annual production capacity)",
+  "year": 2026,
+  "of": "annual production capacity of the plant, one of the world's largest ferrosilicon facilities outside China",
+  "quote": "With an annual production capacity of 120,000 metric tonnes, the plant is one of the world's largest ferrosilicon facilities outside China.",
+  "pageDate": "2026-10-22",
+  "remark": "The page does not say whether it is installed, design or nameplate capacity. It is a capacity, not production. The 127 MW in the same release are the contracted power volume, not a capacity of the plant."
+ },
+ {
+  "q": "ISL-28",
+  "answer": "The page speaks of a running plant as of 22 October 2026: Elkem Iceland \"operates three furnaces\" and employs about 160 people. No stop, reduction or restart is mentioned, but a strategic review of the plant, announced in the second quarter of 2026, is going on \"to secure viable operations\".",
+  "quote": "Elkem Iceland operates three furnaces and employs approximately 160 people.",
+  "pageDate": "2026-10-22",
+  "remark": "The sentence is a general description of the plant; it does not say that all three furnaces were in use on that day."
+ },
+ {
+  "q": "ISL-29",
+  "answer": "The page gives \"Staðsetning 365514,62 431317,984\" (location) in the head of the inspection report on Elkem Ísland ehf., whose address is Grundartangi.",
+  "quote": "Staðsetning 365514,62 431317,984",
+  "pageDate": "2025-12-12",
+  "remark": "These are not degrees but two plane coordinates with decimal commas; the page does not label them, names no grid, and does not say which point of the plant is meant. The inspection was on 3 October 2025, the report is of 12 December 2025."
+ },
+ {
+  "q": "ISL-30",
+  "answer": "The plant has three furnaces, and the largest one is to be switched off in the summer of 2026, which cuts production by a good third. The reason is the safeguard measures of the European Union (a quota on exports to the EU and tariffs beyond it), on top of difficult markets; about 75% of the ferrosilicon is normally sold to the steel industry in the EU.",
+  "quote": "Slökkt verður á stærsta ofni verksmiðju félagsins en þeir eru þrír í heildina.",
+  "pageDate": "2026-06-08",
+  "remark": "A plan announced on 8 June 2026: the page gives no exact date for the stop and none for a restart, does not number the furnace, and does not say that it was already off."
+ },
+ {
+  "q": "ISL-31",
+  "answer": "The page does not name Elkem. It says that the European Commission approved definitive safeguard measures on imports of certain ferroalloys, including those from Norway and Iceland, for three years until 17 November 2028. Country quotas reduce the duty-free imports of four ferroalloys (ferro-silicon among them) to 75% of their former volumes; Iceland has about 53,060 mt for the first 12 months. Imports above the quota may enter if their price exceeds a threshold (Eur2,408/mt for ferro-silicon), and cheaper ones pay the difference as duty.",
+  "quote": "For the first 12-month period that the safeguard would be in effect, the top three suppliers — Norway, India, and Iceland — have been allocated TRQs of approximately 401,410 mt, 197,030 mt, and 53,060 mt, respectively",
+  "pageDate": "2025-11-19",
+  "remark": "53,060 mt is the tariff rate quota of Iceland for the first 12 months, not production or exports of the plant. The page gives 71,000 mt a year as the average imports from Iceland in 2022 to 2024. The Commission will hold consultations with the Nordic countries every three months."
+ },
+ {
+  "q": "ISL-32",
+  "answer": "Faxaflóahafnir (Faxaports, also called Associated Icelandic Ports) runs the port of Grundartangi, with those of Reykjavík, Akranes and Borgarnes, and began its operations on January 1, 2005. The page does not say who owns the company or the port, and gives no shares.",
+  "quote": "Faxaports began its operations on January 1, 2005. The company runs the harbours and ports of Reykjavík, Grundartangi, Akranes and Borgarnes.",
+  "pageDate": "2026-09-02",
+  "remark": "Only the operator is on the page, not the owner. The guide prints no date of its own; the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-33",
+  "answer": "The page ties two cargoes to Grundartangi, through the ships that its quay Tangabakki takes: bulk grain and aluminium. It also describes Grundartangi as an industrial port with facilities for the adjacent ferro-silicon works and aluminium smelter. It does not say what is loaded and what is unloaded, and gives no figures and no years.",
+  "quote": "Tangabakki: Quay accommodates bulk grain and aluminium carriers.",
+  "pageDate": "2026-09-02",
+  "remark": "The plants beside the port are named (\"Grundartangi is an industrial port with port facilities for adjacent ferro-silicon works, aluminium smelter.\"), but not their raw materials or products as cargo of the port. The table of berths has \"Bulk / containers ( ISPS )\" for Tangabakki and \"Bulk ( ISPS )\" for Austurkantur."
+ },
+ {
+  "q": "ISL-34",
+  "answer": "The page gives 64°21,4´N 021°46,6´W for the harbour of Grundartangi, 64°21.394’N 21°46.585’W for its port facility (ISGRT-0001), and 64°16,0´N 022°00,0´W for the pilot boarding position for Grundartangi.",
+  "quote": "GRUNDARTANGI - 64°21,4´N 021°46,6´W",
+  "pageDate": "2026-09-02",
+  "remark": "Degrees and decimal minutes. The positions of the harbour and of the port facility agree; the pilot boarding position is another place, away from the harbour."
+ },
+ {
+  "q": "ISL-35",
+  "answer": "The quay for bulk ships and containers, Tangabakki, is 635 m long, with a depth of 10.0/13.3 m. A second bulk quay, Austurkantur, is 120 m long and 7.5 m deep.",
+  "value": 635,
+  "unit": "m",
+  "of": "Length (m) of the berth Tangabakki, \"Bulk / containers ( ISPS )\"",
+  "quote": "Tangabakki 635 10.0/13.3 Bulk / containers ( ISPS ).",
+  "pageDate": "2026-09-02",
+  "remark": "Two depths are printed for Tangabakki (10.0/13.3 m) and the page does not say which part of the quay has which. The approach channel is more than 27.0 m deep, which is not the depth at the quay. No year is given for the figures."
+ },
+ {
+  "q": "ISL-36",
+  "answer": "Faxaflóahafnir (Faxaports, also called Associated Icelandic Ports) runs the port of Reykjavík, which is divided into Gamla höfn (Old harbour) and Sundahöfn, and began its operations on January 1, 2005. The page does not say who owns the company or the port, and gives no shares.",
+  "quote": "Faxaports began its operations on January 1, 2005. The company runs the harbours and ports of Reykjavík, Grundartangi, Akranes and Borgarnes.",
+  "pageDate": "2026-09-02",
+  "remark": "Only the operator is on the page, not the owner. Two container terminals inside the port are occupied by shipping companies: Eimskip (quays Vatnagardabakki, Kleppsbakki and Sundabakki) and Samskip (quay Vogabakki). The guide prints no date of its own; the date given here is that of the PDF file."
+ },
+ {
+  "q": "ISL-37",
+  "answer": "The page gives two positions for the port of Reykjavík: 64°09,0´N 021°56,0´W for Gamla höfn (Old Harbour) and 64°09,1´N 021°51,0´W for Sundahöfn. The pilot boarding position for Reykjavík is 64°11,5´N 021°57,4´W (light buoy no. 7).",
+  "quote": "REYKJAVÍK - Gamla höfn (OLD HARBOUR) - 64°09,0´N 021°56,0´W",
+  "pageDate": "2026-09-02",
+  "remark": "Degrees and decimal minutes. The table of port facilities gives further positions for single quays, such as 64°08.960'N 21°51.380W for the Eimskip facility at Sundahöfn. It has two positions for the quay Vogabakki: 64°08.210'N 21°50.250W (South part) and 64°09.060'N 21°51.570W (Samskip), the second being the same as for Korngardur."
+ },
+ {
+  "q": "ISL-38",
+  "answer": "The oil quay is Eyjargardur at Örfirisey, near Gamla höfnin (the Old Harbour) of Reykjavík: one terminal with two companies. Örfirisey has a storage capacity of 175,000 cu.m. The berth is 72 m long and 13.0 m deep.",
+  "value": 175000,
+  "unit": "cu.m.",
+  "of": "storage capacity of Örfirisey (tanker facilities)",
+  "quote": "One terminal with two companies at Örfirisey - Eyjargardur (near Gamla höfnin). Örfirisey has a storage capacity of 175,000 cu.m.",
+  "pageDate": "2026-09-02",
+  "remark": "The page does not name the two companies, the number of tanks or the products stored, and gives no year for the capacity. Length and depth stand in the table of berths of the Old Harbour, row \"Eyjargardur\", remark \"Oil terminal ( ISPS )\"."
+ },
+ {
+  "q": "ISL-39",
+  "answer": "The only cargo named is alumina, which is unloaded: the Norðurál smelter at Grundartangi has alumina unloading, handling and storage facilities at the harbour, with a vacuum ship unloader and harbour silos. The page gives no tonnage and no year for the cargo, and names no cargo that is loaded.",
+  "quote": "Alumina unloading, handling and storage facilities at the harbor, including vacuum ship unloader and harbor silos.",
+  "pageDate": "2026-08-04",
+  "remark": "The page describes an engineering project for the smelter (project period 1996 to 2007), not the traffic of the port. The date is that of the last change of the web page."
+ },
+ {
+  "q": "ISL-40",
+  "answer": "Transport through the port of Grundartangi was 1,378,463 tonnes in 2025, after 1,328,096 in 2024, 1,363,208 in 2023 and 1,540,892 in 2022.",
+  "value": 1378463,
+  "unit": "Tonnes",
+  "year": 2025,
+  "of": "Transport through seaports, row Grundartangi",
+  "quote": "Grundartangi 1,540,892 1,363,208 1,328,096 1,378,463",
+  "pageDate": "2026-11-06",
+  "remark": "The four columns are 2022, 2023, 2024 and 2025. The page does not say which goods are counted, nor whether loaded and unloaded goods are added up. The 2025 column prints 285 for Hafnarfjörður and 0 for Húsavík, which both had more than 150,000 tonnes in each of the three years before, so the column may be incomplete for some ports; the page has no note on this. The date is that of the PDF file."
+ },
+ {
+  "q": "ISL-41",
+  "answer": "The page does not name Mjóeyri. For the port of Reyðarfjörður it gives a transport of 1,382,750 tonnes in 2025, after 1,319,288.4 in 2024, 1,373,714 in 2023 and 1,297,165 in 2022.",
+  "value": 1382750,
+  "unit": "Tonnes",
+  "year": 2025,
+  "of": "Transport through seaports, row Reyðarfjörður",
+  "quote": "Reyðarfjörður 1,297,165 1,373,714 1,319,288.4 1,382,750",
+  "pageDate": "2026-11-06",
+  "remark": "The row is \"Reyðarfjörður\" and the page does not say which quays it covers, so it may hold more than the harbour of Mjóeyri. The four columns are 2022, 2023, 2024 and 2025. The page does not say which goods are counted, nor whether loaded and unloaded goods are added up. The 2025 column prints 285 for Hafnarfjörður and 0 for Húsavík, which both had more than 150,000 tonnes in each of the three years before, so the column may be incomplete for some ports; the page has no note on this. The date is that of the PDF file."
+ },
+ {
+  "q": "ISL-42",
+  "answer": "Transport through the port of Straumsvík was 754,152 tonnes in 2025, after 793,469 in 2024, 794,827 in 2023 and 793,483 in 2022.",
+  "value": 754152,
+  "unit": "Tonnes",
+  "year": 2025,
+  "of": "Transport through seaports, row Straumsvík",
+  "quote": "Straumsvík 793,483 794,827 793,469 754,152",
+  "pageDate": "2026-11-06",
+  "remark": "Hafnarfjörður has a row of its own and is not included. The four columns are 2022, 2023, 2024 and 2025. The page does not say which goods are counted, nor whether loaded and unloaded goods are added up. The 2025 column prints 285 for Hafnarfjörður and 0 for Húsavík, which both had more than 150,000 tonnes in each of the three years before, so the column may be incomplete for some ports; the page has no note on this. The date is that of the PDF file."
+ },
+ {
+  "q": "ISL-43",
+  "answer": "Transport through the port of Reykjavík was 1,706,163 tonnes in 2025, after 1,674,512 in 2024, 1,467,063 in 2023 and 1,735,630 in 2022.",
+  "value": 1706163,
+  "unit": "Tonnes",
+  "year": 2025,
+  "of": "Transport through seaports, row Reykjavík",
+  "quote": "Reykjavík 1,735,630 1,467,063 1,674,512 1,706,163",
+  "pageDate": "2026-11-06",
+  "remark": "One figure for the whole port of Reykjavík, not split between its harbours. The four columns are 2022, 2023, 2024 and 2025. The page does not say which goods are counted, nor whether loaded and unloaded goods are added up. The 2025 column prints 285 for Hafnarfjörður and 0 for Húsavík, which both had more than 150,000 tonnes in each of the three years before, so the column may be incomplete for some ports; the page has no note on this. The date is that of the PDF file."
+ },
+ {
+  "q": "ISL-44",
+  "answer": "The page has no sentence on the state of the port. It presents Grundartangi, in the present tense, as one of the ports that Faxaflóahafnir runs, so it is in operation. No stop, reduction, restart or construction is mentioned for it.",
+  "quote": "Faxaflóahafnir reka umfangsmestu hafnir landsins á starfssvæðum sínum í Reykjavík, Akranesi, Grundartanga og Borgarnesi.",
+  "pageDate": "2026-12-29",
+  "remark": "The address leads to the home page of Faxaflóahafnir, not to an article on Grundartangi, and the sentence quoted is undated. That the port runs is inferred from it. The newest dated item on the page is of 29 December 2026 and sends greetings from the ports of the company, Grundartangi included."
+ },
+ {
+  "q": "ISL-45",
+  "answer": "The page has no sentence on the state of the port. It presents Reykjavík, in the present tense, as one of the ports that Faxaflóahafnir runs, so it is in operation. No stop, reduction or restart is mentioned.",
+  "quote": "Faxaflóahafnir reka umfangsmestu hafnir landsins á starfssvæðum sínum í Reykjavík, Akranesi, Grundartanga og Borgarnesi.",
+  "pageDate": "2026-12-29",
+  "remark": "The address leads to the home page of Faxaflóahafnir, not to an article on the port, and the sentence quoted is undated. That the port runs is inferred from it and from dated news on the page: greetings from the ports on 29 December 2026, and nearly 300 thousand cruise passengers in the season of 2026 (all ports of the company together). A new harbour building at Viðeyjarsund is only at the stage of a design tender (11 November 2026)."
+ },
+ {
+  "q": "ISL-46",
+  "answer": "The harbour and industrial area of Mjóeyrarhöfn is owned by the municipality of Fjarðabyggð, and the port board of Fjarðabyggðarhafnir looks after its development and operation. No shares are given. The page is a draft plan of 24 June 2022.",
+  "quote": "Hafnar- og iðnaðarsvæðið er í eigu Fjarðabyggðar, en hafnarstjórn",
+  "pageDate": "2022-06-24",
+  "remark": "The two-column layout cuts the sentence in the saved text; in full it reads \"Hafnar- og iðnaðarsvæðið er í eigu Fjarðabyggðar, en hafnarstjórn Fjarðabyggðarhafna sér um uppbyggingu og rekstur þess, sbr. hafnarreglugerð fyrir Fjarðabyggðarhafnir nr. 835/2020.\" The document is a draft shown in 2022, not a statement of today. It prints the number of the port regulation as 835/2020 and once as 835/2000."
+ },
+ {
+  "q": "ISL-47",
+  "answer": "The port serves the Alcoa Fjarðaál smelter: supplies come in and aluminium products go out. The page also speaks of alumina ships of 80,000 to 85,000 DWT, for which the longer quay is designed, and of container ships at a new quay. It gives no tonnage and no year for any cargo.",
+  "quote": "Þjónar höfnin fyrirtækinu varðandi aðdrætti og útflutning",
+  "pageDate": "2022-06-24",
+  "remark": "The two-column layout cuts the sentence in the saved text; in full it reads \"Þjónar höfnin fyrirtækinu varðandi aðdrætti og útflutning á álafurðum.\" The DWT figures are ship sizes used for the design of the quay, not cargo, and the longer quay was still a plan or under construction in the draft of 2022."
+ },
+ {
+  "q": "ISL-48",
+  "answer": "Alumina is the only cargo that the page names as landed at Mjóeyrarhöfn: it is sucked out of the hold of the ship and carried by conveyor to a silo that takes 85 thousand tonnes. The page gives no tonnage of cargo for the port. Without naming the port, it says that the alumina comes from Australia, the anodes and the aluminium fluoride from Norway, and that the products go to the market in Europe.",
+  "quote": "í Mjóeyrarhöfn er það sogað upp úr lest skipsins og flutt með færibandi í súrálssíló sem tekur 85 þúsund tonn.",
+  "pageDate": "2025-05-08",
+  "remark": "The sentence begins \"Þegar súráli er landað\", cut off by the two-column layout in the saved text. 85 thousand tonnes is the size of the silo, not a cargo. The alumina used by the smelter in 2024 is consumption, not port traffic, and is printed twice with different figures: 651,545 tonnes in Figure 1 and 651,810 tonnes in Table 1. The date is that of the PDF file; the report is on 2024."
+ },
+ {
+  "q": "ISL-49",
+  "answer": "The page has no sentence on the state of the port, but shows it at work on 25 November 2026: Eimskip has two cranes there, Jötunn and Freyja, which loaded the ship Dettifoss earlier in the year, and it has invested in a new electric mobile crane that is expected in autumn 2027. No stop, reduction or restart is mentioned.",
+  "quote": "Eimskip has invested in a new electrically powered mobile harbor crane for use at Mjóeyrarhöfn in Reyðarfjörður. The crane is expected to arrive in Iceland in autumn 2027.",
+  "pageDate": "2026-11-25",
+  "remark": "That the port runs is inferred from the cranes in use. The new crane is an expectation for 2027. The news is about the operations of Eimskip, not about the whole port; it says that the maintenance of the present cranes is \"increasingly affecting day-to-day operations\". Jötunn will move to Grundartangi once the new crane is commissioned."
+ },
+ {
+  "q": "ISL-50",
+  "answer": "The page does not say who owns or who operates the port of Straumsvík, and gives no shares. It only counts Straumsvíkurhöfn as part of Hafnarfjarðarhöfn (the port of Hafnarfjörður), whose news page this is: of its traffic of a good 1 million tonnes in 2025, about 755 thousand went through Straumsvíkurhöfn.",
+  "quote": "Stærsti hluti vöruflutninga fer um Straumsvíkurhöfn eða um 755 þúsund tonn en heildarflutningar í Hafnarfirði voru rúmlega 250 þús. tonn.",
+  "pageDate": "2026-02-04",
+  "remark": "That Hafnarfjarðarhöfn runs the port of Straumsvík is an inference from its traffic total, not a statement of the page."
+ },
+ {
+  "q": "ISL-51",
+  "answer": "The page has no sentence on the state of the port, but it was in use in 2025: about 755 thousand tonnes went through Straumsvíkurhöfn, most of the traffic of Hafnarfjarðarhöfn. No stop, reduction, restart or construction is mentioned for Straumsvík.",
+  "quote": "Stærsti hluti vöruflutninga fer um Straumsvíkurhöfn eða um 755 þúsund tonn en heildarflutningar í Hafnarfirði voru rúmlega 250 þús. tonn.",
+  "pageDate": "2026-02-04",
+  "remark": "That the port runs is inferred from its traffic. The news is of 4 February 2026 and speaks of the year before, 2025. \"Hafnarfirði\" with a good 250 thousand tonnes is the other harbour, in the town of Hafnarfjörður."
+ },
+ {
+  "q": "ISL-52",
+  "answer": "The port imports alumina and ships out aluminium products; it has facilities for bulk cargo, \"particularly alumina and other raw materials for aluminum production\". The page gives no figures and no years.",
+  "quote": "Imports alumina and ships out aluminum products.",
+  "pageDate": "undated",
+  "remark": "A general port directory without date or source for the text; the foot of the page has only \"© 2024 Ports Directory\"."
+ },
+ {
+  "q": "ISL-53",
+  "answer": "For the port of Straumsvik (code ISSTR) the page gives latitude 64.045 and longitude -22.0433 at its head, and 64°02'N 22°03'W in the description. It places the port on the western coast of Iceland, near the town of Hafnarfjörður and about 15 kilometers southwest of Reykjavik.",
+  "quote": "Latitude: 64.045 Longitude: -22.0433",
+  "pageDate": "undated",
+  "remark": "The first pair is in decimal degrees (about 64°02.7'N 22°02.6'W), the second is given in whole minutes; they agree to within a minute. The position is for the port, not for the smelter."
+ },
+ {
+  "q": "ISL-54",
+  "answer": "There has been a port at Straumsvík since 1969, the year in which the smelter beside the port began its production.",
+  "quote": "Það hefur verið höfn í Straumsvík síðan 1969 en þá hóf álverið í Straumsvík, sem stendur við höfnina, framleiðslu sína",
+  "pageDate": "2024-04-09",
+  "remark": "Only the year is given; the report takes it from an undated text of Rio Tinto. The report itself is about a planned extension of the port in phases, which is another matter."
+ },
+ {
+  "q": "ISL-55",
+  "answer": "The page names no cargo for Reykjavík alone and shows no figure. It is the selection screen of the table \"Transport through seaports 2001-2025\" in tonnes, in which Reykjavík is one of the ports and the directions are \"From harbour\" and \"To harbour\". The classes of goods offered for all ports are: fuel oil and petrol; pumice, salt, cement, diatomite, etc.; fish oil and fish meal; marine products; other goods.",
+  "quote": "Fuel oil and petrol Pumice, salt, cement, diatomite, etc. Fish oil and fish meal Marine products Other goods",
+  "pageDate": "2026-11-06",
+  "remark": "Figures appear only after values are chosen on the page; I did not query the table, so none is given here. The second class also holds coals, loose grain, fertilizers and recycled materials, \"Other goods\" are unsorted goods, and dredged minerals are not covered. Two update dates are printed: \"11/4/2026\" and \"6th. of November 2026\"."
+ },
+ {
+  "q": "ISL-56",
+  "answer": "The page says that Sundahöfn is the largest import port of Iceland.",
+  "quote": "The importance of high-quality port services is undeniable, and Sundahöfn is the country’s largest import port.",
+  "pageDate": "undated",
+  "remark": "No import figure and no year are given. The page does not itself say that Sundahöfn lies in Reykjavík. The \"between 3 and 4 million tonnes of goods\" a year on the page are for all Ports of Faxaflói together, not for Sundahöfn."
+ }
+]

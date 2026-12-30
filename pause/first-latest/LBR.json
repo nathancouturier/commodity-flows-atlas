@@ -1,0 +1,1141 @@
+{
+ "country": "LBR",
+ "sites": [
+  {
+   "id": "nimba-iron-ore-mines",
+   "name": "Nimba iron ore mines (Tokadeh and Gangra, ArcelorMittal Liberia)",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "The mines of ArcelorMittal make most of the iron ore of Liberia: about 90% of its iron ore exports, 9.7 million tonnes produced in 2025, on the way to 20 million a year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "ArcelorMittal Liberia: ArcelorMittal 85%, Government of Liberia 15%",
+     "year": 2024,
+     "quote": "ArcelorMittal Liberia Ltd. (ArcelorMittal S.A., 85%; Government of Liberia, 15%) | Mine at Mt. Tokadeh deposit",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 20,
+     "unit": "Mt/y",
+     "of": "iron ore products of the expanded mines and concentrator (design); expected to be reached in the last quarter of 2026, no page read says that it was",
+     "orig": "20 million mt design capacity",
+     "year": 2026,
+     "planned": true,
+     "quote": "The operation is expected to achieve annualized production and shipment rates consistent with its 20 million mt design capacity during the fourth quarter.",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittal-posts-q3-net-loss-despite-higher-ebitda-expects-european-steel-shipments-to-strengthen-1488524.htm",
+     "pageDate": "2026-11-05",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "capacity",
+     "value": 5,
+     "unit": "Mt/y",
+     "of": "iron ore, gross weight, estimate of the USGS for the mines before the expansion, one figure for the Tokadeh and Gangra deposits together",
+     "orig": "5,000,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mine at Mt. Tokadeh deposit | Mt. Tokadeh deposit, Yekepa, Nimba County | 5,000,000eC1",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "output",
+     "value": 9.7,
+     "what": "production",
+     "unit": "Mt/y",
+     "of": "iron ore, all the Liberian mines of ArcelorMittal; whole output or 85% share, wet or dry: not stated",
+     "orig": "9.7 Mt",
+     "year": 2025,
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/103914858-crude-steel-output-fell-4-yet-iron-ore-business-soared-26-arcelormittal-performed-in-2025",
+     "pageDate": "2026-05-21",
+     "publisher": "Shanghai Metals Market (on the ArcelorMittal annual report 2025)"
+    },
+    {
+     "field": "output",
+     "value": 10,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "iron ore shipped, all the Liberian mines of ArcelorMittal; whole output or 85% share, wet or dry: not stated",
+     "orig": "10 Mt",
+     "year": 2025,
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/103914858-crude-steel-output-fell-4-yet-iron-ore-business-soared-26-arcelormittal-performed-in-2025",
+     "pageDate": "2026-05-21",
+     "publisher": "Shanghai Metals Market (on the ArcelorMittal annual report 2025)"
+    },
+    {
+     "field": "output",
+     "value": 3.589,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "iron ore, dry tonnes (DMT), whole company, figure of the ministry of mines",
+     "orig": "3,589,053 DMT",
+     "year": 2023,
+     "quote": "Arcelor Mittal | Iron Ore | DMT | 3,589,053",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "opened",
+     "value": 2011,
+     "quote": "In 2011 ArcelorMittal commenced mining of the Mount Tokadeh deposit at Yekepa, located about five km west of the now‐exhausted Nimba Range deposit.",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "supported by the ramp-up of the new Liberian concentrator. However, prolonged heavy rainfall reduced Liberia's expected full-year shipments to approximately 16 million mt.",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittal-posts-q3-net-loss-despite-higher-ebitda-expects-european-steel-shipments-to-strengthen-1488524.htm",
+     "pageDate": "2026-11-05",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "position",
+     "lat": 7.45028,
+     "lon": -8.67139,
+     "of": "Mount Tokadeh, the first deposit mined (degrees, minutes and seconds converted)",
+     "quote": "Mountain Tokade | Mountain | N 7°27′01″, W 8°40′17″",
+     "url": "https://www.geonames.org/search.html?q=Tokadeh&country=LR",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "Expected for 2026: about 16 million tonnes shipped, less than hoped because of the rains (forecast, not a result).",
+     "quote": "However, prolonged heavy rainfall reduced Liberia's expected full-year shipments to approximately 16 million mt.",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittal-posts-q3-net-loss-despite-higher-ebitda-expects-european-steel-shipments-to-strengthen-1488524.htm",
+     "pageDate": "2026-11-05",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "The company expects more than 20 million tonnes of exports in 2027 and has a longer-term plan of 30 million tonnes a year (planned).",
+     "quote": "ArcelorMittal Liberia expects iron ore exports to exceed 20 million mt in 2027, compared with less than five million tons in 2024, while its longer-term plans envisage mine production of 30 million mt.",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittals-liberia-investment-nears-4-billion-as-iron-ore-expansion-advances-1487233.htm",
+     "pageDate": "2026-10-30",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "The new concentrator was to be inaugurated on 5 June 2025, according to a page of the day before.",
+     "quote": "will officially dedicated a state-of-the-art iron ore concentrator in Yekepa on Thursday, June 5, marking a transformative milestone in its Phase II expansion project",
+     "url": "https://liberianinvestigator.com/arcelormittal-liberia-dedicates-modern-concentrator-2025/",
+     "pageDate": "2025-06-04",
+     "publisher": "The Liberian Investigator"
+    },
+    {
+     "field": "other",
+     "value": "The concentrator is made for a concentrate with more than 66% iron.",
+     "quote": "designed to upgrade low-grade hematite ore to high-grade magnetite concentrate with more than 66% iron content",
+     "url": "https://liberianinvestigator.com/arcelormittal-liberia-dedicates-modern-concentrator-2025/",
+     "pageDate": "2025-06-04",
+     "publisher": "The Liberian Investigator"
+    },
+    {
+     "field": "other",
+     "value": "The mining agreement was extended until 2050, with an option for 25 more years, and ratified by the State (page of 30 January 2026).",
+     "quote": "The government of Liberia has ratified an amended mineral development agreement (MDA) signed with Luxembourg-headquartered steel producer ArcelorMittal, extending the duration of the agreement until 2050, with an option for a further 25-year renewal",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/liberia-approves-mineral-development-extension-for-arcelormittal-to-2050-1432995.htm",
+     "pageDate": "2026-01-30",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes 250 km by rail to the port of Buchanan.",
+     "quote": "rebuild the 250-kilometer (155-mile) railway to Buchanan. First exports followed in 2011.",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "The railway is being enlarged to carry up to 30 million tonnes a year (planned).",
+     "quote": "It is also upgrading the railway to carry up to 30 million tons a year should it decide to expand further.",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "The railway is to pass to an independent operator from 2030 (planned).",
+     "quote": "An independent company is expected to operate the railway from 2030",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittals-liberia-investment-nears-4-billion-as-iron-ore-expansion-advances-1487233.htm",
+     "pageDate": "2026-10-30",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "ArcelorMittal makes about 90% of the iron ore exports of the country.",
+     "quote": "accounting for roughly 90 percent of the country’s iron ore exports",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "Mount Gangra, the other deposit of the mines, stands at 7.54694, -8.63278.",
+     "quote": "Mountain Gangla | Mount Gangra | Mountain | N 7°32′49″, W 8°37′58″",
+     "url": "https://www.geonames.org/search.html?q=Gangra&country=LR",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "Whole country: 4.2 million tonnes of iron ore exported a year on average from 2020 to 2024, from importers' data and ship tracking.",
+     "quote": "Liberia’s iron ore exports averaged 4.2m tonnes a year between 2020 and 2024, according to official importer data and vessel tracking from AXSMarine.",
+     "url": "https://www.breakwaveadvisors.com/insights/2026/2/18/liberias-iron-ore-ramp-up-aims-to-boost-capesize-demand-in-2026",
+     "pageDate": "2026-02-18",
+     "publisher": "Breakwave Advisors (note by Braemar)"
+    },
+    {
+     "field": "other",
+     "value": "Whole country: 5,205,000 tonnes of iron ore produced in 2024 and 14,874,000 in 2025 according to the central bank (see the conflict).",
+     "quote": "Iron Ore | Metric Tons | 5,050,000 | 5,205,000 | 14,874,000",
+     "url": "https://cbl.org.lr/sites/default/files/documents/CENTRAL%20BANK%20OF%20LIBERIA%20ANNUAL%20REPORT%202025.pdf",
+     "pageDate": "2026-03-31",
+     "publisher": "Central Bank of Liberia (annual report 2025)"
+    }
+   ],
+   "conflicts": [
+    "Iron ore of the whole country in 2025: 14,874,000 tonnes (Central Bank of Liberia, 31 March 2026) against \"about 10 million tons, almost entirely from ArcelorMittal\" (minister of mines, FrontPageAfrica, 17 February 2026, https://frontpageafricaonline.com/liberia-mines-energy-minister-says-liberia-targets-30-million-tons-of-iron-ore-as-arcelormittal-expansion-drives-mining-boom/) and imports from Liberia \"near 10m tonnes\" (Breakwave Advisors, 18 February 2026).",
+    "Shipments expected for 2026: 20 Mt (SteelOrbis, 30 January 2026), more than 18 Mt (Ecofin, 3 May 2026), 18 Mt (FrontPageAfrica, 20 October 2026), about 16 Mt (SteelOrbis, 5 November 2026).",
+    "First exports: 2011 (FrontPageAfrica, 20 October 2026) or 2012 (The Liberian Investigator, 4 June 2025).",
+    "Concentrator: inauguration set for 5 June 2025 (The Liberian Investigator, 4 June 2025) or held in July 2025 (LEITI report, December 2025).",
+    "Concentrator: placed at Tokadeh (SteelOrbis, 30 January 2026; FrontPageAfrica, 20 October 2026) or at Yekepa (The Liberian Investigator, 4 June 2025).",
+    "Capacity: Ecofin (2 February 2026) still writes that ArcelorMittal \"currently has a capacity of about 5 million tonnes per year\", although 9.7 million were produced in 2025 with the new concentrator starting up."
+   ]
+  },
+  {
+   "id": "port-of-buchanan",
+   "name": "Port of Buchanan",
+   "type": "port",
+   "commodities": [
+    "iron-ore",
+    "palm-oil",
+    "refined-products"
+   ],
+   "why": "The iron ore port of Liberia, at the end of the railway from Nimba: iron ore made 3.44 of its 3.55 million tonnes of exports in 2024, and its exports reached 7.1 million tonnes in the first half of 2026 alone.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "National Port Authority of Liberia (State)",
+     "year": 2025,
+     "quote": "The Liberian Port Industry is governed by the National Port Authority (NPA), a state-owned corporation established by an Act of Legislature in 1967 and amended in 1970.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/JoMKjw1yt1Oy1AHIkq9SX3Tn4TGtgVpZ_5f117d48e0cb2abedd1c6612cce7098e8992cc5d730d92920f82b2055ccce6b0.pdf",
+     "pageDate": "2025-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2025, listed at https://www.npa.gov.lr/resources/quarter-2025-narrative-financial)"
+    },
+    {
+     "field": "output",
+     "value": 3.63,
+     "what": "throughput",
+     "unit": "Mt/y",
+     "of": "all cargoes, in and out, metric tonnes",
+     "orig": "3.63 million",
+     "year": 2024,
+     "quote": "Buchanan follows with 4.63 million SDWT and 3.63 million throughputs, reflecting its importance in exports.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "output",
+     "value": 3.44,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "iron ore only; wet or dry not stated",
+     "orig": "3.44 million metric tons",
+     "year": 2024,
+     "quote": "At the Port of Buchanan, iron ore exports surged to 3.44 million metric tons, replacing clinker exports, which plummeted.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "output",
+     "value": 3.55,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "all cargoes exported, metric tonnes",
+     "orig": "3.55 million",
+     "year": 2024,
+     "quote": "Total Exports stand at 4.82 million, with Buchanan leading at 3.55 million",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "iron-ore",
+      "palm-oil",
+      "refined-products"
+     ],
+     "year": 2024,
+     "quote": "iron ore exports surged to 3.44 million metric tons [...] Liquid bulk cargo dropped by 20.5%, reflecting a decline in crude palm oil exports, while petroleum imports increased by 11.38%.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "iron-ore"
+     ],
+     "year": 2025,
+     "quote": "Buchanan’s performance was primarily fueled by significant increases in iron ore exports",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/4pjRQtCpi6ddTnG2Z7m5xYvomTr9e7iA_86a5f7bc5342f839949c392c476da34a5badf5e68325ace2de82c7f89ac4cc32.pdf",
+     "pageDate": "2026-01-31",
+     "publisher": "National Port Authority of Liberia (report on the fourth quarter of 2025, listed at https://www.npa.gov.lr/resources/2025-quarter-narrative-financial)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products"
+     ],
+     "year": 2026,
+     "quote": "At Buchanan, reported activity was concentrated mainly in liquid bulk, particularly vegetable oil during QII, while the QI data included vegetable oil, petroleum products, packages, and logs.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/2Lqw4uVYHLSeAV8qJBZ2MKUMHy3fm26B_ff39f3690c82cd47f485bf9e230d383822aae2dc7777b52f53a2275e9e566453.pdf",
+     "pageDate": "2026-09-24",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qii-financial-performance)"
+    },
+    {
+     "field": "opened",
+     "value": 1960,
+     "quote": "Built in 1960 principally for iron-ore exports, Buchanan has two breakwaters measuring approximately 1,890 meters and 590 meters, a specialized ore-loading quay and a commercial quay.",
+     "url": "https://www.npa.gov.lr/ports/port-of-buchanan",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Buchanan remained the leading cargo-handling port, accounting for approximately 69.6% of total throughput during the quarter.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/n0QAr4BISOjddulKbVlTxfwnFzzf9dfv_cf80b5f8ae3ea9b664ea5abd458af6c510a2418679f6400b553c3c0ffa8f758c.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "National Port Authority of Liberia (report on the third quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qiii-financial-narrative)"
+    },
+    {
+     "field": "position",
+     "lat": 5.88778,
+     "lon": -10.05,
+     "of": "the port, as printed by the port authority",
+     "quote": "Coordinates5.88778, -10.05000",
+     "url": "https://www.npa.gov.lr/ports/port-of-buchanan",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "other",
+     "value": "First half of 2026: 7,186,168 tonnes handled, of which 7,144,998 tonnes of exports (six months, not a year).",
+     "quote": "Export Quantity7,144,998Metric Tonnes | Total Throughput7,186,168Metric Tonnes",
+     "url": "https://www.npa.gov.lr/ports/port-of-buchanan",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "other",
+     "value": "Third quarter of 2026: the four ports of the authority together handled 4,973,738 tonnes, 69.6% of it at Buchanan (share in the quote of the status).",
+     "quote": "Throughput | 5,088,492.57 | 4,973,737.78",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/n0QAr4BISOjddulKbVlTxfwnFzzf9dfv_cf80b5f8ae3ea9b664ea5abd458af6c510a2418679f6400b553c3c0ffa8f758c.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "National Port Authority of Liberia (report on the third quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qiii-financial-narrative)"
+    },
+    {
+     "field": "other",
+     "value": "First quarter of 2025: more than 2 million tonnes handled, against 1.49 million the quarter before.",
+     "quote": "Throughput improved significantly, rising from 1.49 million to over 2 million metric tons, with exports continuing to dominate cargo flow.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/JoMKjw1yt1Oy1AHIkq9SX3Tn4TGtgVpZ_5f117d48e0cb2abedd1c6612cce7098e8992cc5d730d92920f82b2055ccce6b0.pdf",
+     "pageDate": "2025-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2025, listed at https://www.npa.gov.lr/resources/quarter-2025-narrative-financial)"
+    },
+    {
+     "field": "other",
+     "value": "Second quarter of 2025: 2.12 million tonnes of exports out of 2.14 million handled, mostly iron ore.",
+     "quote": "led in exports with over 2.12 million metric tons, representing 99% of its total cargo volume of 2.14 million metric tons, largely attributed to bulk iron ore shipments.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/uZBL59sEaCHcM5LBxwKaOdA2VOUHIfpk_5865392484cd11e5ecb56b47a6ed127d8a3a908d57ecc144595ca08c69ccdd02.pdf",
+     "pageDate": "2025-07-31",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2025, listed at https://www.npa.gov.lr/resources/q2-financial-report)"
+    },
+    {
+     "field": "other",
+     "value": "Exports printed for 2025: 2,293,638 tonnes in the third quarter (see the conflict on this figure) and 3,460,066 in the fourth. No page read prints the whole year for this port.",
+     "quote": "EXPORT | 1,108,043.1 | 148,709.99 | 2,293,638.2 | 3,460,065.9",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/4pjRQtCpi6ddTnG2Z7m5xYvomTr9e7iA_86a5f7bc5342f839949c392c476da34a5badf5e68325ace2de82c7f89ac4cc32.pdf",
+     "pageDate": "2026-01-31",
+     "publisher": "National Port Authority of Liberia (report on the fourth quarter of 2025, listed at https://www.npa.gov.lr/resources/2025-quarter-narrative-financial)"
+    },
+    {
+     "field": "other",
+     "value": "In 2025 several Capesize ships loaded iron ore at Buchanan, mostly for China, after works on the railway and the port.",
+     "quote": "last year saw several loadings at Buchanan on to Standard Capes and Newcastlemaxes (mostly to China) following rail and port infrastructure upgrades",
+     "url": "https://www.breakwaveadvisors.com/insights/2026/2/18/liberias-iron-ore-ramp-up-aims-to-boost-capesize-demand-in-2026",
+     "pageDate": "2026-02-18",
+     "publisher": "Breakwave Advisors (note by Braemar)"
+    },
+    {
+     "field": "other",
+     "value": "ArcelorMittal's expansion adds a berth to the port.",
+     "quote": "improvements to port infrastructure in Buchanan - including the construction of an additional berth",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/liberia-approves-mineral-development-extension-for-arcelormittal-to-2050-1432995.htm",
+     "pageDate": "2026-01-30",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "The railway and the port belong to the State; ArcelorMittal's mines are linked to them, and about 800 million US dollars went into both.",
+     "quote": "approximately $800 million has been invested in rehabilitating and expanding government-owned railway and port infrastructure connecting the company's mines in Nimba County with Buchanan Port",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/arcelormittals-liberia-investment-nears-4-billion-as-iron-ore-expansion-advances-1487233.htm",
+     "pageDate": "2026-10-30",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "Iron ore of Guinea (Kon Kweni, Ivanhoe Atlantic) is to come to Buchanan by the same railway from 2027, 2 to 5 million tonnes a year at first (planned).",
+     "quote": "across Liberia to Buchanan. The company plans initial output of 2 million to 5 million tons a year, with exports through Liberia expected from 2027",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "The four ports of the authority together handled 12.3 million tonnes in 2025, more than 70% of it in bulk, mostly iron ore (see the conflict on this figure).",
+     "quote": "total cargo throughput increased to 12.3 million metric tons, a 10.7% increase from 2024. Bulk cargo (primarily iron ore exports) accounted for over 70% of throughput.",
+     "url": "https://www.npa.gov.lr/resources/2025-annual-financial-narrative",
+     "pageDate": "2026-02-15",
+     "publisher": "National Port Authority of Liberia"
+    }
+   ],
+   "conflicts": [
+    "Third quarter of 2025: the port authority's table gives Buchanan 2,976.7 tonnes of throughput, 2,290,662 of imports and 2,293,638 of exports. The last figure is the sum of the other two, so the lines look shifted: 2,293,638 is probably the whole traffic and 2,290,662 the exports (reports of 31 October 2025 and 31 January 2026).",
+    "All four ports in 2025: 12.3 million tonnes, \"a 10.7% increase from 2024\" (port authority, 15 February 2026). Its report for 2024 (15 February 2025) gives 8.04 million for that year, and its quarterly reports give 11.69 million for April to December 2025 alone."
+   ]
+  },
+  {
+   "id": "freeport-of-monrovia",
+   "name": "Freeport of Monrovia",
+   "type": "port",
+   "commodities": [
+    "iron-ore",
+    "rice",
+    "refined-products",
+    "palm-oil",
+    "wheat",
+    "cocoa"
+   ],
+   "why": "General port of the capital and the door of the country's imports (rice, fuels, wheat); it also ships iron ore, that of the Bong mine today, and cocoa.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "National Port Authority of Liberia (State)",
+     "year": 2025,
+     "quote": "The Liberian Port Industry is governed by the National Port Authority (NPA), a state-owned corporation established by an Act of Legislature in 1967 and amended in 1970.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/JoMKjw1yt1Oy1AHIkq9SX3Tn4TGtgVpZ_5f117d48e0cb2abedd1c6612cce7098e8992cc5d730d92920f82b2055ccce6b0.pdf",
+     "pageDate": "2025-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2025, listed at https://www.npa.gov.lr/resources/quarter-2025-narrative-financial)"
+    },
+    {
+     "field": "owners",
+     "value": "APM Terminals, concession of a terminal from October 2010 to 2035, under review since 2025",
+     "year": 2025,
+     "quote": "APM Terminals has agreed to review its 25-year concession agreement with Liberia, marking a major shift after years of failed attempts by previous administrations. The agreement, signed in October 2010 and set to expire in 2035,",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/JoMKjw1yt1Oy1AHIkq9SX3Tn4TGtgVpZ_5f117d48e0cb2abedd1c6612cce7098e8992cc5d730d92920f82b2055ccce6b0.pdf",
+     "pageDate": "2025-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2025, listed at https://www.npa.gov.lr/resources/quarter-2025-narrative-financial)"
+    },
+    {
+     "field": "output",
+     "value": 4.152,
+     "what": "throughput",
+     "unit": "Mt/y",
+     "of": "all cargoes, in and out, metric tonnes",
+     "orig": "4,152,143.99 metric tons",
+     "year": 2024,
+     "quote": "The total cargo volume declined by 38.6%, dropping from 6,762,448.12 metric tons in 2023 to 4,152,143.99 metric tons in 2024.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "iron-ore",
+      "refined-products",
+      "palm-oil",
+      "rice"
+     ],
+     "year": 2026,
+     "quote": "driven primarily by clinker and iron ore, while Liquid Bulk also recorded moderate growth from petroleum products and palm oil. General Cargo experienced a particularly strong increase, supported by higher movements of commercial rice,",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/2Lqw4uVYHLSeAV8qJBZ2MKUMHy3fm26B_ff39f3690c82cd47f485bf9e230d383822aae2dc7777b52f53a2275e9e566453.pdf",
+     "pageDate": "2026-09-24",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qii-financial-performance)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "rice",
+      "wheat"
+     ],
+     "year": 2025,
+     "quote": "The Freeport of Monrovia experienced a relatively stable vessel activity pattern between Q2 and Q3 of 2025 [...] This shift indicates changes in commodity flow, particularly reduced clinker, rice, and wheat imports.",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/BgEOuLTEtubf1JypMTXbN0x58DpULr0w_6d86a4d4b4dbf5fd419b0a535f22e34fc48022f9b7e2f65a7065c7e01f62d158.pdf",
+     "pageDate": "2025-10-31",
+     "publisher": "National Port Authority of Liberia (report on the third quarter of 2025, listed at https://www.npa.gov.lr/resources/2025-qiii-narrative-financial)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "cocoa"
+     ],
+     "year": 2026,
+     "quote": "reinforcing the Freeport of Monrovia role as Liberia’s principal containerized trade gateway. [...] January recorded the strongest overall activity (373 shipments), supported by higher cocoa and scrap exports",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/WOHHRKSkG1340NDYBaLkGzx2l4X4r5Hm_8360c64b724d71faea5365ab7cea7b3bbfd1ac166900b7ecafab7dae4220da7c.pdf",
+     "pageDate": "2026-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-financial-performance-report)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "The Freeport of Monrovia recorded 76 vessel calls during Quarter III 2026",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/n0QAr4BISOjddulKbVlTxfwnFzzf9dfv_cf80b5f8ae3ea9b664ea5abd458af6c510a2418679f6400b553c3c0ffa8f758c.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "National Port Authority of Liberia (report on the third quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qiii-financial-narrative)"
+    },
+    {
+     "field": "position",
+     "lat": 6.34363,
+     "lon": -10.79283,
+     "of": "the port, as printed by the port authority",
+     "quote": "Freeport of Monrovia | Coordinates6.34363, -10.79283",
+     "url": "https://www.npa.gov.lr/ports/freeport-of-monrovia",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "other",
+     "value": "January to September 2026: 4,856,676 tonnes handled, of which 3,082,221 imported and 1,775,453 exported (nine months, not a year).",
+     "quote": "Import Quantity3,082,221Metric Tonnes | Export Quantity1,775,453Metric Tonnes | Total Throughput4,856,676Metric Tonnes",
+     "url": "https://www.npa.gov.lr/ports/freeport-of-monrovia",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "other",
+     "value": "Iron ore shipped from Monrovia in 2024: 700,997 tonnes, none in 2023 according to the port authority.",
+     "quote": "the introduction of 700,997 metric tons of iron ore exports, which were absent in 2023",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "other",
+     "value": "Second quarter of 2026: 179,620 tonnes of iron ore, on four ships, weighed for export at the BMC pier (three months, not a year).",
+     "quote": "Four vessels exported iron ore. [...] Cargo weighing operations at the BMC Pier during QII 2026 [...] 179,620 MT of IRON ORE exports verified",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/2Lqw4uVYHLSeAV8qJBZ2MKUMHy3fm26B_ff39f3690c82cd47f485bf9e230d383822aae2dc7777b52f53a2275e9e566453.pdf",
+     "pageDate": "2026-09-24",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qii-financial-performance)"
+    },
+    {
+     "field": "other",
+     "value": "Cocoa: 178 of the 785 export shipments of the first quarter of 2026, in the annex of the report on this port; no tonnage given.",
+     "quote": "Q1 | Total | 556 | 178 | 33 | 18 | 785",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/WOHHRKSkG1340NDYBaLkGzx2l4X4r5Hm_8360c64b724d71faea5365ab7cea7b3bbfd1ac166900b7ecafab7dae4220da7c.pdf",
+     "pageDate": "2026-04-30",
+     "publisher": "National Port Authority of Liberia (report on the first quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-financial-performance-report)"
+    },
+    {
+     "field": "other",
+     "value": "The BMC pier loads the iron ore and unloads rice.",
+     "quote": "BMC Pier, which supports the loading of iron ore and the discharge of rice, frozen products,",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/2Lqw4uVYHLSeAV8qJBZ2MKUMHy3fm26B_ff39f3690c82cd47f485bf9e230d383822aae2dc7777b52f53a2275e9e566453.pdf",
+     "pageDate": "2026-09-24",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qii-financial-performance)"
+    },
+    {
+     "field": "other",
+     "value": "The four ports of the authority together, 2024: 514,254 tonnes of petroleum products and 202,804 tonnes of rice came in.",
+     "quote": "Petroleum Product | 424,861.67 | 514,254 | Commercial Rice | 376,473.27 | 202,804",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "other",
+     "value": "Palm oil at Monrovia: 19,209 tonnes of crude palm oil came in in 2024, none the year before.",
+     "quote": "petroleum imports rising by 20.1%, and new crude palm oil imports amounting to 19,209 metric tons",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/kJvCFPxkvFWtreYkRV6bLhYoSsYOHmQB_b3374ddf3d399baf043179f53ba9c5f74738925d18b2fb6659fd9d2db8137fb6.pdf",
+     "pageDate": "2025-02-15",
+     "publisher": "National Port Authority of Liberia (2024 annual report, listed at https://www.npa.gov.lr/resources/2024-annual-narrative-report)"
+    },
+    {
+     "field": "other",
+     "value": "The port was built by the United States during the Second World War and is the largest of the four ports of the authority.",
+     "quote": "Constructed by the United States military during the Second World War, the Freeport of Monrovia is the largest port in the NPA network.",
+     "url": "https://www.npa.gov.lr/ports/freeport-of-monrovia",
+     "pageDate": "read 2026-12",
+     "publisher": "National Port Authority of Liberia"
+    },
+    {
+     "field": "other",
+     "value": "APM Terminals, too, unloads rice in the port, by a new method since early 2026.",
+     "quote": "In early 2026, APM Terminals introduced a set of measures aimed at reducing the cost and time associated with unloading rice shipments.",
+     "url": "https://akamai.apmterminals.com/en/monrovia/practical-information/news-and-alerts/2026/260224-A-faster-more-cost-effective-rice-supply-chain-in-Monrovia-at-APM-Terminals-Monrovia",
+     "pageDate": "2026-02-24",
+     "publisher": "APM Terminals"
+    }
+   ],
+   "conflicts": [
+    "Iron ore: the port authority says that no iron ore left Monrovia in 2023 (report of 15 February 2025), but the LEITI report (December 2025) counts 413,421 dry tonnes exported that year by Western Cluster, whose ore goes by road to Monrovia. The authority's own table puts 490,003 tonnes of exports of that year on the line of gypsum.",
+    "Traffic of 2023: 6,762,448 tonnes for Monrovia alone (text of the authority's report for 2024), more than the 4,110,570 tonnes that the table of the same report gives for all four ports.",
+    "January to September 2026: imports and exports printed by the port authority add up to 4,857,674 tonnes, 998 more than the total it prints (4,856,676)."
+   ]
+  },
+  {
+   "id": "bong-iron-ore-mine",
+   "name": "Bong iron ore mine",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "The only other iron ore mine seen at work in Liberia in 2026; its ore goes by rail to the port of Monrovia.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "China Union Investment (Liberia) Bong Mines Co. (China Union)",
+     "year": 2024,
+     "quote": "China Union Investment (Liberia) Bong Mines Co. | Bong Mine",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 1.0,
+     "unit": "Mt/y",
+     "of": "iron ore, gross weight, estimate of the USGS",
+     "orig": "1,000,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Bong Mine | Fuamah District, Bong County | 1,000,000e",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "opened",
+     "value": 1965,
+     "quote": "The mine was operated by the Bong Mining Company between 1965 and 1990",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Normal working activities have returned to the China Union mining concession in Bong Mines, Bong County, following a violent riot linked to a labor dispute that disrupted operations",
+     "url": "https://frontpageafricaonline.com/21-face-court-over-bong-mines-riot-as-normal-operations-resume-at-china-union/",
+     "pageDate": "2026-12-17",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "position",
+     "lat": 6.81667,
+     "lon": -10.33333,
+     "of": "the mine, printed to the minute only (degrees and minutes converted)",
+     "quote": "Bong Iron Mine | Iron mine(s) | N 6°49′00″, W 10°20′00″",
+     "url": "https://www.geonames.org/search.html?q=Bong+Mine&country=LR",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes by rail from Bong Mines to the Freeport of Monrovia; rioters blocked the line in December 2026.",
+     "quote": "The railway connecting the Bong Mines mining area to the Freeport of Monrovia was temporarily blocked by the rioters, disrupting iron ore transportation and affecting operations.",
+     "url": "https://frontpageafricaonline.com/21-face-court-over-bong-mines-riot-as-normal-operations-resume-at-china-union/",
+     "pageDate": "2026-12-17",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "Only tonnage found for 2026: 179,620 tonnes of iron ore weighed for export at the BMC (Bong Mines Company) pier of Monrovia in the second quarter. The report does not name the mine; the Bong railway ends in that port.",
+     "quote": "Cargo weighing operations at the BMC Pier during QII 2026 focused primarily on the verification of frozen fish and iron ore cargo movements. [...] 179,620 MT of IRON ORE exports verified",
+     "url": "https://baserow-backend-production20240528124524339000000001.s3.amazonaws.com/user_files/2Lqw4uVYHLSeAV8qJBZ2MKUMHy3fm26B_ff39f3690c82cd47f485bf9e230d383822aae2dc7777b52f53a2275e9e566453.pdf",
+     "pageDate": "2026-09-24",
+     "publisher": "National Port Authority of Liberia (report on the second quarter of 2026, listed at https://www.npa.gov.lr/resources/2026-qii-financial-performance)"
+    },
+    {
+     "field": "other",
+     "value": "China Union took the concession in 2008 and shipped its first ore in 2014.",
+     "quote": "China Union took over the Bong Mines concession in 2008 and shipped its first iron ore in 2014.",
+     "url": "https://www.ecofinagency.com/news/0202-52489-arcelormittal-the-exception-in-china-s-west-african-iron-ore-push",
+     "pageDate": "2026-02-02",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "The environmental authorities stopped the mine in August 2024.",
+     "quote": "including an activity suspension ordered in August 2024 by Liberian environmental authorities",
+     "url": "https://www.ecofinagency.com/news/0202-52489-arcelormittal-the-exception-in-china-s-west-african-iron-ore-push",
+     "pageDate": "2026-02-02",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "That stop was lifted, with conditions, in September 2024.",
+     "quote": "The Liberian Government has conditionally lifted a shutdown on China Union’s iron ore operations at the Bong Mines, following the company’s commitment to comply with environmental regulations",
+     "url": "https://www.mining-technology.com/news/liberia-lifts-china-mine/",
+     "pageDate": "2024-09-05",
+     "publisher": "Mining Technology"
+    },
+    {
+     "field": "other",
+     "value": "Bangli, a subsidiary of China Union, digs the ore around Bong Mountain, in the counties of Bong and Margibi.",
+     "quote": "Bangli, a subsidiary of China Union, which is engaged in iron ore extraction around Bong Mountain in Bong and Margibi Counties",
+     "url": "https://frontpageafricaonline.com/liberia-fpa-report-triggers-action-as-china-union-assesses-pollution-road-damage-in-mining-communities/",
+     "pageDate": "2026-10-02",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "The railway was also blocked by protesters in February 2026.",
+     "quote": "Angry protesters blocked the company’s railway line from Bong Mines Town to the Freeport of Monrovia",
+     "url": "https://frontpageafricaonline.com/liberia-government-intervenes-in-bong-mines-rail-protest-orders-china-union-to-meet-community-commitments/",
+     "pageDate": "2026-02-19",
+     "publisher": "FrontPageAfrica"
+    }
+   ],
+   "conflicts": [
+    "Activity: the LEITI report (December 2025) says that the mine \"was most recently worked by China Union between 2011 and 2015\", but the press shows it at work in 2024, when the State stopped it and let it start again (Mining Technology, 5 September 2024), and in February, October and December 2026 (FrontPageAfrica); a villager quoted in 2026 says that mining had started again nearly four years before (https://frontpageafricaonline.com/liberia-china-union-accused-of-polluting-waterways-farmlands-in-bong-margibi-counties/).",
+    "Distance from Monrovia: about 110 km (LEITI) or about 150 km (Mining Technology, 5 September 2024)."
+   ]
+  },
+  {
+   "id": "bomi-hills-iron-ore-mine",
+   "name": "Bomi Hills iron ore mine (Western Cluster)",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "Third iron ore mine of the country, worked again from 2022 to September 2024 and stopped since: 0.41 million tonnes exported in 2023.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Western Cluster Limited, wholly owned by Vedanta through Bloom Fountain Limited",
+     "year": 2026,
+     "quote": "Western Cluster Limited | Iron ore mining | Liberia | Bloom Fountain Limited | 100.00",
+     "url": "https://www.vedantalimited.com/vedantaFY26/docs/Consolidated%20Financials.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Vedanta Limited (consolidated financial statements, year to March 2026)"
+    },
+    {
+     "field": "output",
+     "value": 0.413,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "iron ore, dry tonnes (DMT), whole company, figure of the ministry of mines",
+     "orig": "413,421 DMT",
+     "year": 2023,
+     "quote": "Western cluster | Iron Ore | DMT | 413,421",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "opened",
+     "value": 1951,
+     "quote": "by 1951, the first shipment of iron ore was made through the Liberia Mining Company",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "The present company worked the mine from June 2022 to September 2024.",
+     "quote": "The mine operated from June 2022 to September 2024, producing and selling DSO and generating low grade magnetite ore.",
+     "url": "https://www.vedantalimited.com/vedantaFY26/docs/Consolidated%20Financials.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Vedanta Limited (consolidated financial statements, year to March 2026)"
+    },
+    {
+     "field": "status",
+     "value": "suspended",
+     "asOf": "2026-08",
+     "quote": "contractual obligations arising due to cessation of operations. The impairment is a result of continued uncertainty in the viability of the project",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources (results for the year to March 2026)"
+    },
+    {
+     "field": "position",
+     "lat": 6.8975,
+     "lon": -10.8275,
+     "of": "the mine (degrees, minutes and seconds converted)",
+     "quote": "Bomi Hills Mine | Iron mine(s) | N 6°53′51″, W 10°49′39″",
+     "url": "https://www.geonames.org/search.html?q=Bomi+Hills&country=LR",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "capacity",
+     "value": 3.0,
+     "unit": "Mt/y",
+     "of": "magnetite concentrate of a plant not built: 278 of its 280 million US dollars were still unspent on 31 March 2026",
+     "orig": "3 MTPA",
+     "year": null,
+     "planned": true,
+     "quote": "WCL | 3 MTPA Magnetite Iron ore | Concentrator plant at Liberia | 280 | 1 | 1 | 278",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources (results for the year to March 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies near Tubmanburg, about 70 km north-west of Monrovia.",
+     "quote": "The Bomi Hills Mine project area is located near Tubmanburg, the provincial capital of Bomi County in north-western Liberia. It is located approximately 70 km north-west of Monrovia and is connected by a paved road.",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "A water borehole drilled for the mine stands 500 m from the point above: 6.89904, -10.83164 (converted here from UTM zone 29N).",
+     "quote": "B02 | 297617 | 762977",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "Old mine: iron ore was dug at Bomi Hills from 1951 to 1977.",
+     "quote": "The iron ore was mined at Bomi Hills from 1951 to 1977, prior to hostilities breaking out.",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "The company's study of November 2024 plans 4 million tonnes a year, 3 of them concentrate, and 10 million in a second phase (planned).",
+     "quote": "transport and export 4 MTPA products (3MTPA Concentrate + 1 MTPA Occasional DSO)",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "In 2024 the company blamed the stop on the State, which had suspended its permit to use the road on 9 July 2024.",
+     "quote": "The most recent Road User Permit Suspension was done on July 9, 2024 [...] The current situation has led the company suspending all activities and operations of the Bomi Hill Mine",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Western%20Cluster%20ESIA%201.pdf",
+     "pageDate": "2024-11-26",
+     "publisher": "Western Cluster Limited (updated environmental and social impact study, published by LEITI)"
+    },
+    {
+     "field": "other",
+     "value": "Reasons given by the owner in 2026: too much waste rock to move, poorer ore and transport.",
+     "quote": "Operations were suspended because the project became cash negative due to high stripping requirements, lower grade ore, and logistics constraints.",
+     "url": "https://www.vedantalimited.com/vedantaFY26/docs/Consolidated%20Financials.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Vedanta Limited (consolidated financial statements, year to March 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The owner wrote off 136 million US dollars on the project in the year to March 2026.",
+     "quote": "the Group has recognized a provision for impairment in respect of assets comprising property, plant and equipment and inventory in West Africa (Western Cluster, Liberia) aggregating to US $136 Million",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources (results for the year to March 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The ore went by road to the Freeport of Monrovia (September 2024).",
+     "quote": "to continue the commercial hauling of iron ores along the Freeport of Monrovia and the Bomi Hills Road Corridor",
+     "url": "https://liberianinvestigator.com/government-reissues-western-clusters-road-permit-with-strict-compliance-warning/",
+     "pageDate": "2024-09-18",
+     "publisher": "The Liberian Investigator"
+    }
+   ],
+   "conflicts": [
+    "Output of 2023: the company declared 2,263,656 dry tonnes produced, the ministry of mines 413,421 (LEITI report, December 2025, tables 141 and 142).",
+    "Start of the present operation: June 2022 (Vedanta Limited, 29 April 2026) or October 2016 (one passage of the company's study of 26 November 2024, which elsewhere says 2022).",
+    "End of the old mine: 1977 or the middle of the 1980s (two passages of the same study).",
+    "The same study says that the company \"currently ships 4 Mtpa\", ten times what the ministry of mines counts for 2023.",
+    "State: the same report of Vedanta Resources (7 August 2026) speaks of \"cessation of operations\" and, in an older passage, of commercial production that had started; the accounts of Vedanta Limited (29 April 2026) say that the mine stopped in September 2024."
+   ]
+  },
+  {
+   "id": "new-liberty-gold-mine",
+   "name": "New Liberty gold mine (with Ndablama, Weaju and Matambo)",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "Source of nearly all the gold exported by Liberia: 12.1 tonnes in 2023, against 0.2 tonnes of artisanal gold, and 56% of the value of the country's mining exports that year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Bea Mountain Mining Corporation, controlled through Avesoro Resources",
+     "year": 2026,
+     "quote": "Bea Mountain Mining Corporation, controlled by Turkish businessman Murathan Günal through Avesoro Resources, is the country’s largest industrial gold producer.",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "owners",
+     "value": "State of Liberia 5% (other pages give 10% or nothing, see the conflicts)",
+     "year": 2026,
+     "quote": "The government holds a 5 percent stake in the operation.",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "capacity",
+     "value": 10.9,
+     "unit": "t/y",
+     "of": "gold, New Liberty plant with its satellite mines; 350,000 troy ounces converted at 31.1035 g",
+     "orig": "approximately 350,000 ounces annually",
+     "year": 2025,
+     "planned": false,
+     "quote": "In 2025, the commissioning of a fourth satellite mine in the Matambo Corridor increased production capacity to approximately 350,000 ounces annually.",
+     "url": "https://frontpageafricaonline.com/liberia-bea-mountain-highlights-economic-impact-expansion/",
+     "pageDate": "2026-04-16",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "output",
+     "value": 12.146,
+     "what": "exports",
+     "unit": "t/y",
+     "of": "gold, whole company, figure of the ministry of mines",
+     "orig": "12,146 kg",
+     "year": 2023,
+     "quote": "Bea Mountain Mining Corp | Gold | Kg | 12,146",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "output",
+     "value": 12.545,
+     "what": "production",
+     "unit": "t/y",
+     "of": "gold, whole company, as declared by the company",
+     "orig": "12,545 kg",
+     "year": 2023,
+     "quote": "Bea Mountain Mining Corp | Mining | Gold | Kg | 12,545",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "opened",
+     "value": 2015,
+     "quote": "first gold poured from the process plant on 31 May 2015",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "is the country’s largest industrial gold producer. It plans to double plant capacity and says the expansion will create more than 2,000 jobs.",
+     "url": "https://frontpageafricaonline.com/liberia-bets-its-future-on-iron-gold-and-power/",
+     "pageDate": "2026-10-20",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "position",
+     "lat": 7.00822,
+     "lon": -11.14215,
+     "of": "drill hole K340, in the middle of the row of holes (1.7 km long) that the report lists for the New Liberty deposit; converted here from the printed UTM figures (zone 29N, WGS84: 263348 E, 775198 N)",
+     "quote": "K340 | 10 | 101 | 91 | 263348 | 775198",
+     "url": "https://minedocs.com/12/New_Liberty_2015.pdf",
+     "pageDate": "2015-03",
+     "publisher": "SRK Consulting (technical report on New Liberty)"
+    },
+    {
+     "field": "other",
+     "value": "Gold of this company made 56.30% of the value of the mining exports of 2023.",
+     "quote": "Bea Mountain | Gold | Kg | 12,146 | 653.60 | 56.30%",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "other",
+     "value": "Artisanal gold exported in 2023: 232 kg for the whole country.",
+     "quote": "ASM | Gold | Kg | 232 | 6.75 | 0.58%",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "other",
+     "value": "Commercial production was declared on 1 March 2016.",
+     "quote": "Commercial Production was declared at New Liberty on 1 March 2016.",
+     "url": "https://www.leiti.org.lr/sites/default/files/documents/Updated%20LEITI%2016th%20report%20FY2023%20-%20signed.%20(1).pdf",
+     "pageDate": "2025-12",
+     "publisher": "Liberia Extractive Industries Transparency Initiative (16th report, fiscal year 2023)"
+    },
+    {
+     "field": "other",
+     "value": "The plant of New Liberty treats the ore of all the mines of the company in Liberia.",
+     "quote": "The New Liberty processing plant treats the ore from all of the company's surrounding Liberian mines.",
+     "url": "https://miningdataonline.com/property/623/New-Liberty-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "MiningDataOnline"
+    },
+    {
+     "field": "other",
+     "value": "The open pits of New Liberty ended in June 2022; the mine is underground since.",
+     "quote": "Its open pits are worked out (open pit mining ceased in June 2022) and the mine is now underground",
+     "url": "https://miningdataonline.com/property/623/New-Liberty-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "MiningDataOnline"
+    },
+    {
+     "field": "other",
+     "value": "The company plans to double its plant from 4 to 8 million tonnes a year (the page writes \"of gold\", which can only mean ore).",
+     "quote": "aims to double the annual plant capacity from four million tons of gold annually to eight million tons",
+     "url": "https://frontpageafricaonline.com/liberia-bea-mountain-ceo-announces-expansion-will-provide-over-2000-employment-opportunities-for-liberians/",
+     "pageDate": "2026-04-13",
+     "publisher": "FrontPageAfrica"
+    },
+    {
+     "field": "other",
+     "value": "A senior manager of the company spoke of 900 kilos of gold a month (reported in April 2026).",
+     "quote": "We get 900 kilos of gold from here every month.",
+     "url": "https://verityonlinenews.com/gold-goodwill-from-cape-mount-to-cape-hole/",
+     "pageDate": "2026-04-20",
+     "publisher": "Verity News"
+    },
+    {
+     "field": "other",
+     "value": "The gold leaves the country at Roberts International Airport.",
+     "quote": "from the company’s smelter in Grand Cape Mount County to the point of export at Roberts International Airport",
+     "url": "https://liberianinvestigator.com/bea-mountain-gold-tracking-liberia/",
+     "pageDate": "2025-10-22",
+     "publisher": "The Liberian Investigator"
+    },
+    {
+     "field": "other",
+     "value": "Whole country, gold produced: 442,164 ounces in 2024 and 461,419 in 2025 (13.8 and 14.4 tonnes).",
+     "quote": "Gold | Ounces | 438,491 | 442,164 | 461,419",
+     "url": "https://cbl.org.lr/sites/default/files/documents/CENTRAL%20BANK%20OF%20LIBERIA%20ANNUAL%20REPORT%202025.pdf",
+     "pageDate": "2026-03-31",
+     "publisher": "Central Bank of Liberia (annual report 2025)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 4 tonnes of gold a year estimated by the USGS (August 2026, for 2024) against 12.1 tonnes exported in 2023 (LEITI) and about 350,000 ounces a year (FrontPageAfrica, 16 April 2026).",
+    "Start: first gold on 31 May 2015 and commercial production on 1 March 2016 (LEITI report, December 2025), or production from 2016 (FrontPageAfrica, 20 October 2026).",
+    "Exports of 2023: 12,146 kg according to the ministry of mines, 12,545 kg according to the company (LEITI report, December 2025, table 144).",
+    "Share of the State: 10% (USGS, for 2024), 0% (LEITI, for 2023) or 5% (FrontPageAfrica, 20 October and 25 November 2026)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Kokoya gold mine (MNG Gold, Avesoro)",
+   "why": "Not in production in the pages read: no gold exported in 2023, after 1,401 kg in 2022 (LEITI report, December 2025); mining suspended in 2022 and a restart only being prepared in July 2025 (The Liberian Investigator, 7 July 2025, https://liberianinvestigator.com/mng-gold-road-damage-bong-county-residents-angered/)."
+  },
+  {
+   "site": "Ndablama and Weaju gold mines",
+   "why": "Satellites of New Liberty: their ore is treated at the New Liberty plant, so they are told in that site and not apart."
+  },
+  {
+   "site": "Dugbe gold project (Sinoe County)",
+   "why": "Not a mine yet: the LEITI report (December 2025) stops at the feasibility study of June 2022. In February 2026 the minister of mines said that it was ramping up, which no other page read confirms."
+  },
+  {
+   "site": "Small iron ore projects (Cavalla, Westcrest, Zodiac, Bao Chico)",
+   "why": "Named by the minister of mines in February 2026 as due to start or restart that year (FrontPageAfrica, 17 February 2026); no page read shows any output."
+  },
+  {
+   "site": "Ports of Greenville and Harper",
+   "why": "Small: 225,021 and 32,063 tonnes handled in 2024 (National Port Authority, 2024 annual report). Greenville ships logs and crude palm oil, Harper takes in rice and cement."
+  },
+  {
+   "site": "Artisanal gold",
+   "why": "No single site; 232 kg exported in 2023 (LEITI) against 2,450 kg estimated by the USGS for 2024."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://corporate.arcelormittal.com/media/press-releases/arcelormittal-reports-third-quarter-2026-results/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.thenewdawnliberia.com/fuamah-residents-block-iron-ore-shipments/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.liberianobserver.com/news/more-iron-ore-missing-taxes-and-profits/article_c7fdea23-da34-47a7-9fb2-0581a9571ca2.html",
+   "what": "HTTP 429"
+  },
+  {
+   "url": "https://www.liberianobserver.com/business/liberia-exports-over-us-200-million-to-china-in-first-quarter-of-2026/article_b6f5c0da-1ed6-4de5-bc85-854e58d59351.html",
+   "what": "HTTP 429"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/New_Liberty_Gold_Mine",
+   "what": "HTTP 429; same for the page on Bomi Hills"
+  },
+  {
+   "url": "https://www.wikidata.org/w/index.php?search=New+Liberty+Gold+Mine&ns0=1",
+   "what": "HTTP 429"
+  },
+  {
+   "url": "https://nasdaq.com/articles/arcelormittal-mt-q3-2026-earnings-call-transcript",
+   "what": "no answer (proxy error)"
+  },
+  {
+   "url": "https://gnnliberia.com/consider-resumption-over-decommissioning-mme-boss-entreats-mng-gold-tours-china-union-facilities/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://smartnewsliberia.com/unknown-people-invade-western-cluster-concession/",
+   "what": "HTTP 406"
+  },
+  {
+   "url": "https://analystliberiaonline.com/we-are-committed-to-liberia-western-cluster-clarifies-on-mou-with-govt/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.brecorder.com/news/amp/40407518",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://liberianinvestigator.com/featured/liberia-gold-contract-3-percent-bea-mountain/",
+   "what": "HTTP 406 (other pages of the site had opened before)"
+  },
+  {
+   "url": "https://www.newrepublicliberia.com/western-cluster-liberia-announces-resumption-of-full-operations/",
+   "what": "certificate error, not bypassed"
+  },
+  {
+   "url": "https://liberia.arcelormittal.com/mining",
+   "what": "opened but empty without JavaScript"
+  },
+  {
+   "url": "https://miningdataonline.com/property/623/New-Liberty-Mine.aspx",
+   "what": "partly behind a login; only the open part was read"
+  }
+ ]
+}

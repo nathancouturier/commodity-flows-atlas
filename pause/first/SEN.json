@@ -1,0 +1,1186 @@
+{
+ "country": "SEN",
+ "sites": [
+  {
+   "id": "taiba-tobene-phosphate-mine",
+   "name": "Taïba and Tobène phosphate mine (ICS)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "The largest phosphate producer of the country: 1.63 Mt of rock in 2025, which the same company turns into phosphoric acid (0.50 Mt) at Darou; by its own count 86% of the acid was exported, all of it to India.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Industries Chimiques du Sénégal, ICS (Indorama International Holding 78%, State of Senegal 15%, IFFCO of India 6.78%, Government of India 0.22%)",
+     "year": 2025,
+     "quote": "Industries Chimiques du Sénégal (ICS) | N/A | ETAT DU SENEGAL | 0.15 | INDORAMA INTERNATIONAL HOLDING LIMITED | 0.78 ... IFFCO | 6.7799999999999999E-2 ... GOUVERNEMENT D'INDE | 2.2000000000000001E-3",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.63,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine; first figure declared by the company, second by the mines directorate; wet or dry not stated",
+     "orig": "1 630 000 t",
+     "year": 2025,
+     "quote": "ICS, phosphate t 1 630 000 1 630 000 0,0%",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.8,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine, declared by the company; wet or dry not stated",
+     "orig": "1 800 000 t",
+     "year": 2024,
+     "quote": "PHOSPHATE TONNE Tobène 1 800 000",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 2,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight, whole mine",
+     "orig": "2,000,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Phosphate rock do. Taiba Mine do. 2,000,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-senegal.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Senegal"
+    },
+    {
+     "field": "opened",
+     "value": 1960,
+     "of": "first quarry of Taïba; the quarry worked today, Tobène, started in 2003",
+     "quote": "de 1960 à 1980, les carrières de Ndomor Diop ; de 1980 à 2003 celles de Keur Mor Fall (concession de 10 500 hectares), et à partir de 2003, l’exploitation du gisement de Tobène",
+     "url": "https://naturaljustice.org/wp-content/uploads/2025/05/Rapport-detude-Phosphate_140725.pdf",
+     "pageDate": "2022-04",
+     "publisher": "Natural Justice, study on the phosphate mining of ICS (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "of": "43,109 t of phosphoric acid left the country in September 2026 (fifth cell); ICS is the only maker of acid that the EITI report lists",
+     "quote": "ACIDE PHOSPHORIQUE 17 434 9 960 27 194 46 514 43 109 274 681 291 304",
+     "url": "https://www.ansd.sn/sites/default/files/2026-11/BMSCE_SEPT_2026.pdf",
+     "pageDate": "2026-11",
+     "publisher": "ANSD, statistics agency of Senegal, foreign trade bulletin of September 2026 (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 15.07861,
+     "lon": -16.76083,
+     "of": "the locality of Méouane; the quarry of Tobène is worked in the commune of that name; not the quarry itself",
+     "quote": "15° 04′ 43″ N, 16° 45′ 39″ O",
+     "url": "https://fr.wikipedia.org/wiki/M%C3%A9ouane",
+     "pageDate": "2021-01-26",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 15.10417,
+     "lon": -16.86639,
+     "of": "the commune of Darou Khoudoss, which holds the chemical plants of the company; not the plants themselves",
+     "quote": "15° 06′ 15″ N, 16° 51′ 59″ O",
+     "url": "https://fr.wikipedia.org/wiki/Communaut%C3%A9_rurale_de_Darou_Khoudoss",
+     "pageDate": "2025-02-20",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The quarry of Tobène lies in the commune of Méouane.",
+     "year": 2022,
+     "quote": "L’extraction du phosphate dans cette carrière se fait actuellement que dans la commune de Méouane",
+     "url": "https://naturaljustice.org/wp-content/uploads/2025/05/Rapport-detude-Phosphate_140725.pdf",
+     "pageDate": "2022-04",
+     "publisher": "Natural Justice, study on the phosphate mining of ICS (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The chemical plants of the company stand in the commune of Darou Khoudoss.",
+     "year": 2022,
+     "quote": "c’est la commune de Darou Khoudoss qui héberge les usines chimiques et minières des ICS",
+     "url": "https://naturaljustice.org/wp-content/uploads/2025/05/Rapport-detude-Phosphate_140725.pdf",
+     "pageDate": "2022-04",
+     "publisher": "Natural Justice, study on the phosphate mining of ICS (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Place: the quarries lie in the region of Thiès, between the towns of Mboro and Tivaouane.",
+     "year": 2022,
+     "quote": "situées dans la région de Thiès entre les villes de Mboro et de Tivaouane",
+     "url": "https://naturaljustice.org/wp-content/uploads/2025/05/Rapport-detude-Phosphate_140725.pdf",
+     "pageDate": "2022-04",
+     "publisher": "Natural Justice, study on the phosphate mining of ICS (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The acid plants Darou I and Darou II can make 600,000 t of phosphoric acid (P2O5 content) a year between them.",
+     "year": 2024,
+     "quote": "Darou I plant Thies Region 600,000C1 t ... Darou II plant do. 600,000C1 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-senegal.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Senegal"
+    },
+    {
+     "field": "other",
+     "value": "The company made 503,792 t of phosphoric acid in 2025 and 523,009 t in 2024 (product or P2O5 weight not stated).",
+     "year": 2025,
+     "quote": "ICS | Acide phosphorique | Tobène | t | 503 792 | 523 009",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "It exported 86% of its acid in 2025, all of it to India.",
+     "year": 2025,
+     "quote": "exporte 86,0 % de son acide phosphorique, en totalité vers l’Inde.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "It also made 239,129 t of fertiliser in 2025.",
+     "year": 2025,
+     "quote": "Engrais 3105 T 239 129 58,3 ICS",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "On 12 March 2026 the Prime Minister announced that the State would not renew the mining concessions and the agreement of the company.",
+     "year": 2026,
+     "quote": "l’État sénégalais a choisi de ne pas renouveler les concessions minières et la convention d’établissement arrivées à terme avec les Industries Chimiques du Sénégal (ICS)",
+     "url": "https://senego.com/le-senegal-reprend-le-controle-des-ics-fin-de-la-convention-avec-indorama_1936595.html",
+     "pageDate": "2026-03-12",
+     "publisher": "Senego (in French)"
+    },
+    {
+     "field": "other",
+     "value": "On 14 July 2026 the Minister of Industry said that the State does not plan to nationalise the company but wants to raise its share from 15% to 30%.",
+     "year": 2026,
+     "quote": "Le 14 juillet 2026, le Ministre de l’Industrie et du Commerce a précisé que l’État n’envisageait pas de nationalisation, mais une renégociation visant à porter sa participation de 15 % à 30 %",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "In April 2026 its head said that the raw materials for the season were secured, while sulphur was short on the world market.",
+     "year": 2026,
+     "quote": "so as to have all the raw materials required for production during this farming season ... supply shortages of sulfur",
+     "url": "https://www.thestar.com.my/news/world/2026/04/22/senegal039s-leading-fertilizer-producer-says-raw-materials-secured-ahead-of-middle-east-conflict",
+     "pageDate": "2026-04-22",
+     "publisher": "Xinhua, The Star"
+    },
+    {
+     "field": "other",
+     "value": "Plan of October 2025: raise the acid output of Darou to 660,000 t a year.",
+     "year": 2025,
+     "quote": "production of phosphoric acid at Darou will rise to 660,000 tons per year",
+     "url": "https://hydrocarbonprocessing.com/news/2025/10/indorama-launches-210-mm-investment-program-to-boost-domestic-phosphate-and-fertilizer-production/",
+     "pageDate": "2025-10-13",
+     "publisher": "Hydrocarbon Processing"
+    }
+   ],
+   "conflicts": [
+    "Owners: Indorama 78%, State 15%, IFFCO 6.78%, Government of India 0.22% (EITI annex, December 2026) against \"Indian Farmers Fertiliser Cooperative Ltd. (IFFCO), 85%; Government of Senegal, 15%\" (USGS, 2024 table, published August 2026).",
+    "Future of the company: takeover of all its assets announced by the Prime Minister in March 2026; no nationalisation but a State share of 30% according to the Minister of Industry on 14 July 2026, the dispute being mainly about taxes and customs duties (both in the EITI report of December 2026). No page read says that the talks have ended.",
+    "Acid exported in 2025: 433,126 t declared by the company, 178,878 t recorded by customs (EITI report, December 2026); the report names the unit (product or P2O5), the customs code or another exporter as possible causes.",
+    "Acid made in 2024: 523,009 t declared by the company, 471,669 t recorded by the mines directorate (EITI report, December 2025).",
+    "Start: first quarry worked from 1960 (study of April 2022), activity since 1957 (IPAR, April 2026, https://ipar.sn/wp-content/uploads/2026/04/Etude-diagnostique-sur-les-investissements-a-incidence-fonciere-dans-larrondissement-de-Meouane-1.pdf).",
+    "Phosphate rock of the country in 2024: 2.8 Mt estimated by the USGS, all companies together; the company declared 1.8 Mt."
+   ]
+  },
+  {
+   "id": "ndendory-matam-phosphate-mine",
+   "name": "Ndendory phosphate mine, Matam (SOMIVA)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "The second phosphate mine of the country and one of the two main exporters of phosphate rock: 0.78 Mt mined in 2025, of which 0.22 to 0.27 Mt exported.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Minière de la Vallée du fleuve Sénégal, SOMIVA (Mininvest SA 62%, SERPM 25%, State of Senegal 10%, others 3%)",
+     "year": 2025,
+     "quote": "Société Minière de la Vallée du fleuve Sénégal (SOMIVA) | N/A | ETAT DU SENEGAL | 0.1 | SERPM | 0.25 ... MININVEST SA | 0.62 ... FINANCE INDUSTRIES GROUP | 0.01",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.778,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine, declared by the company; the mines directorate has 684,664 t; wet or dry not stated",
+     "orig": "777 535 t",
+     "year": 2025,
+     "quote": "SOMIVA, phosphate t 777 535 684 664 -11,9%",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.269,
+     "unit": "Mt/y",
+     "of": "phosphate rock (with some fertiliser), recorded by customs; third figure of the row, after the output and the exports declared by the company (222,617 t)",
+     "orig": "269 377 t",
+     "year": 2025,
+     "quote": "SOMIVA, phosphate naturel (+ engrais T 777 535 222 617 269 377",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.594,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine, declared by the company in the EITI report on 2023; for 2024 the figures disagree too much to give one (see conflicts)",
+     "orig": "594 170 Tonnes",
+     "year": 2023,
+     "quote": "En 2023 : 594 170 Tonnes pour un chiffre d’affaires estimé à 33 763 827 964 FCFA",
+     "url": "https://www.dakaractu.com/Rapport-ITIE-2023-Les-comptes-et-decomptes-de-la-SOMIVA_a258838.html",
+     "pageDate": "2025-02-19",
+     "publisher": "Dakaractu, on the EITI report on 2023 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 0.7,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine, as the page gives it for the start of the mine in 2015",
+     "orig": "700 000 Tonnes",
+     "year": null,
+     "planned": false,
+     "quote": "qui est entrée en production en 2015 avec une capacité annuelle de production de 700 000 Tonnes",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 2015,
+     "quote": "la Société Minière de la Vallée du fleuve Sénégal (Somiva) qui est entrée en production en 2015",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-05",
+     "quote": "Elle extrait le phosphate dans les communes de Ndendory et de Hamady Hounaré (département de Kanel).",
+     "url": "https://www.ndarinfo.com/Matam-6-entreprises-minieres-sur-le-minerai-de-phosphate-sur-fond-de-vives-tensions-locales_a44797.html",
+     "pageDate": "2026-05-21",
+     "publisher": "Ndarinfo (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 15.35,
+     "lon": -13.01667,
+     "of": "the town of Hamady Ounaré, in one of the two communes where the company mines; not the mine",
+     "quote": "15° 21′ nord, 13° 01′ ouest",
+     "url": "https://fr.wikipedia.org/wiki/Hamady_Ounar%C3%A9",
+     "pageDate": "2025-08-25",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The rock goes by road to the port of Dakar.",
+     "year": 2026,
+     "quote": "transport du phosphate routier vers le Port autonome de Dakar",
+     "url": "https://www.ndarinfo.com/Matam-6-entreprises-minieres-sur-le-minerai-de-phosphate-sur-fond-de-vives-tensions-locales_a44797.html",
+     "pageDate": "2026-05-21",
+     "publisher": "Ndarinfo (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The deposit of Matam holds more than 135 Mt.",
+     "year": null,
+     "quote": "La réserve de la grande mine de phosphate de Matam est estimée à plus de 135 millions de Tonne.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "In July 2026 the State was preparing a new company for the phosphate of Matam.",
+     "year": 2026,
+     "quote": "l’État travaille à la création d’une nouvelle société dédiée à l’exploitation du phosphate de Matam",
+     "url": "https://senego.com/nationalisation-des-ics-le-grand-retropedalage-du-gouvernement_1983231.html",
+     "pageDate": "2026-07-14",
+     "publisher": "Senego (in French)"
+    }
+   ],
+   "conflicts": [
+    "Output of 2024: 205,160 t declared by the company; 532,353 t in one table of the mines directorate and 136,237 t in another; customs recorded 383,815 t exported that year (all in the EITI report of December 2025, https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf). The press repeats 532,353 t (Seneweb, 29 April 2026).",
+    "Capacity of 700,000 t a year (EITI report, December 2025), below the 777,535 t that the company declares for 2025.",
+    "Output of 2025: 777,535 t declared by the company, 684,664 t recorded by the mines directorate; exports 222,617 t declared, 269,377 t recorded by customs (EITI report, December 2026)."
+   ]
+  },
+  {
+   "id": "gadde-bissik-phosphate-mine",
+   "name": "Gadde Bissik phosphate mine (Baobab, BMCC)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "With SOMIVA the main exporter of phosphate rock: customs recorded 0.28 Mt from it in 2025, out of 0.57 Mt for the country.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Baobab Mining and Chemical Corp SA (BMCC SA 90%, State of Senegal 10%)",
+     "year": 2025,
+     "quote": "Baobab Mining and Chemical Corp SA | N/A | N/A | 0.1 | BMCC SA | 0.9",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Coromandel International (India) has held 53.8% of BMCC since September 2024.",
+     "year": 2024,
+     "quote": "BMCC (Coromandel International ... 53,8 % depuis septembre 2024)",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.328,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine, declared by the company; the mines directorate has 323,379 t; wet or dry not stated",
+     "orig": "327 798 t",
+     "year": 2025,
+     "quote": "BMCC, phosphate t 327 798 323 379 -1,3%",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.277,
+     "unit": "Mt/y",
+     "of": "phosphate rock, recorded by customs; third figure of the row, after the output and the exports declared by the company (183,127 t)",
+     "orig": "277 364 t",
+     "year": 2025,
+     "quote": "BMCC, phosphate T 327 798 183 127 277 364",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.138,
+     "unit": "Mt/y",
+     "of": "phosphate rock, whole mine; first figure declared by the company, second by the mines directorate; wet or dry not stated",
+     "orig": "138 298 (Tonne)",
+     "year": 2024,
+     "quote": "BMCC PHOSPHATE Tonne 138 298 Tonne 135 512 2 786",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 0.5,
+     "unit": "Mt/y",
+     "of": "phosphate rock, final aim of the company",
+     "orig": "500 000 Tonnes",
+     "year": null,
+     "planned": true,
+     "quote": "Les futures productions sont estimées à 250 000 Tonnes avec un objectif final de 500 000 Tonnes",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 2016,
+     "quote": "La production a démarré au troisième trimestre de 2016.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-12",
+     "of": "it produced through 2025; no page of 2026 read speaks of the mine itself",
+     "quote": "BMCC, phosphate t 327 798 323 379 -1,3%",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 14.95,
+     "lon": -16.48333,
+     "of": "the locality of Baba Garage; the first permit, \"Gadde Bissik\", lies in the communes of Gawane and Baba Garage; not the mine itself",
+     "quote": "14° 57′ 00″ nord, 16° 29′ 00″ ouest",
+     "url": "https://fr.wikipedia.org/wiki/Baba_Garage",
+     "pageDate": "2022-01-24",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Place: communes of Gawane and Baba Garage, region of Diourbel.",
+     "year": 2015,
+     "quote": "d’une superficie de 50 km2 dans les communes de Gawane et Baba Garage, région de Diourbel",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Its mining permit, Chérif Lô Ngakham in the region of Diourbel, is listed as active in the mining register.",
+     "year": 2025,
+     "quote": "Cherif Lo Ngakham | BAOBAB MINING AND CHEMICAL CORP SA | Permis d’exploitation | phosphate de chaux | Active | Diourbel",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    }
+   ],
+   "conflicts": [
+    "Exports of 2025: 183,127 t declared by the company, 277,364 t recorded by customs (EITI report, December 2026).",
+    "Output of 2024: 138,298 t declared by the company, 135,512 t and 149,117 t in two tables of the mines directorate, 147,335 t exported by the count of the company (EITI report, December 2025)."
+   ]
+  },
+  {
+   "id": "sangomar-oil-field",
+   "name": "Sangomar oil field",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The only producing oil field of the country and the source of all its crude oil exports: 36.2 million barrels in 2025, its first full year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Woodside Energy 82% (operator), Petrosen (national oil company) 18%",
+     "year": 2025,
+     "quote": "Woodside (opérateur) 82 % ; PETROSEN 18 %",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 100,
+     "unit": "kb/d",
+     "of": "crude oil, whole field, phase 1, nameplate capacity of the production ship Léopold Sédar Senghor",
+     "orig": "100,000 barrels/day",
+     "year": 2024,
+     "planned": false,
+     "quote": "a stand-alone FPSO facility with a nameplate capacity of 100,000 barrels/day",
+     "url": "https://www.marinelink.com/news/woodside-achieves-first-oil-sangomar-514389",
+     "pageDate": "2024-06-10",
+     "publisher": "Marinelink"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 99.1,
+     "unit": "kb/d",
+     "of": "crude oil, whole field (100%), average of the year",
+     "orig": "99 104 b/j",
+     "year": 2025,
+     "quote": "Sangomar Pétrole brut 36 172 835 bbl (99 104 b/j)",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 16.905,
+     "unit": "Mb",
+     "of": "crude oil, whole field (100%), from the first oil in June 2024 to the end of the year",
+     "orig": "16 905 459 bbl",
+     "year": 2024,
+     "quote": "En 2024 : 16 905 459 bbl produits selon la DGH",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 94,
+     "unit": "kb/d",
+     "of": "crude oil, whole field (100%), average of the third quarter of 2026 only",
+     "orig": "94 Mbbl/d",
+     "year": 2026,
+     "quote": "Achieved an average daily production rate of 94 Mbbl/d (100% basis, 73 Mbbl/d Woodside share) with reliability of 99.2%.",
+     "url": "https://investingnews.com/woodside-energy-third-quarter-report-for-period-ended-30-september-2026/",
+     "pageDate": "2026-10-21",
+     "publisher": "Woodside Energy, report on the third quarter of 2026 (Investing News Network)"
+    },
+    {
+     "field": "opened",
+     "value": 2024,
+     "quote": "premier pétrole le 2 juin 2024",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Achieved an average daily production rate of 94 Mbbl/d (100% basis, 73 Mbbl/d Woodside share) with reliability of 99.2%.",
+     "url": "https://investingnews.com/woodside-energy-third-quarter-report-for-period-ended-30-september-2026/",
+     "pageDate": "2026-10-21",
+     "publisher": "Woodside Energy, report on the third quarter of 2026 (Investing News Network)"
+    },
+    {
+     "field": "position",
+     "lat": 13.7353,
+     "lon": -17.6065,
+     "of": "the oil field (point of a directory of offshore fields)",
+     "quote": "Latitude: 13.7353000 Longitude: -17.6065000",
+     "url": "https://ports.marinelink.com/oilrigs/rig/sangomar",
+     "pageDate": "read 2026-12",
+     "publisher": "Marinelink, directory of offshore fields"
+    },
+    {
+     "field": "other",
+     "value": "The production ship is moored about 100 km off the coast.",
+     "year": 2024,
+     "quote": "moored approximately 100 kilometers offshore Senegal",
+     "url": "https://www.marinelink.com/news/woodside-achieves-first-oil-sangomar-514389",
+     "pageDate": "2024-06-10",
+     "publisher": "Marinelink"
+    },
+    {
+     "field": "other",
+     "value": "The field held 100,000 barrels a day until the end of October 2025 and has declined since.",
+     "year": 2025,
+     "quote": "le plateau de 100 000 b/j a été maintenu jusqu’à fin octobre 2025, avec une fiabilité de 98,7 % ; le champ est depuis en phase post-plateau.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Customs recorded 4.98 Mt of crude oil exports in 2025, all from this field.",
+     "year": 2025,
+     "quote": "Pétrole brut 36 172 835 bbl 4 982 056 t",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The head of Petrosen hopes to start a second phase around 2028; it is not decided.",
+     "year": 2026,
+     "quote": "Nous espérons qu'à l'horizon 2028, on pourra vraiment entrer dans cette phase 2",
+     "url": "https://www.connaissancedesenergies.org/afp/senegal-la-phase-2-du-champ-petrolier-sangomar-esperee-a-lhorizon-2028-dg-de-petrosen-a-lafp-261001",
+     "pageDate": "2026-10-01",
+     "publisher": "AFP, Connaissance des Énergies (in French)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "sar-refinery-mbao",
+   "name": "Mbao refinery (SAR)",
+   "type": "refinery",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "The only refinery of the country, near Dakar: 1.5 Mt of crude oil a year against a home demand of about 3 Mt; no page read says how much of the refined products exported (1.33 Mt in 2024) it makes.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Africaine de Raffinage, SAR (Petrosen Holding, the State oil company, 83.64%)",
+     "year": 2025,
+     "quote": "la SAR, détenue à 83,64 % par PETROSEN Holding",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "owners",
+     "value": "Société Africaine de Raffinage, SAR (State of Senegal 83.7%, Sahara 15.1%, Locafrique 0.9%, Total 0.2%)",
+     "year": null,
+     "quote": "État du Sénégal ... 83.7% ... Sahara ... 15.1% ... Locafrique ... 0.9% ... Total ... 0.2%",
+     "url": "https://www.sar.sn/fr/entreprise/",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Africaine de Raffinage (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.5,
+     "unit": "Mt/y",
+     "of": "crude oil, refining capacity of the country, which has this refinery alone",
+     "orig": "1,5 millions de tonnes par an",
+     "year": 2026,
+     "planned": false,
+     "quote": "L’ambition est de porter la capacité nationale de raffinage de 1,5 à 5,5 millions de tonnes par an",
+     "url": "https://forbesafrique.com/?p=46881",
+     "pageDate": "2026-09-25",
+     "publisher": "Forbes Afrique (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 30,
+     "unit": "kb/d",
+     "of": "crude oil, whole refinery; the page says \"processes\", not \"capacity\", and gives the same rate as 1.5 Mt a year",
+     "orig": "around 30,000 barrels a day",
+     "year": 2025,
+     "planned": false,
+     "quote": "SAR, West Africa's oldest refinery, processes 1.5 million tons of crude oil a year or around 30,000 barrels a day, but faces a domestic shortfall.",
+     "url": "https://www.bairdmaritime.com/amp/story/shipping/ports/new-senegal-refinery-construction-set-to-start-in-2026-officials-say",
+     "pageDate": "2025-10-02",
+     "publisher": "Reuters, Baird Maritime"
+    },
+    {
+     "field": "capacity",
+     "value": 5.5,
+     "unit": "Mt/y",
+     "of": "crude oil, with a second refinery of 4 Mt a year, not yet built",
+     "orig": "5,5 millions de tonnes par an",
+     "year": null,
+     "planned": true,
+     "quote": "La mise en service de SAR 2 permettra de porter la capacité de la SAR à 5,5 millions de tonnes par an",
+     "url": "https://www.sar.sn/fr/entreprise/",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Africaine de Raffinage (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 1963,
+     "quote": "seule raffinerie du Sénégal depuis 1963",
+     "url": "https://www.sar.sn",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Africaine de Raffinage (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Le partenariat prévoit également la modernisation de la raffinerie de Mbao, actuellement en activité",
+     "url": "https://lesoleil.sn/actualites/economie/souverainete-energetique-le-senegal-prepare-une-deuxieme-raffinerie-de-4-millions-de-tonnes/",
+     "pageDate": "2026-09-23",
+     "publisher": "Le Soleil (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 14.73083,
+     "lon": -17.32444,
+     "of": "the commune of Mbao, not the refinery itself",
+     "quote": "14° 43′ 51″ nord, 17° 19′ 28″ ouest",
+     "url": "https://fr.wikipedia.org/wiki/Mbao",
+     "pageDate": "2026-12-05",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Crude oil comes in by ship at a mooring 5.6 km off Mbao, in cargoes of about 1 million barrels.",
+     "year": null,
+     "quote": "Le pétrole brut est réceptionné au poste d’amarrage situé à 5,6 km au large de Mbao, par cargaisons d’environ 1 000 000 de barils.",
+     "url": "https://www.sar.sn/fr/activites/",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Africaine de Raffinage (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Address: km 18 of the Rufisque road, Mbao.",
+     "year": null,
+     "quote": "Km 18, Route de Rufisque, Mbao",
+     "url": "https://www.sar.sn",
+     "pageDate": "read 2026-12",
+     "publisher": "Société Africaine de Raffinage (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Home demand is about 3 Mt a year, twice the capacity of the refinery (its director general, December 2024).",
+     "year": 2024,
+     "quote": "sur le site actuel, nous sommes à 1,5 million de tonnes. Donc, le tout fera 5,5 millions de tonnes par an pour une demande nationale qui est autour de 3 millions de tonnes.",
+     "url": "https://lesoleil.sn/actualites/economie/notre-objectif-cest-datteindre-3-000-milliards-de-fcfa-de-chiffre-daffaires/",
+     "pageDate": "2024-12-27",
+     "publisher": "Le Soleil, interview of the head of the refinery (in French)"
+    },
+    {
+     "field": "other",
+     "value": "A memorandum of September 2026 plans a second refinery of 4 Mt a year and works on the present one; it commits nobody to pay for them.",
+     "year": 2026,
+     "quote": "has signed an MoU with Yamata to advance plans for a new 4-MMtpy refinery ... does not represent a financing or investment commitment",
+     "url": "https://hydrocarbonprocessing.com/news/2026/10/sar-signs-mou-with-yamata-for-3-b-4-mmtpy-refinery-in-senegal/",
+     "pageDate": "2026-10-01",
+     "publisher": "Hydrocarbon Processing"
+    },
+    {
+     "field": "other",
+     "value": "The country exported 1.02 Mt of refined products in the first nine months of 2026, against 1.24 Mt a year before.",
+     "year": 2026,
+     "quote": "AUTRES PRODUITS PETROLIERS 157 714 114 217 120 672 147 553 125 430 1 236 641 1 021 477",
+     "url": "https://www.ansd.sn/sites/default/files/2026-11/BMSCE_SEPT_2026.pdf",
+     "pageDate": "2026-11",
+     "publisher": "ANSD, statistics agency of Senegal, foreign trade bulletin of September 2026 (in French)"
+    }
+   ],
+   "conflicts": [
+    "Owner: Petrosen Holding 83.64% (EITI report, December 2026) against State of Senegal 83.7% (site of the company, read December 2026): the State owns 99% of Petrosen Holding in the same EITI report.",
+    "Capacity before the works started in 2020: 1.2 Mt a year, to be raised to 1.5 Mt (Ndarinfo, 15 January 2025, https://www.ndarinfo.com/Le-Senegal-pret-a-raffiner-son-petrole_a40086.html); other pages (December 2024, October 2025, September 2026) give 1.5 Mt as reached."
+   ]
+  },
+  {
+   "id": "sabodala-massawa-gold-mine",
+   "name": "Sabodala-Massawa gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The largest gold mine of the country: 8.5 t in 2025, 60% of the 14.2 t declared by the three industrial mines.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Sabodala Gold Operations SA (Endeavour Mining 90%, State of Senegal 10%)",
+     "year": 2025,
+     "quote": "Endeavour Mining ... 90 % ; État 10 %",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 8.508,
+     "unit": "t/y",
+     "of": "gold, whole mine, declared by the company; equal to the 273.5 thousand ounces it publishes",
+     "orig": "8508 kg",
+     "year": 2025,
+     "quote": "SGO | Or | Sabodala | kg | 8508",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.126,
+     "unit": "t/y",
+     "of": "gold, whole mine; first figure declared by the company, second by the mines directorate; ounces x 31.1035 g",
+     "orig": "229 115 oz",
+     "year": 2024,
+     "quote": "Or Onces troy (Oz) 229 115 Onces troy (Oz) 232 977 (3 861)",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 7.1,
+     "unit": "t/y",
+     "of": "gold contained, Sabodala only; the table adds 0.5 t for the mine Massawa",
+     "orig": "7.1 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Sabodala Gold Operations S.A. Sabodala Mine do. 7.1 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-senegal.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Senegal"
+    },
+    {
+     "field": "opened",
+     "value": 2009,
+     "quote": "La production industrielle a démarré en mars 2009.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Sabodala-Massawa is on track to achieve its FY-2026 production guidance of 260koz - 305koz",
+     "url": "https://mfn.se/all/a/endeavour-mining/endeavour-reports-strong-q3-2026-results-c524bb13",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 13.19941,
+     "lon": -12.12344,
+     "of": "the first of the two ore processing plants, printed in UTM zone 28P and converted (WGS84, the datum of the other tables of the report); the second plant is 13.19629, -12.12325",
+     "quote": "ore processing plants are 811805.13 mE and 1460976.50 mN, and 811830.00 mE and 1460631.56 mN, respectively.",
+     "url": "https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf",
+     "pageDate": "2026-03-30",
+     "publisher": "Endeavour Mining, technical report on Sabodala-Massawa"
+    },
+    {
+     "field": "other",
+     "value": "First nine months: 197,000 ounces (6.1 t) in 2026 against 195,000 (6.1 t) in 2025.",
+     "year": 2026,
+     "quote": "Sabodala-Massawa | 66 | 64 | 61 | 197 | 195",
+     "url": "https://mfn.se/all/a/endeavour-mining/endeavour-reports-strong-q3-2026-results-c524bb13",
+     "pageDate": "2026-11-12",
+     "publisher": "Endeavour Mining, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "Its two plants can treat 5.4 Mt of ore a year between them.",
+     "year": 2025,
+     "quote": "The two plants combined have a total processing capacity of 5.4 Mt/a (db).",
+     "url": "https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf",
+     "pageDate": "2026-03-30",
+     "publisher": "Endeavour Mining, technical report on Sabodala-Massawa"
+    },
+    {
+     "field": "other",
+     "value": "The second plant, for sulphide ore (1.2 Mt a year), came into commercial production in August 2024.",
+     "year": 2024,
+     "quote": "achieved commercial production in August 2024 at a nominal capacity of 1.2 Mt/a",
+     "url": "https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf",
+     "pageDate": "2026-03-30",
+     "publisher": "Endeavour Mining, technical report on Sabodala-Massawa"
+    },
+    {
+     "field": "other",
+     "value": "Place: 600 to 650 km east-south-east of Dakar, region of Kédougou.",
+     "year": 2026,
+     "quote": "located approximately (600 to 650) km east-southeast of Dakar ... situated within the Kédougou Region",
+     "url": "https://edv-14806-s3.s3.eu-west-2.amazonaws.com/files/4517/7504/1492/EDV_-_2026_Sabodala-Massawa_Technical_Report.pdf",
+     "pageDate": "2026-03-30",
+     "publisher": "Endeavour Mining, technical report on Sabodala-Massawa"
+    }
+   ],
+   "conflicts": [
+    "Output of 2024: 229,115 ounces declared by the company, 232,977 ounces (7.2 t) recorded by the mines directorate (EITI report, December 2025).",
+    "Ore treated by the first plant: \"4.2 to 4.5\" and 4.5 Mt a year in the same technical report of 30 March 2026.",
+    "Capacity in gold: 7.1 t for Sabodala and 0.5 t for Massawa (USGS, 2024 table, published August 2026), but 8.5 t came out in 2025."
+   ]
+  },
+  {
+   "id": "mako-gold-mine",
+   "name": "Mako gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The second gold mine of the country in 2025 (3.1 t); mining stopped in June 2025 and the plant now lives on stored ore, at about half the pace.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Petowal Mining Company SA (Resolute Mining 90%, State of Senegal 10%)",
+     "year": 2025,
+     "quote": "Resolute has a 90% interest in Petowal and the Government of Senegal holds the remaining 10%.",
+     "url": "https://minedocs.com/33/Resolute-Mining-AR-2025.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "Resolute Mining, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.138,
+     "unit": "t/y",
+     "of": "gold poured, whole mine; ounces x 31.1035 g",
+     "orig": "100,895 oz",
+     "year": 2025,
+     "quote": "In Senegal, the Mako mine produced 100,895 oz at an AISC of $1,269/oz.",
+     "url": "https://minedocs.com/33/Resolute-Mining-AR-2025.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "Resolute Mining, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3.854,
+     "unit": "t/y",
+     "of": "gold poured, whole mine; ounces x 31.1035 g",
+     "orig": "123.9koz",
+     "year": 2024,
+     "quote": "In 2025, Mako poured 100.9koz of gold at an AISC of $1,269/oz, compared to 123.9koz of gold at an AISC of $1,244/oz in 2024.",
+     "url": "https://minedocs.com/33/Resolute-Mining-AR-2025.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "Resolute Mining, annual report 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 4.5,
+     "unit": "t/y",
+     "of": "gold contained, whole mine",
+     "orig": "4.5 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mako Mine Kedougou Region 4.5 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-senegal.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Senegal"
+    },
+    {
+     "field": "opened",
+     "value": 2018,
+     "quote": "La production du premier lingot d’or (doré) a été enregistrée en janvier 2018.",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/01/0.-Rapport-final-ITIE-Senegal-2024-Version-Finale-VF221225-1.pdf",
+     "pageDate": "2025-12",
+     "publisher": "EITI Senegal, report on the year 2024 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Mako gold production for the Quarter was 12,621oz at an AISC of $1,516/oz",
+     "url": "https://announcements.asx.com.au/asxpdf/20261029/pdf/075y9p7l2w2zys.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Resolute Mining, report on the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 12.91139,
+     "lon": -12.5575,
+     "of": "the commune of Tomboronkoto, in which the mining permit lies; not the mine itself",
+     "quote": "12° 54′ 41″ N, 12° 33′ 27″ O",
+     "url": "https://fr.wikipedia.org/wiki/Communaut%C3%A9_rurale_de_Tomboroncoto",
+     "pageDate": "2026-05-18",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The open pit closed in June 2025; the plant treats stored ore until the end of 2027.",
+     "year": 2025,
+     "quote": "Open pit mining activities ended in June 2025 ... Stockpile processing will continue through to the end of 2027",
+     "url": "https://minedocs.com/33/Resolute-Mining-AR-2025.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "Resolute Mining, annual report 2025"
+    },
+    {
+     "field": "other",
+     "value": "55,000 to 65,000 ounces (1.7 to 2.0 t) are expected in 2026.",
+     "year": 2026,
+     "quote": "means Mako remains on track for full-year production guidance of 55 - 65 koz.",
+     "url": "https://announcements.asx.com.au/asxpdf/20261029/pdf/075y9p7l2w2zys.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Resolute Mining, report on the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "First nine months: 43,733 ounces (1.4 t) in 2026 against 82,140 (2.6 t) in 2025.",
+     "year": 2026,
+     "quote": "Gold Poured oz 12,621 15,311 43,733 82,140",
+     "url": "https://announcements.asx.com.au/asxpdf/20261029/pdf/075y9p7l2w2zys.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Resolute Mining, report on the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "Two deposits about 20 km from the plant, Tomboronkoto and Bantaco, are to prolong the mine.",
+     "year": 2026,
+     "quote": "Tomboronkoto and Bantaco satellite deposits, approximately 20 km from the Mako processing plant.",
+     "url": "https://announcements.asx.com.au/asxpdf/20261029/pdf/075y9p7l2w2zys.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Resolute Mining, report on the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "Place: 8 km west of Mako.",
+     "year": null,
+     "quote": "located 8 km W from Mako, Senegal",
+     "url": "https://miningdataonline.com/property/4575/Mako-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    }
+   ],
+   "conflicts": [
+    "Output of 2025: 3,370 kg of \"or-argent\" declared by the company, 3,138 kg from the ounces that Resolute publishes, 3,131 kg recorded by the mines directorate (EITI report and annex, December 2026).",
+    "Distance between the deposit Tomboronkoto and the plant: about 17 km (EITI report, December 2025), about 20 km (Resolute, 29 October 2026)."
+   ]
+  },
+  {
+   "id": "boto-gold-mine",
+   "name": "Boto gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The newest gold mine of the country, first gold in September 2025: 2.3 t in four months, about 5 t a year planned.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Boto SA (Managem of Morocco 90%, State of Senegal 10%)",
+     "year": 2025,
+     "quote": "IAMGOLD BOTO SA | N/A | N/A | 0.1 | MANAGEM | 0.9",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.343,
+     "unit": "t/y",
+     "of": "gold, whole mine, September to December 2025 only (first four months)",
+     "orig": "2 343 (kg)",
+     "year": 2025,
+     "quote": "Managem (Boto) | Or ; argent | Boto | kg | 2 343 (or)",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, annex workbook of the report on 2025 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 4.98,
+     "unit": "t/y",
+     "of": "gold, whole mine, average output expected over the first three years; ounces x 31.1035 g",
+     "orig": "160,000 ounces",
+     "year": null,
+     "planned": true,
+     "quote": "expected to deliver an average annual production of 160,000 ounces of gold over its first three years of operation.",
+     "url": "https://www.managemgroup.com/sites/default/files/2025-09/CP%20MNG%20First%20Gold%20Boto%202025%200902%2011h30%20VENG.pdf",
+     "pageDate": "2025-09-02",
+     "publisher": "Managem, press release"
+    },
+    {
+     "field": "opened",
+     "value": 2025,
+     "quote": "Morocco, Casablanca, September 02, 2025 ... Managem Group is pleased to announce the successful first gold pour at its Boto gold mine, located in the commune of Madina Baffé, in the Kédougou region of Senegal.",
+     "url": "https://www.managemgroup.com/sites/default/files/2025-09/CP%20MNG%20First%20Gold%20Boto%202025%200902%2011h30%20VENG.pdf",
+     "pageDate": "2025-09-02",
+     "publisher": "Managem, press release"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Le Sénégal compte désormais trois mines industrielles d’or, avec l’entrée en exploitation du site de Boto, dans la commune de Médina Baffé, après Sabodala et Mako.",
+     "url": "https://lesoleil.sn/actualites/le-senegal-inaugure-son-troisieme-site-aurifere-a-boto/",
+     "pageDate": "2026-11-26",
+     "publisher": "Le Soleil (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 12.46667,
+     "lon": -11.38333,
+     "of": "the project site, rounded to the minute",
+     "quote": "At approximately 12°28’ North and 11°23’ West.",
+     "url": "https://minedocs.com/12/Boto_Feasibility_Study_Technical_Report_30092018.pdf",
+     "pageDate": "2018-09-30",
+     "publisher": "IAMGOLD, feasibility study of Boto"
+    },
+    {
+     "field": "other",
+     "value": "The plant reached its nominal pace by June 2026.",
+     "year": 2026,
+     "quote": "As of June 2026, nominal production was achieved at the Boto mine.",
+     "url": "https://miningdataonline.com/property/3274/Boto-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 90 km south-south-east of Kédougou, 135 km by road.",
+     "year": 2018,
+     "quote": "At approximately 90 km south-southeast of Kédougou; and approximately 135 km by road.",
+     "url": "https://minedocs.com/12/Boto_Feasibility_Study_Technical_Report_30092018.pdf",
+     "pageDate": "2018-09-30",
+     "publisher": "IAMGOLD, feasibility study of Boto"
+    },
+    {
+     "field": "other",
+     "value": "Managem counts 75,000 ounces (2.3 t) from the mine in 2025.",
+     "year": 2025,
+     "quote": "At end-2025, Boto contributed 75 KOz to the Group's gold production.",
+     "url": "https://www.managemgroup.com/en/boto",
+     "pageDate": "read 2026-12",
+     "publisher": "Managem, page on Boto"
+    }
+   ],
+   "conflicts": [
+    "Life of the mine: 12 years (Managem, 2 September 2025), 15 years (page of Managem on the mine, read December 2026); the EITI report writes 12 to 15 years.",
+    "Output of 2025: 2,343 kg declared by the company, 2,322 kg recorded by the mines directorate (EITI annex, December 2026)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Phosphoric acid plants of Darou (ICS)",
+   "why": "No type of the layer for a chemical plant; their facts stand under the mine of Taïba and Tobène."
+  },
+  {
+   "site": "Greater Tortue Ahmeyim LNG",
+   "why": "Shared half and half with Mauritania; written once, in MRT.json."
+  },
+  {
+   "site": "Port of Dakar",
+   "why": "Already on the map; not researched, as asked."
+  },
+  {
+   "site": "Port of Ndayane",
+   "why": "No page read names a cargo of the atlas handled there now."
+  },
+  {
+   "site": "Bulk port of Bargny-Sendou",
+   "why": "Under construction (\"est en cours de construction\", EITI report on 2024, December 2025); no page read names a cargo handled there now."
+  },
+  {
+   "site": "Grande Côte mineral sands (Eramet)",
+   "why": "Ilmenite, zircon and rutile have no commodity id in the atlas."
+  },
+  {
+   "site": "Lam-Lam phosphate mine (SEPHOS)",
+   "why": "Small: 123,389 t in 2025 and 163,076 t in 2024 (EITI Senegal)."
+  },
+  {
+   "site": "Manganese (GH Mining)",
+   "why": "Small: 41,516 t in 2025 in the annex of the EITI report; not among the exports asked about."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://engineeringnews.co.za/print-version/sabodala-massawa-gold-mine-expansion-senegal-update-2024-05-03",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.miningmagazine.com/surface-mining/news/1429766/endeavour-confirms-sabodala-massawa-expansion",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.woodside.com/what-we-do/operations/sangomar",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.afrik.com/senegal-la-sar-prepare-une-deuxieme-raffinerie-de-4-millions-de-tonnes",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.hydrocarbonengineering.com/refining/02102026/sar-signs-an-agreement-with-yamata/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://spglobal.com/commodity-insights/en/news-research/latest-news/crude-oil/021725-woodside-boosts-senegal-oil-reserves-supplies-local-refinery",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://fr.apanews.net/news/senegal-un-accord-de-2-a-3-milliards-de-dollars-pour-une-deuxieme-raffinerie/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.coromandel.biz/press-release/coromandel-international-increases-shareholding-in-senegal-based-rock-phosphate-mining-company-bmcc/",
+   "what": "HTTP 406"
+  }
+ ]
+}

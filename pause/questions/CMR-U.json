@@ -1,0 +1,17 @@
+[
+ {
+  "q": "CMR-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cameroon.pdf",
+  "question": "Facilities table, the smelter at Edea: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "CMR-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cameroon.pdf",
+  "question": "Production table, 2024 column: what is given for aluminium (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "CMR-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cameroon.pdf",
+  "question": "Text of the chapter: what does it say about the Edea smelter, bauxite (Minim-Martap) and iron ore projects, each with its year?"
+ }
+]

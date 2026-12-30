@@ -1,0 +1,333 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf"
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "remark": "As the USGS table prints it, with (SL) Ltd. left out. But two other pages of this site name another company: the EITI report gives the iron ore of the north to \"Kingho Mining Company Ltd\" (Wa Hing Fok 100.00%), and Mining Technology prints \"Operator Kingho Mining Company\" and calls Tonkolili Iron Ore the subsidiary of the former owner, African Minerals. Statement 7 says Kingho Mining too."
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "remark": "The table heads the column \"Capacity\" and prints tonnes; the word annual is not in the chapter. Mining Technology gives the same 20 million for the first phase under a former owner (\"Shandong Iron and Steel Group achieved a capacity of 20MMtpa in phase one development\"), so it may be an old figure."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "Tables 82 and 83. They name Kingho Mining Company Ltd, not the mine; WMT is printed on the two rows that make the total. The USGS chapter, also a page of this site, prints only 2,100,000 t (estimated) for the iron ore of the whole country in 2023."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.mining-technology.com/projects/tonkolili-iron-ore-mine/"
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/local/leone-rock-locomotives-powering-future/",
+  "remark": "Read from \"the company’s operations in Tonkolili\" and from the text around it; the word running is not printed."
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "49.95% of the value of the mining exports of 2023 (Table 49, data of the National Minerals Agency)."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/local/leone-rock-locomotives-powering-future/"
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://news.metal.com/newscontent/103894446-The-Sierra-Leone-New-Tonkolili-30-Million-mt-Magnetic-Beneficiation-Plant-Phase-II-Project-Completed-and-Commenced-Produ",
+  "remark": "SMM prints \"will reach 20 million mt per year\". The second part is on the Metso page, which speaks of the \"Phase III 30-million-tonne magnetite concentrator\"; that the 30 million are the whole plant is borne by its name in SMM, \"30 Million mt Magnetic Beneficiation Plant\"."
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 11,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "http://www.thepatrioticvanguard.com/sierra-leone-marampa-mines-faces-serious-financial-challenges"
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "http://www.thepatrioticvanguard.com/sierra-leone-marampa-mines-faces-serious-financial-challenges"
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://018dc38f-5719-4b38-83ed-ed77973eb1ac.usrfiles.com/ugd/018dc3_36b53075719e4dd680d8b85f61d56388.pdf",
+  "remark": "That it is not reached in a steady way is on two other pages of the site: \"has never consistently operated at its target of 3.75 million tonnes\" (The Patriotic Vanguard) and \"not yet achieved the consistency required\" (Sierraloaded, 5 October 2026). The USGS chapter prints another capacity, 3,250,000 t, for 2024."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "The table prints Iron Ore, DMT, not concentrate; concentrate is borne by the Gerald report (\"‘iron ore’ indicate iron ore concentrate\"). The National Minerals Agency gives 3,119,732 for the same year, without a unit."
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.mining-technology.com/projects/marampamine/"
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "http://www.thepatrioticvanguard.com/sierra-leone-marampa-mines-faces-serious-financial-challenges",
+  "remark": "\"last month\" in an article of 8 November 2026."
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "http://www.thepatrioticvanguard.com/sierra-leone-marampa-mines-faces-serious-financial-challenges",
+  "remark": "AYV gives the freight, the fuel and the market as the reasons of the restructuring; it does not speak of the stop itself."
+ },
+ {
+  "n": 19,
+  "verdict": "ok",
+  "page": "http://www.thepatrioticvanguard.com/sierra-leone-marampa-mines-faces-serious-financial-challenges"
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://018dc38f-5719-4b38-83ed-ed77973eb1ac.usrfiles.com/ugd/018dc3_36b53075719e4dd680d8b85f61d56388.pdf",
+  "remark": "The report describes 2025. The present tense is out of step with statements 17 and 28, since the mine has been suspended since October 2026."
+ },
+ {
+  "n": 21,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 22,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 23,
+  "verdict": "not on the pages",
+  "page": "https://thecalabashnewspaper.com/archives/24863",
+  "remark": "Each cargo is named, but no page says that rice, or any other, is the main one. The Calabash lists \"clinker, cement, rice, palm oil, fertilizers, wheat and has further developed the handling of bauxite and iron ore\", without tonnes; clinker, cement, fertilizers and bauxite are missing from the statement."
+ },
+ {
+  "n": 24,
+  "verdict": "cannot check",
+  "page": "https://portwatch.imf.org/pages/694a78a2d27a4674a3f5834915fcdf57",
+  "remark": "The page as read prints only \"Port Page: port360 Freetown\": port360 is right, SLFNA is not there nor on any other page of the site."
+ },
+ {
+  "n": 25,
+  "verdict": "differs",
+  "page": "https://forumnews-sl.com/?p=38819",
+  "remark": "The page prints neither owner nor state for the Authority, and the operator it names is another: \"NSBt Limited, a key operator in the bulk and break-bulk handling sector at the Freetown Port\", under a concession. The Authority signs the concession and has the \"regulatory oversight\"."
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://nectargroup.co.uk/2026/12/safety-first-at-nsbt-annual-ohs-audit-with-the-ministry-of-health/",
+  "remark": "Only the bulk terminal: its audit took place \"At the end of November\"."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://thecalabashnewspaper.com/archives/24863",
+  "remark": "The petrol is on https://thecalabashnewspaper.com/?p=43441. The list of the bulk quay begins with clinker and cement."
+ },
+ {
+  "n": 28,
+  "verdict": "not on the pages",
+  "page": "https://018dc38f-5719-4b38-83ed-ed77973eb1ac.usrfiles.com/ugd/018dc3_36b53075719e4dd680d8b85f61d56388.pdf",
+  "remark": "The loading in the harbour is right; the end of the sentence, until the mine stopped, is not in this source. The report is of April 2026, describes the route in the present tense (\"offshore transshipment point in Freetown Harbor\") and speaks of no stop. The stop is in The Patriotic Vanguard, which says nothing about the loading."
+ },
+ {
+  "n": 29,
+  "verdict": "cannot check",
+  "page": "https://portwatch.imf.org/pages/694a78a2d27a4674a3f5834915fcdf57",
+  "remark": "The page as read prints neither a position nor a UN/LOCODE."
+ },
+ {
+  "n": 30,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/local/leone-rock-locomotives-powering-future/"
+ },
+ {
+  "n": 32,
+  "verdict": "not on the pages",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "No page of the sheet prints SLPEP or any UN/LOCODE."
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "The lease, its date and the company are in the EITI report, but not the group: Leone Rock is not printed in it (it gives Wa Hing Fok 100.00%). The group is on another page of this sheet, https://sierraloaded.sl/business/mining-exports-bauxite-pepel/ : \"KRP, a subsidiary of the Leone Rock Metal Group (LRMG), operates the railway and Pepel Port\"."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/news/bio-launches-1-billion-iron-ore-investment/",
+  "remark": "The page prints \"30 million metric ton annual export loading capacity\" and does not name the cargo; iron ore is read from the rest of the article."
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/local/leone-rock-locomotives-powering-future/",
+  "remark": "Read from \"the company’s expanding railway and port operations\"; the word running is not printed."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/local/leone-rock-locomotives-powering-future/"
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf"
+ },
+ {
+  "n": 38,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 39,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://www.africaoutlookmag.com/mining/sierra-mineral-holdings-1-limited-the-future-of-responsible-mining"
+ },
+ {
+  "n": 41,
+  "verdict": "ok",
+  "page": "https://www.africaoutlookmag.com/mining/sierra-mineral-holdings-1-limited-the-future-of-responsible-mining",
+  "remark": "Each part of the note is borne: Vimetco N.V., 100% in the USGS table; in the Alro report the sale completed on 1 September 2023, no buyer named, and Vimetco as major shareholder of Alro (54.19%). The seller was Alum S.A., a subsidiary of Alro. Economica.net says that the offer came from \"un investitor local\", a local investor."
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-sierra-leone.pdf",
+  "remark": "Mine and plant share the figure (mark C1). The word annual is not in the chapter."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://www.economica.net/?p=680615",
+  "remark": "Printed \"910.344 tone\". The Alro report prints the same figure for 2022, 910,344 tonnes."
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://www.africaoutlookmag.com/mining/sierra-mineral-holdings-1-limited-the-future-of-responsible-mining"
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://sierramineral.com/"
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://sierramineral.com/minister-of-employment-labour-and-social-security-visits-sierra-mineral-holdings-i-limited/"
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://www.africaoutlookmag.com/mining/sierra-mineral-holdings-1-limited-the-future-of-responsible-mining"
+ },
+ {
+  "n": 48,
+  "verdict": "cannot check",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "No page prints a position. In the mining area is not borne either: the pages name Mokanji only as the place of a new plant still to be built (\"constructing a new site in Mokanji, also in the Moyamba District\"), while the present plant is at Gondama."
+ },
+ {
+  "n": 49,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://sierraloaded.sl/business/mining-exports-bauxite-pepel/"
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf",
+  "remark": "Annex 10, which prints no date; the report covers 2022 and 2023."
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://thecalabashnewspaper.com/archives/62016",
+  "remark": "\"mining activities were temporarily halted in April 2026\", and still so in the article of 3 July 2026. The title of the same page says \"CTC Mining Fully Operational\"."
+ },
+ {
+  "n": 53,
+  "verdict": "ok",
+  "page": "https://thecalabashnewspaper.com/archives/62016"
+ },
+ {
+  "n": 54,
+  "verdict": "not on the pages",
+  "page": "https://sierraloaded.sl/business/mining-exports-bauxite-pepel/",
+  "remark": "Only the month is not borne: the page prints no date for the haul, only its own date (25 April 2023) and that of the agreement with the port (\"March 17, 2023\"). By April 2023 would be right."
+ },
+ {
+  "n": 55,
+  "verdict": "ok",
+  "page": "https://thecalabashnewspaper.com/?p=50911",
+  "remark": "Commissioned \"on Friday 9 May 2025\". The page says that the port was developed by CTC Ports and Logistics Limited and is \"50% Sierra Leonean-owned\"; it does not name the holders."
+ },
+ {
+  "n": 56,
+  "verdict": "ok",
+  "page": "https://news.metal.com/newscontent/103994500-smm-analysis-global-bauxite-2026-h1-review-h2-outlook-robust-shipments-price-volatility-and-geopolitical-risks",
+  "remark": "\"around 1.0353 million mt\", customs data."
+ },
+ {
+  "n": 57,
+  "verdict": "cannot check",
+  "page": "https://thecalabashnewspaper.com/?p=50911",
+  "remark": "No page prints a position. And no page of the site places the mine: \"Port Loko District\" is printed for the port in Maforki, not for the mine, so the name Port Loko is the atlas's own."
+ },
+ {
+  "n": 58,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of the site prints a position."
+ }
+]

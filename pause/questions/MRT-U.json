@@ -1,0 +1,32 @@
+[
+ {
+  "q": "MRT-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Facilities table, the iron ore mines Guelb el Rhein, Kedia d'Idjill, M'Haoudat and TO14: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "MRT-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Facilities table, the iron ore concentrate plants (Guelb el Rhein 1 and 2, Dakhlet Nouadhibou, TO14): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "MRT-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Facilities table, Guelb Moghrein Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "MRT-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Facilities table, Tasiast gold mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "MRT-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Production table, 2024 column: what is given for iron ore, copper and gold (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "MRT-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+  "question": "Text of the chapter: what does it say about SNIM, Guelb Moghrein and Tasiast (output of each in 2024, plans)?"
+ }
+]

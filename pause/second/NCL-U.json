@@ -1,0 +1,99 @@
+[
+ {
+  "q": "NCL-U-1",
+  "answer": "One row, under ferroalloys, ferronickel, Ni content (the commodity cell prints 'Do.'). Company: Société Le Nickel (SLN) [Eramet Group, 56%; Société Territoriale Calédonienne de Participation Industrielle (STCPI), 34%; Nisshin Steel Co., 10%]. Facility: Doniambo plant. Location: Noumea, South Province. Capacity: 60,000e t, estimated, with no C. The name does not carry the mark for inactive. The plant is listed under no other commodity.",
+  "value": "60,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, ferroalloys, ferronickel, Ni content",
+  "quote": "Do. | Société Le Nickel (SLN) [Eramet Group, 56%; Société Territoriale Calédonienne de Participation Industrielle (STCPI), 34%; Nisshin Steel Co., 10%] | Doniambo plant | Noumea, South Province | 60,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. It counts the nickel contained in the ferronickel, not the weight of the ferronickel. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "NCL-U-2",
+  "answer": "Three rows, all with the same company, Koniambo Nickel SAS (KNS) [Société Minière du Sud Pacifique S.A. (SMSP), 51%; Glencore plc, 49%], and the same location, North Province. (1) Ferroalloys, ferronickel, Ni content: Koniambo plant, 50,000e t. (2) Nickel, mine, ore, ore and concentrate, Ni content: Koniambo mine, 50,000e t. (3) Cobalt, mine, ore, ore and concentrate, Co content: Koniambo mine, capacity NA and unit NA (not available). There is no C. In all three rows the name carries the raised 1, which the note at the foot of the table explains as 'Inactive'.",
+  "value": "Koniambo plant, ferronickel, Ni content 50,000e; Koniambo mine, nickel ore, Ni content 50,000e; Koniambo mine, cobalt ore, Co content NA",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity: Ferroalloys, ferronickel, Ni content (plant); Nickel, mine, ore, ore and concentrate, Ni content (mine); Cobalt, mine, ore, ore and concentrate, Co content (mine)",
+  "quote": "Ferroalloys, ferronickel, Ni content | Koniambo Nickel SAS (KNS) [Société Minière du Sud Pacifique S.A. (SMSP), 51%; Glencore plc, 49%] | Koniambo plant1 | North Province | 50,000e | t / Mine, ore, ore and concentrate, Ni content | Koniambo mine1 | North Province | 50,000e | t / Mine, ore, ore and concentrate, Co content | Koniambo mine1 | North Province | NA | NA / 1Inactive.",
+  "pageDate": "2026-08",
+  "remark": "Marked as inactive, plant and mine, so 50,000e is the capacity of sites that the table shows as not working. Estimated, in nickel contained. The text says that the plant's ore came from the Koniambo massif deposit, so plant and mine are not to be added. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "NCL-U-3",
+  "answer": "Four rows, all with the same company, Prony Resources New Caledonia SAS (PRNC) [La Compagnie financière de Prony, 30%; Société de Participation Minière du Sud Calédonien S.A.S., 30%; Trafigura Group (Pvt.) Ltd., 19%; Private entity (generic), 21%], and all in South Province (printed 'do.' on the two mine rows). (1) Cobalt, intermediate, nickel-cobalt hydroxide (MHP), Co content: Goro plant (Goro complex), 4,500e t. (2) Cobalt, mine, ore, ore and concentrate, Co content: Goro open pit mine (Goro complex), 4,500e t. (3) Nickel, intermediate, nickel-cobalt hydroxide (MHP), Ni content: Goro plant (Goro complex), 40,000 t, printed with no e. (4) Nickel, mine, ore, ore and concentrate, Ni content: Goro open pit mine (Goro complex), 40,000e t. There is no C, and no name carries the mark for inactive.",
+  "value": "Goro plant, cobalt 4,500e; Goro open pit mine, cobalt 4,500e; Goro plant, nickel 40,000; Goro open pit mine, nickel 40,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity: nickel-cobalt hydroxide (MHP), Co content and Ni content (plant); ore and concentrate, Co content and Ni content (mine)",
+  "quote": "Intermediate, nickel-cobalt hydroxide (MHP), Co content | Prony Resources New Caledonia SAS (PRNC) [La Compagnie financière de Prony, 30%; Société de Participation Minière du Sud Calédonien S.A.S., 30%; Trafigura Group (Pvt.) Ltd., 19%; Private entity (generic), 21%] | Goro plant (Goro complex) | South Province | 4,500e | t / Do. | Goro open pit mine (Goro complex) | do. | 4,500e | t / Intermediate, nickel-cobalt hydroxide (MHP), Ni content | Goro plant (Goro complex) | South Province | 40,000 | t / Do. | Goro open pit mine (Goro complex) | do. | 40,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Metal contained, not the weight of hydroxide or ore. The plant's nickel capacity has no e, the other three figures are estimated. The text says that the plant was supplied by the Goro Mine, so plant and mine are not to be added. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "NCL-U-4",
+  "answer": "Eight rows, two for each mine, all with the same company, Société Le Nickel (SLN) [Eramet Group, 56%; Société Territoriale Calédonienne de Participation Industrielle (STCPI), 34%; Nisshin Steel Co., 10%] (printed 'do.'). Under nickel, mine, ore, ore and concentrate, Ni content: Kouaoua Mine, North Province, 87,000eC6 t; Nepoui-Kopeto Mine, North Province (printed 'do.'), 87,000eC6 t; Tiebaghi Mine, North Province (printed 'do.'), 87,000eC6 t; Thio Mine, South Province, 87,000eC6 t. Under cobalt, mine, ore, ore and concentrate, Co content: the same four mines with the same locations, capacity NA and unit NA (not available). e means estimated, C6 that the four mines share one capacity of 87,000 t. No name carries the mark for inactive.",
+  "value": "87,000eC6",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, nickel, mine, ore, ore and concentrate, Ni content, shared by the Kouaoua, Nepoui-Kopeto, Tiebaghi and Thio mines of SLN (cobalt: NA)",
+  "quote": "Do. | do. | Kouaoua Mine | North Province | 87,000eC6 | t / Do. | do. | Nepoui-Kopeto Mine | do. | 87,000eC6 | t / Do. | do. | Tiebaghi Mine | do. | 87,000eC6 | t / Do. | do. | Thio Mine | South Province | 87,000eC6 | t / Do. | do. | Kouaoua Mine | North Province | NA | NA / Do. | do. | Nepoui-Kopeto Mine | do. | NA | NA / Do. | do. | Tiebaghi Mine | do. | NA | NA / Do. | do. | Thio Mine | South Province | NA | NA / Société Le Nickel (SLN) [Eramet Group, 56%; Société Territoriale Calédonienne de Participation Industrielle (STCPI), 34%; Nisshin Steel Co., 10%] | Boualoudjelima Mine | do. | 50,0 [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "Estimated, in nickel contained, and one capacity shared by the four mines, not 87,000 t each. The table has two rows named Kouaoua Mine under nickel: this one of SLN, and one of Nickel Mining Co. SAS (NMC) with 72,000eC3. The company's name and shares are printed in full on the row of its Boualoudjelima Mine, and seven other SLN mines share another capacity, 50,000eC5. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "NCL-U-5",
+  "answer": "Four rows, all under nickel, mine, ore, ore and concentrate, Ni content, and all with the same company, Nickel Mining Co. SAS (NMC) [Société Minière du Sud Pacifique S.A. (SMSP), 51%; POSCO, 49%] (printed 'do.' after the first row). Kouaoua Mine, North Province, 72,000eC3 t; Ouaco Mine, North Province (printed 'do.'), 72,000eC3 t; Nakety Mine, North Province (printed 'do.'), 72,000eC3 t; Poya Mine, South Province, 72,000eC3 t. e means estimated, C3 that the four mines share one capacity of 72,000 t. No name carries the mark for inactive. NMC has no row under cobalt.",
+  "value": "72,000eC3",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, nickel, mine, ore, ore and concentrate, Ni content, shared by the Kouaoua, Ouaco, Nakety and Poya mines of NMC",
+  "quote": "Do. | Nickel Mining Co. SAS (NMC) [Société Minière du Sud Pacifique S.A. (SMSP), 51%; POSCO, 49%] | Kouaoua Mine | North Province | 72,000eC3 | t / Do. | do. | Ouaco Mine | do. | 72,000eC3 | t / Do. | do. | Nakety Mine | do. | 72,000eC3 | t / Do. | do. | Poya Mine | South Province | 72,000eC3 | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated, in nickel contained, and one capacity shared by the four mines, not 72,000 t each. Two of the names are also used for other companies' mines in the same table: a Kouaoua Mine of Société Le Nickel (87,000eC6) and a Nakety Mine of Société des Mines de la Tontouta (15,000eC4). The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "NCL-U-6",
+  "answer": "In 2024 ferronickel production, counted in nickel content, decreased by 27% to about 32,900 (no unit is printed after the figure). The Doniambo plant operated at its minimum utilization rate, to preserve its electric furnace, owing to ore shortages. During the year the laterite ore production of Société Le Nickel decreased by 50% to 2.9 Mt, owing to damage to mine equipment from riots.",
+  "value": "32,900",
+  "unit": "no unit is printed after the figure (the text uses t, metric tons, elsewhere)",
+  "year": 2024,
+  "of": "ferronickel (Ni content) production, 'about'",
+  "quote": "The Doniambo ferronickel plant operated at its minimum utilization rate to preserve the plant’s electric furnace owing to ore shortages. / In 2024, ferronickel (Ni content) production decreased by 27% to about 32,900 / During the year, laterite ore production from Société Le Nickel decreased by 50% to 2.9 Mt from that in 2023 owing to damage sustained to mine equipment from riots.",
+  "pageDate": "2026-08",
+  "remark": "The sentence with 32,900 does not name Doniambo: it comes right after the sentence on the plant and closes a paragraph sourced to Eramet S.A., 2025. The figure is 'about'. It counts the nickel contained, not the weight of ferronickel. The production table gives 37,522 t of ferronickel, Ni content, for the whole country in 2024, and the text gives about 5,000 t for Koniambo."
+ },
+ {
+  "q": "NCL-U-7",
+  "answer": "In 2024 Prony Resources New Caledonia (PRNC) produced 15,805 t of 'nickel hydroxide cake' at the Goro plant and, as a byproduct, 1,608 t of cobalt in intermediate products. The text gives 'a 50% and 37% decrease, respectively' from 2023 right after the nickel figure. Operations at the plant were suspended between May and November 2024, owing to civil unrest that blocked the plant from receiving ore. The construction of the Goro Mine's Lucy tailings project was suspended as well. The plant was supplied by the Goro Mine, and the majority of the nickel cobalt hydroxide was exported to Asia.",
+  "value": "nickel 15,805; cobalt 1,608",
+  "unit": "t",
+  "year": 2024,
+  "of": "15,805 t of 'nickel hydroxide cake'; 1,608 t of 'cobalt in intermediate products'",
+  "quote": "In 2024, Prony Resources New Caledonia consortium (PRNC) produced 15,805 t of nickel hydroxide cake at the Goro plant, which was a 50% and 37% decrease, respectively, from that in 2023. / The company suspended operations at the Goro plant between May and November 2024 owing to civil unrest, which blocked the Goro plant from receiving ore. / PRNC also recovered cobalt as a byproduct to produce 1,608 t of cobalt in intermediate products at the Goro plant in 2024. / PRNC suspended the construction of the Goro Mine’s Lucy tailings project. / The plant was supplied by the Goro Mine. / The majority  [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The text calls 15,805 t 'nickel hydroxide cake', but the production table prints the same figure as 'Nickel, intermediate, nickel cobalt hydroxide, Ni content': it counts nickel contained, not the weight of the cake. By the same table 50% is the fall of nickel (31,741 in 2023) and 37% that of cobalt (2,572 in 2023). 'Between May and November' does not say whether the two months are included, and no number of months is printed."
+ },
+ {
+  "q": "NCL-U-8",
+  "answer": "In 2024 Koniambo Nickel SAS produced about 5,000 t of ferronickel (Ni content) at its Koniambo plant, 82% less than in 2023. In the second quarter of 2024 the company moved the Koniambo operations to care-and-maintenance status, as a result of the challenging operating environment. The saprolite nickel ore of the plant came from the Koniambo massif deposit in Nord Province, with measured and indicated resources of 60 Mt grading 2.11% nickel. The text gives no plan: nothing on a sale, a closure or a restart.",
+  "year": 2024,
+  "of": "status of the Koniambo operations",
+  "quote": "In the second quarter of 2024, the company transitioned Koniambo operations to care-and-maintenance status as a result of the challenging operating environment. / In 2024, Koniambo Nickel SAS produced about 5,000 t of ferronickel (Ni content) at its Koniambo plant, which was a decrease of 82% compared with that in 2023. / The saprolite nickel ore supply for the plant was from the Koniambo massif deposit in Nord Province, which contained measured and indicated resources of 60 Mt grading 2.11% nickel",
+  "pageDate": "2026-08",
+  "remark": "The text gives the quarter, not the month or the day. The 5,000 t is 'about' and in nickel contained. The facilities table marks both the Koniambo plant and the Koniambo mine as inactive. The overview adds that the Goro and Koniambo Mines were majority owned by domestic entities."
+ },
+ {
+  "q": "NCL-U-9",
+  "answer": "New Caledonia exported 4.42 million metric tons (Mt) of wet nickel ore in 2024: 61% to the Republic of Korea, 32% to China and 7% to Japan. The exported wet ore was estimated to contain 12,000 t of cobalt.",
+  "value": "4.42",
+  "unit": "million metric tons (Mt)",
+  "year": 2024,
+  "of": "wet nickel ore exported",
+  "quote": "New Caledonia exported 4.42 million metric tons (Mt) of wet nickel ore to the Republic of Korea (61%), China (32%), and Japan (7%); exported wet nickel ore was estimated to contain 12,000 t of cobalt.",
+  "pageDate": "2026-08",
+  "remark": "Wet weight of the ore, not dry weight and not nickel content (the text gives no nickel content for it). The sentence prints no year of its own: 2024 comes from the start of the paragraph ('In 2024, New Caledonia was'). Not to be mixed with the next sentence: about 56,000 metric tons (t) of nickel contained in ferronickel and nickel-cobalt hydroxide products, the majority (82%) to China, Japan, and the Republic of Korea."
+ }
+]

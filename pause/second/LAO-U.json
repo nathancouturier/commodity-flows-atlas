@@ -1,0 +1,86 @@
+[
+ {
+  "q": "LAO-U-1",
+  "answer": "Under \"Potash, K2O content\" the table has two facilities in Thakhek, each of another company: (1) Lao Kaiyuan Mining Sole Co., Ltd. (Qingdao East Steel Tower Stock Co. Ltd., NA%), Quarry in Thakhek, Thakhek, Khammouan Province, 1,000,000e, unit t; the owner's share is not available (NA%); (2) Sino-Agri Potash Co. Ltd. [Asia-Potash International Investment (Guangzhou) Co. Ltd., 100%], Plant in Thakhek, location printed \"do.\", that is Thakhek, Khammouan Province, 2,000,000e, unit t. Both figures are estimated (e) and neither has a mark C, so they are two separate capacities. Neither name carries the mark for inactive.",
+  "value": "1,000,000e (Quarry in Thakhek, Lao Kaiyuan) / 2,000,000e (Plant in Thakhek, Sino-Agri Potash)",
+  "unit": "t",
+  "year": 2024,
+  "of": "Potash, K2O content (each estimated)",
+  "quote": "Potash, K2O content Lao Kaiyuan Mining Sole Co., Ltd. (Qingdao East Steel Tower Stock Co. Ltd., NA%) Quarry in Thakhek Thakhek, Khammouan Province 1,000,000e t / Sino-Agri Potash Co. Ltd. [Asia-Potash International Investment (Guangzhou) Co. Ltd., 100%] Plant in Thakhek do. 2,000,000e t",
+  "pageDate": "2026-08",
+  "remark": "The table counts both capacities as K2O content, not as weight of potash product. The third potash row is not in Thakhek: Sino-Lao Potash Mining Ltd., Thong Mang potash mine, Xaythany, Vientiane, Vientiane Province, 300,000e t. A second \"Quarry in Thakhek\" in the table is for limestone (MCS Mining Lao Co., Ltd., 1,200,000e t), not for potash. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-2",
+  "answer": "The company is Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%); the location is Sana Somboun, Vientiane Province. Phu Kham copper-gold mine is listed under three commodities: copper (Mine, Concentrates, Cu content) 50,000e, unit t; gold (mine, concentrates, Au content) 1.4e, unit t; silver (mine, concentrates, Ag content) NA, unit NA (not available). The two figures are estimated (e), neither has a mark C. The name does not carry the mark for inactive.",
+  "value": "50,000e copper / 1.4e gold",
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, Mine, Concentrates, Cu content; Gold, mine, concentrates, Au content (each estimated)",
+  "quote": "Concentrates, Cu content Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%) Phu Kham copper-gold mine Sana Somboun, Vientiane Province 50,000e t / Gold, mine, concentrates, Au content / Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%) Phu Kham copper-gold mine Sana Somboun, Vientiane Province 1.4e t / Silver, mine, concentrates, Ag content Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%) Phu Kham copper-gold mine Sana Somboun, Vientiane Province NA NA",
+  "pageDate": "2026-08",
+  "remark": "The silver capacity is not available, not zero. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-3",
+  "answer": "The company is Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%) (printed \"do.\" on both rows, which repeats the cell above); the location is Ban Xon, Vangvieng, Vientiane Province. Ban Houayxai gold-silver mine is listed under two commodities: gold (mine, concentrates, Au content) 2.1e, unit t; silver (mine, concentrates, Ag content) 13.5e, unit t. Both are estimated (e), neither has a mark C. The name does not carry the mark for inactive.",
+  "value": "2.1e gold / 13.5e silver",
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, concentrates, Au content; Silver, mine, concentrates, Ag content (each estimated)",
+  "quote": "Gold, mine, concentrates, Au content / do. Ban Houayxai gold-silver mine Ban Xon, Vangvieng, Vientiane Province 2.1e t / Silver, mine, concentrates, Ag content / do. Ban Houayxai gold-silver mine Ban Xon, Vangvieng, Vientiane Province 13.5e t",
+  "pageDate": "2026-08",
+  "remark": "The company is read from the row above each time, the one of the Phu Kham copper-gold mine: Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%). The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-4",
+  "answer": "The company is Lane Xang Minerals Ltd. (Chifeng Jilong Gold Mining Co. Ltd., 90%; Government of Laos, 10%); the location is Vilabouly, Savannakhet Province. Sepon Mine (Sepon Complex) is listed under two commodities: copper (Mine, Solvent extraction, Cu content) 6,000e, unit t; gold (mine, concentrates, Au content) 6.02e, unit t. A third row is the plant of the complex, \"Sepon solvent extraction and electrowinning plant (Sepon Complex)\", copper (Refinery, leaching, electrowon, Cu content) 6,000e, unit t, location printed \"do.\", that is Vilabouly, Savannakhet Province; for this plant the table prints another company, Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%). All are estimated (e), none has a mark C. Neither name carries the mark for inactive.",
+  "value": "6,000e copper (mine, solvent extraction) / 6.02e gold / 6,000e copper (solvent extraction and electrowinning plant)",
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, Mine, Solvent extraction, Cu content; Gold, mine, concentrates, Au content; Copper, Refinery, leaching, electrowon, Cu content (each estimated)",
+  "quote": "Solvent extraction, Cu content Lane Xang Minerals Ltd. (Chifeng Jilong Gold Mining Co. Ltd., 90%; Government of Laos, 10%) Sepon Mine (Sepon Complex) Vilabouly, Savannakhet Province 6,000e t / Gold, mine, concentrates, Au content / Lane Xang Minerals Ltd. (Chifeng Jilong Gold Mining Co. Ltd., 90%; Government of Laos, 10%) Sepon Mine (Sepon Complex) Vilabouly, Savannakhet Province 6.02e t / Refinery, leaching, electrowon, Cu content Phu Bia Mining Ltd. (PanAust Ltd., 90%; Government of Laos, 10%) Sepon solvent extraction and electrowinning plant (Sepon Complex) do. 6,000e t",
+  "pageDate": "2026-08",
+  "remark": "The two copper rows of 6,000e look like the same metal at two stages, mine and refinery (the two copper rows of this kind in the Production table have the same figure in every year), so they should not be added. The table gives the mine to Lane Xang Minerals Ltd. and the plant of the same complex to Phu Bia Mining Ltd., and the text of the chapter does not explain it. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-5",
+  "answer": "The company is Lao Mining Co., Ltd. (Gimpex Ltd., NA%); the owner's share is not available (NA%); the location is Xamneua, Houaphanh Province. Houaphanh iron ore mine is on two rows under \"Iron ore\": Mine, gross weight, 3,000,000e, unit t; Mine, Fe content, 1,900,000e, unit t. Both are estimated (e), neither has a mark C. The name does not carry the mark for inactive.",
+  "value": "3,000,000e gross weight / 1,900,000e Fe content",
+  "unit": "t",
+  "year": 2024,
+  "of": "Iron ore, Mine, gross weight; Iron ore, Mine, Fe content (each estimated)",
+  "quote": "Mine, gross weight / Lao Mining Co., Ltd. (Gimpex Ltd., NA%) Houaphanh iron ore mine Xamneua, Houaphanh Province 3,000,000e t / Mine, Fe content / Lao Mining Co., Ltd. (Gimpex Ltd., NA%) Houaphanh iron ore mine Xamneua, Houaphanh Province 1,900,000e t",
+  "pageDate": "2026-08",
+  "remark": "The two rows are the same mine counted in two ways, gross weight of the ore and its iron content: they must not be added. The other iron mine of the table, in Boualapha (Company of Economic Cooperation in Vietnam (COECCO)), is marked inactive. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-6",
+  "answer": "The company is Laos-China Rare Mineral Development Company North 2 Ltd. (no owner and no share are printed); the facility is \"Mine in Houameuang\", in Houameuang, Houaphanh Province. It is listed under one commodity only: \"Rare earths, mine, mineral concentrates, oxide content\", 7,500e, unit t, estimated, without a mark C. The name does not carry the mark for inactive. The same company has a second row, \"Mines in Sobxay\", in Sobxay, Tabpheung, Houaphanh Province, with capacity NA and unit NA.",
+  "value": 7500,
+  "unit": "t",
+  "year": 2024,
+  "of": "Rare earths, mine, mineral concentrates, oxide content (estimated)",
+  "quote": "Rare earths, mine, mineral concentrates, oxide content Laos-China Rare Mineral Development Company North 2 Ltd. Mine in Houameuang Houameuang, Houaphanh Province 7,500e t / do. Mines in Sobxay Sobxay, Tabpheung, Houaphanh Province NA NA",
+  "pageDate": "2026-08",
+  "remark": "Capacity only: rare earths are named neither in the Production table nor in the text of the chapter, so the page gives no output. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "LAO-U-7",
+  "answer": "For 2024 the Production table gives: potash (\"Potash, K2O content\") 1,700,000 metric tons of K2O content; iron ore (\"Iron ore, mine\") 3,070,769 metric tons, gross weight, and (\"Iron ore, mine, Fe content\") 1,900,000 metric tons of iron content; copper on three rows, in metric tons of Cu content: mine, concentrates 36,400; mine, solvent extraction 5,300e, estimated; refinery, leaching, electrowon 5,300e, estimated; gold (\"Gold, mine, Au content\") 9,240 kilograms. Only the two figures of 5,300 have the mark e for estimated. Bauxite: the page does not say, the table has no row for it and its note does not name it either.",
+  "value": "1,700,000 (potash) / 3,070,769 (iron ore, gross weight) / 1,900,000 (iron ore, Fe content) / 36,400 (copper, mine, concentrates) / 5,300e (copper, mine, solvent extraction) / 5,300e (copper, refinery, leaching, electrowon) / 9,240 (gold)",
+  "unit": "metric tons, except gold in kilograms",
+  "year": 2024,
+  "of": "Potash, K2O content; Iron ore, mine; Iron ore, mine, Fe content; Copper, mine, concentrates, Cu content; Copper, mine, solvent extraction, Cu content; Copper, refinery, leaching, electrowon, Cu content; Gold, mine, Au content",
+  "quote": "(Metric tons, gross weight, unless otherwise specified) / Potash, K2O content 432,000 495,000 898,000 2,010,000 1,700,000 / Iron ore, mine 1,013,042 3,522,598 1,794,798 3,381,964 3,070,769 / Iron ore, mine, Fe content 628,000 2,180,000 1,110,000 2,100,000 1,900,000 / Copper, mine, concentrates, Cu content 48,433 32,385 37,162 50,120 36,400 / Copper, mine, solvent extraction, Cu content 39,730 5,341 6,600 6,500 5,300e / Copper, refinery, leaching, electrowon, Cu content 39,730 5,341 6,600 6,500 5,300e / Gold, mine, Au content (kilograms) 5,499 9,943 10,681 9,517 9,240",
+  "pageDate": "2026-08",
+  "remark": "The solvent extraction copper of the mine and the electrowon copper of the refinery have the same figure in every year of the table: they look like the same metal at two stages and should not be added. The two iron ore rows are the same ore counted in two ways. A figure without the mark e is reported (\"All data are reported unless otherwise noted.\"). The table includes data available through December 10, 2025."
+ },
+ {
+  "q": "LAO-U-8",
+  "answer": "POTASH. 2024: 1.70 million metric tons produced, compared to 2.01 million metric tons in 2023. 2024: estimated to be the sixth-ranked producer in the world, 5.1% of global production. The Government sought to position the country as a major potash supplier for Asia by using the Laos-China Railway, launched in December 2021, and granted exploration, mining and processing rights to 18 companies in regions including Vientiane, Khammouane and Savannakhet Provinces (these sentences have no year of their own, their sources are of 2024). No single potash mine and no tonnage of exports is given. IRON ORE, COPPER AND GOLD. They are only named in the list of the other mineral commodities produced in the country, in the paragraph on 2024: the text gives no output, no mine, no new mine and no exports for them. BAUXITE. The page does not say: bauxite is not mentioned anywhere in the chapter.",
+  "quote": "In 2024, Laos produced 1.70 million metric tons (Mt) of potash, compared to 2.01 Mt in 2023. / In 2024, Laos was estimated to be the fourth-ranked producer of refined bismuth, accounting for 3.0% of global production, and the sixth-ranked producer of potash, accounting for 5.1% of global production. / The Government sought to position the country as a major potash supplier for Asia by using the Laos-China Railway, which was launched in December 2021. / The Government also granted exploration, mining, and processing rights to 18 companies in regions including Vientiane, Khammouane, and Savannak [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "In the Production table the same potash figures are K2O content (1,700,000 in 2024, 2,010,000 in 2023). The only exports in the text are of refined bismuth (2023). Two titles in the reference list say more than the text, \"Laos positioned as world’s third-largest potash fertilizer producer\" (Lao News Agency, November 6, 2024) and \"Laos eyes role as Asia’s potash powerhouse with rail exports to China\" (The Laotian Times, November 5, 2024): they are titles of sources, not statements of the chapter."
+ }
+]

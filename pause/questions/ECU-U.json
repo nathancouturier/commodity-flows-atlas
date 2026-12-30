@@ -1,0 +1,22 @@
+[
+ {
+  "q": "ECU-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf",
+  "question": "Facilities table, Mirador Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ECU-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf",
+  "question": "Facilities table, Fruta del Norte Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ECU-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf",
+  "question": "Production table, 2024 column: what is given for copper and gold (mine) (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "ECU-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf",
+  "question": "Text of the chapter: what output does it give in 2024 for Mirador and Fruta del Norte, and what does it say about their expansion?"
+ }
+]

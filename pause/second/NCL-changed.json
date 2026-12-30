@@ -1,0 +1,80 @@
+[
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/nickel-la-sln-vise-un-retour-a-la-rentabilite-d-ici-2029-2030",
+  "remark": "LNC: \"capacité nominale (environ 60 000 tonnes)\"; USGS table: 60,000 t, estimated; Eramet, registration document for 2025, p. 73: \"approximately 75% of the nominal amount\"."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-du-minerai-du-koniambo-dans-les-fours-de-doniambo",
+  "remark": "Koniambo: \"Mi-novembre, un premier minéralier a quitté le port de Vavouto, à Voh, pour approvisionner l’usine de Nouméa de la SLN.\" Népoui by ship: the SLN page. Tiébaghi: the la 1ère page (\"le minerai extrait à Tiebaghi continuera d'être valorisé à l'usine de Doniambo\"); that the ore of the mines travels by ship is in the IEOM report, p. 149."
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": "USGS table: 50,000 t, estimated; per year in the IEOM report, p. 113 (\"estimée à 50 000 tonnes par an\"); Kitco (Reuters), 16 December 2026: \"annual capacity of 55,000 metric tons\"."
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "remark": "\"Tiébaghi dispose d’un convoyeur en mer long de 1,8 km dont 1,3 km sur la mer.\""
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "remark": ""
+ },
+ {
+  "n": 48,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/nickel-la-reouverture-des-exploitations-minieres-se-prepare-a-canala-1623488.html",
+  "remark": ""
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+  "remark": ""
+ },
+ {
+  "n": 55,
+  "verdict": "differs",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/salaries-et-sous-traitants-de-la-nmc-a-nouveau-mobilises-a-kaala-gomen-et-poya-1660574.html",
+  "remark": "Three points. 1) The page of 12 January 2026 never names Ouaco: \"Les centres de la NMC à Kaala Gomen et Poya sont restés portes closes, lundi 12 janvier.\" None of the four pages of the site says that the centre at Kaala-Gomen is Ouaco; it follows only by elimination from the four sites listed by LNC. 2) Those who closed it were staff and subcontractors: \"L’entrée des deux sites a été bloquée, en tout par plus de 500 salariés et sous-traitants\"; the page tells of that one day and does not say how long it lasted. 3) In the second half, \"it\" reads as the centre. The page of 9 April 2026 speaks of the company alone and does not name Ouaco: since the start of the year the Korean partner helps \"en payant à l’avance des bateaux chargés de minerai à destination de la Corée\". Right: the company close to a stop of payments (\"la crainte d'une cessation de paiements au 20 janvier\"), the two dates."
+ },
+ {
+  "n": 60,
+  "verdict": "ok",
+  "page": "",
+  "remark": "None of the seven pages gives a state of the port at a date: the IEOM report describes it in general (p. 148), and Eramet and SLN speak of the mining site and of the way to the shore."
+ },
+ {
+  "n": 61,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/sln/nous-connaitre/kouaoua-porteur-davenir/",
+  "remark": "\"à 10 km de la côte Est de la Grande Terre où se situent, au fond d’une baie abritée, les installations de chargement en mer\""
+ },
+ {
+  "n": 62,
+  "verdict": "ok",
+  "page": "https://www.lnc.nc/article/nickel-la-sln-annonce-une-reprise-de-l-activite-au-centre-minier-de-kouaoua",
+  "remark": ""
+ },
+ {
+  "n": 63,
+  "verdict": "ok",
+  "page": "https://sln.eramet.com/wp-content/uploads/sites/5/2026/06/20260617-Communique-de-presse-point-detape-Kouaoua.pdf",
+  "remark": "As of the date of the page: the trucks were waiting for bridges due in September 2026."
+ },
+ {
+  "n": 68,
+  "verdict": "differs",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "Again only the date. April 2026 is when the two newspaper pages came out; what they describe is the year 2024 (Outremers360: \"En 2024, les émeutes ont nettement freiné l’activité du port autonome de Nouméa\"; LNC: \"l’activité en net recul en 2024\"). The latest period that a page of the site speaks of is 2025, in the IEOM report: traffic of 2025 on p. 148 and 149 (\"En 2025, le nombre de conteneurs manipulés augmente légèrement.\"). So the pages bear: operating, as of 2025."
+ }
+]

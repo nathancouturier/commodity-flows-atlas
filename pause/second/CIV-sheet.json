@@ -1,0 +1,446 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "remark": ""
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "remark": "The shares add up to 100%. The page names no operator for Baleine."
+ },
+ {
+  "n": 3,
+  "verdict": "differs",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "Only the year: the government portal, a page of this site, gives one. Phase 3 \"devrait porter la production du champ Baleine à environ 150 000 barils/jour de pétrole brut et 170 millions de pieds cubes par jour de gaz naturel à partir de 2029\", with a start planned in 2028. The rest is as Eni prints it."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "remark": "\"Currently, Baleine produces over 57,000 barrels of oil\" per day, from Phases 1 and 2."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "Brought into production on 27 August 2023."
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "remark": ""
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "8 096 517 barrels over 366 days is 22,122 a day. \"Largest\" rests on two pages: the highest output of all blocks in 2024 in the portal's table (half of the country's oil), and Eni's \"largest hydrocarbon discovery ever made in the country\" (25 May 2026)."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+  "remark": "The page puts it in the future: \"All gas produced will be allocated to the domestic market\"."
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2021/09/eni-announces-major-oil-discovery-block-ci-101.html",
+  "remark": "No page of the sheet prints a position for Baleine."
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position. It fits what is printed: 62 km south of the refinery at Vridi, where Eni says \"about 60 kilometers off the coast\"."
+ },
+ {
+  "n": 11,
+  "verdict": "ok",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "The same portal also gives natural gas for this block, very little: 0,50 million MMBTU in 2024, against 7,53 for Baleine, where the sheet lists gas."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+  "remark": ""
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "5 684 736 barrels over 366 days is 15,532 a day."
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+  "remark": "\"Production at Baobab was commenced in August 2005.\""
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+  "remark": ""
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+  "remark": ""
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://www.energy-pedia.com/news/cote-divoire/vaalco-energy-announces-baobab-field-production-resumes-after-successful-fpso-refurbishment-204198",
+  "remark": "The refit was shorter than the stop: the ship \"ceased hydrocarbon operations in January 2025\", had \"a nine-month refurbishment in Dubai\" and was reconnected in early April 2026."
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://www.vaalco.com/investors/news-events/press-releases/detail/456/vaalco-energy-inc-announces-third-quarter-2026-results",
+  "remark": "\"Production resumed from all producer wells in June 2026\"."
+ },
+ {
+  "n": 19,
+  "verdict": "ok",
+  "page": "https://aisvesseltracker.com/port/baobab_marine_terminal_ci_bao",
+  "remark": "The page gives the point to a port, \"Baobab Marine Terminal, also known as Baobab Ivoirien MV10\"; that this is the name of the production ship is on the Offshore Technology page."
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://aisvesseltracker.com/port/baobab_marine_terminal_ci_bao",
+  "remark": "As printed: 4.9667°N, 4.5500°W."
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": ""
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://www.sir.ci/societe/",
+  "remark": "The shares are those of the company's page. The open point stays open: the company prints \"SAHARA LMT (27,33%)\" without a date, the annex, at the close of 2024, prints Total CI 20,35 and Sahara Energy 6,98, which add up to 27,33. No page speaks of a sale between the two."
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "remark": "The study does not say whether 75 000 is for each unit or for both; the annex supports each: 5,4 million tonnes at a use rate of 74% is 7.3 Mt a year, about 146 kb/d at 7.3 barrels a tonne. The press prints \"80,000 barrels per stream day\", as what the refinery \"runs at\", not as a capacity."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://www.sir.ci/",
+  "remark": "First unit started in 1965; the company dates from 1962."
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://energy-news-network.com/?p=18177",
+  "remark": ""
+ },
+ {
+  "n": 26,
+  "verdict": "not on the pages",
+  "page": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "remark": "\"Only\" is on no page of the sheet. The place is: \"Zone industrielle de Vridi\". The annex names a subsidiary of the refinery, \"SMB (72,52%)\", which the study spells out as \"Société Multinationale de Bitumes\"; no page says whether it refines."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": "42% is 100 less the 58% sold \"sur le marché national\". The directorate has the report on its site, but the cover names the ministry in charge of the State's holdings and public enterprises."
+ },
+ {
+  "n": 28,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": ""
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "remark": "The study prints 5.259830 and -3.994811 for \"La raffinerie\", 0.24 km from the point."
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "remark": ""
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "remark": "At the close of 2024 the annex still had a fourth holder, IC Nickel Limited (15%), beside the State (10%) and SODEMI (5%)."
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": ""
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "remark": ""
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://www.ebrd.com/home/news-and-events/news/2026/ebrd-provides-long-term-financing-for-critical-minerals-in-cote-.html",
+  "remark": ""
+ },
+ {
+  "n": 35,
+  "verdict": "not on the pages",
+  "page": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "remark": "\"In the west\" is on no page of the sheet; the annex only says \"dans la région du BAFING\". The two open pits are on the page: \"deux mines à ciel ouvert relativement peu profondes, Foungbesso et Moyango\"."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "remark": ""
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://incotedivoire.net/article/headlines/Council%20of%20Ministers:%20infrastructure,%20climate,%20mining%20and%20oil%20at%20the%20center%20of%20government%20decisions",
+  "remark": ""
+ },
+ {
+  "n": 38,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": ""
+ },
+ {
+  "n": 39,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position. It fits what is printed: 375 km from the point of San Pedro in a straight line, about 500 km by road."
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": ""
+ },
+ {
+  "n": 41,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": "The annex prints \"CGM\"; the full name, \"China Geological and Mining Corporation (CGM)\", is on the Koaci page."
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": ""
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "remark": "\"Depuis 2012, la CML exploite la mine de manganèse de Lauzoua\"."
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "remark": "The annex adds that the first of its production lines has been stopped since the end of December 2024."
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": "\"Largest\" follows from the 57%: four industrial companies mined manganese in 2024, 837 639 tonnes together."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "remark": ""
+ },
+ {
+  "n": 47,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": ""
+ },
+ {
+  "n": 48,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position. It fits what is printed: in a straight line 146 km from the refinery in Abidjan and 154 km from the point of San Pedro, against 200 and 187 km to the two ports on the Koaci page."
+ },
+ {
+  "n": 49,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+  "remark": ""
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+  "remark": "The annual report is finer: \"85% owned except 90% owned Le Plaque area\"."
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+  "remark": "9.911 t. The report does not say in words that this is the whole mine, but its table shows it: 7,357 kt at 1.51 g/t with 90.4% recovered is about 322,900 oz."
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+  "remark": ""
+ },
+ {
+  "n": 53,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+  "remark": ""
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+  "remark": "\"Western Côte d'Ivoire\" is on the page of the 2020 information form."
+ },
+ {
+  "n": 55,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": ""
+ },
+ {
+  "n": 56,
+  "verdict": "ok",
+  "page": "https://minedocs.com/21/Endeavour-AIF-2020.pdf",
+  "remark": "The form prints 06°52'16\" north and 08°06'30\" west as the centre of the Ity deposits, 2.2 km from the point. No page prints the position of the plant."
+ },
+ {
+  "n": 57,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/yaoure-mine/",
+  "remark": ""
+ },
+ {
+  "n": 58,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": "The annex names the group's local company, \"PERSEUS COTE D'IVOIRE LIMITED\"; the group's own page has \"90% owned by Perseus\"."
+ },
+ {
+  "n": 59,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2026/01/03049898.pdf",
+  "remark": "7.046 t. The table shows that it is the whole mine: 3,942,974 tonnes at 1.91 g/t with 93.7% recovered is about 226,900 oz."
+ },
+ {
+  "n": 60,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/yaoure-mine/",
+  "remark": "First gold in December 2020, commercial production in March 2021."
+ },
+ {
+  "n": 61,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+  "remark": ""
+ },
+ {
+  "n": 62,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+  "remark": "\"In central Côte d'Ivoire\" is on the company's page."
+ },
+ {
+  "n": 63,
+  "verdict": "differs",
+  "page": "https://perseusmining.com/wp-content/uploads/2026/01/03049898.pdf",
+  "remark": "July 2026 is the start of commercial production, not of the first ore: \"In January 2026 a key milestone was achieved with first ore mined from the Blika Portal\" (report of 29 January 2026); \"Initial stoping commenced in April 2026\" (the company's page on the mine); \"Commercial production achieved on 1st July 2026\" (27 October 2026)."
+ },
+ {
+  "n": 64,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+  "remark": "Site 3 of Table 6-42, \"On the mine site\"."
+ },
+ {
+  "n": 65,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+  "remark": "The page prints the longitude with an E, a misprint: the study's maps are in UTM zone 30N, so it is west, as the point has it."
+ },
+ {
+  "n": 66,
+  "verdict": "differs",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "remark": "By tonnage cocoa is not the main cargo out: in 2025 \"Minerais\" 1 548 637, \"Caoutchouc\" 802 162, \"Café / Cacao\" together 732 665. Rubber, the second, is missing from the list, and so is iron ore, which Dry Cargo names beside nickel and manganese. Cocoa first rests only on the word of the port's officer, \"premier port mondial d'exportation de cacao\" (abidjan.net)."
+ },
+ {
+  "n": 67,
+  "verdict": "not on the pages",
+  "page": "",
+  "remark": "No page of the sheet prints a code for San Pedro."
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": ""
+ },
+ {
+  "n": 69,
+  "verdict": "ok",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "remark": "The same page prints two other totals for 2025: 7 768 861 and 7 768 859."
+ },
+ {
+  "n": 70,
+  "verdict": "ok",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/TRAFIC-DU-PORT-AUTONOME-DE-SAN-PEDRO-FIN-MAI-2026.pdf",
+  "remark": ""
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "remark": "732 665 and 1 548 637 tonnes, exports of the country itself, transit and transhipment apart. Rubber (802 162) was more than coffee and cocoa."
+ },
+ {
+  "n": 72,
+  "verdict": "ok",
+  "page": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+  "remark": "\"introducing Lithium Spodumene exports\"; no tonnage given."
+ },
+ {
+  "n": 73,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "PortWatch is not among the pages of the sheet."
+ },
+ {
+  "n": 74,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page prints a position. It fits what is printed: 230 km from the point of Baobab, the distance that Voyage Radar gives."
+ }
+]

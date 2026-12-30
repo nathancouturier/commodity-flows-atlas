@@ -1,0 +1,1339 @@
+{
+ "country": "AGO",
+ "sites": [
+  {
+   "id": "block-17",
+   "name": "Block 17 (Girassol, Dalia, Pazflor, CLOV)",
+   "type": "field",
+   "commodities": [
+    "crude-oil",
+    "natural-gas"
+   ],
+   "why": "The largest producer of the country: 321 thousand barrels a day in 2025, 31% of all the crude pumped in Angola, so the first source of its crude exports (55.0 Mt in 2024).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "TotalEnergies 38% (operator, through two companies: 33% and 5%), Equinor 22.16% (12.16% and 10%), ExxonMobil (Esso) 19%, Azule Energy 15.84%, Sonangol E&P 5%",
+     "year": 2026,
+     "quote": "{\"share\": 33, \"company\": \"TotalEnergies Ang\", \"operator\": true}, {\"share\": 19, \"company\": \"Esso\"}, {\"share\": 15.84, \"company\": \"Azule Ener Expl (Ang) Ltd\"}, {\"share\": 12.16, \"company\": \"Equinor Angola\"}, {\"share\": 10, \"company\": \"Equinor Angola AS\"}, {\"share\": 5, \"company\": \"TotalEnergies M'Bride\"}, {\"share\": 5, \"company\": \"Sonangol E&P\"}",
+     "url": "https://anpg.co.ao/dados-ep/blocos/3da0018c-ec8d-47ab-b0b8-987e3c97b657",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "owners",
+     "value": "TotalEnergies 38% (operator), Equinor 22.16%, ExxonMobil 19%, Azule Energy 15.84%, Sonangol E&P 5%",
+     "year": 2025,
+     "quote": "TotalEnergies is operator of CLOV Phase 3 (38%) with partners Equinor (22.16%), ExxonMobil (19%), Azule Energy (15.84%), and Sonangol E&P (5%).",
+     "url": "https://www.ogj.com/drilling-production/production-operations/article/55305135/totalenergies-starts-production-from-subsea-projects-offshore-angola",
+     "pageDate": "2025-07-23",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "output",
+     "value": 321.1,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 117,202,281 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "117.202.281 barris",
+     "year": 2025,
+     "quote": "Bloco 17: 117.202.281 barris (30,97%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 200,
+     "unit": "kb/d",
+     "of": "crude oil processing of the FPSO Girassol, one of the four floating units of the block",
+     "orig": "200,000 barrels per day",
+     "year": null,
+     "planned": false,
+     "quote": "Block 17 comprises four FPSOs, namely Girassol, Pazflo, Dalia, and CLOV. Girassol has a crude oil processing capacity of 200,000 barrels per day (bpd)",
+     "url": "https://www.nsenergybusiness.com/projects/clov-development-angola/",
+     "pageDate": "2021-12-17",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "capacity",
+     "value": 240,
+     "unit": "kb/d",
+     "of": "crude oil processing of the FPSO Dalia, one of the four floating units of the block",
+     "orig": "240,000bpd",
+     "year": null,
+     "planned": false,
+     "quote": "while Pazflo, Dalia, and CLOV have a capacity of 220,000bpd, 240,000bpd and 160,000bpd, respectively.",
+     "url": "https://www.nsenergybusiness.com/projects/clov-development-angola/",
+     "pageDate": "2021-12-17",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "capacity",
+     "value": 220,
+     "unit": "kb/d",
+     "of": "crude oil processing of the FPSO Pazflor, one of the four floating units of the block",
+     "orig": "220,000bpd",
+     "year": null,
+     "planned": false,
+     "quote": "while Pazflo, Dalia, and CLOV have a capacity of 220,000bpd, 240,000bpd and 160,000bpd, respectively.",
+     "url": "https://www.nsenergybusiness.com/projects/clov-development-angola/",
+     "pageDate": "2021-12-17",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "capacity",
+     "value": 160,
+     "unit": "kb/d",
+     "of": "oil production capacity of the FPSO CLOV, one of the four floating units of the block",
+     "orig": "160,000 b/d",
+     "year": null,
+     "planned": false,
+     "quote": "With a production capacity of 160,000 b/d of oil",
+     "url": "https://www.offshore-mag.com/production/article/16782158/total-starts-clov-oil-production-offshore-angola",
+     "pageDate": "2014-06-12",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "opened",
+     "value": 2001,
+     "of": "Girassol, the first of the four; Dalia followed in December 2006 and Pazflor in August 2011 (same page)",
+     "quote": "Girassol, which commenced production in December 2001, was the first development in the block. The other developments Dalia and Pazflor were brought on stream in December 2006 and August 2011, respectively.",
+     "url": "https://www.nsenergybusiness.com/projects/clov-development-angola/",
+     "pageDate": "2021-12-17",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 299,493 barrels of oil a day in November 2026 (and 412 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 17 299 493 412",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Girassol at its place on 30 December 2026 (the page's data give -7.6333, 11.6833)",
+     "lat": -7.63,
+     "lon": 11.68,
+     "quote": "Where is the Port of Girassol Terminal? In Angola, at 7.63 S, 11.68 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOGIR",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Dalia (the page's data give -7.6833, 11.7833)",
+     "lat": -7.68,
+     "lon": 11.78,
+     "quote": "Where is the Port of Dalia? In Angola, at 7.68 S, 11.78 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AODAL",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Pazflor (the page's data give -7.5747, 12.1191)",
+     "lat": -7.57,
+     "lon": 12.12,
+     "quote": "Where is the Port of Pazflor FPSO? In Angola, at 7.57 S, 12.12 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOPAZ",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO CLOV (the page's data give -7.4433, 11.5749)",
+     "lat": -7.44,
+     "lon": 11.57,
+     "quote": "Where is the Port of CLOV FPSO? In Angola, at 7.44 S, 11.57 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOCLV",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "CLOV Phase 3, started in July 2025, adds 30,000 barrels a day from four wells tied to the CLOV unit, 140 km from the coast",
+     "quote": "CLOV Phase 3 is 140 km from the coast and produces 30,000 b/d from four subsea wells tied-back to the CLOV FPSO.",
+     "url": "https://www.ogj.com/drilling-production/production-operations/article/55305135/totalenergies-starts-production-from-subsea-projects-offshore-angola",
+     "pageDate": "2025-07-23",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "Girassol stood still for maintenance from 27 March to 29 April 2025, longer than planned",
+     "quote": "atraso na conclusão da paragem geral programada para manutenção do FPSO Girassol (27 de Março a 29 de Abril)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "other",
+     "value": "The licence runs to 2045",
+     "quote": "the so-called \"Golden block\" 17 is located about 135 km off the north‑eastern coast in deep water. [...] The license was extended to 2045.",
+     "url": "https://www.equinor.com/en/where-we-are/angola.html",
+     "pageDate": "read 2026-12",
+     "publisher": "Equinor, Angola page"
+    },
+    {
+     "field": "other",
+     "value": "Part of its gas goes to the Angola LNG plant at Soyo: ANPG names Blocks 0, 14, 15, 17 and 32 as its sources in November 2026",
+     "quote": "O gás para a fábrica foi proveniente dos Blocos 0, 14, 15, 17, 32 e NGC.",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    }
+   ],
+   "conflicts": [
+    "Start of Dalia: NS Energy (17 December 2021) and Offshore Magazine (30 March 2007) say December 2006; the Journal of Petroleum Technology (23 July 2025, https://jpt.spe.org/totalenergies-boosts-offshore-angola-production-by-60-000-bopd) says 2008.",
+    "Capacity of Pazflor: NS Energy (17 December 2021) says 220,000 barrels a day; Wikipedia (read in December 2026) says 200,000."
+   ]
+  },
+  {
+   "id": "block-15",
+   "name": "Block 15 (Kizomba)",
+   "type": "field",
+   "commodities": [
+    "crude-oil",
+    "natural-gas"
+   ],
+   "why": "The second producer of the country: 180 thousand barrels a day in 2025, 17% of the crude pumped in Angola.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "ExxonMobil 36% (operator), Azule Energy 42% (through two companies: 24% and 18%), Equinor 12%, Sonangol E&P 10%",
+     "year": 2026,
+     "quote": "ExxonMobil is operator at Block 15 (36%) with partners Azule Energy Exploration (ANG) Ltd. (24%), Azule Energy ANG BV (18%), Equinor Angola (12%), and Sonongol E&P (10%).",
+     "url": "https://www.ogj.com/exploration-development/discoveries/news/55420652/exxonmobil-15-partners-make-fid-for-block-15-lifespan-extension-project",
+     "pageDate": "2026-11-20",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "owners",
+     "value": "ExxonMobil (Esso) 36% (operator), Azule Energy 42% (24% and 18%), Equinor 12%, Sonangol E&P 10%",
+     "year": 2026,
+     "quote": "{\"share\": 36, \"company\": \"Esso\", \"operator\": true}, {\"share\": 24, \"company\": \"Azule Ene Expl. (Ang) Ltd\"}, {\"share\": 18, \"company\": \"Azule Ene. Ang B.V.\"}, {\"share\": 12, \"company\": \"Equinor Angola\"}, {\"share\": 10, \"company\": \"Sonangol E&P\"}",
+     "url": "https://anpg.co.ao/dados-ep/blocos/c871051f-45c0-422c-a5b9-ea46aea598d7",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "output",
+     "value": 179.5,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 65,518,394 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "65.518.394 barris",
+     "year": 2025,
+     "quote": "Bloco 15: 65.518.394 barris (17,31%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 250,
+     "unit": "kb/d",
+     "of": "oil, target rate of the unit Kizomba A, one of the four floating units",
+     "orig": "250,000bpd",
+     "year": null,
+     "planned": false,
+     "quote": "Kizomba A is expected to recover approximately one billion barrels of oil from the Hungo and Chocalho fields at a target production rate of 250,000bpd.",
+     "url": "https://www.offshore-technology.com/projects/kizomba-offshore-field-deepwater-project/",
+     "pageDate": "2021-06-25",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "capacity",
+     "value": 250,
+     "unit": "kb/d",
+     "of": "oil, design peak of the unit Kizomba B, one of the four floating units",
+     "orig": "250,000 bo/d",
+     "year": 2005,
+     "planned": false,
+     "quote": "ramped up to their 250,000 bo/d designed peak capacity in a little more than 2 months after production started",
+     "url": "https://www.ogj.com/general-interest/companies/article/17236650/kizomba-b-attains-production-capacity-early",
+     "pageDate": "2005-10-10",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "capacity",
+     "value": 100,
+     "unit": "kb/d",
+     "of": "oil, design rate of each of the two floating units of Kizomba C, Mondo and Saxi-Batuque, as announced before they were built",
+     "orig": "100,000 barrels of oil per day",
+     "year": null,
+     "planned": false,
+     "quote": "The FPSOs will be installed at the Mondo and the Saxi-Batuque fields [...] Each will be designed to produce 100,000 barrels of oil per day",
+     "url": "https://www.sbmoffshore.com/wp-content/uploads/2024/03/press-release-20060123-original-555.pdf",
+     "pageDate": "2006-01-23",
+     "publisher": "SBM Offshore (press release)"
+    },
+    {
+     "field": "opened",
+     "value": 2003,
+     "of": "the small Xikomba field; Kizomba A followed in 2004, Kizomba B in 2005 and Kizomba C in 2008 (same page)",
+     "quote": "Production began in 2003 in the Xicomba field and now comes from four FPSOs - Kizomba A (first production in 2004), Kizomba B (2005) and Kizomba C (2008).",
+     "url": "https://www.equinor.com/en/where-we-are/angola.html",
+     "pageDate": "read 2026-12",
+     "publisher": "Equinor, Angola page"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 154,567 barrels of oil a day in November 2026 (and 543 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 15 154 567 543",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the Kizomba field, where the units Kizomba A and Kizomba B lay on 30 December 2026 (the page's data give -6.3023, 11.0436)",
+     "lat": -6.3,
+     "lon": 11.04,
+     "quote": "Where is the Port of Kizomba Field? In Angola, at 6.30 S, 11.04 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1KI",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Mondo (Kizomba C)",
+     "lat": -6.16,
+     "lon": 11.28,
+     "quote": "Where is the Port of Mondo FPSO? In Angola, at 6.16 S, 11.28 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1MO",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Saxi-Batuque (Kizomba C)",
+     "lat": -6.33,
+     "lon": 11.28,
+     "quote": "Where is the Port of Saxi Batuque FPSO? In Angola, at 6.33 S, 11.28 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOSBT",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "In November 2026 the partners decided to spend 4 billion US dollars on renewing the block, about 145 km off the northern coast",
+     "quote": "ExxonMobil Corp. has taken final investment decision (FID) on a $4-billion Angola redevelopment project",
+     "url": "https://www.ogj.com/exploration-development/discoveries/news/55420652/exxonmobil-15-partners-make-fid-for-block-15-lifespan-extension-project",
+     "pageDate": "2026-11-20",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "The licence runs to 2037",
+     "quote": "Located about 145 km off Angola’s northern coast, Block 15 is operated by ExxonMobil. [...] The license was extended to 2037.",
+     "url": "https://www.equinor.com/en/where-we-are/angola.html",
+     "pageDate": "read 2026-12",
+     "publisher": "Equinor, Angola page"
+    },
+    {
+     "field": "other",
+     "value": "Part of its gas goes to the Angola LNG plant at Soyo: ANPG names Blocks 0, 14, 15, 17 and 32 as its sources in November 2026",
+     "quote": "O gás para a fábrica foi proveniente dos Blocos 0, 14, 15, 17, 32 e NGC.",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "block-32",
+   "name": "Block 32 (Kaombo)",
+   "type": "field",
+   "commodities": [
+    "crude-oil",
+    "natural-gas"
+   ],
+   "why": "The third producer of the country in 2025: 133 thousand barrels a day, 13% of the crude pumped in Angola.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "TotalEnergies 30% (operator), Sonangol E&P 30%, SSI (Sinopec) 20%, ExxonMobil (Esso) 15%, Galp 5%",
+     "year": 2026,
+     "quote": "{\"share\": 30, \"company\": \"TotalEnergies\", \"operator\": true}, {\"share\": 30, \"company\": \"Sonangol E&P\"}, {\"share\": 20, \"company\": \"SSI 32\"}, {\"share\": 15, \"company\": \"Esso\"}, {\"share\": 5, \"company\": \"Galp Ener Over. Block 32 B.V\"}",
+     "url": "https://anpg.co.ao/dados-ep/blocos/2f89ae31-d124-4dd0-8171-09cba45c16e8",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "owners",
+     "value": "TotalEnergies 30% (operator), Sonangol 30%, Sinopec 20%, ExxonMobil 15%; the last 5% passed from Galp to Etu Energias (same page)",
+     "year": 2024,
+     "quote": "operated by TotalEnergies Exploration Production Angola (30%), which leads the contractor group composed of Sonangol Pesquisa e Produção, S.A. (30%), SINOPEC (20%), ExxonMobil (15%)",
+     "url": "https://worldoil.com/news/2024/6/16/galp-energia-sells-interest-in-prolific-blocks-offshore-angola-to-etu-energias/",
+     "pageDate": "2024-06-16",
+     "publisher": "World Oil"
+    },
+    {
+     "field": "output",
+     "value": 133.3,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 48,665,525 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "48.665.525 barris",
+     "year": 2025,
+     "quote": "Bloco 32: 48.665.525 barris (12,86%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 230,
+     "unit": "kb/d",
+     "of": "oil production capacity, the two floating units Kaombo Norte and Kaombo Sul together, 115,000 each",
+     "orig": "230,000 barrels of oil a day",
+     "year": 2019,
+     "planned": false,
+     "quote": "The second FPSO commenced operations in April 2019, increasing the total production capacity of the field to 230,000 barrels of oil a day (bopd). [...] Each FPSO has 115,000bopd of oil processing capacity",
+     "url": "https://www.nsenergybusiness.com/projects/kaombo-project-offshore-angola",
+     "pageDate": "2019-07-25",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "opened",
+     "value": 2018,
+     "quote": "Block 32 is approximately 260 km offshore Luanda, in water depths ranging from 1,400 to 2,000 m. Production started up in 2018",
+     "url": "https://worldoil.com/news/2024/6/16/galp-energia-sells-interest-in-prolific-blocks-offshore-angola-to-etu-energias/",
+     "pageDate": "2024-06-16",
+     "publisher": "World Oil"
+    },
+    {
+     "field": "other",
+     "value": "Kaombo Norte gave its first oil in July 2018, Kaombo Sul in April 2019; both are former large crude carriers",
+     "quote": "The first FPSO unit on the field achieved its first oil in July 2018 and was officially inaugurated in November 2018.",
+     "url": "https://www.nsenergybusiness.com/projects/kaombo-project-offshore-angola",
+     "pageDate": "2019-07-25",
+     "publisher": "NS Energy"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 98,635 barrels of oil a day in November 2026 (and 71 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 32 98 635 71",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Kaombo Norte at its place on 30 December 2026 (the page's data give -7.2349, 11.285)",
+     "lat": -7.23,
+     "lon": 11.28,
+     "quote": "Where is the Port of Kaombo Norte FPSO? In Angola, at 7.23 S, 11.28 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1KN",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Kaombo Sul (the page's data give -7.3631, 11.3761), 261 km from Luanda",
+     "lat": -7.36,
+     "lon": 11.38,
+     "quote": "Where is the Port of Kaombo Sul FPSO? In Angola, at 7.36 S, 11.38 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1KS",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "In May 2026 the production licence was extended to 2043",
+     "quote": "extends the production periods of the Block’s Development Areas until the year 2043",
+     "url": "https://africaoilgasreport.com/2026/05/farm-in-farm-out/total-gets-to-work-block-32-until-2043/",
+     "pageDate": "2026-05-14",
+     "publisher": "Africa Oil+Gas Report"
+    },
+    {
+     "field": "other",
+     "value": "Part of its gas goes to the Angola LNG plant at Soyo: ANPG names Blocks 0, 14, 15, 17 and 32 as its sources in November 2026",
+     "quote": "O gás para a fábrica foi proveniente dos Blocos 0, 14, 15, 17, 32 e NGC.",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    }
+   ],
+   "conflicts": [
+    "Output: ANPG gives 133 thousand barrels a day for 2025 (annual report, May 2026) and 98,635 for November 2026; the African Energy Chamber (11 May 2026, https://energychamber.org/totalenergies-extends-block-32-license-as-policy-reforms-drive-angolas-next-production-cycle/) writes \"averaging 230,000 bpd\", which is the capacity of the two units.",
+    "The last 5%: ANPG's list (16 October 2026) still names Galp; World Oil (16 June 2024) says that Galp sold it to Etu Energias.",
+    "Position: an undated directory of oil rigs (https://ports.marinelink.com/oilrigs/rig/kaombo) puts Kaombo at -7.8765, 10.9819, 72 km away from the unit Kaombo Sul."
+   ]
+  },
+  {
+   "id": "block-15-06",
+   "name": "Block 15/06 (Agogo, N'Goma, Olombendo)",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The block that grows: 97 thousand barrels a day in 2025 (9% of the country) and 141,598 in November 2026, after the Agogo unit started in July 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Azule Energy 36.84% (operator), Sonangol E&P 36.84%, SSI (Sinopec) 26.32%",
+     "year": 2026,
+     "quote": "{\"share\": 36.84, \"company\": \"Azule Ener Ang S.p.A\", \"operator\": true}, {\"share\": 36.84, \"company\": \"Sonangol E&P\"}, {\"share\": 26.32, \"company\": \"SSI\"}",
+     "url": "https://anpg.co.ao/dados-ep/blocos/60790dd1-9eb2-42c4-a903-f7eec945d0b7",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "owners",
+     "value": "Azule Energy 36.84% (operator), Sonangol E&P 36.84%, Sinopec International 26.32%",
+     "year": 2025,
+     "quote": "Azule is operator of the block with 36.84% interest. Partners are Sonangol E&P (36.84%) and Sinopec International (26.32%).",
+     "url": "https://www.ogj.com/drilling-production/production-operations/article/55306945/azule-energy-starts-production-from-agogo-fpso",
+     "pageDate": "2025-07-31",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "output",
+     "value": 97.2,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 35,471,732 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "35.471.732 barris",
+     "year": 2025,
+     "quote": "Bloco 15/06: 35.471.732 barris (9,36%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 120,
+     "unit": "kb/d",
+     "of": "oil production capacity of the FPSO Agogo, one of the three floating units",
+     "orig": "120,000 b/d",
+     "year": 2025,
+     "planned": false,
+     "quote": "The Agogo FPSO has a production capacity of 120,000 b/d of oil.",
+     "url": "https://www.ogj.com/drilling-production/production-operations/article/55306945/azule-energy-starts-production-from-agogo-fpso",
+     "pageDate": "2025-07-31",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "capacity",
+     "value": 100,
+     "unit": "kb/d",
+     "of": "oil processing of the FPSO N'Goma, one of the three floating units",
+     "orig": "100,000 barrels per day",
+     "year": null,
+     "planned": false,
+     "quote": "Ngoma can process 100,000 barrels per day (bpd) of oil.",
+     "url": "https://www.offshore-technology.com/projects/ndungu-ep-development-project-angola/",
+     "pageDate": "2026-03-06",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "opened",
+     "value": 2014,
+     "of": "the West Hub (N'Goma); the East Hub (Olombendo) followed in February 2017",
+     "quote": "The West Hub produced its first oil in November 2014, while the East Hub development commenced production through the Armada Olombendo FPSO vessel in February 2017.",
+     "url": "https://www.offshore-technology.com/projects/ndungu-ep-development-project-angola/",
+     "pageDate": "2026-03-06",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 141,598 barrels of oil a day in November 2026 (and 241 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 15/06 141 598 241",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Agogo at its place on 30 December 2026 (the page's data give -6.1171, 10.8545)",
+     "lat": -6.12,
+     "lon": 10.85,
+     "quote": "Where is the Port of Agogo Oil and Gas Field? In Angola, at 6.12 S, 10.85 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1AG",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO N'Goma (the page's data give -6.1405, 11.0294)",
+     "lat": -6.14,
+     "lon": 11.03,
+     "quote": "Where is the Port of N'Goma FPSO? In Angola, at 6.14 S, 11.03 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1NG",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the FPSO Armada Olombendo (the page's data give -6.074, 11.3623)",
+     "lat": -6.07,
+     "lon": 11.36,
+     "quote": "Where is the Port of Armada Olombendo FPSO? In Angola, at 6.07 S, 11.36 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOARO",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "The oil comes out through three floating units: Olombendo in the east, N'Goma and Agogo in the west",
+     "quote": "Production across Block 15/06 is supported by three Floating Production Storage and Offloading (FPSO): Olombendo for the East Hub, and N’Goma and Agogo for the West Hub.",
+     "url": "https://cdn.prod.website-files.com/6a1b2d1ba7febb0015952bc8/6a535b73cbeb7e4ee68649df_AEHL_2025_FS.pdf",
+     "pageDate": "2026-05-05",
+     "publisher": "Azule Energy Holdings, financial statements 2025"
+    },
+    {
+     "field": "other",
+     "value": "The Agogo unit was brought online in July 2025 and reached 80,000 barrels a day on 24 September 2026",
+     "quote": "Agogo ramp up continues strongly with the Agogo FPSO achieving a record 80 kbbl/d on 24 September",
+     "url": "https://cdn.prod.website-files.com/6a1b2d1ba7febb0015952bc8/6b007ce73a963c325f4d7c1a_6.%20Azule%20Energy%20Q3%202026_v2.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Azule Energy, Q3 2026 results presentation"
+    },
+    {
+     "field": "other",
+     "value": "Expected: a peak of 175,000 barrels a day through the Agogo and N'Goma units together",
+     "quote": "projected peak production of 175,000 b/d produced via the Agogo and Ngoma FPSOs.",
+     "url": "https://www.ogj.com/drilling-production/production-operations/article/55306945/azule-energy-starts-production-from-agogo-fpso",
+     "pageDate": "2025-07-31",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "Expected: the Ndungu field, in full production since February 2026, is to reach 60,000 barrels a day at its peak",
+     "quote": "an expected production peak of 60,000 b/d of oil",
+     "url": "https://www.ogj.com/drilling-production/production-operations/field-start-ups/news/55359074/azule-energy-starts-ndungu-full-field-production-offshore-angola",
+     "pageDate": "2026-02-20",
+     "publisher": "Oil & Gas Journal"
+    }
+   ],
+   "conflicts": [
+    "Output of 2025: ANPG's annual report (May 2026) gives 35,471,732 barrels (97.2 thousand a day); its twelve monthly summaries of 2025 add up to 34,537,199 barrels (94.6 thousand a day, my sum)."
+   ]
+  },
+  {
+   "id": "block-0",
+   "name": "Block 0 (Cabinda shallow water, Malongo and Sanha)",
+   "type": "field",
+   "commodities": [
+    "crude-oil",
+    "lpg",
+    "natural-gas"
+   ],
+   "why": "In production since 1968: 119 thousand barrels of crude a day in 2025, 12% of the country, and about 10 thousand barrels a day of propane and butane; with the Angola LNG plant it is the main source of the country's LPG (0.62 Mt exported in 2024).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Chevron (Cabinda Gulf Oil Company) 39.2% (operator), Sonangol E&P 41%, TotalEnergies 10%, Azule Energy 9.8%",
+     "year": 2026,
+     "quote": "Chevron subsidiary Cabinda Gulf Oil Company Ltd. (CABGOC) operates Block 0 with a 39.2% working interest. Sonangol E&P holds 41%, TotalEnergies 10% and Azule Energy 9.8%.",
+     "url": "https://worldoil.com/news/2026/8/17/chevron-strikes-oil-and-gas-in-angola-s-block-0-eyes-tieback-development/",
+     "pageDate": "2026-08-17",
+     "publisher": "World Oil"
+    },
+    {
+     "field": "output",
+     "value": 118.7,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 43,339,008 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "43.339.008 barris",
+     "year": 2025,
+     "quote": "Bloco 0: 43.339.008 barris (11,51%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "output",
+     "value": 11.06,
+     "what": "production",
+     "unit": "bcm/y",
+     "of": "natural gas brought up with the oil, the whole block, all uses together (the page does not say how much was sold). 1,070 million cubic feet a day x 0.0283168 x 365 / 1,000",
+     "orig": "1 070 MMSCFD",
+     "year": 2025,
+     "quote": "Relativamente ao Bloco 0, a produção de 1 070 MMSCFD permitiu a extracção de 10 248 barris de LPG",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "output",
+     "value": 10.2,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "LPG (propane and butane) taken out of the gas of the block, whole block. The sentence does not write \"a day\", but the gas beside it is a daily figure and the agency's month of November 2026 (304,413 barrels) has the same size a day",
+     "orig": "10 248 barris de LPG",
+     "year": 2025,
+     "quote": "a produção de 1 070 MMSCFD permitiu a extracção de 10 248 barris de LPG, decompostos em 6 047 barris de propano, 4 049 de butano e 152 barris de LPG provenientes da planta onshore.",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 32,
+     "unit": "kb/d",
+     "of": "LPG, the floating unit of the Sanha field",
+     "orig": "32,000 b/d",
+     "year": 2005,
+     "planned": false,
+     "quote": "LPG production will start early in 2Q 2005 when a 32,000 b/d LPG FPSO is fully operational.",
+     "url": "https://www.offshore-mag.com/production/article/16764057/first-condensate-production-from-the-sanha-field",
+     "pageDate": "2005-03-02",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "opened",
+     "value": 1968,
+     "quote": "Bloco histórico em produção desde 1968, operado pela Cabinda Gulf Oil Company (CABGOC)",
+     "url": "https://anpg.co.ao/dados-ep/blocos/5e9d122a-a0a7-443d-81be-14c231791d20",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 99,869 barrels of oil a day in November 2026 (and 952 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 0 99 869 952",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the floating LPG unit of the Sanha field, one point of a block that stretches along the coast of Cabinda (the page's data give -5.6347, 11.8523)",
+     "lat": -5.63,
+     "lon": 11.85,
+     "quote": "Where is the Port of Sanha FPSO? In Angola, at 5.63 S, 11.85 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AO1SA",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "Its crude goes to the Malongo terminal and its gas to the Angola LNG plant (new platform South N'dola, first oil in December 2025)",
+     "quote": "Hydrocarbon resources will be delivered to the Malongo terminal and associated gas to Angola LNG.",
+     "url": "https://ogj.com/drilling-production/production-operations/news/55340866/chevron-produces-first-oil-at-new-platform-offshore-angola",
+     "pageDate": "2025-12-30",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "The new platform South N'dola should give about 25,000 barrels of oil a day from about 12 wells",
+     "quote": "about 12 production wells forecast to produce about 25,000 b/d of oil and 50 MMscfd of gas.",
+     "url": "https://ogj.com/drilling-production/production-operations/news/55340866/chevron-produces-first-oil-at-new-platform-offshore-angola",
+     "pageDate": "2025-12-30",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "ANPG counts two producers of LPG (November 2026): Block 0 with 304,413 barrels, equal to 226,788 barrels of oil, and the Angola LNG plant with the equal of 251,900 barrels of oil",
+     "quote": "A produção de LPG do Bloco 0 foi de 304 413 barris, equivalente a 226 788 BOE e da fábrica ALNG foi 251 900 BOE correspondendo ao total de LPG de 478 688 BOE.",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "other",
+     "value": "Sonangol's gas company took 135,034 tonnes of LPG from the Sanha unit in 2025 and 143,594 tonnes in 2024",
+     "quote": "Sanha 94 710 143 594 25 139 12 563 59 611 37 720 135 034",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    }
+   ],
+   "conflicts": [
+    "Output of 2025: the chart in ANPG's annual report (May 2026) prints 43,339,008 barrels (118.7 thousand a day) and 11.51% of the total; its twelve monthly summaries add up to 43,539,011 barrels (119.3 thousand a day, my sum), and only this second figure makes 11.51%. The chart may hold a misprint."
+   ]
+  },
+  {
+   "id": "luanda-refinery",
+   "name": "Luanda refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "It explains the refined products that Angola exports (0.66 Mt in 2024): mostly fuel oil and naphtha, 728 thousand tonnes in 2024 and 907 thousand in 2025 by the owner's count.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Sonangol, which bought it from Total in 2007",
+     "year": 2007,
+     "quote": "A sua actividade tem origem na Refinaria de Luanda, construída em 1958 e adquirida pela Sonangol à Total em 2007.",
+     "url": "https://www.sonangol.co.ao/negocios/refinacao-petroquimica/",
+     "pageDate": "read 2026-12",
+     "publisher": "Sonangol, page Refinação & Petroquímica"
+    },
+    {
+     "field": "capacity",
+     "value": 65,
+     "unit": "kb/d",
+     "of": "crude oil processing, the whole refinery",
+     "orig": "65,000BOPD",
+     "year": 2026,
+     "planned": false,
+     "quote": "Total nominal crude processing capacity however remained at 65,000BOPD.",
+     "url": "https://africaoilgasreport.com/2026/10/refining-gap/crude-oil-supply-to-luanda-refinery-the-highest-in-12-months/",
+     "pageDate": "2026-10-06",
+     "publisher": "Africa Oil+Gas Report"
+    },
+    {
+     "field": "output",
+     "value": 47.2,
+     "what": "crude processed",
+     "unit": "kb/d",
+     "of": "crude oil processed, the whole refinery, average of the year: 17,241,595 barrels / 365 / 1,000. The report also prints 49,831 barrels a day, counted over the 348 days when it ran",
+     "orig": "17.241.595 barris",
+     "year": 2025,
+     "quote": "foram processados 17.241.595 barris de petróleo bruto na Refinaria de Luanda, correspondendo a 94% de execução do plano e a um aumento de 1% face ao ano anterior.",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "output",
+     "value": 2.286,
+     "what": "production",
+     "unit": "Mt/y",
+     "of": "refined products made, the whole refinery (fuel oil, diesel, petrol, jet fuel, naphtha and others)",
+     "orig": "2.285.742 toneladas métricas",
+     "year": 2025,
+     "quote": "a Refinaria de Luanda produziu 2.285.742 toneladas métricas de produtos refinados",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "output",
+     "value": 0.907,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "refined products of the refinery made available for export (fuel oil 712,625 t, naphtha 178,628 t, kerosene 15,500 t)",
+     "orig": "906.752 TM",
+     "year": 2025,
+     "quote": "dos quais 59% (1.280.292 TM) foram destinados ao mercado nacional e 41% (906.752 TM) exportados.",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "output",
+     "value": 0.728,
+     "what": "exports",
+     "unit": "Mt/y",
+     "of": "refined products of the refinery made available for export (second figure of the row, column 2024)",
+     "orig": "728 091",
+     "year": 2024,
+     "quote": "Exportações 670 000 728 091 195 365 274 307 215 505 221 575 906 752",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "opened",
+     "value": 1958,
+     "of": "year of construction",
+     "quote": "Refinaria de Luanda, construída em 1958 e adquirida pela Sonangol à Total em 2007.",
+     "url": "https://www.sonangol.co.ao/negocios/refinacao-petroquimica/",
+     "pageDate": "read 2026-12",
+     "publisher": "Sonangol, page Refinação & Petroquímica"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "it took in 49,013 barrels of crude a day in August 2026, the most in twelve months",
+     "asOf": "2026-08",
+     "quote": "The 49,013Barrels of Oil Per Day supplied by Sonangol and the National Oil, Gas and Biofuels Agency (ANPG) in the month topped the July 2026 supply by ~13,000BOPD.",
+     "url": "https://africaoilgasreport.com/2026/10/refining-gap/crude-oil-supply-to-luanda-refinery-the-highest-in-12-months/",
+     "pageDate": "2026-10-06",
+     "publisher": "Africa Oil+Gas Report"
+    },
+    {
+     "field": "position",
+     "of": "the refinery (middle of the site as drawn on the map), in Luanda",
+     "lat": -8.7795,
+     "lon": 13.2972,
+     "quote": "\"lat\": \"-8.7794579\", \"lon\": \"13.2972151\", \"category\": \"landuse\", \"type\": \"industrial\" [...] \"name\": \"Sonangola Refinaria de Luanda\"",
+     "url": "https://nominatim.openstreetmap.org/search?q=Refinaria+de+Luanda&format=jsonv2&limit=6&countrycodes=ao",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap (place search, ODbL licence)"
+    },
+    {
+     "field": "other",
+     "value": "It ran far below its size in 2026: 28,522 barrels of crude a day on average from January to August, against 47,993 in 2025",
+     "quote": "The year-to-date average supply of crude to the refinery, as of August 31, 2026, was 28,522BOPD, according to ANPG data.",
+     "url": "https://africaoilgasreport.com/2026/10/refining-gap/crude-oil-supply-to-luanda-refinery-the-highest-in-12-months/",
+     "pageDate": "2026-10-06",
+     "publisher": "Africa Oil+Gas Report"
+    },
+    {
+     "field": "other",
+     "value": "A general stop for maintenance was planned for the first half of 2026",
+     "quote": "Paragem Geral (Turnaround) da Refinaria de Luanda, prevista para o primeiro semestre de 2026",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "other",
+     "value": "It has its own oil port (Porto Petroleiro), which the directors of Sonangol visited in July 2025",
+     "quote": "A visita seguiu até ao Porto Petroleiro, onde os administradores constataram o estado actual da infra-estrutura e os principais processos operacionais realizados no local",
+     "url": "https://www.sonangol.co.ao/administradores-visitam-refinaria-de-luanda/",
+     "pageDate": "2025-07-22",
+     "publisher": "Sonangol (news item)"
+    },
+    {
+     "field": "other",
+     "value": "It covers about 31% of what Angola consumes in refined products (2025)",
+     "quote": "cerca de 31% da cobertura das necessidades de consumo doméstico de produtos refinados",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "cabinda-refinery",
+   "name": "Cabinda refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "The new refinery of the country, in commercial operation since March 2026: too late for the exports of 2024, but its first products are mostly fuel oil and naphtha, which two pages describe as exports.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Gemcorp 90%, Sonangol 10%",
+     "year": 2026,
+     "quote": "a unidade industrial de produção de refinados detida pela Sonangol (10%) e pela Gemcorp (90%)",
+     "url": "https://www.expansao.co.ao/empresas/detalhe/combustiveis-valem-apenas-143-da-producao-na-refinaria-de-cabinda-74492.html",
+     "pageDate": "2026-09-08",
+     "publisher": "Expansão (weekly newspaper, open part of the article)"
+    },
+    {
+     "field": "capacity",
+     "value": 30,
+     "unit": "kb/d",
+     "of": "crude oil processing, first phase",
+     "orig": "30 mil barris de petróleo bruto por dia",
+     "year": 2026,
+     "planned": false,
+     "quote": "Refinaria de Cabinda, cuja primeira fase dispõe de capacidade para processar 30 mil barris de petróleo bruto por dia",
+     "url": "https://www.sonangol.co.ao/refinaria-de-cabinda-coloca-mais-de-110-mil-toneladas-de-combustivel-no-mercado/",
+     "pageDate": "2026-12-21",
+     "publisher": "Sonangol (news item)"
+    },
+    {
+     "field": "capacity",
+     "value": 60,
+     "unit": "kb/d",
+     "of": "crude oil processing after the second phase, not yet built",
+     "orig": "60.000 barris",
+     "year": null,
+     "planned": true,
+     "quote": "Prevê acrescentar 30.000 barris/dia, elevando a capacidade total instalada para 60.000 barris",
+     "url": "https://www.expansao.co.ao/empresas/detalhe/combustiveis-valem-apenas-143-da-producao-na-refinaria-de-cabinda-74492.html",
+     "pageDate": "2026-09-08",
+     "publisher": "Expansão (weekly newspaper, open part of the article)"
+    },
+    {
+     "field": "opened",
+     "value": 2025,
+     "of": "official opening on 1 September 2025; commercial operation began on 11 March 2026 (Expansão, 8 September 2026)",
+     "quote": "Inauguração oficial da primeira fase da refinaria, em 1 de Setembro de 2025",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "A Refinaria de Cabinda colocou no mercado nacional 110.212,9 toneladas métricas de produtos refinados desde o início das operações, em Março de 2026",
+     "url": "https://www.sonangol.co.ao/refinaria-de-cabinda-coloca-mais-de-110-mil-toneladas-de-combustivel-no-mercado/",
+     "pageDate": "2026-12-21",
+     "publisher": "Sonangol (news item)"
+    },
+    {
+     "field": "position",
+     "of": "the village of Malembo, the nearest to the refinery (3.8 km away), NOT the refinery itself: no page prints its position",
+     "lat": -5.3707,
+     "lon": 12.2103,
+     "quote": "\"lat\": \"-5.3707466\", \"lon\": \"12.2102581\", \"category\": \"place\", \"type\": \"village\" [...] \"name\": \"Malembo\"",
+     "url": "https://nominatim.openstreetmap.org/search?q=Malembo&format=jsonv2&limit=6&countrycodes=ao",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap (place search, ODbL licence)"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 3.8 km from the nearest village, Malembo, in the province of Cabinda; the project covers 313 hectares",
+     "quote": "O projecto abrangerá uma área total de 313 hectares, mas na primeira fase ocupará apenas 30 hectares. Localizado a cerca de 3,8 quilómetros da aldeia mais próxima (Malembo)",
+     "url": "https://www.sonangol.co.ao/reiterado-prazo-das-obras-da-refinaria-de-cabinda/",
+     "pageDate": "2021-12-13",
+     "publisher": "Sonangol (news item)"
+    },
+    {
+     "field": "other",
+     "value": "Products sold from March to December 2026: 92,276 tonnes of heavy fuel oil, 9,146 of diesel, 8,305 of naphtha and 486 of jet fuel",
+     "quote": "O volume comercializado compreende 92.276,1 toneladas de fuelóleo pesado, 9.145,8 de gasóleo, 8.305 de nafta e 486 de querosene de aviação (Jet A-1)",
+     "url": "https://www.sonangol.co.ao/refinaria-de-cabinda-coloca-mais-de-110-mil-toneladas-de-combustivel-no-mercado/",
+     "pageDate": "2026-12-21",
+     "publisher": "Sonangol (news item)"
+    },
+    {
+     "field": "other",
+     "value": "Its first lot of crude came from the Malongo terminal (on 25 August 2025, says a news item of Sonangol of 21 December 2026)",
+     "quote": "Transferência do primeiro lote de crude (First Crude) entre o Terminal de Malongo e a refinaria",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "other",
+     "value": "From March to July 2026 it exported 72,042 barrels of naphtha and 193,108 barrels of heavy fuel oil",
+     "quote": "Os restantes 265.150 barris foram destinados à exportação de nafta (72.042) e HFO (193.108).",
+     "url": "https://www.expansao.co.ao/empresas/detalhe/combustiveis-valem-apenas-143-da-producao-na-refinaria-de-cabinda-74492.html",
+     "pageDate": "2026-09-08",
+     "publisher": "Expansão (weekly newspaper, open part of the article)"
+    }
+   ],
+   "conflicts": [
+    "Where its products went: Expansão (8 September 2026) says that the naphtha and the heavy fuel oil were exported, and Industrial Info Resources (15 May 2026) speaks of international buyers; Sonangol (21 December 2026) writes that all 110,213 tonnes were put on the national market."
+   ]
+  },
+  {
+   "id": "malongo-terminal",
+   "name": "Malongo terminal (Cabinda)",
+   "type": "port",
+   "commodities": [
+    "crude-oil",
+    "lpg"
+   ],
+   "why": "The export terminal of the crude and LPG produced off Cabinda, run by Chevron's Cabinda Gulf Oil Company; Block 0 alone gave 119 thousand barrels of crude a day in 2025.",
+   "facts": [
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil"
+     ],
+     "quote": "A província alberga também o terminal de Malongo, uma infra-estrutura essencial para o escoamento do crude para os mercados internacionais.",
+     "url": "https://furtherafrica.com/pt/2026/12/22/o-petroleo-offshore-de-cabinda-na-economia-exportadora-de-angola/",
+     "pageDate": "2026-12-22",
+     "publisher": "FurtherAfrica"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "lpg"
+     ],
+     "of": "the page has no date but was written after December 2025: it tells of the first oil of South N'dola in that month",
+     "quote": "Malongo is a private crude oil and LPG export terminal about 17 km north of Cabinda city, operated by Chevron's Cabinda Gulf Oil Company (CABGOC).",
+     "url": "https://www.wadmaritime.com/ports/cabinda-malongo",
+     "pageDate": "read 2026-12",
+     "publisher": "Wadmar Maritime (ship agent)"
+    },
+    {
+     "field": "owners",
+     "value": "Operated by Cabinda Gulf Oil Company (Chevron); the shares in the terminal are not printed",
+     "year": null,
+     "quote": "Private crude oil and LPG export terminal operated by Cabinda Gulf Oil Company (CABGOC, Chevron). Not a commercial cargo port.",
+     "url": "https://www.wadmaritime.com/ports/cabinda-malongo",
+     "pageDate": "read 2026-12",
+     "publisher": "Wadmar Maritime (ship agent)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Recebe o crude offshore e liga os campos de produção às rotas de exportação marítima.",
+     "url": "https://furtherafrica.com/pt/2026/12/22/o-petroleo-offshore-de-cabinda-na-economia-exportadora-de-angola/",
+     "pageDate": "2026-12-22",
+     "publisher": "FurtherAfrica"
+    },
+    {
+     "field": "position",
+     "of": "the terminal, 17 km north of the town of Cabinda (the page's data give -5.396, 12.1928)",
+     "lat": -5.4,
+     "lon": 12.19,
+     "quote": "Where is the Port of Malongo? In Angola, at 5.40 S, 12.19 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOMAL",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "A usual cargo is about 950,000 barrels of Cabinda or Nemba crude",
+     "quote": "Typical cargoes are around 950,000 barrels of Cabinda or Nemba crude",
+     "url": "https://www.wadmaritime.com/ports/cabinda-malongo",
+     "pageDate": "read 2026-12",
+     "publisher": "Wadmar Maritime (ship agent)"
+    },
+    {
+     "field": "other",
+     "value": "LPG is loaded from two floating stores: Berge Troll at Malongo (71,300 cubic metres) and the Sanha unit at sea (135,000)",
+     "quote": "Through floating storage: the 'Berge Troll' at Malongo (~71,300 m³) and the Sanha LPG FPSO (~135,000 m³) about 30 nautical miles offshore",
+     "url": "https://www.wadmaritime.com/ports/cabinda-malongo",
+     "pageDate": "read 2026-12",
+     "publisher": "Wadmar Maritime (ship agent)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-of-lobito",
+   "name": "Port of Lobito",
+   "type": "port",
+   "commodities": [
+    "copper",
+    "cobalt",
+    "manganese",
+    "sulphur"
+   ],
+   "why": "The Atlantic end of the Lobito railway: copper and cobalt from the mines of DR Congo go out, sulphur for these mines comes in, and manganese has passed since May 2026 (1.85 Mt of all goods in 2025); mostly goods in transit, not Angola's own output.",
+   "facts": [
+    {
+     "field": "cargo",
+     "value": [
+      "cobalt",
+      "copper",
+      "manganese",
+      "sulphur"
+     ],
+     "quote": "Nous continuons à transporter principalement des minerais, parmi lesquels se distinguent notamment le cobalt, le cuivre, le manganèse et surtout le soufre.",
+     "url": "https://africa24tv.com/angola-931-000-tonnes-de-marchandises-traitees-fin-mars-2026/",
+     "pageDate": "2026-07-28",
+     "publisher": "Africa24 TV"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "copper"
+     ],
+     "quote": "A bulk carrier arrived at the Port of New Orleans with 12,000 tons of copper cathodes shipped from Angola",
+     "url": "https://www.ecofinagency.com/news-infrastructures/2112-62036-u-s-backed-lobito-corridor-is-growing-beyond-copper-exports",
+     "pageDate": "2026-12-21",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "output",
+     "value": 1.849,
+     "what": "throughput",
+     "unit": "Mt/y",
+     "of": "all goods handled by the port in the year; the page does not split them",
+     "orig": "1 849 353 tonnes",
+     "year": 2025,
+     "quote": "En 2025, le port avait déjà traité 1 849 353 tonnes de marchandises diverses et enregistré 407 escales de navires",
+     "url": "https://africa24tv.com/angola-931-000-tonnes-de-marchandises-traitees-fin-mars-2026/",
+     "pageDate": "2026-07-28",
+     "publisher": "Africa24 TV"
+    },
+    {
+     "field": "owners",
+     "value": "The mineral terminal and the railway are run by Lobito Atlantic Railway (Trafigura and Mota-Engil) under a 30-year concession",
+     "year": 2026,
+     "quote": "Trafigura and Portugal’s Mota-Engil are sponsors and shareholders of LAR, which holds a 30-year concession to operate the Angolan rail network and the terminal, according to the DFC.",
+     "url": "https://www.ecofinagency.com/news-infrastructures/2112-62036-u-s-backed-lobito-corridor-is-growing-beyond-copper-exports",
+     "pageDate": "2026-12-21",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "transported 12,143 tons of copper cathodes from the Kolwezi region of the Democratic Republic of the Congo (DRC) to the mineral terminal at the Port of Lobito.",
+     "url": "https://www.ecofinagency.com/news-infrastructures/2112-62036-u-s-backed-lobito-corridor-is-growing-beyond-copper-exports",
+     "pageDate": "2026-12-21",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "position",
+     "of": "the port (the page's data give -12.3213, 13.5863)",
+     "lat": -12.32,
+     "lon": 13.59,
+     "quote": "Where is the Port of Lobito? In Angola, at 12.32 S, 13.59 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOLOB",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "First half of 2026: 931,000 tonnes and 177 ships",
+     "quote": "Au premier semestre de cette année, il a accueilli 177 escales de navires et traité 931 000 tonnes de marchandises diverses",
+     "url": "https://africa24tv.com/angola-931-000-tonnes-de-marchandises-traitees-fin-mars-2026/",
+     "pageDate": "2026-07-28",
+     "publisher": "Africa24 TV"
+    },
+    {
+     "field": "other",
+     "value": "Copper exports by the railway reached a record of 17,856 tonnes in July 2026",
+     "quote": "Copper exports reached a monthly record of 17,856 tons in July",
+     "url": "https://www.ecofinagency.com/news-infrastructures/2112-62036-u-s-backed-lobito-corridor-is-growing-beyond-copper-exports",
+     "pageDate": "2026-12-21",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "In January 2026 one ship brought 50,000 tonnes of sulphur for the copper and cobalt mines",
+     "quote": "In January, a vessel carrying 50,000 tons of sulfur docked at the mineral terminal.",
+     "url": "https://www.ecofinagency.com/news-infrastructures/2112-62036-u-s-backed-lobito-corridor-is-growing-beyond-copper-exports",
+     "pageDate": "2026-12-21",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "The railway carried close to 200,000 tonnes of international cargo in 2025",
+     "quote": "Throughout 2025, LAR transported close to 200,000 metric tonnes of international cargo and 65,000 metric tonnes of domestic cargo",
+     "url": "https://www.lobitoatlantic.com/about-the-project/",
+     "pageDate": "read 2026-12",
+     "publisher": "Lobito Atlantic Railway"
+    },
+    {
+     "field": "other",
+     "value": "The first ship with manganese came to the mineral terminal in May 2026",
+     "quote": "May 2026 [...] First manganese vessel received at TMPL.",
+     "url": "https://www.lobitoatlantic.com/about-the-project/",
+     "pageDate": "read 2026-12",
+     "publisher": "Lobito Atlantic Railway"
+    },
+    {
+     "field": "other",
+     "value": "Fuel: the railway names it among its goods, without a date or an amount",
+     "quote": "transporting copper, cobalt, sulphur, reagents, fuel, agricultural, industrial and commercial products to and from Angola and the DRC.",
+     "url": "https://www.lobitoatlantic.com/about-the-project/",
+     "pageDate": "read 2026-12",
+     "publisher": "Lobito Atlantic Railway"
+    },
+    {
+     "field": "opened",
+     "value": 1903,
+     "of": "year from which the bay was developed as a port",
+     "quote": "Founded in 1843 by royal decree and developed as a port from 1903",
+     "url": "https://africaports.co.za/2025/07/26/africa-ports-ships-maritime-news-20-21-july-2025/",
+     "pageDate": "2025-07-25",
+     "publisher": "Africa Ports & Ships"
+    },
+    {
+     "field": "other",
+     "value": "The railway to the interior was finished in 1928",
+     "quote": "But it wasn’t until the completion of the Benguela Railway in 1928 that Lobito truly came into its own, serving as the Atlantic outlet for copper and cobalt from the DRC and Zambia.",
+     "url": "https://africaports.co.za/2025/07/26/africa-ports-ships-maritime-news-20-21-july-2025/",
+     "pageDate": "2025-07-25",
+     "publisher": "Africa Ports & Ships"
+    }
+   ],
+   "conflicts": [
+    "Traffic of 2024: Africa Ports & Ships (25 July 2025) prints 1.5 million tonnes in its text and 1.33 million in its table.",
+    "The 931,000 tonnes of 2026: the text of Africa24 (28 July 2026) says first half of the year, its headline says end of March."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Block 18 (Greater Plutonio)",
+   "why": "Smaller than the five blocks kept: 49.5 thousand barrels a day in 2025, 5% of the country (ANPG). Operator Azule Energy 46%."
+  },
+  {
+   "site": "Block 31 (PSVM)",
+   "why": "50.8 thousand barrels a day in 2025, 5% of the country (ANPG). Operator Azule Energy 26.67%."
+  },
+  {
+   "site": "Block 14 (Chevron)",
+   "why": "36.1 thousand barrels a day in 2025, 3.5% of the country (ANPG). It is a separate block with other partners than Block 0: Chevron 31% (operator), ETU Energias 29%, Sonangol 20%, Azule Energy 20% (ANPG's list, October 2026)."
+  },
+  {
+   "site": "Block 17/06",
+   "why": "New in 2025: 35.8 thousand barrels a day in November 2026 (ANPG), a satellite beside Block 17. Operator TotalEnergies 30%."
+  },
+  {
+   "site": "Lobito refinery",
+   "why": "Under construction, 14.29% built at the end of 2025 (Sonangol's annual report); planned for 200,000 barrels a day. It exports nothing yet."
+  },
+  {
+   "site": "Port of Luanda",
+   "why": "The largest port of the country (18 Mt a year, the port's presentation of 19 November 2026), but for containers and general goods, mostly imports. The only page that names a cargo of the list is a general sentence, \"oil & gas products\" (Africa Ports & Ships, 25 July 2025). The refinery ships its products from its own oil port."
+  },
+  {
+   "site": "Barra do Dande fuel terminal",
+   "why": "A store of 582,000 cubic metres for imported diesel, petrol and LPG, opened in 2025 (Sonangol's annual report 2025): it explains imports, not exports."
+  },
+  {
+   "site": "Soyo refinery",
+   "why": "A project only: Sonangol's annual report 2025 speaks of a new assessment of its strategy and money."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://totalenergies.com/node/27161",
+   "what": "HTTP 403 (operator of Blocks 17 and 32)"
+  },
+  {
+   "url": "https://www.verangola.net/va/pt/082026/Energia/49993/Petrolífera-Etu-Energias-vai-aumentar-participações-em-dois-blocos.htm",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.marinelink.com/news/maritime/block-17",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.hartenergy.com/news/clov-crowns-block-17-99566",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.ebsco.com/articles/power-and-energy/f48fdfaf-cefe-5ba5-9c25-ac4a3e445115/africa-s-newest-oil-refinery-fires-up-to-supply-fuel-for-angola",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.zawya.com/en/press-release/africa-press-releases/institute-for-the-regulation-of-petroleum-derivatives-irdp-general-manager-luis-fernandes-joins-angola-oil-gas-aog-2026-as-angolas-downstream-buildout-gains-ground-474096",
+   "what": "not asked: the host had refused another reader"
+  },
+  {
+   "url": "https://www.engineeringnews.co.za/print-version/lobito-corridor-railway-project-angola-update-2026-08-07",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://forbesafricalusofona.com/?p=164713",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://freighttrendsglobal.com/?p=3120",
+   "what": "HTTP 406"
+  },
+  {
+   "url": "https://www.portoluanda.co.ao",
+   "what": "HTTP 403 (the port of Luanda)"
+  },
+  {
+   "url": "https://tvzimbo.ao/economia/porto-de-luanda-melhora-infraestrutura-logistica-com-250-milhoes-de-dolares",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://360angola.com/business/logistics/luanda-port-targets-20-25-cargo-growth-from-2027-as-smart-port-drive-advances/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://geoexpro.com/milestones-in-angolas-oil-history/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://archives.datapages.com/data/bulletns/1999/12dec/2033/images/schirmer.pdf",
+   "what": "HTTP 403"
+  }
+ ]
+}

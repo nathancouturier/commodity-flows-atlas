@@ -1,0 +1,133 @@
+[
+ {
+  "q": "ZMB-U-1",
+  "answer": "The Sentinel Mine is on two rows, both with the company Kalumbila Minerals Ltd. (First Quantum Minerals Ltd., 100%) and the location North-Western Province. (1) Cobalt, mine, 'Ore, copper-cobalt ore, gross weight': capacity NA, unit NA. (2) Copper, mine, 'Concentrates, copper-cobalt ore, Cu content': capacity 300,000 (no e mark, no C mark), unit t. The name carries no mark for inactive on either row.",
+  "value": 300000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, mine, Concentrates, copper-cobalt ore, Cu content",
+  "quote": "Concentrates, Kalumbila Minerals Ltd. (First Sentinel Mine North-Western Province 300,000 t / copper-cobalt Quantum Minerals Ltd., 100%) / Do. Kalumbila Minerals Ltd. (First Sentinel Mine North-Western Province NA NA",
+  "pageDate": "2026-08",
+  "remark": "This is a capacity in copper content, not an output: the text of the chapter gives 230,792 t of copper produced in 2024. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-2",
+  "answer": "The Lumwana Mine is on two rows, both with the company Lumwana Mining Co., Ltd. (Barrick Gold Corp., 100%) and the location Lumwana, North-Western Province. (1) Cobalt, mine, 'Ore, copper-cobalt ore, gross weight', name printed as 'Lumwana Mine (Chimiwungo and Malundwe Pits)': capacity NA, unit NA. (2) Copper, mine, 'Ore, copper-cobalt ore, Cu content', name printed as 'Lumwana Mine (Chimiwungo and Malundwe pits)': capacity 120,000e (estimated, no C mark), unit t. The name carries no mark for inactive on either row.",
+  "value": 120000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, mine, Ore, copper-cobalt ore, Cu content",
+  "quote": "Do. Lumwana Mining Co., Ltd. (Barrick Lumwana Mine Lumwana, North-Western 120,000e t / Gold Corp., 100%) (Chimiwungo and Province / Malundwe pits) / Do. Lumwana Mining Co., Ltd. (Barrick Lumwana Mine Lumwana, North-Western NA NA",
+  "pageDate": "2026-08",
+  "remark": "The capacity is estimated (e). The text of the chapter also gives a 'current 120,000-t/yr capacity', and 240,000 t/yr as what the expansion was expected to reach by 2028, which is a plan. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-3",
+  "answer": "The Konkola Mine is on two rows, both with the company Konkola Copper Mines plc (KCM) [Vedanta Resources Ltd., 79.4%; ZCCM Investments Holdings plc (ZCCM-IH), 20.6%], printed as 'do.', and the location Chililabombwe, Copperbelt Province. (1) Cobalt, mine, 'Ore, copper-cobalt ore, gross weight': capacity NA, unit NA, and the name carries the mark for inactive ('Konkola Mine1'). (2) Copper, mine, 'Ore, copper-cobalt ore, Cu content': capacity 200,000 (no e mark, no C mark), unit t, and the name carries no mark for inactive ('Konkola Mine').",
+  "value": 200000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Copper, mine, Ore, copper-cobalt ore, Cu content",
+  "quote": "Do. do. Konkola Mine Chililabombwe, 200,000 t / Do. do. Konkola Mine1 Chililabombwe, NA NA / Konkola Copper Mines plc (KCM) / [Vedanta Resources Ltd., 79.4%; / ZCCM Investments Holdings plc / (ZCCM–IH), 20.6%] / 1Inactive.",
+  "pageDate": "2026-08",
+  "remark": "For the same mine the mark for inactive is printed on the cobalt row and not on the copper row. The text of the chapter names neither the mine nor its company. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-4",
+  "answer": "All five rows are under Mopani Copper Mines plc [ZCCM Investments Holdings plc (ZCCM-IH), 100%]. Mufulira Mine, location Mufulira, Copperbelt Province, three rows: (1) Cobalt, mine, 'Ore, copper-cobalt ore, gross weight': capacity NA, unit NA, name without the mark for inactive; (2) Copper, mine, 'Ore, copper-cobalt ore, Cu content': capacity 120,000, unit t, name with the mark for inactive ('Mufulira Mine1'); (3) Copper, mine, 'Solvent extraction, cathode, Cu content': capacity 275,000, unit t, name without the mark. Mufulira refinery, location Copperbelt Province: (4) Copper, refinery, 'Leaching, electrowon, cathode, Cu content': capacity 275,000, unit t, name without the mark. Mufulira (ISASMELT) Smelter, location Mufulira, Copperbelt Province: (5) Copper, smelter, 'Anode, gross weight': capacity 200,000, unit t, name without the mark. None of these figures has an e mark or a C mark.",
+  "value": [
+   120000,
+   275000,
+   275000,
+   200000
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Mufulira Mine, ore, copper-cobalt ore, Cu content; Mufulira Mine, solvent extraction, cathode, Cu content; Mufulira refinery, leaching, electrowon, cathode, Cu content; Mufulira (ISASMELT) Smelter, anode, gross weight",
+  "quote": "Do. Mopani Copper Mines plc [ZCCM Mufulira Mine1 Mufulira, Copperbelt 120,000 t / Do. do. Mufulira Mine Mufulira, Copperbelt 275,000 t / Do. do. Mufulira refinery Copperbelt Province 275,000 t / Anode, gross Mopani Copper Mines plc [ZCCM Mufulira (ISASMELT) Mufulira, Copperbelt 200,000 t / Do. do. Mufulira Mine Mufulira, Copperbelt NA NA / IH), 100%]",
+  "pageDate": "2026-08",
+  "remark": "The mark for inactive is on one of the three rows of the mine only. 275,000 is printed twice, for the mine (solvent extraction) and for the refinery, without a C mark that would say it is shared. The 200,000 t of the smelter is gross weight of anode, not copper content. Owner: the table gives ZCCM-IH 100%, but the text of the same chapter says that in 2024 International Resources Holdings acquired 51% of Mopani and ZCCM-IH retained 49%. The Mufulira West Heap-Leach Facility is another facility (two rows, capacity NA). The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-5",
+  "answer": "The Chambishi Copper Smelter is on two rows, both with the company Chambishi Copper Smelter Co., Ltd. [China Nonferrous Metal Mining (Group) Corp., Ltd., 60%; Yunnan Copper Industry (Group) Co. Ltd., 40%] and the location 'near Chingola and Kitwe, Copperbelt Province'. (1) Copper, smelter, 'Blister copper and anodes, gross weight': capacity 250,000, unit t. (2) Sulfur, 'Compounds, sulfuric acid': capacity 600,000, unit t. Neither figure has an e mark or a C mark, and the name carries no mark for inactive on either row.",
+  "value": [
+   250000,
+   600000
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Copper, smelter, Blister copper and anodes, gross weight; Sulfur, Compounds, sulfuric acid",
+  "quote": "Blister Chambishi Copper Smelter Co., Ltd. Chambishi Copper near Chingola and Kitwe, 250,000 t / copper and [China Nonferrous Metal Mining Smelter Copperbelt Province / anodes, gross (Group) Corp., Ltd., 60%; Yunnan / weight Copper Industry (Group) Co. Ltd., / 40%] / Compounds, Chambishi Copper Smelter Co., Ltd. Chambishi Copper near Chingola and Kitwe, 600,000 t",
+  "pageDate": "2026-08",
+  "remark": "The 250,000 t counts the gross weight of blister copper and anodes, not copper content. It is a capacity: the text of the chapter gives an output above it, 263,001 t of blister copper and copper anodes in 2024. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-6",
+  "answer": "All four rows are under Konkola Copper Mines plc (KCM) [Vedanta Resources Ltd., 79.4%; ZCCM Investments Holdings plc (ZCCM-IH), 20.6%]. Nchanga Copper Smelter, location Chingola, Copperbelt Province, three rows, each with the mark for inactive on the name ('Nchanga Copper Smelter1' twice, then 'do.1'): (1) Cobalt, 'Smelter, copper-cobalt alloy metal, Co content': capacity NA, unit NA; (2) Copper, smelter, 'Blister copper and anodes, gross weight': capacity 311,000, unit t; (3) Copper, smelter, 'Copper-cobalt alloy metal, Cu content': capacity NA, unit NA. Nkana copper refinery, location Kitwe, Copperbelt Province, one row: (4) Copper, smelter, 'Primary, anode, Cu content': capacity 300,000, unit t, name without the mark for inactive. Neither figure has an e mark or a C mark.",
+  "value": [
+   311000,
+   300000
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Nchanga Copper Smelter, Blister copper and anodes, gross weight; Nkana copper refinery, Primary, anode, Cu content",
+  "quote": "Do. Konkola Copper Mines plc (KCM) Nchanga Copper Smelter1 Chingola, Copperbelt 311,000 t / [Vedanta Resources Ltd., 79.4%; Province / ZCCM Investments Holdings plc / (ZCCM–IH), 20.6%] / Copper- do. do.1 do. NA NA / Primary, do. Nkana copper refinery Kitwe, Copperbelt 300,000 t / Smelter, Konkola Copper Mines plc (KCM) Nchanga Copper Smelter1 Chingola, Copperbelt NA NA / 1Inactive.",
+  "pageDate": "2026-08",
+  "remark": "The smelter is marked inactive, the refinery is not. The table prints the Nkana copper refinery under its heading 'Smelter', not under 'Refinery', and gives it to KCM, while the Nkana Mine, the Nkana solvent extraction plant and the Nkana Cobalt Plant are under Mopani Copper Mines plc. The text of the chapter names neither the smelter nor the refinery. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-7",
+  "answer": "The Kansanshi Mine is on eight rows, all with the company Kansanshi Mining plc [First Quantum Minerals Ltd., 80%; ZCCM Investments Holdings plc (ZCCM-IH), 20%] and the location Solwezi, North-Western Province, and the name carries no mark for inactive on any of them. Cobalt, mine, gross weight, capacity NA and unit NA: (1) 'Ore, mixed ore (sulfide and oxide ore)'; (2) 'Ore, oxide ore'; (3) 'Ore, sulfide ore'. Copper, mine, Cu content, unit t: (4) 'Ore, mixed ore': 180,000eC4; (5) 'Ore, oxide': 180,000eC4; (6) 'Ore, sulfide ore': 180,000eC4; (7) 'Solvent extraction, cathode': 40,000, without a mark. Gold, unit t: (8) 'Gold, mine, ore, Au content': 5e.",
+  "value": [
+   180000,
+   40000,
+   5
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: copper, mixed, oxide and sulfide ore, Cu content (one capacity shared by the three rows, C4); copper, solvent extraction, cathode, Cu content; gold, mine, ore, Au content",
+  "quote": "Ore, mixed Kansanshi Mining plc [First Kansanshi Mine Solwezi, North-Western 180,000eC4 t / Ore, oxide, do. do. do. 180,000eC4 t / Ore, sulfide do. do. do. 180,000eC4 t / Solvent do. do. do. 40,000 t / Do. Kansanshi Mining plc [First Kansanshi Mine Solwezi, North-Western 5e t / Quantum Minerals Ltd., 80%; Province / (ZCCM–IH), 20%] / Ore, mixed Kansanshi Mining plc [First Kansanshi Mine Solwezi, North-Western NA NA",
+  "pageDate": "2026-08",
+  "remark": "C4 means a shared capacity, and only the three Kansanshi rows have it: it is one capacity of 180,000 t, estimated, to be counted once. The 5 t of gold is estimated too. Two other facilities of the same company are at the same location: the Kansanshi refinery (Copper, refinery, 'Leaching, electrowon, cathode, Cu content', 40,000 t) and the Kansanshi Smelter (sulfuric acid, 1,000,000 t; the table has no copper row for it). The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "ZMB-U-8",
+  "answer": "2024 column, in metric tons of contained metal. Copper, mine: 711,900 ('concentrates, by concentration or cementation, Cu content') and 110,900 ('solvent extraction, Cu content'). Copper, smelter: 683,900 ('primary, includes low-grade electrowon, Cu content'). Copper, refinery: 110,900 ('leaching, electrowon, Cu content') and 78,400 ('primary, other, Cu content'). Nickel, mine: 21,040 ('concentrates, Ni content'). Cobalt, mine: 1,410 ('concentrates, Co content'). Cobalt, refinery: 0e ('metal, Co content'). Only the last figure, the 0 for refined cobalt, has the mark for estimated; the others have no mark, and the note of the table says that all data are reported unless otherwise noted.",
+  "value": [
+   711900,
+   110900,
+   683900,
+   110900,
+   78400,
+   21040,
+   1410,
+   0
+  ],
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "in this order: copper, mine, concentrates, Cu content; copper, mine, solvent extraction, Cu content; copper, smelter, primary, includes low-grade electrowon, Cu content; copper, refinery, leaching, electrowon, Cu content; copper, refinery, primary, other, Cu content; nickel, mine, concentrates, Ni content; cobalt, mine, concentrates, Co content; cobalt, refinery, metal, Co content (0e)",
+  "quote": "Copper, mine, concentrates, by concentration or cementation, 700,100 687,600 664,100 626,100 711,900 / Copper, mine, solvent extraction, Cu content 139,600 122,600 99,500 110,500 110,900 / Copper, smelter, primary, includes low-grade electrowon, Cu 789,600 769,100 727,200 648,900 683,900 / Copper, refinery, leaching, electrowon, Cu content 139,600 122,600 99,500 110,500 110,900 / Copper, refinery, primary, other, Cu content 232,300 213,400 177,000 111,000 78,400 / Nickel, mine, concentrates, Ni content 3,226 3,834 4,059 7,704 21,040 / Cobalt, mine, concentrates, Co content 316 247 251 1,507 1, [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020 to 2024, the last one is 2024. The table prints no total for the mines or for the refineries: each is on two rows. The same 110,900 is printed for solvent extraction (mine) and for leaching, electrowon (refinery). The smelter row includes low-grade electrowon copper. Data available through December 16, 2025."
+ },
+ {
+  "q": "ZMB-U-9",
+  "answer": "Output in 2024. Sentinel Mine: 230,792 t of copper. Kansanshi Mine: 136,007 t of copper concentrates and 34,922 t of copper cathode. Enterprise Mine: about 19,000 t of nickel by yearend, with commercial production status since June 1, 2024. Lumwana Mine: 123,000 t of copper concentrate. Mopani: 63,610 t of copper, the Nkana and Mufulira Mines together. Konkola: the page does not say (the text names neither the mine nor its company). Smelters: 263,001 t of blister copper and copper anodes for the Chambishi Smelting Plant of Chambishi Copper Smelter Co. Ltd.; for the other smelters the page does not say. Other companies of CNMC: Luanshya 44,418 t of copper cathodes, NFC Africa Mining 68,191 t of copper anodes, Sino-Metals Leach Zambia 5,754 t of copper cathodes and 6,554 t of blister copper and copper anode. Changes of owner and expansions: (2024) International Resources Holdings acquired a 51% stake in Mopani and ZCCM-IH retained 49%, with a $220 million working capital injection and a $400 million investment aimed at more than 200,000 t/yr of copper within 4 to 5 years; (2024) the Kansanshi S3 Expansion advanced and remained on track for completion in 2025; (2024) the bankable feasibility study of the $2 billion Lumwana expansion was completed, with the start of construction projected for 2025 and a capacity expected to go from 120,000 t/yr to 240,000 t/yr by 2028; (September 2024) the Muliashi North Mine of Luanshya closed.",
+  "value": [
+   230792,
+   136007,
+   34922,
+   19000,
+   123000,
+   63610,
+   263001
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Sentinel Mine, copper production; Kansanshi Mine, copper concentrates; Kansanshi Mine, copper cathode; Enterprise Mine, nickel ('about'); Lumwana Mine, copper concentrate; Mopani, copper at the Nkana and Mufulira Mines; Chambishi Smelting Plant, blister copper and copper anodes",
+  "quote": "Copper production at the Sentinel Mine was 230,792 metric tons (t) in 2024. / The Kansanshi Mine produced 136,007 t of copper concentrates and 34,922 t of copper cathode. / Enterprise Mine achieved commercial production status on June 1, 2024, and produced about 19,000 t of nickel by yearend. / In 2024, First Quantum advanced its Kansanshi S3 Expansion project, which remained on track for completion in 2025 / Barrick Gold Corp. of Canada produced 123,000 t of copper concentrate at the Lumwana Mine in 2024. / The company also continued its $2 billion investment in a plant and mine expansion pro [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The sentences on Kansanshi, NFC Africa Mining and Sino-Metals Leach Zambia print no year of their own; they stand in paragraphs on 2024. For Kansanshi and Lumwana the text says 'copper concentrates' and 'copper concentrate' without saying whether the tons are contained copper or gross weight. The figure of Mopani covers two mines. 240,000 t/yr (Lumwana), above 200,000 t/yr (Mopani) and completion in 2025 (Kansanshi S3) are plans, not results. The Facilities table of the same chapter still prints ZCCM-IH 100% for Mopani, and a capacity of 250,000 t for the Chambishi Copper Smelter, below the output in the text."
+ }
+]

@@ -1,0 +1,17 @@
+[
+ {
+  "q": "SYR-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+  "question": "Facilities table, the phosphate mines (Al Sharqiyah A and B, Eastern Mine, Khunayfis, Al Abter): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "SYR-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+  "question": "Production table, 2024 column: what is given for phosphate rock (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "SYR-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-syria.pdf",
+  "question": "Text of the chapter: what does it say about phosphate mines, their operators and the ports used, and about oil fields and refineries, each with its year?"
+ }
+]

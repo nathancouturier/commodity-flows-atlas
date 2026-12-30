@@ -1,0 +1,1132 @@
+{
+ "country": "NCL",
+ "sites": [
+  {
+   "id": "doniambo-smelter",
+   "name": "Doniambo smelter (SLN)",
+   "type": "smelter",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "The only ferronickel plant still running since Koniambo stopped in 2024: it made all of the country's ferronickel of 2025 (159,185 t gross, 36,182 t of nickel).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Le Nickel (SLN): Eramet 66%",
+     "year": 2026,
+     "quote": "In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%.",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Eramet, 2026 interim financial report"
+    },
+    {
+     "field": "owners",
+     "value": "Société Le Nickel (SLN): Eramet 56%, STCPI (New Caledonian provinces) 34%, Nisshin Steel 10%",
+     "year": 2025,
+     "quote": "Son capital est détenu à hauteur de 56 % par Eramet, 34 % par la STCPI ... et 10 % par Nisshin Steel",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 60,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, nominal capacity of the whole plant",
+     "orig": "environ 60 000 tonnes",
+     "year": 2026,
+     "planned": false,
+     "quote": "Pour 2026, l'usine de Doniambo table sur une production d'environ 40 000 tonnes. Si c'est loin d'atteindre la capacité nominale (environ 60 000 tonnes) du complexe industriel",
+     "url": "https://www.lnc.nc/article/nickel-la-sln-vise-un-retour-a-la-rentabilite-d-ici-2029-2030",
+     "pageDate": "2026-04-21",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "capacity",
+     "value": 60,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, whole plant, estimated by the USGS",
+     "orig": "60,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Société Le Nickel (SLN) [Eramet | Doniambo plant | Noumea, South Province | 60,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 36.3,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, whole plant",
+     "orig": "36.3",
+     "year": 2025,
+     "quote": "Ferronickel production (in thousands of metric tons of nickel content) | 36.3 | 32.9 | 44.8",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+     "pageDate": "2026-04-10",
+     "publisher": "Eramet, Universal Registration Document 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 36.182,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, total of New Caledonia; Doniambo is the only ferronickel plant that ran in 2025",
+     "orig": "36 182 tonnes",
+     "year": 2025,
+     "quote": "La production de ferronickel diminue légèrement (-3,6 %) à 36 182 tonnes de nickel contenu, bien en deçà de son niveau de 2023 (71 912 tonnes soit -49,7 %) en raison de l'arrêt d'activité de KNS",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 159.185,
+     "unit": "kt/y",
+     "of": "ferronickel, gross weight, total of New Caledonia (column 2025 of the yearly sheet, updated 10/02/2026); Doniambo is the only ferronickel plant that ran in 2025",
+     "orig": "159185.00639",
+     "year": 2025,
+     "quote": "annuel | FERRONICKELS | Tonnage brut | 159185.00639",
+     "url": "https://isee.nc/sites/default/files/2026-12/productionmetallurgique.xls",
+     "pageDate": "2026-11-27",
+     "publisher": "ISEE, data of DIMENC (mines and energy directorate)"
+    },
+    {
+     "field": "opened",
+     "value": 1910,
+     "quote": "L'usine de Doniambo a été mise en service pour la première fois en 1910",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/lusine-pyrometallurgique-de-doniambo/",
+     "pageDate": "2026-05-27",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Avec la reprise de l'activité à Kouaoua et l'arrivée du minerai de Koniambo dans les fours de Doniambo, le syndicaliste estime que les difficultés d'approvisionnement de l'usine sont en passe d'être résolues.",
+     "url": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+     "pageDate": "2026-12-18",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "position",
+     "lat": -22.2533,
+     "lon": 166.4422,
+     "of": "the plant",
+     "quote": "Usine de Doniambo | S 22°15′12″, E 166°26′32″",
+     "url": "https://www.geonames.org/search.html?q=Doniambo&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "It made 27.0 thousand t of nickel in ferronickel in the first nine months of 2026 (26.7 a year earlier).",
+     "quote": "Ferronickel production – (kt-Ni content) | 8.9 | 8.8 | 9.3 | 9.6 | 9.2 | 8.8 | 8.7 | 27.0 | 26.7",
+     "url": "https://mfn.se/all/a/eramet/eramet-solid-operational-momentum-in-q3-and-progress-on-the-funding-plan-c3ea32b2",
+     "pageDate": "2026-10-29",
+     "publisher": "Eramet, press release on the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "The plant ran at about 75% of its nominal rate in 2025 because blocked mines left it short of ore.",
+     "quote": "2025 production levels were thus limited to around 3,000 metric tons per month (i.e. approximately 75% of the nominal amount).",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+     "pageDate": "2026-04-10",
+     "publisher": "Eramet, Universal Registration Document 2025"
+    },
+    {
+     "field": "other",
+     "value": "A sale of SLN to the Indian group Jindal is under negotiation; nothing was signed by mid-December 2026.",
+     "quote": "Alors que les négociations avec le groupe indien Jindal se poursuivent, les représentants des 1 800 salariés veulent des garanties avant la signature d'un éventuel accord.",
+     "url": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+     "pageDate": "2026-12-18",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The plant stands at the northern entrance of Nouméa and has its own quay and power station.",
+     "quote": "Situé à l'entrée Nord de Nouméa sur 250 hectares, le complexe industriel de Doniambo compte une usine pyrométallurgique, ... un port et une centrale électrique.",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/lusine-pyrometallurgique-de-doniambo/",
+     "pageDate": "2026-05-27",
+     "publisher": "SLN (Eramet)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: about 60,000 t of nickel a year (Les Nouvelles Calédoniennes, 2026-04-21; USGS, 2026-08, estimated), 55,000 t (SLN's own page of 2021-01-08: 'une usine d'une capacité de production annuelle de 55 000 tonnes de ferronickel'), and a nominal rate of about 4,000 t a month, that is 48,000 t a year, implied by Eramet's document of 2026-04-10 (3,000 t a month = about 75%).",
+    "Output of 2025: 36.3 thousand t of nickel (Eramet, 2026-04-10) and 36,182 t (DIMENC in IEOM, 2026-07, and ISEE).",
+    "Owners: Eramet 66% after it bought the 10% of the minority shareholder in March 2026 (Eramet, 2026-07-29); the IEOM report (2026-07) and the USGS chapter (2026-08) still give Eramet 56%, STCPI 34%, Nisshin Steel 10%, the situation before the purchase."
+   ]
+  },
+  {
+   "id": "koniambo-smelter",
+   "name": "Koniambo smelter and mine (KNS, Vavouto)",
+   "type": "smelter",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "The second ferronickel plant, idle since 2024: it made 27,200 t of nickel in 2023, its best year, and its stop halved the ferronickel output of the country; its mine is to start again as a seller of ore.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Koniambo Nickel SAS (KNS): Société minière du Sud Pacifique (SMSP) 100%",
+     "year": 2026,
+     "quote": "La SMSP a annoncé, ce vendredi 11 décembre, avoir racheté les 49 % de Koniambo Nickel détenus par Glencore pour un dollar symbolique, devenant ainsi l'unique actionnaire.",
+     "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+     "pageDate": "2026-12-11",
+     "publisher": "Outremers360 (with Les Nouvelles Calédoniennes)"
+    },
+    {
+     "field": "capacity",
+     "value": 50,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, whole plant, estimated",
+     "orig": "50 000 tonnes par an",
+     "year": null,
+     "planned": false,
+     "quote": "permettre à l'usine de produire à pleine capacité (estimée à 50 000 tonnes par an)",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 55,
+     "unit": "kt/y",
+     "of": "nickel, whole plant; the page does not say contained nickel in so many words",
+     "orig": "55,000 metric tons",
+     "year": null,
+     "planned": false,
+     "quote": "KNS has faced technical setbacks since its plant's 2014 inauguration, with output peaking at half its annual capacity of 55,000 metric tons.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-16/new-caledonias-koniambo-nickel-has-four-bidders-replace-glencore-owner",
+     "pageDate": "2026-12-16",
+     "publisher": "Reuters, on Kitco News"
+    },
+    {
+     "field": "capacity",
+     "value": 1.2,
+     "unit": "Mt/y",
+     "of": "nickel ore, output planned for the mine once it has started again; wet or dry not stated",
+     "orig": "1,2 million de tonnes par an",
+     "year": null,
+     "planned": true,
+     "quote": "Et sur une production de 1,2 million de tonnes par an, de quoi être « viable financièrement »",
+     "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+     "pageDate": "2026-12-11",
+     "publisher": "Outremers360 (with Les Nouvelles Calédoniennes)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 27.2,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, whole plant",
+     "orig": "27 200 tonnes",
+     "year": 2023,
+     "quote": "En 2023, meilleure année de KNS, la production était toujours très en deça de l'objectif initial (27 200 tonnes produites)",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 5,
+     "unit": "kt/y",
+     "of": "nickel contained in ferronickel, whole plant",
+     "orig": "5,000 t",
+     "year": 2024,
+     "quote": "In 2024, Koniambo Nickel SAS produced about 5,000 t of ferronickel (Ni content) at its Koniambo plant",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "opened",
+     "value": 2013,
+     "quote": "L'usine qui est entrée en production en 2013, a connu une montée en puissance difficile",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "status",
+     "value": "idle",
+     "asOf": "2026-12",
+     "quote": "SMSP, the mining investment arm of New Caledonia's North Province, now plans to resume mining while securing a partner to restart KNS' plant that was halted in 2024.",
+     "url": "https://www.kitco.com/news/off-the-wire/2026-12-16/new-caledonias-koniambo-nickel-has-four-bidders-replace-glencore-owner",
+     "pageDate": "2026-12-16",
+     "publisher": "Reuters, on Kitco News"
+    },
+    {
+     "field": "position",
+     "lat": -21.0081,
+     "lon": 164.73,
+     "of": "the point Wikipedia gives for the Koniambo mine and smelter; the pages put the smelter on the coast at Vavouto, municipality of Voh, at the end of a conveyor of about 12 km from the mine on the Koniambo massif",
+     "quote": "Coordinates: 21°00′29″S 164°43′48″E",
+     "url": "https://en.wikipedia.org/wiki/Koniambo_mine",
+     "pageDate": "2026-10-27",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -21.0,
+     "lon": 164.8167,
+     "of": "the Koniambo massif, where the ore is mined, about 9 km east of the point of Wikipedia",
+     "quote": "Massif de Koniambo | S 21°00′00″, E 164°49′00″",
+     "url": "https://www.geonames.org/search.html?q=Koniambo&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The new sole owner wants to reopen the mine first; the first ore is several months away (December 2026).",
+     "quote": "La SMSP est maintenant plus que jamais tournée vers l'avenir, avec un « redémarrage de la mine dans les semaines à venir », indique Karl Therby. Il faudra cependant plusieurs mois",
+     "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+     "pageDate": "2026-12-11",
+     "publisher": "Outremers360 (with Les Nouvelles Calédoniennes)"
+    },
+    {
+     "field": "other",
+     "value": "A first ship left the port of Vavouto in mid-November 2026 with ore mined before the stop, for the Doniambo smelter; the stock is put at 200,000 to 240,000 t.",
+     "quote": "Mi-novembre, un premier minéralier a quitté le port de Vavouto, à Voh, pour approvisionner l'usine de Nouméa de la SLN.",
+     "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-du-minerai-du-koniambo-dans-les-fours-de-doniambo",
+     "pageDate": "2026-11-24",
+     "publisher": "Outremers360 (with Les Nouvelles Calédoniennes)"
+    },
+    {
+     "field": "other",
+     "value": "No early restart of the furnaces is planned (December 2026).",
+     "quote": "Sur le volet métallurgique, aucun redémarrage immédiat n'est envisagé.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/usine-du-nord-comment-kns-prepare-son-redemarrage-apres-l-annonce-du-rachat-par-la-smsp-1766372.html",
+     "pageDate": "2026-12-11",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 50,000 t of nickel a year (IEOM, 2026-07; USGS, 2026-08, estimated) and 55,000 t (Reuters, 2026-12-16).",
+    "Start: production since 2013 (IEOM, 2026-07); inauguration in 2014 (Reuters, 2026-12-16).",
+    "Stop: February 2024 (IEOM, 2026-07), second quarter of 2024 (USGS, 2026-08), end of August 2024 (Outremers360, 2026-12-11: 'avant la fermeture, fin août 2024').",
+    "Owners: the USGS chapter (2026-08) still gives SMSP 51%, Glencore 49%, the situation before the transfer announced on 10 and 11 December 2026.",
+    "Position: the English page of Wikipedia (2026-10-27) prints 21°00′29″S, 164°43′48″E for the mine; the French page prints the same point for the company and 20°57′34″S, 164°41′17″E (next to the town of Voh) for the mine."
+   ]
+  },
+  {
+   "id": "prony-goro",
+   "name": "Goro nickel-cobalt plant and mine (Prony Resources)",
+   "type": "smelter",
+   "commodities": [
+    "nickel",
+    "cobalt"
+   ],
+   "why": "The hydrometallurgical plant of the south, fed by its own open pit: it makes all of the country's nickel intermediate product (nickel hydroxide cake, 179,504 t gross and 36,031 t of nickel in 2025).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Prony Resources New Caledonia (PRNC): 74% of the shares held in trust under the control of the French State while a buyer is sought",
+     "year": 2026,
+     "quote": "Depuis février 2024, l'État contrôle 74 % des parts de l'usine via une fiducie, dans le cadre de la recherche d'un nouvel investisseur.",
+     "url": "https://www.lnc.nc/article/prony-resources-l-etat-accorde-un-nouveau-pret-face-a-la-hausse-du-prix-du-soufre",
+     "pageDate": "2026-09-17",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "owners",
+     "value": "Prony Resources New Caledonia (PRNC): La Compagnie financière de Prony 30%, Société de Participation Minière du Sud Calédonien 30%, Trafigura 19%, private entity 21%",
+     "year": 2024,
+     "quote": "Prony Resources New Caledonia | financière de Prony, 30%; Société de | Calédonien S.A.S., 30%; Trafigura | Group (Pvt.) Ltd., 19%; Private | entity (generic), 21%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "capacity",
+     "value": 40,
+     "unit": "kt/y",
+     "of": "nickel contained in mixed hydroxide (MHP), whole plant",
+     "orig": "40,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Goro plant (Goro | South Province | 40,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "capacity",
+     "value": 4.5,
+     "unit": "kt/y",
+     "of": "cobalt contained in mixed hydroxide (MHP), whole plant, estimated by the USGS",
+     "orig": "4,500e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Goro plant (Goro | South Province | 4,500e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "capacity",
+     "value": 45,
+     "unit": "kt/y",
+     "of": "nickel, output aimed at by the company within two to three years; the page does not say contained nickel in so many words",
+     "orig": "45 000 tonnes par an",
+     "year": null,
+     "planned": true,
+     "quote": "rapprochant le site industriel de son objectif, \"au moins\" 45 000 tonnes par an. Chiffre qui devrait être atteint \"d'ici 2 à 3 ans\".",
+     "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/retour-de-la-productivite-ouverture-prochaine-de-lucy-rachat-quelles-perspectives-pour-prony-ressources",
+     "pageDate": "2025-10-07",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 36.031,
+     "unit": "kt/y",
+     "of": "nickel contained in nickel hydroxide cake (NHC), whole plant",
+     "orig": "36 031 tonnes",
+     "year": 2025,
+     "quote": "portée par la production de NHC (36 031 tonnes de nickel contenu) qui croit de 128,0 % avec la reprise d'activité de Prony Resources et dépasse même son niveau de 2023 (31 741 tonnes)",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 179.504,
+     "unit": "kt/y",
+     "of": "nickel hydroxide cake (NHC), gross weight, total of New Caledonia (column 2025 of the yearly sheet, updated 10/02/2026); the Prony plant is the only maker",
+     "orig": "179503.93",
+     "year": 2025,
+     "quote": "annuel | NHC | Tonnage brut | 179503.93",
+     "url": "https://isee.nc/sites/default/files/2026-12/productionmetallurgique.xls",
+     "pageDate": "2026-11-27",
+     "publisher": "ISEE, data of DIMENC (mines and energy directorate)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.608,
+     "unit": "kt/y",
+     "of": "cobalt contained in intermediate products, whole plant; a year with about six months of stoppage",
+     "orig": "1,608 t",
+     "year": 2024,
+     "quote": "PRNC also recovered cobalt as a byproduct to produce 1,608 t of cobalt in intermediate products at the Goro plant in 2024.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "opened",
+     "value": 2010,
+     "quote": "The large mine and plant was opened at Goro in 2010",
+     "url": "https://en.wikipedia.org/wiki/Goro_mine",
+     "pageDate": "2026-11-15",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Le complexe industriel de Goro emploie près de 1 400 salariés et fait travailler presque autant de sous-traitants, durement éprouvés par le ralentissement de la production.",
+     "url": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+     "pageDate": "2026-12-12",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "position",
+     "lat": -22.3333,
+     "lon": 166.9133,
+     "of": "the industrial site",
+     "quote": "Site Industriel de Prony | S 22°20′00″, E 166°54′48″",
+     "url": "https://www.geonames.org/search.html?q=Prony&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The plant slowed down in 2026: 1,650 t of nickel in October against 3,697 t in January, and 295 t in July (monthly sheet, January to October 2026).",
+     "quote": "mensuel | NHC | Nickel contenu | 3697.135877 | 2759.860381 | 2734.52253 | 3194.334324 | 2198.149348 | 2621.948231 | 295.3573615 | 2291.514869 | 2236.966729 | 1649.584993",
+     "url": "https://isee.nc/sites/default/files/2026-12/productionmetallurgique.xls",
+     "pageDate": "2026-11-27",
+     "publisher": "ISEE, data of DIMENC (mines and energy directorate)"
+    },
+    {
+     "field": "other",
+     "value": "An agreement in principle for the sale to the consortium New Battery Metals was announced on 12 December 2026; the terms are to be settled by the end of January 2027.",
+     "quote": "un accord a été trouvé avec le consortium New Battery Metals pour la reprise de Prony Resources. Les modalités de l'opération, dont dépendent près de 3 000 emplois, doivent encore être finalisées d'ici à la fin janvier.",
+     "url": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+     "pageDate": "2026-12-12",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The French State lent the plant more money in September 2026 to buy sulphur, whose price had soared.",
+     "quote": "L'aide doit notamment permettre de financer les approvisionnements en soufre de PRNC, dont le prix s'est envolé",
+     "url": "https://www.lnc.nc/article/prony-resources-l-etat-accorde-un-nouveau-pret-face-a-la-hausse-du-prix-du-soufre",
+     "pageDate": "2026-09-17",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The plant stood still from May to November 2024 because of the unrest.",
+     "quote": "The company suspended operations at the Goro plant between May and November 2024 owing to civil unrest, which blocked the Goro plant from receiving ore.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    }
+   ],
+   "conflicts": [
+    "Output of 2024: the text of the USGS chapter (2026-08) calls 15,805 t 'nickel hydroxide cake'; the table of the same chapter and the ISEE sheet give 15,805 t as nickel contained (82,948 t gross).",
+    "Owners: the 74% held in trust is made of the shares of Trafigura (19%), of Compagnie financière de Prony (30%) and of 25 points of the 30% of the provinces (Demain en Nouvelle-Calédonie, 2025-06-13); the IEOM (2026-07) and USGS (2026-08) tables list the shareholders without the trust."
+   ]
+  },
+  {
+   "id": "tiebaghi-mine",
+   "name": "Tiébaghi nickel mine (SLN)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "One of the two large SLN mines of the west coast that kept running after 2024 and feed the Doniambo smelter.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Le Nickel (SLN): Eramet 66%",
+     "year": 2026,
+     "quote": "In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%.",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Eramet, 2026 interim financial report"
+    },
+    {
+     "field": "opened",
+     "value": 1997,
+     "quote": "Le centre minier de Tiébaghi, ouvert en 1997, exploite notamment les gisements Alpha et Dôme.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+     "pageDate": "2026-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "L'exploitation minière va donc se poursuivre. Après l'arrêt de l'UTM, environ 300 000 tonnes de minerai extraites chaque année et jusqu'ici concernées par ce traitement devraient être orientées vers l'usine métallurgique de Doniambo",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+     "pageDate": "2026-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "position",
+     "lat": -20.4667,
+     "lon": 164.2167,
+     "of": "the mine",
+     "quote": "Mine Tiébaghi | S 20°28′00″, E 164°13′00″",
+     "url": "https://www.geonames.org/search.html?q=Tiebaghi&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The ore washing plant, in service since 2008, stops at the end of December 2026; the mine goes on and about 300,000 t of ore a year goes to Doniambo without washing.",
+     "quote": "l'Unité de traitement du minerai (UTM), plus communément appelée \"laverie\", doit cesser son activité à la fin du mois de décembre.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+     "pageDate": "2026-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "other",
+     "value": "Ships are loaded by a conveyor of 1.8 km, of which 1.3 km over the sea.",
+     "quote": "Tiébaghi dispose d'un convoyeur en mer long de 1,8 km dont 1,3 km sur la mer.",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+     "pageDate": "2024-08-05",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies 10 km from the village of Koumac, on the west coast.",
+     "quote": "Situé à 10 km du village de Koumac, sur la côte ouest de la Nouvelle-Calédonie",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+     "pageDate": "2024-08-05",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "other",
+     "value": "All SLN mines together dug 3.0 Mt of ore (wet) in 2025 and sold 0.6 Mt of it; most of the rest went to Doniambo.",
+     "quote": "Nickel ore production (in millions of wet metric tons) | 3.0 | 2.9 | 5.8 | Nickel ore sales (in millions of wet metric tons) | 0.6 | 0.6 | 2.7",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+     "pageDate": "2026-04-10",
+     "publisher": "Eramet, Universal Registration Document 2025"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for four SLN centres together (Kouaoua, Népoui-Kopéto, Tiébaghi, Thio): about 87,000 t of nickel contained in ore a year (2024, estimated).",
+     "quote": "Tiebaghi Mine | 87,000eC6 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "nepoui-kopeto-mine",
+   "name": "Népoui-Kopéto nickel mine (SLN)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "The other large SLN mine of the west coast: its washing plant makes about 0.5 Mt of nickel ore concentrate a year for the Doniambo smelter.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Le Nickel (SLN): Eramet 66%",
+     "year": 2026,
+     "quote": "In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%.",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Eramet, 2026 interim financial report"
+    },
+    {
+     "field": "capacity",
+     "value": 0.5,
+     "unit": "Mt/y",
+     "of": "washed nickel ore (concentrate) that the washing plant makes possible; wet or dry not stated; ore shipped without washing is not counted",
+     "orig": "500 000 tonnes de concentré par an",
+     "year": 2026,
+     "planned": false,
+     "quote": "selon la SLN, elle permet de produire environ 500 000 tonnes de concentré par an et contribue à prolonger l'exploitation du gisement",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+     "pageDate": "2026-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Cette installation reste aujourd'hui un élément important du fonctionnement du centre minier de Népoui-Kopéto",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+     "pageDate": "2026-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "position",
+     "lat": -21.1667,
+     "lon": 165.0167,
+     "of": "the Kopéto massif, where the ore is mined; the quay is at Népoui, in the municipality of Poya",
+     "quote": "Massif de Kopéto | S 21°10′00″, E 165°01′00″",
+     "url": "https://www.geonames.org/search.html?q=Kopeto&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The washing plant was opened in 1994, when the mine was opened again for the third time.",
+     "quote": "Le nom de l'un de ces pionniers, Lucien Bernheim a été donné à la « laverie » inaugurée en 1994, en même temps que la mine rouvrait pour la 3e fois",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/nepoui-une-laverie-permet-de-faire-durer-la-mine/",
+     "pageDate": "2024-08-13",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes by ship from the quay of Népoui to the Doniambo smelter.",
+     "quote": "le minerai est acheminé par camions vers le bord de mer où se situe le quai de chargement, permettant d'expédier le minerai par bateaux vers l'usine métallurgique de Doniambo (Nouméa)",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/nepoui-une-laverie-permet-de-faire-durer-la-mine/",
+     "pageDate": "2024-08-13",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "other",
+     "value": "All SLN mines together dug 3.0 Mt of ore (wet) in 2025 and sold 0.6 Mt of it; most of the rest went to Doniambo.",
+     "quote": "Nickel ore production (in millions of wet metric tons) | 3.0 | 2.9 | 5.8 | Nickel ore sales (in millions of wet metric tons) | 0.6 | 0.6 | 2.7",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+     "pageDate": "2026-04-10",
+     "publisher": "Eramet, Universal Registration Document 2025"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for four SLN centres together (Kouaoua, Népoui-Kopéto, Tiébaghi, Thio): about 87,000 t of nickel contained in ore a year (2024, estimated).",
+     "quote": "Nepoui-Kopeto Mine | 87,000eC6 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "kouaoua-mine",
+   "name": "Kouaoua nickel mines (SLN and NMC)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "A mining centre of the east coast: the SLN part feeds the Doniambo smelter, the NMC part the Korean smelter; the unrest of May 2024 and blockades stopped it, SLN resumed work in June 2026.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Le Nickel (SLN): Eramet 66%",
+     "year": 2026,
+     "quote": "In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%.",
+     "url": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Eramet, 2026 interim financial report"
+    },
+    {
+     "field": "owners",
+     "value": "Two mines named Kouaoua: one of Société Le Nickel (SLN, Eramet), one of Nickel Mining Co. SAS (NMC: Société Minière du Sud Pacifique 51%, POSCO 49%)",
+     "year": 2024,
+     "quote": "Nickel Mining Co. SAS (NMC) | Kouaoua Mine | S.A. (SMSP), 51%; POSCO, 49%] | Société Le Nickel (SLN) [Eramet",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "opened",
+     "value": 1977,
+     "quote": "L'exploitation de la mine de Méa commence en 1977.",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/kouaoua-porteur-davenir/",
+     "pageDate": "2024-08-06",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Avec la reprise de l'activité à Kouaoua et l'arrivée du minerai de Koniambo dans les fours de Doniambo, le syndicaliste estime que les difficultés d'approvisionnement de l'usine sont en passe d'être résolues.",
+     "url": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+     "pageDate": "2026-12-18",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "position",
+     "lat": -21.3956,
+     "lon": 165.8269,
+     "of": "the town and its bay, where the ore is loaded; the SLN mine lies 10 km inland",
+     "quote": "Kouaoua | S 21°23′44″, E 165°49′37″",
+     "url": "https://www.geonames.org/search.html?q=Kouaoua&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "SLN mined 944,000 t of ore (wet) in the third quarter of 2026, 17% more than a year earlier, partly because Kouaoua works again.",
+     "quote": "SLN's mining production stood at 944 kwmt in Q3 2026, up 17% year-on-year, notably driven by the opening of a new mine in Houaïlou and resumed activity at the Kouaoua site.",
+     "url": "https://mfn.se/all/a/eramet/eramet-solid-operational-momentum-in-q3-and-progress-on-the-funding-plan-c3ea32b2",
+     "pageDate": "2026-10-29",
+     "publisher": "Eramet, press release on the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "The NMC site of Kouaoua was still blocked by opponents in December 2025.",
+     "quote": "On vient de reprendre début octobre à Nakéty, mais c'est toujours très difficile à Kouaoua",
+     "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+     "pageDate": "2025-12-03",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The SLN centre was blocked from 30 March 2026 and started again on 1 June 2026.",
+     "quote": "Bloqué depuis le 30 mars en raison d'un conflit autour d'un chantier, le centre minier de Kouaoua va reprendre progressivement son activité à compter de lundi 1er juin, annonce la SLN ce jeudi 28 mai.",
+     "url": "https://www.lnc.nc/article/nickel-la-sln-annonce-une-reprise-de-l-activite-au-centre-minier-de-kouaoua",
+     "pageDate": "2026-05-28",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The 11 km conveyor to the coast was burnt in the unrest of May 2024; a road with four bridges, due in September 2026, replaces it.",
+     "quote": "Depuis plus de deux ans, l'évacuation du minerai est impossible en raison de la mise hors service de la serpentine",
+     "url": "https://sln.eramet.com/wp-content/uploads/sites/5/2026/06/20260617-Communique-de-presse-point-detape-Kouaoua.pdf",
+     "pageDate": "2026-06-12",
+     "publisher": "SLN (Eramet), press release"
+    },
+    {
+     "field": "other",
+     "value": "The mine is about 175 km from Nouméa and 10 km from the loading quay on the east coast.",
+     "quote": "Le centre minier de Kouaoua se trouve au sud de la province Nord, à environ 175 km de Nouméa et à 10 km de la côte Est de la Grande Terre où se situent, au fond d'une baie abritée, les installations de chargement en mer.",
+     "url": "https://sln.eramet.com/sln/nous-connaitre/kouaoua-porteur-davenir/",
+     "pageDate": "2024-08-06",
+     "publisher": "SLN (Eramet)"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for four SLN centres together (Kouaoua, Népoui-Kopéto, Tiébaghi, Thio): about 87,000 t of nickel contained in ore a year (2024, estimated).",
+     "quote": "Kouaoua Mine | 87,000eC6 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "nakety-mine",
+   "name": "Nakéty nickel mines (NMC, Ballande and others)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "A bay of the east coast from which several companies export raw nickel ore; blocked from April 2024 to autumn 2025, loading ships again in 2026.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Several operators: Nickel Mining Company (NMC), the Ballande group and Pokwetaa, which took over Gemini",
+     "year": 2026,
+     "quote": "Les riches gisements de Nakéty attirent depuis toujours les exploitants miniers, parmi lesquels NMC, Ballande et Gemini. ... la société Pokwetaa a repris Gemini.",
+     "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+     "pageDate": "2026-10-09",
+     "publisher": "Demain en Nouvelle-Calédonie"
+    },
+    {
+     "field": "owners",
+     "value": "Two mines named Nakety: Nickel Mining Co. SAS (SMSP 51%, POSCO 49%) and Société des Mines de la Tontouta (Ballande Group 100%)",
+     "year": 2024,
+     "quote": "Nickel Mining Co. SAS (NMC) | S.A. (SMSP), 51%; POSCO, 49%] | Nakety Mine | (SMT) (Ballande Group, 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Trois bateaux chargés par les jeunes de Mwa Ciri ont déjà quitté la baie.",
+     "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+     "pageDate": "2026-10-09",
+     "publisher": "Demain en Nouvelle-Calédonie"
+    },
+    {
+     "field": "position",
+     "lat": -21.55,
+     "lon": 166.0333,
+     "of": "the village of Nakéty, on the bay where the ore is loaded",
+     "quote": "S 21°33′00″, E 166°02′00″",
+     "url": "https://www.geonames.org/search.html?q=Nakety&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "The mines were blocked by residents for nineteen months after the spring of 2024.",
+     "quote": "« On a bloqué les mines pendant dix-neuf mois », rappelle Sara Toussi.",
+     "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+     "pageDate": "2026-10-09",
+     "publisher": "Demain en Nouvelle-Calédonie"
+    },
+    {
+     "field": "other",
+     "value": "NMC started again at Nakéty at the beginning of October 2025.",
+     "quote": "On vient de reprendre début octobre à Nakéty, mais c'est toujours très difficile à Kouaoua",
+     "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+     "pageDate": "2025-12-03",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "The ore is exported raw.",
+     "quote": "Site d'exploitation minière historique, Nakéty exporte son riche minerai à travers le monde.",
+     "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+     "pageDate": "2026-10-09",
+     "publisher": "Demain en Nouvelle-Calédonie"
+    },
+    {
+     "field": "other",
+     "value": "In September 2025 a first ship took 33,000 t of ore to Japan, from a stock blocked on the shore since April 2024.",
+     "quote": "33 000 tonnes de minerais ont été chargées sur un minéralier à destination du Japon.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/nickel-la-reouverture-des-exploitations-minieres-se-prepare-a-canala-1623488.html",
+     "pageDate": "2025-09-17",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    }
+   ],
+   "conflicts": [
+    "Length of the blockade: nineteen months (Demain en Nouvelle-Calédonie, 2026-10-09) and seventeen months for the NMC site (Nouvelle-Calédonie la 1ère, 2026-04-09)."
+   ]
+  },
+  {
+   "id": "ouaco-mine",
+   "name": "Ouaco nickel mine (NMC)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "A centre of Nickel Mining Company, the only supplier of the Gwangyang nickel smelter in Korea; Korea took 2.65 of the 5.01 Mt of raw ore that the country exported in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Nickel Mining Co. SAS (NMC): Société Minière du Sud Pacifique (SMSP) 51%, POSCO 49%",
+     "year": 2024,
+     "quote": "Nickel Mining Co. SAS (NMC) | S.A. (SMSP), 51%; POSCO, 49%] | Ouaco Mine",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-12",
+     "quote": "les quatre sites miniers qu'elle exploite (Ouaco et Poya sur la côte Ouest et Nakéty et Kouaoua sur la côte Est), afin d'alimenter en minerai l'usine métallurgique offshore, située à Gwangyang, en Corée du Sud",
+     "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+     "pageDate": "2025-12-03",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "position",
+     "lat": -20.8353,
+     "lon": 164.4694,
+     "of": "the village of Ouaco, municipality of Voh; the pages place the NMC centre at Ouaco or at Kaala-Gomen, the neighbouring municipality",
+     "quote": "S 20°50′07″, E 164°28′10″",
+     "url": "https://www.geonames.org/search.html?q=Ouaco&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "In April 2026 the company still shipped ore to Korea, paid in advance by its Korean partner to keep it solvent (the page does not name Ouaco).",
+     "quote": "Depuis le début de cette année, le partenaire coréen de la NMC contribue à repousser l'échéance d'une cessation de paiements, en payant à l'avance des bateaux chargés de minerai à destination de la Corée.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/daniel-marini-prendra-la-presidence-de-la-nickel-mining-company-mi-avril-1689995.html",
+     "pageDate": "2026-04-09",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "other",
+     "value": "New Caledonia exported 5.01 Mt of raw nickel ore (wet) in 2025, of which 2.65 Mt to Korea.",
+     "quote": "Minerai annuel | COREE | 2654340.0 | Total tonnes humides | 5008369.0",
+     "url": "https://isee.nc/sites/default/files/2026-12/exportations-nickel.xls",
+     "pageDate": "2026-11-27",
+     "publisher": "ISEE, data of DIMENC (mines and energy directorate)"
+    },
+    {
+     "field": "other",
+     "value": "The four centres together mined at most 2.7 Mt of ore in 2025, 70% of what the company can extract.",
+     "quote": "elle n'a pas dépassé 2,7 millions de tonnes de minerai en 2025, soit 70 % de ce que la société est capable d'extraire",
+     "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+     "pageDate": "2025-12-03",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "other",
+     "value": "Ouaco has 250 staff of NMC and, with contractors, close to a thousand people.",
+     "quote": "À Ouaco, par exemple, la NMC compte 250 agents et, avec les sous-traitants, on atteint près de mille personnes.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-repercussion-sera-phenomenale-les-salaries-de-la-nmc-en-appellent-au-soutien-de-l-etat-1649185.html",
+     "pageDate": "2025-12-03",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "other",
+     "value": "Staff shut the west coast centres for a day on 12 January 2026, for fear of the insolvency of the company.",
+     "quote": "Les centres de la Nickel mining company à Kaala-Gomen et Poya sont restés fermés, ce lundi 12 janvier.",
+     "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/salaries-et-sous-traitants-de-la-nmc-a-nouveau-mobilises-a-kaala-gomen-et-poya-1660574.html",
+     "pageDate": "2026-01-12",
+     "publisher": "Nouvelle-Calédonie la 1ère"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for the four NMC centres together: about 72,000 t of nickel contained in ore a year (2024, estimated).",
+     "quote": "Ouaco Mine | 72,000eC3 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS Minerals Yearbook 2024, New Caledonia"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-of-noumea",
+   "name": "Port of Nouméa (Port autonome de Nouvelle-Calédonie)",
+   "type": "port",
+   "commodities": [
+    "nickel",
+    "refined-products"
+   ],
+   "why": "The main port of the country: nickel ore comes in by ship for the Doniambo smelter (2.3 Mt in 2025), ferronickel leaves in containers and the fuels of the island are landed here.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port autonome de Nouvelle-Calédonie, a public establishment",
+     "year": 2025,
+     "quote": "Le port autonome de Nouméa, qui est un établissement public à caractère industriel et commercial",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "nickel",
+      "refined-products"
+     ],
+     "quote": "Ce segment repose principalement sur les flux de minerais acheminés entre les sites d'extraction et les unités de transformation. ... Les vracs liquides — comme les carburants importés — reculent plus modérément, de 2 %",
+     "url": "https://www.lnc.nc/article/port-de-noumea-l-activite-en-net-recul-en-2024-plombee-par-les-emeutes",
+     "pageDate": "2026-04-14",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "nickel"
+     ],
+     "quote": "Le volume de minerai de nickel débarqué (2,3 millions de tonnes), progresse de 5,2 %",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products"
+     ],
+     "quote": "les importations de vracs liquides, principalement des produits pétroliers, ont augmenté de 32,8%",
+     "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-2023-le-port-autonome-de-nouvelle-caledonie-a-enregistre-une-progression-de-11-7-de-son-trafic-et-sa-modernisation-est-a-letude",
+     "pageDate": "2024-10-15",
+     "publisher": "Outremers360 (study of Ports et Corridors and Mer et Marine)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.6,
+     "unit": "Mt/y",
+     "of": "all cargoes, both directions, ore carried between the mines and Doniambo included; ore exported straight from the mine quays is not counted",
+     "orig": "3,6 millions de tonnes",
+     "year": 2024,
+     "quote": "l'activité du port autonome de Nouméa, dont le trafic a chuté de 18,9%, pour atteindre 3,6 millions de tonnes (Mt)",
+     "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+     "pageDate": "2026-04-11",
+     "publisher": "Outremers360 (study of Ports et corridors)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 2.2,
+     "unit": "Mt/y",
+     "of": "nickel ore brought from the mines to the smelter",
+     "orig": "2,2 Mt",
+     "year": 2024,
+     "quote": "Ce trafic s'est particulièrement effondré, chutant de 26,1% pour atteindre 2,2 Mt.",
+     "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+     "pageDate": "2026-04-11",
+     "publisher": "Outremers360 (study of Ports et corridors)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 2.325,
+     "unit": "Mt/y",
+     "of": "nickel ore landed at Doniambo from the mining centres (table in thousand t, column 2025)",
+     "orig": "2 325",
+     "year": 2025,
+     "quote": "dont minerai de nickel (1) | 2 994 | 2 210 | 2 325",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.44,
+     "unit": "Mt/y",
+     "of": "imports of liquid bulk, such as fuels",
+     "orig": "440 000 tonnes",
+     "year": 2024,
+     "quote": "Les vracs liquides — comme les carburants importés — reculent plus modérément, de 2 %, pour atteindre près de 440 000 tonnes",
+     "url": "https://www.lnc.nc/article/port-de-noumea-l-activite-en-net-recul-en-2024-plombee-par-les-emeutes",
+     "pageDate": "2026-04-14",
+     "publisher": "Les Nouvelles Calédoniennes"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "Le port autonome de Nouméa, qui est un établissement public à caractère industriel et commercial est à la fois un port de fret et de passagers. Il peut accueillir des navires de 250m de long",
+     "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+     "pageDate": "2026-07",
+     "publisher": "IEOM, Rapport annuel économique Nouvelle-Calédonie 2025"
+    },
+    {
+     "field": "position",
+     "lat": -22.2567,
+     "lon": 166.4203,
+     "of": "the Grande Rade, the roadstead of Nouméa; the IEOM report says that the port installations lie between the large and the small roadstead",
+     "quote": "Grande Rade | S 22°15′24″, E 166°25′13″",
+     "url": "https://www.geonames.org/search.html?q=Rade&country=NC",
+     "pageDate": "read 2026-12",
+     "publisher": "GeoNames"
+    },
+    {
+     "field": "other",
+     "value": "Ferronickel leaves in containers: 4,367 TEU in 2024, 9.3% less than in 2023.",
+     "quote": "Cette diminution est liée aux sorties de ferronickel qui perdent 9,3% à 4367 EVP",
+     "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+     "pageDate": "2026-04-11",
+     "publisher": "Outremers360 (study of Ports et corridors)"
+    },
+    {
+     "field": "other",
+     "value": "The exported nickel ore does not pass through Nouméa: it is loaded at quays next to the mines (4.4 Mt in 2024).",
+     "quote": "Ces produits sortent par des appontements à proximité des lieux de production. Ces trafics ne sont pas comptabilisés dans les chiffres globaux du port. En 2024, ils représentent 4,4 Mt.",
+     "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+     "pageDate": "2026-04-11",
+     "publisher": "Outremers360 (study of Ports et corridors)"
+    }
+   ],
+   "conflicts": []
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Thio (SLN)",
+   "why": "Historic SLN centre of the east coast, shut since the unrest of May 2024: 'the indefinite suspension of activities at the Thio and Kouaoua mining sites' (Eramet, 2026-04-10); its three sites could start again in 2027 (Les Nouvelles Calédoniennes, 2026-04-21). It explains no export of today."
+  },
+  {
+   "site": "Poum (SLN)",
+   "why": "Stopped since 2023; SLN has its permits back, but a restart depends on the nickel price (Les Nouvelles Calédoniennes, 2026-01-20)."
+  },
+  {
+   "site": "Poya (NMC)",
+   "why": "Second west coast centre of Nickel Mining Company, named with Ouaco in the pages of December 2025 and January 2026; no tonnage of its own and no page of its own after January 2026."
+  },
+  {
+   "site": "Cap Bocage, Bogota and Kaala (Société des Mines de la Tontouta, Ballande)",
+   "why": "Only in the USGS table (Bogota 17,000 t of nickel in ore a year; Cap Bocage, Kaala and Nakety 15,000 t together, 2024, estimated); no page of 2025 or 2026 on them was found, and the company's site did not answer."
+  },
+  {
+   "site": "Graziella and N'Go-Ada (Maï Kouaoua Mines)",
+   "why": "Only in the USGS table (30,000 t of nickel in ore a year together, 2024, estimated); no page of 2025 or 2026."
+  },
+  {
+   "site": "Ore wharf of Kouaoua, quays of Népoui and Nakéty",
+   "why": "The IEOM report (2026-07) says that 'les principaux ports intérieurs (Naketi, Kouaoua, Népoui…) reçoivent essentiellement des vraquiers' for raw nickel ore, but no page gives the traffic of one of them; they are told with their mines."
+  },
+  {
+   "site": "Port of Vavouto and port of Prony",
+   "why": "Industrial quays of the Koniambo and Goro plants (IEOM, 2026-07: imports of coal and limestone, exports of metal products); no traffic figure, told with the plants."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://smsp.nc/?p=3868",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://nmc.nc/centres-miniers/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.lnc.nc/article/pays/mines/canala-et-societes-minieres-s-engagent-ensemble",
+   "what": "subscription wall"
+  },
+  {
+   "url": "https://www.lnc.nc/article/mines/centre-minier-sln-de-tiebaghi-objectif-un-million-de-tonnes-de-minerai",
+   "what": "subscription wall"
+  },
+  {
+   "url": "https://www.lnc.nc/article/nord/la-troisieme-vie-du-centre-minier-de-ouaco",
+   "what": "subscription wall"
+  },
+  {
+   "url": "https://www.lnc.nc/article/mines/reperes-6",
+   "what": "subscription wall"
+  }
+ ]
+}

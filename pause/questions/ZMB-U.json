@@ -1,0 +1,47 @@
+[
+ {
+  "q": "ZMB-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Sentinel Mine (copper): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Lumwana Mine (copper): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Konkola Mine (copper): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Mufulira Mine, Mufulira (ISASMELT) Smelter and Mufulira refinery (copper): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Chambishi Copper Smelter: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Nchanga Copper Smelter and Nkana copper refinery: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Facilities table, Kansanshi Mine (mixed, oxide and sulfide ore, copper; gold): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZMB-U-8",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Production table, 2024 column: what is given for copper (mine, smelter, refinery), nickel and cobalt (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "ZMB-U-9",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+  "question": "Text of the chapter: what output does it give in 2024 for Sentinel, Enterprise, Kansanshi, Lumwana, Mopani, Konkola and the smelters, and which changes of owner or expansions, each with its year?"
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://www.offshore-mag.com/regional-reports/africa/news/55360977/panoro-energy-panoro-to-become-majority-shareholder-in-producing-block-g-offshore-equatorial-guinea",
+  "remark": "\"The Ceiba Field and Okume Complex assets comprise six oil fields\", in one block, \"operated by Trident Energy\"."
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "ConocoPhillips names only \"Bioko Island\"; Punta Europa is named by the Oil & Gas Journal (14 July 2016) and by Wood Mackenzie."
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/aseng-field/",
+  "remark": "The page: \"an oil production capacity of 80,000 barrels of oil per day (bopd)\"."
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/alen-gas-condensate-field/",
+  "remark": "In these words on no page, but it follows from the places: Alen is \"about 32km off the east coast of Bioko Island\"; the ship of Aseng has Malabo at 32 nautical miles and Limboh, in Cameroon, at 38 (Maritime Optima)."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/aseng-field/",
+  "remark": "Still so in 2026: the field \"currently produces oil\" (Offshore, 2 April 2026)."
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://www.offshore-technology.com/projects/alen-gas-condensate-field/",
+  "remark": "For the gas, Wood Mackenzie: \"Alen tieback came onstream in 2021\". The page of 2016 still has it \"re-injected into the wells\"."
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://www.bairdmaritime.com/amp/story/shipping/tankers/gas/equatorial-guinea-pins-lng-survival-on-chevrons-2028-project-startup",
+  "remark": "A forecast of Chevron: \"Probably the first gas that we expect is in 2028\". That it is for the LNG plant is clearer in Wood Mackenzie, which counts it in the \"feed gas\"."
+ },
+ {
+  "n": 42,
+  "verdict": "differs",
+  "page": "https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf",
+  "remark": "The three goods are right, the order is not: the pages put LNG first, so lng, crude-oil, lpg. The study of 2014 has the LNG plant receive \"600 Mmcf/d in 2007 and 700 today\", about 117,000 barrels of oil equivalent a day at six MCF to the barrel, against a capacity of \"65,000 bpd of condensate\"; it counts shipments for LNG alone, \"5 shipments per month\". In 2025 gas made about 25 of the 38 MBOED of ConocoPhillips at Alba, and crude oil 8. The one ship in port on 30 December 2026 was counted as LNG; the 11 departures are not named. Condensate before LPG is right."
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://africa.com/apo/can-equatorial-guinea-reposition-as-west-africas-gas-hub",
+  "remark": "The page has the complex \"with LNG, methanol and LPG facilities already in place\"; the terminal itself is named by Maritime Optima."
+ },
+ {
+  "n": 45,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "ConocoPhillips says that the joint venture \"operates\" the plant; the study lists the same three shares for the LPG plant and prints \"up to 20,000 bpd LPG and 65,000 bpd of condensate\"."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://static.conocophillips.com/files/resources/2025-conocophillips-annual-report.pdf",
+  "remark": "The page: \"The plant is currently offline.\""
+ }
+]

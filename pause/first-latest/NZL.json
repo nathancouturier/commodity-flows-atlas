@@ -1,0 +1,1081 @@
+{
+ "country": "NZL",
+ "sites": [
+  {
+   "id": "taharoa-ironsand-mine",
+   "name": "Taharoa ironsand mine",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "Explains most of the iron sand that New Zealand exports (3.14 Mt in 2024 in the atlas): the mine turns out about 3 Mt of concentrate a year and loads it straight onto ships at an offshore buoy.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Taharoa Ironsands Ltd. (Taharoa C Block Inc. 60%, Melrose Private Capital Ltd. 40%)",
+     "year": 2024,
+     "quote": "Taharoa Ironsands Ltd. (Taharoa C Taharoa Mine Taharoa, Waikato Region 3,600,000eC2 t concentrates Block Inc., 60%; Melrose Private Capital Ltd., 40%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 3.6,
+     "unit": "Mt/y",
+     "of": "iron sand concentrate, tonnes; estimated by the USGS (mark e); mark C2: the same mine is listed again under titanium, with the same tonnage",
+     "orig": "3,600,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Taharoa Mine Taharoa, Waikato Region 3,600,000eC2 t concentrates",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 5,
+     "unit": "Mt/y",
+     "of": "titanomagnetite concentrate, production the company aims at within five years of December 2026",
+     "orig": "five million tonnes per annum",
+     "year": null,
+     "planned": true,
+     "quote": "The company intends to increase production to five million tonnes per annum within the next five years.",
+     "url": "https://insidegovernment.co.nz/approval-fast-tracked-for-waikato-ironsand-mining-operation-expansion/",
+     "pageDate": "2026-12-04",
+     "publisher": "Inside Government NZ"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 3,
+     "unit": "Mt/y",
+     "of": "titanomagnetite concentrate, whole mine, round figure; the page gives no year (page of December 2026)",
+     "orig": "around three million tonnes",
+     "year": null,
+     "quote": "Approximately 45,000 tonnes of ironsand are mined each day, producing around three million tonnes of titanomagnetite annually.",
+     "url": "https://insidegovernment.co.nz/approval-fast-tracked-for-waikato-ironsand-mining-operation-expansion/",
+     "pageDate": "2026-12-04",
+     "publisher": "Inside Government NZ"
+    },
+    {
+     "field": "opened",
+     "value": 1972,
+     "quote": "The Taharoa ironsand mining project was commissioned in 1972",
+     "url": "https://engineeringnz.org/programmes/heritage/heritage-records/taharoa-ironsand-mining-and-ship-loading",
+     "pageDate": "read 2026-12",
+     "publisher": "Engineering New Zealand"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Daily, the outfit mines approximately 45,000 tonnes of iron sand.",
+     "url": "https://www.1news.co.nz/2026/12/14/nzs-largest-ironsand-mine-expanding-in-waitomo/",
+     "pageDate": "2026-12-14",
+     "publisher": "1News (Local Democracy Reporting)"
+    },
+    {
+     "field": "position",
+     "lat": -38.15083,
+     "lon": 174.73361,
+     "of": "the settlement of Taharoa, beside the mine",
+     "quote": "38.15083°S 174.73361°E",
+     "url": "https://en.wikipedia.org/wiki/Taharoa",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "iron-ore"
+     ],
+     "quote": "The titanomagnetite is mostly exported to China and Japan, where it is used to manufacture steel.",
+     "url": "https://insidegovernment.co.nz/approval-fast-tracked-for-waikato-ironsand-mining-operation-expansion/",
+     "pageDate": "2026-12-04",
+     "publisher": "Inside Government NZ"
+    },
+    {
+     "field": "other",
+     "value": "There is no harbour: the concentrate is pumped as a slurry to a ship moored at a buoy 3 km offshore.",
+     "quote": "the ironsand concentrate is pumped as a slurry out to a bulk cargo ship tethered to a single point mooring buoy three kilometres from the shore",
+     "url": "https://engineeringnz.org/programmes/heritage/heritage-records/taharoa-ironsand-mining-and-ship-loading",
+     "pageDate": "read 2026-12",
+     "publisher": "Engineering New Zealand"
+    },
+    {
+     "field": "other",
+     "value": "The dedicated slurry carrier Taharoa Destiny, 175,000 dwt, has called since May 2012.",
+     "quote": "On 25 May 2012 a new 175,000 DWT purpose-built bulk carrier Taharoa Destiny arrived at Taharoa",
+     "url": "https://engineeringnz.org/programmes/heritage/heritage-records/taharoa-ironsand-mining-and-ship-loading",
+     "pageDate": "read 2026-12",
+     "publisher": "Engineering New Zealand"
+    },
+    {
+     "field": "other",
+     "value": "The concentrate holds 57% iron and 7.6% titanium dioxide.",
+     "quote": "low grade iron ore with 57 per cent iron by weight and 7.6 per cent titanium dioxide",
+     "url": "https://engineeringnz.org/programmes/heritage/heritage-records/taharoa-ironsand-mining-and-ship-loading",
+     "pageDate": "read 2026-12",
+     "publisher": "Engineering New Zealand"
+    },
+    {
+     "field": "other",
+     "value": "Fast-track approval for the expansion was granted at the start of December 2026.",
+     "quote": "The Government has granted fast-track approval to Taharoa Ironsands Limited for the expansion of New Zealand’s largest ironsand mining operation in the Waikato.",
+     "url": "https://insidegovernment.co.nz/approval-fast-tracked-for-waikato-ironsand-mining-operation-expansion/",
+     "pageDate": "2026-12-04",
+     "publisher": "Inside Government NZ"
+    },
+    {
+     "field": "other",
+     "value": "The approval can still be appealed until 15 January 2027.",
+     "quote": "Appeals against the approval decision can still be submitted until January 15, 2027.",
+     "url": "https://www.1news.co.nz/2026/12/14/nzs-largest-ironsand-mine-expanding-in-waitomo/",
+     "pageDate": "2026-12-14",
+     "publisher": "1News (Local Democracy Reporting)"
+    },
+    {
+     "field": "other",
+     "value": "Before the approval the mine ran for more than five years on expired consents, as the law allows while an application is pending.",
+     "quote": "Despite the expiration of its primary consents more than five years ago, TIL remains operational under Section 124 of the Resource Management Act (RMA) while its applications for new consents are being processed.",
+     "url": "https://www.teaonews.co.nz/2026/05/18/after-50-years-of-mining-iwi-questions-taharoa-ironsands-relationship/",
+     "pageDate": "2026-05-18",
+     "publisher": "Te Ao Māori News"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 3.6 Mt a year, estimated (USGS, 2024 table, August 2026); Wikipedia (read December 2026) says that an investment of 2014 raised the possible exports to 4 Mt a year.",
+    "Output: about 3 Mt a year of concentrate (Inside Government, 4 December 2026); the USGS gives, for the whole country in 2024, an estimate of 1,500,000 t of iron contained (August 2026), and the regulator has published nothing since 2017, to keep the figures confidential (nzpam.govt.nz, ironsands production 2000 to 2025)."
+   ]
+  },
+  {
+   "id": "glenbrook-steel-mill",
+   "name": "Glenbrook steel mill (New Zealand Steel)",
+   "type": "smelter",
+   "commodities": [
+    "steel"
+   ],
+   "why": "The only steel producer of the country: it explains the steel that New Zealand exports (0.21 Mt in 2024 in the atlas) and it uses the iron sand of Waikato North Head at home.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "New Zealand Steel Limited (BlueScope Steel Limited 100%)",
+     "year": 2026,
+     "quote": "New Zealand Steel Limited New Zealand 100 100",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "capacity",
+     "value": 0.65,
+     "unit": "Mt/y",
+     "of": "steel slab and billet, whole mill, \"up to approximately\"",
+     "orig": "650,000 tonnes a year",
+     "year": 2026,
+     "planned": false,
+     "quote": "sourced ironsand to manufacture up to approximately 650,000 tonnes a year of steel slab and billet at the Glenbrook Steelworks,",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.566,
+     "unit": "Mt/y",
+     "of": "raw steel, New Zealand as a whole; BlueScope says that New Zealand Steel is the only steel producer of the country",
+     "orig": "566,029 t",
+     "year": 2024,
+     "quote": "Raw steel 586,000 646,000 569,934 554,539 566,029",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.1375,
+     "unit": "Mt/y",
+     "of": "steel sold for export by the New Zealand and Pacific Islands segment of BlueScope, thousand tonnes (columns: FY2026, FY2025, change, second half of FY2026)",
+     "orig": "137.5 thousand tonnes",
+     "year": "FY to June 2026",
+     "quote": "Export 137.5 185.6 (26%) 62.6",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "opened",
+     "value": 1969,
+     "quote": "The mill was constructed in 1968 and began producing steel products in 1969.",
+     "url": "https://en.wikipedia.org/wiki/New_Zealand_Steel",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "Ramp up underway, with first ‘heat’ produced on 3 August 2026.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "position",
+     "lat": -37.21,
+     "lon": 174.74,
+     "of": "the mill",
+     "quote": "37.21°S 174.74°E",
+     "url": "https://en.wikipedia.org/wiki/New_Zealand_Steel",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "An electric arc furnace has replaced the oxygen furnace and two of the four coal kilns, which halves the coal burnt on the site.",
+     "quote": "the company has replaced Glenbrook's oxygen steelmaking furnace and two of its four coal-fired kilns, resulting in a 50 percent reduction in coal consumption at the site",
+     "url": "https://www.steelorbis.com/steel-news/latest-news/new-zealand-steel-produces-first-green-steel-at-glenbrook-eaf-1470159.htm",
+     "pageDate": "2026-08-11",
+     "publisher": "SteelOrbis"
+    },
+    {
+     "field": "other",
+     "value": "The iron comes from the Waikato North Head ironsand mine, which has the same owner.",
+     "quote": "This segment also includes the Waikato North Head ironsands mine which supplies ironsands to the Glenbrook Steelworks.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "The board of BlueScope, the owner, rejected unsolicited takeover proposals in the year to June 2026.",
+     "quote": "During the year, the Board considered and rejected unsolicited acquisition proposals that significantly undervalued BlueScope and did not reflect the trajectory of its earnings and returns.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260817/pdf/072t23bqxcpn0j.pdf",
+     "pageDate": "2026-08-17",
+     "publisher": "BlueScope Steel Limited (annual report, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "About 1.2 Mt of ironsand a year reaches the mill from Waikato North Head, by an 18 km slurry pipeline (Wikipedia, no year).",
+     "quote": "transported to the mill by an 18 kilometre long pipeline.[2] Approximately, 1.2 million tonnes of ironsand ore are delivered to the mill annually.",
+     "url": "https://en.wikipedia.org/wiki/New_Zealand_Steel",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    }
+   ],
+   "conflicts": [
+    "Capacity: up to about 650,000 t a year of slab and billet (BlueScope, August 2026); 670,000 t a year of raw steel, estimated (USGS, 2024 table, August 2026).",
+    "Start: the same Wikipedia article says that the mill began producing steel products in 1969 and that commercial operations began in 1968 with imported coil.",
+    "Distance from Auckland: about 60 km (SteelOrbis, August 2026) or 40 km (Wikipedia)."
+   ]
+  },
+  {
+   "id": "tiwai-point-smelter",
+   "name": "Tiwai Point aluminium smelter",
+   "type": "smelter",
+   "commodities": [
+    "aluminium"
+   ],
+   "why": "The only aluminium smelter of the country: it makes all the primary aluminium that New Zealand exports (0.29 Mt in 2024 in the atlas).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "New Zealand Aluminium Smelters Ltd, NZAS (Rio Tinto 100%, since 1 November 2024)",
+     "year": 2025,
+     "quote": "On 1 November 2024, Rio Tinto’s ownership interest in Tiwai Point Smelter (NZAS) increased from 79.36% to 100%.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260121/pdf/06vfspr9tqr95q.pdf",
+     "pageDate": "2026-01-21",
+     "publisher": "Rio Tinto (fourth quarter operations review, ASX filing)"
+    },
+    {
+     "field": "capacity",
+     "value": 350,
+     "unit": "kt/y",
+     "of": "primary aluminium, whole smelter; estimated by the USGS (mark e)",
+     "orig": "350,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Aluminum, metal New Zealand Aluminium Smelters Tiwai Point smelter Invercargill, Southland 350,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 360,
+     "unit": "kt/y",
+     "of": "primary aluminium, whole smelter, once potline 4 runs again (restart expected in October 2027)",
+     "orig": "about 360,000 tonnes per annum",
+     "year": 2027,
+     "planned": true,
+     "quote": "is expected to restore the smelter to its production capacity of about 360,000 tonnes per annum (tpa).",
+     "url": "https://www.mining-technology.com/news/rio-tinto-to-restart-tiwai-point-line-4/",
+     "pageDate": "2026-11-17",
+     "publisher": "Mining Technology"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 315,
+     "unit": "kt/y",
+     "of": "primary aluminium, 100% basis, thousand tonnes (columns: Q4 2024, Q1 to Q4 2025, year 2024, year 2025)",
+     "orig": "315 thousand tonnes",
+     "year": 2025,
+     "quote": "Tiwai Point smelter (b) 100 % 63 74 75 82 83 290 315",
+     "url": "https://announcements.asx.com.au/asxpdf/20260121/pdf/06vfspr9tqr95q.pdf",
+     "pageDate": "2026-01-21",
+     "publisher": "Rio Tinto (fourth quarter operations review, ASX filing)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 290,
+     "unit": "kt/y",
+     "of": "primary aluminium, 100% basis, thousand tonnes (last but one column: year 2024)",
+     "orig": "290 thousand tonnes",
+     "year": 2024,
+     "quote": "Tiwai Point smelter (b) 100 % 63 74 75 82 83 290 315",
+     "url": "https://announcements.asx.com.au/asxpdf/20260121/pdf/06vfspr9tqr95q.pdf",
+     "pageDate": "2026-01-21",
+     "publisher": "Rio Tinto (fourth quarter operations review, ASX filing)"
+    },
+    {
+     "field": "opened",
+     "value": 1971,
+     "quote": "The smelter was opened in 1971",
+     "url": "https://en.wikipedia.org/wiki/Tiwai_Point_Aluminium_Smelter",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Tiwai Point smelter 100 % 82 83 82 83 84 232 249",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+     "pageDate": "2026-10-14",
+     "publisher": "Rio Tinto (third quarter operations review, ASX filing)"
+    },
+    {
+     "field": "position",
+     "lat": -46.589184,
+     "lon": 168.384022,
+     "of": "the smelter",
+     "quote": "46.589184°S 168.384022°E",
+     "url": "https://en.wikipedia.org/wiki/Tiwai_Point_Aluminium_Smelter",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Production rose to 249,000 t in the first nine months of 2026, from 232,000 t a year earlier (84,000 t in the third quarter of 2026).",
+     "quote": "Tiwai Point smelter 100 % 82 83 82 83 84 232 249",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+     "pageDate": "2026-10-14",
+     "publisher": "Rio Tinto (third quarter operations review, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "A power contract of November 2026 will let potline 4, idle since the pandemic, restart: about 30,000 t more a year.",
+     "quote": "The new 50MW agreement enables NZ Aluminium Smelter (NZAS) to restart Line 4, idle since the pandemic. At full production, the restart is expected to produce around 30,000 tonnes of aluminium a year",
+     "url": "https://www.nzx.com/announcements/483774",
+     "pageDate": "2026-11-17",
+     "publisher": "Contact Energy (NZX announcement)"
+    },
+    {
+     "field": "other",
+     "value": "Potline 4 is expected back in October 2027.",
+     "quote": "Line 4 is expected to restart in October 2027 with full production expected two months later in December.",
+     "url": "https://www.nzx.com/announcements/483774",
+     "pageDate": "2026-11-17",
+     "publisher": "Contact Energy (NZX announcement)"
+    },
+    {
+     "field": "other",
+     "value": "Its power supplier may ask it to use less electricity: such a call ended on 15 June 2025, and the smelter was back at full production in the last quarter of 2025.",
+     "quote": "NZAS: achieved full production rates in Q4, after operations ramped up in Q3 post the call from Meridian Energy to reduce electricity usage by 50MW which ended on 15 June 2025.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260121/pdf/06vfspr9tqr95q.pdf",
+     "pageDate": "2026-01-21",
+     "publisher": "Rio Tinto (fourth quarter operations review, ASX filing)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 350,000 t a year, estimated (USGS, 2024 table, August 2026); about 360,000 t a year with potline 4, which is idle until October 2027 (Mining Technology, 17 November 2026).",
+    "Potline 4 power agreement: three and a half years in one paragraph of the Contact Energy notice, a \"three-year bridging agreement\" in another (17 November 2026)."
+   ]
+  },
+  {
+   "id": "port-of-bluff",
+   "name": "Port of Bluff (South Port)",
+   "type": "port",
+   "commodities": [
+    "aluminium",
+    "bauxite",
+    "refined-products"
+   ],
+   "why": "Ships the metal of Tiwai Point (0.29 Mt of aluminium exported in 2024 in the atlas) and receives its alumina.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "South Port New Zealand Ltd (Environment Southland, the regional council, 66%; the rest listed on the NZX)",
+     "year": "FY to June 2026",
+     "quote": "Exchange (NZX) in 1994 and has Environment Southland, [...] the region’s local government environmental agency, as [...] its 66% majority shareholder.",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.963,
+     "unit": "Mt/y",
+     "of": "all cargo in and out, whole port (columns: FY2026, FY2025, FY2024)",
+     "orig": "3,962,916 tonnes",
+     "year": "FY to June 2026",
+     "quote": "Total cargo (tonnes) 3,962,916 3,553,005 3,213,073",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "Total cargo volumes increased 11.5% to 3,963,000 tonnes",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    },
+    {
+     "field": "position",
+     "lat": -46.6,
+     "lon": 168.333,
+     "of": "the town of Bluff, where the port is",
+     "quote": "46.600°S 168.333°E",
+     "url": "https://en.wikipedia.org/wiki/Bluff,_New_Zealand",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "aluminium",
+      "bauxite",
+      "refined-products"
+     ],
+     "quote": "the following main cargoes: [...] alumina, petroleum, [...] fertiliser, acid, stock food, [...] aluminium, timber, logs,",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The smelter has its own wharf in the port, Tiwai Wharf: 940,000 t a year, three quarters raw materials coming in and one quarter aluminium going out.",
+     "quote": "940,000 [...] TONNES [...] destined for movement across the Tiwai Wharf [...] each year, of which three-quarters are raw [...] material imports, while one-quarter is finished [...] aluminium product",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Alumina and the other inputs of the smelter are 37.2% of the imports of the port by weight (the figure stands beside its label on the page).",
+     "quote": "MAIN IMPORT SECTORS [...] by volume (tonnes) [...] 37.2% [...] Aluminium Products Alumina and other by-products required to smelt aluminium",
+     "url": "https://a.storyblok.com/f/287208226725124/x/1bd0149c35/_sp-annual-report-2026-web.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "South Port New Zealand (annual report 2026)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "stockton-coal-mine",
+   "name": "Stockton coal mine",
+   "type": "mine",
+   "commodities": [
+    "met-coal"
+   ],
+   "why": "Explains most of the coal that New Zealand exports (1.41 Mt in 2024 in the atlas): 1.15 Mt of coking coal sold abroad in the year to June 2026.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "BT Mining Limited (Bathurst Resources Limited 65%, Talleys Energy Limited 35%)",
+     "year": "FY to June 2026",
+     "quote": "Stockton, Upper Waimangaroa, Mt. Frederick South - BT, Rotowaro, Rotowaro North and Maramarua are owned by BT Mining Limited (65% Bathurst Resources Limited / 35% Talleys Energy Limited).",
+     "url": "https://bathurst.co.nz/assets/reports/BATHURST_AnnualReport_2026_Final_Website.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (annual report 2026)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.036,
+     "unit": "Mt/y",
+     "of": "coking coal, 100% basis, export segment, which is the Stockton mine (columns: year to June 2026, year to June 2025)",
+     "orig": "1,036 kt",
+     "year": "FY to June 2026",
+     "quote": "Production kt 1,036 956",
+     "url": "https://bathurst.co.nz/assets/reports/BATHURST_AnnualReport_2026_Final_Website.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (annual report 2026)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.145,
+     "unit": "Mt/y",
+     "of": "coal sold, 100% basis, export segment, which is the Stockton mine (columns: year to June 2026, year to June 2025)",
+     "orig": "1,145 kt",
+     "year": "FY to June 2026",
+     "quote": "Sales kt 1,145 1,041",
+     "url": "https://bathurst.co.nz/assets/reports/BATHURST_AnnualReport_2026_Final_Website.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (annual report 2026)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Export (Stockton) (65%) [...] export shipments in the quarter, with sales totalling 250kt.",
+     "url": "https://bathurst.co.nz/assets/reports/3144892.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (quarterly report, September 2026)"
+    },
+    {
+     "field": "position",
+     "lat": -41.668,
+     "lon": 171.867,
+     "of": "the mine",
+     "quote": "41.668°S 171.867°E",
+     "url": "https://en.wikipedia.org/wiki/Stockton_Mine",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "An opencast mine of low-ash coking coal, all for steelmakers abroad.",
+     "quote": "Stockton is an opencast mine producing low-ash metallurgical coal that is exported overseas for use in steelmaking.",
+     "url": "https://bathurst.co.nz/assets/reports/BATHURST_AnnualReport_2026_Final_Website.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (annual report 2026)"
+    },
+    {
+     "field": "other",
+     "value": "In the year to June 2026 the coal went to India, Japan, South Korea and China.",
+     "quote": "In FY26, the Stockton mine continued to export high-quality coking coal across Asia to India, Japan, South Korea and China.",
+     "url": "https://bathurst.co.nz/assets/reports/BATHURST_AnnualReport_2026_Final_Website.pdf",
+     "pageDate": "2026-10-30",
+     "publisher": "Bathurst Resources (annual report 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The coal crosses the South Island by rail to the port of Lyttelton.",
+     "quote": "line connecting the BT Mining joint venture’s Stockton Mine with Lyttelton Port.",
+     "url": "https://bathurst.co.nz/assets/reports/3148017.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Bathurst Resources (ASX notice)"
+    },
+    {
+     "field": "other",
+     "value": "A coal wagon damaged the railway near the Otira Tunnel on 3 November 2026, which closed the way to the port.",
+     "quote": "On 3 November 2026, a wagon carrying coal became partially dislodged, causing damage to sleepers, rails and other infrastructure on the Midland Line near the Otira Tunnel.",
+     "url": "https://bathurst.co.nz/assets/reports/3148017.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Bathurst Resources (ASX notice)"
+    },
+    {
+     "field": "other",
+     "value": "The railway to the port reopened on 30 November 2026.",
+     "quote": "the BT Mining joint venture’s Stockton Mine with Lyttelton, Port with rail service to resume this evening.",
+     "url": "https://bathurst.co.nz/assets/reports/3160596.pdf",
+     "pageDate": "2026-11-30",
+     "publisher": "Bathurst Resources (ASX notice)"
+    },
+    {
+     "field": "other",
+     "value": "The owner expects no material effect of the closure on its export sales of the year to June 2027.",
+     "quote": "Bathurst does not expect the rail disruption to have a material impact on FY27 export sales volumes.",
+     "url": "https://bathurst.co.nz/assets/reports/3160596.pdf",
+     "pageDate": "2026-11-30",
+     "publisher": "Bathurst Resources (ASX notice)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-of-lyttelton",
+   "name": "Port of Lyttelton",
+   "type": "port",
+   "commodities": [
+    "met-coal",
+    "refined-products"
+   ],
+   "why": "Ships the coking coal of Stockton: 1.15 Mt of coal in the year to June 2025, out of the 1.41 Mt that New Zealand exported in 2024 in the atlas.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Lyttelton Port Company Limited (controlled by Christchurch City Holdings Limited, itself of Christchurch City Council)",
+     "year": "FY to June 2025",
+     "quote": "Christchurch City Holdings Limited (CCHL) is the controlling [...] shareholder of Lyttelton Port Company Limited.",
+     "url": "https://www.lpc.co.nz/wp-content/uploads/2025/10/LPC0681-Annual-Report-Final-digital-version.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Lyttelton Port Company (annual report, year to June 2025)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.151,
+     "unit": "Mt/y",
+     "of": "coal, listed under the exports of the port",
+     "orig": "1,151,035t",
+     "year": "FY to June 2025",
+     "quote": "Cars Coal 35,233 1,151,035t",
+     "url": "https://www.lpc.co.nz/wp-content/uploads/2025/10/LPC0681-Annual-Report-Final-digital-version.pdf",
+     "pageDate": "2025-10",
+     "publisher": "Lyttelton Port Company (annual report, year to June 2025)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.83,
+     "unit": "Mt/y",
+     "of": "all bulk trades of the port, in and out (coal, dry bulk, fuel, logs), without containers",
+     "orig": "3,830,379 tonnes",
+     "year": "FY to June 2026",
+     "quote": "Total bulk trades were up 9% to 3,830,379 tonnes. Dry bulk up 19%, coal up 14%, bulk fuel up 3%",
+     "url": "https://www.lpc.co.nz/?p=15123",
+     "pageDate": "2026-08-06",
+     "publisher": "Lyttelton Port Company"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "Total bulk trades were up 9% to 3,830,379 tonnes.",
+     "url": "https://www.lpc.co.nz/?p=15123",
+     "pageDate": "2026-08-06",
+     "publisher": "Lyttelton Port Company"
+    },
+    {
+     "field": "position",
+     "lat": -43.6,
+     "lon": 172.72,
+     "of": "the port town of Lyttelton",
+     "quote": "43.60°S 172.72°E",
+     "url": "https://en.wikipedia.org/wiki/Lyttelton,_New_Zealand",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "met-coal",
+      "refined-products"
+     ],
+     "quote": "Dry bulk up 19%, coal up 14%, bulk fuel up 3%",
+     "url": "https://www.lpc.co.nz/?p=15123",
+     "pageDate": "2026-08-06",
+     "publisher": "Lyttelton Port Company"
+    },
+    {
+     "field": "other",
+     "value": "The coal comes by train from the West Coast of the South Island.",
+     "quote": "A variety of coals are received by train from the West Coast and aggregated in the coal stockyard.",
+     "url": "https://www.lpc.co.nz/our-services/coal/",
+     "pageDate": "2020-05-04",
+     "publisher": "Lyttelton Port Company"
+    },
+    {
+     "field": "other",
+     "value": "The largest coal export facility of the country.",
+     "quote": "The largest coal export facility in New Zealand",
+     "url": "https://www.lpc.co.nz/our-services/coal/",
+     "pageDate": "2020-05-04",
+     "publisher": "Lyttelton Port Company"
+    },
+    {
+     "field": "other",
+     "value": "The stockyard holds up to 335,000 t of coal.",
+     "quote": "Lyttelton’s stockpile can hold up to 335,000 tonnes of coal.",
+     "url": "https://www.lpc.co.nz/our-services/coal/",
+     "pageDate": "2020-05-04",
+     "publisher": "Lyttelton Port Company"
+    }
+   ],
+   "conflicts": [
+    "The stockyard page of the port is of May 2020: no later page repeats the 335,000 t."
+   ]
+  },
+  {
+   "id": "maari-oil-field",
+   "name": "Maari and Manaia oil field",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The oil field whose crude is loaded at sea: part of the crude that New Zealand exports (0.89 Mt in 2024 in the atlas), as the country has had no refinery since 2022.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "PMP 38160 joint venture (OMV 69%, operator; Horizon Oil 26%; Cue Energy 5%)",
+     "year": 2025,
+     "quote": "The PMP 38160 joint venture partners are OMV (operator, 69%), Horizon Oil (26%) and Cue Energy (5%).",
+     "url": "https://www.offshore-mag.com/production/news/55305421/cue-energy-maari-field-offshore-new-zealand-reaches-production-milestone-extension-sought",
+     "pageDate": "2025-07-24",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 4.192,
+     "unit": "kb/d",
+     "of": "crude oil, whole field (gross), average of the quarter",
+     "orig": "4,192 bopd",
+     "year": "quarter to June 2026",
+     "quote": "Gross production averaged 4,192 bopd during the quarter, an 11% increase on the previous quarter",
+     "url": "https://www.cuenrg.com.au/site/pdf/f56e950d-837f-47cb-a9fd-b903abae74ea/Platform/ListPage/Quarterly-Activities-Report.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Cue Energy Resources (quarterly report, June 2026)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.224,
+     "unit": "kb/d",
+     "of": "crude oil, the 26% share of Horizon Oil in Maari and Manaia, not the whole field; barrels of the year divided by 365",
+     "orig": "446,857 barrels",
+     "year": "FY to June 2026",
+     "quote": "fields was 446,857 barrels of oil.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260827/pdf/0739xfgt5yrgj9.pdf",
+     "pageDate": "2026-08-27",
+     "publisher": "Horizon Oil (annual report 2026, ASX filing)"
+    },
+    {
+     "field": "opened",
+     "value": 2009,
+     "quote": "Production of oil began in February 2009",
+     "url": "https://en.wikipedia.org/wiki/Maari_oil_field",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "averaging 4,919 bopd in September after the successful workover of MR3, which returned to production on 12 August.",
+     "url": "https://www.cuenrg.com.au/site/pdf/01cba7e9-420c-4f8a-bf08-ff51582a35d9/Platform/ListPage/Quarterly-Activities-Report.pdf",
+     "pageDate": "2026-10-29",
+     "publisher": "Cue Energy Resources (quarterly report, September 2026)"
+    },
+    {
+     "field": "position",
+     "lat": -39.99095,
+     "lon": 173.4085861,
+     "of": "the field, offshore",
+     "quote": "39.9909500°S 173.4085861°E",
+     "url": "https://en.wikipedia.org/wiki/Maari_oil_field",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The oil goes from a platform to the storage ship Raroa, about 80 km offshore, and leaves by tanker.",
+     "quote": "The Maari Field, 80 km offshore, [...] connected to the FPSO Raroa, about 1.5 km away. The oil is sent via tankers to nearby refineries.",
+     "url": "https://www.offshore-mag.com/regional-reports/australia-new-zealand/news/55312876/cue-energy-maari-oil-field-offshore-new-zealand-granted-production-extension",
+     "pageDate": "2025-08-28",
+     "publisher": "Offshore Magazine"
+    },
+    {
+     "field": "other",
+     "value": "The mining permit runs to December 2037.",
+     "quote": "A significant milestone was achieved with the New Zealand Government approving a 10-year extension of Petroleum Mining Permit PMP38160 to December 2037.",
+     "url": "http://www.cuenrg.com.au/site/pdf/7783e2cf-ce23-46ef-bf80-c5a397217862/Platform/ListPage/Appendix-4E-and-Annual-Report.pdf",
+     "pageDate": "2026-08-27",
+     "publisher": "Cue Energy Resources (annual report 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Horizon Oil has held 57.03% of its partner Cue Energy since mid-2026.",
+     "quote": "Following completion of Horizon Oil Limited’s takeover offer, Horizon became the holder of a 57.03%",
+     "url": "https://www.cuenrg.com.au/site/pdf/f56e950d-837f-47cb-a9fd-b903abae74ea/Platform/ListPage/Quarterly-Activities-Report.pdf",
+     "pageDate": "2026-07-29",
+     "publisher": "Cue Energy Resources (quarterly report, June 2026)"
+    }
+   ],
+   "conflicts": [
+    "The Offshore Magazine summary of 28 August 2025 says that operations may continue until 2027, its text says a 10-year extension, and the partners say December 2037."
+   ]
+  },
+  {
+   "id": "port-taranaki",
+   "name": "Port Taranaki",
+   "type": "port",
+   "commodities": [
+    "crude-oil",
+    "lpg"
+   ],
+   "why": "The port of the oil and gas region of Taranaki: 0.54 Mt of crude crossed its wharves in the year to June 2026, against 0.89 Mt of crude exported by New Zealand in 2024 in the atlas.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port Taranaki Ltd (Taranaki Regional Council 100%)",
+     "year": "FY to June 2026",
+     "quote": "sole shareholder the Taranaki Regional Council",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.538,
+     "unit": "Mt/y",
+     "of": "crude oil through the port; the page does not split it between exports and other movements",
+     "orig": "538,000 tonnes",
+     "year": "FY to June 2026",
+     "quote": "at 538,000 tonnes, crude trade was 41,000 tonnes lower than the previous year.",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 3.21,
+     "unit": "Mt/y",
+     "of": "all cargo in and out, whole port",
+     "orig": "3.21m tonnes",
+     "year": "FY to June 2026",
+     "quote": "Total trade through Port Taranaki for the 2025-26 financial year was 3.21m tonnes",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "Total trade through Port Taranaki for the 2025-26 financial year was 3.21m tonnes, which was an increase of 106,000 tonnes on the previous year’s total trade volume of 3.10m tonnes.",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "position",
+     "lat": -39.05,
+     "lon": 174.033,
+     "of": "the port",
+     "quote": "39.050°S 174.033°E",
+     "url": "https://en.wikipedia.org/wiki/Port_Taranaki",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "lpg"
+     ],
+     "quote": "slightly offset by decreases in LPG and crude volumes, reflecting the falling volumes across producing wells",
+     "url": "https://www.porttaranaki.co.nz/news/increased-trade-boosts-half-year-result",
+     "pageDate": "2026-02-19",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "other",
+     "value": "The crude has fallen by about half since 2020, when it passed 1.0 Mt.",
+     "quote": "There has been a steady reduction in crude volumes since 2020, when more than 1.0m tonnes came across the wharves.",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    },
+    {
+     "field": "other",
+     "value": "The port expects its trade to drop to 2.3 Mt a year when the methanol maker Methanex leaves in 2027.",
+     "quote": "and Methanex expected to exit New Zealand in 2027, we are forecasting total trade through Port Taranaki at 2.3m tonnes for the next several years",
+     "url": "https://www.porttaranaki.co.nz/news/port-taranaki-positions-business-for-resilient-future",
+     "pageDate": "2026-08-28",
+     "publisher": "Port Taranaki"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "marsden-point-terminal",
+   "name": "Marsden Point fuel import terminal",
+   "type": "storage",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "The refinery that stood here stopped in 2022, and it was the only large one of the country: New Zealand now ships its crude abroad and receives 40% of its transport fuel through this terminal.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Channel Infrastructure NZ Limited (listed on the NZX and the ASX)",
+     "year": 2026,
+     "quote": "Channel Infrastructure NZ Limited (NZX: CHI, ASX: CHI), New Zealand’s largest fuel import terminal business",
+     "url": "https://www.nzx.com/announcements/475779",
+     "pageDate": "2026-07-07",
+     "publisher": "Channel Infrastructure (NZX announcement)"
+    },
+    {
+     "field": "capacity",
+     "value": 2.58,
+     "unit": "Mb",
+     "of": "contracted fuel storage in service, volume; converted at 158.987 litres a barrel",
+     "orig": "more than 410 million litres",
+     "year": 2026,
+     "planned": false,
+     "quote": "stored in more than 410 million litres of contracted storage tanks on site.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260828/pdf/073ccb72d33x2r.pdf",
+     "pageDate": "2026-08-28",
+     "publisher": "Channel Infrastructure (half-year results, ASX filing)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "total fuel throughput for the quarter ended 30 September 2026 was 829 million litres, broadly in line with Q3 2025.",
+     "url": "https://www.nzx.com/announcements/481743",
+     "pageDate": "2026-10-14",
+     "publisher": "Channel Infrastructure (NZX announcement)"
+    },
+    {
+     "field": "position",
+     "lat": -35.840986,
+     "lon": 174.494734,
+     "of": "the former refinery, now the terminal",
+     "quote": "35.840986°S 174.494734°E",
+     "url": "https://en.wikipedia.org/wiki/Marsden_Point_Oil_Refinery",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The terminal handles 40% of the transport fuel of the country and 80% of its jet fuel.",
+     "quote": "storing and distributing 40% of New Zealand’s transport fuel, including 80% of New Zealand’s jet fuel.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260828/pdf/073ccb72d33x2r.pdf",
+     "pageDate": "2026-08-28",
+     "publisher": "Channel Infrastructure (half-year results, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "A 170 km pipeline carries the fuel to Auckland.",
+     "quote": "The fuel is then distributed via our 170-kilometre pipeline to Auckland",
+     "url": "https://announcements.asx.com.au/asxpdf/20260828/pdf/073ccb72d33x2r.pdf",
+     "pageDate": "2026-08-28",
+     "publisher": "Channel Infrastructure (half-year results, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "Refining stopped in March 2022.",
+     "quote": "Discontinued operations relate to refining operations which ceased in March 2022.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260828/pdf/073ccb72d33x2r.pdf",
+     "pageDate": "2026-08-28",
+     "publisher": "Channel Infrastructure (half-year results, ASX filing)"
+    },
+    {
+     "field": "other",
+     "value": "From 1964 to 2022 the site was the only significant oil refinery of the country.",
+     "quote": "which operated from 1964 to 2022. It was the only significant oil refinery in New Zealand",
+     "url": "https://en.wikipedia.org/wiki/Marsden_Point_Oil_Refinery",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "14 fuel ships were unloaded in the third quarter of 2026, against 12 a year earlier.",
+     "quote": "During the quarter, 14 import shipments were received and discharged (Q3 2025:12).",
+     "url": "https://www.nzx.com/announcements/481743",
+     "pageDate": "2026-10-14",
+     "publisher": "Channel Infrastructure (NZX announcement)"
+    },
+    {
+     "field": "other",
+     "value": "Over 120 million litres of new tanks opened in July 2026, of which 93 million litres hold diesel for the government.",
+     "quote": "opening of over 120 million litres of new fuels storage, including the 93 million litres of Government Diesel storage",
+     "url": "https://www.nzx.com/announcements/475779",
+     "pageDate": "2026-07-07",
+     "publisher": "Channel Infrastructure (NZX announcement)"
+    }
+   ],
+   "conflicts": [
+    "Tanks in use: \"over 400 million litres\" (7 July 2026) and \"more than 410 million litres\" of contracted storage (28 August 2026)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Macraes and Waihi gold mines",
+   "why": "No room among nine sites, and gold is small in tonnes. The regulator gives 4,572 kg for Macraes, 2,337 kg for Waihi and 8,047 kg in all for 2025 (https://www.nzpam.govt.nz/assets/Uploads/our-industry/statistics/gold-production-1993-2025.xlsx)."
+  },
+  {
+   "site": "Waikato North Head ironsand mine",
+   "why": "It feeds only the Glenbrook mill, and is told there; capacity 1,200,000 t a year, estimated, in the USGS table of 2024."
+  },
+  {
+   "site": "Pohokura and Maui gas fields",
+   "why": "Their gas is used in the country, not exported; the industry body expected Maui to stop by the end of 2026 (https://www.gasindustry.co.nz/assets/CoverDocument/GIC-media-release-Maui-closure-notice-24-v2.4.26.pdf, April 2026)."
+  },
+  {
+   "site": "Port of Tauranga",
+   "why": "Already on the map."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://environment.govt.nz/assets/what-government-is-doing/Fast-track-listed/Central-and-Southern-Block-Mining-Project-/370.04-Assessment-of-Environmental-Effects-Central-and-Southern.pdf",
+   "what": "bot check instead of the page"
+  },
+  {
+   "url": "https://www.waikatoregion.govt.nz/services/consents-and-compliance/resource-consents/rc-applications/app142035",
+   "what": "bot check instead of the page"
+  },
+  {
+   "url": "https://www.beehive.govt.nz/release/expansion-nzs-largest-ironsand-mine-fast-tracked",
+   "what": "empty page, probably a bot check"
+  },
+  {
+   "url": "https://www.fasttrack.govt.nz/projects/central-and-southern-block-mining",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.charts.linz.govt.nz/sites/default/files/ntm/2024047.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://teara.govt.nz/en/iron-and-steel/3",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.marketindex.com.au/asx/brl/announcements/september-2026-quarterly-report-2A1707278",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://infrastructurenews.co.nz/story/emissions-saving-furnace-fires-up-at-glenbrook-steel-mill",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-publications-and-technical-papers/energy-in-new-zealand/energy-in-new-zealand-2026/oil",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://kalkine.com.au/stock-analysis/energy/why-did-cue-energy-asxcue-report-higher-cash-receipts-despite-lower-production",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.gurufocus.com/stock/NZRFF/transcripts/8689182",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.riotinto.com",
+   "what": "had refused before (not asked again)"
+  },
+  {
+   "url": "https://www.argusmedia.com",
+   "what": "had refused before (not asked again)"
+  }
+ ]
+}

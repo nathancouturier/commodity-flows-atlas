@@ -1,0 +1,1091 @@
+{
+ "country": "ISL",
+ "sites": [
+  {
+   "id": "fjardaal-aluminium-smelter",
+   "name": "Fjarðaál aluminium smelter, Reyðarfjörður (Alcoa)",
+   "type": "smelter",
+   "commodities": [
+    "aluminium"
+   ],
+   "why": "The largest of Iceland's three aluminium smelters: 351,059 t in 2025, about 43% of the metal that the three made that year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Alcoa Corporation 100% (its share of the capacity equals the whole)",
+     "year": 2025,
+     "quote": "Iceland Fjarðaál 351 351 ... Alcoa Corporation’s Consolidated Capacity represents its share of the Nameplate Capacity of these facilities.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260227/pdf/06wvkcchbfvbtm.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Alcoa Corporation, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 351,
+     "unit": "kt/y",
+     "of": "primary aluminium, nameplate capacity of the whole smelter at 31 December 2025",
+     "orig": "351 (000 mtpy)",
+     "year": 2025,
+     "planned": false,
+     "quote": "global smelting capacity stated in metric tons per year as of December 31, 2025 ... Iceland Fjarðaál 351 351",
+     "url": "https://announcements.asx.com.au/asxpdf/20260227/pdf/06wvkcchbfvbtm.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Alcoa Corporation, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 351.1,
+     "unit": "kt/y",
+     "of": "aluminium from the potrooms, the whole smelter",
+     "orig": "351.059 tonn",
+     "year": 2025,
+     "quote": "Álframleiðsla Alcoa Fjarðaáls árið 2025 var 351.059 tonn og er starfsemin innan umfangs starfsleyfis, sem heimilar framleiðslu á allt að 360.000 tonnum af áli á ári.",
+     "url": "https://ust.is/library/sida/atvinnulif/starfsleyfi-og-eftirlitsskyrslur/Alcoa_Fjardaal_Eftirlitsskyrsla_2026.pdf",
+     "pageDate": "2026-12-14",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), inspection report"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 340.8,
+     "unit": "kt/y",
+     "of": "aluminium, the whole smelter; held down by cuts of the power supply",
+     "orig": "340.826 tonn",
+     "year": 2024,
+     "quote": "Á árinu 2024 framleiddi Alcoa Fjarðaál 340.826 tonn af áli.",
+     "url": "https://umhverfisstofnun.is/library/Skrar/Atvinnulif/Mengandi-starfsemi/2024_FJA_Samfelagsskyrsla-Loka.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Alcoa Fjarðaál, community report 2024 (file of 8 May 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 2007,
+     "quote": "Alcoa Fjarðaál hóf framleiðslu á áli í álverinu við Reyðarfjörð í byrjun apríl 2007",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Alcoa Fjarðaál, community report 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Fram fór reglubundið eftirlit með vettvangsheimsókn hjá Alcoa Fjarðaáli á Reyðarfirði þann 30. október 2026. ... Farið var í skoðunarferð um kerskála, skautsmiðju og farartækjaverkstæði",
+     "url": "https://ust.is/library/sida/atvinnulif/starfsleyfi-og-eftirlitsskyrslur/Alcoa_Fjardaal_Eftirlitsskyrsla_2026.pdf",
+     "pageDate": "2026-12-14",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), inspection report"
+    },
+    {
+     "field": "position",
+     "lat": 65.0342,
+     "lon": -14.099,
+     "of": "the smelter (65°02'03.3\"N, 14°05'56.4\"W, converted to degrees)",
+     "quote": "Staðsetningarhnit 65'0203,25729''N og 14'0556,44232''V",
+     "url": "https://www.ust.is/library/sida/atvinnulif/2024_Utstreymisbokhald%20Alcoa%20Fjardaal.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Alcoa Fjarðaál, emissions ledger 2024 (file of 18 March 2025)"
+    },
+    {
+     "field": "other",
+     "value": "Its alumina of 2025 was bought from two companies of the group: Alcoa of Australia (61%) and Alcoa World Alumina (39%).",
+     "quote": "Fjarðaáls á árinu 2025 voru 61% frá Alcoa ... of Australia Alumina og 39% frá Alcoa World",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Alcoa Fjarðaál, community report 2025"
+    },
+    {
+     "field": "other",
+     "value": "The licence allows up to 360,000 t of aluminium a year.",
+     "quote": "Framleiðsluheimild álversins í dag er allt að 360 þúsund tonn af áli á ári samkvæmt starfsleyfi.",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Alcoa Fjarðaál, community report 2025"
+    },
+    {
+     "field": "other",
+     "value": "Target of the company for 2026: 353,079 t of aluminium.",
+     "quote": "Framleiða 353.079 tonn af áli árið 2026.",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2025_Alcoa%20Fjardaal_Samfelagsskyrsla-final.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Alcoa Fjarðaál, community report 2025"
+    },
+    {
+     "field": "other",
+     "value": "Its power comes from a hydroelectric plant under a 40-year contract that ends in 2048; the price is to be negotiated again from 2028.",
+     "quote": "supplies competitively priced electricity from a hydroelectric facility to the smelter under a 40-year power contract, which expires in 2048 with a price renegotiation effective from 2028.",
+     "url": "https://announcements.asx.com.au/asxpdf/20260227/pdf/06wvkcchbfvbtm.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Alcoa Corporation, annual report (Form 10-K) for 2025"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 351,000 t a year (Alcoa, annual report for 2025, February 2026) or 345,000 t by design (Verkís, page of 4 August 2026, https://verkis.com/projects/industry/fjardaal-aluminum-smelter/). The figure of 360,000 t is the limit of the licence.",
+    "Yearly output: 351,059 t in 2025 (company and agency), but \"about 344 thousand tonnes\" on the undated Icelandic page of Alcoa (https://www.alcoa.com/iceland/ic, read in December 2026)."
+   ]
+  },
+  {
+   "id": "nordural-grundartangi-smelter",
+   "name": "Norðurál aluminium smelter, Grundartangi (Century Aluminum)",
+   "type": "smelter",
+   "commodities": [
+    "aluminium"
+   ],
+   "why": "The second aluminium smelter of the country: 308,355 t in 2024, but 260,158 t in 2025, because a transformer failure stopped the larger of its two potlines in October 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Century Aluminum 100%, through Nordural Grundartangi ehf.",
+     "year": 2025,
+     "quote": "is a primary aluminum smelter owned and operated by our wholly-owned subsidiary, Nordural Grundartangi ehf.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 320,
+     "unit": "kt/y",
+     "of": "primary aluminium, the whole smelter, estimated by the owner from design and past results",
+     "orig": "320,000 tpy",
+     "year": 2025,
+     "planned": false,
+     "quote": "Grundartangi, Iceland 100% 1998 320,000 260,000",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 260.2,
+     "unit": "kt/y",
+     "of": "aluminium, the whole smelter (columns: 2022, 2023, 2024, 2025)",
+     "orig": "260.158 Tonn",
+     "year": 2025,
+     "quote": "2022 2023 2024 2025 Eining Álframleiðsla Framleiðsla á hreinu áli 306.267 310.421 308.355 260.158 Tonn",
+     "url": "https://nordural.is/wp-content/uploads/2026/06/NA_GB_A4_IS_2025-V3_FINAL.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Norðurál, green accounts 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 308.4,
+     "unit": "kt/y",
+     "of": "aluminium, the whole smelter (columns: 2022, 2023, 2024, 2025)",
+     "orig": "308.355 Tonn",
+     "year": 2024,
+     "quote": "2022 2023 2024 2025 Eining Álframleiðsla Framleiðsla á hreinu áli 306.267 310.421 308.355 260.158 Tonn",
+     "url": "https://nordural.is/wp-content/uploads/2026/06/NA_GB_A4_IS_2025-V3_FINAL.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Norðurál, green accounts 2025"
+    },
+    {
+     "field": "opened",
+     "value": 1998,
+     "quote": "Álver Norðuráls á Grundartanga var gangsett árið 1998",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+     "pageDate": "2026-05",
+     "publisher": "EFLA, environmental monitoring of the Grundartangi industrial area 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "At Grundartangi, the smelter had an excellent production quarter after returning to full pot complement in July.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Century Aluminum, third quarter 2026 earnings call"
+    },
+    {
+     "field": "position",
+     "lat": 64.3625,
+     "lon": -21.776,
+     "of": "the smelter (64°21.7487'N, 21°46.5580'W, converted to degrees)",
+     "quote": "Staðsetningarhnit 64°21,7487'N 21°46,5580'W",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/%c3%9atstreymisb%c3%b3khald%20Nor%c3%b0ur%c3%a1ls%20%c3%a1%20Grundartanga%20%c3%a1ri%c3%b0%202025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Norðurál, emissions ledger 2025 (file of 30 April 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Potline 2 was stopped on 21 October 2025 after a serious electrical failure; output fell from almost 20,000 t in October to some 8,500 t in November. Its restart began at the end of April 2026.",
+     "quote": "Kerlína 2 var tekin úr rekstri þann 21. október 2025 í kjölfar alvarlegrar bilunar í rafbúnaði. Framleiðsla fór úr tæpum 20.000 tonnum í október í rúm 8.500 tonn í nóvember. Ræsing kerlínu í kjölfar viðgerðar hófst í lok apríl 2026",
+     "url": "https://ust.is/library/sida/atvinnulif/Eftirlitsskyrsla_Nordural_Lokaskyrsla_010626.pdf",
+     "pageDate": "2026-06-01",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), inspection report"
+    },
+    {
+     "field": "other",
+     "value": "Output was back near its full level in the third quarter of 2026.",
+     "quote": "During the three months ended September 30, 2026, production at Grundartangi was returned to near full production. Grundartangi’s other potline remains unaffected and in full production.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/2026-09-30-Q3-10-Q.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Century Aluminum, quarterly report (Form 10-Q)"
+    },
+    {
+     "field": "other",
+     "value": "Potline 2 still runs at reduced current until new transformers are in place; full current is expected during the first quarter of 2027.",
+     "quote": "we can bring Line 2 amperage up from the reduced levels we have been running since the restart ... We anticipate the return to full amperage should take place over the course of the first quarter",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Century Aluminum, third quarter 2026 earnings call"
+    },
+    {
+     "field": "other",
+     "value": "It used 499,498 t of alumina in 2025 and 586,595 t in 2024, all of it brought by sea.",
+     "quote": "Súrál 585,833 593.809 586.595 499.498 Tonn",
+     "url": "https://nordural.is/wp-content/uploads/2026/06/NA_GB_A4_IS_2025-V3_FINAL.pdf",
+     "pageDate": "2026-04-29",
+     "publisher": "Norðurál, green accounts 2025"
+    }
+   ],
+   "conflicts": [
+    "Capacity: about 320,000 t a year (Century Aluminum, annual report for 2025, March 2026), but 350,000 t in the USGS table for 2024 (estimated), which is also the limit of the licence (Norðurál, report for 2025).",
+    "Output of 2025: 260,158 t (green accounts and emissions ledger), 260,155 t (Norðurál, report for 2025, https://nordural.is/en/annual-and-sustainability-report-2025/nordural/), 260,000 t rounded (Century Aluminum).",
+    "Return to work: \"full capacity by the end of July 2026\" (Eimskip, half-year accounts 2026, https://attachment.news.eu.nasdaq.com/a295a1a8e4680f36de59303438e1195dc), but \"near full production\" with one potline at reduced current (Century Aluminum, 5 November 2026).",
+    "Position: the smelter's own ledger gives 64.3625, -21.7760; the agency's inspection report of 3 October 2025 prints a point 640 m to the south-west (ISN93 365596.685, 431351.563, that is 64.3577, -21.7833, https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/2154_Nordural_Grundartanga_Lokaskyrsla_2025.pdf), beside the point that it prints for Elkem."
+   ]
+  },
+  {
+   "id": "isal-straumsvik-smelter",
+   "name": "ISAL aluminium smelter, Straumsvík (Rio Tinto)",
+   "type": "smelter",
+   "commodities": [
+    "aluminium"
+   ],
+   "why": "The third aluminium smelter, and the oldest: 202,500 t in 2025, about a quarter of the metal that the three made that year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Rio Tinto 100% (interest at 30 September 2026)",
+     "year": 2026,
+     "quote": "Iceland ISAL (Reykjavik) smelter 100 % 51 52 52 53 53 150 157 ... Rio Tinto percentage interest shown above is at 30 September 2026.",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+     "pageDate": "2026-10-14",
+     "publisher": "Rio Tinto, third quarter 2026 operations review"
+    },
+    {
+     "field": "capacity",
+     "value": 212,
+     "unit": "kt/y",
+     "of": "primary aluminium, the whole smelter, estimated by the USGS",
+     "orig": "212,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Rio Tinto Iceland Ltd. (Rio Tinto ISAL smelter Straumsvik, 212,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 205,
+     "unit": "kt/y",
+     "of": "primary aluminium, the whole smelter, reached by the middle of 2014",
+     "orig": "205ktpa",
+     "year": 2014,
+     "planned": false,
+     "quote": "With successive expansions and creep, capacity reached 205ktpa by mid-2014.",
+     "url": "https://www.woodmac.com/reports/metals-straumsvik-aluminium-smelter-16048536",
+     "pageDate": "2025-12-08",
+     "publisher": "Wood Mackenzie"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 202.5,
+     "unit": "kt/y",
+     "of": "aluminium from the potrooms, the whole smelter (columns: 2021 to 2025)",
+     "orig": "202.500 tonn",
+     "year": 2025,
+     "quote": "2021 2022 2023 2024 2025 ... Framleiðsla í kerskálum tonn 202.811 202.268 208.830 202.070 202.500",
+     "url": "https://ust.is/library/sida/atvinnulif/Umhverfisupplysingar_RT_2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Rio Tinto á Íslandi (ISAL), environmental information 2025 (file of 24 April 2026)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 202.1,
+     "unit": "kt/y",
+     "of": "aluminium from the potrooms, the whole smelter (columns: 2021 to 2025)",
+     "orig": "202.070 tonn",
+     "year": 2024,
+     "quote": "2021 2022 2023 2024 2025 ... Framleiðsla í kerskálum tonn 202.811 202.268 208.830 202.070 202.500",
+     "url": "https://ust.is/library/sida/atvinnulif/Umhverfisupplysingar_RT_2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Rio Tinto á Íslandi (ISAL), environmental information 2025 (file of 24 April 2026)"
+    },
+    {
+     "field": "opened",
+     "value": 1969,
+     "quote": "Built in 1969, Straumsvik was the first smelter in Iceland.",
+     "url": "https://www.woodmac.com/reports/metals-straumsvik-aluminium-smelter-16048536",
+     "pageDate": "2025-12-08",
+     "publisher": "Wood Mackenzie"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Iceland - ISAL (Reykjavik) 100 % 51 52 52 53 53 150 157",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+     "pageDate": "2026-10-14",
+     "publisher": "Rio Tinto, third quarter 2026 operations review"
+    },
+    {
+     "field": "position",
+     "lat": 64.0464,
+     "lon": -22.0261,
+     "of": "the smelter (Icelandic grid ISN93, 352224.11 / 397230.77, converted to degrees)",
+     "quote": "Staðsetningarhnit A352224,11/N397230,77",
+     "url": "https://umhverfisstofnun.is/library/sida/atvinnulif/Utstreymisbokhald_ISAL_2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Rio Tinto á Íslandi (ISAL), emissions ledger 2025 (file of 14 April 2026)"
+    },
+    {
+     "field": "other",
+     "value": "157,000 t of aluminium in the first nine months of 2026, against 150,000 t in the same months of 2025 (the last two columns of the row, in thousand tonnes).",
+     "quote": "Iceland - ISAL (Reykjavik) 100 % 51 52 52 53 53 150 157",
+     "url": "https://announcements.asx.com.au/asxpdf/20261014/pdf/07591gbn3g6c6g.pdf",
+     "pageDate": "2026-10-14",
+     "publisher": "Rio Tinto, third quarter 2026 operations review"
+    },
+    {
+     "field": "other",
+     "value": "It used 387,788 t of alumina in 2025.",
+     "quote": "Súrál tonn 388.384 387.343 399.910 386.963 387.788",
+     "url": "https://ust.is/library/sida/atvinnulif/Umhverfisupplysingar_RT_2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Rio Tinto á Íslandi (ISAL), environmental information 2025 (file of 24 April 2026)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 212,000 t a year (USGS estimate for 2024) or 205,000 t reached by the middle of 2014 (Wood Mackenzie, 8 December 2025).",
+    "Start: 1969 (Wood Mackenzie, 8 December 2025; environmental report on the port, April 2024) or 1970 (Verkís, page of 4 August 2026, https://verkis.com/projects/industry/straumsvik-aluminum-smelter/).",
+    "Output of 2025: 202,500 t (Rio Tinto á Íslandi) or 203,000 t (Rio Tinto, production tables of 21 January 2026, https://announcements.asx.com.au/asxpdf/20260121/pdf/06vfspr9tqr95q.pdf)."
+   ]
+  },
+  {
+   "id": "elkem-iceland-grundartangi",
+   "name": "Elkem Iceland ferro-silicon plant, Grundartangi",
+   "type": "smelter",
+   "commodities": [
+    "ferro-alloys"
+   ],
+   "why": "The only ferro-alloy plant of the country, and so the source of all its ferro-silicon exports: 104,800 t made in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Elkem ASA 100%",
+     "year": 2024,
+     "quote": "Elkem Iceland ehf (Elkem ASA, ... 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "owners",
+     "value": "Elkem ASA, which holds the plant for sale",
+     "year": 2026,
+     "quote": "Strategic options are being assessed, including a potential sale. Elkem Iceland has therefore been reclassified as discontinued operations and assets held for sale.",
+     "url": "https://mb.cision.com/Public/16930/4394254/874cb57406a5fe49.pdf",
+     "pageDate": "2026-07-10",
+     "publisher": "Elkem ASA, second quarter and half year report 2026"
+    },
+    {
+     "field": "capacity",
+     "value": 120,
+     "unit": "kt/y",
+     "of": "ferro-silicon, the whole plant (three furnaces); no year given for the figure",
+     "orig": "120,000 metric tonnes",
+     "year": null,
+     "planned": false,
+     "quote": "With an annual production capacity of 120,000 metric tonnes, the plant is one of the world's largest ferrosilicon facilities outside China.",
+     "url": "https://www.inderes.dk/en/releases/elkem-and-landsvirkjun-sign-long-term-power-agreement-in-iceland",
+     "pageDate": "2026-10-22",
+     "publisher": "Elkem ASA, stock exchange release (on Inderes)"
+    },
+    {
+     "field": "capacity",
+     "value": 120,
+     "unit": "kt/y",
+     "of": "ferro-silicon, the whole plant, estimated by the USGS",
+     "orig": "120,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Elkem Iceland ehf (Elkem ASA, Plant in Akranes Akranes, Hvalfjordur 120,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 104.8,
+     "unit": "kt/y",
+     "of": "ferro-silicon with 75% silicon, gross weight, the whole plant",
+     "orig": "104.800 tonn",
+     "year": 2025,
+     "quote": "Árið 2025 framleiddi Elkem 104.800 tonn af 75% kísilmálmi og 17.928 tonn af kísilryki.",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+     "pageDate": "2026-05",
+     "publisher": "EFLA, environmental monitoring of the Grundartangi industrial area 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 119.5,
+     "unit": "kt/y",
+     "of": "ferro-silicon with 75% silicon, gross weight, the whole plant (columns: 2023, 2024, 2025, limit of the licence)",
+     "orig": "119.458 tonn",
+     "year": 2024,
+     "quote": "2023 2024 2025 ... 75% kísilmálmur (FeSi) tonn 108.366 119.458 104.800 190.000",
+     "url": "https://www.ust.is/library/sida/atvinnulif/Mengandi--starfsemi/Gr%c3%a6nt%20b%c3%b3khald%20Elkem%20%c3%8dsland%202025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Elkem Ísland, green accounts 2025 (file of 21 April 2026; page without text layer, read by eye)"
+    },
+    {
+     "field": "opened",
+     "value": 1979,
+     "quote": "Kísilmálmverksmiðja Elkem hefur verið starfrækt á Grundartanga frá árinu 1979.",
+     "url": "https://ust.is/library/sida/atvinnulif/Mengandi--starfsemi/114100-SKY-01-v02%20-%20Umhverfisv%C3%B6ktun%20Hvalfjar%C3%B0ar%202025%20-%20Birt%20%C3%BAtg%C3%A1fa%2020260527.pdf",
+     "pageDate": "2026-05",
+     "publisher": "EFLA, environmental monitoring of the Grundartangi industrial area 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Elkem Iceland operates three furnaces and employs approximately 160 people.",
+     "url": "https://www.inderes.dk/en/releases/elkem-and-landsvirkjun-sign-long-term-power-agreement-in-iceland",
+     "pageDate": "2026-10-22",
+     "publisher": "Elkem ASA, stock exchange release (on Inderes)"
+    },
+    {
+     "field": "position",
+     "lat": 64.3573,
+     "lon": -21.785,
+     "of": "the plant (Icelandic grid ISN93, 365514.62 / 431317.984, converted to degrees)",
+     "quote": "Staðsetning 365514,62 431317,984",
+     "url": "https://ust.is/library/sida/atvinnulif/2176_Elkem_%c3%8dsland_ehf._-_Lokask%c3%bdrsla%20(1).pdf",
+     "pageDate": "2025-12-12",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), inspection report"
+    },
+    {
+     "field": "other",
+     "value": "The largest of the three furnaces was to be shut in the summer of 2026, which cuts output by a good third, because of the European Union's safeguard on ferro-alloys.",
+     "quote": "félagið hefur ákveðið að rifa seglin í sumar með því að draga úr framleiðslu um rúman þriðjung. Slökkt verður á stærsta ofni verksmiðju félagsins en þeir eru þrír í heildina.",
+     "url": "https://www.visir.is/g/20262894685d/slokkva-a-ofni-vegna-verndar-rad-stafana-thetta-bitnar-a-krakkagreyjunum-",
+     "pageDate": "2026-06-08",
+     "publisher": "Vísir"
+    },
+    {
+     "field": "other",
+     "value": "In August 2026 its electricity supplier wrote of the temporary shutdown of one furnace.",
+     "quote": "the temporary shutdown of one of Elkem’s furnaces.",
+     "url": "https://www.landsvirkjun.com/news/higher-revenue-and-solid-performance",
+     "pageDate": "2026-08-18",
+     "publisher": "Landsvirkjun"
+    },
+    {
+     "field": "other",
+     "value": "Since 18 November 2025, and for three years, the European Union takes duty-free only a quota of four ferro-alloys, ferro-silicon among them, Iceland included: about 53,060 t for the first twelve months.",
+     "quote": "Norway, India, and Iceland — have been allocated TRQs of approximately 401,410 mt, 197,030 mt, and 53,060 mt, respectively",
+     "url": "https://eurometal.net/eu-imposes-safeguards-on-silicon-and-manganese-based-ferroalloy-imports/",
+     "pageDate": "2025-11-19",
+     "publisher": "EUROMETAL"
+    },
+    {
+     "field": "other",
+     "value": "Furnace 2 stood still from 4 January to May 2025: cuts of the power supply, then maintenance.",
+     "quote": "Raforkuskerðingar voru um áramótin 2024/2025 og ofn 2 því tekinn úr rekstri þann 4. janúar 2025. Í kjölfarið fór fram viðhaldsvinna á ofninum og hann tekinn aftur í rekstur í maí.",
+     "url": "https://ust.is/library/sida/atvinnulif/2176_Elkem_%c3%8dsland_ehf._-_Lokask%c3%bdrsla%20(1).pdf",
+     "pageDate": "2025-12-12",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), inspection report"
+    },
+    {
+     "field": "other",
+     "value": "A new electricity contract of 127 MW, signed in October 2026, runs until 2039.",
+     "quote": "The new PPA superseding the existing agreement and remaining in effect until 2039, covers a contracted volume of 127 MW",
+     "url": "https://www.inderes.dk/en/releases/elkem-and-landsvirkjun-sign-long-term-power-agreement-in-iceland",
+     "pageDate": "2026-10-22",
+     "publisher": "Elkem ASA, stock exchange release (on Inderes)"
+    },
+    {
+     "field": "other",
+     "value": "A new licence of 28 August 2026 runs until 2042 and allows 190,000 t of silicon and ferro-silicon a year.",
+     "quote": "Gildir til: 28. ágúst 2042 ... Rekstraraðila er heimilt að framleiða í ljósbogaofnum allt að 190.000 tonnum á ári af kísil og kísiljárni",
+     "url": "https://uos-web.cdn.prismic.io/uos-web/OoDKlTxDPEJdmSB__Starfsleyfi-Elkem%C3%8Dslandehf.pdf",
+     "pageDate": "2026-08-28",
+     "publisher": "Umhverfis- og orkustofnun (Icelandic Environment and Energy Agency), operating licence of Elkem Ísland"
+    }
+   ],
+   "conflicts": [
+    "Ferro-silicon made in 2024: 119,458 t (the plant's green accounts) but 138,448 t for the whole country (USGS, Minerals Yearbook 2024), although this is the only plant.",
+    "Furnaces in 2026: one of three to be stopped for the summer (Vísir, 8 June 2026) and \"temporary shutdown of one\" (Landsvirkjun, 18 August 2026), but \"operates three furnaces\" (Elkem, 22 October 2026). No page read says when the third was started again.",
+    "Position: the plant's own emissions ledgers print the latitude 61.357314 with the longitude -21.785483, a point in the sea south of Iceland; with 64 in place of 61 it falls 23 m from the point of the agency used here (https://www.ust.is/library/Skrar/Atvinnulif/Starfsleyfi/utstreymisbokhald/Elkem_Utstreymisbokhald_2016.pdf)."
+   ]
+  },
+  {
+   "id": "grundartangi-port",
+   "name": "Port of Grundartangi",
+   "type": "port",
+   "commodities": [
+    "aluminium",
+    "ferro-alloys",
+    "bauxite"
+   ],
+   "why": "The port of the Norðurál smelter and of the Elkem plant: their aluminium and ferro-silicon leave here and the alumina comes in; 1.38 Mt of goods in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Faxaflóahafnir (Associated Icelandic Ports)",
+     "year": 2026,
+     "quote": "The company runs the harbours and ports of Reykjavík, Grundartangi, Akranes and Borgarnes.",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "aluminium",
+      "ferro-alloys"
+     ],
+     "quote": "Grundartangi is an industrial port with port facilities for adjacent ferro-silicon works, aluminium smelter. ... Tangabakki: Quay accommodates bulk grain and aluminium carriers.",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina landed for the Norðurál smelter",
+     "quote": "Alumina unloading, handling and storage facilities at the harbor, including vacuum ship unloader and harbor silos.",
+     "url": "https://verkis.com/projects/industry/nordural-aluminum-smelter/",
+     "pageDate": "2026-08-04",
+     "publisher": "Verkís, engineers of the works"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.38,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "1,378,463 tonnes",
+     "year": 2025,
+     "quote": "2022 2023 2024 2025 ... Grundartangi 1,540,892 1,363,208 1,328,096 1,378,463",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.33,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "1,328,096 tonnes",
+     "year": 2024,
+     "quote": "2022 2023 2024 2025 ... Grundartangi 1,540,892 1,363,208 1,328,096 1,378,463",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.297,
+     "unit": "Mt/y",
+     "of": "goods loaded only (rows \"From harbour\"); the other 1,081,785 t were landed",
+     "orig": "296678",
+     "year": 2025,
+     "quote": "\"2025 Total\" ... \"From harbour\",\"Grundartangi\" ... 296678,..,..,..,..,296678",
+     "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+     "pageDate": "2026-11-04",
+     "publisher": "Statistics Iceland, table SAM05103 (cells taken as CSV)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Faxaflóahafnir reka umfangsmestu hafnir landsins á starfssvæðum sínum í Reykjavík, Akranesi, Grundartanga og Borgarnesi.",
+     "url": "https://faxafloahafnir.is/?p=6129",
+     "pageDate": "2026-12-29",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports)"
+    },
+    {
+     "field": "position",
+     "lat": 64.3567,
+     "lon": -21.7767,
+     "of": "the harbour (64°21.4'N, 21°46.6'W, converted to degrees)",
+     "quote": "GRUNDARTANGI - 64°21,4´N 021°46,6´W",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "other",
+     "value": "A mobile crane now at Reyðarfjörður is to be moved to Grundartangi after a new one arrives there in the autumn of 2027.",
+     "quote": "current crane Jötunn will be relocated from Reyðarfjörður to Grundartangi, where it will support Eimskip’s stevedoring operations in the area.",
+     "url": "https://www.eimskip.com/news/general-news/new-harbor-crane-in-reydarfjordur-in-2027/",
+     "pageDate": "2026-11-25",
+     "publisher": "Eimskip"
+    },
+    {
+     "field": "other",
+     "value": "The quay for bulk and containers, Tangabakki, is 635 m long, with 10.0 to 13.3 m of water.",
+     "quote": "Tangabakki 635 10.0/13.3 Bulk / containers ( ISPS ).",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "mjoeyri-port-reydarfjordur",
+   "name": "Mjóeyri port, Reyðarfjörður",
+   "type": "port",
+   "commodities": [
+    "aluminium",
+    "bauxite"
+   ],
+   "why": "The port of the Fjarðaál smelter: alumina comes in and aluminium goes out; the harbours of Reyðarfjörður handled 1.38 Mt in 2025, second in the country after Reykjavík.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Municipality of Fjarðabyggð (Fjarðabyggðarhafnir)",
+     "year": 2022,
+     "quote": "Hafnar- og iðnaðarsvæðið er í eigu Fjarðabyggðar",
+     "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+     "pageDate": "2022-06-24",
+     "publisher": "Fjarðabyggð municipality, draft plan of the Mjóeyri port area"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "aluminium"
+     ],
+     "of": "aluminium products of Alcoa Fjarðaál",
+     "quote": "Þjónar höfnin fyrirtækinu varðandi aðdrætti og útflutning ... á álafurðum.",
+     "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+     "pageDate": "2022-06-24",
+     "publisher": "Fjarðabyggð municipality, draft plan of the Mjóeyri port area"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina landed for the smelter",
+     "quote": "Þegar súráli er landað ... í Mjóeyrarhöfn er það sogað upp úr lest skipsins og flutt með færibandi í súrálssíló sem tekur 85 þúsund tonn.",
+     "url": "https://umhverfisstofnun.is/library/Skrar/Atvinnulif/Mengandi-starfsemi/2024_FJA_Samfelagsskyrsla-Loka.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Alcoa Fjarðaál, community report 2024 (file of 8 May 2025)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "aluminium"
+     ],
+     "quote": "Type of Cargo: Predominantly aluminum products, raw materials, general cargo, and containerized goods.",
+     "url": "https://ports.marinelink.com/ports/port/reydarfjordur",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.38,
+     "unit": "Mt/y",
+     "of": "all goods, in and out, all quays of Reyðarfjörður",
+     "orig": "1,382,750 tonnes",
+     "year": 2025,
+     "quote": "2022 2023 2024 2025 ... Reyðarfjörður 1,297,165 1,373,714 1,319,288.4 1,382,750",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.32,
+     "unit": "Mt/y",
+     "of": "all goods, in and out, all quays of Reyðarfjörður",
+     "orig": "1,319,288.4 tonnes",
+     "year": 2024,
+     "quote": "2022 2023 2024 2025 ... Reyðarfjörður 1,297,165 1,373,714 1,319,288.4 1,382,750",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.452,
+     "unit": "Mt/y",
+     "of": "goods loaded only (rows \"From harbour\"), all quays of Reyðarfjörður; the other 930,800 t were landed",
+     "orig": "451950",
+     "year": 2025,
+     "quote": "\"2025 Total\" ... \"From harbour\",\"Reyðarfjörður\" ... 451950,4544,364112,847,..,82447",
+     "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+     "pageDate": "2026-11-04",
+     "publisher": "Statistics Iceland, table SAM05103 (cells taken as CSV)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Eimskip has invested in a new electrically powered mobile harbor crane for use at Mjóeyrarhöfn in Reyðarfjörður.",
+     "url": "https://www.eimskip.com/news/general-news/new-harbor-crane-in-reydarfjordur-in-2027/",
+     "pageDate": "2026-11-25",
+     "publisher": "Eimskip"
+    },
+    {
+     "field": "position",
+     "lat": 65.0342,
+     "lon": -14.099,
+     "of": "the Fjarðaál smelter, in the area of the port; no page prints a point for the port itself",
+     "quote": "Staðsetningarhnit 65'0203,25729''N og 14'0556,44232''V",
+     "url": "https://www.ust.is/library/sida/atvinnulif/2024_Utstreymisbokhald%20Alcoa%20Fjardaal.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Alcoa Fjarðaál, emissions ledger 2024 (file of 18 March 2025)"
+    },
+    {
+     "field": "other",
+     "value": "The planned lengthening of the quay to 435 m is drawn for alumina ships of 80,000 to 85,000 deadweight tonnes.",
+     "quote": "Lenging Mjóeyrarbryggju í 435 m, tekur mið af súrálsskipum sem þar geta lagst að bryggju, s.s. súrálsskip 80.000-85.000 DWT, Panamax skip.",
+     "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+     "pageDate": "2022-06-24",
+     "publisher": "Fjarðabyggð municipality, draft plan of the Mjóeyri port area"
+    },
+    {
+     "field": "other",
+     "value": "The building of the port at Hraun began in 2005.",
+     "quote": "Uppbygging Mjóeyrarhafnar að Hrauni í Reyðarfirði hófst árið 2005",
+     "url": "https://www.fjardabyggd.is/Media/a1573-005-u01-mjoeyrarhofn-greinargerd-deiliskipulags.pdf",
+     "pageDate": "2022-06-24",
+     "publisher": "Fjarðabyggð municipality, draft plan of the Mjóeyri port area"
+    }
+   ],
+   "conflicts": [
+    "Position: MarineLink (no date) prints 65.0306, -14.2227 for the port of Reyðarfjörður, which is the head of the fjord, some 6 km west of the smelter."
+   ]
+  },
+  {
+   "id": "straumsvik-port",
+   "name": "Straumsvík port, Hafnarfjörður",
+   "type": "port",
+   "commodities": [
+    "aluminium",
+    "bauxite"
+   ],
+   "why": "The port of the ISAL smelter: alumina comes in and aluminium goes out; 754,152 t of goods in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port of Hafnarfjörður (Hafnarfjarðarhöfn)",
+     "year": 2025,
+     "quote": "Heildarvöruflutningar til Hafnarfjarðarhafnar voru liðlega 1 milljón tonna ... Stærsti hluti vöruflutninga fer um Straumsvíkurhöfn eða um 755 þúsund tonn",
+     "url": "https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/",
+     "pageDate": "2026-02-04",
+     "publisher": "Hafnarfjarðarhöfn (port of Hafnarfjörður)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "aluminium",
+      "bauxite"
+     ],
+     "quote": "The port primarily serves the Straumsvík aluminum smelter operated by ISAL (Icelandic Aluminium Company, part of Rio Tinto). Imports alumina and ships out aluminum products.",
+     "url": "https://ports.marinelink.com/ports/port/straumsvik",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina (\"Súrál\"), by far the largest band of the chart of goods landed, 2025 included",
+     "quote": "Innfluttar vörur Straumsvík 2010-2025 ... Súrál Álvörur Thor Ship Olía/gas",
+     "url": "https://hafnarfjardarhofn.is/wp-content/uploads/2026/03/su-lurit-umferd-og-vo-rur-2000-2025.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Hafnarfjarðarhöfn, charts of traffic 2000 to 2025 (put online in March 2026; charts without text layer, read by eye)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.754,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "754,152 tonnes",
+     "year": 2025,
+     "quote": "2022 2023 2024 2025 ... Straumsvík 793,483 794,827 793,469 754,152",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.793,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "793,469 tonnes",
+     "year": 2024,
+     "quote": "2022 2023 2024 2025 ... Straumsvík 793,483 794,827 793,469 754,152",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.228,
+     "unit": "Mt/y",
+     "of": "goods loaded only (rows \"From harbour\"); the other 525,914 t were landed",
+     "orig": "228238",
+     "year": 2025,
+     "quote": "\"2025 Total\" ... \"From harbour\",\"Straumsvík\" ... 228238,..,..,..,..,228238",
+     "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+     "pageDate": "2026-11-04",
+     "publisher": "Statistics Iceland, table SAM05103 (cells taken as CSV)"
+    },
+    {
+     "field": "opened",
+     "value": 1969,
+     "quote": "Það hefur verið höfn í Straumsvík síðan 1969 en þá hóf álverið í Straumsvík, sem stendur við höfnina, framleiðslu sína",
+     "url": "https://images.nyr.ruv.is/media/public/documents/22153_Straumsv%C3%ADk-umhverfismatssk%C3%BDrsla_3.pdf",
+     "pageDate": "2024-04",
+     "publisher": "Environmental impact report on the extension of the Straumsvík port (copy on RÚV)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-02",
+     "quote": "Stærsti hluti vöruflutninga fer um Straumsvíkurhöfn eða um 755 þúsund tonn",
+     "url": "https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/",
+     "pageDate": "2026-02-04",
+     "publisher": "Hafnarfjarðarhöfn (port of Hafnarfjörður)"
+    },
+    {
+     "field": "position",
+     "lat": 64.045,
+     "lon": -22.0433,
+     "of": "the port",
+     "quote": "Latitude: 64.045 Longitude: -22.0433",
+     "url": "https://ports.marinelink.com/ports/port/straumsvik",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink"
+    },
+    {
+     "field": "other",
+     "value": "The port has been used above all for the smelter.",
+     "quote": "Hafnarsvæðið hefur fyrst og fremst verið notað fyrir starfsemi álversins",
+     "url": "https://images.nyr.ruv.is/media/public/documents/22153_Straumsv%C3%ADk-umhverfismatssk%C3%BDrsla_3.pdf",
+     "pageDate": "2024-04",
+     "publisher": "Environmental impact report on the extension of the Straumsvík port (copy on RÚV)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "reykjavik-port",
+   "name": "Port of Reykjavík (Sundahöfn and the oil quay of Örfirisey)",
+   "type": "port",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "The main port of the country, with 1.71 Mt of goods in 2025, among them 0.42 Mt of oil products landed for a country that has no crude oil of its own to sell; the metals leave by the ports of the smelters.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Faxaflóahafnir (Associated Icelandic Ports)",
+     "year": 2026,
+     "quote": "The company runs the harbours and ports of Reykjavík, Grundartangi, Akranes and Borgarnes.",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products"
+     ],
+     "of": "fuel oil and petrol landed",
+     "quote": "\"2025 Total\",\"2025 Fuel oil and petrol\" ... \"To harbour\",\"Reykjavík\" ... 1210815,420069",
+     "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+     "pageDate": "2026-11-04",
+     "publisher": "Statistics Iceland, table SAM05103 (cells taken as CSV)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.71,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "1,706,163 tonnes",
+     "year": 2025,
+     "quote": "2022 2023 2024 2025 Reykjavík 1,735,630 1,467,063 1,674,512 1,706,163",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.67,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "1,674,512 tonnes",
+     "year": 2024,
+     "quote": "2022 2023 2024 2025 Reykjavík 1,735,630 1,467,063 1,674,512 1,706,163",
+     "url": "https://datawrapper.dwcdn.net/R1lQj/full.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Statistics Iceland, chart data of the release \"6.9 million tonnes through seaports\" of 4 November 2026"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.42,
+     "unit": "Mt/y",
+     "of": "fuel oil and petrol landed (rows \"To harbour\")",
+     "orig": "420069",
+     "year": 2025,
+     "quote": "\"2025 Total\",\"2025 Fuel oil and petrol\" ... \"To harbour\",\"Reykjavík\" ... 1210815,420069",
+     "url": "https://px.hagstofa.is/pxen/pxweb/en/Umhverfi/Umhverfi__5_samgongur__4_skip/SAM05103.px",
+     "pageDate": "2026-11-04",
+     "publisher": "Statistics Iceland, table SAM05103 (cells taken as CSV)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Faxaflóahafnir reka umfangsmestu hafnir landsins á starfssvæðum sínum í Reykjavík, Akranesi, Grundartanga og Borgarnesi.",
+     "url": "https://faxafloahafnir.is/?p=6129",
+     "pageDate": "2026-12-29",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports)"
+    },
+    {
+     "field": "position",
+     "lat": 64.15,
+     "lon": -21.9333,
+     "of": "the Old Harbour, beside which the oil quay Eyjargarður (Örfirisey) lies (64°09.0'N, 21°56.0'W)",
+     "quote": "REYKJAVÍK - Gamla höfn (OLD HARBOUR) - 64°09,0´N 021°56,0´W",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "position",
+     "lat": 64.1517,
+     "lon": -21.85,
+     "of": "Sundahöfn, the cargo port (64°09.1'N, 21°51.0'W)",
+     "quote": "REYKJAVÍK - SUNDAHÖFN 64°09,1´N 021°51,0´W",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The oil quay is at Örfirisey, beside the Old Harbour, with tanks for 175,000 cubic metres.",
+     "quote": "One terminal with two companies at Örfirisey - Eyjargardur (near Gamla höfnin). Örfirisey has a storage capacity of 175,000 cu.m.",
+     "url": "https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports), port information guide (file of 2 September 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Sundahöfn is the largest import port of the country.",
+     "quote": "Sundahöfn is the country’s largest import port.",
+     "url": "https://www.faxafloahafnir.is/en/farmur",
+     "pageDate": "read 2026-12",
+     "publisher": "Faxaflóahafnir (Associated Icelandic Ports)"
+    }
+   ],
+   "conflicts": []
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "PCC BakkiSilicon, Húsavík",
+   "why": "Makes silicon metal, which is not a commodity of the atlas; its operations are closed (Landsvirkjun, 18 August 2026, https://www.landsvirkjun.com/news/higher-revenue-and-solid-performance)."
+  },
+  {
+   "site": "Reykjaneshöfn (Helguvík), oil quay",
+   "why": "Lands fuel only: 341,641 t of fuel oil and petrol in 2025 (Statistics Iceland, table SAM05103), second after Reykjavík. No page was read on its terminals; it would be the next point to add for the imports of oil products."
+  },
+  {
+   "site": "Hafnarfjörður, inner harbour",
+   "why": "No cargo of the atlas of any size: earth materials, salt, fish and a little oil and asphalt (Hafnarfjarðarhöfn, 4 February 2026). Its other harbour, Straumsvík, is kept."
+  },
+  {
+   "site": "Alur Álvinnsla, Grundartangi",
+   "why": "Recovers about 5,000 t of aluminium a year from dross (EFLA, May 2026): too small."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://centuryaluminum.com/insights/century-aluminum-resumes-production-at-grundartangi/",
+   "what": "HTTP 403 (the filings of the company on its investor site opened)"
+  },
+  {
+   "url": "https://www.riotinto.com/en/operations/europe-me/isal",
+   "what": "HTTP 403 (the company's stock exchange reports opened elsewhere)"
+  },
+  {
+   "url": "https://rafhladan.is/bitstream/handle/10802/34985/Rio%20Tinto%20%c3%a1%20%c3%8dslandi%20ehf%20Annual%20Report%202024.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.mbl.is/vidskipti/frettir/2026/10/22/elkem_og_landsvirkjun_semja_til_2039/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://vb.is/frettir/elkem-skodar-solu-a-verksmidjunni-a-grundartanga/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.grundartangi.is/starfsemin-%C3%A1-grundartanga",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.fjardabyggd.is/Media/greinargerd-adalskipulags.pdf",
+   "what": "HTTP 403 (another document of the same site had opened before; nothing was asked after the refusal)"
+  },
+  {
+   "url": "https://nat.is/straumsvik",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.roic.ai/quote/OSL-ELK/transcripts/2026-year/3-quarter",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://regjeringen.no/en/whats-new/eu-kommisjonen-har-vedtatt-a-innfore-beskyttelsestiltak-pa-ferrolegeringer/id3139898/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://op.europa.eu/en/web/public-procurement/procurement-details/-/procurement/ed98db5f-9220-432d-bdb3-f1bd274940e0",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.arctictoday.com/%F0%9F%87%AE%F0%9F%87%B8-landsvirkjun-reports-higher-revenue-and-solid-performance-in-q2-2026/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.ajot.com/news/eimskip-in-iceland-orders-its-third-konecranes-gottwald-esp.8-mobile-harbor-crane",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://en.portnews.ru/news/189526",
+   "what": "HTTP 403"
+  }
+ ]
+}

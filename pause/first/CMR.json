@@ -1,0 +1,1289 @@
+{
+ "country": "CMR",
+ "sites": [
+  {
+   "id": "rio-del-rey-oil-fields",
+   "name": "Rio del Rey oil fields (Rio del Rey association)",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The largest source of Cameroon's own crude oil: 9.4 million barrels in 2025, 48% of the 19.4 million that the country produced.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Perenco Rio del Rey (operator, 25.33%), Addax Petroleum Cameroon Company (24.67%), the State through SNH (50%)",
+     "year": 2024,
+     "quote": "Rio Del Rey | Perenco RDR* | Franco-britannique | 25,33% [...] Addax PCC | Chinoise | 24,67% [...] SNH (Etat) | Camerounaise | 50%",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    },
+    {
+     "field": "output",
+     "value": 25.7,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, whole association: the State's part and the partners' part added (9.371 million barrels) and divided by 365 days; read on the picture of a scanned table",
+     "orig": "5,817 + 3,554 million barrels",
+     "year": 2025,
+     "quote": "I-1 PART SNH ETAT: PERENCO RDR | RDR | TOTAL GENERAL Pétrole brut (millions de bls) | 5,817 [...] I-2 PART ASSOCIES: PERENCO RDR | RDR | TOTAL GENERAL Pétrole brut (millions de bls) | 3,554",
+     "url": "https://snh.cm/wp-content/uploads/2026/06/Donnees-petrolieres-2025.pdf",
+     "pageDate": "2026-06-20",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "output",
+     "value": 25.8,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, whole association, average of January to June 2026 only (4.662 million barrels over 181 days); read on the picture of a scanned table",
+     "orig": "2,881 + 1,781 million barrels",
+     "year": 2026,
+     "quote": "I-1 PART SNH ETAT: PERENCO RDR | RDR | TOTAL GENERAL Pétrole brut (millions de bls) | 2,881 [...] I-2 PART ASSOCIES: PERENCO RDR | RDR | TOTAL GENERAL Pétrole brut (millions de bls) | 1,781",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/10/Donnees_Petrolieres_2eme_trimestre_2026_fr.pdf",
+     "pageDate": "2026-10-06",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "opened",
+     "value": 1977,
+     "of": "the Kolé field, the first of the basin and of the country",
+     "quote": "1977 que le pays acquiert le statut [...] de producteur de pétrole, avec la [...] production de sa première tonne [...] d'huile, issue du champ Kolé.",
+     "url": "https://snh.cm/wp-content/uploads/2024/10/Plaquette_SNH_VF_Mai_2025.pdf",
+     "pageDate": "2025-05",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (brochure)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "I-1 PART SNH ETAT: RDR | 2ème Trimestre Pétrole brut (millions de bls) | 1,430 [...] I-2 PART ASSOCIES: RDR | 2ème Trimestre Pétrole brut (millions de bls) | 0,875",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/10/Donnees_Petrolieres_2eme_trimestre_2026_fr.pdf",
+     "pageDate": "2026-10-06",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "position",
+     "lat": 4.27,
+     "lon": 8.58,
+     "of": "the Kole M oil field, one of the fields of the basin",
+     "quote": "Kole M Oil Field [...] Coordinates4.27, 8.58",
+     "url": "https://maritimeoptima.com/public/ports/pages/CM0KM?country=Cameroon&name=Kole_M_Oil_Field",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "Crude of the basin is stored and loaded at the Massongo, a tanker moored there since 2012 that holds 1.87 million barrels.",
+     "quote": "Un tanker de très grande capacité dans le bassin Rio del Rey depuis 2012 [...] Le Massongo, terminal flottant de stockage et de chargement de pétrole brut [...] Il a une capacité de 1,87 million de barils.",
+     "url": "https://snh.cm/wp-content/uploads/2024/10/Plaquette_SNH_VF_Mai_2025.pdf",
+     "pageDate": "2025-05",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (brochure)"
+    },
+    {
+     "field": "other",
+     "value": "The Massongo terminal lies at 4.14 N, 8.48 E.",
+     "quote": "Massongo Terminal [...] Coordinates4.14, 8.48",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMMSG?country=Cameroon&name=Massongo_Terminal",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "The crude is sold under the name Kolé, in cargoes of 950,000 barrels.",
+     "quote": "Kolé (26,84° API)*, vendu par cargaisons [...] de 950 000 barils",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    },
+    {
+     "field": "other",
+     "value": "Six wells were drilled in the Bavo Marine field in 2025; five of them gave 3,194 barrels a day together.",
+     "year": 2025,
+     "quote": "Six development wells were drilled [...] during 2025 in the Bavo Marine field [...] located in the Rio del Rey Production [...] 3 194 barrels per day",
+     "url": "https://snh.cm/wp-content/uploads/2026/07/Snh-infos_81_planche.pdf",
+     "pageDate": "2026-07-10",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (SNH Infos no. 81)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "mokoko-abana-oil-field",
+   "name": "Mokoko-Abana oil field (Lokélé crude)",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "The second source of Cameroon's own crude oil: 4.8 million barrels in 2025, 25% of the national output.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Addax Petroleum Cameroon Company (operator, 39.70%), Perenco Rio del Rey (10.30%), the State through SNH (50%)",
+     "year": 2024,
+     "quote": "Mokoko Abana | Addax PCC* | Chinoise | 39,70% [...] Perenco RDR | Franco-britannique | 10,30% [...] SNH (Etat) | Camerounaise | 50%",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    },
+    {
+     "field": "output",
+     "value": 13.0,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, whole association \"Lokele\": the State's part and the partners' part added (4.761 million barrels) and divided by 365 days; read on the picture of a scanned table",
+     "orig": "2,980 + 1,781 million barrels",
+     "year": 2025,
+     "quote": "I-1 PART SNH ETAT: ADDAX | LOKELE | TOTAL GENERAL Pétrole brut (millions de bls) | 2,980 [...] I-2 PART ASSOCIES: ADDAX | LOKELE | TOTAL GENERAL Pétrole brut (millions de bls) | 1,781",
+     "url": "https://snh.cm/wp-content/uploads/2026/06/Donnees-petrolieres-2025.pdf",
+     "pageDate": "2026-06-20",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "output",
+     "value": 11.4,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, whole association \"Lokele\", average of January to June 2026 only (2.059 million barrels over 181 days); read on the picture of a scanned table",
+     "orig": "1,301 + 0,758 million barrels",
+     "year": 2026,
+     "quote": "I-1 PART SNH ETAT: ADDAX | LOKELE | TOTAL GENERAL Pétrole brut (millions de bls) | 1,301 [...] I-2 PART ASSOCIES: ADDAX | LOKELE | TOTAL GENERAL Pétrole brut (millions de bls) | 0,758",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/10/Donnees_Petrolieres_2eme_trimestre_2026_fr.pdf",
+     "pageDate": "2026-10-06",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "I-1 PART SNH ETAT: LOKELE | 2ème Trimestre Pétrole brut (millions de bls) | 0,661 [...] I-2 PART ASSOCIES: LOKELE | 2ème Trimestre Pétrole brut (millions de bls) | 0,345",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/10/Donnees_Petrolieres_2eme_trimestre_2026_fr.pdf",
+     "pageDate": "2026-10-06",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "position",
+     "lat": 4.2,
+     "lon": 8.46,
+     "of": "the Mokoko oil field",
+     "quote": "Mokoko Oil Field [...] Coordinates4.20, 8.46",
+     "url": "https://maritimeoptima.com/public/ports/pages/CM0MO?country=Cameroon&name=Mokoko_Oil_Field",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "Addax, which runs this block and the smaller Iroko block, gives about 30% of the national output.",
+     "quote": "Over the past few years, Addax Petroleum has drilled 16 wells and contributes to approximately 30% of national crude oil production. Investments in the Iroko and Mokoko Abana blocks total USD 528.73 million.",
+     "url": "https://snh.cm/wp-content/uploads/2026/06/Snh-infos_80_web.pdf",
+     "pageDate": "2026-06-19",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (SNH Infos no. 80)"
+    },
+    {
+     "field": "other",
+     "value": "The crude is sold under the name Lokélé, in cargoes of 650,000 barrels.",
+     "quote": "Lokélé (23,34° API), vendu par cargaisons [...] de 650 000 barils",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    }
+   ],
+   "conflicts": [
+    "Name: the production tables of SNH call Addax's two associations Lokele and Iroko; the list of partners in its annual report and SNH Infos no. 80 call them Mokoko Abana and Iroko. Both names are taken here for the same block; no page read says it in words."
+   ]
+  },
+  {
+   "id": "sanaga-sud-gas-field",
+   "name": "Sanaga Sud gas field and Bipaga gas plant",
+   "type": "field",
+   "commodities": [
+    "natural-gas",
+    "lpg"
+   ],
+   "why": "Gave the gas of Cameroon's LNG exports (1.25 Mt in the customs data of 2024) until the floating plant stopped in July 2026, and gives the LPG that the country makes itself, about 30,000 t in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Perenco Cameroon (operator, 75%), the State through SNH (25%)",
+     "year": 2024,
+     "quote": "Sanaga Sud [...] Perenco Cameroon* | Franco-britannique | 75% [...] SNH (Etat) | Camerounaise | 25%",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    },
+    {
+     "field": "capacity",
+     "value": 3.31,
+     "unit": "bcm/y",
+     "of": "gas treatment plant of Bipaga, onshore, since its extension of 2017; 9.06 million cubic metres a day times 365",
+     "orig": "9,06 millions de mètres cubes par jour",
+     "year": 2017,
+     "planned": false,
+     "quote": "Le centre de traitement de gaz naturel avait été agrandi en 2017, portant sa capacité de 1,69 million à 9,06 millions de mètres cubes par jour.",
+     "url": "https://www.investiraucameroun.com/energie/1611-24128-gaz-domestique-la-production-de-bipaga-tombe-a-200-tonnes-en-octobre-2026",
+     "pageDate": "2026-11-16",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "output",
+     "value": 2.1,
+     "what": "production",
+     "unit": "bcm/y",
+     "of": "natural gas, whole field: the State's part and the partners' part added (74.324 billion standard cubic feet), times 0.0283168; read on the picture of a scanned table",
+     "orig": "23,924 + 50,400 billion standard cubic feet",
+     "year": 2025,
+     "quote": "I-1 PART SNH ETAT: SANAGA SUD | TOTAL GENERAL GAZ (milliards de SCF) | 23,924 [...] I-2 PART ASSOCIES: SANAGA SUD | TOTAL GENERAL GAZ (milliards de SCF) | 50,400",
+     "url": "https://snh.cm/wp-content/uploads/2026/06/Donnees-petrolieres-2025.pdf",
+     "pageDate": "2026-06-20",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "output",
+     "value": 29.2,
+     "what": "production",
+     "unit": "kt/y",
+     "of": "LPG (GPL) drawn from the gas of the field at Bipaga: both parts added; read on the picture of a scanned table",
+     "orig": "8,630 + 20,536 thousand tonnes",
+     "year": 2025,
+     "quote": "I-1 PART SNH ETAT: SANAGA SUD | TOTAL GENERAL GPL (milliers de TM) | 8,630 [...] I-2 PART ASSOCIES: SANAGA SUD | TOTAL GENERAL GPL (milliers de TM) | 20,536",
+     "url": "https://snh.cm/wp-content/uploads/2026/06/Donnees-petrolieres-2025.pdf",
+     "pageDate": "2026-06-20",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "opened",
+     "value": 2013,
+     "of": "first deliveries of gas from the field, to the Kribi power station",
+     "quote": "Il est effectif depuis février 2013 avec le début des livraisons de gaz naturel à la centrale thermique de Kribi. Le gaz fourni est issu du champ offshore Sanaga Sud",
+     "url": "https://www.snh.cm/portfolios/approvisionnement-en-gaz-de-la-centrale-thermique-de-kribi/",
+     "pageDate": "2024",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-08",
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/electricite-le-cameroun-met-a-larret-sa-principale-centrale-a-gaz-pendant-trois-jours",
+     "pageDate": "2026-08-05",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "other",
+     "value": "In the first half of 2026, before the LNG plant stopped, the field still gave 34.5 billion cubic feet of gas (10.104 for the State, 12.390 and 11.977 for the partners), about 0.98 billion cubic metres in six months.",
+     "year": 2026,
+     "quote": "I-1 PART SNH ETAT: SANAGA SUD | TOTAL GENERAL GAZ | 10,104 [...] I-2 PART ASSOCIES: SANAGA SUD | 1er Trimestre GAZ | 12,390 | 2ème Trimestre GAZ | 11,977",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/10/Donnees_Petrolieres_2eme_trimestre_2026_fr.pdf",
+     "pageDate": "2026-10-06",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "other",
+     "value": "The field lost its main buyer in 2026: the floating LNG plant Hilli Episeyo loaded its last cargo on 27 July and left Cameroon's waters on 4 August.",
+     "year": 2026,
+     "quote": "Selon son propriétaire, Golar LNG, la dernière cargaison a été chargée le 27 juillet 2026. Le navire a quitté les eaux camerounaises le 4 août, après huit années d'exploitation.",
+     "url": "https://www.investiraucameroun.com/energie/1611-24128-gaz-domestique-la-production-de-bipaga-tombe-a-200-tonnes-en-octobre-2026",
+     "pageDate": "2026-11-16",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "LPG output at Bipaga fell to 200 t in October 2026; January to October gave 17,000 t, against 24,100 t in the same months of 2025.",
+     "year": 2026,
+     "quote": "est tombée à seulement 200 tonnes en octobre 2026, selon des données communiquées à Investir au Cameroun. Sur les dix premiers mois de l'année, elle atteint 17 000 tonnes, contre 24 100 tonnes à la même période en 2025.",
+     "url": "https://www.investiraucameroun.com/energie/1611-24128-gaz-domestique-la-production-de-bipaga-tombe-a-200-tonnes-en-octobre-2026",
+     "pageDate": "2026-11-16",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "The Kribi gas power station, now the main outlet of the field, stopped on 21 October 2026 over unpaid bills; its return to service was announced in December.",
+     "year": 2026,
+     "quote": "l'arrêt des groupes de production des centrales de Kribi et de Dibamba, intervenu le 21 octobre sur fond d'impayés du distributeur public. [...] La remise en service des deux installations a depuis été annoncée.",
+     "url": "https://cameroun24.net/article/77303-kribi-et-dibamba-28-milliards-payes-a-globeleq-mais-l-arret-a-quand-meme-coute-16-3-milliards-a-socadel.html",
+     "pageDate": "2026-12",
+     "publisher": "Cameroun24"
+    },
+    {
+     "field": "other",
+     "value": "Since 2024 the plant also feeds the Keda tile works near Kribi, up to 6 million cubic feet a day.",
+     "year": 2024,
+     "quote": "delivery of gas from the Bipaga Gas Processing Centre, operated by Perenco Cameroon, to the ceramic manufacturing plant of Keda Ceramics. [...] the factory will consume up to 6 MMcfd",
+     "url": "https://worldoil.com/news/2024/7/16/perenco-cameroon-launches-first-gas-to-industry-supply-project-in-central-africa/",
+     "pageDate": "2024-07-16",
+     "publisher": "World Oil"
+    },
+    {
+     "field": "other",
+     "value": "No page read prints the position of the field. Its gas comes ashore at Bipaga, 28 km north of the town of Kribi.",
+     "quote": "à Bipaga-1, à 28 km au Nord de la ville de Kribi, dans l'arrondissement de Lokoundjé",
+     "url": "https://www.snh.cm/portfolios/du-gaz-domestique-camerounais-pour-les-menages/",
+     "pageDate": "2024",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "other",
+     "value": "From Bipaga an 18 km gas pipeline runs to the Kribi power station, at Mpolongwe.",
+     "quote": "Le gaz traité est acheminé jusqu'à Mpolongwé, où est implantée la centrale, via un gazoduc de 18 km construit et exploité par la SNH.",
+     "url": "https://www.snh.cm/portfolios/approvisionnement-en-gaz-de-la-centrale-thermique-de-kribi/",
+     "pageDate": "2024",
+     "publisher": "Société Nationale des Hydrocarbures (SNH)"
+    },
+    {
+     "field": "other",
+     "value": "The power station, the nearest point with a printed position, lies at 3.02583 N, 9.97667 E.",
+     "quote": "Coordinates: 03°01′33″N 09°58′36″E / 3.02583°N 9.97667°E",
+     "url": "https://en.wikipedia.org/wiki/Kribi_Power_Station",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    }
+   ],
+   "conflicts": [
+    "LPG of 2025: 29,166 t of production in the tables of SNH (20 June 2026), against 30,063 t in SNH Infos no. 81 (10 July 2026) and 30,060 t at the Ministry of Finance (November 2026). In the tables of SNH, 30,063 t is the quantity sold to the distributor Tradex.",
+    "State after August 2026: SNH said in July 2026 that the field would go on feeding the Kribi power station and that Bipaga would go on making about 30,000 t of LPG a year (EcoMatin, 6 July 2026), but the fuel depot company SCDP spoke on 17 September 2026 of a stop of gas production at Bipaga, and Investir au Cameroun (16 November 2026) could not say when it began, why, or whether the 200 t of October came from stocks.",
+    "Buyers left: in 2025 SNH sold 4.920 billion cubic feet to the power station and 3.088 billion to Keda (tables of SNH, 20 June 2026), about a tenth of the 74.3 billion that the field gave that year. No page read gives the output since August 2026."
+   ]
+  },
+  {
+   "id": "kome-kribi-1-terminal",
+   "name": "Komé-Kribi 1 floating oil terminal",
+   "type": "port",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "Loads the crude oil of Chad, not Cameroon's own, at the end of the Chad-Cameroon pipeline: 48.9 million barrels in 2025, two and a half times Cameroon's own output.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Cameroon Oil Transportation Company (COTCO); shareholders that it lists, without shares: Republic of Chad, Republic of Cameroon, Tchad Petroleum Company, SNH, SHT Doba Pipeline Investments, SHT Overseas Petroleum",
+     "year": null,
+     "quote": "La République du Tchad [...] La République du Cameroun [...] Tchad Petroleum Company (TPC) S.A [...] Société Nationale des Hydrocarbures (SNH) [...] SHT Doba Pipeline Investments Inc [...] SHT Overseas Petroleum",
+     "url": "https://cotco-sa.cm/fr/cotco-en-bref/",
+     "pageDate": "read 2026-12",
+     "publisher": "COTCO"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil"
+     ],
+     "year": 2026,
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/le-transit-du-petrole-tchadien-rapporte-pres-de-29-milliards-fcfa-au-cameroun-a-fin-octobre-2026",
+     "pageDate": "2026-12-04",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "output",
+     "value": 48.85,
+     "what": "throughput (crude oil loaded in the year)",
+     "unit": "Mb",
+     "of": "crude oil of the Chad-Cameroon pipeline, whole terminal, full year; 133.8 thousand barrels a day over 365 days",
+     "orig": "48 852 082 barrels",
+     "year": 2025,
+     "quote": "Kribi-1 Terminal totalled 48 852 082 barrels of crude oil as at 31 December 2025, as against 48 302 743 barrels in 2024. 51 liftings were recorded in 2025, compared to 50 the previous year.",
+     "url": "https://snh.cm/wp-content/uploads/2026/07/Snh-infos_81_planche.pdf",
+     "pageDate": "2026-07-10",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (SNH Infos no. 81)"
+    },
+    {
+     "field": "output",
+     "value": 48.3,
+     "what": "throughput (crude oil loaded in the year)",
+     "unit": "Mb",
+     "of": "crude oil of the Chad-Cameroon pipeline, whole terminal, full year; 132.0 thousand barrels a day over 366 days",
+     "orig": "48 302 743 barrels",
+     "year": 2024,
+     "quote": "as against 48 302 743 barrels in 2024",
+     "url": "https://snh.cm/wp-content/uploads/2026/07/Snh-infos_81_planche.pdf",
+     "pageDate": "2026-07-10",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (SNH Infos no. 81)"
+    },
+    {
+     "field": "capacity",
+     "value": 2.3,
+     "unit": "Mb",
+     "of": "storage of the moored ship",
+     "orig": "2,3 millions de barils",
+     "year": 2026,
+     "planned": false,
+     "quote": "Avec une capacité de stockage de 2,3 millions de barils répartis sur 27 compartiments, Kome Kribi 1 absorbe l'intégralité d'une production tchadienne estimée à environ 125 000 barils par jour.",
+     "url": "https://africtelegraph.com/blog/mahamat-assouyouti-prend-la-presidence-du-conseil-dadministration-de-cotco/",
+     "pageDate": "2026-06-25",
+     "publisher": "Africtelegraph"
+    },
+    {
+     "field": "opened",
+     "value": 2003,
+     "of": "the pipeline and its terminal",
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/le-transit-du-petrole-tchadien-rapporte-pres-de-29-milliards-fcfa-au-cameroun-a-fin-octobre-2026",
+     "pageDate": "2026-12-04",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/le-transit-du-petrole-tchadien-rapporte-pres-de-29-milliards-fcfa-au-cameroun-a-fin-octobre-2026",
+     "pageDate": "2026-12-04",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "position",
+     "lat": 2.922543,
+     "lon": 9.801545,
+     "of": "the terminal",
+     "quote": "Latitude: 2.922543 [...] Longitude: 9.801545",
+     "url": "https://ports.marinelink.com/ports/port/kome-kribi-i",
+     "pageDate": "read 2026-12",
+     "publisher": "World Ports Directory (MarineLink)"
+    },
+    {
+     "field": "other",
+     "value": "January to October 2026: 38.68 million barrels in 42 cargoes, about 127 thousand barrels a day over 304 days.",
+     "year": 2026,
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/le-transit-du-petrole-tchadien-rapporte-pres-de-29-milliards-fcfa-au-cameroun-a-fin-octobre-2026",
+     "pageDate": "2026-12-04",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "other",
+     "value": "The ship is moored 12 km off the town of Kribi.",
+     "quote": "Le Terminal maritime de stockage et de déchargement (le Komé-Kribi 1) est amarré au large de la côte atlantique de la République du Cameroun à 12 km de la ville de Kribi.",
+     "url": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+     "pageDate": "read 2026-12",
+     "publisher": "COTCO"
+    },
+    {
+     "field": "other",
+     "value": "The pipeline that feeds it is 1,081 km long, 904 km of them in Cameroon, and can carry 250,000 barrels a day.",
+     "quote": "Longueur du pipeline : 1.081 km dont 904 km en terre camerounaise; [...] Capacité de transport : 250.000 Barils/jour;",
+     "url": "https://cotco-sa.cm/fr/systeme-de-transport-camerounais/",
+     "pageDate": "read 2026-12",
+     "publisher": "COTCO"
+    },
+    {
+     "field": "other",
+     "value": "SNH, the State oil company of Cameroon, holds 5.17% of COTCO.",
+     "year": 2024,
+     "quote": "Cameroon Oil Transportation Company (COTCO) : 5.17 %",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    },
+    {
+     "field": "other",
+     "value": "COTCO is preparing a new ship: its board discussed in July 2026 the conversion of another tanker into a floating storage unit.",
+     "year": 2026,
+     "quote": "l'état d'avancement des discussions engagées avec l'entreprise sélectionnée pour le projet de conversion du nouveau tanker en unité flottante de stockage et de déchargement (FSO)",
+     "url": "https://cotco-sa.cm/fr/2026/07/29/le-conseil-dadministration-examine-letat-davancement-du-projet-de-conversion-du-nouveau-tanker-en-fso/",
+     "pageDate": "2026-07-29",
+     "publisher": "COTCO"
+    },
+    {
+     "field": "other",
+     "value": "Savannah Energy, which had bought an indirect 41.06% of COTCO in December 2022 and was then put out of its capital, announced on 15 December 2026 an award of 231.6 million dollars.",
+     "year": 2026,
+     "quote": "a obtenu une indemnisation de 231,6 millions de dollars [...] au titre de son éviction du capital de la Cameroon Oil Transportation Company (Cotco) [...] Cette transaction avait permis au groupe britannique d'acquérir indirectement 41,06 % du capital de Cotco.",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1512-24280-pipeline-tchad-cameroun-savannah-obtient-140-milliards-de-fcfa-pour-son-eviction-du-capital-de-cotco",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    }
+   ],
+   "conflicts": [
+    "Storage of the ship: 2.3 million barrels (Africtelegraph, 25 June 2026) against 2.2 million (Savannah Energy, https://www.savannah-energy.com/our-assets/, undated, read December 2026).",
+    "Pipeline capacity: 250,000 barrels a day on the web page of COTCO (undated, read December 2026) against 225,000 in its brochure of March 2025 (https://cotco-sa.cm/wp-content/uploads/2025/05/Fold-Brochure_Update_Mars-2025_Light.pdf, read on the picture).",
+    "Pipeline length: 1,081 km with 904 km in Cameroon (COTCO, web page) or 903 km (COTCO, brochure of March 2025), against 1,070 km (SNH, undated page; EcoMatin, 4 December 2026).",
+    "Start: 2003 (EcoMatin, 4 December 2026) against an inauguration at Kribi on 12 June 2004 (SNH, https://www.snh.cm/portfolios/le-pipeline-tchad-cameroun/, 2024)."
+   ]
+  },
+  {
+   "id": "limbe-refinery",
+   "name": "Limbé refinery (SONARA)",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "Cameroon's only refinery has been stopped since the fire of 31 May 2019, so the country exports its crude and buys its fuels abroad: 2.02 Mt in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nationale de Raffinage (SONARA), State company",
+     "year": 2026,
+     "quote": "La SONARA reste propriétaire. Elle garde aussi l'exploitation quotidienne.",
+     "url": "https://www.237online.com/sonara-market-sounding-ppp-rehabilitation-yaounde-2026/",
+     "pageDate": "2026-06-27",
+     "publisher": "237online"
+    },
+    {
+     "field": "capacity",
+     "value": 2.1,
+     "unit": "Mt/y",
+     "of": "refining capacity of the whole refinery at the time of the fire of 2019, basis (crude or products) not stated; nothing is refined now",
+     "orig": "2,1 millions de tonnes/an",
+     "year": 2019,
+     "planned": false,
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://ecomatin.net/cameroun-le-calendrier-detaille-de-reconstruction-de-la-societe-nationale-de-raffinage",
+     "pageDate": "2025-12-16",
+     "publisher": "EcoMatin"
+    },
+    {
+     "field": "capacity",
+     "value": 42,
+     "unit": "kb/d",
+     "of": "crude oil, theoretical capacity",
+     "orig": "42,000 bpd",
+     "year": null,
+     "planned": false,
+     "quote": "the SONARA refinery in Limbe has a theoretical capacity of 42,000 bpd but has remained idle since a fire in 2019",
+     "url": "https://www.ecofinagency.com/news-industry/2608-48162-angola-to-lead-central-africa-in-oil-refining-with-cabinda-plant-launch",
+     "pageDate": "2025-08-26",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "capacity",
+     "value": 3.5,
+     "unit": "Mt/y",
+     "of": "treatment capacity, the least that is aimed at after rebuilding by a private partner not chosen yet",
+     "orig": "3,5 millions de tonnes par an",
+     "year": null,
+     "planned": true,
+     "quote": "Capacité de traitement visée : au moins 3,5 millions de tonnes par an.",
+     "url": "https://www.237online.com/sonara-market-sounding-ppp-rehabilitation-yaounde-2026/",
+     "pageDate": "2026-06-27",
+     "publisher": "237online"
+    },
+    {
+     "field": "opened",
+     "value": 1981,
+     "quote": "1981 : Inauguration des installations",
+     "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/sonara/",
+     "pageDate": "read 2026-12",
+     "publisher": "Osidimbea"
+    },
+    {
+     "field": "status",
+     "value": "idle",
+     "asOf": "2026-12",
+     "quote": "Le partenariat avec Dangote intervient alors que la raffinerie de Limbé est à l'arrêt depuis l'incendie du 31 mai 2019.",
+     "url": "https://www.investiraucameroun.com/energie/1512-24274-carburants-apres-une-premiere-livraison-de-30-000-tonnes-la-sonara-prevoit-des-cargaisons-mensuelles-de-dangote",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "position",
+     "lat": 4.0,
+     "lon": 9.13,
+     "of": "Limboh Terminal, the oil jetties beside the refinery",
+     "quote": "Limboh Terminal [...] Coordinates4.00, 9.13",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMLIT?country=Cameroon&name=Limboh_Terminal",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "The refinery stands at Cape Limboh, near Limbé.",
+     "quote": "located in the SONARA oil refinery at Cape Limboh, near Limbe, south-west Cameroon",
+     "url": "https://disclosures.ifc.org/project-detail/ERS/11579/aes-sonel",
+     "pageDate": "read 2026-12",
+     "publisher": "International Finance Corporation"
+    },
+    {
+     "field": "other",
+     "value": "It now works as an import depot: on 7 December 2026 a tanker brought 30,000 t of petrol from the Dangote refinery in Nigeria, the first of a cargo a month.",
+     "year": 2026,
+     "quote": "Arrivé à Limbé le 7 décembre, le navire M/T Scala transporte 30 000 tonnes d'essence super destinées à approvisionner le marché national.",
+     "url": "https://www.investiraucameroun.com/energie/1512-24274-carburants-apres-une-premiere-livraison-de-30-000-tonnes-la-sonara-prevoit-des-cargaisons-mensuelles-de-dangote",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "Cameroon imported 2.02 Mt of fuels and lubricants in 2025.",
+     "year": 2025,
+     "quote": "En 2025, selon les données du ministère des Finances, le Cameroun a consacré 788,4 milliards de FCFA à l'importation de 2,02 millions de tonnes de carburants et lubrifiants.",
+     "url": "https://www.investiraucameroun.com/energie/1512-24274-carburants-apres-une-premiere-livraison-de-30-000-tonnes-la-sonara-prevoit-des-cargaisons-mensuelles-de-dangote",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "Two jetties: they unload crude oil and load refined products.",
+     "year": 2016,
+     "quote": "Les installations portuaires de la SONARA à Limbé consistent en deux (02) appontements pétroliers dotés d'équipements spécifiques de déchargement de pétrole brut et de chargement des produits pétroliers raffinés.",
+     "url": "https://www.apn.cm/wp-content/uploads/2023/05/Cahier-Statistiques-Portuaires_compressed.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Autorité Portuaire Nationale (Le secteur portuaire en chiffres, year 2016)"
+    },
+    {
+     "field": "other",
+     "value": "SNH, the State oil company, holds 6.06% of SONARA.",
+     "year": 2024,
+     "quote": "Société Nationale de Raffinage (SONARA) : 6.06%",
+     "url": "https://www.snh.cm/wp-content/uploads/2026/11/Rapport-annuel-2024.pdf",
+     "pageDate": "2026-11-23",
+     "publisher": "Société Nationale des Hydrocarbures (SNH) (annual report 2024)"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 2.1 Mt a year at the time of the fire (EcoMatin, 16 December 2025; Osidimbea, \"de 1,6 à 2,1 millions de tonnes\" in 2002) against 42,000 barrels a day (Ecofin Agency, 26 August 2025), and 3.5 Mt of crude in the table of Osidimbea (undated), the aim of the extension begun in 2010 that the fire stopped.",
+    "Aim of the rebuilding: at least 3.5 Mt a year (237online, 27 June 2026) against 7 Mt a year with a second unit (EcoMatin, 16 December 2025)."
+   ]
+  },
+  {
+   "id": "edea-aluminium-smelter",
+   "name": "Edéa aluminium smelter (Alucam)",
+   "type": "smelter",
+   "commodities": [
+    "aluminium"
+   ],
+   "why": "Cameroon's only aluminium smelter, the source of its exports of raw aluminium (0.034 Mt in the customs data of 2024).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Compagnie Camerounaise de l'Aluminium (Alucam): State of Cameroon 79.68%, National Investment Company (SNI) 14.32%, French Development Agency (AFD) 5.05%",
+     "year": 2025,
+     "quote": "79.68% owned by the Cameroonian state, with the French Development Agency (AFD) holding 5.05% and the National Investment Company (SNI) 14.32%",
+     "url": "https://www.ecofinagency.com/news-industry/3110-50034-cameroon-s-aluminum-output-falls-40-8-in-q1-after-electrolysis-failure-at-state-producer-alucam",
+     "pageDate": "2025-10-31",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "capacity",
+     "value": 100,
+     "unit": "kt/y",
+     "of": "primary aluminium, metal, whole smelter",
+     "orig": "100,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Aluminum, metal | ALUCAM-Socatral Joint Venture | Smelter at Edea | Edea, Littoral Region | 100,000 | t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cameroon.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook"
+    },
+    {
+     "field": "output",
+     "value": 53.7,
+     "what": "production",
+     "unit": "kt/y",
+     "of": "primary aluminium, whole smelter",
+     "orig": "53 675 tonnes",
+     "year": 2025,
+     "quote": "la production d'aluminium primaire est tombée de 73 759 tonnes en 2017 à 53 675 tonnes en 2025, soit un recul de 27,2 %",
+     "url": "https://africtelegraph.com/?p=82580",
+     "pageDate": "2026-07-14",
+     "publisher": "Africtelegraph, after the audit chamber of the Supreme Court"
+    },
+    {
+     "field": "output",
+     "value": 28.6,
+     "what": "production",
+     "unit": "kt/y",
+     "of": "primary aluminium, metal, the country, whose only smelter this is (the five columns are 2020 to 2024)",
+     "orig": "28,600 t",
+     "year": 2024,
+     "quote": "Aluminum, primary, metal 47,500 36,500 45,700 47,200 28,600",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cameroon.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook"
+    },
+    {
+     "field": "opened",
+     "value": 1957,
+     "quote": "began production in 1957 with a capacity of 55,000 tonnes per annum. In 1981, the production capacity increased to 100,000 tonnes per year after an extension of the potline.",
+     "url": "https://aluminium-stewardship.org/wp-content/uploads/2024/08/ASI-Audit-Report-ALUCAM-Aluminium-Plant-Certificate-388-PS.pdf",
+     "pageDate": "2024-07-22",
+     "publisher": "Aluminium Stewardship Initiative (audit report on Alucam)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-07",
+     "quote": "Alucam absorbe en moyenne près de 13 % de la production électrique nationale, avec une puissance appelée de 130 MW, contre 190 MW avant 2020.",
+     "url": "https://africtelegraph.com/?p=82580",
+     "pageDate": "2026-07-14",
+     "publisher": "Africtelegraph"
+    },
+    {
+     "field": "position",
+     "lat": 3.8,
+     "lon": 10.133,
+     "of": "the town of Edéa, not the smelter itself",
+     "quote": "Coordinates: 3°48′N 10°08′E / 3.800°N 10.133°E",
+     "url": "https://en.wikipedia.org/wiki/Ed%C3%A9a",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "A failure shut more than half of the electrolysis cells: output of the first quarter of 2025 was 40.8% lower than a year before.",
+     "year": 2025,
+     "quote": "Aluminum ingot and slab production fell by 40.8%, following the shutdown of over 50% of the electrolysis cells due to a technical failure",
+     "url": "https://www.ecofinagency.com/news-industry/3110-50034-cameroon-s-aluminum-output-falls-40-8-in-q1-after-electrolysis-failure-at-state-producer-alucam",
+     "pageDate": "2025-10-31",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "In July 2026 the audit chamber of the Supreme Court asked the State to add 30 to 45 billion CFA francs to lift output to 110,000 to 120,000 t a year, or else to study closing the smelter.",
+     "year": 2026,
+     "quote": "un apport supplémentaire compris entre 30 et 45 milliards de FCFA, seul moyen selon elle de moderniser la fonderie et de porter la production annuelle entre 110 000 et 120 000 tonnes",
+     "url": "https://africtelegraph.com/?p=82580",
+     "pageDate": "2026-07-14",
+     "publisher": "Africtelegraph"
+    },
+    {
+     "field": "other",
+     "value": "Cameroon exported 27,300 t of raw aluminium in 2025 and 10,900 t in January to June 2026, against 13,100 t in the same months of 2025.",
+     "year": 2026,
+     "of": "table of exports, thousand tonnes then billion CFA francs: 2024, January to June 2025, 2025, January to June 2026",
+     "quote": "Raw aluminium 26.9 31.7 13.1 17.0 27.3 34.9 10.9 13.2",
+     "url": "https://www.dgb.cm/wp-content/uploads/2026/12/RAPPORT-SUR-LA-SITUATION-ET-LES-PERSPECTIVES-ECONOMIQUES-SOCIALES-ET-FINANCIERES-DE-LA-NATION-EN.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Ministry of Finance of Cameroon (report on the situation of the nation, financial year 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Its alumina comes in, and its metal goes out, through a site at Douala.",
+     "year": 2024,
+     "quote": "logistics Site in Douala for raw material (coke, pitch, alumina) supply and product exportation",
+     "url": "https://aluminium-stewardship.org/wp-content/uploads/2024/08/ASI-Audit-Report-ALUCAM-Aluminium-Plant-Certificate-388-PS.pdf",
+     "pageDate": "2024-07-22",
+     "publisher": "Aluminium Stewardship Initiative (audit report on Alucam)"
+    }
+   ],
+   "conflicts": [
+    "Output: 53,675 t in 2025 (Africtelegraph, 14 July 2026, after the audit chamber) against 28,600 t in 2024 (USGS, August 2026). The Ministry of Finance (November 2026) gives a rise of 26.7% of liquid aluminium in 2025, which would make about 36,000 t from the figure of the USGS, not 53,675 t. Africtelegraph (6 June 2026) writes that the smelter has had trouble passing 50% of its nominal capacity of 100,000 t since the accident. Imports of alumina fell from 134,119 t in 2024 to 77,237 t in 2025 (national statistics institute, February 2026, https://ins-cameroun.cm/wp-content/uploads/2026/04/Note-sur-le-commerce-exterieur-en-2025-version-provisoire_FR.pdf).",
+    "Share of the State: 79.68% (Ecofin Agency, 31 October 2025) against 93.3% with AFD 5.6% and SNI 1.1% (Alucam, https://alucam.cm/lentreprise/historique, and the member page of the Aluminium Stewardship Initiative, both undated, read December 2026).",
+    "The electrical accident that destroyed close to half of the cells: 10 January 2018 (Africtelegraph, 14 July 2026) against April 2020 (Africtelegraph, 6 June 2026, https://africtelegraph.com/blog/alucam-encaisse-16-milliards-fcfa-deneo-et-allege-ses-comptes/) or 2020 (EcoMatin, 30 May 2026)."
+   ]
+  },
+  {
+   "id": "port-of-douala",
+   "name": "Port of Douala (Douala-Bonabéri)",
+   "type": "port",
+   "commodities": [
+    "cocoa",
+    "refined-products",
+    "wheat",
+    "rice",
+    "cotton",
+    "coffee",
+    "aluminium",
+    "bauxite",
+    "sugar",
+    "lpg"
+   ],
+   "why": "The largest port of Cameroon by the figures of the Ministry of Finance, 13.4 Mt in 2025: the country's cocoa beans, cotton, coffee and aluminium leave here; fuels, wheat, rice and alumina come in.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port Autonome de Douala (PAD), company with public capital",
+     "year": null,
+     "quote": "Société à capital public dotée de la personnalité juridique et de l'autonomie financière, le PAD (Port Autonome de Douala) assure la gestion, la promotion et le marketing du Port",
+     "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/pad/",
+     "pageDate": "read 2026-12",
+     "publisher": "Osidimbea"
+    },
+    {
+     "field": "output",
+     "value": 13.39,
+     "what": "throughput (all cargo, imports and exports)",
+     "unit": "Mt/y",
+     "of": "all goods, whole port",
+     "orig": "13 392 749 tonnes",
+     "year": 2025,
+     "quote": "In 2025, overall freight traffic at the Autonomous Port of Douala totalled 13 392 749 tonnes, up 3.7% on 2024. This change reflects a 6.4% increase in the volume of imported goods, offset by an 8.5% decrease in the volume of exported goods.",
+     "url": "https://www.dgb.cm/wp-content/uploads/2026/12/RAPPORT-SUR-LA-SITUATION-ET-LES-PERSPECTIVES-ECONOMIQUES-SOCIALES-ET-FINANCIERES-DE-LA-NATION-EN.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Ministry of Finance of Cameroon (report on the situation of the nation, financial year 2026)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "cocoa"
+     ],
+     "year": "season 2025-2026 (to 15 July 2026)",
+     "of": "cocoa exports; the season's beans, 125,469 t against 192,012 t the year before",
+     "quote": "la valeur globale des exportations à l'embarquement au port de Douala est tombée à 400,9 milliards de FCFA, contre 1074,6 milliards de FCFA une saison plus tôt",
+     "url": "https://africtelegraph.com/?p=83478",
+     "pageDate": "2026-08-26",
+     "publisher": "Africtelegraph, after the cocoa and coffee board (ONCC)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products"
+     ],
+     "year": 2025,
+     "of": "imports, second half of 2025; the cereals are not named",
+     "quote": "Imports drove the increase, particularly at Douala, where shipments of petroleum products, clinker, cereals and equipment rose.",
+     "url": "https://www.businessincameroon.com/transport/1011-17148-cameroon-joins-global-port-board-as-transit-trade-puts-pressure-on-corridors",
+     "pageDate": "2026-11-10",
+     "publisher": "Business in Cameroon"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite",
+      "aluminium"
+     ],
+     "year": 2024,
+     "of": "alumina in, products of the Edéa smelter out",
+     "quote": "logistics Site in Douala for raw material (coke, pitch, alumina) supply and product exportation",
+     "url": "https://aluminium-stewardship.org/wp-content/uploads/2024/08/ASI-Audit-Report-ALUCAM-Aluminium-Plant-Certificate-388-PS.pdf",
+     "pageDate": "2024-07-22",
+     "publisher": "Aluminium Stewardship Initiative (audit report on Alucam)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "wheat",
+      "rice",
+      "refined-products",
+      "lpg",
+      "sugar",
+      "bauxite"
+     ],
+     "year": 2016,
+     "of": "imports from overseas in tonnes, 2015 then 2016: alumina, bulk wheat, butane, petroleum products, rice, sugar",
+     "quote": "Alumine 188 203 155 417 [...] Blé en vrac 566 576 604 119 [...] Gaz butane 76 265 68 027 [...] Hydrocarbures 1 294 904 1 267 338 [...] Riz 729 822 652 357 [...] Sucre granulé 47 398 91 747",
+     "url": "https://www.apn.cm/wp-content/uploads/2023/05/Cahier-Statistiques-Portuaires_compressed.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Autorité Portuaire Nationale (Le secteur portuaire en chiffres, year 2016)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "cocoa",
+      "cotton",
+      "coffee",
+      "aluminium"
+     ],
+     "year": 2016,
+     "of": "exports overseas in tonnes, 2015 then 2016: aluminium, cocoa, coffee, cotton",
+     "quote": "Aluminium 67 662 56 580 [...] Cacao 266 561 239 523 [...] Café 33 779 34 143 [...] Coton 173 067 159 899",
+     "url": "https://www.apn.cm/wp-content/uploads/2023/05/Cahier-Statistiques-Portuaires_compressed.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Autorité Portuaire Nationale (Le secteur portuaire en chiffres, year 2016)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "There are 21 vessels in the Port of Douala, 11 vessels are heading here and there were 22 departures in the last 3 days. The port has 8 terminals and 20 berths.",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMDLA",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "position",
+     "lat": 4.06,
+     "lon": 9.69,
+     "of": "the port of Douala",
+     "quote": "In Cameroon, at 4.06 N, 9.69 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMDLA",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "From 2019 to 2022 practically all of Cameroon's cocoa beans were loaded at Douala; cocoa products went more and more through Kribi from 2021.",
+     "year": 2022,
+     "quote": "depuis 2019, pratiquement tout le cacao en fèves est embarqué au port de Douala. [...] Cependant, depuis 2021, le port de Kribi est de plus en plus sollicité pour exporter ces produits.",
+     "url": "https://www.cameroontradehub.cm/uploads/media/default/0001/02/127f9d29507d03614cf9dedfc752c15bf55074dc.pdf",
+     "pageDate": "2023-06",
+     "publisher": "Conseil National des Chargeurs du Cameroun (note de conjoncture 033, second quarter of 2023)"
+    },
+    {
+     "field": "other",
+     "value": "A new pipeline carries petroleum products from the port to the Bessengue depot since 21 August 2026.",
+     "year": 2026,
+     "quote": "a new-generation pipeline linking the port of Douala to the Bessengue depot was commissioned on 21 August 2026",
+     "url": "https://www.dgb.cm/wp-content/uploads/2026/12/RAPPORT-SUR-LA-SITUATION-ET-LES-PERSPECTIVES-ECONOMIQUES-SOCIALES-ET-FINANCIERES-DE-LA-NATION-EN.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Ministry of Finance of Cameroon (report on the situation of the nation, financial year 2026)"
+    },
+    {
+     "field": "other",
+     "value": "Eight new silos add 40,000 t of grain storage.",
+     "year": 2026,
+     "quote": "have developed eight grain silos at the Port of Douala-Bonabéri, adding 40,000 tons of storage capacity",
+     "url": "https://www.businessincameroon.com/transport/1609-16759-douala-port-adds-40-000-tons-of-grain-storage-with-eight-new-silos",
+     "pageDate": "2026-09-16",
+     "publisher": "Business in Cameroon"
+    },
+    {
+     "field": "other",
+     "value": "A collision of two ships on 12 July 2026 stopped the port for two days; it worked again on 14 July.",
+     "year": 2026,
+     "quote": "Cameroon's transport minister announced on Tuesday, July 14, that port operations had resumed.",
+     "url": "https://maritime-executive.com/article/photos-cameroon-reopens-primary-port-after-bulker-and-cargo-ship-collide",
+     "pageDate": "2026-07-14",
+     "publisher": "The Maritime Executive"
+    },
+    {
+     "field": "capacity",
+     "value": 4,
+     "unit": "Mt/y",
+     "of": "first phase of a new dry bulk terminal, to be built between 2026 and 2028; not the capacity of the port",
+     "orig": "4 million tonnes",
+     "year": null,
+     "planned": true,
+     "quote": "comprises 2 berths and approximately 450 metres of quay wall, with an annual handling capacity of around 4 million tonnes of dry bulk cargo, such as clinker, gypsum, fertiliser, and grain",
+     "url": "https://www.adportsgroup.com/en/news-and-media/2026/02/12/ad-ports-group-enters-into-30-year-concession-agreement-with-africa-ports-development",
+     "pageDate": "2026-02-12",
+     "publisher": "AD Ports Group"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-of-kribi",
+   "name": "Port of Kribi (deep-sea port)",
+   "type": "port",
+   "commodities": [
+    "iron-ore",
+    "wheat",
+    "rice",
+    "cocoa"
+   ],
+   "why": "The deep-water port opened in 2018, 12.0 Mt in 2025: the outlet of the country's first iron ore and of a growing part of its cocoa products.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port Autonome de Kribi (PAK), State of Cameroon sole shareholder",
+     "year": 2026,
+     "quote": "Société à capital public ; l'État du Cameroun est l'unique actionnaire",
+     "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/pak/",
+     "pageDate": "2026-12",
+     "publisher": "Osidimbea"
+    },
+    {
+     "field": "output",
+     "value": 12.03,
+     "what": "throughput (all cargo, imports and exports)",
+     "unit": "Mt/y",
+     "of": "all goods, whole port; the page does not say whether containers moved from ship to ship are counted",
+     "orig": "12 027 709 tonnes",
+     "year": 2025,
+     "quote": "In 2025, overall goods traffic at the Autonomous Port of Kribi rose by 10.9% year on year to 12 027 709 tonnes. This growth reflects a 5.7% increase in exports and a 34.6% increase in imports. Ship calls rose from 412 to 559 in 2025.",
+     "url": "https://www.dgb.cm/wp-content/uploads/2026/12/RAPPORT-SUR-LA-SITUATION-ET-LES-PERSPECTIVES-ECONOMIQUES-SOCIALES-ET-FINANCIERES-DE-LA-NATION-EN.pdf",
+     "pageDate": "2026-11",
+     "publisher": "Ministry of Finance of Cameroon (report on the situation of the nation, financial year 2026)"
+    },
+    {
+     "field": "output",
+     "value": 1.28,
+     "what": "throughput (all cargo)",
+     "unit": "Mt/y",
+     "of": "the multipurpose terminal only (cargo outside containers)",
+     "orig": "1,28 million de tonnes",
+     "year": 2025,
+     "quote": "son trafic est passé de 155 061 tonnes en 2021 à 1,28 million de tonnes en 2025, soit une multiplication par plus de huit en quatre ans",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1811-24147-port-de-kribi-2-millions-de-tonnes-de-fer-attendues-en-2027-pour-porter-le-trafic-polyvalent-a-3-4-millions",
+     "pageDate": "2026-11-18",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "opened",
+     "value": 2018,
+     "quote": "En exploitation commerciale depuis mars 2018",
+     "url": "https://www.osidimbea.cm/entreprises/a-capitaux-publics/pak/",
+     "pageDate": "2026-12",
+     "publisher": "Osidimbea"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "iron-ore"
+     ],
+     "year": 2026,
+     "of": "exports in containers, about 780,000 t at 26 t each by the reckoning of the port; period, mines and destination not said",
+     "quote": "Les premières cargaisons de minerai de fer issues des mines environnantes ont d'ores et déjà été exportées via le port de Kribi par environ 30 000 conteneurs, ceci en attente d'exploitation commerciale à grande échelle",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1512-24277-minerai-de-fer-le-port-de-kribi-annonce-l-exportation-de-pres-de-30-000-conteneurs",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "wheat"
+     ],
+     "year": 2024,
+     "of": "imports, 56,868 t in 2024 against 7,020 t in 2023",
+     "quote": "wheat imports were also boosted to 56,868 tonnes thanks to",
+     "url": "https://pak.cm/wp-content/uploads/2025/05/Lettre-du-PAK-n250.pdf",
+     "pageDate": "2025-03-17",
+     "publisher": "Port Autonome de Kribi (Lettre du PAK no. 250)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "rice"
+     ],
+     "year": 2025,
+     "of": "cargo of the multipurpose terminal in its first five years",
+     "quote": "Several million tons of cargo have been handled with excellent efficiency, including clinker, logs, rice, heavy goods, fertilizers, sawn timber, petcoke, and coal.",
+     "url": "https://www.businessincameroon.com/transport/0110-15114-kribi-multipurpose-terminal-celebrates-its-5th-anniversary",
+     "pageDate": "2025-10-01",
+     "publisher": "Business in Cameroon"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "cocoa"
+     ],
+     "year": 2022,
+     "of": "exports of cocoa products (paste, butter), not beans",
+     "quote": "C'est le même constat pour les dérivés du cacao en 2019 et 2020. Cependant, depuis 2021, le port de Kribi est de plus en plus sollicité pour exporter ces produits.",
+     "url": "https://www.cameroontradehub.cm/uploads/media/default/0001/02/127f9d29507d03614cf9dedfc752c15bf55074dc.pdf",
+     "pageDate": "2023-06",
+     "publisher": "Conseil National des Chargeurs du Cameroun (note de conjoncture 033, second quarter of 2023)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "There are 9 vessels in the Port of Kribi, 6 vessels are heading here and there were 6 departures in the last 3 days.",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMKBI",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "position",
+     "lat": 2.73,
+     "lon": 9.86,
+     "of": "the port, south of the town of Kribi",
+     "quote": "Port of Kribi [...] Coordinates2.73, 9.86",
+     "url": "https://maritimeoptima.com/public/ports/pages/CMKBI",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima"
+    },
+    {
+     "field": "other",
+     "value": "The port lies 35 km from the town of Kribi, at Lolabé.",
+     "quote": "Il est situé à 35 km de la ville actuelle de Kribi dans la localité de Lolabé.",
+     "url": "https://www.apn.cm/wp-content/uploads/2023/05/Cahier-Statistiques-Portuaires_compressed.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Autorité Portuaire Nationale (Le secteur portuaire en chiffres, year 2016)"
+    },
+    {
+     "field": "other",
+     "value": "The multipurpose terminal handled 1.02 Mt in January to September 2026, 84% of it imports, mostly clinker, cereals and fertilisers.",
+     "year": 2026,
+     "quote": "Sur les neuf premiers mois de 2026, les volumes manutentionnés ont atteint 1,02 million de tonnes [...] les importations, qui représentent 84 % des volumes traités [...] Le clinker destiné aux cimenteries, les céréales et les engrais figurent parmi les principales marchandises réceptionnées.",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1811-24147-port-de-kribi-2-millions-de-tonnes-de-fer-attendues-en-2027-pour-porter-le-trafic-polyvalent-a-3-4-millions",
+     "pageDate": "2026-11-18",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "The port counts on 2 Mt of iron ore in 2027, from mines that are not finished yet.",
+     "year": 2027,
+     "quote": "Le PAK table sur deux millions de tonnes de minerai expédiées dès 2027, soit près de 59 % du trafic attendu sur le terminal.",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1811-24147-port-de-kribi-2-millions-de-tonnes-de-fer-attendues-en-2027-pour-porter-le-trafic-polyvalent-a-3-4-millions",
+     "pageDate": "2026-11-18",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "capacity",
+     "value": 125,
+     "unit": "Mt/y",
+     "of": "ore terminal that the port wants to build in phases, after all of them",
+     "orig": "125 millions de tonnes de minerais par an",
+     "year": null,
+     "planned": true,
+     "quote": "le futur terminal, d'une capacité projetée de 125 millions de tonnes de minerais par an, sera construit par phases sur une superficie de 330 hectares",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1512-24277-minerai-de-fer-le-port-de-kribi-annonce-l-exportation-de-pres-de-30-000-conteneurs",
+     "pageDate": "2026-12-15",
+     "publisher": "Investir au Cameroun"
+    },
+    {
+     "field": "other",
+     "value": "Work on a fuel terminal was launched on 12 December 2026; it should handle more than 3 Mt a year by 2035.",
+     "year": 2035,
+     "quote": "L'autorité portuaire ambitionne d'y traiter plus de 3 millions de tonnes d'hydrocarbures par an à l'horizon 2035.",
+     "url": "https://www.investiraucameroun.com/gestion-publique/1412-24267-hydrocarbures-kribi-mise-sur-un-terminal-de-244-milliards-de-fcfa-pour-desservir-la-scdp-cstar-et-all-bitumen",
+     "pageDate": "2026-12-14",
+     "publisher": "Investir au Cameroun"
+    }
+   ],
+   "conflicts": [
+    "Traffic of 2025: 12,027,709 t, 10.9% more than in 2024 (Ministry of Finance, November 2026), 11 Mt (Lettre du PAK no. 264, February 2026), 12.7 Mt, 19% more (L'Économie, 25 June 2026), and about 16 Mt (key figures 2025 of the port, https://pak.cm/, read December 2026). The figure of the ministry fits the 10.84 Mt \"hors transbordement\" that the port gave for 2024 (Lettre no. 250); the others may count containers moved from ship to ship, but no page says so.",
+    "Traffic of 2024: 10.84 Mt without transshipment (Lettre du PAK no. 250) against 12.7 Mt (Investir au Cameroun, 26 June 2026).",
+    "Iron ore: about 30,000 containers already exported (head of the port, 12 December 2026) against first exports of minerals expected in 2027 (Prime Minister, 3 December 2026), both in Investir au Cameroun, 15 December 2026. The Ministry of Finance (November 2026) speaks, for the end of 2025, only of a permission for G-Stones to ship samples of concentrate to China, and its table of main exports has no line for iron ore, neither in 2025 nor in January to June 2026."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Kribi floating LNG plant (Hilli Episeyo)",
+   "why": "Already on the map, so not researched as a site, but it has gone: last cargo on 27 July 2026, out of Cameroon's waters on 4 August (Investir au Cameroun, 16 November 2026; GIIGNL, 7 August 2026, https://www.giignl.org/news/golars-flng-on-way-to-singapore-from-cameroon), contract not renewed (Ministry of Finance, November 2026), next work in Argentina from 2027."
+  },
+  {
+   "site": "Minim-Martap bauxite project (Canyon Resources, Camalco)",
+   "why": "Not shipping. Loan payments suspended since August 2026, feasibility study withdrawn on 26 November 2026, capital raise cancelled on 7 December 2026; first commercial shipment expected in June 2027 if the money is found (Business in Cameroon, 8 December 2026, https://www.businessincameroon.com/mining/0812-17357-canyon-cancels-cfa27-7-billion-capital-raise-for-cameroon-s-minim-martap-bauxite-project)."
+  },
+  {
+   "site": "Bipindi-Grand Zambi iron ore mine (G-Stones Resources)",
+   "why": "In preparation: about 600,000 t of raw ore were stocked at the site in April 2025, the treatment plant is not finished (Investir au Cameroun, 18 November 2026). The port of Kribi says that ore of nearby mines left in about 30,000 containers, without naming the mines, so no output can be given."
+  },
+  {
+   "site": "Kribi-Lobé iron ore mine (Sinosteel Cam)",
+   "why": "Under construction, 40% complete at the end of 2025 (Ministry of Finance, November 2026); start announced for July 2027 with 2 Mt a year of concentrate (Investir au Cameroun, 18 November 2026)."
+  },
+  {
+   "site": "Mbalam-Nabeba iron ore mine and its railway to Kribi",
+   "why": "Financing announced in July 2025 did not come; the partner AustSino looks for a new one (Investir au Cameroun, 16 December 2026, https://www.investiraucameroun.com/mines/1612-24281-chemin-de-fer-mbalam-kribi-apres-lechec-du-montage-financier-de-2025-austsino-cherche-de-nouveaux-capitaux). The ore plant was 30% built at the end of 2025 (Ministry of Finance, November 2026)."
+  },
+  {
+   "site": "CSTAR refinery at Kribi",
+   "why": "Under construction since January 2026, 30,000 barrels a day in the end (Ministry of Finance, November 2026), 10,000 at first and start \"scheduled for late 2026\" (SNH Infos no. 82, 30 November 2026). No page read says that it has started."
+  },
+  {
+   "site": "Smaller oil blocks: Iroko, Dissoni, Bolongo, Moudi, Ebomé, Moabi",
+   "why": "Together 4.4 million barrels in 2025, 23% of the national crude, from 1.49 million (Iroko, 4,100 barrels a day) down to 0.40 million (Moudi, 1,100 barrels a day) (tables of SNH, 20 June 2026)."
+  },
+  {
+   "site": "Etinde and Yoyo-Yolanda gas fields",
+   "why": "Not developed: Etinde under care and maintenance since 2022 (Investir au Cameroun, 23 November 2026); Yoyo-Yolanda is a plan of SNH for later (Investir au Cameroun, 6 July 2026)."
+  },
+  {
+   "site": "Logbaba gas field, Douala",
+   "why": "Small and for the home market: 1.15 billion cubic feet in 2025 (tables of SNH, 20 June 2026)."
+  },
+  {
+   "site": "Port of Limbé",
+   "why": "Very small outside the jetties of the refinery: 8,446 t in 2016 (Autorité Portuaire Nationale)."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://ecomatin.net/petrole-le-cameroun-vise-une-hausse-de-7-de-sa-production-en-2026-apres-dix-ans-de-declin",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/petrole-6-ans-apres-lincendie-la-sonara-prevoit-sa-relance-en-2027-avec-un-plan-de-35-millions-de-tonnes-an",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/le-tchad-parie-sur-un-nouveau-terminal-petrolier-a-kribi-pour-securiser-ses-exportations",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/port-de-kribi-le-trafic-du-terminal-polyvalent-depasse-pour-la-premiere-fois-le-million-de-tonnes",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/kribi-multipurpose-terminal-concessionnaire-du-terminal-polyvalent-de-kribi-celebre-ses-5-ans",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/au-cameroun-le-port-de-kribi-revendique-la-place-de-premier-terminal-a-conteneurs",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-les-exportations-daluminium-generent-40-milliards-fcfa-13-en-2025",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-letat-revoit-a-la-hausse-le-cout-de-la-rehabilitation-dalucam-a-40-milliards-fcfa",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-le-trafic-portuaire-progresse-a-237-millions-de-tonnes-3-en-2025",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/avec-27-millions-de-tonnes-de-marchandises-traitees-en-2024-les-ports-camerounais-marquent-le-pas",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/port-autonome-de-douala-le-chiffre-daffaires-bondit-de-26-au-premier-trimestre-mais-le-trafic-sessouffle",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/filiere-aluminium-les-details-sur-la-fusion-alucam-socatral",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-financia-capital-recherche-30-milliards-fcfa-pour-relancer-les-cuves-endommagees-dalucam",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/kribi-le-navire-hilli-epesiyo-quitte-le-cameroun-apres-156-cargaisons-de-gaz-dechargees-en-8-ans",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-10-000-tonnes-de-riz-de-qualite-douteuse-en-provenance-de-chine-accostent-au-port-de-kribi",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/le-cameroun-va-importer-400-000-tonnes-de-riz-en-franchise-de-douane",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/electricite-le-cameroun-veut-porter-la-centrale-a-gaz-de-kribi-a-600-mw",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/electricite-globeleq-met-ses-centrales-a-larret-pour-la-deuxieme-fois-en-un-mois",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-les-filiales-de-globeleq-et-letat-trouvent-un-accord-pour-redemarrer-les-generateurs",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/gaz-domestique-perenco-retarde-loptimisation-du-centre-de-bipaga/",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/gaz-le-cameroun-veut-doper-sa-production-de-85-millions-de-m3-par-jour-a-partir-de-2026",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-une-raffinerie-dalumine-de-plus-de-2-milliards-en-projet-pour-relancer-la-filiere-aluminium",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-les-chiffres-et-acteurs-cles-de-la-campagne-cacaoyere-2024-2025",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-joseph-dion-ngute-annonce-les-premieres-exportations-issues-des-grands-projets-miniers-pour-2027",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-etat-des-lieux-cartographie-et-calendrier-des-grands-projets-miniers",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-letat-prepare-une-recapitalisation-de-925-milliards-de-fcfa-pour-redresser-alucam",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://ecomatin.net/cameroun-le-negociant-suisse-bathco-veut-racheter-alucam-pour-plus-de-78-milliards-fcfa",
+   "what": "text shown under a \"subscribers only\" notice, not used"
+  },
+  {
+   "url": "https://service.unece.org/trade/locode/cm.htm",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.cameroon-tribune.cm/",
+   "what": "only the start of the articles is free, the rest is for subscribers; not used"
+  },
+  {
+   "url": "https://pad.cm/",
+   "what": "not a refusal: the certificate of the site cannot be verified, so the yearbook of the port of Douala was not read"
+  }
+ ]
+}

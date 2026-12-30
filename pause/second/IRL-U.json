@@ -1,0 +1,60 @@
+[
+ {
+  "q": "IRL-U-1",
+  "answer": "The refinery in Aughinish Island is on one row, 'Aluminum, alumina': company Aughinish Alumina Ltd. (MKPAO OK RUSAL, 100%), location Aughinish Island, County Limerick, capacity 1,915,000 (no e mark, no C mark), unit t. The name carries no mark for inactive.",
+  "value": 1915000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Aluminum, alumina",
+  "quote": "Aluminum, Aughinish Alumina Ltd. (MKPAO Refinery in Aughinish Aughinish Island, County 1,915,000 t / alumina OK RUSAL, 100%) Island Limerick",
+  "pageDate": "2026-08",
+  "remark": "The chapter prints two capacities: 1,915,000 t in the Facilities table and, in the text, a total capacity of 1,990,000 metric tons per year in the sentence on 2023. It does not explain the difference. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "IRL-U-2",
+  "answer": "The Tara Mine is on three rows, all with the company Boliden Tara Mines DAC (Boliden Mineral AB, 100%) and the location Navan, County Meath. (1) 'Lead, mine, concentrates, lead-zinc': capacity 250,000C1, unit t. (2) 'Silver, mine, concentrates, Ag content': capacity 0, without a mark, unit t. (3) 'Zinc, mine, concentrates, lead-zinc': capacity 250,000C1, unit t. No figure has an e mark, and the name carries no mark for inactive on any of the three rows.",
+  "value": [
+   250000,
+   0
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: lead-zinc concentrates, one shared capacity (C1) printed under lead and again under zinc; silver, mine, concentrates, Ag content",
+  "quote": "Lead, mine, Boliden Tara Mines DAC (Boliden Tara Mine Navan, County Meath 250,000C1 t / concentrates, Mineral AB, 100%) / Silver, mine, Boliden Tara Mines DAC (Boliden Tara Mine Navan, County Meath 0 t / Zinc, mine, Boliden Tara Mines DAC (Boliden Tara Mine Navan, County Meath 250,000C1 t",
+  "pageDate": "2026-08",
+  "remark": "C1 means a shared capacity, and only the lead row and the zinc row of this mine have it: it is one capacity of 250,000 t of lead-zinc concentrates, to be counted once, and not a content of lead or zinc. The mine is not marked inactive, while the mine output of the country in the Production table falls to 6,348 t of zinc and 861 t of lead in 2024, from 53,327 t and 7,019 t in 2023. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "IRL-U-3",
+  "answer": "2024 column, all in metric tons and none with the mark for estimated. 'Alumina': 1,720,000 (gross weight). 'Zinc, mine, Zn content': 6,348. 'Lead, mine, Pb content': 861. 'Lead, refinery, secondary': 15,100 (gross weight).",
+  "value": [
+   1720000,
+   6348,
+   861,
+   15100
+  ],
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "in this order: Alumina; Zinc, mine, Zn content; Lead, mine, Pb content; Lead, refinery, secondary",
+  "quote": "Alumina 1,883,000 1,878,000 1,629,000 1,383,000 1,720,000 / Zinc, mine, Zn content 127,008 112,249 103,264 53,327 6,348 / Lead, mine, Pb content 14,401 13,192 14,181 7,019 861 / Lead, refinery, secondary 12,000 14,000 15,000 15,000 15,100 / All data are reported unless otherwise noted.",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020 to 2024, the last one is 2024. The mine rows count metal content, not concentrates. The secondary lead is a refinery product and not mine output. Data available through August 27, 2025."
+ },
+ {
+  "q": "IRL-U-4",
+  "answer": "Aughinish refinery. Output: (2024) the production of alumina increased to 1,720,000 metric tons, by 24% compared with 2023. Capacity: (sentence on 2023) a total capacity of 1,990,000 metric tons per year. Use of the capacity: (2023) 69%, owing to the natural gas price increase in Ireland; (2024) increased to 87%. Energy: (2024) the company reduced energy costs with a project that switched the main energy source of the refinery to a boiler powered by renewable energy sources. Place and operator: on Aughinish Island near Limerick city, operated by Aughinish Alumina, a wholly owned subsidiary of United Company RUSAL of Russia. The text also estimates Ireland as the world's eighth-ranked producer of alumina in 2024, with 1.2% of global production. Tara Mine, stoppage and restart: the page does not say (the text does not name the mine).",
+  "value": [
+   1990000,
+   1720000
+  ],
+  "unit": "metric tons per year (capacity); metric tons (output)",
+  "year": [
+   2023,
+   2024
+  ],
+  "of": "in this order: total capacity of the alumina refinery of Aughinish Alumina Ltd.; production of alumina",
+  "quote": "In 2024, the production of alumina increased to 1,720,000 metric tons, or by 24% compared with that in 2023. / In 2023, the output of Aughinish Alumina Ltd.’s alumina refinery was at 69% of the total capacity (1,990,000 metric tons per year) owing to the natural gas price increase in Ireland. / In 2024, the company reduced energy costs by implementing a project that switched the main energy source at the refinery to a boiler powered by renewable energy sources and increased the capacity utilization ratio of the refinery to 87%. / The refinery was located on Aughinish Island near Limerick city  [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The capacity in the text (1,990,000) is not the one in the Facilities table (1,915,000). The 1,720,000 metric tons is printed as the production of alumina of the country, not of the refinery by name. By own arithmetic, not on the page, 1,383,000 t in 2023 and 1,720,000 t in 2024 are about 69% and 86% of 1,990,000, so the percentages go with the capacity of the text."
+ }
+]

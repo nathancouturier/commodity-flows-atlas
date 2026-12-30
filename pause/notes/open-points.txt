@@ -1,0 +1,223 @@
+===== SLE-sheet 58 {'ok': 40, 'cannot check': 13, 'not on the pages': 4, 'differs': 1}
+-- 10 [cannot check] **note**: The point is from OpenStreetMap.
+   -> No page of the site prints a position.
+    
+-- 11 [cannot check] **point**: 8.98712, -11.70637 (lat, lon), the site itself
+   -> No page of the site prints a position.
+    
+-- 21 [cannot check] **note**: The point is the power plant of the mine (OpenStreetMap).
+   -> No page of the site prints a position.
+    
+-- 22 [cannot check] **point**: 8.67779, -12.50229 (lat, lon), the site itself
+   -> No page of the site prints a position.
+    
+-- 23 [not on the pages] **commodities, the main one first**: rice, wheat, palm-oil, refined-products, iron-ore
+   -> Each cargo is named, but no page says that rice, or any other, is the main one. The Calabash lists "clinker, cement, rice, palm oil, fertilizers, wheat and has further developed the handling of bauxite and iron ore", without tonnes; clinker, cement, fertilizers and bauxite are missing from the statement.
+    https://thecalabashnewspaper.com/archives/24863
+-- 24 [cannot check] **code**: SLFNA and PortWatch port360
+   -> The page as read prints only "Port Page: port360 Freetown": port360 is right, SLFNA is not there nor on any other page of the site.
+    https://portwatch.imf.org/pages/694a78a2d27a4674a3f5834915fcdf57
+-- 25 [differs] **operator and owners**: Sierra Leone Ports and Harbours Authority (state)  [year of the statement: 2025]  page: https://forumnews-sl.com/?p=38819
+   -> The page prints neither owner nor state for the Authority, and the operator it names is another: "NSBt Limited, a key operator in the bulk and break-bulk handling sector at the Freetown Port", under a concession. The Authority signs the concession and has the "regulatory oversight".
+    https://forumnews-sl.com/?p=38819
+-- 28 [not on the pages] **note**: The ore of the Marampa mine was loaded on ocean ships in the harbour until the mine stopped (Gerald Group, report for 2025).
+   -> The loading in the harbour is right; the end of the sentence, until the mine stopped, is not in this source. The report is of April 2026, describes the route in the present tense ("offshore transshipment point in Freetown Harbor") and speaks of no stop. The stop is in The Patriotic Vanguard, which says nothing about the loading.
+    https://018dc38f-5719-4b38-83ed-ed77973eb1ac.usrfiles.com/ugd/018dc3_36b53075719e4dd680d8b85f61d56388.pdf
+-- 29 [cannot check] **note**: Position and UN/LOCODE from the IMF PortWatch ports database.
+   -> The page as read prints neither a position nor a UN/LOCODE.
+    https://portwatch.imf.org/pages/694a78a2d27a4674a3f5834915fcdf57
+-- 30 [cannot check] **point**: 8.48664, -13.20187 (lat, lon), approximate
+   -> No page of the site prints a position.
+    
+-- 32 [not on the pages] **code**: SLPEP
+   -> No page of the sheet prints SLPEP or any UN/LOCODE.
+    https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf
+-- 38 [cannot check] **note**: Position: the town of Pepel (OpenStreetMap).
+   -> No page of the site prints a position.
+    
+-- 39 [cannot check] **point**: 8.58672, -13.05531 (lat, lon), approximate
+   -> No page of the site prints a position.
+    
+-- 48 [cannot check] **note**: The point is the town of Mokanji, in the mining area (OpenStreetMap).
+   -> No page prints a position. In the mining area is not borne either: the pages name Mokanji only as the place of a new plant still to be built ("constructing a new site in Mokanji, also in the Moyamba District"), while the present plant is at Gondama.
+    https://sleiti.gov.sl/wp-content/uploads/2024/12/Sierra-Leone-Final-EITI-Report-2022-23.pdf
+-- 49 [cannot check] **point**: 7.90037, -12.1922 (lat, lon), approximate
+   -> No page of the site prints a position.
+    
+-- 54 [not on the pages] **note**: Bauxite mine whose first ore went to the port of Pepel in April 2023 (Sierraloaded, 25 April 2023).
+   -> Only the month is not borne: the page prints no date for the haul, only its own date (25 April 2023) and that of the agreement with the port ("March 17, 2023"). By April 2023 would be right.
+    https://sierraloaded.sl/business/mining-exports-bauxite-pepel/
+-- 57 [cannot check] **note**: The point is a nearby town, locality or area (OpenStreetMap), not the site itself.
+   -> No page prints a position. And no page of the site places the mine: "Port Loko District" is printed for the port in Maforki, not for the mine, so the name Port Loko is the atlas's own.
+    https://thecalabashnewspaper.com/?p=50911
+-- 58 [cannot check] **point**: 8.76467, -12.78542 (lat, lon), approximate
+   -> No page of the site prints a position.
+    
+===== ISL-sheet 73 {'ok': 56, 'cannot check': 8, 'differs': 6, 'not on the pages': 3}
+-- 9 [cannot check] **note**: The point is from OpenStreetMap.
+   -> No page of the sheet says where the point comes from.
+    
+-- 17 [differs] **status note**: One of the two potlines at reduced current until new transformers are in place, expected in the first quarter of 2027 (Century Aluminum, 5 November 2026)
+   -> Small, in the wording: the first quarter is the page's date for the full current, not for the transformers. "We anticipate the return to full amperage should take place over the course of the first quarter"; of four new transformers one is installed, a second goes into service in November 2026, and the last two are to be installed "over the next several months". Closer: One of the two potlines at reduced current while new transformers come into service; full current expected during the first quarter of 2027.
+    https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf
+-- 20 [cannot check] **note**: The point is from OpenStreetMap.
+   -> No page of the sheet says where the point comes from.
+    
+-- 40 [differs] **note**: Elkem was looking at a sale of the plant in July 2026 (Elkem, 10 July 2026).
+   -> Only the date differs: the report is dated "Oslo, 9 July 2026" (board meeting "on 9 July 2026"), and 10 July 2026 is on no page of the sheet. The rest is right: "Strategic options are being assessed, including a potential sale."
+    https://mb.cision.com/Public/16930/4394254/874cb57406a5fe49.pdf
+-- 41 [cannot check] **note**: The point is from OpenStreetMap.
+   -> No page of the sheet says where the point comes from.
+    
+-- 43 [differs] **commodities, the main one first**: aluminium, bauxite, ferro-alloys
+   -> The three goods are right (alumina at Verkís; "Quay accommodates bulk grain and aluminium carriers" and "adjacent ferro-silicon works" in the port guide). The order is not, if "main" means weight: in 2025 the smelter used 499,498 t of alumina and made 260,158 t of aluminium. No page gives the cargo of the port by goods.
+    https://nordural.is/wp-content/uploads/2026/06/NA_GB_A4_IS_2025-V3_FINAL.pdf
+-- 49 [cannot check] **note**: Position: the locality of Grundartangi (OpenStreetMap).
+   -> No page of the sheet says where the point comes from.
+    
+-- 51 [differs] **commodities, the main one first**: aluminium, bauxite
+   -> Both goods are right. The order is not, if "main" means weight: in 2024 the smelter used 651,545 t of alumina (651,810 t in another table of the same report) and its casthouse turned out 343,540 t of products; in 2025 it was 668,886 t and 351,564 t (report for 2025, page 15 of its PDF). No page gives the cargo of the port by goods.
+    https://umhverfisstofnun.is/library/Skrar/Atvinnulif/Mengandi-starfsemi/2024_FJA_Samfelagsskyrsla-Loka.pdf
+-- 56 [cannot check] **note**: Position: the port area of Mjóeyri (OpenStreetMap).
+   -> No page of the sheet says where the point comes from.
+    
+-- 57 [cannot check] **point**: 65.02831, -14.1118 (lat, lon), approximate
+   -> No page prints a position for the port. The printed position of the smelter is 0.9 km from the point.
+    
+-- 58 [differs] **commodities, the main one first**: aluminium, bauxite
+   -> Both goods are right. The order is not, if "main" means weight: in 2025 the smelter used 387,788 t of alumina and made 202,500 t of aluminium. No page gives the cargo of the port by goods.
+    https://ust.is/library/sida/atvinnulif/Umhverfisupplysingar_RT_2025.pdf
+-- 59 [not on the pages] **operator and owners**: Hafnarfjarðarhöfn (port of Hafnarfjörður)  [year of the statement: 2025; to check: the port of Hafnarfjörður counts the harbour in its own traffic, but the page does not name the owner]  page: https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/
+   -> None of the four pages of the site names an owner or an operator. The news page counts Straumsvíkurhöfn within the traffic of Hafnarfjarðarhöfn ("Stærsti hluti vöruflutninga fer um Straumsvíkurhöfn eða um 755 þúsund tonn"); the assessment report says only that the town and the port of Hafnarfjörður plan its extension ("Hafnarfjarðarbær og Hafnarfjarðarhöfn áforma að stækka Straumsvíkurhöfn").
+    https://hafnarfjardarhofn.is/yfir-50-thus-tonn-af-sjavarafla-a-land-i-hafnarfirdi/
+-- 64 [cannot check] **note**: Position: the bay of Straumsvík (OpenStreetMap).
+   -> No page of the sheet says where the point comes from.
+    
+-- 66 [not on the pages] **commodities, the main one first**: refined-products
+   -> By inference only. The port guide has an "Oil terminal ( ISPS )", "Tanker Facilities" and marine fuel for ships, and does not say which oil the terminal handles. The table SAM05103 offers the class "Fuel oil and petrol" for Reykjavík, but the page as listed shows no figure; a selection there would settle it.
+    https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf
+-- 67 [not on the pages] **code**: ISREY and PortWatch port1098
+   -> Half: ISREY is printed ("ISREY 0006" and others); the PortWatch number port1098 is on no page of the sheet.
+    https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf
+-- 72 [cannot check] **note**: Position and UN/LOCODE from the IMF PortWatch ports database.
+   -> No page of the sheet names PortWatch.
+    
+-- 73 [differs] **point**: 64.16373, -21.84321 (lat, lon), approximate
+   -> The port guide prints 64°09,1´N 021°51,0´W for Sundahöfn (64.1517, -21.8500) and 64°09,0´N 021°56,0´W for the Old Harbour (64.1500, -21.9333). The point is 1.4 km north of the first and 4.6 km from the second, beside which the oil quay lies. "Approximate" may cover it, but a printed position exists.
+    https://www.datocms-assets.com/164301/1788441122-port-information-guide-faxafloahafnir.pdf
+===== TCD-sheet 62 {'ok': 48, 'not on the pages': 5, 'differs': 3, 'cannot check': 6}
+-- 2 [not on the pages] **operator and owners**: Republic of Chad and Société des Hydrocarbures du Tchad (Chadian state, 100%)  [year of the statement: 2023; since 2023-05; to check: which company of the state runs the fields: Société des Hydrocarbures du Tchad (Wood Mackenzie, December 2026) or Tchad Petroleum Company (Tchadinfos, January 2026)]  page: https://www.clearygottlieb.com/news-and-insights/news-listing/societe-des-hydrocarbures-du-tchad-completes-acquisition-of-petronas-assets-in-chad-and-cameroon
+   -> Owners, share and date are right: "SHT and the Republic of Chad hold a 100% interest in the consortium", "closed on May 22, 2023". SHT as operator is right too (Wood Mackenzie, 24 December 2026: "operated by SHT following the 2023 nationalisation"). Not on the pages: that Tchad Petroleum Company may run the fields. No Tchadinfos page of January 2026 is listed, so its address is missing. Only the COTCO brochure names that company, as a shareholder and a shipper of the pipeline ("Tchad Petroleum Company (TPC) S.A", "TPC: (TPC, SHT)"), not as the operator of a field.
+    https://www.clearygottlieb.com/news-and-insights/news-listing/societe-des-hydrocarbures-du-tchad-completes-acquisition-of-petronas-assets-in-chad-and-cameroon
+-- 9 [differs] **note**: Chad took them over in March 2023 from Savannah Energy, which had bought them from ExxonMobil, and bought the part of Petronas in May.
+   -> Savannah had bought a share of the fields, not the fields. The page gives the consortium as "Etat tchadien 30%, Pétronas 30% et Esso Tchad 40%", and what the decree took is "tous les actifs et les droits d’Esso Tchad". Camer.be, 16 December 2026: the sale covered "des participations dans les champs du bassin de Doba". Right: March 2023, Savannah, ExxonMobil, and May for Petronas (Cleary Gottlieb: "closed on May 22, 2023"). Suggested wording: In March 2023 Chad nationalised the share that Savannah Energy had bought from ExxonMobil (40% according to Tchadinfos), and in May its state company completed the purchase of the share of Petronas.
+    https://tchadinfos.com/2023/03/24/letat-tchadien-devient-le-proprietaire-a-100-des-champs-petroliers-de-doba/
+-- 10 [cannot check] **note**: The point is the town of Miandoum, whose name one of the fields bears (OpenStreetMap).
+   -> No page of the sheet gives a position for Miandoum. That one of the fields bears this name is right: "The other two main fields are Bolobo and Miandoum." (Wood Mackenzie).
+    
+-- 11 [cannot check] **point**: 8.58709, 16.57376 (lat, lon), approximate
+   -> No page of the sheet gives a point for the fields or for the town.
+    
+-- 14 [not on the pages] **output**: 80 kb/d, year 2018, production: crude oil, all the fields of CNPC in Chad: close to this rate at the end of July 2018, not an average of the year; the page prints: approaching 80,000 barrels a day
+   -> Figure, unit and scope are right: "is approaching 80,000 barrels of oil per day (BOPD)". The date is not given for the rate. The end of July 2018 is in the sentence before and dates the number of fields: "By the end of July 2018, the company had developed six oil fields in Chad." The rate is in the present tense, in an article of 31 January 2019. Suggested wording: approaching this rate in 2018, not an average of the year.
+    https://www.bjreview.com/China_Focus/Time/201901/t20190131_800155766.html
+-- 19 [not on the pages] **note**: CNPC gives its fields in Chad a capacity of 6 Mt of oil a year (Alwihda Info, 22 November 2026).
+   -> Figure, unit and date are right: "des champs pétroliers d’une capacité de production annuelle de 6 millions de tonnes". That CNPC gives the figure is not on the page: the newspaper writes it in its own voice, in a paragraph that presents CNPC Tchad, and names no source. Suggested wording: Alwihda Info gives the oil fields of CNPC in Chad a capacity of 6 Mt a year (22 November 2026).
+    https://www.alwihdainfo.com/tchad-la-cnpcic-representee-lors-dun-panel-au-fne-2026/
+-- 20 [cannot check] **note**: The point is Rônier, one of the fields (OpenStreetMap).
+   -> No page of the sheet gives a position for Rônier. See 21: the point does not fit the length of the line to the refinery.
+    
+-- 21 [cannot check] **point**: 10.11958, 17.11987 (lat, lon), approximate
+   -> No page of the sheet gives a point for the field. But this one does not fit the pages: it is more than 336 km in a straight line from the refinery (point of statement 50), and the pipe between the two is shorter: "a 311 km pipeline connecting the Rônier and Mimosa oilfields in Bongor Basin" to the refinery (AidData), "a 311-kilometre pipeline linking Ronier" (Wood Mackenzie). So it is at least 25 km too far away to be the start of that line.
+    https://china.aiddata.org/projects/72356
+-- 30 [not on the pages] **note**: The point is the village of Bariba, also called Badila (OpenStreetMap).
+   -> The name Bariba is on no page of the sheet, and the OpenStreetMap object is cited without an address. GeoNames has only "Badila", a "Populated place" of "Logone Oriental", 0.6 km from the point, and gives no other name for it. Suggested wording: The point is the village of Badila; or add the address of the OpenStreetMap object.
+    https://www.geonames.org/search.html?q=Badila&country=TD
+-- 37 [not on the pages] **note**: Four oil fields in the south-west (Benoy, Mbaikoro, Mouroumar and Benoy West), whose first cargo reached Taiwan in 2020; the second phase, which doubled what they can treat, started in 2024 (Wood Mackenzie, 3 August 2026).
+   -> Only 'in the south-west' is missing: the page says "in the Doba basin of southern Chad", and GeoNames gives only the province, "Logone Occidental". The rest is right. One nuance: the cargo of 2020 came from three of the four fields ("Production from Benoy, Mbaikoro and Mouroumar fields started in 2020, with the first cargo arriving in Taiwan that year."); Benoy West "came on stream in 2022". Suggested wording: Four oil fields in the south.
+    https://www.woodmac.com/reports/upstream-oil-and-gas-benoy-12028780
+-- 47 [differs] **note**: It stood still for maintenance from 15 October 2026 to the end of November, and was getting back to its full rate in December (Tchadinfos, 29 November and 14 December 2026).
+   -> The two pages cited do not agree, and the statement hides it. 29 November, from the regulator: "toutes les unités ont redémarré et fonctionnent à plein régime". 14 December: "les activités reprennent progressivement", "avec pour objectif de retrouver pleinement ses capacités opérationnelles". Right: works "lancés le 15 octobre 2026", their end announced on 29 November. No page prints the day on which the refinery itself stopped. Suggested wording: It was stopped for maintenance begun on 15 October 2026; on 29 November the regulator said that all units ran at full rate again, but a report of 14 December still describes a gradual restart.
+    https://tchadinfos.com/2026/11/29/raffinerie-de-djarmaya-fin-des-operations-de-maintenance-dix-jours-avant-lecheance-prevue/
+-- 60 [differs] **note**: The only way out for the oil of Chad: 1,081 km from the fields of the Doba basin to the terminal Komé-Kribi 1, off Kribi in Cameroon, of which 903 km in Cameroon and 12 km under the sea.
+   -> The pages do not agree on 'only'. Camer.be, 16 December 2026: "la seule voie d’exportation du pétrole tchadien". But Tchadinfos, 28 May 2026: "la principale voie d’exportation du pétrole tchadien vers les marchés internationaux", and Alwihda Info, 11 November 2026 (listed for Bongor): "exportés principalement via l'oléoduc Tchad-Cameroun". Attaqa, 10 February 2026 (listed for Badila), sides with Camer.be: all but the refinery's part is exported by this line. The lengths are right, but the 12 km under the sea are part of the 903 km, not on top of them: "the remaining 903 kilometres passes through Cameroon, including a 12-kilometre offshore section" (Wood Mackenzie). Suggested wording: The main way out for the oil of Chad: 1,081 km (...), of which 903 km in Cameroon, including 12 km under the sea.
+    https://tchadinfos.com/2026/05/28/pipeline-tchad-cameroun-122-milliards-fcfa-de-droits-de-transit-percus-par-le-cameroun-pour-les-4-premiers-mois-de-2026/
+-- 61 [cannot check] **note**: Pumping stations at Komé, Dompta and Bélabo; the line is drawn straight from one to the next, then to Kribi (OpenStreetMap) and the terminal (MarineLink).
+   -> How the line is drawn is on no page. The stations are right: "3 stations de pompage dont 1 en terre Tchadienne 2 en terre Camerounaise (à Dompta et à Belabo)"; the one in Chad is at Komé, whose field has a "pumping station" (Wood Mackenzie, Doba). MarineLink prints the terminal at "Latitude: 2.922543", "Longitude: 9.801545"; the sheet does not give the points of the line, so they cannot be compared.
+    https://cotco-sa.cm/fr/systeme-de-transport-camerounais/
+-- 62 [cannot check] **point**: line drawn by hand, approximate
+   -> A line drawn by hand; no page gives its route.
+    
+===== LAO-sheet 75 {'ok': 54, 'differs': 8, 'cannot check': 12, 'not on the pages': 1}
+-- 3 [differs] **capacity**: 3 Mt/y, year 2025: potassium chloride, three lines of 1 Mt a year; the third began its trial run on 6 December 2025; the page prints: 3 million tonnes a year
+   -> The page does print "300 万吨/年产能阶段" (a stage that the company says it entered with the trial of 6 December 2025), but its table of capacity has "100 万吨/年" as design capacity and "彭下-农波矿区 200 万" 吨/年 as capacity under construction. The second line was still being built: "公司正在加快推进第二个 100 万吨/年钾肥项目的矿建加固工作". So three lines were not in place in 2025; the USGS has "2,000,000e" t for 2024. The page that shows the three complete is the Securities Times, 23 December 2026: "三个百万吨级钾肥项目生产配套体系全面成型". Either say in the note that 2 of the 3 Mt were still under construction or in trial, or give the year 2026 with that page.
+    https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf
+-- 8 [differs] **note**: The potash leaves through a berth of the company in the port of Vung Ang, in Viet Nam, since April 2025 (annual report for 2025).
+   -> Port and date are right. But the page says a berth reserved for the potash of the company, "作为公司钾肥专用码头正式投运", not a berth that belongs to it, and it is not the only way out: the page also has dedicated berths "在越南格罗港、万安港" (Cua Lo and Vung Ang), containers by "越南昏拉港、泰国林查班港" (Hon La, in Viet Nam, and Laem Chabang, in Thailand) and the railway to China. Suggested: since the end of April 2025 one berth of the port of Vung Ang, in Viet Nam, is reserved for this potash, which also leaves by other ports.
+    https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf
+-- 10 [cannot check] **note**: The point is the district of Nong Bok (OpenStreetMap), not the mine itself.
+   -> A position from OpenStreetMap: no page of the list bears it. RFA puts the mine "in neighboring Nong Bok district", without coordinates.
+    https://rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/
+-- 11 [cannot check] **point**: 17.05083, 104.79883 (lat, lon), approximate
+   -> No page of this site prints coordinates.
+    
+-- 13 [differs] **operator and owners**: Lao Kaiyuan Mining (Qingdao East Steel Tower 100%)  [year of the statement: 2025]  page: https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf
+   -> Name and share are right, only the year is not. The 100 stands in the guarantee notice of April 2026 on that newspaper page, in the table "被担保人基本信息" (basic facts on the guaranteed companies), not in the summary of the annual report for 2025. Year of the statement: 2026.
+    https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf
+-- 19 [cannot check] **note**: The point is a nearby town, locality or area (OpenStreetMap), not the site itself.
+   -> A position from OpenStreetMap: no page of the list bears it. The page gives only the seat of the company, the village "Namalath村", without coordinates.
+    https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf
+-- 20 [cannot check] **point**: 17.39462, 104.80645 (lat, lon), approximate
+   -> No page of this site prints coordinates.
+    
+-- 27 [cannot check] **note**: The point is the town of Xam Neua (OpenStreetMap), the district that the USGS names, not the mine itself.
+   -> A position from OpenStreetMap: no page of the list bears it. The USGS prints "Xamneua, Houaphanh" (Province) as the location, without saying town or district.
+    https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf
+-- 28 [cannot check] **point**: 20.41515, 104.04736 (lat, lon), approximate
+   -> No page of this site prints coordinates.
+    
+-- 45 [cannot check] **note**: The point is the district of Anouvong (OpenStreetMap), not the mine itself.
+   -> A position from OpenStreetMap: no page of the list bears it. And no page puts Ban Houayxai in Anouvong: the Vientiane Times names that district for "Phu Kham Copper-Gold Operation in Anouvong district", and the USGS puts Ban Houayxai at "Ban Xon, Vangvieng". See 46.
+    https://vientianetimes.org.la/freefreenews/freecontent_128_Phu_Bia_y26.php
+-- 46 [differs] **point**: 18.89769, 103.09248 (lat, lon), approximate
+   -> On the wrong side of Phu Kham. This point is 19 km east of the point of Phu Kham (38), while the page puts the mine "approximately 25 kilometres west of PanAust’s Phu Kham Copper-Gold Operation", as statement 44 does. GeoNames, a page of this site, prints a village "Ban Houayxai" in Xaisomboun at "N 18°55′59″, E 102°40′13″" (18.93306, 102.67028): 26 km west of Phu Kham, so it fits the page, and 45 km from this point. GeoNames does not link the village to the mine.
+    https://panaust.com.au/ban-houayxai-gold-silver-operation/
+-- 53 [not on the pages] **note**: Gold and copper mine in Savannakhet Province, with open pits and underground works; a second underground mine opened in July 2026 (International Mining, 31 July 2026).
+   -> All but the month is right. The article was posted on 31 July 2026 and says that the company "has officially celebrated the grand opening of its Discovery Deeps 2 Mine (DD2) operation", with no day or month for it. Exact would be: a second underground mine, opening reported on 31 July 2026.
+    https://im-mining.com/2026/07/31/lxml-opens-discovery-deeps-2-underground-mine-in-lao-pdr/
+-- 55 [cannot check] **note**: The point is the town of Vilabouly (OpenStreetMap), not the mine itself.
+   -> A position from OpenStreetMap: no page of the list bears it. The report prints "Vilabouly, Savannakhet, Laos" for the site, without coordinates.
+    https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf
+-- 56 [cannot check] **point**: 16.9723, 105.94928 (lat, lon), approximate
+   -> No page gives this point. For information, Land Matrix prints two for the deal: 16.95945, 105.99876 ("Xepon, Laos"), 5.5 km from it, and 16.57205, 104.76868 ("Savannakhet, Laos"), 133 km from it.
+    https://landmatrix.org/deal/256/compare/45683/87723
+-- 61 [differs] **status**: suspended, as of 2026-11
+   -> What the province stopped is one site in the other district: "temporarily suspended operations of Lao-China Northern Rare Earth Development 2 Co., Ltd. at the extraction site on Mountain No. 1, Site 2, in Ban Thap Pheung, Sam Neua District". For the rest, Ban Outhai in Hua Mueang (Houameuang) included, the page has only a proposal of the National Assembly "that the government consider temporarily suspending the rare earth extraction project". RFA, 23 December 2026, speaks of a mine "in the province’s Xam Neua district" and says that the Assembly "directed the government to suspend" several sites, not that they stopped. No page says that the mine in Houameuang, whose capacity is in 59 and where the point is, was stopped.
+    https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/
+-- 62 [differs] **status note**: Suspended by the province in November 2026, after a pond burst in the night of 1 to 2 November (ThaiPublica, 27 December 2026)
+   -> Who, when and why are right, but the order is for one site only, and temporary: "at the extraction site on Mountain No. 1, Site 2, in Ban Thap Pheung, Sam Neua District". Suggested: the province temporarily suspended the site of Ban Thap Pheung, in Xam Neua, in November 2026, after its pond burst in the night of 1 to 2 November; the National Assembly asked the government to consider suspending the whole project.
+    https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/
+-- 65 [differs] **note**: From 2023 to March 2025 the company exported more than 10,300 t of rare earth ores (The Star, 17 March 2025).
+   -> What it counts: the page prints "over 10,300 tonnes of rare ores", and never the words rare earth. It gives no end of the period either: "Since beginning operations in 2023", on a page of 17 March 2025. Suggested: by March 2025 the company had exported more than 10,300 t of "rare ores" since its start in 2023.
+    https://www.thestar.com.my/aseanplus/aseanplus-news/2025/03/17/deputy-lao-pm-checks-out-contractual-compliance-of-huaphan-mining-operations
+-- 66 [cannot check] **note**: The point is the district of Houameuang (OpenStreetMap).
+   -> A position from OpenStreetMap: no page of the list bears it.
+    
+-- 67 [cannot check] **point**: 20.0685, 103.84245 (lat, lon), approximate
+   -> No page of this site prints coordinates.
+    
+-- 73 [differs] **note**: Raw bauxite of this district already went to China in September 2023, by road and through the port of Chu Lai, in Viet Nam (Báo Đầu tư, 4 October 2023); no page read here names the mine or its tonnage.
+   -> The end is not right: the page does print a tonnage for this ore, "hơn 16.000 tấn quặng bauxite của Công ty Thanh Phát" (more than 16,000 t, 7 September 2023). It says bauxite ore, not raw, and that it went to Chu Lai "để xuất khẩu sang Trung Quốc" (for export to China). What no page gives is the name of the mine and its yearly output. Suggested: on 7 September 2023 more than 16,000 t of bauxite ore of this district went by road to the port of Chu Lai, in Viet Nam, for export to China; no page read here names the mine or gives its yearly output.
+    https://baodautu.vn/day-manh-ket-noi-nguon-hang-xuyen-a-d200088.html
+-- 74 [cannot check] **note**: The point is the district of Dak Cheung (OpenStreetMap), not the site itself.
+   -> A position from OpenStreetMap: no page of the list bears it. GeoNames agrees that the point is the district, see 75.
+    https://www.geonames.org/search.html?q=Dak%20Cheung&country=LA
+===== CIV-changed 11 {'ok': 10, 'not on the pages': 1}
+-- 26 [not on the pages] **note**: It stands at Vridi, in the port area of Abidjan.
+   -> Vridi is right; the port area is on no page of the sheet. The study has "Zone industrielle de Vridi, Port-Bouët, Abidjan", a map of the refinery's parcels headed with the same zone (page 127), and the "Port Autonome d'Abidjan" at 1 600 metres from the project site, which lies inside the refinery. What the pages bear: it stands in the industrial zone of Vridi, in Abidjan.
+    https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf
+===== GNQ-changed 11 {'ok': 10, 'differs': 1}
+-- 42 [differs] **commodities, the main one first**: crude-oil, lng, lpg
+   -> The three goods are right, the order is not: the pages put LNG first, so lng, crude-oil, lpg. The study of 2014 has the LNG plant receive "600 Mmcf/d in 2007 and 700 today", about 117,000 barrels of oil equivalent a day at six MCF to the barrel, against a capacity of "65,000 bpd of condensate"; it counts shipments for LNG alone, "5 shipments per month". In 2025 gas made about 25 of the 38 MBOED of ConocoPhillips at Alba, and crude oil 8. The one ship in port on 30 December 2026 was counted as LNG; the 11 departures are not named. Condensate before LPG is right.
+    https://ccsi.columbia.edu/sites/default/files/content/docs/our%20focus/Equatorial-Guinea-APG-Utilization-Study-May-2014-CCSI.pdf
+===== TGO-changed 7 {'ok': 7}

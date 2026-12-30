@@ -1,0 +1,32 @@
+[
+ {
+  "q": "ISL-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Facilities table, Fjardaal smelter: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ISL-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Facilities table, the smelter in Grundartangi: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ISL-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Facilities table, ISAL smelter: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ISL-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Facilities table, the ferrosilicon plant in Akranes (Hvalfjordur): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ISL-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Production table, 2024 column: what is given for aluminium and ferrosilicon (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "ISL-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-iceland.pdf",
+  "question": "Text of the chapter: what does it say about each smelter in 2024 (output, power cuts, stoppages)?"
+ }
+]

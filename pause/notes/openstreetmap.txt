@@ -1,0 +1,990 @@
+Positions found with the search service of OpenStreetMap on 30 December 2026. Data: OpenStreetMap contributors, ODbL.
+## sl Tonkolili mine: 1
+   8.98712, -11.70637  landuse/industrial  w302319429  Tonkolili Iron Ore Mine, Farangbaya, Tonkolili District, Northern Province, Sierra Leone, Sierra Leone
+## sl Tonkolili iron ore: 1
+   8.98712, -11.70637  landuse/industrial  w302319429  Tonkolili Iron Ore Mine, Farangbaya, Tonkolili District, Northern Province, Sierra Leone, Sierra Leone
+## sl Marampa mine: 2
+   8.68790, -12.49793  landuse/landfill  w729099353  Mrampa Iron Ore Mine Tailings, Magbenkiti, Marampa Chiefdom, Port Loko District, North West Province, Sierra L
+   8.67779, -12.50229  landuse/industrial  w1292701716  Marampa Mine Power Plant, Marampa Chiefdom, Port Loko District, North West Province, Sierra Leone, Sierra Leon
+## sl Lunsar: 1
+   8.68706, -12.54374  place/town  n543447056  Lunsar, Marampa Chiefdom, Port Loko District, North West Province, Sierra Leone, Sierra Leone
+## sl Pepel: 2
+   8.58672, -13.05531  place/town  n2245317971  Pepel, Port Loko District, North West Province, Sierra Leone, Sierra Leone
+   8.59539, -13.06649  place/island  n3103468905  Pepel Island, Pepel, Port Loko District, North West Province, Sierra Leone, Sierra Leone
+## sl Pepel port: 1
+   8.57591, -13.05853  amenity/ferry_terminal  n379531714  Pepel Port, Kalangba, Pepel, Port Loko District, North West Province, Sierra Leone, Sierra Leone
+## sl Mokanji: 1
+   7.90037, -12.19220  place/town  n1996625993  Mokanji, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+## sl Gondama: 6
+   7.86568, -11.70837  place/village  n2089687982  Gondama, Bo District, Southern Province, Sierra Leone, Sierra Leone
+   7.74171, -12.31250  place/village  n1998243597  Gondama, Bonthe District, Southern Province, Sierra Leone, Sierra Leone
+   8.11052, -12.41192  place/village  n2348776614  Gondama, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+   7.83361, -11.06238  place/hamlet  n3028802854  Gondama, Kenema, Kenema District, Eastern Province, Sierra Leone
+   7.39654, -12.04294  place/hamlet  n2080066275  Gondama, Gbehan, Yawbeko Chiefdom, Bonthe District, Southern Province, Sierra Leone, Sierra Leone
+   7.84717, -12.26693  place/hamlet  n3087870052  Gondama, Mosenesie, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+HTTP 629 Nitti
+## sl Queen Elizabeth II Quay Freetown: 0
+## lr Mount Tokadeh: 0
+## lr Tokadeh: 2
+   7.45038, -8.67313  natural/peak  n3918199175  Tokadeh, Sanniquellie Mahn, Nimba County, Liberia
+   7.45249, -8.67267  landuse/quarry  w297642253  Tokadeh, Sanniquellie Mahn, Nimba County, Liberia
+## lr Yekepa: 1
+   7.57531, -8.54194  place/town  n321543658  Yekepa, Yarmein, Nimba County, Liberia
+## lr Bong mine: 1
+   6.81799, -10.33474  historic/mine  n476662148  Bong, Bong Mines - Kakata road, Waimu, Bong Mine Town, Fuamah, Bong County, Liberia
+## lr Bong Town: 1
+   6.81498, -10.35064  place/town  n476660195  Bong Mine Town, Fuamah, Bong County, Liberia
+## lr New Liberty gold mine: 1
+   6.99859, -11.14009  landuse/industrial  w715469512  New Liberty Gold Mine, Golakonneh, Grand Cape Mount County, Liberia
+## lr Ndablama: 0
+## lr Kokoya: 0
+## lr Bomi Hills: 3
+   7.98561, -9.51411  place/hamlet  n3130868106  Bomi Hills, Zorzor, Lofa County, Liberia
+   6.89975, -10.82105  landuse/quarry  w1362903480  Bomi Hills, Tubmanburg, Senjeh, Bomi County, Liberia
+   6.86869, -10.82481  place/town  n476645658  Tubmanburg, Senjeh, Bomi County, Liberia
+## lr Port of Buchanan: 2
+   5.86653, -10.03852  landuse/industrial  w296838613  Port of Buchanan, Hanandsville, Buchanan, Commonwealth-B, Grand Bassa County, Liberia
+   5.85797, -10.05409  place/locality  n2996290364  Buchanan Port, Buchanan, 4000, Liberia
+## lr Buchanan: 2
+   5.88129, -10.04940  place/town  n2189927054  Buchanan, Commonwealth-B, Grand Bassa County, 4000, Liberia
+   5.91216, -10.06468  place/hamlet  n3050956752  Upper Buchanan, Buchanan, Commonwealth-B, Grand Bassa County, 4000, Liberia
+## lr Freeport of Monrovia: 0
+## td Komé: 3
+   8.60625, 16.42927  place/village  n5664151421  Komé 2, Logone Oriental, Chad
+   8.46810, 16.70643  place/village  n5664081499  Komé 1, Logone Oriental, Chad
+   8.49486, 16.68099  place/town  n1857523120  Kome, Logone Oriental, Chad
+## td Doba: 6
+   8.65920, 16.85385  place/village  w698693523  Doba دوبا, Logone Oriental, Chad
+   8.46508, 17.82438  place/village  n5685120039  Doba, Mandoul, Chad
+   8.91815, 18.46949  place/village  n5765361419  Doba, Moyen-Chari, Chad
+   8.44230, 15.33730  place/hamlet  n7719725275  Doba, Logone Occidental, Chad
+   8.29643, 17.54232  place/village  n5685109883  Daba, Mandoul, Chad
+   9.26402, 17.63683  place/village  n5685114308  Dobo 1, Mandoul, Chad
+## td Bolobo: 2
+   8.44216, 16.64301  place/village  n5664156935  Bolobo 2, Logone Oriental, Chad
+   8.40373, 16.64860  place/village  n5664087548  Bolobo 1, Logone Oriental, Chad
+## td Miandoum: 1
+   8.58709, 16.57376  place/town  n5664154534  Miandoum, Logone Oriental, Chad
+## td Rônier: 1
+   10.11958, 17.11987  place/locality  n2087630434  Gisement de pétrole de Rônier, Chari-Baguirmi, Chad
+## td Djermaya: 2
+   12.39693, 15.05357  place/town  n1857039488  Djermaya, Hadjer-Lamis, Chad
+   12.39338, 15.05279  landuse/residential  w282881641  Djermaya جرماية, Djermaya, Hadjer-Lamis, Chad
+## td Raffinerie de N'Djamena: 0
+## td Badila: 1
+   8.35700, 16.29078  place/village  n5664154586  Bariba, Logone Oriental, Chad
+## td Mangara: 3
+   8.27852, 17.76000  place/village  n3403870890  Mangara, Mandoul, Chad
+   9.00302, 18.07350  place/village  n2088644796  Mangara, Moyen-Chari, Chad
+   19.18333, 18.10000  natural/peak  n7721878088  Mangara Dao, Tibesti, Chad
+## td Moundouli: 1
+   8.61088, 16.27348  place/village  n5664154431  Moundouli, Logone Oriental, Chad
+## er Bisha mine: 1
+   15.51442, 37.50251  landuse/quarry  w319422555  Bisha Mine, Gash-Barka, Eritrea
+## er Koka mine: 2
+   16.49822, 37.94422  landuse/residential  w813866677  Koka Mine Village, Anseba, Eritrea
+   16.50334, 37.96482  landuse/industrial  w547775326  Koka Gold Mine, Anseba, Eritrea
+## er Emba Derho: 2
+   15.43220, 38.89632  place/town  n2828477178  Emba Derho, Maekel Region, Eritrea
+   15.43052, 38.89770  place/village  w423238142  Emba Derho, Maekel Region, Eritrea
+## er Colluli: 0
+## er Massawa port: 1
+   15.60914, 39.47203  railway/halt  n4286967143  Massawa-Port, شارع أمبيرتو الأول, Old Town, Massawa, Northern Red Sea Region, Eritrea
+## er Massawa: 1
+   15.60318, 39.46370  place/city  n288517213  Massawa, Northern Red Sea Region, Eritrea
+## nc Doniambo: 0
+## nc Usine SLN Doniambo: 0
+## nc Vavouto: 0
+HTTP 629 Usine de Koniambo
+HTTP 629 Goro mine
+## nc Société Le Nickel Nouméa: 0
+## nc Goro mine: 0
+## nc Prony Resources: 0
+## nc Tiébaghi: 0
+## nc Thio: 0
+## nc Népoui: 0
+## nc Kouaoua: 0
+## nc Nakéty: 0
+HTTP 629 Port autonome de Nouméa
+## la Sepon mine: 0
+## la Phu Kham mine: 0
+## la Ban Houayxai mine: 0
+## la Nongbok: 1
+   17.05083, 104.79883  boundary/administrative  r5831735  Nong Bok District, Khammouane, Laos
+## la Thakhek: 2
+   17.39462, 104.80645  place/city  n133081246  Thakhek, Thakhek District, Khammouane, 12000, Laos
+   17.38278, 104.90725  boundary/administrative  r5831777  Thakhek District, Khammouane, 12000, Laos
+## la Thongmang: 1
+   17.61079, 105.16100  place/village  n5331742007  Ban Thongmang, Yommalath District, Khammouane, Laos
+## la Houameuang: 1
+   20.06850, 103.84245  boundary/administrative  r5831695  Houameuang District, Houaphanh, Laos
+HTTP 629 Arcadia lithium mine
+## zw Bikita Minerals: 1
+   -19.96387, 31.42703  landuse/industrial  w265900825  Bikita Minerals Mine, Glenclova, Bikita, Masvingo Province, Zimbabwe
+## zw Sabi Star mine: 1
+   -19.19828, 31.96575  landuse/industrial  w1265094926  Sabi Star Mine, Buhera, Manicaland Province, Zimbabwe
+## zw Kamativi: 1
+   -18.32200, 27.05446  place/village  n2019529786  Kamativi, Hwange, Matabeleland North Province, Zimbabwe
+## zw Zimasco Kwekwe: 0
+## zw Selous: 1
+   -18.07548, 30.43998  place/village  n3664272595  Selous, Chegutu, Mashonaland West Province, Zimbabwe
+## zw Ngezi mine: 4
+   -18.66672, 30.35719  landuse/quarry  w216828961  Ngezi Platinum Mine, Kadoma, Mashonaland West Province, Zimbabwe
+   -18.70838, 30.32742  amenity/community_centre  n7229237486  Ngezi mine co-operative compound, Battlefields Road, Turf Town, Kadoma, Mashonaland West Province, Zimbabwe
+   -18.70764, 30.32758  amenity/bar  n7229238485  Ngezi mine Beerhall, Battlefields Road, Turf Town, Kadoma, Mashonaland West Province, Zimbabwe
+   -18.69290, 30.35036  landuse/quarry  n8342904455  Ngezi Platinum Mine, Battlefields Road, Turf Town, Kadoma, Mashonaland West Province, Zimbabwe
+## zw Mimosa mine: 0
+## zw Unki mine: 2
+   -19.62072, 30.09551  landuse/industrial  w216684841  Unki Mine, Shurugwi, Midlands Province, Zimbabwe
+   -19.62564, 30.09531  office/company  w494686194  Unki Mine, Shurugwi, Midlands Province, Zimbabwe
+## zw Hwange Colliery: 1
+   -18.35110, 26.50344  office/company  n5380665521  Hwange Colliery, Coronation Drive, Chibondo, Hwange, Matabeleland North Province, Zimbabwe
+## zw Hwange Coke: 2
+   -18.36907, 26.47696  landuse/industrial  w1377240863  Coke Works, Hwange, Matabeleland North Province, Zimbabwe
+   -18.36208, 26.66202  landuse/industrial  w1238847371  Mpongola Coke Works, Hwange, Matabeleland North Province, Zimbabwe
+## zw Blanket mine: 1
+   -20.86071, 28.90955  place/village  n4011613742  Blanket Mine, Gwanda, Matabeleland South Province, Zimbabwe
+## zw Freda Rebecca mine: 2
+   -17.29816, 31.29616  landuse/quarry  w216828274  Freda Rebecca Gold Mine, Bindura, Mashonaland Central Province, Zimbabwe
+   -17.30143, 31.31265  amenity/clinic  n10907389417  Freda Rebecca Gold Mine Clinic, P1, Bindura, Mashonaland Central Province, Zimbabwe
+## zw Manhize steel plant: 0
+## bo Mina San Cristóbal: 1
+   -21.13440, -67.20969  railway/yard  n9142657273  Mina San Cristóbal, Entrada a Minera San Cristobal, Minera San Cristóbal, Municipio Colcha K, Provincia Nor Lí
+## bo San Cristóbal Potosí: 3
+   -21.15396, -67.16620  place/village  n1538623325  San Cristóbal, Municipio Colcha K, Provincia Nor Lípez, Potosí, Bolivia
+   -19.59820, -65.74275  place/neighbourhood  n7399827471  San Cristóbal, Potosí, Municipio Potosí, Provincia Tomás Frías, Potosí, Bolivia
+   -21.14424, -67.21537  place/village  n5192840136  Minera San Cristóbal, Municipio Colcha K, Provincia Nor Lípez, Potosí, Bolivia
+## bo Mina Huanuni: 1
+   -18.40964, -66.59184  aerialway/razed  w643835868  Andarivel Mina Siglo XX, RN6: Huanuni-Llallagua, Navidad, Llallagua, Provincia Rafael Bustillo, Potosí, Bolivi
+## bo Huanuni: 6
+   -18.28578, -66.83468  place/city  n794383256  Huanuni, Pantaleón Dalence, Oruro, Bolivia
+   -18.23536, -66.80806  boundary/administrative  r4495052  Huanuni, Pantaleón Dalence, Oruro, Bolivia
+   -18.31326, -66.40149  place/village  n6812166165  Huanuni, Municipio Chayanta, Provincia Rafael Bustillo, Potosí, Bolivia
+   -19.06849, -68.35962  place/village  n6812160913  Huanuni, Municipio Sabaya, Provincia Sabaya, Oruro, Bolivia
+   -19.69989, -65.71712  place/hamlet  w1204318905  Comunidad Huanuni, Potosí, Municipio Potosí, Provincia Tomás Frías, Potosí, Bolivia
+   -17.38975, -66.21871  boundary/administrative  r7354270  Huanuni, Quillacollo, Cochabamba, Bolivia
+## bo Colquiri: 4
+   -17.43745, -67.01531  boundary/administrative  r4502180  Colquiri, Provincia Inquisivi, La Paz, Bolivia
+   -17.39188, -67.12490  place/town  n2641508127  Colquiri, Provincia Inquisivi, La Paz, Bolivia
+   -17.11502, -67.07215  place/hamlet  w1128353635  Colquiri, Municipio Ichoca, Provincia Inquisivi, La Paz, Bolivia
+   -17.51853, -63.78715  place/hamlet  w795157396  Colquiri, Municipio San Carlos, Provincia Ichilo, Santa Cruz, Bolivia
+## bo Fundición Vinto: 0
+## bo Complejo Metalúrgico Vinto: 0
+## bo Mina Bolívar: 1
+   -21.45953, -65.90589  landuse/quarry  w946969115  Mina Bolivar, Tupiza, Sur Chichas, Potosí, Bolivia
+## bo Porco: 6
+   -19.79933, -65.98779  place/town  n796768624  Porco, Municipio Porco, Antonio Quijarro, Potosí, Bolivia
+   -21.05216, -66.43033  place/hamlet  n3152714153  Porco, Municipio Atocha, Sur Chichas, Potosí, Bolivia
+   -21.05292, -66.43039  landuse/residential  w662676334  Porco, Municipio Atocha, Sur Chichas, Potosí, Bolivia
+   -19.79762, -65.98769  landuse/residential  w138477562  Porco, Campamento Minero Jalantana, Porco, Municipio Porco, Antonio Quijarro, Potosí, Bolivia
+   -19.77501, -65.97636  landuse/residential  w416443769  Porco, Ingenio Porco, Municipio Porco, Antonio Quijarro, Potosí, Bolivia
+   -19.80865, -65.99413  boundary/administrative  r4137629  Municipio Porco, Antonio Quijarro, Potosí, Bolivia
+## bo Mina San Vicente: 1
+   -21.27072, -66.31815  landuse/industrial  w172396406  Mina San Vicente, Municipio Colcha K, Provincia Nor Lípez, Potosí, Bolivia
+## bo Campo Margarita: 1
+   -21.25197, -63.75982  landuse/industrial  r7028644  Campo Margarita, Municipio Entre Rios, O'Connor, Tarija, Bolivia
+## bo Campo Sábalo: 0
+## bo San Alberto gas: 0
+## bo Refinería Guillermo Elder Bell: 1
+   -17.87689, -63.20021  man_made/works  w314798954  Refinería Guillermo Elder Bell, Avenida Santos Dumont, Santa Cruz de la Sierra, Provincia Andrés Ibáñez, Santa
+## bo Refinería Gualberto Villarroel: 2
+   -17.45265, -66.12267  man_made/works  w97087355  Refinería Gualberto Villarroel, Avenida Petrolera, Santa Veracruz, Valle Hermoso, Cochabamba, Cercado, Cochaba
+   -17.45796, -66.12471  highway/bus_stop  n6186229191  Refinería Gualberto Villarroel, Avenida Petrolera, Santa Veracruz, Valle Hermoso, Cochabamba, Cercado, Cochaba
+## bo Bulo Bulo: 2
+   -17.25350, -64.36456  landuse/residential  w103130402  Bulo Bulo, Entre Ríos, Carrasco, Cochabamba, Bolivia
+   -17.25412, -64.36429  leisure/park  n796495048  Bulo Bulo, Entre Ríos, Carrasco, Cochabamba, Bolivia
+## jm Halse Hall: 2
+   17.93967, -77.24221  building/church  w821371573  Halse Hall Seventh Day Adventist, PJ Patterson Highway, Curatoe Hill, Clarendon, Middlesex County, Jamaica
+   17.93926, -77.23917  highway/motorway_junction  n3476731276  Mineral Heights / Halse Hall, PJ Patterson Highway, Curatoe Hill, Clarendon, Middlesex County, Jamaica
+## jm Jamalco: 2
+   17.90126, -77.24099  landuse/industrial  w269380105  Jamalco, Hayes, Clarendon, Middlesex County, Jamaica
+   18.07091, -77.46235  landuse/industrial  w373075532  Jamalco, Williamsfield, Manchester, Middlesex County, Jamaica
+## jm Ewarton: 1
+   18.17815, -77.08436  place/town  w247141051  Ewarton, Saint Catherine, Middlesex County, Jamaica
+## jm Windalco: 6
+   17.89290, -77.13096  landuse/industrial  w49483430  United Company RUSAL (Windalco), Saint Catherine, Middlesex County, Jamaica
+   18.17216, -77.05800  highway/unclassified  w678185524  Windalco Private Road, Widalco/Ewerton Works Bauxite Plant, Saint Catherine, Middlesex County, Jamaica
+   18.17193, -77.06730  highway/service  w632572803  Windalco Sports Club Road, Ewarton, Saint Catherine, Middlesex County, Jamaica
+   18.17133, -77.06351  highway/service  w632572818  Windalco Private Road, Widalco/Ewerton Works Bauxite Plant, Saint Catherine, Middlesex County, Jamaica
+   18.17126, -77.06550  highway/service  w632572821  Windalco Private Road, Saint Catherine, Middlesex County, Jamaica
+   17.92525, -77.13794  leisure/sports_centre  w374108844  Windalco Esquivel Sports Club, A2, Freetown, Old Harbour, Saint Catherine, Middlesex County, Jamaica
+## jm Nain: 1
+   17.96421, -77.59995  place/hamlet  n7057107904  Nain, Saint Elizabeth, Cornwall County, Jamaica
+## jm Alpart: 3
+   17.96734, -77.60858  landuse/industrial  w199601812  ALPART Alumina Refinery, Nain, Saint Elizabeth, Cornwall County, Jamaica
+   17.98122, -77.59347  highway/residential  w228162385  ALPART Road, New Buildings, Saint Elizabeth, Cornwall County, Jamaica
+   17.98482, -77.59086  leisure/sports_centre  w442843907  Alpart Sports Club, ALPART Road, New Buildings, Manchester, Middlesex County, Jamaica
+## jm Discovery Bay: 2
+   18.46191, -77.39681  place/town  n3767970367  Discovery Bay, Saint Ann, Middlesex County, Jamaica
+   18.46494, -77.40741  natural/bay  r16677029  Discovery Bay, Jamaica
+## jm Port Rhoades: 0
+## jm Port Esquivel: 1
+   17.89230, -77.12977  place/locality  n290802766  Port Esquivel, United Company RUSAL (Windalco), Saint Catherine, Middlesex County, Jamaica
+## jm Rocky Point: 6
+   17.77248, -77.25991  place/village  n4366875270  Rocky Point, Clarendon, Middlesex County, Jamaica
+   17.89351, -76.26467  place/hamlet  n3358450881  Rocky Point, Hampton Court, Dalvey, Saint Thomas, Surrey County, Jamaica
+   17.93621, -76.81766  natural/cape  n6981366060  Rocky Point, Kingston, Surrey County, Jamaica
+   17.85235, -77.53362  natural/cape  n6983852592  Rocky Point, Alligator Pond, Manchester, Middlesex County, Jamaica
+   17.88079, -76.26907  natural/cape  n6978525508  Rocky Point, Belford, Hampton Court, Saint Thomas, Surrey County, Jamaica
+   17.74440, -77.25104  natural/cape  n6985666537  Rocky Point, Clarendon, Middlesex County, Jamaica
+## jm Port Kaiser: 1
+   17.86266, -77.60384  landuse/industrial  w178781995  Port Kaiser, Saint Elizabeth, Cornwall County, Jamaica
+## jm Petrojam: 1
+   18.46100, -77.93053  landuse/industrial  w307771782  PetroJam, Montego Bay, Saint James, Cornwall County, Jamaica
+## is Alcoa Fjarðaál: 1
+   65.03203, -14.10847  landuse/industrial  r12040013  Alcoa Fjarðaál, Fjarðabyggð, Eastern Region, Iceland
+## is Norðurál: 1
+   64.36175, -21.78263  building/industrial  w209795023  Norðurál, Grundartangavegur, Hvalfjarðarsveit, Western Region, 301, Iceland
+## is Grundartangi: 3
+   64.36016, -21.78413  place/locality  n2876959423  Grundartangi, Hvalfjarðarsveit, Western Region, 301, Iceland
+   64.16750, -21.71301  highway/residential  w27052562  Grundartangi, Tangar, Mosfellsbær, Capital Region, 270, Iceland
+   64.35619, -21.79413  highway/unclassified  w246758960  Grundartangi, Hvalfjarðarsveit, Western Region, Iceland
+## is Grundartangahöfn: 0
+## is Elkem Ísland: 1
+   64.35993, -21.78322  man_made/works  n8771921613  Elkem Ísland, Leynisvegur, Hvalfjarðarsveit, Western Region, 301, Iceland
+## is ISAL: 1
+   64.25556, -20.50034  tourism/camp_site  w132253301  Tjaldsvæði Starfsmannafélags ÍSAL, Brekkuskógur, Bláskógabyggð, Southern Region, Iceland
+## is Straumsvík: 2
+   64.04346, -22.04427  natural/bay  r9679979  Straumsvík, Iceland
+   64.04041, -22.04011  highway/motorway_junction  n11243773424  Straumsvík, Reykjanesbraut, Hafnarfjordur, Capital Region, 221, Iceland
+## is Mjóeyrarhöfn: 1
+   65.02831, -14.11180  landuse/industrial  r2819859  Mjóeyrarhöfn, Fjarðabyggð, Eastern Region, Iceland
+## is Sundahöfn: 2
+   64.14614, -21.84875  boundary/administrative  r2583103  Sundahöfn, Laugardalur, Reykjavik, Capital Region, Iceland
+   64.14573, -21.84263  landuse/industrial  r3865706  Sundahöfn, Laugardalur, Reykjavik, Capital Region, Iceland
+## is Örfirisey: 2
+   64.15701, -21.94505  boundary/administrative  r2583114  Örfirisey, Vesturbær, Reykjavik, Capital Region, Iceland
+   64.15646, -21.94489  landuse/industrial  r3839837  Grandi, Vesturbær, Reykjavik, Capital Region, Iceland
+## - Doniambo, Nouméa: 1
+   -22.25441, 166.43955  boundary/administrative  r1521437  Doniambo, Secteur Ouest, Noumea, South Province, New Caledonia, 98800, France
+## - Société Le Nickel, Nouméa: 3
+   -22.25536, 166.44601  leisure/pitch  w52559806  Stade de la Société Le Nickel, Rue Alfred Edighoffer, Z.I. Doniambo, Doniambo, Secteur Ouest, Noumea, South Pr
+   -22.25518, 166.44524  leisure/pitch  w630437080  Tennis de la Société Le Nickel, Rue Alfred Edighoffer, Z.I. Doniambo, Doniambo, Secteur Ouest, Noumea, South P
+   -22.22164, 166.48086  leisure/pitch  w421694838  Plateau sportif Société Le Nickel-Normandie, 25, Rue de la Joliette, Les Dattiers, Normandie, Secteur Nord-Est
+## - Vavouto, Nouvelle-Calédonie: 3
+   -21.00756, 164.70324  place/locality  n1201075854  Vavouto, Usine Koniambo, Voh, North Province, New Caledonia, France
+   -20.99851, 164.66981  natural/bay  n1204825312  Pointe de Vavouto, North Province, New Caledonia, France
+   -20.99963, 164.68577  natural/bay  n1204825241  Anse de Vavouto, North Province, New Caledonia, France
+## - Usine du Nord, Voh, Nouvelle-Calédonie: 1
+   -21.01325, 164.68640  landuse/industrial  w74112525  Koniambo Nickel Power Plant, Voh, North Province, New Caledonia, France
+## - Usine du Sud, Nouvelle-Calédonie: 1
+   -22.25250, 166.61062  building/yes  w43895398  Usine de l'Eau du Mont-Dore, Route de la Fontaine du Mont d'Or, Plum, Mont Dore, South Province, New Caledonia
+## - Prony Resources, Nouvelle-Calédonie: 0
+## - Mine de Goro, Yaté, Nouvelle-Calédonie: 1
+   -22.30786, 167.00972  historic/ruins  n989494141  Ancienne Mine de Nickel, Route de Goro, Goro, Yaté, South Province, New Caledonia, 98834, France
+## - Tiébaghi, Koumac, Nouvelle-Calédonie: 2
+   -20.46200, 164.21071  landuse/quarry  w74492787  Mine de Tiébaghi, Koumac, North Province, New Caledonia, 98850, France
+   -20.45463, 164.20079  highway/track  w726908057  Route du Dôme de Tiébaghi, Koumac, North Province, New Caledonia, 98850, France
+## - Thio, Nouvelle-Calédonie: 1
+   -21.61158, 166.21555  boundary/administrative  r378410  Thio, South Province, New Caledonia, 98829, France
+## - Mine du Plateau, Thio, Nouvelle-Calédonie: 0
+HTTP 629 Népoui, Nouvelle-Calédonie
+## - Kopéto, Nouvelle-Calédonie: 2
+   -21.13399, 164.92924  highway/unclassified  w1495606514  Route du Kopeto, Pouembout, North Province, New Caledonia, 98825, France
+   -21.22469, 164.99365  amenity/water_point  n8847397217  Bassin bas Kopeto, Pouembout, North Province, New Caledonia, 98825, France
+## - Kouaoua, Nouvelle-Calédonie: 1
+   -21.39618, 165.82845  boundary/administrative  r378412  Kouaoua, North Province, New Caledonia, 98818, France
+## - Nakéty, Canala, Nouvelle-Calédonie: 1
+   -21.54812, 166.04453  place/hamlet  n939872888  Nakéty, Canala, North Province, New Caledonia, 98813, France
+## - Ouaco, Kaala-Gomen, Nouvelle-Calédonie: 2
+   -20.83629, 164.46952  place/locality  n534962283  Ouaco (Wako), Kaala-Gomen, North Province, New Caledonia, 98817, France
+   -20.78882, 164.57234  landuse/reservoir_watershed  w1339752638  Périmètres de protection captage OUACO, Kaala-Gomen, North Province, New Caledonia, 98817, France
+## - Port autonome de Nouvelle-Calédonie, Nouméa: 1
+   -22.26679, 166.43228  highway/bus_stop  n1273745154  PORT AUTONOME, Rue Félix Russeil, Centre-Ville, Secteur Ouest, Noumea, South Province, New Caledonia, 98800, F
+## - Poum, Nouvelle-Calédonie: 1
+   -20.23165, 164.02989  boundary/administrative  r378678  Poum, North Province, New Caledonia, 98826, France
+## - Cap Bocage, Houaïlou, Nouvelle-Calédonie: 0
+## ao Refinaria de Luanda: 1
+   -8.77946, 13.29722  landuse/industrial  w50637638  Sonangola Refinaria de Luanda, Mabor, Luanda, Luanda Province, Angola
+HTTP 629 Refinaria de Cabinda
+## ao Malongo: 4
+   -5.39181, 12.21019  landuse/industrial  w352835608  Malongo refinery, Cabinda Province, Angola
+   -5.42196, 12.20951  highway/unclassified  w234586034  Malongo Road, Futila, Cabinda Province, Angola
+   -5.40032, 12.21028  highway/service  w732223581  Hotel Malongo Road, Malongo refinery, Cabinda Province, Angola
+   -5.39715, 12.19676  man_made/pier  w234586037  Malongo Dock, Dock Road, Cabinda Province, Angola
+## ao Porto do Lobito: 2
+   -12.34717, 13.54637  landuse/harbour  w191362907  Porto do Lobito, Lobito, Benguela Province, Angola
+   -12.37223, 13.54825  building/yes  w277801866  Porto do Lobito, Avenida Paulo Dias de Novais, Lobito, Benguela Province, Angola
+## ao Refinaria do Lobito: 1
+   -12.32362, 13.61004  landuse/construction  w854082406  Refinaria do Lobito, Lobito, Benguela Province, Angola
+## gq Punta Europa: 1
+   3.77709, 8.71058  natural/cape  n366513501  Punta Europa, Malabo, Distrito de Malabo, Bioko Norte, Región Insular, Equatorial Guinea
+## gq Malabo port: 2
+   3.76021, 8.78406  place/locality  n3119810960  Puerto Viejo, Área Presidencial, Malabo, Distrito de Malabo, Bioko Norte, Región Insular, Equatorial Guinea
+   3.75843, 8.78360  highway/unclassified  w273387873  Carretera del Puerto Viejo, Área Presidencial, Malabo, Distrito de Malabo, Bioko Norte, Región Insular, Equato
+## gq Bioko: 1
+   3.49865, 8.71361  place/island  r2326236  Bioko, Bioko Sur, Región Insular, Equatorial Guinea
+## ec Refinería Esmeraldas: 6
+   0.93475, -79.69293  landuse/industrial  w173912805  Refinería Estatal Esmeraldas, Esmeraldas, Ecuador
+   0.97495, -79.67904  leisure/park  w412552154  Refinerìa Petroecuador Esmeraldas, Puerto Balao, Esmeraldas, Ecuador
+   0.93213, -79.67345  highway/primary  w82257764  Avenida Refinería, Barrio Codesa, Esmeraldas, 080102, Ecuador
+   0.90483, -79.70017  highway/primary  w253915030  Avenida Refinería, Barrio La Pumpula, Esmeraldas, 080168, Ecuador
+   0.92497, -79.69484  highway/primary  w98930883  Avenida Refinería, Barrio La Floresta, Barrio Codesa, Esmeraldas, 080401, Ecuador
+   0.97415, -79.68011  building/yes  w412552162  Refinerìa Petroecuador Esmeraldas, A, Puerto Balao, Esmeraldas, 080108, Ecuador
+## ec Refinería La Libertad: 1
+   -2.22770, -80.89299  landuse/industrial  r11366359  Refinería La Libertad, Parroquia La Libertad, La Libertad, Santa Elena Province, Ecuador
+## ec Campo Sacha: 0
+## ec La Joya de los Sachas: 4
+   -2.07257, -79.93709  highway/tertiary  w266849316  La Joya De Los Sachas, Terminal Terrestre Municipal Pascuales, Pascuales, Parroquia Pascuales, Guayaquil, Guay
+   -2.07182, -79.93122  highway/tertiary  w266849319  La Joya De Los Sachas, PAQUISHA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+   -2.07130, -79.92492  highway/tertiary  w45982898  La Joya De Los Sachas, VILCABAMBA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+   -2.07214, -79.93408  highway/tertiary  w817237058  La Joya De Los Sachas, PIE DE LUCHA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+## ec Shushufindi: 2
+   -0.28851, -76.59069  boundary/administrative  r114565  Shushufindi, Sucumbíos, Ecuador
+   -0.14710, -76.61194  boundary/administrative  r1694815  Shushufindi, Sucumbíos, Ecuador
+## ec Campo Auca: 0
+## ec Ishpingo: 6
+   -2.56583, -76.75655  place/hamlet  n6266224369  Ishpingo, Huasaga, Taisha, Morona Santiago, Ecuador
+   -1.90875, -77.21974  place/hamlet  n14143579442  Ishpingo, Montalvo (Andoas), Pastaza, Ecuador
+   -0.98285, -77.82259  highway/residential  w108530145  Ishpingo, San Antonio, Tena, Napo, 150101, Ecuador
+   -1.23098, -77.67896  highway/residential  w1137360613  Ishpingo, Arajuno, Pastaza, 160450, Ecuador
+   -0.20620, -78.48841  amenity/restaurant  w408048323  Ishpingo, Mariscal Foch, Mariscal Sucre, La Floresta, Mariscal Sucre, Quito, Quito Canton, Pichincha, 170143, 
+   -2.56923, -76.65911  tourism/camp_site  n4416942596  ishpingo, Montalvo (Andoas), Pastaza, Ecuador
+## ec Tiputini: 5
+   -0.78923, -75.52916  boundary/administrative  r2677649  Tiputini, Aguarico, Orellana, Ecuador
+   -0.78361, -75.52917  place/hamlet  n1886192264  TIPUTINI, Tiputini, Aguarico, Orellana, Ecuador
+   -0.72953, -76.88645  place/hamlet  n4602706565  Tiputini, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   -0.73100, -76.88758  landuse/residential  w228660065  Tiputini, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   0.06489, -76.87709  highway/residential  w113004042  Tiputini, Puerto Aguarico, Nueva Loja, Lago Agrio, Sucumbíos, 210150, Ecuador
+## ec Lago Agrio: 2
+   0.12663, -76.75759  boundary/administrative  r114564  Lago Agrio, Sucumbíos, Ecuador
+   0.08506, -76.88349  boundary/administrative  r1698352  Nueva Loja, Lago Agrio, Sucumbíos, Ecuador
+## ec Nueva Loja: 1
+   0.08506, -76.88349  boundary/administrative  r1698352  Nueva Loja, Lago Agrio, Sucumbíos, Ecuador
+## ec Mina Mirador: 0
+## ec Fruta del Norte: 1
+   -3.77537, -78.52590  landuse/quarry  w553553553  Fruta del Norte, Los Encuentros, Yantzaza, Zamora Chinchipe, Ecuador
+## ec Puerto Marítimo de Guayaquil: 1
+   -2.27953, -79.90395  place/locality  n9693191292  Puerto Marítimo de Guayaquil, Terminal Portuaria - Andipuerto, Guasmo Este, Guayaquil, Guayas, 090106, Ecuador
+## ec Terminal Balao: 2
+   -2.90878, -79.81496  amenity/bus_station  w1001600955  TERMINAL DE TRANSPORTE BALAO, Vía San Carlos - Balao, Santa Rita, Balao, Guayas, 090350, Ecuador
+   -2.90879, -79.81513  amenity/bus_station  n4825714212  Terminal de Transporte BALAO, Vía San Carlos - Balao, Santa Rita, Balao, Guayas, 090350, Ecuador
+## cm SONARA Limbé: 1
+   4.01409, 9.12312  place/locality  n2456087270  Sonara, Mokundange, Limbé II, Communauté urbaine de Limbé, Fako, Southwest, Cameroon
+## cm Limbe refinery: 2
+   4.01201, 9.12776  man_made/works  w438384841  Limbé refinery, Sokolo new road, Bobende, Limbé II, Communauté urbaine de Limbé, Fako, Southwest, Cameroon
+   4.01369, 9.12303  man_made/works  w438384842  Limbé refinery, Sokolo new road, Mokundange, Limbé II, Communauté urbaine de Limbé, Fako, Southwest, Cameroon
+## cm Alucam Edéa: 1
+   3.81804, 10.12505  landuse/industrial  w339170955  Alucam, Édéa II, Communauté urbaine d'Édéa, Sanaga-Maritime, Littoral, Cameroon
+## cm Edéa: 2
+   3.79901, 10.12656  place/city  n331133522  Edéa, Édéa I, Communauté urbaine d'Édéa, Sanaga-Maritime, Littoral, Cameroon
+   3.74863, 10.14229  boundary/administrative  r3831376  Communauté urbaine d'Édéa, Sanaga-Maritime, Littoral, Cameroon
+## cm Port de Douala: 3
+   4.01296, 9.71615  aeroway/aerodrome  w274896463  Douala International Airport, Rue du Roi Njoya, New-Bell, Douala, Douala II, Communauté urbaine de Douala, Wou
+   4.03579, 9.68636  building/yes  w299546030  Port Autonome de Douala, Rue du Gouverneur Carras, Koumassi, Deido, Douala I, Communauté urbaine de Douala, Wo
+   4.04466, 9.68478  office/company  n5451232694  Direction Générale Port Autonome de Douala, Quai de la Marine(N°1.031), Bonanjo, Deido, Douala I, Communauté u
+## cm Port autonome de Kribi: 2
+   2.72658, 9.86427  landuse/industrial  w325526034  Port Autonome de Kribi, Boussibelika, Kribi I, Communauté urbaine de Kribi, Océan, South, Cameroon
+   2.72289, 9.86629  office/government  n4598255190  Port Authority of Kribi, N7, Boussibelika, Kribi I, Communauté urbaine de Kribi, Océan, South, Cameroon
+## cm Minim-Martap: 3
+   7.05064, 12.83635  waterway/river  w1004284230  Mayo Minim, Tignère, Faro-et-Déo, Adamawa, Cameroon
+   6.98344, 12.88035  waterway/stream  w1004284229  Mayo Minim, Tignère, Faro-et-Déo, Adamawa, Cameroon
+   6.95780, 12.87738  waterway/stream  w1033543048  Mayo Minim, Minim, Tibati, Djérem, Adamawa, Cameroon
+HTTP 629 Kribi
+## mr Guelb el Rhein: 2
+   22.87726, -12.32232  natural/peak  n7734442394  Guelb el Gheïn, Tiris Zemmour, Mauritania
+   22.87719, -12.31902  landuse/industrial  w199994874  Guelb El Rhein, Tiris Zemmour, Mauritania
+## mr Guelb Er Rhein: 0
+## mr Zouérat: 1
+   22.74021, -12.46649  place/city  n354872619  Zouérat, Tiris Zemmour, Mauritania
+## mr M'Haoudat: 1
+   22.95521, -12.05573  landuse/quarry  w199364614  M'Haoudat, Tiris Zemmour, Mauritania
+## mr F'Dérick: 2
+   22.67776, -12.71189  landuse/residential  w31678811  Fderîck, Tiris Zemmour, Mauritania
+   18.09346, -15.95938  highway/service  w240819349  F'Derick, Ksar, Nouakchott, القصر, Nouakchott-Ouest Region, Mauritania
+## mr Tasiast: 3
+   20.97343, -15.58883  place/region  n7740511938  Taziazet, Inchiri, Mauritania
+   18.12863, -16.00244  highway/bus_stop  n7190832785  Tasiast Bus Stop, Cheikh Zayed, مركز الإرسال, Nouakchott, تفرغ زينة, Nouakchott-Ouest Region, Mauritania
+   18.42187, -15.92234  tourism/viewpoint  n4235366299  Tasiast تازيازت, Trarza, Mauritania
+## mr Akjoujt: 1
+   19.74358, -14.38552  place/city  n1505634228  Akjoujt, Inchiri, Mauritania
+## mr Guelb Moghrein: 1
+   19.75950, -14.42765  natural/peak  n4490512791  Guelb Moghrein غلب موغرين, Akjoujt, Inchiri, Mauritania
+## mr Port de l'Amitié Nouakchott: 0
+## sn Taïba Ndiaye: 2
+   15.32896, -16.34310  place/village  n3668802724  Taïba Ndiaye, Communauté rurale de Thiolom Fall, Arrondissement de Sagatta Gueth, Département de Kébémer, Loug
+   15.03908, -16.87778  place/village  n3659868317  Taïba Ndiaye, Communauté rurale de Taïba Ndiaye, Arrondissement de Méouane, Département de Tivaouane, Thiès Re
+## sn Industries chimiques du Sénégal: 0
+## sn Mboro: 1
+   15.13598, -16.88122  boundary/administrative  r13055559  Mboro, Département de Tivaouane, Thiès Region, Senegal
+## sn Darou Khoudoss: 5
+   15.10490, -16.86856  boundary/administrative  r13055561  Communauté rurale de Darou Khoudoss, Arrondissement de Méouane, Département de Tivaouane, Thiès Region, Senega
+   14.87999, -15.88515  place/suburb  n3668596781  Darou Khoudoss, Touba, Communauté rurale de Touba Mosquée, Arrondissement de Ndame, Département de Mbacké, Dio
+   13.98522, -15.89119  place/village  n11518801163  Darou Khoudoss, Communauté rurale de Keur Baka, Arrondissement de Koumbal, Département de Kaolack, Kaolack Reg
+   13.85505, -15.74101  place/village  n8936854900  Darou Khoudoss, Communauté rurale de Darou Salam, Arrondissement de Paoskoto, Département de Nioro du Rip, Kao
+   14.40384, -14.57493  place/village  n3746190014  Darou Khoudoss, Communauté rurale de Payar, Arrondissement de Kouthiaba Wolof, Département de Koumpentoum, Tam
+## sn Ndendory: 1
+   15.34511, -13.04759  place/village  n3475283729  Ndendory, Communauté rurale de Ndendory, Arrondissement de Wouro Sidy, Département de Kanel, Matam Region, Sen
+## sn Société Africaine de Raffinage: 0
+## sn Mbao: 2
+   14.74154, -17.32615  boundary/administrative  r12989393  Commune de Mbao, Arrondissement de Thiaroye, Pikine Department, Dakar Region, Senegal
+   14.73941, -17.31779  place/neighbourhood  w539987186  Mbao, Commune de Mbao, Arrondissement de Thiaroye, Pikine Department, Dakar Region, Senegal
+HTTP 629 Sabodala
+## sn Massawa gold: 0
+## sn Mako: 1
+   12.85079, -12.35435  place/town  n3765062010  Mako, Communauté rurale de Tomboroncoto, Arrondissement de Bandafassi, Département de Kédougou, Kédougou Regio
+## sn Petowal: 0
+HTTP 629 Hahotoé
+## tg Kpogamé: 0
+## tg Kpémé: 2
+   6.21036, 1.50228  tourism/guest_house  n637870986  Kpémé, N2, Abaté Kopé, Maritime Region, Togo
+   6.43831, 1.17940  place/village  n9275549271  Bolou Kpeme, Maritime Region, Togo
+## tg Nayéga: 1
+   10.75197, 0.40996  place/village  w879442152  Nayéga, Préfecture de Kpendjal, Savanes Region, Togo
+## ci Société Ivoirienne de Raffinage: 1
+   5.25926, -3.99271  man_made/works  n3510685039  Société Ivoirienne de Raffinage (SIR), Boulevard Hortense Aka Anghui, Cité CIE n°5, Vridi, Port-Bouët, Abia-Ab
+## ci Foungbesso: 1
+   7.94833, -7.67642  place/village  n2789987693  Foungésso, Bafing, Woroba, Ivory Coast
+HTTP 629 Moyango
+## ci Sipilou: 1
+   7.86302, -8.10334  place/village  w291508498  Sipilou, Tonkpi, Montagnes, Ivory Coast
+## ci Mine d'or d'Ity: 1
+   6.85308, -8.11555  landuse/quarry  w481765851  ITY Gold Mine, Ouyatouo, Tonkpi, Montagnes, Ivory Coast
+## ci Yaouré mine: 0
+## ci Mine de Tongon: 1
+   9.95159, -5.70377  aeroway/aerodrome  w486669310  Tongon Gold Mine, Tchologo, Tongon Gold Mine, Tchologo, Savanes, Ivory Coast
+## ci Lauzoua: 1
+   5.20327, -5.31013  place/village  n2929730470  Lauzoua, Lôh-Djiboua, Gôh-Djiboua, Ivory Coast
+## ci Port de San-Pédro: 2
+   4.74228, -6.62083  office/government  n5251565624  Direction Générale du Port Autonome de San Pedro, Route du Port, San-Pédro, Bas-Sassandra, Ivory Coast
+   4.75539, -6.59951  tourism/viewpoint  n1261298756  Embouchure du San Pédro, Route du Port, Port Autonome de San Pédro, San-Pédro, Bas-Sassandra, Ivory Coast
+## ci Fronan: 1
+   8.21149, -5.13029  place/town  n2963213117  Fronan, Hambol, Vallée du Bandama, Ivory Coast
+## tz Ngaka: 1
+   -2.55652, 33.04900  man_made/works  n9425267752  Sengerema Ngaka Milling Machine, 1, T8, Kisesa, Kisesa 'A', Magu, Mwanza Region, Lake Zone, Tanzania
+## tz Mbinga: 2
+   -10.70489, 34.95571  boundary/administrative  r1600850  Mbinga, Ruvuma Region, Southern Highlands Zone, Tanzania
+   -10.94980, 34.99674  place/town  n258514275  Mbinga, Mbinga Town, Ruvuma Region, Southern Highlands Zone, Tanzania
+## tz Kitai: 1
+   -10.71384, 35.19315  place/village  n2491225975  Kitai, Mbinga, Ruvuma Region, Southern Highlands Zone, Tanzania
+## tz Mtwara port: 2
+   -10.26985, 40.19740  landuse/industrial  w343337218  Mitwara Port, Mtwara, Vigaeni Ward, Mtwara Municipal, Mtwara Region, Coastal Zone, Tanzania
+   -10.27093, 40.20300  landuse/construction  w1589676427  Mitwara Port Expansion Area, Mtwara, Vigaeni Ward, Mtwara Municipal, Mtwara Region, Coastal Zone, Tanzania
+## tz Geita Gold Mine: 2
+   -2.82162, 32.26742  landuse/quarry  w368462870  Geita Gold Mine, Geita, Lake Zone, Tanzania
+   -2.86632, 32.18586  amenity/health_center  n4114948268  Geita Gold Mine, R169, Nyakabale, Geita Town, Geita, Lake Zone, Tanzania
+## tz North Mara Gold Mine: 2
+   -1.42744, 34.55490  landuse/quarry  w361510239  North Mara Gold Mine, Tarime, Mara Region, Lake Zone, Tanzania
+   -1.47487, 34.51736  landuse/quarry  w1354911982  North Mara Gold Mine, Nyangoto, Tarime, Mara Region, Lake Zone, Tanzania
+## tz Bulyanhulu: 3
+   -3.22803, 32.48859  landuse/industrial  w1354593765  Bulyanhulu Mine, Msalala, Shinyanga Region, Lake Zone, Tanzania
+   -3.25561, 32.44761  amenity/school  w413389899  BULYANHULU SECONDARY SCHOOL, R343, Kakola, Msalala, Shinyanga Region, Lake Zone, Tanzania
+   -3.25555, 32.44766  amenity/school  n4147234020  BULYANHULU SECONDARY SCHOOL, R343, Kakola, Msalala, Shinyanga Region, Lake Zone, Tanzania
+## tz Lindi Jumbo: 0
+## tz Chongoleani: 2
+   -5.00339, 39.13418  place/village  n7552521984  Chongoleani, Tanga, Manza Ward, Tanga Region, Northern Zone, Tanzania
+   -5.01109, 39.08885  place/region  n9415351750  Chongoleani Ward, Tanga, Manza Ward, Tanga Region, Northern Zone, Tanzania
+## zm Sentinel mine Kalumbila: 1
+   -12.28047, 25.29847  landuse/industrial  w1112360676  Sentinel Mine Gensets, Kalumbila District, North-Western Province, Zambia
+## zm Kalumbila: 2
+   -12.22295, 25.41070  place/town  w855404604  Kalumbila, Kalumbila District, North-Western Province, Zambia
+   -12.36241, 25.67385  boundary/administrative  r13634830  Kalumbila District, North-Western Province, Zambia
+## zm Lumwana mine: 1
+   -12.24387, 25.86425  landuse/industrial  w224733664  Lumwana Mine, Kalumbila District, North-Western Province, Zambia
+## zm Konkola mine: 1
+   -12.29632, 27.76854  landuse/industrial  r16914069  Lubambe Copper Mine Ltd, Konkola, Chililabombwe District, Copperbelt Province, Zambia
+## zm Chililabombwe: 1
+   -12.36812, 27.83573  place/town  n1166695047  Chililabombwe, Chililabombwe District, Copperbelt Province, Zambia
+## zm Nchanga: 3
+   -12.50954, 27.86699  landuse/industrial  w31302095  Nchanga Mines, Chingola District, Copperbelt Province, Zambia
+   -12.61529, 27.88567  landuse/landfill  r14663526  Nchanga Tailings Facility, Chingola District, Copperbelt Province, Zambia
+   -12.53461, 27.87248  leisure/golf_course  r9822835  Nchanga Golf Club, Oppenheimer Drive, Chingola, Chingola District, Copperbelt Province, Zambia
+## zm Mufulira mine: 0
+## zm Chambishi Copper Smelter: 0
+## zm Nkana refinery: 0
+## zm Indeni: 0
+## sy Khunayfis: 3
+   34.22919, 37.79404  place/village  n3689755940  khunayfis, Tadmur Subdistrict, Tadmur District, Homs Governorate, Syria
+   34.22841, 37.79394  landuse/residential  w364951321  Khunayfis, khunayfis, Tadmur Subdistrict, Tadmur District, Homs Governorate, Syria
+   33.33339, 37.15330  natural/volcano  n573530048  Al Khunayfis, Ad-Dumayr Subdistrict, Duma District, Rif Dimashq Governorate, Syria
+HTTP 629 Sharqiya phosphate
+## sy Palmyra: 2
+   34.55266, 38.25926  tourism/attraction  w91460784  Palmyra, M 20, Ḩayy al Ghūţah, Tadmur, Tadmur Subdistrict, Tadmur District, Homs Governorate, Syria
+   34.55602, 38.28097  place/city  n573543011  Tadmur, Tadmur Subdistrict, Tadmur District, Homs Governorate, Syria
+## sy Tartus port: 1
+   34.91278, 35.87979  landuse/industrial  w160479740  Tartus Port, Nuri al Qarnayn, Tartus Subdistrict, Tartus District, Tartus Governorate, Syria
+## sy Latakia port: 1
+   35.52274, 35.77042  landuse/industrial  w722818042  Port of Latakia, Lattakia Subdistrict, Lattakia District, Latakia Governorate, Syria
+## sy Baniyas refinery: 1
+   35.21971, 35.96775  landuse/industrial  w255681448  Baniyas Refinery, Deir al-Bishel, Banyas Subdistrict, Banyas District, Tartus Governorate, Syria
+## sy Homs refinery: 1
+   34.71774, 36.63810  landuse/industrial  w150311838  Homs Refinery, Az-Zarzuriye, Khirbat Tin Nur Subdistrict, Homs District, Homs Governorate, Syria
+## sy Al-Omar oil field: 0
+## sy Rmelan: 1
+   37.00770, 41.94494  leisure/stadium  w1368060548  ملعب رميلان, Road Co., Al Rumailan, Al-Malikiya Subdistrict, Al-Malikiya District, Al-Hasaka Governorate, Syri
+## nz Tiwai Point Aluminium Smelter: 1
+   -46.58801, 168.38443  landuse/industrial  w217051723  Tiwai Point Aluminium Smelter, Bluff, Invercargill City, Southland, New Zealand
+## nz Taharoa ironsand: 0
+## nz Waikato North Head: 1
+   -37.35539, 174.72019  landuse/quarry  w983071495  NZ Steel Waikato North Head Mine, Waikato District, Waikato, New Zealand
+## nz Glenbrook Steel Mill: 2
+   -37.20797, 174.72968  man_made/works  w75966009  Glenbrook Steel Mill, Mission Bush Road, Waiuku, Franklin, Auckland, 2123, New Zealand
+   -37.20627, 174.73328  railway/yard  n12250586771  Glenbrook Steel Mill, Whitham Road, Franklin, Auckland, New Zealand
+## nz Stockton Mine: 1
+   -41.67687, 171.87605  landuse/quarry  r14130874  Stockton Mine, Granity, Buller District, West Coast, New Zealand
+## nz Macraes gold mine: 1
+   -45.37367, 170.46336  landuse/quarry  r14183934  Macraes Gold Mine, Waitaki District, Otago, New Zealand
+## nz Lyttelton port: 1
+   -43.60654, 172.73499  landuse/industrial  w162162709  Lyttelton Port, Lyttelton, Banks Peninsula Community, Christchurch City, Canterbury, New Zealand
+## nz Port of Bluff: 1
+   -46.41916, 168.33711  information/board  n12959205220  Port of Invercargill, Invercargill Bluff Trail, Appleby, Invercargill City, Southland, 9812, New Zealand
+## nz Marsden Point: 2
+   -35.84031, 174.50117  natural/cape  n1909755191  Marsden Point, Whangārei District, Northland, 0118, New Zealand
+   -35.84318, 174.48682  place/hamlet  n7768276161  Marsden Point, Ruakākā, Whangārei District, Northland, 0118, New Zealand
+## nz Port Taranaki: 2
+   -39.05609, 174.02978  landuse/industrial  r16117166  Port Taranaki, Moturoa, New Plymouth, New Plymouth District, Taranaki, New Zealand
+   -39.05548, 174.03948  natural/bay  r16117164  Port Taranaki, Moturoa, New Plymouth, Taranaki, New Zealand
+HTTP 629 Aughinish Alumina
+HTTP 629 Tara Mine Navan
+## zw Arcadia lithium mine: 1
+   -17.77149, 31.42434  landuse/industrial  w1546618566  Arcadia Lithium Mine, Goromonzi, Mashonaland East Province, Zimbabwe
+## zw Arcturus: 1
+   -17.78308, 31.31615  place/town  n4226449007  Arcturus, Goromonzi, Mashonaland East Province, Zimbabwe
+## zw Goromonzi: 2
+   -17.81827, 31.37236  boundary/administrative  r5581943  Goromonzi, Mashonaland East Province, Zimbabwe
+   -17.85543, 31.37609  place/town  n4226449008  Goromonzi, Mashonaland East Province, Zimbabwe
+HTTP 629 Mimosa Platinum | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000043-CHI 1798658814 3173764269</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## zw Zvishavane: 1
+   -20.31591, 30.05269  place/town  n309376734  Zvishavane, Zvishawane, Midlands Province, Zimbabwe
+## zw Zimasco: 0
+## zw Kwekwe: 2
+   -18.92844, 29.81400  place/city  n252622793  Kwekwe, Midlands Province, Zimbabwe
+   -18.79424, 29.57334  boundary/administrative  r5554781  Kwekwe, Midlands Province, Zimbabwe
+HTTP 629 Mvuma | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100171-CHI 1798658890 3467166677</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Chivhu | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100061-CHI 1798658950 2645010476</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Baeza | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100116-CHI 1798659048 4035327995</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ec Santo Domingo de los Colorados: 4
+   -2.91040, -78.98459  highway/residential  w144175332  Santo Domingo de los Colorados, Casa para todos, Monay, Cuenca, Azuay, 010210, Ecuador
+   -3.98057, -79.20333  highway/residential  w38937954  Santo Domingo de los Colorados, Nueva Granada, París, Loja, 110107, Ecuador
+   -3.98565, -79.20333  highway/residential  w761532422  Santo Domingo de los Colorados, París, Loja, 110105, Ecuador
+   -3.98440, -79.20333  highway/residential  w32694957  Santo Domingo de los Colorados, París, Loja, 110107, Ecuador
+HTTP 629 Quinindé | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100104-CHI 1798659113 3580527460</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ec Balao Esmeraldas: 2
+   0.98284, -79.67675  place/hamlet  n249597797  Puerto Balao, Esmeraldas, 080107, Ecuador
+   0.96502, -79.66035  highway/residential  w376593938  Rio Balao, Esmeraldas, 080105, Ecuador
+## ec La Joya de los Sachas: 4
+   -2.07257, -79.93709  highway/tertiary  w266849316  La Joya De Los Sachas, Terminal Terrestre Municipal Pascuales, Pascuales, Parroquia Pascuales, Guayaquil, Guay
+   -2.07182, -79.93122  highway/tertiary  w266849319  La Joya De Los Sachas, PAQUISHA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+   -2.07130, -79.92492  highway/tertiary  w45982898  La Joya De Los Sachas, VILCABAMBA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+   -2.07214, -79.93408  highway/tertiary  w817237058  La Joya De Los Sachas, PIE DE LUCHA, Pascuales, Parroquia Pascuales, Guayaquil, Guayas, 090702, Ecuador
+## zw Mvuma: 1
+   -19.28190, 30.53104  place/town  n925374110  Mvuma, Chirumhanzu, Midlands Province, Zimbabwe
+## zw Chivhu: 1
+   -19.01870, 30.89695  place/town  n305575296  Chivhu, Chikomba, Mashonaland East Province, Zimbabwe
+## zw Dinson: 1
+   -18.87300, 30.59637  landuse/quarry  w1272193617  Dinson Iron Ore Mine, Chikomba, Mashonaland East Province, Zimbabwe
+## zw Afrochine: 1
+   -18.05691, 30.38003  landuse/industrial  w499514744  Afrochine Smelting Complex, Chegutu, Mashonaland West Province, Zimbabwe
+## zw Selous Metallurgical Complex: 1
+   -18.03282, 30.43337  landuse/industrial  w216781459  Selous Metallurgical Complex, Chegutu, Mashonaland West Province, Zimbabwe
+## - Népoui, Nouvelle-Calédonie: 1
+   -21.32740, 164.99684  place/village  n534613027  Nepoui, Poya, North Province, New Caledonia, France
+## - Usine de Prony, Nouvelle-Calédonie: 0
+## - Vale Nouvelle-Calédonie: 6
+   -22.31384, 166.90318  place/hamlet  n989684109  Base Vie de VALE, Mont Dore, South Province, New Caledonia, France
+   -22.27240, 166.91376  place/hamlet  n989447287  Pépinière Vale, Yaté, South Province, New Caledonia, 98834, France
+   -22.33616, 166.91247  place/locality  n989697762  Usine Vale NC, Usine de GORO NICKEL, Le Grand Sud, Mont Dore, South Province, New Caledonia, France
+   -22.35197, 166.89105  place/locality  n989697767  Port de Prony/Vale, South Province, New Caledonia, France
+   -22.31406, 166.90361  amenity/restaurant  w633183614  Cantine Vale, Goro Mines, Le Grand Sud, Mont Dore, South Province, New Caledonia, France
+   -22.33320, 166.91840  building/office  w784679460  VALE 2, Goro Mines, Le Grand Sud, Mont Dore, South Province, New Caledonia, France
+## - Port de Prony, Nouvelle-Calédonie: 1
+   -22.35197, 166.89105  place/locality  n989697767  Port de Prony/Vale, South Province, New Caledonia, France
+## - Grand Quai, Nouméa: 0
+HTTP 629 Refinaria de Cabinda | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100050-CHI 1798659228 2523259307</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ao Porto do Caio: 0
+## ao Cabinda: 2
+   -5.05640, 12.32117  boundary/administrative  r422607  Cabinda Province, Angola
+   -5.55764, 12.19195  place/city  n279009752  Cabinda, Cabinda Province, Angola
+## cm Kribi: 2
+   2.94341, 9.91270  place/city  n331134393  Kribi, Kribi II, Communauté urbaine de Kribi, Océan, South, Cameroon
+   2.86558, 9.89205  boundary/administrative  r3828840  Communauté urbaine de Kribi, Océan, South, Cameroon
+## cm Kribi deep sea port: 0
+## sn Sabodala: 3
+   13.16330, -12.11285  place/village  n2332998219  Sabodala, Communauté rurale de Sabodala, Arrondissement de Sabodala, Département de Saraya, Kédougou Region, S
+   13.15921, -12.12889  place/village  n11968828380  Medina Sabodala, Communauté rurale de Sabodala, Arrondissement de Sabodala, Département de Saraya, Kédougou Re
+   13.21662, -12.00669  boundary/administrative  r13008736  Arrondissement de Sabodala, Département de Saraya, Kédougou Region, Senegal
+## sn Tobène: 3
+   14.13930, -15.38708  place/village  n3744591048  Tobène, Communauté rurale de Sagna, Arrondissement de Sagna, Département de Malem Hodar, Kaffrine Region, Sene
+   14.27168, -16.25855  place/village  n3329034555  Tobène, Communauté rurale de Thiomby, Arrondissement de Sibassor, Département de Kaolack, Kaolack Region, 2380
+   15.03315, -16.78947  place/village  n3670841105  Tobène, Communauté rurale de Pire Goureye, Arrondissement de Pambal, Département de Tivaouane, Thiès Region, S
+## sn SAR raffinerie Mbao: 0
+## tg Hahotoé: 3
+   6.36617, 1.41363  place/village  n637892997  Hahotoé, Maritime Region, Togo
+   6.36263, 1.41574  landuse/residential  w463836051  Hahotoe, Hahotoé, Maritime Region, Togo
+   6.36263, 1.41574  landuse/residential  r16126871  Hahotoe, Hahotoé, Maritime Region, Togo
+HTTP 629 Vogan | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100117-CHI 1798659328 2646891629</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ci Moyango: 1
+   7.95815, -7.50374  place/village  n3520068353  Moyango, Tonkpi, Montagnes, Ivory Coast
+## ci Biankouma: 1
+   7.73835, -7.61280  place/town  n2730750565  Biankouma, Tonkpi, Montagnes, Ivory Coast
+## sy Al Sharqiya mine Palmyra: 0
+## sy Khnaifis: 0
+## ie Aughinish Alumina: 1
+   52.63287, -9.05772  place/house  w374415638  RUSAL Aughinish Alumina, Main Site Road, RUSAL Aughinish Alumina, Aughinish ED, The Municipal District of Adar
+HTTP 629 Tara Mine Navan | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000090-CHI 1798659413 2083650609</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ie Navan: 4
+   53.65309, -6.68404  place/town  r14574390  Navan, The Municipal District of Navan, County Meath, Leinster, Ireland
+   54.03174, -6.38052  boundary/administrative  r5233569  Navan, Ballymascanlan ED, The Municipal District of Dundalk, County Louth, Leinster, Ireland
+   53.68633, -6.62631  boundary/poor_law_union  r7738902  Navan Poor Law Union, County Meath, Leinster, Ireland
+   53.64469, -6.70621  boundary/civil_parish  r5011599  Navan, The Municipal District of Navan, County Meath, Leinster, Ireland
+## bo Vinto Oruro: 6
+   -17.96483, -67.14272  natural/peak  n5696844633  Cerro Apacheta Vinto, Municipio Oruro, Provincia Cercado, Oruro, Bolivia
+   -19.09535, -68.51054  natural/peak  n12646012322  Cerro Salli Vinto, Municipio Sabaya, Provincia Sabaya, Oruro, Bolivia
+   -18.49308, -66.97777  place/village  n3144524678  Copa Vinto, Municipio Poopó, Provincia Poopó, Oruro, Bolivia
+   -19.28281, -67.06357  place/village  n4333310738  Bengal Vinto, Municipio Aullagas, Ladislao Cabrera, Oruro, Bolivia
+   -17.98807, -66.99344  place/hamlet  n13276706499  Comunidad Vinto, Municipio Soracachi, Provincia Cercado, Oruro, Bolivia
+   -18.97096, -66.80143  place/hamlet  n3146245236  Laca Vinto, Municipio Santiago de Huari, Provincia Sebastián Pagador, Oruro, Bolivia
+## bo Metalúrgica Vinto: 1
+   -17.97826, -67.03735  man_made/works  w96602574  Empresa Metalúrgica Vinto, Camino Cruce Vinto-Cala Cala, Oruro, Municipio Oruro, Provincia Cercado, Oruro, 612
+HTTP 629 Antequera | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100051-CHI 1798659489 4130701217</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## bo Totoral Oruro: 2
+   -18.49596, -66.87393  place/village  n1546225066  Totoral, Municipio Pazña, Provincia Poopó, Oruro, Bolivia
+   -18.49420, -66.87209  landuse/residential  w141302233  Totoral, Municipio Pazña, Provincia Poopó, Oruro, Bolivia
+HTTP 629 Caigua | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000031-CHI 1798659554 4087289099</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Incahuasi | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100079-CHI 1798659614 2657963289</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ec Baeza: 1
+   -0.46340, -77.88992  boundary/administrative  r3726022  Baeza, Quijos, Napo, 150750, Ecuador
+## ec Quinindé: 2
+   0.31918, -79.49722  boundary/administrative  r113240  Quinindé, Esmeraldas, Ecuador
+   0.32872, -79.47264  boundary/administrative  r288647  Quininde, Quinindé, Esmeraldas, 080450, Ecuador
+## ao Refinaria de Cabinda: 1
+   -5.39181, 12.21019  landuse/industrial  w352835608  Malongo refinery, Cabinda Province, Angola
+## tg Vogan: 1
+   6.33496, 1.52971  place/town  n637871771  Vogan, Maritime Region, Togo
+## ie Tara Mine Navan: 0
+## bo Antequera: 4
+   -18.47857, -66.84097  place/village  n1546224933  Antequera, Municipio Antequera (Bolivar), Provincia Poopó, Oruro, Bolivia
+   -18.47855, -66.84365  landuse/residential  w141048637  Antequera, Campamento Bolivar, Municipio Antequera (Bolivar), Provincia Poopó, Oruro, Bolivia
+   -16.52338, -68.20238  amenity/dentist  n4379740028  Antequera, Avenida Bolivia, Jardín, Distrito 3, El Alto, Provincia Pedro Domingo Murillo, La Paz, Bolivia
+   -18.53601, -66.75947  boundary/administrative  r4495077  Municipio Antequera (Bolivar), Provincia Poopó, Oruro, Bolivia
+## bo Caigua: 3
+   -21.16464, -63.42186  place/village  n5063491091  Caigua, Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+   -21.16761, -63.40183  waterway/stream  w320519263  Caigua, Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+   -21.16282, -63.42101  landuse/residential  w672924374  Caigua, Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+## bo Incahuasi: 6
+   -20.24312, -67.62556  natural/peak  n2539215764  Incahuasi, Municipio Colcha K, Provincia Nor Lípez, Potosí, Bolivia
+   -20.78158, -64.86863  place/village  n1809706261  Incahuasi, Municipio Incahuasi, Provincia Nor Cinti, Chuquisaca, Bolivia
+   -19.38862, -65.81722  place/hamlet  n5168261887  Incahuasi, Municipio Potosí, Provincia Tomás Frías, Potosí, Bolivia
+   -19.38860, -65.81714  landuse/residential  w186808410  Incahuasi, Municipio Potosí, Provincia Tomás Frías, Potosí, Bolivia
+   -20.77879, -64.86640  landuse/residential  w317826778  Incahuasi, Municipio Incahuasi, Provincia Nor Cinti, Chuquisaca, Bolivia
+   -20.61479, -64.60925  boundary/administrative  r4509377  Municipio Incahuasi, Provincia Nor Cinti, Chuquisaca, Bolivia
+## bo Caraparí: 6
+   -21.82808, -63.74371  place/village  w419483494  Carapari, Municipio Caraparí, Gran Chaco, Tarija, Bolivia
+   -21.68900, -65.20577  place/hamlet  w912542896  Carapari, Municipio Yunchará, Provincia de José María Avilés, Tarija, Bolivia
+   -18.62058, -65.17573  place/hamlet  w410293453  Carapari, Municipio Sucre, Provincia Oropeza, Chuquisaca, Bolivia
+   -20.94005, -64.68838  place/hamlet  n5204926544  Carapari, Municipio Culpina, Sud Cinti, Chuquisaca, Bolivia
+   -20.94015, -64.68844  landuse/residential  w206064922  Carapari, Municipio Culpina, Sud Cinti, Chuquisaca, Bolivia
+   -21.82869, -63.84682  boundary/administrative  r4509724  Municipio Caraparí, Gran Chaco, Tarija, Bolivia
+## bo Villamontes: 2
+   -21.25890, -63.47226  place/city  n319509344  Villa Montes, Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+   -11.47510, -67.13639  place/isolated_dwelling  n3069109958  Villamontes, Canton Bolivar, Municipio Sena, Provincia de Madre de Dios, Pando, Bolivia
+HTTP 629 Itaú Tarija gas | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100160-CHI 1798659797 2756969836</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## la Vilabouly: 1
+   16.97230, 105.94928  place/town  n2159794474  Vilabouly, Viraboury District, Savannakhet Province, Laos
+## la Xaysomboun: 2
+   18.86317, 103.03448  boundary/administrative  r5831668  Xaisomboun Province, Laos
+   18.89769, 103.09248  boundary/administrative  r5831671  Anouvong District, Xaisomboun Province, Laos
+## la Phu Bia: 1
+   18.90464, 103.09445  tourism/hotel  n2572414113  Phu Bia Hotel, 5, Anouvong District, Xaisomboun Province, Laos
+HTTP 629 Pakxong | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100135-CHI 1798659872 1861917408</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## la Sana Somboun: 0
+HTTP 629 Petrojam Kingston | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000048-CHI 1798659937 2126373377</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## jm Port Kaiser: 1
+   17.86266, -77.60384  landuse/industrial  w178781995  Port Kaiser, Saint Elizabeth, Cornwall County, Jamaica
+## jm Kingston Container Terminal: 0
+## lr Freeport Monrovia: 2
+   6.33984, -10.79614  building/health center  w761849339  Freeport Port Health Office, Trans-West African Coastal Highway, Old Peugeot Garage, Samuel K. Doe Community, 
+   6.33981, -10.79615  amenity/clinic  n7680319841  Freeport Port Health Office, Trans-West African Coastal Highway, Old Peugeot Garage, Samuel K. Doe Community, 
+## lr Kakata: 1
+   6.53233, -10.34881  boundary/administrative  r4001320  Kakata, Margibi County, Liberia
+## lr Fuamah: 1
+   6.96126, -10.27742  boundary/administrative  r4001293  Fuamah, Bong County, Liberia
+## sl Nitti: 1
+   7.77143, -12.39287  place/village  n799076145  Nitti, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+## sl Gbangbama: 6
+   8.24721, -12.33000  place/village  n2384049739  Gbangbama, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+   8.29617, -12.09523  place/village  n2991011604  Gbangbama, Tonkolili District, Northern Province, Sierra Leone, Sierra Leone
+   8.07932, -11.70702  place/hamlet  n3057836310  Gbangbama, Bo, Bo District, Southern Province, Sierra Leone, Sierra Leone
+   7.88411, -12.73613  place/hamlet  n3089333830  Gbangbama, Kagboro Chiefdom, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+   8.39715, -11.52470  place/hamlet  n5249003405  Gbangbama, Kenema District, Eastern Province, Sierra Leone
+   7.96806, -12.53524  place/hamlet  n3086573436  Gbangbama, Bagruwa Chiefdom, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+## mr Nouakchott port: 3
+   17.99240, -15.97568  highway/primary  w237508963  Route du Port طريق الميناء, Nouakchott, الميناء, Nouakchott-Sud Region, Mauritania
+   18.06353, -15.98663  amenity/place_of_worship  w229734026  Port mosque, Rue des Souks شارع الأسواق, الميناء, Nouakchott, الميناء, Nouakchott-Sud Region, Mauritania
+   18.10338, -16.02594  tourism/attraction  n6221531687  ميناء الصيد, Avenue Abdel Nasser شارع عبد الناصر, Nouakchott, تفرغ زينة, Nouakchott-Ouest Region, Mauritania
+## mr Taziast gold mine: 0
+## ec Mirador: 6
+   -3.03528, -77.99250  place/village  n249596791  Mirador, Santiago, Tiwintza, Morona Santiago, Ecuador
+   -0.34877, -78.57431  place/quarter  n1066727788  Mirador, Paquisha, Guamaní, Quito, Quito Canton, Pichincha, 170705, Ecuador
+   -0.37025, -78.56860  place/quarter  n992306926  Mirador, Cutuglagua, Machachi, Pichincha, 170126, Ecuador
+   -1.54968, -79.03134  place/hamlet  n1888363405  Mirador, Guaranda, Bolívar, 020110, Ecuador
+   -1.66781, -79.28690  place/hamlet  n5086438992  Mirador, Telimbela, Chimbo, Bolívar, 020403, Ecuador
+   -0.44413, -78.81729  place/hamlet  n9308912241  Mirador, Manuel Cornejo Astorga (Tandapi), Machachi, Pichincha, Ecuador
+## ec Tundayme: 1
+   -3.57631, -78.49034  place/village  n249600102  Tundayme, El Pangui, Zamora Chinchipe, Ecuador
+HTTP 629 Auca | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000033-CHI 1798660048 2676763358</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## ec Sacha: 3
+   -1.03613, -78.46668  place/hamlet  n5007421844  Sacha, Salcedo, Cotopaxi, Ecuador
+   -0.35251, -76.86545  tourism/camp_site  n7326505887  Sacha, Via Alterna MDC, Pre. Cooperativa Pimampiro, Joya de los Sachas, Orellana, Ecuador
+   -1.00338, -77.42289  place/hamlet  n5713646442  Sumak Sacha, Chonta Punta, Tena, Napo, Ecuador
+## zm Mufulira: 3
+   -12.55122, 28.24088  place/town  n1239696328  Mufulira, Mufulira District, Copperbelt Province, Zambia
+   -12.54681, 28.19101  waterway/canal  w317872407  Mufulira, Mufulira District, Copperbelt Province, Zambia
+   -12.57848, 28.19691  waterway/stream  w317872404  Mufulira, Mufulira District, Copperbelt Province, Zambia
+## zm Nchanga Smelter: 0
+## zm Kitwe: 1
+   -12.82037, 28.21560  place/city  n1164704713  Kitwe, Kitwe District, Copperbelt Province, 1001, Zambia
+## zm Chambishi: 2
+   -12.63464, 28.06648  place/town  n1166695003  Chambishi, Kalulushi District, Copperbelt Province, Zambia
+   -12.63995, 28.06808  landuse/residential  w251071941  Chambishi, Kalulushi District, Copperbelt Province, Zambia
+## zm Ndola: 1
+   -12.96931, 28.63659  place/city  n315260631  Ndola, Ndola District, Copperbelt Province, Zambia
+HTTP 629 Taharoa | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100121-CHI 1798660138 1893493317</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Ruangwa | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000159-CHI 1798660198 1361136404</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## tg Kpémé: 2
+   6.21036, 1.50228  tourism/guest_house  n637870986  Kpémé, N2, Abaté Kopé, Maritime Region, Togo
+   6.43831, 1.17940  place/village  n9275549271  Bolou Kpeme, Maritime Region, Togo
+## tg Wharf Kpémé: 0
+## tg SNPT Kpémé: 0
+## tg STSL Lomé: 0
+## tg COMPEL Lomé: 0
+## tg Zone industrielle Lomé: 3
+   6.14398, 1.28486  landuse/industrial  w445479852  Port autonome de Lomé, Harbour Area, 3rd District, Lomé, Maritime Region, Togo
+   6.13743, 1.27632  landuse/industrial  w696787047  Lomé Container Terminal, Harbour Area, 3rd District, Lomé, Maritime Region, Togo
+   6.15870, 1.30268  landuse/industrial  w838378947  Lome ContourGlobal Power Plant, Harbour Area, 3rd District, Lomé, Maritime Region, Togo
+## ci Yaouré: 3
+   6.94270, -5.58401  place/village  n2972418428  Zégata -Yaouré, Marahoué, Sassandra-Marahoué, Ivory Coast
+   6.83571, -5.24396  amenity/community_centre  w1144510329  Centre Culturel Yaouré, Rue du Lycée Scientifique, Yamoussoukro, Lolobo, Yamoussoukro, Ivory Coast
+   7.04148, -5.50501  office/company  n7140652685  Perseus Mining Yaouré, Marahoué, Sassandra-Marahoué, Ivory Coast
+## ci Angovia: 1
+   7.03410, -5.53804  place/village  n2969718813  Angovia, Marahoué, Sassandra-Marahoué, Ivory Coast
+## ci Mine de Yaouré: 0
+## - Baleine FPSO: 0
+## nz Taharoa: 3
+   -38.15153, 174.73550  place/village  n1568818712  Taharoa, Waitomo District, Waikato, New Zealand
+   -35.80636, 173.64759  water/lake  w31846972  Lake Taharoa, Kaipara District, Northland, New Zealand
+   -38.16589, 174.73723  natural/water  w8034896  Lake Tahāroa, Taharoa, Waitomo District, Waikato, New Zealand
+## nz Taharoa Ironsands: 1
+   -38.16018, 174.71604  landuse/quarry  r13262844  Taharoa Ironsands, Taharoa, Waitomo District, Waikato, New Zealand
+## tz Ruangwa: 1
+   -10.06746, 38.92742  boundary/administrative  r13015698  Ruangwa, Lindi Region, Coastal Zone, Tanzania
+## tz Songea: 2
+   -10.67873, 35.64836  place/city  n258160432  Songea, Songea Municipal, Ruvuma Region, Southern Highlands Zone, Tanzania
+   -10.91608, 35.53295  boundary/administrative  r1600762  Songea, Ruvuma Region, Southern Highlands Zone, Tanzania
+## jm Petrojam: 1
+   18.46100, -77.93053  landuse/industrial  w307771782  PetroJam, Montego Bay, Saint James, Cornwall County, Jamaica
+## jm Marcus Garvey Drive: 5
+   17.97480, -76.81211  highway/trunk  w271766991  Marcus Garvey Drive, Kingston, Surrey County, Jamaica
+   17.97910, -76.81708  highway/trunk  w525956092  Marcus Garvey Drive, Richmond Park, Saint Andrew, Surrey County, Jamaica
+   17.96966, -76.80595  highway/trunk  w524685897  Marcus Garvey Drive, Tivoli Gardens, Kingston, Surrey County, Jamaica
+   17.99421, -76.82858  highway/trunk  w676099396  Marcus Garvey Drive, Three Miles, Richmond Park, Saint Andrew, Surrey County, Jamaica
+   17.99756, -76.82561  highway/primary  w675276047  Marcus Garvey Drive, Three Miles, Richmond Park, Saint Andrew, Surrey County, Jamaica
+## la Pakxong: 3
+   15.07451, 106.44560  boundary/administrative  r5831747  Paksong District, Champasak Province, Laos
+   16.23583, 105.20173  place/town  n2385107448  Pakxong, Songkhone District, Savannakhet Province, Laos
+   15.17991, 106.22798  place/town  n747847031  Paksong, Paksong District, Champasak Province, Laos
+## ec Auca: 6
+   -0.74856, -76.87861  landuse/industrial  w228660097  Campamento Auca 51 Cuerpo de Ingenieros del Ejército, Saa Rentza, Dayuma, Francisco de Orellana, Orellana, Ecu
+   -0.75962, -76.88152  landuse/industrial  w684575664  Auca 142, Saa Rentza, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   -0.62906, -76.88654  landuse/industrial  w1597373601  CPF - AUCA CENTRO, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   -0.80937, -76.88653  landuse/industrial  w228660072  Auca Sur 10. 11. 12. 13, Rumipamba, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   -0.70526, -76.87837  landuse/industrial  w228660070  Auca PAD 35, Dayuma, Francisco de Orellana, Orellana, Ecuador
+   -0.72548, -76.87994  landuse/industrial  w228660089  Auca 28. 98D. 99D. 169D, Tiputini, Dayuma, Francisco de Orellana, Orellana, Ecuador
+## bo Itaú: 6
+   -21.70154, -63.88287  place/village  w523741905  Itau, Municipio Caraparí, Gran Chaco, Tarija, Bolivia
+   -21.91001, -63.90296  waterway/river  w128601227  Itaú River, Municipio Caraparí, Gran Chaco, Tarija, Bolivia
+   -21.69339, -63.90014  waterway/river  w523747945  Itaú River, Itau, Municipio Caraparí, Gran Chaco, Tarija, Bolivia
+   -20.27726, -63.76320  place/hamlet  n5205060465  Itau, Municipio Villa Vaca Guzman, Provincia Luis Calvo, Chuquisaca, Bolivia
+   -20.34026, -63.78141  waterway/river  w177964761  Rio Itau, Municipio Villa Vaca Guzman, Provincia Luis Calvo, Chuquisaca, Bolivia
+   -20.20888, -63.76368  waterway/river  w1366152826  Rio Pirarenda, Municipio Villa Vaca Guzman, Provincia Luis Calvo, Chuquisaca, Bolivia
+## gq Punta Europa: 1
+   3.77709, 8.71058  natural/cape  n366513501  Punta Europa, Malabo, Distrito de Malabo, Bioko Norte, Región Insular, Equatorial Guinea
+## gq Malabo: 1
+   3.74188, 8.77407  place/city  n292521364  Malabo, Distrito de Malabo, Bioko Norte, Región Insular, Equatorial Guinea
+## gq Bata: 2
+   2.00641, 9.90877  boundary/administrative  r12718967  Bata, Litoral, Región Continental, Equatorial Guinea
+   1.86919, 9.77201  boundary/administrative  r12719581  Bata, Litoral, Región Continental, Equatorial Guinea
+HTTP 629 Luba | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100175-CHI 1798660459 2678355799</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Port Loko | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100135-CHI 1798660774 1874184211</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## sl Marampa Mines: 0
+## sl Gondama: 6
+   7.86568, -11.70837  place/village  n2089687982  Gondama, Bo District, Southern Province, Sierra Leone, Sierra Leone
+   7.74171, -12.31250  place/village  n1998243597  Gondama, Bonthe District, Southern Province, Sierra Leone, Sierra Leone
+   8.11052, -12.41192  place/village  n2348776614  Gondama, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+   7.83361, -11.06238  place/hamlet  n3028802854  Gondama, Kenema, Kenema District, Eastern Province, Sierra Leone
+   7.39654, -12.04294  place/hamlet  n2080066275  Gondama, Gbehan, Yawbeko Chiefdom, Bonthe District, Southern Province, Sierra Leone, Sierra Leone
+   7.84717, -12.26693  place/hamlet  n3087870052  Gondama, Mosenesie, Moyamba District, Southern Province, Sierra Leone, Sierra Leone
+HTTP 629 Pepel Port | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100172-CHI 1798660839 2061288808</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## la Nongbok: 1
+   17.05083, 104.79883  boundary/administrative  r5831735  Nong Bok District, Khammouane, Laos
+## la Khammouane potash: 0
+## td Doba: 6
+   8.65920, 16.85385  place/village  w698693523  Doba دوبا, Logone Oriental, Chad
+   8.46508, 17.82438  place/village  n5685120039  Doba, Mandoul, Chad
+   8.91815, 18.46949  place/village  n5765361419  Doba, Moyen-Chari, Chad
+   8.44230, 15.33730  place/hamlet  n7719725275  Doba, Logone Occidental, Chad
+   8.29643, 17.54232  place/village  n5685109883  Daba, Mandoul, Chad
+   9.26402, 17.63683  place/village  n5685114308  Dobo 1, Mandoul, Chad
+## td Sédigui: 3
+   14.37620, 14.30277  place/village  n4479778134  Sédigui 1, Kanem, Chad
+   14.35097, 14.29397  place/hamlet  n4479778135  Sédigui 2, Kanem, Chad
+   14.32798, 14.32685  landuse/industrial  w199270213  Gisement pétrolier de Sédigui, Sidigui 1, Kanem, Chad
+## td Mangara: 3
+   8.27852, 17.76000  place/village  n3403870890  Mangara, Mandoul, Chad
+   9.00302, 18.07350  place/village  n2088644796  Mangara, Moyen-Chari, Chad
+   19.18333, 18.10000  natural/peak  n7721878088  Mangara Dao, Tibesti, Chad
+## td Badila: 1
+   8.35700, 16.29078  place/village  n5664154586  Bariba, Logone Oriental, Chad
+## cm Kribi terminal Komé: 0
+## zw Kwekwe Zimasco: 0
+## zw Gweru: 3
+   -19.46163, 29.82060  place/city  n253192754  Gweru, Midlands Province, Zimbabwe
+   -19.54160, 29.62079  boundary/administrative  r5554780  Gweru, Midlands Province, Zimbabwe
+   -18.96042, 29.27902  waterway/river  r15066843  Gweru, Midlands Province, Zimbabwe
+HTTP 629 Mutorashanga | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-klot8100023-CHI 1798660925 3672526119</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Yacuiba | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000092-CHI 1798660985 2724729133</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## cm Dompta: 1
+   7.25887, 15.11162  place/town  n3037426513  Dompta, Touboro, Mayo-Rey, North, Cameroon
+HTTP 629 Bélabo | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000151-CHI 1798661085 1932161752</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+HTTP 629 Batchenga | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000155-CHI 1798661145 1120412613</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## cm Belabo: 1
+   4.92030, 13.29097  boundary/administrative  r3818690  Bélabo, Lom-et-Djérem, East, Cameroon
+## cm Batchenga: 1
+   4.28668, 11.65434  boundary/administrative  r3823028  Batchenga, Lekié, Centre, Cameroon
+## cm Nanga-Eboko: 1
+   4.66659, 12.37308  boundary/administrative  r3822286  Nanga-Eboko, Haute-Sanaga, Centre, Cameroon
+HTTP 629 Bénoye | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000154-CHI 1798661426 3711556681</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## td Mbaikoro: 4
+   9.01078, 16.35028  place/village  n5702284163  Mbaikoro, Logone Occidental, Chad
+   8.53211, 16.24149  place/town  n5664087523  Mbaïkoro, Logone Oriental, Chad
+   9.02785, 16.15345  place/village  n5702282858  Mbaïkoro, Logone Occidental, Chad
+   9.01507, 17.96857  place/village  n5685114833  Mbaïkoro, Mandoul, Chad
+## la Dak Cheung: 1
+   15.38686, 107.30964  boundary/administrative  r5831685  Dak Cheung District, Sekong Province, Laos
+## la Xam Neua: 2
+   20.41515, 104.04736  place/town  n297964174  Xam Neua, Xam Neua District, Houaphanh, 07000, Laos
+   20.37074, 103.82916  boundary/administrative  r5831802  Xam Neua District, Houaphanh, 07000, Laos
+## la Ban Houayxai: 1
+   16.70669, 105.94021  place/village  n3737832835  Ban Houayxai, Phine District, Savannakhet Province, Laos
+## la Vilabouly: 1
+   16.97230, 105.94928  place/town  n2159794474  Vilabouly, Viraboury District, Savannakhet Province, Laos
+## sl Port Loko: 2
+   8.76438, -12.78196  boundary/administrative  r2541143  Port Loko District, North West Province, Sierra Leone, Sierra Leone
+   8.76467, -12.78542  place/town  n1848318165  Port Loko, Maforki Chiefdom, Port Loko District, North West Province, Sierra Leone, Sierra Leone
+## zw Mutorashanga: 1
+   -17.14052, 30.67973  place/village  n8004674346  Mutorashanga, Zvimba, Mashonaland West Province, Zimbabwe
+## bo Yacuiba: 2
+   -22.01368, -63.67811  place/city  n5059605309  Yacuiba, Municipio Yacuíba, Gran Chaco, Tarija, Bolivia
+   -21.78660, -63.28266  boundary/administrative  r4509732  Municipio Yacuíba, Gran Chaco, Tarija, Bolivia
+## bo Río Grande gas: 0
+## bo Puerto Suárez: 1
+   -18.96318, -57.79746  boundary/administrative  r4511328  Puerto Suárez, Germán Busch, Santa Cruz, Bolivia
+## ie Tara Mines: 2
+   53.65550, -6.71616  landuse/industrial  r4669903  Tara Mines, Navan Rural ED, The Municipal District of Navan, County Meath, Leinster, Ireland
+   53.65474, -6.71390  railway/yard  n10711368104  Tara Mines, Tara Mines Road, Navan Rural ED, The Municipal District of Navan, County Meath, Leinster, Ireland
+## ie Whitegate refinery: 1
+   51.81893, -8.24661  landuse/industrial  r3544536  Whitegate Oil Refinery, Corkbeg ED, The Municipal District of East Cork, County Cork, Munster, Ireland
+## lr Freeport of Monrovia: 0
+## er Debarwa: 1
+   15.08999, 38.83412  place/town  n4303551374  Debarwa, Debub Region, Eritrea
+## er Emba Derho: 2
+   15.43220, 38.89632  place/town  n2828477178  Emba Derho, Maekel Region, Eritrea
+   15.43052, 38.89770  place/village  w423238142  Emba Derho, Maekel Region, Eritrea
+## ie Corkbeg: 4
+   51.82792, -8.25002  boundary/administrative  r5120872  Corkbeg, Corkbeg ED, The Municipal District of East Cork, County Cork, Munster, P25 A062, Ireland
+   51.81104, -8.22746  boundary/civil_parish  r6503973  Corkbeg, The Municipal District of East Cork, County Cork, Munster, Ireland
+   53.71927, -6.88149  building/house  w1196614014  Corkbeg, Rockfield Road, Kells, The Municipal District of Kells, County Meath, Leinster, Ireland
+   51.81900, -8.22543  boundary/administrative  r6927405  Corkbeg ED, The Municipal District of East Cork, County Cork, Munster, Ireland
+## ie Foynes Port: 2
+   52.61243, -9.11217  building/yes  w821234456  Foynes port company offices, N69, Foynes, Shanagolden, The Municipal District of Adare — Rathkeale, County Lim
+   52.61241, -9.11191  building/house  w821234386  Foynes port company, N69, Foynes, Shanagolden, The Municipal District of Adare — Rathkeale, County Limerick, M
+## ie Aughinish: 4
+   53.16358, -9.07333  place/locality  n52245619  Aughinish, Abbey ED, West Clare Municipal District, County Clare, Munster, Ireland
+   52.61982, -9.06707  natural/peninsula  r9241119  Aughinish, Aughinish ED, The Municipal District of Adare — Rathkeale, County Limerick, Munster, Ireland
+   52.88564, -8.43447  boundary/administrative  r5446326  Aughinish, Ogonnelloe ED, Killaloe Municipal District, County Clare, Munster, Ireland
+   53.16319, -9.07361  boundary/administrative  r3374099  Aughinish, Abbey ED, West Clare Municipal District, County Clare, Munster, Ireland
+## td Bénoye: 2
+   8.98520, 16.31844  place/city  n3205518432  Bénoye, Logone Occidental, Chad
+   8.98433, 16.32517  place/village  n5702283248  Bendo 2, Logone Occidental, Chad
+## td Benoye: 2
+   8.98433, 16.32517  place/village  n5702283248  Bendo 2, Logone Occidental, Chad
+   8.98520, 16.31844  place/city  n3205518432  Bénoye, Logone Occidental, Chad
+## zm Mopani Copper Mines: 1
+   -12.53175, 28.23936  landuse/industrial  w249979900  Mopani Copper Mines, Mufulira, Mufulira District, Copperbelt Province, Zambia
+## zm Mufulira mine: 0
+## zm Chambishi Copper Smelter: 0
+## zm Enterprise mine: 0
+## zm Konkola Copper Mines: 0
+## zm Kalumbila mine: 3
+   -12.24387, 25.86425  landuse/industrial  w224733664  Lumwana Mine, Kalumbila District, North-Western Province, Zambia
+   -12.25309, 25.91568  landuse/residential  w310938629  Lumwana Mine Town, Kalumbila District, North-Western Province, Zambia
+   -12.28047, 25.29847  landuse/industrial  w1112360676  Sentinel Mine Gensets, Kalumbila District, North-Western Province, Zambia
+## zm Nkana smelter: 0
+## tz Lindi Jumbo: 0
+## tz Namungo: 0
+## tz Ngaka coal mine: 0
+## tz Ntunduwaro: 1
+   -10.49576, 34.92110  amenity/school  n10829437570  Ntunduwaro Primary School, R823, Ndongosi, Mbinga, Ruvuma Region, Southern Highlands Zone, Tanzania
+## tz Ruanda Mbinga: 1
+   -10.53946, 34.91598  place/village  n8038425342  Ruanda, Mbinga, Ruvuma Region, Southern Highlands Zone, Tanzania
+## tz Port of Tanga: 0
+## tz North Mara Gold Mine: 2
+   -1.42744, 34.55490  landuse/quarry  w361510239  North Mara Gold Mine, Tarime, Mara Region, Lake Zone, Tanzania
+   -1.47487, 34.51736  landuse/quarry  w1354911982  North Mara Gold Mine, Nyangoto, Tarime, Mara Region, Lake Zone, Tanzania
+## tz Bulyanhulu Gold Mine: 0
+## ao Malembo: 1
+   -5.37075, 12.21026  place/village  n2245958754  Malembo, Cabinda Province, Angola
+## ao Malongo: 4
+   -5.39181, 12.21019  landuse/industrial  w352835608  Malongo refinery, Cabinda Province, Angola
+   -5.42196, 12.20951  highway/unclassified  w234586034  Malongo Road, Futila, Cabinda Province, Angola
+   -5.40032, 12.21028  highway/service  w732223581  Hotel Malongo Road, Malongo refinery, Cabinda Province, Angola
+   -5.39715, 12.19676  man_made/pier  w234586037  Malongo Dock, Dock Road, Cabinda Province, Angola
+## ao Porto de Luanda: 1
+   -8.79130, 13.27196  landuse/harbour  w656329688  Port of Luanda, Luanda, Ingombota Urban District, Luanda Province, Angola
+## bo Roboré: 3
+   -18.15371, -59.66070  boundary/administrative  r4511316  Roboré, Chiquitos, Santa Cruz, Bolivia
+   -18.33064, -59.75618  place/city  n795493530  Roboré, Chiquitos, Santa Cruz, Bolivia
+   -18.33475, -59.75655  landuse/residential  r9979940  Roboré, Chiquitos, Santa Cruz, Bolivia
+## bo Puerto Suárez: 1
+   -18.96318, -57.79746  boundary/administrative  r4511328  Puerto Suárez, Germán Busch, Santa Cruz, Bolivia
+## bo San José de Chiquitos: 3
+   -17.84545, -60.74221  place/town  n795493542  San José de Chiquitos, Chiquitos, Santa Cruz, Bolivia
+   -17.71362, -60.44355  boundary/administrative  r4511317  San José de Chiquitos, Chiquitos, Santa Cruz, Bolivia
+   -17.03823, -65.27226  place/village  n4270092486  San Jose, Shinahota, Tiraque, Cochabamba, Bolivia
+## br Corumbá, Mato Grosso do Sul: 2
+   -19.00060, -57.65075  boundary/administrative  r2697064  Corumbá, Mato Grosso do Sul, Central-West Region, Brazil
+   -18.66328, -57.53570  boundary/administrative  r4108833  Corumbá, Mato Grosso do Sul, Central-West Region, Brazil
+## br Campo Grande, Mato Grosso do Sul: 2
+   -20.46402, -54.61629  boundary/administrative  r334022  Campo Grande, Mato Grosso do Sul, Central-West Region, Brazil
+   -20.62633, -54.48326  boundary/administrative  r4111085  Campo Grande, Mato Grosso do Sul, Central-West Region, Brazil
+## br Três Lagoas, Mato Grosso do Sul: 2
+   -20.78668, -51.70612  boundary/administrative  r334044  Três Lagoas, Mato Grosso do Sul, Central-West Region, Brazil
+   -20.91864, -51.85507  boundary/administrative  r4108091  Três Lagoas, Mato Grosso do Sul, Central-West Region, Brazil
+## br Paulínia, São Paulo: 2
+   -22.76304, -47.15322  boundary/administrative  r21659796  Paulínia, São Paulo, Southeast Region, Brazil
+   -22.76304, -47.15322  boundary/administrative  r297938  Paulínia, São Paulo, Southeast Region, Brazil
+## br Araucária, Paraná: 2
+   -25.58611, -49.40512  boundary/administrative  r297778  Araucária, Paraná, South Region, Brazil
+   -26.35555, -52.86698  place/suburb  n6556487624  Araucária, Vitorino, Paraná, South Region, 85520-000, Brazil
+## br Biguaçu, Santa Catarina: 2
+   -27.49611, -48.65411  boundary/administrative  r296705  Biguaçu, Santa Catarina, South Region, Brazil
+   -27.49553, -48.71993  boundary/administrative  r22327220  Santa Catarina, Biguaçu, Santa Catarina, South Region, Brazil
+HTTP 629 Canoas, Rio Grande do Sul | Varnish 0  <?xml version="1.0" encoding="utf-8"?> <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"> <html>   <head>     <title>629 Unknown Error</title>   </head>   <body>     <h1>Error 629 Unknown Error</h1>     <p>Unknown Error</p>     <h3>Error 54113</h3>     <p>Details: cache-chi-kigq8000155-CHI 1798662780 1137051966</p>     <hr>     <p>Varnish cache server</p>   </body> </html> 
+## bo Estación Río Grande GTB: 0
+## bo Campo Sábalo: 0
+## bo Planta Sábalo: 3
+   -21.27376, -63.62962  landuse/industrial  w314837495  Planta de Gas Sabalo, Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+   -21.24670, -63.64529  landuse/industrial  w1354812466  Planta de Gas San Antonio (Sabalo), Municipio Villa Montes, Gran Chaco, Tarija, Bolivia
+   -21.27308, -63.63032  office/company  n11634715669  Bloque Petrolero San Antonio - Planta de Gas Sabalo, RN11: Palos Blancos-Villamontes, Isiri, Municipio Villa M
+## bo Planta Margarita: 0
+## br Campinas, São Paulo: 2
+   -22.90564, -47.05956  boundary/administrative  r298227  Campinas, São Paulo, Southeast Region, Brazil
+   -22.90564, -47.05956  boundary/administrative  r5684860  Campinas, São Paulo, Southeast Region, Brazil
+## br Canoas: 4
+   -29.92160, -51.17995  boundary/administrative  r242574  Canoas, Rio Grande do Sul, South Region, Brazil
+   -29.91538, -51.17727  boundary/administrative  r7021489  Canoas, Rio Grande do Sul, South Region, Brazil
+   -22.39791, -42.88557  place/suburb  n2958605429  Canoas, Teresópolis, Rio de Janeiro, Southeast Region, 25990-153, Brazil
+   -1.82727, -60.19412  place/village  n4034868749  Canoas, Presidente Figueiredo, Amazonas, North Region, Brazil
+## br Canoas, Rio Grande do Sul: 2
+   -29.92160, -51.17995  boundary/administrative  r242574  Canoas, Rio Grande do Sul, South Region, Brazil
+   -29.91538, -51.17727  boundary/administrative  r7021489  Canoas, Rio Grande do Sul, South Region, Brazil

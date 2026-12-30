@@ -1,0 +1,82 @@
+[
+ {
+  "q": "CIV-U-1",
+  "answer": "One row, under gold ('Do.' below 'Gold, mine, Au content'): company Société des Mines d'Ity [Endeavour Mining plc, 85%; Government of Cote d'Ivoire, 10%; Société pour le Développement Minier (SODEMI), 5%]; facility Ity Mine; location Montagnes Autonomous District; capacity 9, with no mark; unit t. The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": "9",
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, Au content",
+  "quote": "Do. | Société des Mines d'Ity [Endeavour Mining plc, 85%; Government of Cote d'Ivoire, 10%; Société pour le Développement Minier (SODEMI), 5%] | Ity Mine | Montagnes Autonomous District | 9 | t",
+  "pageDate": "2026-08",
+  "remark": "No e and no C: neither estimated nor shared. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "CIV-U-2",
+  "answer": "Both are listed under gold ('Do.' below 'Gold, mine, Au content'), one row each: (1) Yaoure Mine: Perseus Mining Yaouré SA (Perseus Mining Ltd., 90%; Government of Cote d'Ivoire, 10%), Sassandra-Marahoue Autonomous District, 10C1, t; (2) Sissingue Mine: company 'do.' and location 'do.', so the company and the district printed for Yaoure, 10C1, t. C1 means one capacity shared by the two mines. Neither name carries the raised 1, so neither is marked as inactive.",
+  "value": "10C1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, Au content: one capacity shared by the Yaoure and Sissingue mines (mark C1)",
+  "quote": "Do. | Perseus Mining Yaouré SA (Perseus Mining Ltd., 90%; Government of Cote d'Ivoire, 10%) | Yaoure Mine | Sassandra-Marahoue Autonomous District | 10C1 | t / Do. | do. | Sissingue Mine | do. | 10C1 | t / Capacity shared with similarly numbered facilities",
+  "pageDate": "2026-08",
+  "remark": "10 t is one figure for the two mines together, not for each. It has no e, so it is not marked as estimated. The company and the location of Sissingue are only dittos of the row above: the table prints no company and no district of its own for that mine. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "CIV-U-3",
+  "answer": "One row, under gold ('Do.' below 'Gold, mine, Au content'): company Société des Mines de Tongon SA [Barrick Gold Corp., 89%; Government of Cote d'Ivoire, 10%; Private entity (generic), 1%]; facility Tongon Mine; location Savanes Autonomous District; capacity 6, with no mark; unit t. The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": "6",
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, Au content",
+  "quote": "Do. | Société des Mines de Tongon SA [Barrick Gold Corp., 89%; Government of Cote d'Ivoire, 10%; Private entity (generic), 1%] | Tongon Mine | Savanes Autonomous District | 6 | t",
+  "pageDate": "2026-08",
+  "remark": "No e and no C: neither estimated nor shared. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "CIV-U-4",
+  "answer": "Both are listed under 'Manganese, mine, ore, Mn content', one row each: (1) Lauzoua-Mokta Mine: Compagnie Minière du Littoral [Société pour le Développement Minier (SODEMI), 51%; China National Geological and Mining Corp., 39%; Private entity (generic), 10%], Goh-Djiboua Autonomous District, 300,000, no mark, t; (2) Bondoukou Mine: Bondoukou Manganèse S.A. [Navodaya DMCC (Navodaya), 90%; Government of Cote d'Ivoire, 10%], location Bondoukou, Zanzan Autonomous District, capacity NA (not available), unit NA. Neither name carries the raised 1, so neither is marked as inactive.",
+  "value": [
+   "300,000",
+   "NA"
+  ],
+  "unit": [
+   "t",
+   "NA"
+  ],
+  "year": 2024,
+  "of": "Manganese, mine, ore, Mn content, in this order: Lauzoua-Mokta Mine, Bondoukou Mine",
+  "quote": "Do. | Compagnie Minière du Littoral [Société pour le Développement Minier (SODEMI), 51%; China National Geological and Mining Corp., 39%; Private entity (generic), 10%] | Lauzoua-Mokta Mine | Goh-Djiboua Autonomous District | 300,000 | t / Manganese, mine, ore, Mn content | Bondoukou Manganèse S.A. [Navodaya DMCC (Navodaya), 90%; Government of Cote d'Ivoire, 10%] | Bondoukou Mine | Bondoukou, Zanzan Autonomous District | NA | NA",
+  "pageDate": "2026-08",
+  "remark": "No capacity is given for Bondoukou. The commodity heading of the row counts Mn content, while the text of the chapter gives the Lauzoua-Mokta Mine 'a production capacity of 300,000 metric tons per year (t/yr)' without saying ore or Mn content. That text also says the mine is sometimes referred to as the Guitry Mine. The table itself does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "CIV-U-5",
+  "answer": "2024 column (the last of the table): 'Nickel, mine, ore, Ni content' 22,000e (metric tons of nickel content, estimated); 'Manganese, mine, 42% to 45% Mn, Mn content' 343,000 (metric tons of manganese content, no e: reported); 'Manganese, mine, ore' 856,000 (metric tons, gross weight, no e: reported); 'Bauxite' 0e (metric tons, gross weight, estimated); 'Gold, mine, Au content (kilograms)' 58,000e (kilograms of gold content, estimated).",
+  "value": [
+   "22,000e",
+   "343,000",
+   "856,000",
+   "0e",
+   "58,000e"
+  ],
+  "unit": [
+   "metric tons",
+   "metric tons",
+   "metric tons, gross weight",
+   "metric tons, gross weight",
+   "kilograms"
+  ],
+  "year": 2024,
+  "of": "in this order: Nickel, mine, ore, Ni content; Manganese, mine, 42% to 45% Mn, Mn content; Manganese, mine, ore; Bauxite; Gold, mine, Au content (kilograms)",
+  "quote": "Nickel, mine, ore, Ni content 19,000e 24,000e 26,000e 37,000e 22,000e / Manganese, mine, 42% to 45% Mn, Mn content 525,000 362,000 394,000 357,000 343,000 / Manganese, mine, ore 1,280,000 905,000 986,000 892,000 856,000 / Bauxite 270,000e 0e 0e 0e 0e / Gold, mine, Au content (kilograms) 39,000e 42,000e 48,000e 52,000e 58,000e",
+  "pageDate": "2026-08",
+  "remark": "Totals for the country, not for one mine. The quoted rows give 2020, 2021, 2022, 2023 and 2024 in that order. The two manganese lines count the same ore, by Mn content and by gross weight: they are not to be added. Bauxite is an estimated zero since 2021, although the text lists bauxite among the commodities produced in the country and the Facilities table still lists a bauxite mine (Benene Mine) without the mark for inactive. The table includes data available through September 15, 2025."
+ },
+ {
+  "q": "CIV-U-6",
+  "answer": "The text names no nickel mine, no crude oil field and no new gold mine, and gives no company and no output for any of them. It has general mentions only: nickel and gold are among the other mineral commodities produced in the country (2024); the mining industry, including crude petroleum, natural gas and refined products, was 3.4% of the gross domestic product in 2022; and in 2022 the country exported gold to Australia, France, South Africa, Switzerland and the United Arab Emirates, and manganese and nickel to China, Cyprus, Estonia, Greece, India, the Republic of Korea and Latvia.",
+  "quote": "Other mineral commodities produced in the country included bauxite, cement, diamond, gold, nickel, and silver / The share of gross domestic product (GDP) for the mining industry, including crude petroleum, natural gas, and refined products, was 3.4% in 2022, the latest year for which data were available / gold to Australia, France, South Africa, Switzerland, and the United Arab Emirates; and manganese and nickel to China, Cyprus, Estonia, Greece, India, the Republic of Korea, and Latvia",
+  "pageDate": "2026-08",
+  "remark": "For names, companies and output of nickel mines, crude oil fields and new gold mines, the text of the chapter does not say. The only commodity it reviews is manganese. The Facilities table has no row for nickel or crude oil."
+ }
+]

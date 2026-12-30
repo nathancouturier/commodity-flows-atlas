@@ -1,0 +1,42 @@
+[
+ {
+  "q": "LAO-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, the potash plant and quarry in Thakhek (each company): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, Phu Kham copper-gold mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, Ban Houayxai gold-silver mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, Sepon Mine (Sepon Complex): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, Houaphanh iron ore mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Facilities table, the rare earths mine in Houameuang: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LAO-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Production table, 2024 column: what is given for potash, iron ore, copper, gold and bauxite (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "LAO-U-8",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "question": "Text of the chapter: what does it say about bauxite, potash, iron ore, copper and gold mines (output, new mines, exports), each with its year?"
+ }
+]

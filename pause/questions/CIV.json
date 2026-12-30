@@ -1,0 +1,297 @@
+[
+ {
+  "q": "CIV-1",
+  "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "question": "Baleine: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-2",
+  "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "question": "Baleine: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-3",
+  "url": "https://www.eni.com/en-IT/media/press-release/2026/09/eni-completes-sale-of-10-stake-to-socar-in-cote-d-ivoire-baleine-project.html",
+  "question": "Baleine: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-4",
+  "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "question": "Baleine: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-5",
+  "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "question": "Baleine: when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-6",
+  "url": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "question": "Baobab (block CI-40): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-7",
+  "url": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+  "question": "Baleine: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "CIV-8",
+  "url": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+  "question": "Baleine: what does the page say about where the gas goes?"
+ },
+ {
+  "q": "CIV-9",
+  "url": "https://www.eni.com/en-IT/media/press-release/2021/09/eni-announces-major-oil-discovery-block-ci-101.html",
+  "question": "Baleine: what does the page say about where the discovery lies?"
+ },
+ {
+  "q": "CIV-10",
+  "url": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+  "question": "Baobab (block CI-40): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-11",
+  "url": "https://www.ogj.com/drilling-production/news/55427231/cnr-completes-drilling-program-offshore-cote-divoire",
+  "question": "Baobab (block CI-40): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-12",
+  "url": "https://www.offshore-technology.com/projects/baobab-oil-field-africa-ivory-coast/",
+  "question": "Baobab (block CI-40): when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-13",
+  "url": "https://aisvesseltracker.com/port/baobab_marine_terminal_ci_bao",
+  "question": "Baobab (block CI-40): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "CIV-14",
+  "url": "https://www.energy-pedia.com/news/cote-divoire/vaalco-energy-announces-baobab-field-production-resumes-after-successful-fpso-refurbishment-204198",
+  "question": "Baobab (block CI-40): what does the page say about the stoppage of the field and the refit of its production ship?"
+ },
+ {
+  "q": "CIV-15",
+  "url": "https://www.vaalco.com/investors/news-events/press-releases/detail/456/vaalco-energy-inc-announces-third-quarter-2026-results",
+  "question": "Baobab (block CI-40): what does the page say about the return of the production?"
+ },
+ {
+  "q": "CIV-16",
+  "url": "https://www.sir.ci/societe/",
+  "question": "Abidjan (SIR): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-17",
+  "url": "https://energy-news-network.com/?p=18177",
+  "question": "Abidjan (SIR): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "CIV-18",
+  "url": "https://energy-news-network.com/?p=18177",
+  "question": "Abidjan (SIR): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-19",
+  "url": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "question": "Abidjan (SIR): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "CIV-20",
+  "url": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "question": "Abidjan (SIR): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "CIV-21",
+  "url": "https://www.sir.ci/",
+  "question": "Abidjan (SIR): when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-22",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Abidjan (SIR): which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-23",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Abidjan (SIR): what does the page say about how much of the products was sold in the country?"
+ },
+ {
+  "q": "CIV-24",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Foungbesso and Moyango: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-25",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Foungbesso and Moyango: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-26",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Foungbesso and Moyango: what does the page say about the port of the nickel exports?"
+ },
+ {
+  "q": "CIV-27",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Lauzoua: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-28",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Lauzoua: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-29",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Lauzoua: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-30",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Lauzoua: what does the page say about the share of this company in the manganese ore of the country?"
+ },
+ {
+  "q": "CIV-31",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "Yaouré: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-32",
+  "url": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "question": "San Pedro: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-33",
+  "url": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "question": "Foungbesso and Moyango: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-34",
+  "url": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/project/57074/PSD-57074-(French).pdf",
+  "question": "Foungbesso and Moyango: when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-35",
+  "url": "https://incotedivoire.net/article/headlines/Council%20of%20Ministers:%20infrastructure,%20climate,%20mining%20and%20oil%20at%20the%20center%20of%20government%20decisions",
+  "question": "Foungbesso and Moyango: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-36",
+  "url": "https://www.ebrd.com/home/news-and-events/news/2026/ebrd-provides-long-term-financing-for-critical-minerals-in-cote-.html",
+  "question": "Foungbesso and Moyango: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-37",
+  "url": "https://ewsdata.rightsindevelopment.org/projects/57074-compagnie-miniere-du-bafing-sa/",
+  "question": "Foungbesso and Moyango: what does the page say about how the ore leaves the mine, and for which port?"
+ },
+ {
+  "q": "CIV-38",
+  "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "question": "Lauzoua: when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-39",
+  "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "question": "Lauzoua: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-40",
+  "url": "https://www.koaci.com/index.php/article/2025/01/10/cote-divoire/societe/cote-divoire-cml-dont-letat-detient-61-des-parts-se-renforce-de-camions-bennes-pour-le-transport-du-manganese-vers-les-ports-strategiques-de-san-pedro-et-abidjan_183661.html",
+  "question": "Lauzoua: what does the page say about the ports to which the ore goes?"
+ },
+ {
+  "q": "CIV-41",
+  "url": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+  "question": "Ity: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-42",
+  "url": "https://www.endeavourmining.com/our-portfolio/ity-mine/",
+  "question": "Ity: when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-43",
+  "url": "https://www.endeavourmining.com/download_file/view/5a62cf96-0955-44ac-afec-2828df2ecab1/",
+  "question": "Ity: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-44",
+  "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+  "question": "Ity: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-45",
+  "url": "https://www.endeavourmining.com/download_file/view/e567f09e-02b0-4381-8dd0-997a2eec5d44/",
+  "question": "Ity: what does the page say about the gold of the first nine months of 2026 and of 2025?"
+ },
+ {
+  "q": "CIV-46",
+  "url": "https://minedocs.com/21/Endeavour-AIF-2020.pdf",
+  "question": "Ity: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "CIV-47",
+  "url": "https://perseusmining.com/yaoure-mine/",
+  "question": "Yaouré: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "CIV-48",
+  "url": "https://perseusmining.com/yaoure-mine/",
+  "question": "Yaouré: when did it start, according to this page?"
+ },
+ {
+  "q": "CIV-49",
+  "url": "https://perseusmining.com/wp-content/uploads/2026/01/03049898.pdf",
+  "question": "Yaouré: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-50",
+  "url": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+  "question": "Yaouré: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "CIV-51",
+  "url": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+  "question": "Yaouré: what does the page say about the underground mine?"
+ },
+ {
+  "q": "CIV-52",
+  "url": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+  "question": "Yaouré: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "CIV-53",
+  "url": "https://perseusmining.com/wp-content/uploads/2019/07/Yaoure_ESIA-Main-Report-FINAL_English_2018.pdf",
+  "question": "Yaouré: what does the page say about where the mine lies?"
+ },
+ {
+  "q": "CIV-54",
+  "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "question": "San Pedro: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "CIV-55",
+  "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "question": "San Pedro: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-56",
+  "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "question": "San Pedro: which exports does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "CIV-57",
+  "url": "https://news.abidjan.net/articles/747526/port-autonome-de-san-pedro-le-terminal-industriel-polyvalent-renforce-loffre-de-services",
+  "question": "San Pedro: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "CIV-58",
+  "url": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+  "question": "San Pedro: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "CIV-59",
+  "url": "https://sanpedro-portci.com/wp-content/uploads/2026/07/TRAFIC-DU-PORT-AUTONOME-DE-SAN-PEDRO-FIN-MAI-2026.pdf",
+  "question": "San Pedro: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ }
+]

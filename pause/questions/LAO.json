@@ -1,0 +1,232 @@
+[
+ {
+  "q": "LAO-1",
+  "url": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "question": "Nong Bok (Asia-Potash): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-2",
+  "url": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "question": "Nong Bok (Asia-Potash): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "LAO-3",
+  "url": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "question": "Nong Bok (Asia-Potash): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "LAO-4",
+  "url": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "question": "Nong Bok (Asia-Potash): what does the page say about the port and the berth through which the potash leaves?"
+ },
+ {
+  "q": "LAO-5",
+  "url": "https://www.stcn.com/article/detail/4393472.html",
+  "question": "Nong Bok (Asia-Potash): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-6",
+  "url": "https://www.stcn.com/article/detail/4393472.html",
+  "question": "Nong Bok (Asia-Potash): what does the page say about the output of the first nine months of 2026?"
+ },
+ {
+  "q": "LAO-7",
+  "url": "https://rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+  "question": "Nong Bok (Asia-Potash): what does the page say about where the mine lies?"
+ },
+ {
+  "q": "LAO-8",
+  "url": "https://rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+  "question": "Nong Bok (Asia-Potash): what does the page say about the sinkholes of December 2024, and what the authorities did?"
+ },
+ {
+  "q": "LAO-9",
+  "url": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "question": "Thakhek (Lao Kaiyuan): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-10",
+  "url": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "question": "Thakhek (Lao Kaiyuan): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "LAO-11",
+  "url": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "question": "Thakhek (Lao Kaiyuan): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "LAO-12",
+  "url": "https://pdf.dfcfw.com/pdf/H3_AP202605091822101028_1.pdf",
+  "question": "Thakhek (Lao Kaiyuan): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "LAO-13",
+  "url": "https://kpl.gov.la/detail.aspx?id=101806",
+  "question": "Thakhek (Lao Kaiyuan): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-14",
+  "url": "https://vientianetimes.org.la/freefreenews/freecontent_171_Phu_Bia_y25.php",
+  "question": "Phu Kham: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-15",
+  "url": "https://vientianetimes.org.la/freefreenews/freecontent_171_Phu_Bia_y25.php",
+  "question": "Ban Houayxai: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-16",
+  "url": "https://www.vientianetimes.org.la/freefreenews/freecontent_014_Phu_bia_y25.php",
+  "question": "Phu Kham: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "LAO-17",
+  "url": "https://www.vientianetimes.org.la/freefreenews/freecontent_014_Phu_bia_y25.php",
+  "question": "Ban Houayxai: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "LAO-18",
+  "url": "https://panaust.com.au/pbm-finishes-among-the-regions-best-at-the-5th-asean-mineral-awards/",
+  "question": "Phu Kham: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-19",
+  "url": "https://en.wikipedia.org/wiki/Phu_Kham_mine",
+  "question": "Phu Kham: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "LAO-20",
+  "url": "https://panaust.com.au/phu-kham-copper-gold-operation/",
+  "question": "Phu Kham: what does the page say about where the mine lies?"
+ },
+ {
+  "q": "LAO-21",
+  "url": "https://vientianetimes.org.la/freefreenews/freecontent_128_Phu_Bia_y26.php",
+  "question": "Phu Kham: what does the page say about the way the copper concentrate leaves the country?"
+ },
+ {
+  "q": "LAO-22",
+  "url": "https://panaust.com.au/ban-houayxai-gold-silver-operation/",
+  "question": "Ban Houayxai: when did it start, according to this page?"
+ },
+ {
+  "q": "LAO-23",
+  "url": "https://panaust.com.au/ban-houayxai-gold-silver-operation/",
+  "question": "Ban Houayxai: what does the page say about where the mine lies?"
+ },
+ {
+  "q": "LAO-24",
+  "url": "https://panaust.com.au/phu-bia-mining-achieves-full-compliance-in-cyanide-code-recertification-november-2026/",
+  "question": "Ban Houayxai: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-25",
+  "url": "https://www.geonames.org/search.html?q=Houayxai&country=LA",
+  "question": "Ban Houayxai: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "LAO-26",
+  "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf",
+  "question": "Sepon: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-27",
+  "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf",
+  "question": "Sepon: what does the page say about where the mine lies?"
+ },
+ {
+  "q": "LAO-28",
+  "url": "https://mining.com.au/zijin-completes-3-9-billion-chifeng-control-deal/",
+  "question": "Sepon: what does the page say about who controls the parent company since October 2026, and with which share?"
+ },
+ {
+  "q": "LAO-29",
+  "url": "https://mining.com.au/zijin-completes-3-9-billion-chifeng-control-deal/",
+  "question": "Sepon: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-30",
+  "url": "https://im-mining.com/2026/07/31/lxml-opens-discovery-deeps-2-underground-mine-in-lao-pdr/",
+  "question": "Sepon: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "LAO-31",
+  "url": "https://im-mining.com/2026/07/31/lxml-opens-discovery-deeps-2-underground-mine-in-lao-pdr/",
+  "question": "Sepon: what does the page say about the second underground mine?"
+ },
+ {
+  "q": "LAO-32",
+  "url": "https://landmatrix.org/deal/256/compare/45683/87723",
+  "question": "Sepon: when did it start, according to this page?"
+ },
+ {
+  "q": "LAO-33",
+  "url": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "question": "Houameuang: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-34",
+  "url": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "question": "Houameuang: what does the page say about the stoppage of November 2026: by whom, on which day and why?"
+ },
+ {
+  "q": "LAO-35",
+  "url": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "question": "Houameuang: what does the page say about the places that the project covers, and where the pond burst?"
+ },
+ {
+  "q": "LAO-36",
+  "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/03/17/deputy-lao-pm-checks-out-contractual-compliance-of-huaphan-mining-operations",
+  "question": "Houameuang: when did it start, according to this page?"
+ },
+ {
+  "q": "LAO-37",
+  "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/03/17/deputy-lao-pm-checks-out-contractual-compliance-of-huaphan-mining-operations",
+  "question": "Houameuang: what does the page say about the exports of the company since it began?"
+ },
+ {
+  "q": "LAO-38",
+  "url": "https://rfa.org/english/laos/2026/12/23/laos-mining-villagers-protest-china/",
+  "question": "Houameuang: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-39",
+  "url": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "question": "Dak Cheung: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "LAO-40",
+  "url": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "question": "Dak Cheung: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "LAO-41",
+  "url": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "question": "Dak Cheung: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "LAO-42",
+  "url": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "question": "Dak Cheung: what does the page say about what the complex is to make instead of raw ore?"
+ },
+ {
+  "q": "LAO-43",
+  "url": "https://en.vietnamplus.vn/lao-senior-legislator-visits-major-vietnamese-invested-project-post343315.vnp",
+  "question": "Dak Cheung: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "LAO-44",
+  "url": "https://www.geonames.org/search.html?q=Dak%20Cheung&country=LA",
+  "question": "Dak Cheung: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "LAO-45",
+  "url": "https://baodautu.vn/day-manh-ket-noi-nguon-hang-xuyen-a-d200088.html",
+  "question": "Dak Cheung: what does the page say about the raw ore that leaves the district: how much, whose, by which way and for where?"
+ },
+ {
+  "q": "LAO-46",
+  "url": "https://plo.vn/xe-tai-nang-cay-nat-quoc-lo-14d-chi-75km-di-mat-hon-4-tieng-post805890.html",
+  "question": "Dak Cheung: what does the page say about the trucks of bauxite from Laos?"
+ }
+]

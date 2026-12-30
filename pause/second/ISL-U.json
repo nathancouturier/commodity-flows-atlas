@@ -1,0 +1,61 @@
+[
+ {
+  "q": "ISL-U-1",
+  "answer": "One row, under aluminum, primary, metal. Company: Alcoa Fjardaal sf (Alcoa Corp., 100%). Facility: Fjardaal smelter. Location: Fjardaal, Reydarfjordur, Fjardhabyggdh Municipality. Capacity: 351,000e t, estimated, with no C. The name does not carry the mark for inactive. The smelter is listed under no other commodity.",
+  "value": "351,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, primary, metal",
+  "quote": "Aluminum, primary, metal | Alcoa Fjardaal sf (Alcoa Corp., 100%) | Fjardaal smelter | Fjardaal, Reydarfjordur, Fjardhabyggdh Municipality | 351,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output: the production table gives 742,192 t of primary aluminum for the whole country in 2024."
+ },
+ {
+  "q": "ISL-U-2",
+  "answer": "One row, under aluminum, primary, metal (the commodity cell prints 'Do.'). Company: Nordural Grundartangi ehf (Century Aluminum Co., 100%). Facility: Smelter in Grundartangi. Location: Grundartangi, Hvalfjardharsveit Municipality. Capacity: 350,000e t, estimated, with no C. The name does not carry the mark for inactive. The smelter is listed under no other commodity.",
+  "value": "350,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, primary, metal",
+  "quote": "Do. | Nordural Grundartangi ehf (Century Aluminum Co., 100%) | Smelter in Grundartangi | Grundartangi, Hvalfjardharsveit Municipality | 350,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output."
+ },
+ {
+  "q": "ISL-U-3",
+  "answer": "One row, under aluminum, primary, metal (the commodity cell prints 'Do.'). Company: Rio Tinto Iceland Ltd. (Rio Tinto Alcan Inc., 100%). Facility: ISAL smelter. Location: Straumsvik, Hafnarfjordhur Municipality. Capacity: 212,000e t, estimated, with no C. The name does not carry the mark for inactive. The smelter is listed under no other commodity.",
+  "value": "212,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, primary, metal",
+  "quote": "Do. | Rio Tinto Iceland Ltd. (Rio Tinto Alcan Inc., 100%) | ISAL smelter | Straumsvik, Hafnarfjordhur Municipality | 212,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output."
+ },
+ {
+  "q": "ISL-U-4",
+  "answer": "One row, under ferroalloys, ferrosilicon. Company: Elkem Iceland ehf (Elkem ASA, 100%). Facility: Plant in Akranes (Hvalfjordur). Location: Akranes, Hvalfjordur fjord, Hvalfjardharsveit Municipality. Capacity: 120,000e t, estimated, with no C. The name does not carry the mark for inactive. The plant is listed under no other commodity.",
+  "value": "120,000e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, ferroalloys, ferrosilicon",
+  "quote": "Ferroalloys, ferrosilicon | Elkem Iceland ehf (Elkem ASA, 100%) | Plant in Akranes (Hvalfjordur) | Akranes, Hvalfjordur fjord, Hvalfjardharsveit Municipality | 120,000e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated. The production table gives 138,448 t of ferrosilicon for the country in 2024, more than this capacity, and the facilities table lists no other ferrosilicon plant. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "ISL-U-5",
+  "answer": "For 2024 the production table gives aluminum, primary, metal 742,192 and ferroalloys, ferrosilicon 138,448, in metric tons, gross weight unless otherwise specified. Neither figure has an e, so both are reported, not estimated.",
+  "value": "aluminum, primary, metal 742,192; ferroalloys, ferrosilicon 138,448",
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "production of the whole country: Aluminum, primary, metal; Ferroalloys, ferrosilicon",
+  "quote": "Aluminum, primary, metal | 728,104 | 729,813 | 756,012 | 768,389 | 742,192 / Ferroalloys, ferrosilicon | 128,187 | 123,800 | 121,509 | 112,601 | 138,448 / (Metric tons, gross weight, unless otherwise specified) / All data are reported unless otherwise noted.",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020, 2021, 2022, 2023 and 2024. The table is for the country, with no split by smelter. Ferrosilicon is gross weight, not silicon content; silicon metal is a separate line. Data available through July 30, 2025."
+ },
+ {
+  "q": "ISL-U-6",
+  "answer": "the page does not say"
+ }
+]

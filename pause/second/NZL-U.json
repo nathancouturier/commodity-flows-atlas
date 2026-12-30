@@ -1,0 +1,80 @@
+[
+ {
+  "q": "NZL-U-1",
+  "answer": "The Tiwai Point smelter is on one row, 'Aluminum, metal': company New Zealand Aluminium Smelters Ltd. (NZAS) (Rio Tinto Group, 100%), location Invercargill, Southland Region, capacity 350,000e (estimated, no C mark), unit t. The name carries no mark for inactive.",
+  "value": 350000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Aluminum, metal",
+  "quote": "Aluminum, metal New Zealand Aluminium Smelters Tiwai Point smelter Invercargill, Southland 350,000e t / Ltd. (NZAS) (Rio Tinto Group, Region / 100%)",
+  "pageDate": "2026-08",
+  "remark": "The capacity is estimated (e). It is not an output: the Production table gives 290,000 t of primary aluminum for the country in 2024. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "NZL-U-2",
+  "answer": "The Taharoa Mine is on two rows with the same company, Taharoa Ironsands Ltd. (Taharoa C Block Inc., 60%; Melrose Private Capital Ltd., 40%), and the same location, Taharoa, Waikato Region. (1) Iron and steel, 'Iron ore, mine, concentrates': capacity 3,600,000eC2, unit t. (2) 'Titanium, concentrates, ilmenite', '[Unspecified]': capacity 3,600,000eC2, unit t. The name carries no mark for inactive on either row.",
+  "value": 3600000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Iron ore, mine, concentrates",
+  "quote": "Iron ore, mine, Taharoa Ironsands Ltd. (Taharoa C Taharoa Mine Taharoa, Waikato Region 3,600,000eC2 t / concentrates Block Inc., 60%; Melrose Private / Capital Ltd., 40%) / [Unspecified] Taharoa Ironsands Ltd. (Taharoa C Taharoa Mine Taharoa, Waikato Region 3,600,000eC2 t",
+  "pageDate": "2026-08",
+  "remark": "Estimated (e) and shared (C2). Only the two rows of this mine have the mark C2: it is one capacity of 3,600,000 t printed under iron ore and again under titanium, to be counted once. It counts concentrates, while the Production table gives iron sand in Fe content. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "NZL-U-3",
+  "answer": "The Waikato North Head Mine is on two rows with the same company, Waikato North Head Mining Ltd. (New Zealand Steel Ltd., 100%), and the same location, Otaua, Waikato Region. (1) Iron and steel, 'Iron ore, mine, concentrates': capacity 1,200,000eC3, unit t. (2) 'Titanium, concentrates, ilmenite', '[Unspecified]': capacity 1,200,000eC3, unit t. The name carries no mark for inactive on either row.",
+  "value": 1200000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Iron ore, mine, concentrates",
+  "quote": "Do. Waikato North Head Mining Ltd. Waikato North Head Otaua, Waikato Region 1,200,000eC3 t / (New Zealand Steel Ltd., 100%) Mine",
+  "pageDate": "2026-08",
+  "remark": "Estimated (e) and shared (C3). Only the two rows of this mine have the mark C3, and they are printed alike: it is one capacity of 1,200,000 t printed under iron ore and again under titanium, to be counted once. It counts concentrates, while the Production table gives iron sand in Fe content. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "NZL-U-4",
+  "answer": "The Glenbrook mill is on two rows with the same company, New Zealand Steel Ltd. (BlueScope Steel Ltd., 100%), and the same location, Glenbrook, Auckland Region. (1) Iron and steel, 'Raw steel': capacity 670,000e, unit t. (2) 'Vanadium, vanadium rich slag powder, V content': capacity 1,200e, unit t. Both are estimated, neither has a C mark, and the name carries no mark for inactive on either row.",
+  "value": 670000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Raw steel",
+  "quote": "Raw steel New Zealand Steel Ltd. (BlueScope Glenbrook mill Glenbrook, Auckland 670,000e t / Steel Ltd., 100%) Region / Vanadium, New Zealand Steel Ltd. (BlueScope Glenbrook mill Glenbrook, Auckland 1,200e t",
+  "pageDate": "2026-08",
+  "remark": "The capacity is estimated (e). It is not an output: the Production table gives 566,029 t of raw steel for the country in 2024. The Otahuhu mill (steel products, 250,000e t, Pacific Steel Group Ltd.) is another facility. The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "NZL-U-5",
+  "answer": "The Macraes operation, printed as 'Macraes operation (Coronation, Deepdell, and Frasers open pits and Frasers and Golden Points underground mines)', is on two rows with the same company, OceanaGold Corp. (no owner or share printed), and the same location, Macraes, Otago Region. (1) Gold, 'Mine, concentrates, Au content': capacity 5e, unit t. (2) Silver, 'Mine, concentrates, Ag content': capacity 0e, unit t. Both are estimated, neither has a C mark, and the name carries no mark for inactive on either row.",
+  "value": [
+   5,
+   0
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Gold, Mine, concentrates, Au content; Silver, Mine, concentrates, Ag content",
+  "quote": "Mine, OceanaGold Corp. Macraes operation Macraes, Otago Region 5e t / concentrates, (Coronation, Deepdell, / Au content and Frasers open pits and / Frasers and Golden / Points underground / Mine, OceanaGold Corp. Macraes operation Macraes, Otago Region 0e t",
+  "pageDate": "2026-08",
+  "remark": "Both figures are estimated (e), the 0 for silver too. The unit of the capacity is t, while the Production table counts gold in kilograms. The Favona and Martha underground mines (Waihi operation) of the same company are other facilities (gold 1eC1 t, shared by the two). The table itself prints neither 'per year' nor a year; 2024 is the year of the chapter."
+ },
+ {
+  "q": "NZL-U-6",
+  "answer": "2024 column. 'Aluminum, primary, metal': 290,000, unit metric tons, without the mark for estimated. 'Iron ore, mine, iron sand, titaniferous magnetite, Fe content': 1,500,000e, unit metric tons of iron content, estimated. 'Raw steel': 566,029, unit metric tons, without the mark for estimated. 'Gold, mine, Au content (kilograms)': 6,639, unit kilograms, without the mark for estimated.",
+  "value": [
+   290000,
+   1500000,
+   566029,
+   6639
+  ],
+  "unit": "metric tons (aluminum, iron ore, raw steel); kilograms (gold)",
+  "year": 2024,
+  "of": "in this order: Aluminum, primary, metal; Iron ore, mine, iron sand, titaniferous magnetite, Fe content; Raw steel; Gold, mine, Au content",
+  "quote": "Aluminum, primary, metal 333,000 333,000 336,000 334,000 290,000 / Iron ore, mine, iron sand, titaniferous magnetite, Fe content 2,260,000 2,200,000 2,280,000 1,480,000 1,500,000e / Raw steel 586,000 646,000 569,934 554,539 566,029 / Gold, mine, Au content (kilograms) 5,860 5,815 6,674 6,844 6,639 / All data are reported unless otherwise noted.",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020 to 2024, the last one is 2024. Iron sand is printed in Fe content only, not in gross weight, so it does not compare with the capacities of the mines, which count concentrates. Data available through January 14, 2026."
+ },
+ {
+  "q": "NZL-U-7",
+  "answer": "the page does not say"
+ }
+]

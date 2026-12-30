@@ -1,0 +1,1198 @@
+{
+ "country": "MRT",
+ "sites": [
+  {
+   "id": "guelb-el-rhein-iron-mine",
+   "name": "Guelb el Rhein iron mine",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "The magnetite mine behind just over half of the iron ore of SNIM, the national company: its two plants gave 7.84 Mt of the 14.98 Mt of products made in 2025, sent by rail to Nouadhibou for export.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nationale Industrielle et Minière, SNIM (Islamic Republic of Mauritania 78.35%, Kuwait Investment Authority 7.17%, Arab Mining Company 5.66%, Iraqi Fund for External Development 4.59%, ONHYM of Morocco 2.3%, Islamic Development Bank 1.79%, private Mauritanian holders 0.14%)",
+     "year": 2025,
+     "quote": "78,35% République Islamique de Mauritanie ... 7,17% KIA - Kuwait Investment Authority ... 5,66% ARMICO - Arab Mining Company ... 4,59% IFED - Iraqi Fund for External Development ... 2,3% ONHYM ... 1,79% BID - Banque Islamique de Développement ... 0,14% Privés mauritaniens",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.841,
+     "unit": "Mt/y",
+     "of": "magnetite concentrate (about 66% iron), plants Guelb 1 and Guelb 2 together, whole site; wet or dry not stated",
+     "orig": "7 841 Kt",
+     "year": 2025,
+     "quote": "Les usines Guelb 1 et Guelb 2 ont enregistré une production cumulée de 7 841 Kt en 2025, contre 7 000 Kt en 2024, soit une progression de 12% (+841 Kt).",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7.0,
+     "unit": "Mt/y",
+     "of": "magnetite concentrate, plants Guelb 1 and Guelb 2 together; last cell of the row of table 5 (2021, 2022, 2023, 2024, in kt)",
+     "orig": "7 000 (kt)",
+     "year": 2024,
+     "quote": "GUELBS 6 002 6 547 6 916 7 000",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "ore crushed",
+     "value": 17.323,
+     "unit": "Mt/y",
+     "of": "crude ore crushed at the mine, before enrichment, not a saleable product; last cell of the row of table 1 (2021 to 2024); the title says tonnes, the figures are thousand tonnes",
+     "orig": "17323 (kt)",
+     "year": 2024,
+     "quote": "RHEIN 14 423 16 203 17 027 17323",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 5,
+     "unit": "Mt/y",
+     "of": "iron ore concentrate, plant 1 only; estimated by the USGS",
+     "orig": "5,000,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Guelb el Rhein plant 1 Tiris Zemmour Region 5,000,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "capacity",
+     "value": 5,
+     "unit": "Mt/y",
+     "of": "iron ore concentrate, plant 2 only; estimated by the USGS; an older press release says 4 Mt (see conflicts)",
+     "orig": "5,000,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Guelb el Rhein plant 2 do. 5,000,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "opened",
+     "value": 1984,
+     "of": "plant Guelb 1; the second plant, Guelb 2, started in 2015",
+     "quote": "[quote left out: page for subscribers; do not use this fact]",
+     "url": "https://www.financialafrik.com/2021/06/28/mauritanie-jesa-signe-un-contrat-technique-avec-la-snim-pour-la-modernisation-de-lusine-guelb1-a-zoueratt/",
+     "pageDate": "2021-06-28",
+     "publisher": "Financial Afrik (release of the engineering firm JESA, in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "la SNIM souhaite optimiser les processus de maintenance de ses usines situées sur le site des Guelbs à travers le module SAP PM, afin d'améliorer l'efficacité opérationnelle, de réduire les temps d'arrêt",
+     "url": "https://snim.com/sites/default/files/AMI_DTI_16_2026.pdf",
+     "pageDate": "2026-06-14",
+     "publisher": "SNIM, call for expressions of interest DTI TDR 016-2026 (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 22.87368,
+     "lon": -12.33599,
+     "of": "the mine, point of a mineral deposit database (about 20 km north-east of the town of Zouerate by calculation; SNIM says about 25 km)",
+     "quote": "Mine detail: Guelb El Rhein ... Lat / long: | 22.87368, -12.33599",
+     "url": "https://mineralresourcemap.com/detail/10183317",
+     "pageDate": "read 2026-12",
+     "publisher": "Mineral Resource Map (copy of old public mineral deposit files)"
+    },
+    {
+     "field": "other",
+     "value": "Open pit worked for more than 40 years, about 25 km north-east of the town of Zouerate; early in 2026 SNIM looked for a contractor to move 300 million cubic metres of material there.",
+     "year": 2026,
+     "quote": "Volume estimé : 300 Mm³ ... Fosse à ciel ouvert en exploitation depuis plus de 40 ans. ... Situation : Environ 25 km au nord-est de Zouerate",
+     "url": "https://www.snim.com/sites/default/files/travaux_terrassement_360_millionsm3_VD.pdf",
+     "pageDate": "2026",
+     "publisher": "SNIM, call for expressions of interest DRD 001/2026 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "It is the only magnetite mine of SNIM; the other pits give hematite.",
+     "year": 2025,
+     "quote": "À Guelb El Rhein, seul site d’exploitation de la magnétite",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The ore of the mines around Zouerate goes to the ore port of Nouadhibou by a railway of 704 km: 14.66 Mt in 2025, 14.31 Mt in 2024.",
+     "year": 2025,
+     "quote": "extrait des mines de Zouerate jusqu’au port minéralier de Nouadhibou, sur un parcours de 704 km ... En 2025, le tonnage transporté par voie ferrée a atteint 14 655 936 tonnes, contre 14 307 526 tonnes en 2024",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "All the plants of SNIM made 14.98 Mt of iron ore products in 2025 and 14.44 Mt in 2024.",
+     "year": 2025,
+     "quote": "En 2025, la production totale des usines s’est élevée à 14 983 Kt, contre 14 438 Kt en 2024, soit une progression de 3,8%.",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for the four iron mines of SNIM together (Guelb el Rhein, Kedia d'Idjill, M'Haoudat, TO14): 16 Mt of crude ore a year.",
+     "year": 2024,
+     "quote": "Mine, crude do. Guelb el Rhein Mine Tiris Zemmour Region 16,000,000C2 t ... M'Haoudat Mine do. 16,000,000C2 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "other",
+     "value": "SNIM aims at sales of 15.5 Mt of iron ore in 2026, after a record of 14.71 Mt in 2025.",
+     "year": 2026,
+     "quote": "un record de 14,71 millions de tonnes ... En 2026, la SNIM prévoit de poursuivre l’augmentation de sa capacité de production afin d’atteindre 15,5 millions de tonnes de ventes",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    }
+   ],
+   "conflicts": [
+    "Capacity of the plant Guelb 2: 5,000,000 t estimated by the USGS (2024 table, published August 2026) against \"4 millions de tonnes par an\" in a release of the engineering firm JESA (Financial Afrik, 28 June 2021, the page cited for the opening). Plant Guelb 1: 5 Mt on both pages.",
+    "Crude ore: one capacity of 16 Mt a year for the four mines of SNIM (USGS, 2024 table, published August 2026), but the company crushed 24.68 Mt in 2024, of which 17.32 Mt here (SNIM, report on 2024), and 25.91 Mt in 2025 (SNIM, 25 November 2026).",
+    "Distance from Zouerate: about 25 km to the north-east (SNIM, early 2026); the point of the database lies about 20 km from the point that Wikipedia prints for the town."
+   ]
+  },
+  {
+   "id": "kedia-d-idjil-to14-iron-mines",
+   "name": "Kedia d'Idjil iron mines (TO14 and Rouessa)",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "The hematite mines next to Zouerate, where iron mining began in 1963: 6.1 Mt of crude ore crushed in 2024, and 2.89 Mt of products from the plant of TO14 in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nationale Industrielle et Minière, SNIM (Islamic Republic of Mauritania 78.35%, Kuwait Investment Authority 7.17%, Arab Mining Company 5.66%, Iraqi Fund for External Development 4.59%, ONHYM of Morocco 2.3%, Islamic Development Bank 1.79%, private Mauritanian holders 0.14%)",
+     "year": 2025,
+     "quote": "78,35% République Islamique de Mauritanie ... 7,17% KIA - Kuwait Investment Authority ... 5,66% ARMICO - Arab Mining Company ... 4,59% IFED - Iraqi Fund for External Development ... 2,3% ONHYM ... 1,79% BID - Banque Islamique de Développement ... 0,14% Privés mauritaniens",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "ore crushed",
+     "value": 4.299,
+     "unit": "Mt/y",
+     "of": "crude ore crushed, mine TO14 only; last cell of the row of table 1 (2021 to 2024); the title says tonnes, the figures are thousand tonnes",
+     "orig": "4299 (kt)",
+     "year": 2024,
+     "quote": "TO14 2 909 3 375 4 094 4299",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "ore crushed",
+     "value": 1.848,
+     "unit": "Mt/y",
+     "of": "crude ore crushed, the other pits of the Kedia; last cell of the row of table 1 (2021 to 2024); the title says tonnes, the figures are thousand tonnes",
+     "orig": "1848 (kt)",
+     "year": 2024,
+     "quote": "Autres Kédia 1273 1726 1763 1848",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.66,
+     "unit": "Mt/y",
+     "of": "iron ore products of the plant of TO14; last cell of the row of table 5 (2021 to 2024, in kt)",
+     "orig": "2 660 (kt)",
+     "year": 2024,
+     "quote": "TO14 1 731 2 205 2 623 2 660",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 2.886,
+     "unit": "Mt/y",
+     "of": "iron ore products of the plant of TO14; read on a chart: labels of the TO14 bars of graph 11 for 2023, 2024 and 2025 (page 51 of the report); with 7 841 for Guelb and 4 256 for Nouadhibou they add up to the 14 983 kt of the text",
+     "orig": "2 886 (kt)",
+     "year": 2025,
+     "quote": "2 623 2 660 2 886",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 2,
+     "unit": "Mt/y",
+     "of": "iron ore products, plant of TO14; estimated by the USGS; below the output of 2023 to 2025 (see conflicts)",
+     "orig": "2,000,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "TO14 Plant in Kedia Kedia, Tiris Zemmour 2,000,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "capacity",
+     "value": 2,
+     "unit": "Mt/y",
+     "of": "sized iron ore, aim of the project to reopen the mine of F'Dérick at the foot of the Kedia; plant due to start in 2027",
+     "orig": "environ 2 millions de tonnes",
+     "year": null,
+     "planned": true,
+     "quote": "Le projet vise une production annuelle d’environ 2 millions de tonnes de minerai calibré",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 1963,
+     "of": "first mines of the Kedia; TO14 itself opened in 1991",
+     "quote": "1963 Début de l’exploitation du minerai de fer en Mauritanie par l’exploitation des gisements de la Kédia",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "of": "annual report on the year 2025, published on 25 November 2026",
+     "quote": "À proximité de Zouerate se trouve le site de la Kédia d’Idjil, où la SNIM exploite les mines de TO14 et de Rouessa, ainsi que des installations de traitement associées.",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 22.65111,
+     "lon": -12.57417,
+     "of": "the mountain Kediet ej Jill (Kedia d'Idjil), around which the pits lie; not a pit",
+     "quote": "22°39′04″N 12°34′27″W",
+     "url": "https://en.wikipedia.org/wiki/Kediet_ej_Jill",
+     "pageDate": "2026-08-14",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": 22.66676,
+     "lon": -12.66517,
+     "of": "the mine Rouessa, point of a mineral deposit database; coarse: the same database prints the same point for the mine Tazadit",
+     "quote": "Mine detail: Rouessa Mine ... Lat / long: | 22.66676, -12.66517",
+     "url": "https://mineralresourcemap.com/detail/10084940",
+     "pageDate": "read 2026-12",
+     "publisher": "Mineral Resource Map (copy of old public mineral deposit files)"
+    },
+    {
+     "field": "other",
+     "value": "The mine TO14 started in 1991.",
+     "year": 1991,
+     "quote": "1991 Démarrage de l’exploitation minière de TO14",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "New processing installations opened at TO14 in November 2020, meant to add 2 Mt of fine ore a year.",
+     "year": 2020,
+     "quote": "These new installations will allow SNIM to increase its marketable production of fine ores by 2 million tons per year.",
+     "url": "https://snim.com/en/inauguration-new-ore-processing-installations-to14-facility",
+     "pageDate": "2020-11-03",
+     "publisher": "SNIM, news"
+    },
+    {
+     "field": "other",
+     "value": "The mine of F'Dérick, at the foot of the Kedia, is to start producing in the first months of 2027.",
+     "year": 2026,
+     "quote": "D’importants projets miniers sont en cours de développement dans le cadre de ce programme : F’Derick et El Aouj. La production du premier débutera au cours des premiers mois de l'année prochaine.",
+     "url": "https://snim.com/fr/des-investissements-denviron-19-milliard-mru-pour-la-construction-de-252-logements-et-dun-nouveau",
+     "pageDate": "2026-12-17",
+     "publisher": "SNIM, news (in French)"
+    },
+    {
+     "field": "other",
+     "value": "F'Dérick was worked from 1963 to 1983, then stopped because it did not pay.",
+     "year": 2025,
+     "quote": "L’exploitation à ciel ouvert du gisement de F’Dérick a débuté en 1963, avant d’être suspendue en 1983 pour des raisons de rentabilité économique.",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Early in 2026 SNIM looked for a contractor to open a new pit, Passe de Tazadit, about 9 km south of Zouerate.",
+     "year": 2026,
+     "quote": "Gisement de la PASSE DE TAZADIT ... Ouverture d’une nouvelle fosse, nécessitant d’importants travaux de pré-exploitation ... Situation : Environ 9 km au Sud de Zouerate",
+     "url": "https://www.snim.com/sites/default/files/travaux_terrassement_360_millionsm3_VD.pdf",
+     "pageDate": "2026",
+     "publisher": "SNIM, call for expressions of interest DRD 001/2026 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The ore of the mines around Zouerate goes to the ore port of Nouadhibou by a railway of 704 km: 14.66 Mt in 2025, 14.31 Mt in 2024.",
+     "year": 2025,
+     "quote": "extrait des mines de Zouerate jusqu’au port minéralier de Nouadhibou, sur un parcours de 704 km ... En 2025, le tonnage transporté par voie ferrée a atteint 14 655 936 tonnes, contre 14 307 526 tonnes en 2024",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    }
+   ],
+   "conflicts": [
+    "Plant of TO14: capacity of 2,000,000 t estimated by the USGS (2024 table, published August 2026), but SNIM counts an output of 2.62 Mt in 2023, 2.66 Mt in 2024 and 2.89 Mt in 2025.",
+    "Effect of the project of F'Dérick: about 2 Mt of sized ore a year (SNIM, annual report published 25 November 2026), 3 Mt (SNIM, 3 November 2020), against a rise of the capacity of all SNIM \"to 18 Mt from 12 Mt\" (USGS, August 2026, quoting the builder TAKRAF, 2024)."
+   ]
+  },
+  {
+   "id": "m-haoudat-iron-mine",
+   "name": "M'Haoudat iron mine",
+   "type": "mine",
+   "commodities": [
+    "iron-ore"
+   ],
+   "why": "The third iron mine of SNIM and the end of the railway to Nouadhibou: 1.2 Mt of hematite ore crushed in 2024, about 5% of the ore of the company.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nationale Industrielle et Minière, SNIM (Islamic Republic of Mauritania 78.35%, Kuwait Investment Authority 7.17%, Arab Mining Company 5.66%, Iraqi Fund for External Development 4.59%, ONHYM of Morocco 2.3%, Islamic Development Bank 1.79%, private Mauritanian holders 0.14%)",
+     "year": 2025,
+     "quote": "78,35% République Islamique de Mauritanie ... 7,17% KIA - Kuwait Investment Authority ... 5,66% ARMICO - Arab Mining Company ... 4,59% IFED - Iraqi Fund for External Development ... 2,3% ONHYM ... 1,79% BID - Banque Islamique de Développement ... 0,14% Privés mauritaniens",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "ore crushed",
+     "value": 1.208,
+     "unit": "Mt/y",
+     "of": "crude hematite ore crushed, whole mine; last cell of the row of table 1 (2021 to 2024); the title says tonnes, the figures are thousand tonnes",
+     "orig": "1208 (kt)",
+     "year": 2024,
+     "quote": "Mhaoudatt 2732 1210 1165 1208",
+     "url": "https://snim.com/sites/default/files/SNIM-Rapport-activite-2024.pdf",
+     "pageDate": "2025-10-27",
+     "publisher": "SNIM, activity report 2024 (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 1994,
+     "quote": "1994 Démarrage de l’exploitation minière de M’Haoudatt",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-12",
+     "of": "notes to the accounts of 31 December 2025, in the annual report published on 25 November 2026",
+     "quote": "La société extrait du minerai de fer à partir des mines de M'Haoudat, des Guelbs et de la Kédia",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Place: 60 km from the town of Zouerate and about 30 km from Guelb el Rhein; no page read prints its latitude and longitude.",
+     "year": 2025,
+     "quote": "Situé à environ 30 km du Guelb El Rhein, M’Haoudatt se trouve à 60 km de Zouerate.",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The railway of 704 km from Nouadhibou ends at the station of M'Haoudat.",
+     "year": 2024,
+     "quote": "La ligne ferroviaire existante s'étend sur 704 km, et relie la gare de M’Haoudatt (PK704) au port minéralier de Nouadhibou",
+     "url": "https://snim.com/sites/default/files/NIES-PEI%20Chemin%20FER%20MR_SNIM_VF_Oct24.pdf",
+     "pageDate": "2024-10",
+     "publisher": "SNIM, environmental and social impact study of the railway (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Exploration in 2025 raised the resources known at its pits MH2 and MH3.",
+     "year": 2025,
+     "quote": "M’Haoudatt : Augmentation des ressources au niveau des fosses MH2&3",
+     "url": "https://snim.com/sites/default/files/Rapport_annuel_FR.pdf",
+     "pageDate": "2026-11-25",
+     "publisher": "SNIM, annual report 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The USGS gives one capacity for the four iron mines of SNIM together (Guelb el Rhein, Kedia d'Idjill, M'Haoudat, TO14): 16 Mt of crude ore a year.",
+     "year": 2024,
+     "quote": "Mine, crude do. Guelb el Rhein Mine Tiris Zemmour Region 16,000,000C2 t ... M'Haoudat Mine do. 16,000,000C2 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    }
+   ],
+   "conflicts": [
+    "Start: 1994 in the chronology of SNIM (annual report published 25 November 2026) against 1991 on https://www.mining-technology.com/projects/snim/ (May 2021)."
+   ]
+  },
+  {
+   "id": "tasiast-gold-mine",
+   "name": "Tasiast gold mine",
+   "type": "mine",
+   "commodities": [
+    "gold"
+   ],
+   "why": "The gold mine behind the gold exports of the country: 15.7 t in 2025 and 19.4 t in 2024, when the USGS counts 22 t for the whole country, small-scale mining included.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Tasiast Mauritanie Limited S.A. (Kinross Gold 100%)",
+     "year": 2026,
+     "quote": "The Tasiast mine is owned and operated by TMLSA, a wholly owned subsidiary of Kinross",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 15.66,
+     "unit": "t/y",
+     "of": "gold equivalent (silver counted as gold), whole mine; ounces x 31.1035 g; the row gives 2025, 2024, 2023",
+     "orig": "503,429 oz",
+     "year": 2025,
+     "quote": "Tasiast 503,429 622,394 620,793",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 19.36,
+     "unit": "t/y",
+     "of": "gold equivalent (silver counted as gold), whole mine; ounces x 31.1035 g; the row gives 2025, 2024, 2023",
+     "orig": "622,394 oz",
+     "year": 2024,
+     "quote": "Tasiast 503,429 622,394 620,793",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 15,
+     "unit": "t/y",
+     "of": "gold contained, whole mine; estimated by the USGS; below the output of 2023 to 2025",
+     "orig": "15e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Tasiast Mauritanie Ltd. S.A. Tasiast gold mine Dakhlet Nouadhibou 15e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "opened",
+     "value": 2007,
+     "of": "opening; commercial production from January 2008",
+     "quote": "Mining at Tasiast commenced in April 2007 and the mine was officially opened by the President of Mauritania on July 18, 2007.",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Tasiast delivered another solid quarter, with strong mining and processing performance supporting production in line with the mine plan.",
+     "url": "https://mfn.se/all/a/kinross-gold-corporation/kinross-reports-2026-third-quarter-results-e3d3a63d",
+     "pageDate": "2026-10-28",
+     "publisher": "Kinross Gold, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 20.58333,
+     "lon": -15.5,
+     "of": "the mine, rounded to five minutes of arc",
+     "quote": "20°35′0″N 15°30′0″W",
+     "url": "https://en.wikipedia.org/wiki/Tasiast_Gold_Mine",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "First nine months: 383,557 ounces of gold equivalent (11.9 t) in 2026 against 377,804 (11.8 t) in 2025.",
+     "year": 2026,
+     "quote": "Tasiast | 383,557 | | 377,804",
+     "url": "https://mfn.se/all/a/kinross-gold-corporation/kinross-reports-2026-third-quarter-results-e3d3a63d",
+     "pageDate": "2026-10-28",
+     "publisher": "Kinross Gold, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 300 km north of Nouakchott and 250 km south-east of Nouadhibou.",
+     "year": 2026,
+     "quote": "The Tasiast Lands are located in northwestern Mauritania, approximately 300 kilometres north of the capital Nouakchott and 250 kilometres southeast of the major city of Nouadhibou.",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    },
+    {
+     "field": "other",
+     "value": "The mill has treated about 24,000 t of ore a day since the end of 2023; an expansion raised it from about 15,000 t.",
+     "year": 2023,
+     "quote": "from approximately 15,000 t/d to 24,000 t/d. The 24k project was commissioned in June 2023 and finalized its ramp up to 24,000 t/d in Q4 of 2023.",
+     "url": "https://s204.q4cdn.com/896213035/files/doc_financials/2026/sr/KGC-AIF-2025-Final.pdf",
+     "pageDate": "2026-03-26",
+     "publisher": "Kinross Gold, annual information form 2025"
+    }
+   ],
+   "conflicts": [
+    "Region: Dakhlet Nouadhibou in the USGS table (2024, published August 2026), Inchiri in the brochure of Kinross (2026, https://s24.q4cdn.com/360159192/files/doc_downloads/2026/05/Brochure/BROCHURE-TASIAST-GENERAL-2026_OFFICIAL_ENG-latest-V3.pdf); the annual information form of 26 March 2026 says that the lands fall within both.",
+    "Capacity: 15 t of gold a year estimated by the USGS (2024), but 19.4 t came out in 2024 and 15.7 t in 2025 (Kinross, 26 March 2026)."
+   ]
+  },
+  {
+   "id": "guelb-moghrein-copper-gold-mine",
+   "name": "Guelb Moghrein copper and gold mine",
+   "type": "mine",
+   "commodities": [
+    "copper",
+    "gold",
+    "iron-ore"
+   ],
+   "why": "The only copper mine that the USGS lists in the country and the source of its copper concentrate exports: 14,604 t of copper in 2025, with 1.0 t of gold and 0.59 Mt of magnetite concentrate.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Mauritanian Copper Mines SARL (First Quantum Minerals 100%)",
+     "year": 2025,
+     "quote": "GUELB MOGHREIN | AKJOUJT, MAURITANIA ... Ownership 100%",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 14.604,
+     "unit": "kt/y",
+     "of": "copper contained in concentrate, whole mine; the last two cells are the full years 2025 and 2024",
+     "orig": "14,604 t",
+     "year": 2025,
+     "quote": "Copper production (tonnes) 2,057 3,508 4,421 14,604 17,792",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 17.792,
+     "unit": "kt/y",
+     "of": "copper contained in concentrate, whole mine; the last two cells are the full years 2025 and 2024",
+     "orig": "17,792 t",
+     "year": 2024,
+     "quote": "Copper production (tonnes) 2,057 3,508 4,421 14,604 17,792",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.009,
+     "unit": "t/y",
+     "of": "gold, whole mine; ounces x 31.1035 g; the last two cells are the full years 2025 and 2024",
+     "orig": "32,426 oz",
+     "year": 2025,
+     "quote": "Gold production (ounces) 5,904 7,832 8,428 32,426 31,478",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.589,
+     "unit": "Mt/y",
+     "of": "magnetite (iron ore) concentrate, wet tonnes, whole mine; the last two cells are the full years 2025 and 2024",
+     "orig": "589,476 WMT",
+     "year": 2025,
+     "quote": "Magnetite concentrate production 125,158 124,131 166,778 589,476 558,657",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 30,
+     "unit": "kt/y",
+     "of": "copper content, whole mine",
+     "orig": "30,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Guelb Moghrein Mine Akjoujt, Inchiri Region 30,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "capacity",
+     "value": 0.645,
+     "unit": "Mt/y",
+     "of": "iron ore concentrates, whole mine; estimated by the USGS",
+     "orig": "645,000e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Guelb Moghrein Mine Akjoujt, Inchiri Region 645,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "capacity",
+     "value": 1.5,
+     "unit": "t/y",
+     "of": "gold content, whole mine; estimated by the USGS",
+     "orig": "1.5e t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Gold, mine, Au do. do. do. 1.5e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-mauritania.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Mauritania"
+    },
+    {
+     "field": "opened",
+     "value": 2006,
+     "of": "commercial production of the present mine",
+     "quote": "First Quantum acquired an 80% interest in Guelb Moghrein in 2004, declared commercial production in 2006",
+     "url": "https://www.first-quantum.com/?p=478",
+     "pageDate": "2026-10-29",
+     "publisher": "First Quantum Minerals, page on Guelb Moghrein"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "The operation transitioned to processing oxide material blend with some sulphide ore in August 2026 to produce a gold-copper concentrate.",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 19.72822,
+     "lon": -14.45126,
+     "of": "centre of the square mining concession 2C2 (9 km by 9 km), computed from its four corners (UTM zone 28 north, WGS84); the table is a picture on page 22, its numbers were read on the page image, not in the text of the file",
+     "quote": "Table 4-1 Coordinates of the 2C2 mining concession; UTM (Zone 28 North) ... 553.000 2.186.000 ... 553.000 2.177.000 ... 562.000 2.177.000 ... 562.000 2.186.000",
+     "url": "https://minedocs.com/12/GuelbMoghrein_Technical_032016.pdf",
+     "pageDate": "2016-03-30",
+     "publisher": "First Quantum Minerals, technical report on Guelb Moghrein"
+    },
+    {
+     "field": "position",
+     "lat": 19.74583,
+     "lon": -14.38778,
+     "of": "the town of Akjoujt; the mine lies 4 to 5 km from it",
+     "quote": "19°44′45″N 14°23′16″W",
+     "url": "https://en.wikipedia.org/wiki/Akjoujt",
+     "pageDate": "2026-12-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "It processed about 3.4 Mt of sulphide ore a year until August 2025 and has treated stockpiled ore since then.",
+     "year": 2025,
+     "quote": "processed around 3.4 million tonnes of sulphide ore each year, producing a copper-gold concentrate till August 2025. The mine then switched to processing of stockpiled ore to continue producing copper",
+     "url": "https://www.first-quantum.com/?p=478",
+     "pageDate": "2026-10-29",
+     "publisher": "First Quantum Minerals, page on Guelb Moghrein"
+    },
+    {
+     "field": "other",
+     "value": "The company now sees the mine running until at least 2029.",
+     "year": 2026,
+     "quote": "has extended the mine’s economic life to at least 2029",
+     "url": "https://www.first-quantum.com/?p=478",
+     "pageDate": "2026-10-29",
+     "publisher": "First Quantum Minerals, page on Guelb Moghrein"
+    },
+    {
+     "field": "other",
+     "value": "Expected in 2026: about 7,000 t of copper, half of the output of 2025, and at least 45,000 ounces of gold (1.4 t).",
+     "year": 2026,
+     "quote": "Production guidance for 2026 is approximately 7,000 tonnes of copper. Production guidance has increased to 45,000",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "A new mining agreement with the State, signed on 11 September 2025, runs through 2043.",
+     "year": 2025,
+     "quote": "On September 11, 2025, Mauritanian Copper Mines SARL and the Mauritanian Government signed a new mining convention, effective through 2043.",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/03/First-Quantum-2025-AR-Final-Web.pdf",
+     "pageDate": "2026-03",
+     "publisher": "First Quantum Minerals, annual report 2025"
+    },
+    {
+     "field": "other",
+     "value": "The copper concentrate leaves in containers, by truck, for the port of Nouakchott and from there mostly for China.",
+     "year": 2016,
+     "quote": "Concentrate is bagged at site in 2t bags, then loaded in containers and trucked to the Port of Nouakchott from where it is shipped by Maersk line to customers in China.",
+     "url": "https://minedocs.com/12/GuelbMoghrein_Technical_032016.pdf",
+     "pageDate": "2016-03-30",
+     "publisher": "First Quantum Minerals, technical report on Guelb Moghrein"
+    },
+    {
+     "field": "other",
+     "value": "Place: 250 km north-east of Nouakchott, near the town of Akjoujt.",
+     "year": 2026,
+     "quote": "Guelb Moghrein is 250km north-east of Nouakchott, near the town of Akjoujt in Mauritania.",
+     "url": "https://www.first-quantum.com/?p=478",
+     "pageDate": "2026-10-29",
+     "publisher": "First Quantum Minerals, page on Guelb Moghrein"
+    }
+   ],
+   "conflicts": [
+    "Life of the mine: \"at least 2029\" (First Quantum, page updated 29 October 2026) against 2027 (Wikipedia, https://en.wikipedia.org/wiki/Guelb_Moghrein_Mine, 30 June 2026); the same company page also shows \"2027, extension of mine life with new projects\".",
+    "Copper expected in 2026: about 1,500 t in the annual report of March 2026, about 7,000 t in the results of 28 October 2026.",
+    "Position: Wikipedia puts the mine 4 km west of Akjoujt, the technical report of 2016 counts a road of 5 km; the point printed for \"Akjoujt\" by https://mineralresourcemap.com/detail/10232179 (19.50029, -14.58184) is about 34 km from the town and was not used.",
+    "No page read speaks of a sale of the mine."
+   ]
+  },
+  {
+   "id": "greater-tortue-ahmeyim-lng",
+   "name": "Greater Tortue Ahmeyim LNG (floating plant Gimi)",
+   "type": "lng-export",
+   "commodities": [
+    "lng",
+    "natural-gas"
+   ],
+   "why": "The first liquefied gas exports of Mauritania and Senegal, shared by both, on the sea border between them: 1.2 Mt in 2025, the first year, and 27 cargoes in the first nine months of 2026.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "bp 56.3% (operator), Kosmos Energy 26.7%, Petrosen (Senegal) 10%, SMH (Mauritania) 7%",
+     "year": 2025,
+     "quote": "Unité : bp (opérateur) 56,3 %, Kosmos 26,7 %, PETROSEN 10 %, SMH 7 %",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "capacity",
+     "value": 2.7,
+     "unit": "Mtpa",
+     "of": "LNG, phase 1, whole plant (both countries), nameplate",
+     "orig": "approximately 2.7 million tons per annum",
+     "year": null,
+     "planned": false,
+     "quote": "The FLNG facility for Phase 1 is designed to produce at a nameplate capacity of approximately 2.7 million tons per annum.",
+     "url": "https://www.kosmosenergy.com/greater-tortue/",
+     "pageDate": "2026-06-17",
+     "publisher": "Kosmos Energy, page on Greater Tortue Ahmeyim"
+    },
+    {
+     "field": "capacity",
+     "value": 2.4,
+     "unit": "Mtpa",
+     "of": "LNG, phase 1, whole plant; row of the table of liquefaction plants (capacity in MTPA, trains, tanks, storage in m3)",
+     "orig": "2.4 MTPA",
+     "year": 2025,
+     "planned": false,
+     "quote": "Tortue FLNG (Gimi FLNG, Greater Tortue Ahmeyim Phase 1) ... 2.4 1 1 126,200",
+     "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf",
+     "pageDate": "2026",
+     "publisher": "GIIGNL, annual report 2026"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.2,
+     "unit": "Mt/y",
+     "of": "LNG exported, whole plant, from the first cargo in April 2025",
+     "orig": "1.2 MT",
+     "year": 2025,
+     "quote": "The Greater Tortue Ahmeyim FLNG project marked Mauritania’s entry into the global LNG trade, contributing 1.2 MT of new supply in 2025.",
+     "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf",
+     "pageDate": "2026",
+     "publisher": "GIIGNL, annual report 2026"
+    },
+    {
+     "field": "opened",
+     "value": 2025,
+     "of": "first LNG in February, first cargo in April; first gas came on 31 December 2024",
+     "quote": "First LNG was achieved in February 2025 and the first gross LNG cargo was successfully exported in April 2025.",
+     "url": "https://www.kosmosenergy.com/greater-tortue/",
+     "pageDate": "2026-06-17",
+     "publisher": "Kosmos Energy, page on Greater Tortue Ahmeyim"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Greater Tortue Ahmeyim (\"GTA\") continued to demonstrate stable operations during the third quarter, delivering cargos slightly ahead of guidance",
+     "url": "https://www.financialcontent.com/article/gnwcq-2026-11-2-kosmos-energy-announces-third-quarter-2026-results",
+     "pageDate": "2026-11-02",
+     "publisher": "Kosmos Energy, results of the third quarter of 2026"
+    },
+    {
+     "field": "position",
+     "lat": 16.06667,
+     "lon": -17.68333,
+     "of": "the gas field in deep water, about 120 km offshore; NOT the liquefaction plant, which lies about 10 km from the coast",
+     "quote": "16° 04′ 00″ nord, 17° 41′ 00″ ouest",
+     "url": "https://fr.wikipedia.org/wiki/Gisement_gazier_de_Tortue",
+     "pageDate": "2026-04-22",
+     "publisher": "Wikipedia (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Place of the plant: a floating vessel about 10 km offshore; no page read prints its latitude and longitude.",
+     "year": 2025,
+     "quote": "The first LNG shipment was transferred to a carrier from the project’s floating liquefied natural gas (FLNG) vessel, which lies 10 km offshore",
+     "url": "https://ogj.com/pipelines-transportation/lng/article/55283978/bp-advances-gta-lng-phase-1-commissioning-as-it-completes-first-cargo-load",
+     "pageDate": "2025-04-17",
+     "publisher": "Oil & Gas Journal"
+    },
+    {
+     "field": "other",
+     "value": "The plant lies behind a breakwater on the sea border of the two countries.",
+     "year": 2026,
+     "quote": "facility is protected behind a nearshore hub (which serves as a breakwater and LNG terminal) and is located on the Mauritania and Senegal maritime border",
+     "url": "https://www.kosmosenergy.com/greater-tortue/",
+     "pageDate": "2026-06-17",
+     "publisher": "Kosmos Energy, page on Greater Tortue Ahmeyim"
+    },
+    {
+     "field": "other",
+     "value": "The sea terminal is off the Senegalese town of Saint-Louis, 10 to 11 km from the coast, in about 33 m of water (plan of 2018).",
+     "year": 2018,
+     "quote": "située à environ 10 à 11 km de la côte (à une profondeur d’environ 33m) ... Le terminal GNL situé au large et à l’ouest de St Louis",
+     "url": "https://pas.eia.nl/files/os/7300/avis_final_-_grand_tortue_ahmeyim__6-12-2018.pdf",
+     "pageDate": "2018-12-06",
+     "publisher": "Netherlands Commission for Environmental Assessment, review of the impact study (in French)"
+    },
+    {
+     "field": "other",
+     "value": "27 cargoes left in the first nine months of 2026; up to 36 are expected for the year.",
+     "year": 2026,
+     "quote": "bringing the total number of gross LNG cargos for the nine months ended September 30 to 27. Full year gross LNG cargo liftings are expected to be at the upper end of the 32-36 guidance range.",
+     "url": "https://www.financialcontent.com/article/gnwcq-2026-11-2-kosmos-energy-announces-third-quarter-2026-results",
+     "pageDate": "2026-11-02",
+     "publisher": "Kosmos Energy, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "18 to 19 cargoes were loaded in 2025, by the count of each partner.",
+     "year": 2025,
+     "quote": "volumes de la DGH correspondent à 19 cargaisons, dont 9 au T4, contre 18 pour PETROSEN (8 au T4) et 18,5 cargaisons brutes selon Kosmos",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "The customs of Senegal recorded 0.96 Mt of LNG exported in the first nine months of 2026, against 0.33 Mt a year before (last two cells, in tonnes).",
+     "year": 2026,
+     "quote": "GAZ NATUREL LIQUEFIE 106 788 173 617 112 741 72 479 60 605 328 518 960 887",
+     "url": "https://www.ansd.sn/sites/default/files/2026-11/BMSCE_SEPT_2026.pdf",
+     "pageDate": "2026-11",
+     "publisher": "ANSD, statistics agency of Senegal, foreign trade bulletin of September 2026 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "For the whole of 2025 the customs of Senegal recorded 0.59 Mt, about half of the 1.2 Mt that the plant exported.",
+     "year": 2025,
+     "quote": "Gaz naturel liquéfié 68 983 420 MMBtu 592 518 t",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "A phase 1+, meant to about double the gas volumes towards 2029 and to feed the home markets, is being studied.",
+     "year": 2025,
+     "quote": "phase 1+, destinée à doubler environ les volumes de gaz vers 2029 et à approvisionner les marchés intérieurs",
+     "url": "https://www.itie.sn/wp-content/uploads/2026/12/Rapport_Final_ITIE_Senegal_2025_V071226_avec_couverture-1.pdf",
+     "pageDate": "2026-12",
+     "publisher": "EITI Senegal, report on the year 2025 (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Pace of production in the third quarter of 2026: 2.44 Mt of LNG a year.",
+     "year": 2026,
+     "quote": "or approximately 2.44 mtpa of LNG equivalent gross",
+     "url": "https://www.financialcontent.com/article/gnwcq-2026-11-2-kosmos-energy-announces-third-quarter-2026-results",
+     "pageDate": "2026-11-02",
+     "publisher": "Kosmos Energy, results of the third quarter of 2026"
+    },
+    {
+     "field": "other",
+     "value": "The gas comes from wells about 120 km offshore, under up to 2,850 m of water.",
+     "year": 2025,
+     "quote": "GTA is one of the deepest offshore developments in Africa, with gas resources about 120 km offshore in water depths of up to 2,850 m",
+     "url": "https://ogj.com/pipelines-transportation/lng/article/55283978/bp-advances-gta-lng-phase-1-commissioning-as-it-completes-first-cargo-load",
+     "pageDate": "2025-04-17",
+     "publisher": "Oil & Gas Journal"
+    }
+   ],
+   "conflicts": [
+    "Capacity of phase 1: 2.7 Mtpa nameplate (Kosmos, June 2026; EITI Senegal, December 2026, \"environ 2,7 Mtpa\" reached in December 2025), 2.45 Mtpa contracted (EITI Senegal, December 2026), 2.4 Mtpa (GIIGNL table, 2026; bp in the Oil & Gas Journal, 17 April 2025); the text of the same GIIGNL report says around 2.3 MTPA expected and a peak of around 3 MTPA late in 2025.",
+    "Shares: 56.3 / 26.7 / 10 / 7% (EITI Senegal, December 2026) against 56 / 27 / 10 / 7% (Oil & Gas Journal, 17 April 2025), the same figures rounded.",
+    "Cargoes of 2025: 19 (Senegal's oil directorate), 18 (Petrosen) and 18.5 gross (Kosmos), all in the EITI report of Senegal of December 2026.",
+    "Position of the gas field: 16.06667, -17.68333 (Wikipedia, 22 April 2026); 16.123, -17.629 (https://ports.marinelink.com/oilrigs/rig/tortue); 15.967, -17.662 (https://ports.marinelink.com/oilrigs/rig/greater-tortue-ahmeyim)."
+   ]
+  },
+  {
+   "id": "port-of-nouakchott",
+   "name": "Port of Nouakchott (Port de l'Amitié)",
+   "type": "port",
+   "commodities": [
+    "copper",
+    "wheat",
+    "rice",
+    "sugar",
+    "refined-products",
+    "lpg"
+   ],
+   "why": "The port of the capital: it ships the copper concentrate of Guelb Moghrein and brings in almost all the goods for the home market, wheat, sugar, rice and fuel among them; 5.3 Mt of traffic in 2022.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port Autonome de Nouakchott, dit Port de l'Amitié (PANPA), a public body under the ministry of fisheries and ports",
+     "year": 2026,
+     "quote": "Cette visite s’inscrit dans le cadre du suivi des établissements relevant du ministère de tutelle",
+     "url": "http://www.port-nouakchott.com/fr",
+     "pageDate": "2026-10-27",
+     "publisher": "Port Autonome de Nouakchott, news on the home page (in French)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "copper"
+     ],
+     "year": 2022,
+     "of": "exported in 2022; the page says \"minerai de cuivre\" and does not say if the magnetite concentrate of the same mine is counted in it (see conflicts)",
+     "quote": "Cuivre (export) : 625 380 tonnes",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "wheat",
+      "rice"
+     ],
+     "year": 2022,
+     "of": "traffic of 2022; wheat is 17.82% of the tonnage unloaded",
+     "quote": "Blé : 752 043 tonnes ... Riz : 37 126 tonnes",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "sugar"
+     ],
+     "year": 2022,
+     "of": "traffic of 2022",
+     "quote": "Sucre : 460 829 tonnes",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products",
+      "lpg"
+     ],
+     "year": 2022,
+     "of": "traffic of 2022; 672 813 t of petroleum products in all, bitumen included",
+     "quote": "Gas oil : 408 317 tonnes Gaz butane : 93 155 tonnes Essence : 55 807 tonnes Kérosène : 96 041 tonnes",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "copper"
+     ],
+     "of": "copper ore from the mine comes in containers and is tipped into the ships; page without a date",
+     "quote": "Le minerai de cuivre est généralement destiné à la Chine ou l’Amérique latine (Mexique, Brésil)",
+     "url": "http://www.port-nouakchott.com/fr/service/services-aux-marchandises/vrac-solide",
+     "pageDate": "read 2026-12",
+     "publisher": "Port Autonome de Nouakchott, page on dry bulk (in French)"
+    },
+    {
+     "field": "output",
+     "what": "traffic",
+     "value": 5.314,
+     "unit": "Mt/y",
+     "of": "all goods, in and out",
+     "orig": "5 313 797 tonnes",
+     "year": 2022,
+     "quote": "Le Port Autonome de Nouakchott a enregistré, en 2022, un trafic de 5 313 797 tonnes.",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.625,
+     "unit": "Mt/y",
+     "of": "line \"copper (export)\", gross weight; may hold other ore of the copper mine (see conflicts)",
+     "orig": "625 380 tonnes",
+     "year": 2022,
+     "quote": "Cuivre (export) : 625 380 tonnes",
+     "url": "http://www.port-nouakchott.com/sites/default/files/2023-10/ANNUAIRE%20STATISTIQUE%202022_1.pdf",
+     "pageDate": "2023-04",
+     "publisher": "Port Autonome de Nouakchott, statistical yearbook 2022 (in French)"
+    },
+    {
+     "field": "opened",
+     "value": 1986,
+     "quote": "the facilities were completed several months ahead of schedule and the port opened on 17 September 1986.",
+     "url": "https://en.wikipedia.org/wiki/Friendship_Port_of_Nouakchott",
+     "pageDate": "2026-08-02",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "Madame Aïsta Lam, ministre de la Pêche et des Infrastructures maritimes et portuaires, a effectué, le mardi 27 octobre 2026, une visite de terrain au Port autonome de Nouakchott",
+     "url": "http://www.port-nouakchott.com/fr",
+     "pageDate": "2026-10-27",
+     "publisher": "Port Autonome de Nouakchott, news on the home page (in French)"
+    },
+    {
+     "field": "position",
+     "lat": 17.989,
+     "lon": -16.0305,
+     "of": "the port (point of a port directory)",
+     "quote": "Latitude: 17.989 Longitude: -16.0305",
+     "url": "https://ports.marinelink.com/ports/port/nouakchott",
+     "pageDate": "read 2026-12",
+     "publisher": "Marinelink, directory of ports"
+    },
+    {
+     "field": "other",
+     "value": "First quarter: 1.58 Mt handled in 2026 against 1.39 Mt in 2025.",
+     "year": 2026,
+     "quote": "le volume global traité est passé de 1 385 441 tonnes au premier trimestre 2025 à 1 581 740 tonnes sur la même période en 2026, soit une progression de 14,2 %.",
+     "url": "http://www.port-nouakchott.com/fr/evenement/port-de-nouakchott-forte-progression-des-activites-de-dechargement-au-premier-trimestre",
+     "pageDate": "2026-04-27",
+     "publisher": "Port Autonome de Nouakchott, news (in French)"
+    },
+    {
+     "field": "other",
+     "value": "Almost all the imports for the home market pass through it.",
+     "year": 2026,
+     "quote": "The Port of Nouakchott accounts for almost all the imports for the domestic market.",
+     "url": "https://www.meridiam.com/assets/nouakchott-port-mauritania/?lang=fr",
+     "pageDate": "2026-09-21",
+     "publisher": "Meridiam, page on the container terminal of Nouakchott"
+    },
+    {
+     "field": "other",
+     "value": "A container terminal of 250,000 TEU, run under a private concession, has worked since April 2022.",
+     "year": 2022,
+     "quote": "The first phase includes a 250,000 TEU container terminal, and the extension and deepening of the port area to allow large container vessels. The container terminal started operations in April 2022.",
+     "url": "https://www.meridiam.com/assets/nouakchott-port-mauritania/?lang=fr",
+     "pageDate": "2026-09-21",
+     "publisher": "Meridiam, page on the container terminal of Nouakchott"
+    },
+    {
+     "field": "other",
+     "value": "The fuel of the country comes in by sea, through this port and Nouadhibou.",
+     "year": 2026,
+     "quote": "arrivent directement par voie maritime, via les ports de Nouadhibou et de Nouakchott",
+     "url": "https://maghrebemergent.news/fr/naftal-va-reprendre-du-service-en-mauritanie-apres-des-annees-de-fermeture/",
+     "pageDate": "2026-03-30",
+     "publisher": "Maghreb Emergent (in French)"
+    }
+   ],
+   "conflicts": [
+    "Copper: 625,380 t exported here in 2022 (port yearbook, April 2023). The copper mine itself speaks of 15 kt of copper concentrate and 570 kt of magnetite concentrate a year (First Quantum, page updated 29 October 2026): the line of the port may hold both, which no page says. The customs figure of the atlas for copper concentrate is far lower (0.083 Mt in 2024).",
+    "Position: the directory prints 17.989, -16.0305 at the head of its page and \"Approximately 18°5'N latitude and 16°1'W longitude\" in its text, 11 km apart."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Port of Nouadhibou and its ore plant (SNIM)",
+   "why": "The port is already on the map and was not researched, as asked. Its plant made 4 256 kt of iron ore products in 2025 (chart of the annual report of SNIM, 25 November 2026) and 4 778 kt in 2024."
+  },
+  {
+   "site": "F'Dérick iron mine",
+   "why": "Not producing yet: reopening of a mine worked from 1963 to 1983, aim of about 2 Mt a year, first production in the first months of 2027 (SNIM, 17 December 2026). Told under the Kedia d'Idjil. A database prints 22.68342, -12.71517 for it (https://mineralresourcemap.com/detail/10084939)."
+  },
+  {
+   "site": "El Aouj iron project",
+   "why": "Not built: works to start \"in the next weeks\", SNIM now holds 92% (SNIM, 17 December 2026)."
+  },
+  {
+   "site": "Artisanal gold mines (Inchiri, Tiris Zemmour)",
+   "why": "No single site; the USGS gives 5.6 t a year shared by the two regions (capacity, 2024)."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://zh.mindat.org/loc-28118.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://lngprime.com/americas/kosmos-nine-tortue-lng-cargoes-lifted-in-q2/191167/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.bp.com/press-and-publications/press-releases/bp-completes-loading-first-cargo-from-greater-tortue-ahmeyim-lng-project",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://thefreight.net/?p=110649",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.saharamedias.net/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.searates.com/fr/port/nouakchott_mr",
+   "what": "HTTP 403"
+  }
+ ]
+}

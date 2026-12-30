@@ -1,0 +1,32 @@
+[
+ {
+  "q": "CIV-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Facilities table, Ity Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "CIV-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Facilities table, Yaoure Mine and Sissingue Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "CIV-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Facilities table, Tongon Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "CIV-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Facilities table, Lauzoua-Mokta Mine and Bondoukou Mine (manganese): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "CIV-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Production table, 2024 column: what is given for nickel, manganese, bauxite and gold (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "CIV-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cote-d-ivoire.pdf",
+  "question": "Text of the chapter: what does it say about nickel mines, crude oil fields and new gold mines (names, companies, output), each with its year?"
+ }
+]

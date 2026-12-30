@@ -1,0 +1,52 @@
+[
+ {
+  "q": "BOL-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, San Cristóbal Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, the mines of Sinchi Wayra S.A. (Colquechaquita, Reserva, Tres Amigos): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, Bolivar Mine and Porco Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, Colquiri Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, Huanuni Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, Vinto Smelting Complex (tin, Sn content): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, San Vicente Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-8",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Facilities table, San Bartolomé Plant (silver): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "BOL-U-9",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Production table, 2024 column: what is given for zinc, lead, tin, silver and gold (mine) (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "BOL-U-10",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-bolivia.pdf",
+  "question": "Text of the chapter: what does it say about the output of single mines or smelters (San Cristóbal, Huanuni, Colquiri, Vinto and others) and about natural gas fields, each with its year?"
+ }
+]

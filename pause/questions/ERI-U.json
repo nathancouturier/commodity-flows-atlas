@@ -1,0 +1,22 @@
+[
+ {
+  "q": "ERI-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "question": "Facilities table, Bisha Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ERI-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "question": "Facilities table, Koka Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ERI-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "question": "Production table, 2024 column: what is given for zinc and copper (mine) (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "ERI-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "question": "Text of the chapter: what does it say about potash (Colluli) and about new copper, zinc or gold projects, with dates?"
+ }
+]

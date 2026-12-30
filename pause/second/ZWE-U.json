@@ -1,0 +1,141 @@
+[
+ {
+  "q": "ZWE-U-1",
+  "answer": "The company is Bikita Minerals (Pvt.) Ltd. (Sinomine Rare Metals Resources Co. Ltd., 100%), in Masvingo Province, on two rows under \"Lithium, mine, ore\": (1) Concentrates, Bikita plants, 600,000C4, unit t; (2) Spodumene, Bikita Mine, 600,000C4, unit t. C4 marks a capacity shared by the two, so it is one figure of 600,000 and not two. Neither row has the mark e (estimated). Neither name carries the mark for inactive.",
+  "value": 600000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Lithium, mine, ore: Concentrates (Bikita plants) and Spodumene (Bikita Mine), one capacity shared by the two (C4)",
+  "quote": "Concentrates Bikita Minerals (Pvt.) Ltd. (Sinomine Rare Metals Resources Co. Ltd., 100%) Bikita plants Masvingo Province 600,000C4 t / Spodumene Bikita Minerals (Pvt.) Ltd. (Sinomine Rare Metals Resources Co. Ltd., 100%) Bikita Mine Masvingo Province 600,000C4 t",
+  "pageDate": "2026-08",
+  "remark": "Shared capacity: the two rows must not be added. The text of the chapter gives the designed capacity at the Bikita Mine as 300,000 t/yr of spodumene concentrate and 300,000 t/yr of petalite concentrate, which add up to the 600,000 of the table, so the figure on the row \"Spodumene\" does not look like spodumene alone. The mark C4 also stands on two gold rows of the same table (Cam Mine and Motor Mine of RioZim Ltd., 2C4), which have nothing to do with Bikita. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-2",
+  "answer": "The company is Prospect Lithium Zimbabwe (Pvt.) Ltd. (Zhejiang Huayou Cobalt Co. Ltd., NA%), near Arcturus, Mashonaland East Province, on two rows under \"Lithium, mine, ore\": (1) Concentrates, the plant, printed \"Acadia plant\", 450,000eC6, unit t; (2) Spodumene, Arcadia Mine, 450,000eC6, unit t. The mark e means estimated and C6 a capacity shared by the two, so it is one figure of 450,000 and not two. The owner's share is not available (NA%). Neither name carries the mark for inactive.",
+  "value": 450000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Lithium, mine, ore: Concentrates (Acadia plant) and Spodumene (Arcadia Mine), one estimated capacity shared by the two (eC6)",
+  "quote": "Prospect Lithium Zimbabwe (Pvt.) Ltd. (Zhejiang Huayou Cobalt Co. Ltd., NA%) Acadia plant near Arcturus, Mashonaland East Province 450,000eC6 t / Prospect Lithium Zimbabwe (Pvt.) Ltd. (Zhejiang Huayou Cobalt Co. Ltd., NA%) Arcadia Mine near Arcturus, Mashonaland East Province 450,000eC6 t",
+  "pageDate": "2026-08",
+  "remark": "Shared and estimated: the two rows must not be added. The plant is printed \"Acadia\", the mine \"Arcadia\". The text of the chapter gives a design capacity of about 450,000 t/yr of lithium concentrates, comprising 250,000 t of spodumene and 200,000 t of petalite, so the figure on the row \"Spodumene\" is not spodumene alone. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-3",
+  "answer": "The company is Max Mind Investments (Zimbabwe) (Pvt.) Ltd. (Shenzhen Chengxin Lithium Group Co. Ltd., NA%), in Buhera, Manicaland Province, on two rows under \"Lithium, mine, ore\": (1) Concentrates, Sabi Star plant, 300,000eC5, unit t; (2) Spodumene, Sabi Star Mine, 300,000eC5, unit t. The mark e means estimated and C5 a capacity shared by the two, so it is one figure of 300,000 and not two. The owner's share is not available (NA%). Neither name carries the mark for inactive.",
+  "value": 300000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Lithium, mine, ore: Concentrates (Sabi Star plant) and Spodumene (Sabi Star Mine), one estimated capacity shared by the two (eC5)",
+  "quote": "Max Mind Investments (Zimbabwe) (Pvt.) Ltd. (Shenzhen Chengxin Lithium Group Co. Ltd., NA%) Sabi Star plant Buhera, Manicaland Province 300,000eC5 t / Max Mind Investments (Zimbabwe) (Pvt.) Ltd. (Shenzhen Chengxin Lithium Group Co. Ltd., NA%) Sabi Star Mine Buhera, Manicaland Province 300,000eC5 t",
+  "pageDate": "2026-08",
+  "remark": "Shared and estimated: the two rows must not be added. The text of the chapter gives the same figure: the mine was commissioned in May 2023, with an estimated capacity of 300,000 t/yr of lithium concentrate. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-4",
+  "answer": "The company is Kamativi Mining Co. [Sichuan PD Technology Group (Yahua Group), NA%; Kamativi Tin Mines (Pvt.) Ltd., NA%], in Kamativi, Matabeleland North Province, on two rows under \"Lithium, mine, ore\": (1) [Unspecified], Kamativi plant, 50,000, unit t, without a mark e or C; (2) Spodumene, Kamativi Mine, capacity NA, unit NA (not available). The owners' shares are not available (NA%). Neither name carries the mark for inactive.",
+  "value": 50000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Lithium, mine, ore: [Unspecified], Kamativi plant only (the mine's capacity is NA)",
+  "quote": "[Unspecified] Kamativi Mining Co. [Sichuan PD Technology Group (Yahua Group), NA%; Kamativi Tin Mines (Pvt.) Ltd., NA%] Kamativi plant Kamativi, Matabeleland North Province 50,000 t / Kamativi Mining Co. [Sichuan PD Technology Group (Yahua Group), NA%; Kamativi Tin Mines (Pvt.) Ltd., NA%] Kamativi Mine Kamativi, Matabeleland North Province NA NA",
+  "pageDate": "2026-08",
+  "remark": "The 50,000 is the plant's, no capacity is given for the mine. The text of the chapter says that the Kamativi Mine commenced operations in 2024 and planned for 50,000 t/yr of spodumene concentrate: a plan, not an output. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-5",
+  "answer": "The company is Zimbabwe Mining and Smelting Co. (ZIMASCO) (Pvt.) Ltd. (Sinosteel Corp., NA%). Its \"Smelter at Kwekwe\", in Kwekwe, Midlands Province, is listed under one commodity only, \"Ferroalloys, ferrochromium\", with a capacity of 180,000, unit t, without a mark e or C. The owner's share is not available (NA%). The name does not carry the mark for inactive.",
+  "value": 180000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Ferroalloys, ferrochromium (Smelter at Kwekwe of ZIMASCO)",
+  "quote": "Zimbabwe Mining and Smelting Co. (ZIMASCO) (Pvt.) Ltd. (Sinosteel Corp., NA%) Smelter at Kwekwe Kwekwe, Midlands Province 180,000 t",
+  "pageDate": "2026-08",
+  "remark": "Two other companies also have a row \"Smelter at Kwekwe\", both marked inactive: African Chrome Fields Ltd. (12,000 t) and Oliken Ferro Alloys (Pvt.) Ltd. (25,000 t). The five \"Mining operations near ...\" of ZIMASCO (300,000C1, all marked inactive) are other facilities, printed under Chromium. The text of the chapter gives the same 180,000 as metric tons per year for 2024. One source in the reference list is titled \"ZIMASCO shuts down operations\" (Business Times, November 23, 2023), but the text itself says nothing of a shutdown. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-6",
+  "answer": "The facility printed \"Smelter at Selous\" belongs to Afrochine Smelting (Pty.) Ltd. (Tsingshan Iron and Steel Co. Ltd., NA%), in Selous, Mashonaland West Province. It is listed under one commodity only, \"Ferroalloys, ferrochromium\", with a capacity of 180,000, unit t, without a mark e or C. The owner's share is not available (NA%). The name does not carry the mark for inactive. Another facility also has Selous in its name: the \"Selous Metallurgical Complex\" of Zimbabwe Platinum Mines (Pvt.) Ltd. (Zimplats Holdings Ltd., 90%; Zimplats Employee Share Ownership Trust, 10%), in Mashonaland West Province, listed under iridium, palladium, platinum, rhodium and ruthenium (\"Refinery, concentrates, smelter matte, and base metal refinery, gross weight\") with capacity NA and unit NA on each of the five rows, not marked as inactive either.",
+  "value": 180000,
+  "unit": "t",
+  "year": 2024,
+  "of": "Ferroalloys, ferrochromium (Smelter at Selous of Afrochine)",
+  "quote": "Afrochine Smelting (Pty.) Ltd. (Tsingshan Iron and Steel Co. Ltd., NA%) Smelter at Selous Selous, Mashonaland West Province 180,000 t / do. Selous Metallurgical Complex do. NA NA",
+  "pageDate": "2026-08",
+  "remark": "The 180,000 is the ferrochromium smelter's; no capacity is available for the platinum-group metals complex. The text of the chapter gives the same 180,000 as metric tons per year for 2024, and prints the company as Afrochine Smelting (Pvt.) Ltd. where the table prints (Pty.) Ltd. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-7",
+  "answer": "The company of Ngezi Mine is Zimbabwe Platinum Mines (Pvt.) Ltd. (Zimplats Holdings Ltd., 90%; Zimplats Employee Share Ownership Trust, 10%); the location is Mashonaland West Province; the unit is t on every row. Platinum-group metals (\"Mine, concentrates\", metal content): iridium 0.3e, palladium 7.2e, platinum 8.6e, rhodium 0.8e, ruthenium 0.7e. Other commodities: cobalt (Mine, ore, Co content) 40e; copper (Mine, ore, Cu content) 4,400, without e; gold (mine, Au content) 1e; nickel (Mine, Ore, Ni content) 6,000e; silver (mine, Ag content) 2e. No row has a mark C. The name carries the mark for inactive on the rows of cobalt, copper and nickel (\"Ngezi Mine1\", with a raised 1), and not on the rows of the five platinum-group metals, gold and silver.",
+  "value": "0.3e iridium / 7.2e palladium / 8.6e platinum / 0.8e rhodium / 0.7e ruthenium",
+  "unit": "t",
+  "year": 2024,
+  "of": "Platinum-group metals: Mine, concentrates, metal content of each metal (Ir, Pd, Pt, Rh, Ru content), estimated",
+  "quote": "Mine, concentrates, Ir content / Zimbabwe Platinum Mines (Pvt.) Ltd. (Zimplats Holdings Ltd., 90%; Zimplats Employee Share Ownership Trust, 10%) Ngezi Mine Mashonaland West Province 0.3e t / Mine, concentrates, Pd content / Ngezi Mine Mashonaland West Province 7.2e t / Mine, concentrates, Pt content / Ngezi Mine Mashonaland West Province 8.6e t / Mine, concentrates, Rh content / Ngezi Mine Mashonaland West Province 0.8e t / Mine, concentrates, Ru content / Ngezi Mine Mashonaland West Province 0.7e t / Mine, ore, Co content / Ngezi Mine1 Mashonaland West Province 40e t / Mine, ore, Cu content / [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The table contradicts itself: the mark for inactive stands on three of the ten rows of the same mine. The text of the chapter says that in 2024 Zimplats was the leading producer (17,627 kg of platinum-group metals, including 7,272 kg of palladium and 8,628 kg of platinum) and continued mining operations. The capacities 7.2e and 8.6e are almost the same as these outputs, so they may be outputs rather than nameplate capacities. The text names the mines of the company as Bimha, Mupani, Mupfuti, Ngwarati and Rukodzi, and never uses the name Ngezi Mine. \"Mining operations near Ngezi\" of ZIMASCO (Chromium, 300,000C1, marked inactive) is another facility. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-8",
+  "answer": "The company of Mimosa Mine is Mimosa Holdings (Pty.) Ltd. (Impala Platinum Holdings Ltd., 50%; Sibanye-Stillwater Ltd., 50%); the location is Zvishavane, Midlands Province. Platinum (Mine, concentrates, Pt content) 3.6e t; palladium (Mine, concentrates, Pd content) 2.8e t. Other commodities: rhodium (Mine, concentrates, Rh content) 0.3e t; iridium (Ir content) NA, unit NA; ruthenium (Ru content) NA, unit NA; cobalt (Mine, ore, Co content) 88 t, without e; copper (Mine, ore, Cu content) 3,000 t, without e; gold (mine, Au content) 0.5e t; nickel (Mine, Ore, Ni content) 4,000e t. No row has a mark C. The name does not carry the mark for inactive on any of its nine rows.",
+  "value": "3.6e platinum / 2.8e palladium",
+  "unit": "t",
+  "year": 2024,
+  "of": "Mine, concentrates, Pt content and Pd content, estimated",
+  "quote": "Mine, concentrates, Pt content Mimosa Holdings (Pty.) Ltd. (Impala Platinum Holdings Ltd., 50%; Sibanye-Stillwater Ltd., 50%) Mimosa Mine Zvishavane, Midlands Province 3.6e t / Mine, concentrates, Pd content / Mimosa Mine Zvishavane, Midlands Province 2.8e t / Mine, concentrates, Rh content / Mimosa Mine Zvishavane, Midlands Province 0.3e t / Mine, concentrates, Ir content / Mimosa Mine Zvishavane, Midlands Province NA NA / Mine, concentrates, Ru content / Mimosa Mine Zvishavane, Midlands Province NA NA / Mine, ore, Co content / Mimosa Mine Zvishavane, Midlands Province 88 t / Mine, ore, Cu co [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "Both platinum and palladium are estimated (e). NA means not available, not zero. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-9",
+  "answer": "The company of Unki Mine is Unki Mines (Pvt.) Ltd. [Anglo American Platinum Ltd. (Amplats), 100%]; the location is near Shurugwi, Midlands Province. Platinum (Mine, concentrates, Pt content) 3.3e t; palladium (Mine, concentrates, Pd content) 2.8e t. Other commodities: rhodium (Mine, concentrates, Rh content) NA, unit NA; cobalt (Mine, ore, Co content) NA, unit NA; copper (Mine, ore, Cu content) 1,000 t, without e; gold (mine, Au content) 0.5e t; nickel (Mine, Ore, Ni content) 1,000 t, without e. There is no row for the mine under iridium or ruthenium. No row has a mark C. The name does not carry the mark for inactive on any of its seven rows. The same company has another facility, the \"Unki concentrator\", near Shurugwi, Midlands Province, listed under palladium, platinum and rhodium (\"Refinery, smelter matte, gross weight\") with capacity NA and unit NA, not marked as inactive.",
+  "value": "3.3e platinum / 2.8e palladium",
+  "unit": "t",
+  "year": 2024,
+  "of": "Mine, concentrates, Pt content and Pd content, estimated",
+  "quote": "Mine, concentrates, Pt content / Unki Mines (Pvt.) Ltd. [Anglo American Platinum Ltd. (Amplats), 100%] Unki Mine near Shurugwi, Midlands Province 3.3e t / Mine, concentrates, Pd content / Unki Mine near Shurugwi, Midlands Province 2.8e t / Mine, concentrates, Rh content / Unki Mine near Shurugwi, Midlands Province NA NA / Mine, ore, Co content / Unki Mine near Shurugwi, Midlands Province NA NA / Mine, ore, Cu content / Unki Mine near Shurugwi, Midlands Province 1,000 t / Gold, mine, Au content / Unki Mine near Shurugwi, Midlands Province 0.5e t / Ore, Ni content / Unki Mine near Shurugwi, Midl [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "Both platinum and palladium are estimated (e). Copper and nickel have the same printed figure (1,000, without e) on two rows. NA means not available, not zero. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-10",
+  "answer": "The company is Dinson Iron and Steel Co. (Pvt.) Ltd. (Tsingshan Holding Group Co. Ltd., NA%), in Manhize, Midlands Province, on two rows under \"Iron and steel\": (1) Steel products, Raw steel and products, Manhize Steel Plant, 600,000, unit t, without a mark e or C; (2) Iron ore, \"Mine, ore\", Manhize Mine, 1,000,000e, unit t, estimated, without a mark C. The owner's share is not available (NA%). Neither name carries the mark for inactive.",
+  "value": "600,000 (Manhize Steel Plant) / 1,000,000e (Manhize Mine)",
+  "unit": "t",
+  "year": 2024,
+  "of": "Steel products, Raw steel and products (the plant); Iron ore, Mine, ore (the mine, estimated)",
+  "quote": "Raw steel and products Dinson Iron and Steel Co. (Pvt.) Ltd. (Tsingshan Holding Group Co. Ltd., NA%) Manhize Steel Plant Manhize, Midlands Province 600,000 t / Mine, ore Dinson Iron and Steel Co. (Pvt.) Ltd. (Tsingshan Holding Group Co. Ltd., NA%) Manhize Mine Manhize, Midlands Province 1,000,000e t",
+  "pageDate": "2026-08",
+  "remark": "The 600,000 is the designed capacity, not the output: the text of the chapter says that the plant began production of pig iron and steel billets in June 2024 and by October had reached 60% of its designed 600,000-t/yr capacity. The 1.2 million metric tons per year named in the text is an aim. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-11",
+  "answer": "Under \"Chromium\", \"Mine, chromite ore, gross weight\", there are four rows, all with the unit t and without a mark e or C: (1) African Chrome Fields Ltd. [Moti Group (Pty.) Ltd., NA%], Alluvial mines in the Great Dyke region, Great Dyke region, Midlands Province, 360,000, marked inactive (\"region1\", with a raised 1); (2) Private entity (generic), Mines on the southern Great Dyke, Midlands Province, 340,000, not marked inactive; (3) Private entity (generic), printed \"do.\", Mines on the northern Great Dyke, Northern Great Dyke, Mashonaland Central Province, 230,000, not marked inactive; (4) Zimbabwe Alloys Ltd., no owner printed, Inyala Mine, Mataga Growth Point, Midlands Province, 60,000, not marked inactive. Five more rows are called \"Mining operations\" but stand under \"Refinery, metal, Cr content\", not under Mine: the company is Zimbabwe Mining and Smelting Co. (ZIMASCO) (Pvt.) Ltd. (Sinosteel Corp., NA%) and the rows are Mining operations near Darwendale (Darwendale, Mashonaland West Province), Mining operations near Lalapanzi (Lalapanzi, Midlands Province), Mining operations near Mutorashanga (Mutorashanga, Mashonaland West Province), Mining operations near Ngezi (Ngezi, Mashonaland West Province) and Mining operations near south of Shurugwi (Midlands Province), each 300,000C1, unit t, that is one capacity shared by the five, and all five are marked inactive.",
+  "value": "360,000 (African Chrome Fields, alluvial mines, marked inactive) / 340,000 (southern Great Dyke) / 230,000 (northern Great Dyke) / 60,000 (Inyala Mine)",
+  "unit": "t",
+  "year": 2024,
+  "of": "Chromium, Mine, chromite ore, gross weight",
+  "quote": "Mine, chromite ore, gross weight African Chrome Fields Ltd. [Moti Group (Pty.) Ltd., NA%] Alluvial mines in the Great Dyke region1 Great Dyke region, Midlands Province 360,000 t / Private entity (generic) Mines on the southern Great Dyke Midlands Province 340,000 t / do. Mines on the northern Great Dyke Northern Great Dyke, Mashonaland Central Province 230,000 t / Zimbabwe Alloys Ltd. Inyala Mine Mataga Growth Point, Midlands Province 60,000 t / Refinery, metal, Cr content Zimbabwe Mining and Smelting Co. (ZIMASCO) (Pvt.) Ltd. (Sinosteel Corp., NA%) Mining operations near Darwendale1 Darwendal [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The table marks the alluvial mines of African Chrome Fields as inactive, while the text of the chapter says that the company mined and processed alluvial chromite ore along the Great Dyke in 2024 and produced about 360,000 metric tons of chromium concentrate, the same figure that the table prints as capacity. The four capacities add up to 990,000 (my sum), less than half of the 2,000,920 t of chromite ore that the Production table gives for 2024. The table prints the unit as \"t\", without \"per year\", and no year of its own: 2024 is the year of the edition."
+ },
+ {
+  "q": "ZWE-U-12",
+  "answer": "For 2024 the Production table gives: chromite (\"Chromium, mine, chromite ore\") 2,000,920 metric tons, gross weight, not marked as estimated; ferrochromium (\"Ferroalloys, ferrochromium\") 400,000e metric tons, gross weight, estimated; lithium (\"Lithium, mine, ore, mostly spodumene, including petalite and lepidolite\") 1,000,000e metric tons, gross weight of ore, estimated; gold (\"Gold, mine, Au content\") 38,454 kilograms, not marked as estimated; platinum-group metals, each as metal content at the mine in kilograms, not marked as estimated: iridium 806, palladium 15,603, platinum 18,911, rhodium 1,704, ruthenium 1,612. The table prints no total for the platinum-group metals.",
+  "value": "2,000,920 (chromite ore) / 400,000e (ferrochromium) / 1,000,000e (lithium ore) / 38,454 (gold) / 806 (iridium) / 15,603 (palladium) / 18,911 (platinum) / 1,704 (rhodium) / 1,612 (ruthenium)",
+  "unit": "metric tons, gross weight, for chromite ore, ferrochromium and lithium ore; kilograms of metal content for gold and the platinum-group metals",
+  "year": 2024,
+  "of": "Chromium, mine, chromite ore; Ferroalloys, ferrochromium; Lithium, mine, ore, mostly spodumene, including petalite and lepidolite; Gold, mine, Au content; Iridium, Palladium, Platinum, Rhodium and Ruthenium, mine, metal content",
+  "quote": "(Metric tons, gross weight, unless otherwise specified) / Chromium, mine, chromite ore 1,196,837 1,325,126 1,623,159 1,074,450 2,000,920 / Ferroalloys, ferrochromium 134,000 306,847 395,097 363,348 400,000e / Gold, mine, Au content (kilograms) 20,873 31,477 37,355 33,076 38,454 / Iridium, mine, Ir content (kilograms) 836 641 473 959 806 / Lithium, mine, ore, mostly spodumene, including petalite and lepidolite 20,859 40,726 105,495 745,455 1,000,000e / Palladium, mine, Pd content (kilograms) 12,890 12,619 14,337 15,857 15,603 / Platinum, mine, Pt content (kilograms) 15,005 14,732 17,104 19,180  [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The lithium row is printed as ore, in gross weight, and not as lithium content. A figure without the mark e is reported (\"All data are reported unless otherwise noted.\"). The table includes data available through December 10, 2025."
+ },
+ {
+  "q": "ZWE-U-13",
+  "answer": "LITHIUM. 2024: fourth-ranked producer in the world (excluding the United States), 9.0% of global production. 2024: lithium ore exported to China, no tonnage. 2023 and 2024: production increased significantly with new operations and the expansion of existing ones. Arcadia Mine (Prospect Lithium Zimbabwe, subsidiary of Zhejiang Huayou Cobalt): production began in early 2023, design capacity of about 450,000 t/yr of lithium concentrates (250,000 t of spodumene and 200,000 t of petalite). Sabi Star Mine (Max Mind Investments (Zimbabwe), subsidiary of Shenzhen Chengxin Lithium): commissioned in May 2023, estimated capacity of 300,000 t/yr of lithium concentrate. Bikita Mine (Sinomine Rare Metals Resources): major expansion completed and new plants online in late 2023, designed capacity of 300,000 t/yr of spodumene concentrate and 300,000 t/yr of petalite concentrate. Sandawana Mine (Sandawana Mines, subsidiary of Kuvimba Mining House): open pit mining started in 2023, concentrates expected by the end of 2025, design capacity of 500,000 t/yr of spodumene concentrates in the first phase. Gwanda Mine (Tsingshan Holding Group): began operations in 2024, 200,000 t/yr of lithium concentrate planned once the plant reaches full capacity. Kamativi Mine: commenced operations in 2024, 50,000 t/yr of spodumene concentrate planned. Zulu Lithium and Tantalum Project (Premier African Minerals): in development in 2024. Step Aside Lithium Project (Prospect Resources): plans to sell it announced, in the same sentence on 2024. CHROMITE. 2024: sixth-ranked producer of chromium in the world, 3.2% of global production. 2024: chromium ore and concentrate exported mainly to Mozambique and South Africa, no tonnage. African Chrome Fields (ACF): in 2024 mined and processed alluvial chromite ore along the Great Dyke in Midlands Province (Chinyikwa, Ngezi and Lalapanzi regions) and produced about 360,000 metric tons of chromium concentrate; it planned to increase its output to 800,000 t/yr by 2030. FERROCHROMIUM. 2024: ZIMASCO and Afrochine Smelting each had a production capacity of 180,000 metric tons per year; Afrochine's output went into the stainless-steel supply chain of Tsingshan Holding Group. 2023: ACF commenced operations at its new aluminothermic smelting plant in Kwekwe. 2024: ferroalloys were 4.3% of total exports of goods, which were valued at $7.8 billion in all. COAL AND COKE. Dinson Colliery (Pvt.) Ltd., another subsidiary of Tsingshan Holding Group, supplied coke to Afrochine and to Dinson Iron and Steel Co.: no tonnage, and no year in the sentence itself (the paragraph opens with 2024). The Finance Act of 2023 lists coal, like lithium, among the strategic minerals, which need a special mining lease or grant. The page does not say anything on the output or the exports of coal or coke, nor on a new coke plant. BANS. The page does not say: no ban on exports is mentioned for any mineral, only the name of the Base Minerals Export Control Act [Chapter 21:01] among the laws of the sector.",
+  "quote": "In 2024, Zimbabwe was the world’s third-ranked producer of platinum / fourth-ranked producer of lithium (excluding the United States) and palladium, accounting for 9.0% and 7.0% of global production, respectively; sixth-ranked producer of vermiculite and chromium, accounting for 6.0% and 3.2% of global production, respectively / Gold, PGMs, and ferroalloys were the main sources of foreign exchange earnings in 2024, representing 32.3%, 19.4%, and 4.3%, respectively, of total exports of goods. / Zimbabwe's total exports of goods were valued at $7.8 billion. / Chromium ore and concentrate was exp [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "The figures for single lithium mines are design capacities or plans, none is an output. The only output of a single site named here is the 360,000 metric tons of ACF in 2024, printed in the Facilities table as the capacity of its alluvial mines, which the table marks as inactive. The sentence on coke runs over a page break, so it is quoted in two parts. Neither the Production table nor the Facilities table has a row for coal or coke. The title \"ZIMASCO shuts down operations\" (Business Times, 2023) stands in the reference list only, the text does not take it up."
+ }
+]

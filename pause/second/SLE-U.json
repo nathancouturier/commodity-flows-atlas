@@ -1,0 +1,55 @@
+[
+ {
+  "q": "SLE-U-1",
+  "answer": "One row, under iron and steel, iron ore, mine (the commodity cell prints 'Do.', which repeats the row above). Company: Tonkolili Iron Ore (SL) Ltd. (Leone Rock Metal Group, 100%). Facility: Tonkolili Mine. Location: Freetown, Western Area. Capacity: 20,000,000 t, printed with no e and no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "20,000,000",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, iron and steel, iron ore, mine",
+  "quote": "Do. | Tonkolili Iron Ore (SL) Ltd. (Leone Rock Metal Group, 100%) | Tonkolili Mine | Freetown, Western Area | 20,000,000 | t",
+  "pageDate": "2026-08",
+  "remark": "The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output: the production table gives 10,000,000e t of iron ore for the whole country in 2024. The location is as printed (the same words as for the Leocem cement plant in this table); the text says nothing on where the mine is."
+ },
+ {
+  "q": "SLE-U-2",
+  "answer": "One row, under iron and steel, iron ore, mine. Company: Marampa Mines Ltd. (Gerald Group, 90%; Government of Sierra Leone, 10%). Facility: Marampa Mine. Location: Northern Province. Capacity: 3,250,000 t, printed with no e and no C. The name does not carry the mark for inactive. The mine is listed under no other commodity.",
+  "value": "3,250,000",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, iron and steel, iron ore, mine",
+  "quote": "Iron and steel, iron ore, mine | Marampa Mines Ltd. (Gerald Group, 90%; Government of Sierra Leone, 10%) | Marampa Mine | Northern Province | 3,250,000 | t",
+  "pageDate": "2026-08",
+  "remark": "The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter. It is a capacity, not an output."
+ },
+ {
+  "q": "SLE-U-3",
+  "answer": "Two rows, both under aluminum, bauxite. Row 1: Sierra Mineral Holdings Ltd. (Vimetco N.V., 100%), Sierra Minerals Mine, Southern Province, 2,000,000C1 t. Row 2: the same company and owner (printed 'do.'), Godama Plant, Southern Province (printed 'do.'), 2,000,000C1 t. C1 means that the two facilities share one capacity of 2,000,000 t. There is no e on either figure, and neither name carries the mark for inactive.",
+  "value": "2,000,000C1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Capacity, aluminum, bauxite, shared by Sierra Minerals Mine and Godama Plant",
+  "quote": "Aluminum, bauxite | Sierra Mineral Holdings Ltd. (Vimetco N.V., 100%) | Sierra Minerals Mine | Southern Province | 2,000,000C1 | t / Do. | do. | Godama Plant | do. | 2,000,000C1 | t / C# Capacity shared with similarly numbered facilities.",
+  "pageDate": "2026-08",
+  "remark": "2,000,000 t is one capacity shared by the mine and the plant, not 2,000,000 t each. The column is headed only 'Capacity', in t: the table prints neither 'annual' nor a year of its own, 2024 is the year of the chapter."
+ },
+ {
+  "q": "SLE-U-4",
+  "answer": "For 2024 the production table gives bauxite 1,500,000e, iron ore, mine 10,000,000e, and iron ore, mine, Fe content 5,800,000e. The table is in metric tons, gross weight, unless otherwise specified: the first two figures are gross weight, the third is the iron contained. All three carry e, estimated.",
+  "value": "bauxite 1,500,000e; iron ore, mine 10,000,000e; iron ore, mine, Fe content 5,800,000e",
+  "unit": "metric tons",
+  "year": 2024,
+  "of": "production of the whole country: Bauxite (gross weight); Iron ore, mine (gross weight); Iron ore, mine, Fe content",
+  "quote": "Bauxite | 1,300,000e | 1,400,000e | 910,000e | 1,200,000e | 1,500,000e / Iron ore, mine | 6,100,000e | 1,600,000e | 2,100,000e | 2,100,000e | 10,000,000e / Iron ore, mine, Fe content | 3,500,000e | 950,000e | 1,200,000e | 1,200,000e | 5,800,000e / (Metric tons, gross weight, unless otherwise specified)",
+  "pageDate": "2026-08",
+  "remark": "The five figures of each row are 2020, 2021, 2022, 2023 and 2024. Estimated, for the country and not by mine. The two iron ore lines are the same ore counted in two ways and are not to be added. The table does not say whether bauxite is on a dry or a wet basis. Data available through September 17, 2025."
+ },
+ {
+  "q": "SLE-U-5",
+  "answer": "The text names no iron ore or bauxite mine and gives no owner, no output figure and no plan for them. Two general statements are all it has: (1) for 2024, bauxite and iron ore were among the other mineral commodities produced in the country; (2) with no year printed, most mineral commodities in Sierra Leone were produced by privately owned companies. Its commodity review covers only diamond, and titanium (rutile) and zirconium.",
+  "year": 2024,
+  "of": "general statements on the country, not on a mine",
+  "quote": "Other mineral commodities produced in the country included bauxite, cement (hydraulic), diamond, gold, iron ore, and titanium minerals (ilmenite and leucoxene). / Most mineral commodities in Sierra Leone were produced by privately owned companies.",
+  "pageDate": "2026-08",
+  "remark": "The first sentence prints no year of its own: 2024 comes from the sentence before it ('In 2024, Sierra Leone was'). Owners and capacities of the mines are only in the facilities table, and output only in the production table (for the country)."
+ }
+]

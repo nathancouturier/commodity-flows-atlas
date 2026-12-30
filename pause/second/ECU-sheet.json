@@ -1,0 +1,502 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/sacha-petroleo-campo-petroecuador-produccion-concesion-inversion-privada-127108/"
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/sacha-petroleo-campo-petroecuador-produccion-concesion-inversion-privada-127108/"
+ },
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://primicias.ec/economia/claves-campo-petrolero-sacha-gobierno-noboa-concesion-consorcio-extranjero-90963",
+  "remark": "The word average is not printed. The page says \"La producción diaria de barriles de Sacha llegó a 76.980 barriles en 2024\" and sets it against the State output \"de 381.567 barriles por día ese año\"."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www.extra.ec/noticia/economia/ecuador-busca-recuperar-produccion-petrolera-10-nuevos-pozos-166232.html"
+ },
+ {
+  "n": 5,
+  "verdict": "differs",
+  "page": "https://www.primicias.ec/economia/produccion-petroleo-ecuador-sacha-gobierno-concesion-133277/",
+  "remark": "Figure, months and date are right. The pages rank the field by output, not by size: \"Sacha es el campo más productivo\" on the page cited, \"el campo petrolero más productivo del país\" on that of 2 March 2025, where \"el mayor campo petrolero de Ecuador\" stands only in the headline of a linked article. The province is on the page of 2 March 2025, not on the one cited. Suggested wording: Ecuador's most productive oil field."
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/sacha-petroleo-campo-petroecuador-produccion-concesion-inversion-privada-127108/"
+ },
+ {
+  "n": 7,
+  "verdict": "differs",
+  "page": "https://primicias.ec/economia/claves-campo-petrolero-sacha-gobierno-noboa-concesion-consorcio-extranjero-90963",
+  "remark": "Wikipedia gives the position of the canton and names no oil field, so it does not bear the words \"which holds the field\". Those rest on Primicias, 2 March 2025: \"ubicado en el cantón Joya de los Sachas, en la provincia amazónica de Orellana\". Suggested wording: The point is the canton of Joya de los Sachas (position from Wikipedia), where the field lies, not the field itself."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Joya_de_los_Sachas_Canton"
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 10,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 11,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/produccion-petrolera-gobierno-noboa-crisis-meta-112566/"
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://mdpi.com/2076-3298/8/12/139"
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/"
+ },
+ {
+  "n": 18,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 19,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/"
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://primicias.ec/economia/unidad-especial-estatal-tomara-control-oleoducto-petrolero-ocp-salga-licitacion-83232"
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/"
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/variante-definitiva-sote-oleoducto-petrolero-contruccion-contrato-131833/",
+  "remark": "A third and later figure is on a page listed: after the repair of October 2026 \"se recuperó la capacidad de transporte de petróleo crudo a un flujo de 312.000 barriles diarios\" (Primicias, 9 October 2026). The line last ran at 360,000 in 2016: \"Hasta 2016, el SOTE venía operando a su plena capacidad\"."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/variante-definitiva-sote-oleoducto-petrolero-contruccion-contrato-131833/"
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://www.teleamazonas.com/actualidad/noticias/economia/sote-incremento-transporte-barriles-petroleo-primer-semestre-123335/"
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/"
+ },
+ {
+  "n": 27,
+  "verdict": "ok",
+  "page": "https://primicias.ec/economia/unidad-especial-estatal-tomara-control-oleoducto-petrolero-ocp-salga-licitacion-83232"
+ },
+ {
+  "n": 28,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/"
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/"
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/",
+  "remark": "The 70% is on the page cited. The route is not: \"desde la ciudad amazónica de Lago Agrio hasta el terminal marítimo de Balao\" is on the page of 14 November 2024, https://primicias.ec/economia/unidad-especial-estatal-tomara-control-oleoducto-petrolero-ocp-salga-licitacion-83232"
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/erosion-regresiva-rio-coca-percibir-millones-transporte-petrolero-124381/"
+ },
+ {
+  "n": 32,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A line drawn by hand; no page is named for it."
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "remark": "The page cited bears the State as \"único accionista\" but gives no date for the change. The transfer is \"un proceso que concluyó el 30 de noviembre de 2024\" (28 August 2025), and the State runs the line \"a partir del 1 de diciembre de 2024\". The page of 1 December 2024, also listed, still says \"La propietaria actual de OCP Ecuador es la argentina Pampa Energy\"."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/ocp-concesion-oleoducto-petrolero-petrolera-privada-103897/"
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423"
+ },
+ {
+  "n": 41,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/"
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "remark": "\"Second\" is true of the date of building, but the page of 23 February 2025 uses the word for the other line: \"un segundo oleoducto estatal, llamado Sistema de Oleoductos Transecuatoriano (SOTE)\". For the OCP it says \"uno de los dos oleoductos con los que cuenta Ecuador\"."
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://primicias.ec/economia/ecuatoriano-administracion-oleoducto-crudos-pesados-ocp-84483"
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/",
+  "remark": "The page says \"Durante la contingencia\" (the emergency after the fire of 1 October, lifted on 9 October); it does not say that the SOTE was stopped all that time. By the page of 16 November 2026 listed for the SOTE, pumping resumed on the morning of 6 October."
+ },
+ {
+  "n": 45,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A line drawn by hand; no page is named for it."
+ },
+ {
+  "n": 46,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 48,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 49,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/petroecuador-exportaciones-petroleo-refineria-esmeraldas-ecuador-135819/"
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/"
+ },
+ {
+  "n": 53,
+  "verdict": "differs",
+  "page": "https://www.primicias.ec/economia/petroecuador-exportaciones-petroleo-refineria-esmeraldas-ecuador-135819/",
+  "remark": "The 41% is the average of January to September 2025, so it also covers the months before the fire, and the page names an earthquake first: \"El 25 de abril de 2025, un sismo golpeó al complejo de refinamiento, que tuvo que paralizarse\", then \"el 26 de mayo de 2025, un incendio\". The 41%, the 62% and the date of the article are right. Suggested wording: From January to September 2025, when an earthquake (25 April) and a fire (26 May) stopped it or part of it, it ran at 41% of its capacity, against 62% in the same months of 2026."
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf"
+ },
+ {
+  "n": 55,
+  "verdict": "ok",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf"
+ },
+ {
+  "n": 56,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 57,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 58,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf"
+ },
+ {
+  "n": 59,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf"
+ },
+ {
+  "n": 60,
+  "verdict": "ok",
+  "page": "https://www.expreso.ec/uploads/files/2026/01/07/BoletinMIrador-1.pdf",
+  "remark": "The page prints \"铜金属量约 9.6 万吨\", that is about 96,000 t of copper metal: the word about is lost. It is a design figure to which the notice gives no year; 2026 is the year of the notice."
+ },
+ {
+  "n": 61,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ecuador.pdf"
+ },
+ {
+  "n": 62,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/segunda-fase-mina-cobre-mirador-adenda-contrato-hidroelectrica-113350/"
+ },
+ {
+  "n": 63,
+  "verdict": "ok",
+  "page": "https://www.elcomercio.com/actualidad/negocios/ecuador-bate-record-exportacion-minera-sin-abrir-mina-nueva-fruta-del-norte/"
+ },
+ {
+  "n": 64,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/segunda-fase-mina-cobre-mirador-adenda-contrato-hidroelectrica-113350/"
+ },
+ {
+  "n": 65,
+  "verdict": "ok",
+  "page": "https://www.expreso.ec/uploads/files/2026/01/07/BoletinMIrador-1.pdf"
+ },
+ {
+  "n": 66,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/minera-china-ecuacorriente-inversion-hidroelectrica-cardenillo-permiso-mina-cobre-mirador-135723/"
+ },
+ {
+  "n": 67,
+  "verdict": "ok",
+  "page": "https://www.expreso.ec/uploads/files/2026/01/07/BoletinMIrador-1.pdf"
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://mundomaritimo.cl/noticias/friend/43615",
+  "remark": "The only page listed that names the trucks is of 20 December 2021 and speaks of that year: \"Los big bags llegan en camiones y cubiertos con una lona, así salen de la mina Mirador\". The present tense needs that date."
+ },
+ {
+  "n": 69,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Mirador_mine"
+ },
+ {
+  "n": 70,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Mirador_mine"
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://lundingold.com/site/assets/files/111721/lug_2025_annual_report_final_23apr.pdf"
+ },
+ {
+  "n": 72,
+  "verdict": "ok",
+  "page": "https://lundingold.com/site/assets/files/111721/lug_2025_annual_report_final_23apr.pdf"
+ },
+ {
+  "n": 73,
+  "verdict": "ok",
+  "page": "https://lundingold.com/site/assets/files/111721/lug_2025_annual_report_final_23apr.pdf"
+ },
+ {
+  "n": 74,
+  "verdict": "ok",
+  "page": "https://www.elcomercio.com/actualidad/mina-oro-fruta-norte-produccion/"
+ },
+ {
+  "n": 75,
+  "verdict": "ok",
+  "page": "https://investingnews.com/lundin-gold-reports-third-quarter-2026-results/"
+ },
+ {
+  "n": 76,
+  "verdict": "ok",
+  "page": "https://www.elcomercio.com/actualidad/mina-oro-fruta-norte-produccion/"
+ },
+ {
+  "n": 77,
+  "verdict": "ok",
+  "page": "https://www.canadianminingjournal.com/news/lundin-gold-approves-300m-fruta-del-norte-expansion"
+ },
+ {
+  "n": 78,
+  "verdict": "ok",
+  "page": "https://lundingold.com/fruta-del-norte/operational-overview/"
+ },
+ {
+  "n": 79,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 80,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page listed for this site gives one."
+ },
+ {
+  "n": 81,
+  "verdict": "not on the pages",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "remark": "Gold: no page listed for this port names it. El Universo says only \"concentrado de minería\"; the gold concentrate is on https://lundingold.com/fruta-del-norte/operational-overview/, listed for Fruta del Norte. The other five are named (cocoa by El Universo, the rest by the yearbook). Main one first: no page ranks wheat first. Among the products named in the yearbook (private terminals, 2025) soya cake \"460.473,44\" t and steel sections \"380.464,45\" t come before wheat \"330.412,05\" t and maize \"50.327,77\" t, and the largest product named among the goods landed, fertilisers \"780.740,84\" t, is left out; the dry bulk of the State terminal, \"2.587.215,34\" t, is not split by product."
+ },
+ {
+  "n": 82,
+  "verdict": "ok",
+  "page": "https://portwatch.imf.org/pages/9451b1ea76d64fabab276479ecca66bf",
+  "remark": "The PortWatch page describes itself as \"Port Page: port426 Guayaquil\". ECGYE is not printed there, but the yearbook has it in the numbers of the terminals of the port (\"ECGYE-0013\")."
+ },
+ {
+  "n": 83,
+  "verdict": "ok",
+  "page": "https://www.primicias.ec/economia/terminal-granelero-puerto-guayaquil-prorroga-operacion-nueva-delegacion-app-139576/"
+ },
+ {
+  "n": 84,
+  "verdict": "not on the pages",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "remark": "No page listed calls it the main port; the yearbook calls the city the \"principal centro del comercio del Ecuador\". Its tables bear the claim clearly for cargo other than oil: the columns headed Guayaquil, which count the port of Posorja in, make 26,619,904 t of 30,866,793 t and 2,581,944 of 2,884,153 TEU in 2025 (my sums). For all cargo it depends on Posorja, 120 km away: the oil terminal of Balao moved \"25.804.403\" t, more than Guayaquil without Posorja (21,638,513 t). Suggested wording: Ecuador's main port for containers and dry cargo."
+ },
+ {
+  "n": 85,
+  "verdict": "ok",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "remark": "Cocoa: the page of 10 September 2024 speaks of the exports of 2023 from two terminals whose traffic it counts in TEU. Gold concentrate: it rests on the Lundin Gold page alone, see 86."
+ },
+ {
+  "n": 86,
+  "verdict": "not on the pages",
+  "page": "https://lundingold.com/fruta-del-norte/operational-overview/",
+  "remark": "No page of Lundin Gold is listed for this port. The words are on the address given here, listed for Fruta del Norte: \"Gold concentrate is trucked to the port of Guayaquil in lined 20-foot sea containers\". It has to be added to the pages of the port."
+ },
+ {
+  "n": 87,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch page gives as text only the number and the name of the port, no position and no code."
+ },
+ {
+  "n": 88,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The yearbook prints for the port \"2°16’51” S y Longitud 79°54’49” O\", about 2.3 km from this point."
+ },
+ {
+  "n": 89,
+  "verdict": "ok",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf"
+ },
+ {
+  "n": 90,
+  "verdict": "cannot check",
+  "page": "https://portwatch.imf.org/pages/d8d5d4b054e748129c3978af54a04282",
+  "remark": "The PortWatch page describes itself as \"Port Page: port1028 Puerto Bolivar\", so the number is right; the code ECPBO is on no page listed."
+ },
+ {
+  "n": 91,
+  "verdict": "ok",
+  "page": "https://www.mundomaritimo.cl/noticias/friend/57215"
+ },
+ {
+  "n": 92,
+  "verdict": "ok",
+  "page": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "remark": "Tonnes, year and bananas are right, and the figure counts concentrate, not copper metal. The yearbook names the cargo, \"CONCENTRADO DE COBRE\", not the mine; that it comes from Mirador is in MundoMaritimo of 20 December 2021."
+ },
+ {
+  "n": 93,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The PortWatch page gives as text only the number and the name of the port, no position and no code."
+ },
+ {
+  "n": 94,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "The yearbook prints for the port \"03° 15´55´´ latitud sur, 80° 00´01´´\", about 0.7 km from this point."
+ }
+]

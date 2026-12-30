@@ -1,0 +1,27 @@
+[
+ {
+  "q": "LBR-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+  "question": "Facilities table, the mines at the Mt. Tokadeh and Mt. Gangra deposits: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LBR-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+  "question": "Facilities table, Bong Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LBR-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+  "question": "Facilities table, New Liberty gold mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "LBR-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+  "question": "Production table, 2024 column: what is given for iron ore and gold (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "LBR-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-liberia.pdf",
+  "question": "Text of the chapter: what does it say about iron ore and gold mines (output, expansion, exports, ports), each with its year?"
+ }
+]

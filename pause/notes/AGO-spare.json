@@ -1,0 +1,218 @@
+{
+ "country": "AGO",
+ "sites": [
+  {
+   "id": "block-18",
+   "name": "Block 18 (Greater Plutonio)",
+   "type": "field",
+   "commodities": [
+    "crude-oil"
+   ],
+   "why": "A middle-sized producer: 49 thousand barrels a day in 2025, 5% of the crude pumped in Angola.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Azule Energy 46% (operator, through two companies: 36.34% and 9.66%), SSI (Sinopec) 37.72%, Sonangol E&P 16.28%",
+     "year": 2026,
+     "quote": "{\"share\": 36.34, \"company\": \"Azule Ene. Ang (Blck 18) B.V.\", \"operator\": true}, {\"share\": 37.72, \"company\": \"SSI\"}, {\"share\": 16.28, \"company\": \"Sonangol E&P\"}, {\"share\": 9.66, \"company\": \"Azule Explo Beta Ltd\"}",
+     "url": "https://anpg.co.ao/dados-ep/blocos/7da0d395-a58a-4bc2-9357-4a8be45dd3a5",
+     "pageDate": "2026-10-16",
+     "publisher": "ANPG, list of blocks (read in the site's own data feed, https://anpg.co.ao/api/blocks?limit=100)"
+    },
+    {
+     "field": "output",
+     "value": 49.5,
+     "what": "production",
+     "unit": "kb/d",
+     "of": "crude oil, the whole block (all partners), average of the year: 18,065,543 barrels / 365 days / 1,000. The figure stands in a chart (a picture) on printed page 24",
+     "orig": "18.065.543 barris",
+     "year": 2025,
+     "quote": "Bloco 18: 18.065.543 barris (4,77%)",
+     "url": "https://anpg.co.ao/wp-content/uploads/2026/05/Relatorio_de_Gestao_2025_vf.pdf",
+     "pageDate": "2026-05",
+     "publisher": "ANPG (national oil and gas agency), Relatório de Gestão 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 240,
+     "unit": "kb/d",
+     "of": "oil processing of the FPSO Greater Plutonio, the only floating unit of the block",
+     "orig": "240,000 barrels of oil per day",
+     "year": null,
+     "planned": false,
+     "quote": "oil processing capacity of up to 240,000 barrels of oil per day (bpd)",
+     "url": "https://www.offshore-technology.com/projects/greater_plutonio/",
+     "pageDate": "2021-07-12",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "opened",
+     "value": 2007,
+     "quote": "production started on 1 October 2007",
+     "url": "https://www.offshore-technology.com/projects/greater_plutonio/",
+     "pageDate": "2021-07-12",
+     "publisher": "Offshore Technology"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "the block produced 45,592 barrels of oil a day in November 2026 (and 50 million cubic feet of gas a day, all uses together)",
+     "asOf": "2026-11",
+     "quote": "Blocos Óleo (BOPD) Gás produzido (MMSCFD) [...] Bloco 18 45 592 50",
+     "url": "https://anpg.co.ao/producao/relatorios/resumo-mensal-sobre-a-producao-petrolifera-novembro-2026",
+     "pageDate": "2026-12-17",
+     "publisher": "ANPG, monthly production summary for November 2026 (read in the page's own data feed, https://anpg.co.ao/api/production-reports?status=published&sort=-report_date&limit=80)"
+    },
+    {
+     "field": "position",
+     "of": "the Greater Plutonio field (the page's data give -7.8333, 12.1167)",
+     "lat": -7.83,
+     "lon": 12.12,
+     "quote": "Where is the Port of Greater Plutonio? In Angola, at 7.83 S, 12.12 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOGPO",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "Place: about 160 km northwest of Luanda",
+     "quote": "approximately 160km north-west of Luanda in the Block 18 concession",
+     "url": "https://www.offshore-technology.com/projects/greater_plutonio/",
+     "pageDate": "2021-07-12",
+     "publisher": "Offshore Technology"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "lobito-refinery",
+   "name": "Lobito refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "Under construction: it exports nothing yet, but with 200 thousand barrels a day it would be three times the size of the Luanda refinery.",
+   "facts": [
+    {
+     "field": "capacity",
+     "value": 200,
+     "unit": "kb/d",
+     "of": "crude oil processing when finished",
+     "orig": "200.000 barris por dia",
+     "year": null,
+     "planned": true,
+     "quote": "construção de uma refinaria de conversão profunda com capacidade de processamento de 200.000 barris por dia de crude médio e leve nacional.",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "status",
+     "value": "construction",
+     "asOf": "2026-04",
+     "quote": "The move comes as construction of the refinery has been delayed for several years. With a planned capacity of 200,000 barrels per day, the facility would be the largest in the country.",
+     "url": "https://ecofinagency.com/news-industry/1604-54739-angola-seeks-partners-for-lobito-refinery-sets-red-line-on-control",
+     "pageDate": "2026-04-16",
+     "publisher": "Ecofin Agency"
+    },
+    {
+     "field": "other",
+     "value": "At the end of 2025 14.29% of the building work was done",
+     "quote": "tendo registado um progresso físico de 14,29%.",
+     "url": "https://www.sonangol.co.ao/wp-content/uploads/2026/10/Relatorio-Anual-e-Contas-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Sonangol, Relatório Anual & Contas 2025"
+    },
+    {
+     "field": "position",
+     "of": "the refinery site",
+     "lat": -12.325,
+     "lon": 13.61028,
+     "quote": "-12.32500; 13.61028",
+     "url": "https://en.wikipedia.org/wiki/Lobito_Oil_Refinery",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "of": "the refinery site as drawn on the map (marked: under construction)",
+     "lat": -12.3236,
+     "lon": 13.61,
+     "quote": "\"lat\": \"-12.3236195\", \"lon\": \"13.6100394\", \"category\": \"landuse\", \"type\": \"construction\" [...] \"name\": \"Refinaria do Lobito\"",
+     "url": "https://nominatim.openstreetmap.org/search?q=Refinaria+do+Lobito&format=jsonv2&limit=6&countrycodes=ao",
+     "pageDate": "read 2026-12",
+     "publisher": "OpenStreetMap (place search, ODbL licence)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-of-luanda",
+   "name": "Port of Luanda",
+   "type": "port",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "The largest port of the country, for containers and general goods, mostly imports; it says little about the exports of the atlas, and only one general sentence names a cargo of the list.",
+   "facts": [
+    {
+     "field": "cargo",
+     "value": [
+      "refined-products"
+     ],
+     "quote": "Today, its 12 principal berths handle everything from bulk cargo and frozen fish to oil & gas products and passenger vessels.",
+     "url": "https://africaports.co.za/2025/07/26/africa-ports-ships-maritime-news-20-21-july-2025/",
+     "pageDate": "2025-07-25",
+     "publisher": "Africa Ports & Ships"
+    },
+    {
+     "field": "output",
+     "value": 18,
+     "what": "throughput",
+     "unit": "Mt/y",
+     "of": "all goods handled in a year; the page does not say which year",
+     "orig": "18 M t",
+     "year": null,
+     "quote": "18 M t [...] of cargo handled per year",
+     "url": "https://www.transportevents.com/presentations/luanda2026/Portof_Luanda.pdf",
+     "pageDate": "2026-11-19",
+     "publisher": "Port of Luanda (presentation at a conference)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "of": "42 ships in port on 30 December 2026, one tanker, one chemical tanker and one LPG carrier among them",
+     "asOf": "2026-12",
+     "quote": "There are 42 vessels in the Port of Luanda, 27 vessels are heading here and there were 39 departures in the last 3 days.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOLAD",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "position",
+     "of": "the port (the page's data give -8.7759, 13.2732)",
+     "lat": -8.78,
+     "lon": 13.27,
+     "quote": "Where is the Port of Luanda? In Angola, at 8.78 S, 13.27 E.",
+     "url": "https://maritimeoptima.com/public/ports/pages/AOLAD",
+     "pageDate": "2026-12-30",
+     "publisher": "Maritime Optima (ship tracking page of the port)"
+    },
+    {
+     "field": "other",
+     "value": "5,440 ships in 2025, 15% more than the year before",
+     "quote": "5,440 [...] ships served in 2025 (+15%)",
+     "url": "https://www.transportevents.com/presentations/luanda2026/Portof_Luanda.pdf",
+     "pageDate": "2026-11-19",
+     "publisher": "Port of Luanda (presentation at a conference)"
+    }
+   ],
+   "conflicts": [
+    "Traffic: the port's own presentation (19 November 2026) says 18 million tonnes a year; Africa Ports & Ships (25 July 2025) prints 10.8 million tonnes for 2023 without the containers."
+   ]
+  }
+ ],
+ "leftOut": [],
+ "refused": []
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-caledonia.pdf",
+  "remark": "USGS table: 50,000 t, estimated, with no word on the basis; per year in the IEOM report, p. 113 (\"estimée à 50 000 tonnes par an\"); Kitco (Reuters), 16 December 2026: \"annual capacity of 55,000 metric tons\"."
+ },
+ {
+  "n": 55,
+  "verdict": "ok",
+  "page": "https://la1ere.franceinfo.fr/nouvellecaledonie/salaries-et-sous-traitants-de-la-nmc-a-nouveau-mobilises-a-kaala-gomen-et-poya-1660574.html",
+  "remark": "The place comes from LNC, not from la 1ère, which the brackets alone name: \"Le centre de Ouaco, à Kalaa-Gomen\" (spelled so on the page), an article of 6 August 2009 of which only the introduction is open (\"Il vous reste 92% de l'article à découvrir.\"). The blocking: \"L’entrée des deux sites a été bloquée, en tout par plus de 500 salariés et sous-traitants\", at Kaala-Gomen and at Poya (la 1ère, 12 January 2026); the fear: \"la crainte d'une cessation de paiements au 20 janvier\". April, the company: \"en payant à l’avance des bateaux chargés de minerai à destination de la Corée\" (la 1ère, 9 April 2026)."
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "remark": "P. 149: \"En 2025, le nombre de conteneurs manipulés augmente légèrement.\""
+ }
+]

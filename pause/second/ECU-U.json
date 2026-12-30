@@ -1,0 +1,52 @@
+[
+ {
+  "q": "ECU-U-1",
+  "answer": "Mirador Mine has three rows, all with EcuaCorriente S.A. (CRCC-Tongguan Investment Co. Ltd., 100%), in Zamora Chinchipe Province: (1) Copper, mine, concentrates, Cu content: 110,000, t; (2) Gold, mine, Au content (the cell reads 'Do.'): 2, t; (3) Silver, mine, concentrates, Ag content: 22, t. No capacity carries a mark (no e, no C). The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": [
+   "110,000",
+   "2",
+   "22"
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Copper, mine, concentrates, Cu content; Gold, mine, Au content; Silver, mine, concentrates, Ag content",
+  "quote": "Copper, mine, concentrates, Cu content | EcuaCorriente S.A. (CRCC-Tongguan Investment Co. Ltd., 100%) | Mirador Mine | Zamora Chinchipe Province | 110,000 | t / Do. | EcuaCorriente S.A. (CRCC-Tongguan Investment Co. Ltd., 100%) | Mirador Mine | Zamora Chinchipe Province | 2 | t / Ag content | EcuaCorriente S.A. (CRCC-Tongguan Investment Co. Ltd., 100%) | Mirador Mine | Zamora Chinchipe Province | 22 | t",
+  "pageDate": "2026-08",
+  "remark": "The copper capacity counts the copper contained in concentrates, not the weight of the concentrates. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "ECU-U-2",
+  "answer": "Fruta del Norte Mine has two rows, both with Lundin Gold Inc. (no owner and no share printed), location 'do.' (Zamora Chinchipe Province): (1) Gold, mine, Au content (the cell reads 'Do.'): 15, t; (2) Silver, mine, concentrates, Dore, Ag content: 16, t. No capacity carries a mark (no e, no C). The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": [
+   "15",
+   "16"
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Gold, mine, Au content; Silver, mine, concentrates, Dore, Ag content",
+  "quote": "Do. | Lundin Gold Inc. | Fruta del Norte Mine | do. | 15 | t / Dore, Ag content | Lundin Gold Inc. | Fruta del Norte Mine | do. | 16 | t",
+  "pageDate": "2026-08",
+  "remark": "In both rows the location is a ditto of the Mirador Mine row just above, 'Zamora Chinchipe Province'. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook). The row below in the gold list, Zaruma Mine, is the one that carries the raised 1 for inactive."
+ },
+ {
+  "q": "ECU-U-3",
+  "answer": "2024 column (the last of the table): 'Copper, mine, Cu content' 107,000e (metric tons of copper content), which carries the e: estimated; 'Gold, mine, Au content (kilograms)' 24,262 (kilograms of gold content), which has no e, and the note says 'All data are reported unless otherwise noted', so it is reported.",
+  "value": [
+   "107,000e",
+   "24,262"
+  ],
+  "unit": [
+   "metric tons",
+   "kilograms"
+  ],
+  "year": 2024,
+  "of": "in this order: Copper, mine, Cu content; Gold, mine, Au content (kilograms)",
+  "quote": "Copper, mine, Cu content 49,700e 89,200e 119,800e 126,000e 107,000e / Gold, mine, Au content (kilograms) 9,086 12,614 15,111 18,000e 24,262 / All data are reported unless otherwise noted",
+  "pageDate": "2026-08",
+  "remark": "Totals for the country, not for one mine. The quoted rows give 2020, 2021, 2022, 2023 and 2024 in that order; the gold figure of 2023 is an estimate (18,000e), that of 2024 is not. The table includes data available through September 15, 2025."
+ },
+ {
+  "q": "ECU-U-4",
+  "answer": "the page does not say"
+ }
+]

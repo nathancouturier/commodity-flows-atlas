@@ -1,0 +1,20 @@
+[
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://news.metal.com/newscontent/104160505-fuel-shortage-brings-forward-bisha-maintenance-concentrate-deliveries-face-delays",
+  "remark": "Now as on the page: \"Some customers were told the stoppage could last around four weeks\". The two pages dated after the stop, this one and mining.com.au, speak of the restart as still to come."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/95440",
+  "remark": "AidData prints \"April 2024\". The year alone also fits Germany Trade & Invest, which on 31 May 2024 still awaited the start of shipping, planned for the end of that month. Seetao, 8 April 2026: \"produced the first batch of concentrate\"."
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+  "remark": "Now as on the page: \"aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate\". The page names two mines for the port, Bisha (shipping) and Asmara Mining (about to start); it does not speak of the gold of Koka."
+ }
+]

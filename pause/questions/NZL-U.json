@@ -1,0 +1,37 @@
+[
+ {
+  "q": "NZL-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Facilities table, Tiwai Point smelter: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NZL-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Facilities table, Taharoa Mine (iron ore): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NZL-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Facilities table, Waikato North Head Mine (iron ore): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NZL-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Facilities table, Glenbrook mill (raw steel): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NZL-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Facilities table, Macraes operation: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "NZL-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Production table, 2024 column: what is given for aluminium, iron ore (iron sand), raw steel and gold (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "NZL-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-new-zealand.pdf",
+  "question": "Text of the chapter: what does it say about the Tiwai Point smelter, the iron sand mines and the Glenbrook mill in 2024 (output, cuts, plans)?"
+ }
+]

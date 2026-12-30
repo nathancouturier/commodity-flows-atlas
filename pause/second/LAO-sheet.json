@@ -1,0 +1,452 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": ""
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": ""
+ },
+ {
+  "n": 3,
+  "verdict": "differs",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": "The page does print \"300 万吨/年产能阶段\" (a stage that the company says it entered with the trial of 6 December 2025), but its table of capacity has \"100 万吨/年\" as design capacity and \"彭下-农波矿区 200 万\" 吨/年 as capacity under construction. The second line was still being built: \"公司正在加快推进第二个 100 万吨/年钾肥项目的矿建加固工作\". So three lines were not in place in 2025; the USGS has \"2,000,000e\" t for 2024. The page that shows the three complete is the Securities Times, 23 December 2026: \"三个百万吨级钾肥项目生产配套体系全面成型\". Either say in the note that 2 of the 3 Mt were still under construction or in trial, or give the year 2026 with that page."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": ""
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.stcn.com/article/detail/4393472.html",
+  "remark": ""
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": ""
+ },
+ {
+  "n": 7,
+  "verdict": "ok",
+  "page": "https://www.stcn.com/article/detail/4393472.html",
+  "remark": ""
+ },
+ {
+  "n": 8,
+  "verdict": "differs",
+  "page": "https://pdf.dfcfw.com/pdf/H2_AN202604271821635482_1.pdf",
+  "remark": "Port and date are right. But the page says a berth reserved for the potash of the company, \"作为公司钾肥专用码头正式投运\", not a berth that belongs to it, and it is not the only way out: the page also has dedicated berths \"在越南格罗港、万安港\" (Cua Lo and Vung Ang), containers by \"越南昏拉港、泰国林查班港\" (Hon La, in Viet Nam, and Laem Chabang, in Thailand) and the railway to China. Suggested: since the end of April 2025 one berth of the port of Vung Ang, in Viet Nam, is reserved for this potash, which also leaves by other ports."
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+  "remark": ""
+ },
+ {
+  "n": 10,
+  "verdict": "cannot check",
+  "page": "https://rfa.org/english/laos/2025/01/02/laos-potash-sinkhole/",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. RFA puts the mine \"in neighboring Nong Bok district\", without coordinates."
+ },
+ {
+  "n": 11,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of this site prints coordinates."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "remark": ""
+ },
+ {
+  "n": 13,
+  "verdict": "differs",
+  "page": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "remark": "Name and share are right, only the year is not. The 100 stands in the guarantee notice of April 2026 on that newspaper page, in the table \"被担保人基本信息\" (basic facts on the guaranteed companies), not in the summary of the annual report for 2025. Year of the statement: 2026."
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "remark": "Printed \"目前已拥有100万吨/氯化钾项目产能\", without 年 (a year) after the stroke."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "remark": ""
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://kpl.gov.la/detail.aspx?id=101806",
+  "remark": ""
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://kpl.gov.la/detail.aspx?id=101806",
+  "remark": ""
+ },
+ {
+  "n": 18,
+  "verdict": "ok",
+  "page": "https://pdf.dfcfw.com/pdf/H3_AP202605091822101028_1.pdf",
+  "remark": "The second of the two is to follow \"再根据实际情况\" (depending on the situation). The whole holding is on the newspaper page, see 13."
+ },
+ {
+  "n": 19,
+  "verdict": "cannot check",
+  "page": "https://epaper.cs.com.cn/zgzqb/images/2026-04/29/B292/zqB29229.pdf",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. The page gives only the seat of the company, the village \"Namalath村\", without coordinates."
+ },
+ {
+  "n": 20,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of this site prints coordinates."
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 22,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": "The page marks inactive sites with a raised 1, and this mine has no such mark; nothing else is said of its state."
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": "The north-east is not in the USGS chapter: it is in RFA, 23 December 2026, for the same province (\"northeastern Laos\")."
+ },
+ {
+  "n": 26,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 27,
+  "verdict": "cannot check",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. The USGS prints \"Xamneua, Houaphanh\" (Province) as the location, without saying town or district."
+ },
+ {
+  "n": 28,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of this site prints coordinates."
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 31,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": "The mine has its own figure for 2024 on a page of the site: \"36,290 tonnes of copper concentrate\" (Vientiane Times, 21 January 2025)."
+ },
+ {
+  "n": 33,
+  "verdict": "ok",
+  "page": "https://panaust.com.au/pbm-finishes-among-the-regions-best-at-the-5th-asean-mineral-awards/",
+  "remark": "Implied, not said outright of Phu Kham: \"ensures production runs the same way at every site, on every shift\"."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://panaust.com.au/phu-kham-copper-gold-operation/",
+  "remark": ""
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://vientianetimes.org.la/freefreenews/freecontent_128_Phu_Bia_y26.php",
+  "remark": "Right on the page cited. The page of PanAust on this mine, undated, has another share: \"Seventy per cent of Phu Kham’s concentrate\" to Hon La, in Viet Nam, and the other 30 per cent to Thailand."
+ },
+ {
+  "n": 36,
+  "verdict": "ok",
+  "page": "https://vientianetimes.org.la/freefreenews/freecontent_171_Phu_Bia_y25.php",
+  "remark": ""
+ },
+ {
+  "n": 37,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Phu_Kham_mine",
+  "remark": ""
+ },
+ {
+  "n": 38,
+  "verdict": "ok",
+  "page": "https://en.wikipedia.org/wiki/Phu_Kham_mine",
+  "remark": "The page prints \"18.8824; 102.9120\" for the mine as a whole."
+ },
+ {
+  "n": 39,
+  "verdict": "ok",
+  "page": "https://www.vientianetimes.org.la/freefreenews/freecontent_014_Phu_bia_y25.php",
+  "remark": ""
+ },
+ {
+  "n": 40,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 41,
+  "verdict": "ok",
+  "page": "https://www.vientianetimes.org.la/freefreenews/freecontent_014_Phu_bia_y25.php",
+  "remark": ""
+ },
+ {
+  "n": 42,
+  "verdict": "ok",
+  "page": "https://panaust.com.au/ban-houayxai-gold-silver-operation/",
+  "remark": ""
+ },
+ {
+  "n": 43,
+  "verdict": "ok",
+  "page": "https://panaust.com.au/phu-bia-mining-achieves-full-compliance-in-cyanide-code-recertification-november-2026/",
+  "remark": ""
+ },
+ {
+  "n": 44,
+  "verdict": "ok",
+  "page": "https://panaust.com.au/ban-houayxai-gold-silver-operation/",
+  "remark": ""
+ },
+ {
+  "n": 45,
+  "verdict": "cannot check",
+  "page": "https://vientianetimes.org.la/freefreenews/freecontent_128_Phu_Bia_y26.php",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. And no page puts Ban Houayxai in Anouvong: the Vientiane Times names that district for \"Phu Kham Copper-Gold Operation in Anouvong district\", and the USGS puts Ban Houayxai at \"Ban Xon, Vangvieng\". See 46."
+ },
+ {
+  "n": 46,
+  "verdict": "differs",
+  "page": "https://panaust.com.au/ban-houayxai-gold-silver-operation/",
+  "remark": "On the wrong side of Phu Kham. This point is 19 km east of the point of Phu Kham (38), while the page puts the mine \"approximately 25 kilometres west of PanAust’s Phu Kham Copper-Gold Operation\", as statement 44 does. GeoNames, a page of this site, prints a village \"Ban Houayxai\" in Xaisomboun at \"N 18°55′59″, E 102°40′13″\" (18.93306, 102.67028): 26 km west of Phu Kham, so it fits the page, and 45 km from this point. GeoNames does not link the village to the mine."
+ },
+ {
+  "n": 47,
+  "verdict": "ok",
+  "page": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf",
+  "remark": ""
+ },
+ {
+  "n": 48,
+  "verdict": "ok",
+  "page": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf",
+  "remark": ""
+ },
+ {
+  "n": 49,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 50,
+  "verdict": "ok",
+  "page": "https://im-mining.com/2026/07/31/lxml-opens-discovery-deeps-2-underground-mine-in-lao-pdr/",
+  "remark": ""
+ },
+ {
+  "n": 51,
+  "verdict": "ok",
+  "page": "https://landmatrix.org/deal/256/compare/45683/87723",
+  "remark": ""
+ },
+ {
+  "n": 52,
+  "verdict": "ok",
+  "page": "https://mining.com.au/zijin-completes-3-9-billion-chifeng-control-deal/",
+  "remark": ""
+ },
+ {
+  "n": 53,
+  "verdict": "not on the pages",
+  "page": "https://im-mining.com/2026/07/31/lxml-opens-discovery-deeps-2-underground-mine-in-lao-pdr/",
+  "remark": "All but the month is right. The article was posted on 31 July 2026 and says that the company \"has officially celebrated the grand opening of its Discovery Deeps 2 Mine (DD2) operation\", with no day or month for it. Exact would be: a second underground mine, opening reported on 31 July 2026."
+ },
+ {
+  "n": 54,
+  "verdict": "ok",
+  "page": "https://mining.com.au/zijin-completes-3-9-billion-chifeng-control-deal/",
+  "remark": ""
+ },
+ {
+  "n": 55,
+  "verdict": "cannot check",
+  "page": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0413/2026041300962.pdf",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. The report prints \"Vilabouly, Savannakhet, Laos\" for the site, without coordinates."
+ },
+ {
+  "n": 56,
+  "verdict": "cannot check",
+  "page": "https://landmatrix.org/deal/256/compare/45683/87723",
+  "remark": "No page gives this point. For information, Land Matrix prints two for the deal: 16.95945, 105.99876 (\"Xepon, Laos\"), 5.5 km from it, and 16.57205, 104.76868 (\"Savannakhet, Laos\"), 133 km from it."
+ },
+ {
+  "n": 57,
+  "verdict": "ok",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": ""
+ },
+ {
+  "n": 58,
+  "verdict": "ok",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": ""
+ },
+ {
+  "n": 59,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-laos.pdf",
+  "remark": ""
+ },
+ {
+  "n": 60,
+  "verdict": "ok",
+  "page": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/03/17/deputy-lao-pm-checks-out-contractual-compliance-of-huaphan-mining-operations",
+  "remark": "ThaiPublica has \"an opening ceremony\" on 7 June 2022; The Star gives 2023 for the operations."
+ },
+ {
+  "n": 61,
+  "verdict": "differs",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": "What the province stopped is one site in the other district: \"temporarily suspended operations of Lao-China Northern Rare Earth Development 2 Co., Ltd. at the extraction site on Mountain No. 1, Site 2, in Ban Thap Pheung, Sam Neua District\". For the rest, Ban Outhai in Hua Mueang (Houameuang) included, the page has only a proposal of the National Assembly \"that the government consider temporarily suspending the rare earth extraction project\". RFA, 23 December 2026, speaks of a mine \"in the province’s Xam Neua district\" and says that the Assembly \"directed the government to suspend\" several sites, not that they stopped. No page says that the mine in Houameuang, whose capacity is in 59 and where the point is, was stopped."
+ },
+ {
+  "n": 62,
+  "verdict": "differs",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": "Who, when and why are right, but the order is for one site only, and temporary: \"at the extraction site on Mountain No. 1, Site 2, in Ban Thap Pheung, Sam Neua District\". Suggested: the province temporarily suspended the site of Ban Thap Pheung, in Xam Neua, in November 2026, after its pond burst in the night of 1 to 2 November; the National Assembly asked the government to consider suspending the whole project."
+ },
+ {
+  "n": 63,
+  "verdict": "ok",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": "The page puts one of the three areas, Ban Sob Xai, once in Hua Mueang and once in Sam Neua; both districts are right either way."
+ },
+ {
+  "n": 64,
+  "verdict": "ok",
+  "page": "https://thaipublica.org/2026/12/toxic-runoff-from-lao-mines/",
+  "remark": ""
+ },
+ {
+  "n": 65,
+  "verdict": "differs",
+  "page": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/03/17/deputy-lao-pm-checks-out-contractual-compliance-of-huaphan-mining-operations",
+  "remark": "What it counts: the page prints \"over 10,300 tonnes of rare ores\", and never the words rare earth. It gives no end of the period either: \"Since beginning operations in 2023\", on a page of 17 March 2025. Suggested: by March 2025 the company had exported more than 10,300 t of \"rare ores\" since its start in 2023."
+ },
+ {
+  "n": 66,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "A position from OpenStreetMap: no page of the list bears it."
+ },
+ {
+  "n": 67,
+  "verdict": "cannot check",
+  "page": "",
+  "remark": "No page of this site prints coordinates."
+ },
+ {
+  "n": 68,
+  "verdict": "ok",
+  "page": "https://en.vietnamplus.vn/lao-senior-legislator-visits-major-vietnamese-invested-project-post343315.vnp",
+  "remark": ""
+ },
+ {
+  "n": 69,
+  "verdict": "ok",
+  "page": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "remark": ""
+ },
+ {
+  "n": 70,
+  "verdict": "ok",
+  "page": "https://en.vietnamplus.vn/lao-senior-legislator-visits-major-vietnamese-invested-project-post343315.vnp",
+  "remark": ""
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "remark": ""
+ },
+ {
+  "n": 72,
+  "verdict": "ok",
+  "page": "https://www.vietnamplus.vn/dong-luc-moi-cho-phat-trien-kinh-te-va-hop-tac-viet-lao-post1135412.vnp",
+  "remark": ""
+ },
+ {
+  "n": 73,
+  "verdict": "differs",
+  "page": "https://baodautu.vn/day-manh-ket-noi-nguon-hang-xuyen-a-d200088.html",
+  "remark": "The end is not right: the page does print a tonnage for this ore, \"hơn 16.000 tấn quặng bauxite của Công ty Thanh Phát\" (more than 16,000 t, 7 September 2023). It says bauxite ore, not raw, and that it went to Chu Lai \"để xuất khẩu sang Trung Quốc\" (for export to China). What no page gives is the name of the mine and its yearly output. Suggested: on 7 September 2023 more than 16,000 t of bauxite ore of this district went by road to the port of Chu Lai, in Viet Nam, for export to China; no page read here names the mine or gives its yearly output."
+ },
+ {
+  "n": 74,
+  "verdict": "cannot check",
+  "page": "https://www.geonames.org/search.html?q=Dak%20Cheung&country=LA",
+  "remark": "A position from OpenStreetMap: no page of the list bears it. GeoNames agrees that the point is the district, see 75."
+ },
+ {
+  "n": 75,
+  "verdict": "ok",
+  "page": "https://www.geonames.org/search.html?q=Dak%20Cheung&country=LA",
+  "remark": "GeoNames prints the district, \"Muang Dakchung\", at \"N 15°22′55″, E 107°19′06″\", 1.1 km from this point."
+ }
+]

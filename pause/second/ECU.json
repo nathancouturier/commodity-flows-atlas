@@ -1,0 +1,581 @@
+[
+ {
+  "q": "ECU-1",
+  "answer": "The state company Petroecuador owns the field and EP Petroecuador operates it. The page prints no share. It speaks of July 2026, with output figures for January to May 2026.",
+  "quote": "el campo, que es de propiedad de la estatal Petroecuador ... El campo Sacha, operado por EP Petroecuador, conserva el primer lugar en producción de crudo durante los primeros cinco meses de 2026",
+  "pageDate": "2026-07-06",
+  "remark": "A change may come: the Government is looking for private investment and has not chosen the contract model. The direct award of 2025 to the consortium Sinopetrol was never completed."
+ },
+ {
+  "q": "ECU-2",
+  "answer": "Auca comes second with 60,825 barrels a day and Shushufindi third with 55,456 barrels a day. The sentence prints no period of its own.",
+  "value": "Auca 60,825; Shushufindi 55,456",
+  "unit": "barriles diarios (barrels a day)",
+  "year": 2026,
+  "of": "crude oil output of the second and the third field",
+  "quote": "Le siguieron Auca, con 60.825 barrile diarios y Shushufindi 55.456 barriles diaros ocuparon el segundo y tercer lugar en producción, respectivamente.",
+  "pageDate": "2026-07-06",
+  "remark": "The period is open: the sentence follows one on May 2026 (Sacha at 72,160 barrels a day) in an article whose averages are for January to May 2026, so the figures can be for May alone or for the five months. The spelling mistakes are the page's."
+ },
+ {
+  "q": "ECU-3",
+  "answer": "76,980 barrels a day in 2024, which the page sets at 20% of the state output (381,567 barrels a day) and 16% of the national total. It also gives 63,921 barrels a day in 2021, a first average of 29,269 barrels a day in 1972, the all-time peak of 117,591 barrels a day in November 1972, and about 77,000 barrels a day at the time of the article (March 2025).",
+  "value": 76980,
+  "unit": "barriles por día (barrels a day)",
+  "year": 2024,
+  "of": "crude oil output of the Sacha field",
+  "quote": "La producción diaria de barriles de Sacha llegó a 76.980 barriles en 2024, esto equivale al 20% de la producción petrolera estatal, que fue de 381.567 barriles por día ese año.",
+  "pageDate": "2025-03-02",
+  "remark": "Two figures on the page are not output of the field: 100,000 barrels a day is what the consortium promised to reach in three years, and about 37,300 barrels a day is the half of the output that goes to the refineries of Esmeraldas and La Libertad."
+ },
+ {
+  "q": "ECU-4",
+  "answer": "The field, also called Block 60, lies in the canton Joya de los Sachas, in the Amazon province of Orellana. The page gives no coordinates.",
+  "quote": "la explotación del campo petrolero Sacha o Bloque 60, ubicado en el cantón Joya de los Sachas, en la provincia amazónica de Orellana",
+  "pageDate": "2025-03-02"
+ },
+ {
+  "q": "ECU-5",
+  "answer": "On average 71,536 barrels a day from January to August 2026, 5.6% more than the 67,760 barrels a day of the same months of 2025. Within 2026 the output rose from 70,637 barrels a day in January to 72,954 in August. One well, Sacha-408, reached 1,205 barrels a day.",
+  "value": 71536,
+  "unit": "barriles por día (barrels a day)",
+  "year": 2026,
+  "of": "crude oil output of the Sacha field, average of January to August 2026",
+  "quote": "Entre enero y agosto, Sacha produjo 71.536 barriles por día en promedio; esto es un incremento del 5,6% frente al mismo período del año anterior, cuando extrajo un promedio de 67.760 barriles diarios.",
+  "pageDate": "2026-09-24",
+  "remark": "Eight months, not a full year. The page says that part of the national rise is a recovery from the pipeline stoppage of July 2025. Not output: 80,000 barrels a day (an analyst) and 250,000 (the President) are what they think the field could produce."
+ },
+ {
+  "q": "ECU-6",
+  "answer": "The page does not describe the state of the field as a whole, but it shows it producing and being drilled: a new well, Sacha AR-500 UI, gives 1,638 barrels a day. It is one of ten wells that EP Petroecuador brought in during October 2026.",
+  "quote": "EP Petroecuador anunció que durante octubre de 2026 incorporó diez nuevos pozos petroleros, que actualmente aportan 19.521 barriles diarios a la producción nacional. ... También destacan Sacha AR-500 UI, con 1.638 barriles",
+  "pageDate": "2026-10-27",
+  "remark": "1,638 barrels a day is one well, not the field. 19,521 barrels a day is the ten wells together, in several fields."
+ },
+ {
+  "q": "ECU-7",
+  "answer": "the page does not say (it names neither ITT nor Block 43; the only related line is a new well called Ishpingo B-053 MI, 1,361 barrels a day, one of the ten wells brought in during October 2026, and the page does not say which block that well belongs to)"
+ },
+ {
+  "q": "ECU-8",
+  "answer": "0°18′S 76°51′W, given for the canton of Joya de los Sachas in Orellana Province, not for the oil field. The page mentions neither the field nor oil.",
+  "value": "0°18′S 76°51′W",
+  "of": "the canton Joya de los Sachas (administrative area)",
+  "quote": "Coordinates: 0°18′S 76°51′W",
+  "pageDate": "2026-12-06",
+  "remark": "The point stands for a whole canton and is rounded to the minute of arc. The date is that of the last edit."
+ },
+ {
+  "q": "ECU-9",
+  "answer": "The state oil company Petroecuador is in charge of the block and is the company that has to carry out its closing. The page names no owner as such and prints no share. It speaks of July 2026.",
+  "quote": "la petrolera estatal Petroecuador, que está a cargo del Bloque, planteó un plazo de cinco años ... Petroecuador es la empresa encargada de ejecutar el cierre",
+  "pageDate": "2026-07-29",
+  "remark": "'A cargo de' says who runs the block, not who owns it. First published on 28 July 2026 and updated on 29 July."
+ },
+ {
+  "q": "ECU-10",
+  "answer": "42,105 barrels of oil a day from January to June 2026, 20% less than in the same months of 2023. The page adds a fall of '4,5' against the first half of 2025, without a percent sign, and says that the block gives 9% of the national output.",
+  "value": 42105,
+  "unit": "barriles diarios de petróleo (barrels of oil a day)",
+  "year": 2026,
+  "of": "crude oil output of the ITT, January to June 2026",
+  "quote": "La producción del ITT se ubicó en 42.105 barriles diarios de petróleo entre enero y junio de 2026, una caída del 20% frente a iguales meses de 2023.",
+  "pageDate": "2026-07-29",
+  "remark": "Half a year, not a full year. The output of 2023 and of 2025 is not printed."
+ },
+ {
+  "q": "ECU-11",
+  "answer": "Block 43-ITT began producing in 2016.",
+  "year": 2016,
+  "of": "start of production of Block 43-ITT",
+  "quote": "El Bloque 43-ITT empezó su producción en 2016 y es uno de los principales yacimientos petroleros de Ecuador.",
+  "pageDate": "2026-07-29",
+  "remark": "A caption on the page agrees: ten years in production in 2026."
+ },
+ {
+  "q": "ECU-12",
+  "answer": "In the popular consultation of 2023, 59% of the voters backed stopping oil production in the ITT and closing the block step by step. The National Electoral Council made the result official on 31 August of that year. The question gave the State one year (in working days) to withdraw, a term that ended in February 2025.",
+  "value": 59,
+  "unit": "% de los votantes (% of the voters)",
+  "year": 2023,
+  "of": "voters who backed stopping oil production in the ITT",
+  "quote": "El 31 de agosto de ese año, el Consejo Nacional Electoral oficializó los resultados de la consulta, en la que el 59% de los votantes apoyó detener la explotación petrolera en el ITT y avanzar con el cierre progresivo del bloque.",
+  "pageDate": "2026-07-29",
+  "remark": "The page does not print the day of the vote: 31 August is the day the result was made official, and 'ese año' is 2023 by the standfirst. The group Yasunidos, quoted on the page, puts the end of the term at 31 August 2024 instead."
+ },
+ {
+  "q": "ECU-13",
+  "answer": "59 wells had been closed for good by December 2025, about 24% of the total planned, according to Petroecuador's report for 2025. The plan closes the wells step by step over five years and five months. The closing began on 28 August 2024 with the well Ishpingo B-56.",
+  "value": 59,
+  "unit": "pozos (wells)",
+  "year": 2025,
+  "of": "wells closed for good up to December 2025, about 24% of the total planned",
+  "quote": "hasta diciembre de ese año se habían cerrado definitivamente 59 pozos, cerca del 24% del total previsto. El plan contempla el cierre progresivo de los pozos durante un periodo de cinco años y cinco meses.",
+  "pageDate": "2026-07-29",
+  "remark": "The page gives the plan in two ways: five years and five months here, and 'un plazo de cinco años' in its opening, with three years to go. The total number of wells is not printed; a headline it links to says that 246 were left after the first. Yasunidos, quoted on the page, says that the removal of the installations has not begun."
+ },
+ {
+  "q": "ECU-14",
+  "answer": "41,010 barrels a day from January to November 2025, 15% less than in the same months of 2024.",
+  "value": 41010,
+  "unit": "barriles diarios (barrels a day)",
+  "year": 2025,
+  "of": "output reported by the ITT field, January to November 2025",
+  "quote": "Entre enero y noviembre de 2025, el ITT reportó una producción de 41.010 barriles diarios, es una caída del 15% respecto a iguales meses del año pasado.",
+  "pageDate": "2025-12-27",
+  "remark": "Eleven months, not a full year."
+ },
+ {
+  "q": "ECU-15",
+  "answer": "The block, also called Block 43, is in the Province of Orellana (Aguarico canton) and covers 179,449.53 ha. Two of its three fields, Ishpingo and Tambococha, are inside the Yasuní National Park; Tiputini is outside it. The block is bounded by the Cuyabeno Wildlife Reserve to the north, the intangible zone of the Tagaeri and Taromenane (ZITT) to the south, the Peruvian border to the east and the park to the west.",
+  "quote": "The Ishpingo and Tambococha fields are within the YNP, while Tiputini is outside of it.",
+  "pageDate": "2021-12-17",
+  "remark": "The abstract of the same paper calls the whole block 'superimposed on the YNP' (YNP is the Yasuní National Park). The text gives no coordinates of the fields; Figure 1 is a map that the saved text does not show."
+ },
+ {
+  "q": "ECU-16",
+  "answer": "The SOTE is run by the state oil company Petroecuador. The page names no owner as such and prints no share. It speaks of July 2026.",
+  "quote": "El Sistema de Oleoducto Transecuatoriano (SOTE), a cargo de la petrolera estatal Petroecuador; y el segundo, el Oleoducto de Crudos Pesados (OCE), a cargo de una unidad estatal especial.",
+  "pageDate": "2026-07-21",
+  "remark": "'A cargo de' says who runs it, not who owns it. 'OCE' is the page's slip for OCP."
+ },
+ {
+  "q": "ECU-17",
+  "answer": "Together the SOTE and the OCP carried 432,909 barrels of oil a day on average from January to June 2026, 70% by the SOTE and 30% by the OCP. In the same months of 2025 it was 456,306 barrels a day, 56% by the SOTE and 44% by the OCP. The SOTE pumped 17.5% more, the OCP 34% less, and the total fell by 5%.",
+  "value": "432,909 together; SOTE 70%; OCP 30%",
+  "unit": "barriles diarios de petróleo (barrels of oil a day); % of that total",
+  "year": 2026,
+  "of": "crude oil carried by the two pipelines, average of January to June 2026",
+  "quote": "Entre enero y junio de 2026, el SOTE y el OCP transportaron en conjunto un promedio de 432.909 barriles diarios de petróleo. De ese total, el 70 % se movilizó por el SOTE y el 30 % por el OCP.",
+  "pageDate": "2026-07-21",
+  "remark": "Half a year. The page prints the shares of the two pipelines, not their barrels."
+ },
+ {
+  "q": "ECU-18",
+  "answer": "A transport capacity of up to 355,000 barrels a day, for the pipeline as a whole. The page gives no year for it and does not say whether it is installed, designed or effective.",
+  "value": 355000,
+  "unit": "barriles diarios (barrels a day)",
+  "of": "transport capacity ('hasta', up to) of the whole SOTE pipeline",
+  "quote": "El oleoducto tiene una capacidad de transporte de hasta 355.000 barriles diarios y constituye una de las principales infraestructuras para la industria petrolera ecuatoriana.",
+  "pageDate": "2026-07-21",
+  "remark": "Written in the present tense in an article of 21 July 2026. It is not the throughput: the page gives 54,698,710 barrels carried from January to June 2026."
+ },
+ {
+  "q": "ECU-19",
+  "answer": "The SOTE began to operate in June 1972.",
+  "year": 1972,
+  "of": "start of operation of the SOTE (June 1972)",
+  "quote": "El Sistema de Oleoducto Transecuatoriano inició sus operaciones en junio de 1972",
+  "pageDate": "2026-07-21"
+ },
+ {
+  "q": "ECU-20",
+  "answer": "260,550 barrels of oil a day in 2025, 0.29% less than in 2024, and 304,919 barrels a day from January to July 2026, 33% more than in the same months of 2025.",
+  "value": "260,550 (2025); 304,919 (January to July 2026)",
+  "unit": "barriles diarios de petróleo (barrels of oil a day)",
+  "year": 2025,
+  "of": "crude oil carried by the SOTE",
+  "quote": "En 2025, el SOTE transportó 260.550 barriles diarios de petróleo; esto es un 0,29% menos que en 2024. Y entre enero y julio de 2026 el SOTE ha transportado 304.919 barriles de petróleo por día",
+  "pageDate": "2026-09-06",
+  "remark": "The first figure is for the full year 2025, the second for seven months only."
+ },
+ {
+  "q": "ECU-21",
+  "answer": "360,000 barrels of oil a day, which the page calls the full capacity ('plena capacidad') of the SOTE and at which it ran until 2016.",
+  "value": 360000,
+  "unit": "barriles diarios de petróleo (barrels of oil a day)",
+  "of": "full capacity ('plena capacidad') of the SOTE",
+  "quote": "Hasta 2016, el SOTE venía operando a su plena capacidad, que son 360.000 barriles diarios de petróleo, pero luego el transporte de petróleo ha caído de forma progresiva.",
+  "pageDate": "2026-09-06",
+  "remark": "The page gives no year for the capacity itself and does not say whether it is installed or designed."
+ },
+ {
+  "q": "ECU-22",
+  "answer": "Running again in full. On 9 October 2026 Petroecuador lifted the force majeure declared after the fire of 1 October at the Baeza pumping station. Five of the six units of the station were back by 6 October and the sixth on 8 October, and the transport capacity recovered to a flow of 312,000 barrels a day.",
+  "quote": "Petroecuador levantó este viernes 9 de octubre la declaratoria de fuerza mayor que se emitió tras el incendio en la Estación de Bombeo de Baeza del Sistema de Oleoducto Transecuatoriano (SOTE).",
+  "pageDate": "2026-10-09",
+  "remark": "312,000 barrels a day is what was recovered on that date, not the full capacity of the pipeline."
+ },
+ {
+  "q": "ECU-23",
+  "answer": "The page says nothing on the OCP by itself, but it shows it running: during the contingency on the SOTE, from the fire of 1 October 2026 until 9 October 2026, the OCP carried part of Petroecuador's output.",
+  "quote": "Durante la contingencia, parte de la producción petrolera de Petroecuador fue transportada a través del sistema OCP, manteniendo la continuidad de la operación en toda la cadena de hidrocarburos.",
+  "pageDate": "2026-10-09",
+  "remark": "No flow is given for the OCP, and the dates are those of the contingency on the SOTE."
+ },
+ {
+  "q": "ECU-24",
+  "answer": "Coordinates of the two offshore loading buoys of the SOTE at the Balao oil terminal, off Esmeraldas, not of the pipeline. Buoy X: 01° 02’ 03” N, 079° 42’ 57” W, 4.5 miles north-west of the mouth of the Esmeraldas river. Buoy Y: 01° 02’ 12” N, 079° 41’ 52” W, 3.3 miles from the nearest coast.",
+  "value": "Buoy X 01° 02’ 03” N, 079° 42’ 57” W; Buoy Y 01° 02’ 12” N, 079° 41’ 52” W",
+  "of": "the two offshore loading buoys of the SOTE",
+  "quote": "está localizada a 4.5 millas al noroeste de la desembocadura del río Esmeraldas en la siguiente posición geográfica: 01° 02’ 03” Latitud Norte y 079° 42’ 57” de Longitud",
+  "pageDate": "2026-08",
+  "remark": "Pp. 113 and 114, section on the Balao terminal (SUINBA). For buoy X the word 'Oeste' stands after the page break. P. 113 also lists four buoys of the terminal for refined products (TEPRE), which is not the SOTE."
+ },
+ {
+  "q": "ECU-25",
+  "answer": "Coordinates of the two offshore loading buoys of the OCP at the Balao oil terminal, not of the pipeline. Buoy P ('PAPA'): 01° 01.98’ N, 079° 44.72’ W, 7.2 km from the coast. Buoy C: 01° 01.48’ N, 079° 43.86’ W, 6.4 km from the coast.",
+  "value": "Buoy P 01° 01.98’ N, 079° 44.72’ W; Buoy C 01° 01.48’ N, 079° 43.86’ W",
+  "of": "the two offshore loading buoys of the OCP",
+  "quote": "Ubicada a 7,2 Km. de la costa, en las siguientes coordenadas geográficas: Lat: 01° 01.98’ N, Long: 079° 44.72’ W ... Ubicada a 6,4 Km. de la costa en las siguientes coordenadas geográficas: Lat: 01° 01.48’ N, Long: 079° 43.86’ W",
+  "pageDate": "2026-08",
+  "remark": "P. 114, section OLEODUCTO DE CRUDOS PESADOS (OCP). Degrees and decimal minutes here, but degrees, minutes and seconds for the buoys of the SOTE."
+ },
+ {
+  "q": "ECU-26",
+  "answer": "The Balao terminal exported 1,790,097.83 tonnes of fuel oil no. 6 in 2024 and 1,234,075.77 tonnes in 2025. By month, nothing left in June and July 2025.",
+  "value": "1,790,097.83 (2024); 1,234,075.77 (2025)",
+  "unit": "toneladas métricas (metric tonnes)",
+  "year": 2025,
+  "of": "exports of FUEL OIL # 6 (COMBUST. MEZCLA) through the Balao terminal",
+  "quote": "FUEL OIL # 6 (COMBUST. MEZCLA) 2.055.180,59 1.769.948,89 2.082.806,92 2.120.601,74 1.733.413,57 1.790.097,83 1.234.075,77",
+  "pageDate": "2026-08",
+  "remark": "Table 150, 'SUINBA. - PRINCIPALES PRODUCTOS DE EXPORTACIÓN', p. 122; its columns are the full years 2019 to 2025. Table 142, p. 117, gives the same total for 2025, by month. The product is printed as a blend ('COMBUST. MEZCLA'). The tables name the terminal, not the refinery that made it."
+ },
+ {
+  "q": "ECU-27",
+  "answer": "All for 2025, in metric tonnes. Public port (APG), loaded: bananas and derivatives 476,135.20, other products 5,983,597.97, total 6,459,733.17; unloaded: only 'other products', 7,014,577.60 (containers 3,654,841.65, solid bulk 2,587,215.34, general cargo 742,559.04, liquid bulk 29,961.57). Private terminals (TPH), loaded: bananas and derivatives 525,890.05, plantains 14,117.39, sugar and derivatives 11,266.00, other goods 5,791,070.36, total 6,342,343.80; unloaded: fertilisers 780,740.84, soya cake 460,473.44, steel sections 380,464.45, wheat 330,412.05, salt 104,527.90, gypsum 80,970.00, urea 59,349.53, maize 50,327.77, barley 45,716.20, bauxite 10,353.59, smaller named cargoes, and two groups without a name, 'others' 3,231,190.30 and 'other goods' 1,039,207.57, total 6,803,249.47.",
+  "value": "APG loaded 6,459,733.17 and unloaded 7,014,577.60; private terminals loaded 6,342,343.80 and unloaded 6,803,249.47",
+  "unit": "toneladas métricas (metric tonnes)",
+  "year": 2025,
+  "of": "all international cargo, exports (loaded) and imports (unloaded), full year",
+  "quote": "BANANO Y SUS DERIVADOS 476.135,20 0 0 0 476.135,20 ... FERTILIZANTES 6.014,82 0,00 774.726,02 0,00 780.740,84",
+  "pageDate": "2026-08",
+  "remark": "Tables 62 and 63 (p. 56) for APG, Tables 127 and 128 (pp. 96 and 97) for the private terminals; Table 12 (p. 22) puts both under the heading GUAYAQUIL. APG includes DP World at Posorja, about 120 km from Guayaquil: 3,719,048.46 t loaded and 1,262,342.84 t unloaded (Table 79, p. 66). The bulk terminal Andipuerto unloaded 2,952,629.88 t and loaded nothing. No ore or concentrate is named among the loaded cargo, but 532,027.41 t of solid bulk loaded at the private terminal Fertisa stand under 'other goods' (Table 116, p. 92). For 2024 the page gives types of cargo, not products: APG 5,248,645 t loaded and 4,827,802 t unloaded, private terminals 6,611,331 t and 6,791,124 t."
+ },
+ {
+  "q": "ECU-28",
+  "answer": "All for 2025, in metric tonnes. Loaded: bananas and derivatives 1,602,718.62, copper concentrate 562,088.55, pineapples 23,536.50, mangoes 17,062.68, shrimps and prawns 995.92, grapes 361.17, plantains 179.22, vehicles and machinery 15.82, other goods 35,893.59, total 2,242,852.07. Unloaded: paper reels 81,952.21, bananas 4,964.06, vehicles 289.92, other chemicals 25.16, other goods 34,209.81, others 32,896.77, total 154,337.93.",
+  "value": "loaded 2,242,852.07; unloaded 154,337.93",
+  "unit": "toneladas métricas (metric tonnes)",
+  "year": 2025,
+  "of": "all international cargo of Puerto Bolívar, exports (loaded) and imports (unloaded), full year",
+  "quote": "BOBINAS DE PAPEL 0,00 81.952,21 0,00 0,00 81.952,21 ... BANANO( derivados) 626.932,42 975.786,19 0,00 0,00 1.602.718,62 ... CONCENTRADO DE COBRE 0,00 0,00 562.088,55 0,00 562.088,55",
+  "pageDate": "2026-08",
+  "remark": "Tables 97 and 98, pp. 72 and 73 (APPB). The page gives two totals for the exports of 2025: 2,242,852.07 t in Table 98 and 2,237,925.72 t in Table 111 (p. 79). The gap, 4,926.35 t, is exactly the general cargo of bananas that Table 97 counts as unloaded and Table 104 as coming from Russia. For 2024 it gives types of cargo, not products (Table 12, p. 22): loaded 2,200,958 t (general cargo 668,451, containers 1,031,897, solid bulk 500,611), unloaded 78,782 t."
+ },
+ {
+  "q": "ECU-29",
+  "answer": "562,088.55 metric tonnes of copper concentrate in 2025 (full year), all of it as solid bulk. In the table by country all the solid bulk exported that year is under China. The page names copper concentrate for no other year.",
+  "value": 562088.55,
+  "unit": "toneladas métricas (metric tonnes)",
+  "year": 2025,
+  "of": "exports of CONCENTRADO DE COBRE through Puerto Bolívar, solid bulk",
+  "quote": "CONCENTRADO DE COBRE 0,00 0,00 562.088,55 0,00 562.088,55 ... CHINA 0,00 1.624,72 562.088,55 0,00 563.713,27",
+  "pageDate": "2026-08",
+  "remark": "Table 98, p. 72 (by product) and Table 105, p. 74 (by country). Tonnes of concentrate, not of copper contained; wet or dry is not said, nor is the mine or the shipper. For 2024 the page gives 500,611 t of solid bulk exports (Table 12, p. 22) without saying what it was. Table 96 counts no solid bulk ship at the port in 2025, although this cargo is solid bulk."
+ },
+ {
+  "q": "ECU-30",
+  "answer": "For the full year 2025 the page gives two totals: 2,397,190 tonnes (154,338 unloaded and 2,242,852 loaded) in Tables 2, 4, 8 and 13, and 2,392,264 tonnes in Tables 106, 107 and 111. Containers: 301,438 TEU (159,993 in and 141,445 out). Ships: 386. In 2024 it was 2,279,741 tonnes, 192,258 TEU and 315 ships.",
+  "value": "2,397,190 t (other tables: 2,392,264 t); 301,438 TEU",
+  "unit": "toneladas métricas (metric tonnes); TEU",
+  "year": 2025,
+  "of": "all international cargo and all containers of Puerto Bolívar, full year",
+  "quote": "APPB 2.305.795 192.903 382 2.279.741 192.258 315 2.397.190 301.438 386",
+  "pageDate": "2026-08",
+  "remark": "The quote is the row of Table 13, p. 22: tonnes, TEU and ships for 2023, then 2024, then 2025. Table 111 (p. 79) counts exports of 2,237,925.72 t in 2025, against 2,242,852.07 t in Table 98; the page does not say which one is right. All cargo of the port, international traffic; the TEU include empty containers."
+ },
+ {
+  "q": "ECU-31",
+  "answer": "The SOTE runs 497 km, from the Amazon town of Lago Agrio to the Balao marine terminal in the province of Esmeraldas, from where the oil is exported.",
+  "value": 497,
+  "unit": "kilómetros (km)",
+  "of": "length of the SOTE",
+  "quote": "Recorre 497 kilómetros, desde la ciudad amazónica de Lago Agrio hasta el terminal marítimo de Balao, en la provincia de Esmeraldas, desde donde se exporta el petróleo.",
+  "pageDate": "2024-11-14",
+  "remark": "The same page gives 485 km for the other pipeline, the OCP, and quotes a company manager who says that both follow almost the same route."
+ },
+ {
+  "q": "ECU-32",
+  "answer": "The stoppage of July 2025 was the longest, almost 23 days, with an estimated loss of USD 372.2 million; the pipe did not break. Since 2020 Petroecuador has built 10 bypasses of the SOTE, for USD 25.9 million. The tenth, about 1,983 m long, was finished on 28 May 2026. The definitive bypass on the right bank of the river has not been started.",
+  "quote": "la suspensión de julio de 2025 fue la más larga, con casi 23 días de paralización y una afectación estimada de USD 372,2 millones ... Desde 2020, Petroecuador ha construido 10 variantes del SOTE",
+  "pageDate": "2026-06-19",
+  "remark": "The cause is the headward erosion of the Coca river. The page takes the stoppages from an internal report of Petroecuador, and the loss is an estimate."
+ },
+ {
+  "q": "ECU-33",
+  "answer": "A fire at the Baeza pumping station, in Napo, on 1 October 2026 stopped the pumping on the SOTE. Petroecuador had to shut wells step by step, the national output fell to 353,922 barrels a day on 5 October (106,945 less than on 30 September), and pumping resumed on the morning of 6 October.",
+  "quote": "La interrupción ocurrió tras un incendio en la estación de bombeo Baeza, en Napo, el 1 de octubre de 2026. ... Las operaciones de bombeo se reanudaron la mañana del 6 de octubre.",
+  "pageDate": "2026-11-16",
+  "remark": "The barrels are the oil output of the whole country, not the flow of the pipeline. The page says that the SOTE carries about 70% of the oil produced in Ecuador."
+ },
+ {
+  "q": "ECU-34",
+  "answer": "The company OCP Ecuador, which resumed the pumping, has the State as its only shareholder. The page prints no percentage. As of 23 February 2025.",
+  "quote": "la empresa OCP Ecuador, que tiene como único accionista al Estado",
+  "pageDate": "2025-02-23",
+  "remark": "The caption of the photo, from 2022, still says 'oleoducto privado OCP'."
+ },
+ {
+  "q": "ECU-35",
+  "answer": "A total capacity of 450,000 barrels a day, for the pipeline as a whole. The page gives no year for it and does not say whether it is installed or designed.",
+  "value": 450000,
+  "unit": "barriles diarios (barrels a day)",
+  "of": "total capacity ('capacidad total del ducto') of the OCP pipeline",
+  "quote": "En 2023, el OCP movilizó 187.085 barriles diarios de petróleo. Es decir, transportó el 40% del petróleo extraído en Ecuador, aunque la capacidad total del ducto es de 450.000 barriles diarios.",
+  "pageDate": "2025-02-23",
+  "remark": "187,085 barrels a day is what the pipeline carried in 2023, not a capacity."
+ },
+ {
+  "q": "ECU-36",
+  "answer": "The OCP was inaugurated in 2003.",
+  "year": 2003,
+  "of": "inauguration of the OCP",
+  "quote": "Inaugurado en 2003, el oleoducto recorre 485 kilómetros",
+  "pageDate": "2025-02-23",
+  "remark": "The page gives the year of the inauguration only, with no month."
+ },
+ {
+  "q": "ECU-37",
+  "answer": "The OCP runs 485 km, from the oil fields in the north of the Amazon region to the Balao marine terminal, in the coastal province of Esmeraldas, for export.",
+  "value": 485,
+  "unit": "kilómetros (km)",
+  "of": "length of the OCP",
+  "quote": "el oleoducto recorre 485 kilómetros para poder movilizar el petróleo desde los campos petroleros en el norte de la Amazonía hasta el terminal marítimo de Balao, en la provincia costera de Esmeraldas, para su exportación",
+  "pageDate": "2025-02-23",
+  "remark": "The page names no town where the pipeline starts."
+ },
+ {
+  "q": "ECU-38",
+  "answer": "188,339 barrels of oil a day from January to July 2025, 44% of all the oil extracted in the Amazon region.",
+  "value": 188339,
+  "unit": "barriles diarios de petróleo (barrels of oil a day)",
+  "year": 2025,
+  "of": "crude oil carried by the OCP, January to July 2025",
+  "quote": "Por el OCP se transportaron 188.339 barriles diarios de petróleo entre enero y julio de 2025, es decir, el 44% de todo el petróleo que se extrae de la Amazonía.",
+  "pageDate": "2025-08-28",
+  "remark": "Seven months, not a full year."
+ },
+ {
+  "q": "ECU-39",
+  "answer": "The Ecuadorian State took over the running of the OCP on 1 December 2024, after a transition that ended on 30 November 2024, because the operating contract was not renewed. The Ministry of Energy and Mines leads it for six months while an international tender is prepared to hand the running to a company.",
+  "year": 2024,
+  "of": "start of the State's running of the OCP (1 December 2024)",
+  "quote": "el Estado ecuatoriano asumió la administración del Oleoducto de Crudos Pesados (OCP) a partir del 1 de diciembre de 2024, luego de cumplir con un periodo de transición debido a la no renovación del contrato de operación",
+  "pageDate": "2024-12-01",
+  "remark": "The page says two things on the owner: the State has taken over, but its background paragraph still reads 'La propietaria actual de OCP Ecuador es la argentina Pampa Energy'."
+ },
+ {
+  "q": "ECU-40",
+  "answer": "The page treats the refinery as part of the state company Petroecuador, which runs it: Petroecuador stopped the operations and its manager announces the restart. It has no sentence on who owns it and prints no share. As of 28 December 2026.",
+  "quote": "Petroecuador ya había declarado fuerza mayor en su infraestructura hidrocarburífera ... La estatal suspendió las operaciones de manera preventiva y activó sus protocolos de emergencia",
+  "pageDate": "2026-12-28",
+  "remark": "The ownership is only implied ('su infraestructura', 'la estatal')."
+ },
+ {
+  "q": "ECU-41",
+  "answer": "An installed capacity of 110,000 barrels a day, for the refinery as a whole. The page gives no year for it.",
+  "value": 110000,
+  "unit": "barriles diarios (barrels a day)",
+  "of": "installed capacity ('capacidad instalada') of the Esmeraldas refinery, oil processed",
+  "quote": "La Refinería Esmeraldas es el principal complejo de procesamiento de petróleo del país. Tiene una capacidad instalada de 110.000 barriles diarios.",
+  "pageDate": "2026-12-28",
+  "remark": "The operating capacity on the date of the page was 0%, because the refinery was stopped."
+ },
+ {
+  "q": "ECU-42",
+  "answer": "Stopped. All the processing units have been out of service since 27 December 2026 and the operating capacity fell to 0%, according to a Petroecuador report with a cut-off at 06:00 on Monday 28 December 2026.",
+  "quote": "La paralización total se registra desde el 27 de diciembre de 2026. Según el documento, la capacidad operativa de la refinería cayó al 0%. Todas sus unidades de procesamiento están fuera de servicio.",
+  "pageDate": "2026-12-28",
+  "remark": "The dispatch of fuels and the crude exports from Balao resumed on 27 December, which is not a restart of the refinery. The restart is planned for 30 December 2026, after the date of the page."
+ },
+ {
+  "q": "ECU-43",
+  "answer": "Heavy rain between 24 and 25 December 2026 flooded Esmeraldas, caused a fuel spill and let water into the refinery. Petroecuador declared force majeure and stopped the operations as a precaution. Its manager expects to resume them on Wednesday 30 December 2026.",
+  "quote": "se prevé retomar las operaciones de la refinería el miércoles 30 de diciembre ... las intensas lluvias registradas entre el 24 y el 25 de diciembre de 2026 en Esmeraldas, que provocaron inundaciones, un derrame combustible y el ingreso de agua",
+  "pageDate": "2026-12-28",
+  "remark": "The restart is a plan, not a fact on this page. Putting the installations back under power and testing the units had begun by 27 December."
+ },
+ {
+  "q": "ECU-44",
+  "answer": "68,433 barrels of oil a day from January to September 2026, which is 62% of the capacity of 110,000 barrels a day. For the same nine months the page also gives the volume: 18.68 million barrels, 50% more than in 2025.",
+  "value": 68433,
+  "unit": "barriles de petróleo por día (barrels of oil a day)",
+  "year": 2026,
+  "of": "crude oil processed by the Esmeraldas refinery, January to September 2026",
+  "quote": "Entre enero y septiembre de 2026, Esmeraldas ha procesado 68.433 barriles de petróleo por día (bdpd), esto es, el 62% de su capacidad, que es de 110.000 bdpd.",
+  "pageDate": "2026-10-28",
+  "remark": "Nine months, not a full year. An expert quoted on the page says that the refinery is 'now' at 80% of its nominal capacity, a different measure from the average of 62%."
+ },
+ {
+  "q": "ECU-45",
+  "answer": "On 26 May 2025 a fire hit fuel oil tanks and an electrical substation and put several units out of operation; a gradual return began only in July. From January to September 2025 the refinery ran at 41% of its capacity of 110,000 barrels a day.",
+  "value": 41,
+  "unit": "% de su capacidad (% of its capacity)",
+  "year": 2025,
+  "of": "rate at which the Esmeraldas refinery ran, January to September 2025",
+  "quote": "el 26 de mayo de 2025, un incendio afectó tanques de fuel oil y una subestación eléctrica, y dejó varias unidades fuera de operación ... En iguales meses de 2025, estuvo al 41% de su capacidad.",
+  "pageDate": "2026-10-28",
+  "remark": "The 41% is for nine months (January to September), not for the whole of 2025. An earthquake had already stopped the refinery on 25 April 2025. The stoppages between March and June 2026, after another fire, are a different event."
+ },
+ {
+  "q": "ECU-46",
+  "answer": "Ecuacorriente S.A. (ECSA) is the main operating company of the Mirador mine. The notice presents the mine as that of the investment company 中铁建铜冠投资有限公司, held 70% by Tongling Nonferrous Metals Group, which publishes the notice, and 30% by 中铁建国际投资有限公司. The share of that company in ECSA is not printed. As of 5 January 2026.",
+  "value": "Tongling Nonferrous Metals Group 70; 中铁建国际投资有限公司 30",
+  "unit": "% of the shares (股权)",
+  "year": 2026,
+  "of": "中铁建铜冠投资有限公司, the investment company to which the notice attaches the Mirador mine",
+  "quote": "Ecuacorriente S.A.（以下简称“ECSA”,米拉多铜矿主要经营 主体） ... 公司持有中铁建铜冠 70%股权，中铁建国际投资有限公司持有中铁建铜冠 30%股权",
+  "pageDate": "2026-01-05",
+  "remark": "In Chinese. The two Chinese names are, in my translation, 'CRCC Tongguan Investment' and 'CRCC International Investment'. The 70% and 30% are shares in the investment company; the page does not print them as shares of the mine or of ECSA."
+ },
+ {
+  "q": "ECU-47",
+  "answer": "First phase, built and at design output: designed for 2,000 万吨 (20 million tonnes) of ore mined and processed a year and about 9.6 万吨 (96,000 tonnes) of copper metal. Second phase, basically built in May 2025 but not in commercial production: a further 2,620 万吨 (26.2 million tonnes) of ore a year. Both together: 4,620 万吨 (46.2 million tonnes) of ore a year, expected to give concentrate with about 20 万吨 (200,000 tonnes) of copper metal a year.",
+  "value": "first phase: ore 2,000, copper metal 9.6; with the second phase: ore 4,620, copper metal 20",
+  "unit": "万吨/年 (10,000 tonnes a year)",
+  "year": 2026,
+  "of": "ore mined and processed a year, and copper metal contained in the concentrate",
+  "quote": "一期工程设计采选生产规模年处理矿石量 2,000 万吨、铜金属量约 9.6 万吨 ... 扩建后米拉多铜矿采选工程对铜矿石的处理能力合计达到 4,620 万吨/年",
+  "pageDate": "2026-01-05",
+  "remark": "1 万吨 is 10,000 tonnes. The first phase is a design figure (设计) that the notice says has been reached; the total with the second phase is not in use, because commercial production waits for the mining contract. Ore and copper metal are two different counts."
+ },
+ {
+  "q": "ECU-48",
+  "answer": "The first phase began large-scale copper production in 2019; further down the page says since July 2019.",
+  "year": 2019,
+  "of": "start of large-scale copper production, first phase (July 2019)",
+  "quote": "La primera fase del proyecto minero Mirador, operado por la empresa Ecuacorriente, filial de Tongling Nonferrous Metals, comenzó la producción de cobre a gran escala en 2019. ... Con la primera fase de Mirador, desde julio de 2019",
+  "pageDate": "2026-01-09",
+  "remark": "The first phase only. The second phase (Mirador Norte) had no starting date in January 2026."
+ },
+ {
+  "q": "ECU-49",
+  "answer": "In production in 2026: Mirador is one of the only two mines in production in Ecuador, with Fruta del Norte. The page gives exports for January to August 2026 and adds that Mirador began to operate in May 2019.",
+  "quote": "Estas exportaciones provienen de las dos únicas minas en producción: Fruta del Norte y Mirador, ubicadas en Zamora Chinchipe.",
+  "pageDate": "2026-10-28",
+  "remark": "The body of the page shows 30 December 2026, the day I read it, as its date; the metadata give 28 October 2026. The page says nothing on the second phase of Mirador."
+ },
+ {
+  "q": "ECU-50",
+  "answer": "3°34′41″S 78°26′8″W, given for the Mirador mine itself, in Zamora-Chinchipe Province, in southern Ecuador. The page adds that the mine covers about 2,995 hectares in the Cordillera del Condor.",
+  "value": "3°34′41″S 78°26′8″W",
+  "of": "the Mirador mine",
+  "quote": "Coordinates: 3°34′41″S 78°26′8″W",
+  "pageDate": "2026-10-03",
+  "remark": "One point for a large open pit. The page takes it from a document of Corriente Resources of 2002 (its note 1), older than the mine. The date is that of the last edit."
+ },
+ {
+  "q": "ECU-51",
+  "answer": "Built, but not running. The installations have been ready since May 2025, and the second phase (Mirador Norte) waits for the Government's authorisation. The Government asks Ecuacorriente for USD 1,000 million, in cash or in part through the Cardenillo hydropower plant; in 2024 it had tied the signing of the contract addendum to a hydropower plant of 129 megawatts.",
+  "quote": "aunque las instalaciones están listas desde mayo de 2025, los planes de la minera no se han cumplido ... está a la espera de la autorización para operar la segunda fase de la mina de cobre Mirador",
+  "pageDate": "2026-10-26",
+  "remark": "As of 26 October 2026. By the projections of 2023 the second phase would take the mineralised material from 60,000 to 140,000 tonnes a day over about three years. The page dates the first phase in two ways: running since 2019, and 'operativa desde 2029', a slip."
+ },
+ {
+  "q": "ECU-52",
+  "answer": "The concentrate leaves the Mirador mine, in the canton of El Pangui (Zamora Chinchipe), in big bags on trucks covered with a tarpaulin, and goes to Yilport Puerto Bolívar, in Machala, where it is loaded on a bulk carrier. On average 85 trucks a day arrive, 2,400 tonnes in total.",
+  "quote": "Los big bags llegan en camiones y cubiertos con una lona, así salen de la mina Mirador, operada por Ecuacorriente en el cantón El Pangui, en Zamora Chinchipe.",
+  "pageDate": "2021-12-20",
+  "remark": "State of December 2021. Containers that can be tipped were planned from the second half of 2022; the page cannot say whether they came."
+ },
+ {
+  "q": "ECU-53",
+  "answer": "It comes from the Mirador mine, run by Ecuacorriente, and since September 2020: four ships were loaded in those months of 2020, and 12 were expected by the end of 2021.",
+  "year": 2020,
+  "of": "first copper concentrate through Puerto Bolívar (September 2020)",
+  "quote": "Este puerto, ubicado en Machala, comenzó su relación con la minería en septiembre del año pasado, con la empresa Ecuacorriente y en esos pocos meses de 2020 tuvieron cuatro buques cargados y este año se espera cerrar con 12.",
+  "pageDate": "2021-12-20",
+  "remark": "The edition is of 20 December 2021, so 'año pasado' is 2020. The 511,246 tonnes of concentrate for 2021 are a projection."
+ },
+ {
+  "q": "ECU-54",
+  "answer": "Lundin Gold Inc. owns 100% of Fruta del Norte and operates it. The concessions are held by Aurelian Ecuador S.A., an Ecuadorian company that Lundin Gold wholly owns. The statement is in the management's discussion dated 19 February 2026, for the year 2025.",
+  "value": 100,
+  "unit": "%",
+  "year": 2026,
+  "of": "share of Lundin Gold in the Fruta del Norte mine",
+  "quote": "Lundin Gold currently operates its 100% owned Fruta del Norte (“Fruta del Norte” or “FDN”) gold mine in southeast Ecuador",
+  "pageDate": "2026-04-23",
+  "remark": "P. 7, and p. 35 for Aurelian Ecuador S.A. On Lundin Gold itself the report says that Newmont Corporation is its largest shareholder (p. 16) and that Newmont and Nemesia S.a.r.l. are its control persons (p. 28), with no percentage. The date of the page is taken from the file name."
+ },
+ {
+  "q": "ECU-55",
+  "answer": "498,315 oz of gold in 2025 (full year): 324,485 oz in concentrate and 173,830 oz as doré. For 2024 the report gives 502,029 oz. In the fourth quarter of 2025 it was 119,483 oz, against 135,241 oz a year before. Ore mined was 1,832,695 tonnes in 2025 and 1,671,849 in 2024; ore milled 1,828,225 and 1,690,865 tonnes.",
+  "value": 498315,
+  "unit": "oz",
+  "year": 2025,
+  "of": "gold produced at Fruta del Norte, in concentrate and as doré",
+  "quote": "FDN achieved annual gold production of 498,315 oz, comprised of 324,485 oz in concentrate and 173,830 oz as doré",
+  "pageDate": "2026-04-23",
+  "remark": "P. 8. Gold produced, not gold sold (503,330 oz in 2025). The 475,000 to 525,000 oz for 2026 are an estimate (p. 17). Silver is given as revenue only."
+ },
+ {
+  "q": "ECU-56",
+  "answer": "5,500 tonnes a day at present, for the mine and for the mill, to be raised to 7,000 tonnes a day. That is a plan: the mill should reach 7,000 in early 2028, with 6,500 tonnes a day by mid-2027 and an average of 6,250 for the year 2027.",
+  "value": "5,500 (present); 7,000 (planned, early 2028)",
+  "unit": "tonnes a day",
+  "year": 2026,
+  "of": "mining and milling rate of Fruta del Norte, ore",
+  "quote": "The plan Lundin's board approved Tuesday raises mining and milling rates by 27%, from 5,500 to 7,000 tonnes a day. Lundin expects the mill to reach that rate in early 2028.",
+  "pageDate": "2026-12-09",
+  "remark": "The page speaks of rates and throughput and does not call them installed or design capacity. They count ore. As of December 2026."
+ },
+ {
+  "q": "ECU-57",
+  "answer": "The board of Lundin Gold approved an expansion of $300 million (C$428 million) that raises mining and milling by 27%, from 5,500 to 7,000 tonnes a day, a rate the mill should reach in early 2028. It is meant to keep the output between 475,000 and 525,000 oz of gold a year through 2029 while grades fall. $170 million go to the plant and the camp in 2027 and 2028, and $130 million to underground equipment, ventilation, haulage routes and access to the new orebody, Fruta del Norte South, which is to be mined from 2029.",
+  "quote": "plans to spend $300 million (C$428 million) to expand its Fruta del Norte mine in southeastern Ecuador and keep annual output near 500,000 oz. gold as ore grades decline",
+  "pageDate": "2026-12-09",
+  "remark": "All of it is planned. The article of Wednesday 9 December 2026 says 'approved Tuesday', so the decision is of 8 December 2026."
+ },
+ {
+  "q": "ECU-58",
+  "answer": "The production of gold began on Thursday 14 November 2019.",
+  "year": 2019,
+  "of": "start of gold production (14 November 2019)",
+  "quote": "La minera canadiense Lundin Gold comenzó la etapa de producción de oro en la mina Fruta del Norte, ubicada en Los Encuentros, provincia de Zamora Chinchipe, en la Amazonía del Ecuador, el jueves 14 de noviembre del 2019.",
+  "pageDate": "2019-11-14",
+  "remark": "The body of the page shows 30 December 2026, the day I read it, as its date; the metadata give 14 November 2019. The 310,000 oz a year on the page are what the company expected then."
+ },
+ {
+  "q": "ECU-59",
+  "answer": "Running, at a record level. The quarter that ended on 30 September 2026 was the strongest in the history of the mine, with 153,736 oz of gold produced. The process plant then had a planned maintenance shutdown, which was completed in early October 2026.",
+  "quote": "The third quarter of 2026 was the strongest in the history of Fruta del Norte (\"FDN\"), with quarterly records set for gold production, tonnes mined, tonnes milled, and gold sales.",
+  "pageDate": "2026-11-04",
+  "remark": "The company expects the fourth quarter to be the lowest of the year. On that date the expansion of the mill had not been decided yet."
+ },
+ {
+  "q": "ECU-60",
+  "answer": "The gold concentrate goes by truck, in lined 20-foot sea containers, to the port of Guayaquil and is shipped to smelters in Europe, Canada, Taiwan and China. The doré goes to Europe for refining; the page does not say how it leaves the mine or from where.",
+  "quote": "Gold concentrate is trucked to the port of Guayaquil in lined 20-foot sea containers and is shipped to smelters for further processing in Europe, Canada, Taiwan and China. The doré is transported to Europe for refining.",
+  "pageDate": "2026 (page without a date, footer © 2026)",
+  "remark": "The page has no date and may be old: it still prints a 'current throughput capacity' of 5,000 tonnes a day."
+ },
+ {
+  "q": "ECU-61",
+  "answer": "Loaded, in 2023: at Contecon bananas, shrimp, timber, cocoa, fish and broccoli; at the private terminal TPG bananas, shrimp, timber, cocoa, tuna and mining concentrate. The page gives no figure for any single cargo, only containers: 904,002 TEU at Contecon and 908,131 TEU at TPG in 2023. It names no unloaded cargo; it says only that the private terminal Fertisa handles bulk cargo.",
+  "value": "Contecon 904,002; TPG 908,131",
+  "unit": "TEU",
+  "year": 2023,
+  "of": "all containers handled by each terminal, not one cargo",
+  "quote": "Contecon movilizó 904.002 TEU’s y los principales productos que se exportaron desde sus instalaciones fueron banano, camarón, madera, cacao, pescado y brócoli. ... Los principales productos que salieron de sus instalaciones fueron banano, camarón, madera, cacao, atún y concentrado de minería.",
+  "pageDate": "2024-09-10",
+  "remark": "The article is of September 2024, so 'el año pasado' is 2023. Which mineral the concentrate holds is not said. Posorja, another port, is given apart: 510,533 TEU in 2023, with bananas, shrimp and tuna. 1,236,048 TEU is all the private terminals of the country together."
+ },
+ {
+  "q": "ECU-62",
+  "answer": "Only unloaded cargo is named, and for one terminal, the bulk terminal run by Andipuerto: solid bulk such as maize, wheat and soya, about 80% of the solid bulk that enters Ecuador, 2.9 million metric tonnes a year. By year: 2.96 million in 2025, 2.99 million in 2026 and 2.94 million projected for 2027. There is no figure for a single product and no loaded cargo.",
+  "value": "2.96 (2025); 2.99 (2026); 2.94 (2027, projected)",
+  "unit": "millones de toneladas métricas (million metric tonnes)",
+  "year": 2025,
+  "of": "solid bulk through the bulk terminal of Guayaquil (TGM)",
+  "quote": "por el Puerto Granelero ingresa cerca del 80% de los graneles sólidos del Ecuador -2,9 millones de toneladas métricas anuales- incluyendo insumos como maíz, trigo y soya. ... 2025: USD 2,78 millones (2,96 millones de toneladas métricas).",
+  "pageDate": "2026-12-17",
+  "remark": "The bulk terminal only, not the whole port of Guayaquil. The list by year is introduced as financial projections, and its 2026 figure was printed on 17 December 2026, before the year ended. Not cargo of a normal year: 140,000 t of maize and 60,000 t of soya are emergency imports of the country in the El Niño of 1997 and 1998. The page also prints an 'installed capacity' of 260,000 t a year, under the heading on storage, which does not fit with 2.9 million t a year."
+ },
+ {
+  "q": "ECU-63",
+  "answer": "Running. The page speaks of the bulk terminal only: its operator Andipuerto goes on under an extension of 18 months, after its regular contract ended on 26 November 2026, with port operations and tariffs unchanged. A tender for a new operator and a larger terminal should start in March 2027 and end with the choice by 27 May 2028.",
+  "quote": "el Gobierno formalizó una adenda de 18 meses al contrato con el operador actual, Andipuerto, cuyo contrato regular venció el 26 de noviembre de 2026",
+  "pageDate": "2026-12-17",
+  "remark": "It speaks of December 2026. The expansion is a project for the next operator. On the rest of the port there is only a headline that the page links to: 'El Puerto de Guayaquil registra semestre récord'."
+ },
+ {
+  "q": "ECU-64",
+  "answer": "Running, with works under way. The port has six quays, takes large ships and sends out cargo such as bananas and shrimp. A package of works of US$36 million is 80% done overall: cold store 95%, access gates 65%, paving of the access roads about 45%. The page is of 11 September 2026.",
+  "quote": "registra un avance general del 80% en la ejecución de un paquete de obras ... Actualmente, el complejo portuario dispone de seis muelles y cuenta con capacidad para recibir buques de gran calado",
+  "pageDate": "2026-09-11",
+  "remark": "The percentages are progress of the works, not use of the port. YILPORTECU S.A. holds the concession and runs the terminal; the port authority keeps the public ownership."
+ }
+]

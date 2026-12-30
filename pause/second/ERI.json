@@ -1,0 +1,219 @@
+[
+ {
+  "q": "ERI-1",
+  "answer": "Zijin Mining owns 55% of the Bisha operation and Eritrean National Mining (ENAMCO) holds the remaining 45%, as of the article of 16 October 2026. The page names no operator in so many words: it only says that Zijin Mining Group suspended processing at 'its' Bisha mine.",
+  "quote": "Zijin owns 55% of the Bisha operation, while the Eritrean National Mining (ENAMCO) holds the remaining 45%.",
+  "pageDate": "2026-10-16",
+  "remark": "The page gives no date of its own for the shares, so they stand as of the article. It adds that Zijin acquired its interest in 2019. No change to come, sale or dispute is mentioned."
+ },
+ {
+  "q": "ERI-2",
+  "answer": "Processing at Bisha is stopped: the article of 16 October 2026 says it has been halted 'since last week' because of a regional fuel shortage, with maintenance planned for the end of the year brought forward. Fuel supplies have since stabilised, but Zijin has given no firm timetable for processing to resume.",
+  "quote": "Processing at Bisha has been halted since last week, with Zijin bringing forward maintenance originally scheduled for the end of the year, Bloomberg reported.",
+  "pageDate": "2026-10-16",
+  "remark": "The halt is said of the processing only; the page does not say whether mining stopped too. Some customers were told the stoppage could last around four weeks. The page reports no restart, and it says nothing on the state after 16 October 2026. The same article says that ore extraction began at the Hambok open pit and production at the Asheli underground mine in 2025, and that preparatory work is under way for the Harena underground mine."
+ },
+ {
+  "q": "ERI-3",
+  "answer": "For the year ended 31 December 2025 the report gives, for the whole Bisha mine, 83,077 tonnes of mine-produced zinc, 23,013 tonnes of mine-produced copper and 61,342 kg of mine-produced silver. On the Group's attributable basis (interest held 55%) this is 45,692 tonnes of zinc, 12,657 tonnes of copper and 33,738 kg of silver. For 2026 it gives a plan, not a production: 91 thousand tonnes of mine-produced zinc and 30 thousand tonnes of mine-produced copper.",
+  "value": "83,077 (zinc); 23,013 (copper); 61,342 (silver)",
+  "unit": "tonne (zinc, copper); kg (silver)",
+  "year": 2025,
+  "of": "mine-produced zinc, copper and silver of the whole mine, before the Group's 55% interest, year ended 31 December 2025",
+  "quote": "Bisha, Eritrea 55% 83,077 - 83,077 45,692 ... Bisha, Eritrea 55% 23,013 12,657 ... Bisha, Eritrea 55% 61,342 33,738 ... In 2026, it is planned to produce 91 thousand tonnes of mine-produced zinc and 30 thousand tonnes of mine-produced copper.",
+  "pageDate": "2026-03-20",
+  "remark": "Tables on page 57 (zinc), page 52 (copper) and page 58 (silver) of the announcement. In each table the first output column is the whole mine and the last one the Group's attributable share; in the zinc table the column between them is the total of zinc and lead, again 83,077 because the lead cell is a dash. The report calls the Group's zinc 'mine-produced zinc in concentrate form'. The text rounds 2025 to 83 thousand tonnes of zinc and 23 thousand tonnes of copper. Bisha has no line of its own in the gold table. The tonnages beside Bisha on page 46 are resources and reserves, not production."
+ },
+ {
+  "q": "ERI-4",
+  "answer": "Production started in early 2011: gold production began in February 2011, copper production in December 2013 and zinc production in October 2016. Construction had started in September 2008.",
+  "year": 2011,
+  "of": "start of production at the mine (gold, February 2011)",
+  "quote": "Gold production began in February 2011. Copper production from the mine commenced in December 2013, followed by zinc production in October 2016 after the completion of the zinc expansion project.",
+  "pageDate": "2024-04-04",
+  "remark": "Three starts for three metals: 2011 is the start of the mine with gold, not the start of its copper or its zinc. The fact box of the page says 'Early 2011'. The page is dated 4 April 2024; its metadata give a change on 17 October 2024."
+ },
+ {
+  "q": "ERI-5",
+  "answer": "The page places the Bisha project 150km west of Asmara, in the Gash-Barka region of Eritrea. It gives no coordinates.",
+  "quote": "The Bisha project is located 150km west of Asmara in the Gash-Barka region of Eritrea, East Africa.",
+  "pageDate": "2024-04-04",
+  "remark": "The distance is approximate: elsewhere the page says 'approximately 150km west of Asmara' and 'about 150km west of Asmara'. Access is by a paved road from Asmara to Akordat, then an unpaved all-weather road. The page puts the satellite deposit Harena to the northwest of the Bisha main zone."
+ },
+ {
+  "q": "ERI-6",
+  "answer": "The search service gives one place only: the OpenStreetMap way 319422555 named 'Bisha Mine', of category landuse and type quarry, in Gash-Barka, Eritrea, with the point 15.5144184 (lat), 37.5025054 (lon).",
+  "value": "15.5144184, 37.5025054",
+  "unit": "degrees (lat, lon)",
+  "of": "the quarry 'Bisha Mine' (OpenStreetMap way 319422555)",
+  "quote": "\"osm_type\":\"way\",\"osm_id\":319422555,\"lat\":\"15.5144184\",\"lon\":\"37.5025054\",\"category\":\"landuse\",\"type\":\"quarry\" ... \"name\":\"Bisha Mine\"",
+  "pageDate": "undated (live answer of the service, saved on 2026-12-30)",
+  "remark": "The point stands for the quarry shape as a whole; the page does not mention the plant or a single pit. Its box runs from 15.5067395 to 15.5220701 in latitude and from 37.4985061 to 37.5067559 in longitude, and the point is almost exactly in the middle of that box."
+ },
+ {
+  "q": "ERI-7",
+  "answer": "Some customers were told that the stoppage could last around four weeks; no firm restart date has been announced.",
+  "value": "around four",
+  "unit": "weeks",
+  "year": 2026,
+  "of": "length of the stoppage of processing at Bisha, as told to some customers",
+  "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+  "pageDate": "2026-10-16",
+  "remark": "An expectation passed to some customers; the page does not say by whom. It says processing has been suspended 'since last week'; it does not say from which day the four weeks are counted, and it reports no restart."
+ },
+ {
+  "q": "ERI-8",
+  "answer": "The page speaks of the 'Asmara polymetallic project': it reported successful trial production and its first concentrate in April 2026. On 16 October 2026 the page says that no fuel-related shutdown has been reported there and that its production ramp-up remains to be watched.",
+  "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+  "pageDate": "2026-10-16",
+  "remark": "The page names neither Emba Derho nor Debarwa, only the Asmara project as a whole. Two dates: April 2026 for the trial production and the first concentrate, 16 October 2026 for the absence of a shutdown. The effect of the fuel shortage on the project is given as a risk, not as an event."
+ },
+ {
+  "q": "ERI-9",
+  "answer": "In the six months ended 30 June 2026 Bisha produced 34,280 tonnes of mined zinc (whole mine, interest held 55%); the Group's attributable share is 18,854 tonnes. The lead cell is a dash.",
+  "value": 34280,
+  "unit": "tonne",
+  "year": 2026,
+  "of": "mined zinc of the whole mine, six months ended 30 June 2026",
+  "quote": "Unaudited Interim Results for the Six Months Ended 30 June 2026 ... Bisha, Eritrea 55% 34,280 - 34,280 18,854",
+  "pageDate": "2026-08-21",
+  "remark": "A half year, not a year, and unaudited. The report calls the Group's zinc 'mined zinc in concentrate form'. It gives no figure of the first half of 2025 for Bisha and no comment on its zinc."
+ },
+ {
+  "q": "ERI-10",
+  "answer": "Loaded: the Bisha mine currently (article of 31 May 2024) exports through the port of Massawa 30,000 tonnes a month of copper and zinc ores or concentrates. Unloaded: the page names no cargo for the mine.",
+  "value": 30000,
+  "unit": "Tonnen pro Monat (tonnes a month)",
+  "year": 2024,
+  "of": "copper and zinc ores or concentrates exported by the Bisha mine through Massawa",
+  "quote": "Die eritreisch-chinesische Mine Bisha exportiert über den Hafen aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate.",
+  "pageDate": "2024-05-31",
+  "remark": "A rate per month at the time of the article ('aktuell'), not a yearly total. The sentence does not split copper from zinc, nor ore from concentrate, and names no source. The products travel between mine and port in 'Rotainer' containers on lorries. The printed '30.000' is thirty thousand in German."
+ },
+ {
+  "q": "ERI-11",
+  "answer": "Loaded: copper and zinc ores or concentrates of the Bisha mine, currently 30,000 tonnes a month (article of 31 May 2024), and the output of the new Asmara Mining mine, about 20,000 tonnes a month expected from the start of shipping planned for the end of May 2024. Later, potash of the planned Colluli mine is to come by feeder ship to Massawa for export; no figure is given for it. Unloaded: the page names no import cargo.",
+  "value": "30,000 (Bisha, current); about 20,000 (Asmara Mining, expected)",
+  "unit": "Tonnen pro Monat (tonnes a month)",
+  "year": 2024,
+  "of": "products of the two mines loaded for export at Massawa",
+  "quote": "Die eritreisch-chinesische Mine Bisha exportiert über den Hafen aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate. Aus dem neuen Bergwerk Asmara Mining erwartet man ab dem für Ende Mai 2024 geplanten Verschiffungsstart etwa 20.000 Tonnen pro Monat.",
+  "pageDate": "2024-05-31",
+  "remark": "The 20,000 tonnes are an expectation, not a shipment made; the sentence names no product, it only follows the one on Bisha's copper and zinc ores or concentrates. Neither figure is a total of the port: asked for the current throughput, the head of the port answers 'nicht sehr beschäftigt' (not very busy) and says that the last ship came two weeks before. The 3 million tonnes of 1996/97 on the same page are for the port of Assab, not Massawa."
+ },
+ {
+  "q": "ERI-12",
+  "answer": "The page gives two export rates per month through Massawa: 30,000 tonnes a month of copper and zinc ores or concentrates of the Bisha mine, current at the time of the article (31 May 2024), and about 20,000 tonnes a month expected from the new Asmara Mining mine from the start of shipping planned for the end of May 2024. It gives no yearly figure and no total for the port.",
+  "value": "30,000 (Bisha, current); about 20,000 (Asmara Mining, expected)",
+  "unit": "Tonnen pro Monat (tonnes a month)",
+  "year": 2024,
+  "of": "exports of the two mines through Massawa: Bisha copper and zinc ores or concentrates; Asmara Mining, product not named",
+  "quote": "Die eritreisch-chinesische Mine Bisha exportiert über den Hafen aktuell pro Monat 30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate. Aus dem neuen Bergwerk Asmara Mining erwartet man ab dem für Ende Mai 2024 geplanten Verschiffungsstart etwa 20.000 Tonnen pro Monat.",
+  "pageDate": "2024-05-31",
+  "remark": "One figure is current, the other is expected. Both are rates per month, not the exports of a year. The page does not split copper from zinc, nor ore from concentrate; the sentence on Asmara Mining names no product, it only follows the one on Bisha. Potash of the planned Colluli mine is to follow later, without a figure."
+ },
+ {
+  "q": "ERI-13",
+  "answer": "Mining products are by far the most important cargo handled at Massawa.",
+  "quote": "Bergbauerzeugnisse sind das mit Abstand wichtigste Umschlagsgut von Massawa.",
+  "pageDate": "2024-05-31",
+  "remark": "The page gives neither a share nor a tonnage for this statement; the next sentences give monthly rates for two mines only (Bisha 30,000 tonnes, current; Asmara Mining about 20,000 tonnes, expected)."
+ },
+ {
+  "q": "ERI-14",
+  "answer": "The project is operated by Asmara Mining Share Company (AMSC), which is held 60% by Sichuan Road and Bridge Mining Investment and Development Co., LTD. (SRBM) and 40% by Eritrean National Mining Company (ENAMCO), as of the page's date of 22 May 2025.",
+  "quote": "The project is operated by Asmara Mining Share Company (AMSC), which is 60% held by Sichuan Road and Bridge Mining Investment and Development Co., LTD. (SRBM) and 40% held by Eritrean National Mining Company (ENAMCO).",
+  "pageDate": "2025-05-22",
+  "remark": "The page speaks of the whole Asmara Copper-Gold Polymetallic Mine, with four main deposits (Debarwa, Emba Derho, Adi Nefas and Gupo), not of two mines. It gives no separate date for the shares. The PDF is a printout of a company website (title of the document: Sichuan Transportation Construction Group Co., Ltd.)."
+ },
+ {
+  "q": "ERI-15",
+  "answer": "The page gives 4 million tons of raw ore a year as what the project can process after it is fully put into operation. It is a future capacity of the Asmara copper polymetallic mine project as a whole; no year is given for full operation, and the article is of 8 April 2026.",
+  "value": 4,
+  "unit": "million tons of raw ore annually",
+  "of": "raw ore that the whole project can process after it is fully put into operation",
+  "quote": "After the project is fully put into operation, it can process 4 million tons of raw ore annually.",
+  "pageDate": "2026-04-08",
+  "remark": "Not a capacity in use: at the date of the page the project had only completed its trial production. The page does not call the figure installed, designed or estimated. It names neither Emba Derho nor Debarwa and does not split the figure by site or phase. It counts raw ore processed, not concentrate or metal."
+ },
+ {
+  "q": "ERI-16",
+  "answer": "The page says that the project has 'recently' completed its trial production successfully and produced the first batch of concentrate (article of 8 April 2026).",
+  "quote": "Recently, the Asmara copper polymetallic mine project in Eritrea, Africa, constructed by China's Enfi, has successfully completed trial production and produced the first batch of concentrate.",
+  "pageDate": "2026-04-08",
+  "remark": "No exact day, no tonnage, no grade and no kind of concentrate (copper or zinc) are given, and no shipment is mentioned."
+ },
+ {
+  "q": "ERI-17",
+  "answer": "The page gives two dates: Phase 1A of the project officially commenced in June 2022 (its key dates say 'Start (actual)' 1 June 2022), and the first shipment of high-grade copper from the Debarwa deposit to China took place in April 2024. It gives no start of production for Emba Derho.",
+  "value": "June 2022; April 2024",
+  "of": "official start of Phase 1A (June 2022); first shipment of high-grade copper from Debarwa to China (April 2024)",
+  "quote": "Phase 1A officially commenced in June 2022. ... The first shipment of high-grade copper (from the the Debarwa deposit) to China took place in April 2024.",
+  "pageDate": "undated (copyright line 2026)",
+  "remark": "June 2022 is the ribbon cutting that marked the start of the project, not a first output; April 2024 is a first shipment, not a first production. For the plant, the page gives a groundbreaking ceremony for the grinding workshop of the copper-zinc concentrator on 2 December 2023. The doubled 'the the' is as printed."
+ },
+ {
+  "q": "ERI-18",
+  "answer": "The high-grade copper of Debarwa is crushed, loaded into containers, transported 120 km to the port facility at Massawa and shipped from there for sale to a smelter in China (direct shipping ore, 'DSO'). The first shipment to China took place in April 2024.",
+  "quote": "Under Phase 1A, high-grade copper from the Debarwa deposit will be mined via open-pit methods, crushed and loaded into containers, and transported 120 km to the port facility at Massawa for shipping and sale to a smelter in China",
+  "pageDate": "undated (copyright line 2026)",
+  "remark": "Written as the plan of Phase 1A ('will be mined'); the same paragraph then reports the first shipment in April 2024. The page does not say whether the 120 km are by road or by rail, and gives no tonnage. It is about the ore of Debarwa only; it does not say how the products of the later plant leave the country."
+ },
+ {
+  "q": "ERI-19",
+  "answer": "Massawa is the port of export for the high-grade copper of Debarwa: it is crushed, loaded into containers, transported 120 km to the port facility at Massawa and shipped from there for sale to a smelter in China (direct shipping ore, 'DSO'). The first shipment to China took place in April 2024.",
+  "quote": "Under Phase 1A, high-grade copper from the Debarwa deposit will be mined via open-pit methods, crushed and loaded into containers, and transported 120 km to the port facility at Massawa for shipping and sale to a smelter in China",
+  "pageDate": "undated (copyright line 2026)",
+  "remark": "Written as the plan of Phase 1A ('will be mined'); the same paragraph then reports the first shipment in April 2024. The page does not say whether the 120 km are by road or by rail, and gives no tonnage for the port."
+ },
+ {
+  "q": "ERI-20",
+  "answer": "The page gives 15.4164927 (latitude), 38.8890779 (longitude) for a single point, OpenStreetMap node 11867313874, which is part of the way named 'Emba Derho Deposit' (1278305214). The page gives nothing for Debarwa.",
+  "value": "15.4164927, 38.8890779",
+  "unit": "degrees (latitude, longitude)",
+  "of": "one node of the OpenStreetMap way 'Emba Derho Deposit' (1278305214)",
+  "quote": "Location: 15.4164927, 38.8890779 Part of 1 way Emba Derho Deposit (1278305214)",
+  "pageDate": "2024-04-29",
+  "remark": "The coordinates are those of one point of a drawn shape, so not necessarily the middle of the deposit; the point itself has no name. The page does not mention a plant. The date is that of the last edit by a volunteer mapper (version 1)."
+ },
+ {
+  "q": "ERI-21",
+  "answer": "The Zara Gold Mine (gold deposit Koka) has been in production since 2016. Underground mining is a later step: Zara Mining announced its start in the gold deposit Koka South at the end of 2021.",
+  "year": 2016,
+  "of": "start of production of the Zara Gold Mine (gold deposit Koka)",
+  "quote": "Zara Gold Mine | China Sfeco (60), Enamco (40) | In Produktion seit 2016 (Gold-Lagerstätte Koka) ... Zara Mining gab Ende 2021 den Beginn der Untertageförderung in seiner Goldlagerstätte Koka South bekannt.",
+  "pageDate": "2024-05-24",
+  "remark": "Two starts on one page: 2016 for the mine as a whole (in the table), the end of 2021 for the announcement of its underground mining (in the text). No month is given for 2016."
+ },
+ {
+  "q": "ERI-22",
+  "answer": "The mine is running: the text, dated 25 March 2025, says that Zara Mining Share Company (ZMSC) 'is currently engaged in gold production' and counts it among the currently active and producing mining companies of Eritrea.",
+  "quote": "Zara Mining Share Company (ZMSC), which is currently engaged in gold production, invites bids from international gold buyers ... the other currently active mining companies in Eritrea, namely Zara Mining Share Company (ZMSC) and Asmara Mining Share Company (AMSC)",
+  "pageDate": "2025-03-26",
+  "remark": "The statement is about the company; the name Koka appears only for the deposit ('the Koka South area of Zara'). The author is Eritrean National Mining Corporation (ENAMCO), the 40% partner in the company. The page gives no output for Zara, and dates the start of full-scale mining to the end of 2015."
+ },
+ {
+  "q": "ERI-23",
+  "answer": "Over the past decade the successful buyers of ZMSC's gold have primarily been companies based in the Middle East region, chosen by competitive bidding. The page names none of them.",
+  "quote": "Over the past decade of its operational history, the successful buyers of ZMSC’s gold production have primarily been companies based in the Middle East region.",
+  "pageDate": "2025-03-26",
+  "remark": "No country, tonnage or share is given. The two buyers named just before, Johnson Mattey Limited of Canada and Metalor Technologies SA of Switzerland, bought the gold of Bisha in its gold phase (2011 to 2013), not that of Zara."
+ },
+ {
+  "q": "ERI-24",
+  "answer": "The page gives 16.5053971 (latitude), 37.9644579 (longitude) for a single point, OpenStreetMap node 5292578574, which is part of the way named 'Koka Gold Mine' (547775326).",
+  "value": "16.5053971, 37.9644579",
+  "unit": "degrees (latitude, longitude)",
+  "of": "one node of the OpenStreetMap way 'Koka Gold Mine' (547775326)",
+  "quote": "Location: 16.5053971, 37.9644579 Part of 1 way Koka Gold Mine (547775326)",
+  "pageDate": "2020-06-08",
+  "remark": "The coordinates are those of one point of a drawn shape, so not necessarily the middle of the mine; the point itself has no name. The date is that of the last edit by a volunteer mapper (version 2)."
+ },
+ {
+  "q": "ERI-25",
+  "answer": "The page uses no word for the state of the port, but it shows ships there on 30 December 2026, 19:27 UTC: 4 vessels in port, 1 heading there and 4 departures in the last 3 days (3 dry bulk and 1 other).",
+  "quote": "There are 4 vessels in the Port of Massawa, 1 vessels are heading here and there were 4 departures in the last 3 days. ... Data as of 30 Dec 2026, 19:27 UTC.",
+  "pageDate": "2026-12-30",
+  "remark": "A live count of ship positions (AIS) that changes all the time: it shows that ships call, not that the port works normally. Three of the 4 vessels 'in port' are a passenger ship, a service vessel and a tug that arrived in June 2026, October 2025 and September 2025; only the tanker arrived on 30 December 2026. The page gives no cargo figure."
+ }
+]

@@ -1,0 +1,322 @@
+[
+ {
+  "q": "ECU-1",
+  "url": "https://www.primicias.ec/economia/sacha-petroleo-campo-petroecuador-produccion-concesion-inversion-privada-127108/",
+  "question": "Sacha: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-2",
+  "url": "https://www.primicias.ec/economia/sacha-petroleo-campo-petroecuador-produccion-concesion-inversion-privada-127108/",
+  "question": "Sacha: what does the page say about the fields that come next in output, with their figures and period?"
+ },
+ {
+  "q": "ECU-3",
+  "url": "https://primicias.ec/economia/claves-campo-petrolero-sacha-gobierno-noboa-concesion-consorcio-extranjero-90963",
+  "question": "Sacha: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-4",
+  "url": "https://primicias.ec/economia/claves-campo-petrolero-sacha-gobierno-noboa-concesion-consorcio-extranjero-90963",
+  "question": "Sacha: what does the page say about where the field lies?"
+ },
+ {
+  "q": "ECU-5",
+  "url": "https://www.primicias.ec/economia/produccion-petroleo-ecuador-sacha-gobierno-concesion-133277/",
+  "question": "Sacha: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-6",
+  "url": "https://www.extra.ec/noticia/economia/ecuador-busca-recuperar-produccion-petrolera-10-nuevos-pozos-166232.html",
+  "question": "Sacha: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-7",
+  "url": "https://www.extra.ec/noticia/economia/ecuador-busca-recuperar-produccion-petrolera-10-nuevos-pozos-166232.html",
+  "question": "ITT (Block 43): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-8",
+  "url": "https://en.wikipedia.org/wiki/Joya_de_los_Sachas_Canton",
+  "question": "Sacha: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ECU-9",
+  "url": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/",
+  "question": "ITT (Block 43): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-10",
+  "url": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/",
+  "question": "ITT (Block 43): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-11",
+  "url": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/",
+  "question": "ITT (Block 43): when did it start, according to this page?"
+ },
+ {
+  "q": "ECU-12",
+  "url": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/",
+  "question": "ITT (Block 43): what does the page say about the vote of August 2023?"
+ },
+ {
+  "q": "ECU-13",
+  "url": "https://www.primicias.ec/economia/bloque-itt-amazonia-ecuador-consulta-popular-yasuni-petroleo-128932/",
+  "question": "ITT (Block 43): what does the page say about the closing of the wells: how many, which share, which plan?"
+ },
+ {
+  "q": "ECU-14",
+  "url": "https://www.primicias.ec/economia/produccion-petrolera-gobierno-noboa-crisis-meta-112566/",
+  "question": "ITT (Block 43): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-15",
+  "url": "https://mdpi.com/2076-3298/8/12/139",
+  "question": "ITT (Block 43): what does the page say about where the three fields lie and whether they are inside the national park?"
+ },
+ {
+  "q": "ECU-16",
+  "url": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-17",
+  "url": "https://www.primicias.ec/economia/transporte-petroleo-sote-balance-primer-semestre-2026-petroecuador-128558/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): what does the page say about the crude oil carried by the two pipelines in the first half of 2026 and the share of each?"
+ },
+ {
+  "q": "ECU-18",
+  "url": "https://www.teleamazonas.com/actualidad/noticias/economia/sote-incremento-transporte-barriles-petroleo-primer-semestre-123335/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ECU-19",
+  "url": "https://www.teleamazonas.com/actualidad/noticias/economia/sote-incremento-transporte-barriles-petroleo-primer-semestre-123335/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): when did it start, according to this page?"
+ },
+ {
+  "q": "ECU-20",
+  "url": "https://www.primicias.ec/economia/variante-definitiva-sote-oleoducto-petrolero-contruccion-contrato-131833/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-21",
+  "url": "https://www.primicias.ec/economia/variante-definitiva-sote-oleoducto-petrolero-contruccion-contrato-131833/",
+  "question": "SOTE: which capacity does the page give?"
+ },
+ {
+  "q": "ECU-22",
+  "url": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-23",
+  "url": "https://www.primicias.ec/economia/operacion-sote-recuperacion-transporte-crudo-baeza-petroecuador-134603/",
+  "question": "OCP (heavy crude pipeline): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-24",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "SOTE (Trans-Ecuadorian pipeline): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ECU-25",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "OCP (heavy crude pipeline): which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ECU-26",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "Esmeraldas: what does the page say about the exports of fuel oil no. 6 by the Balao terminal in 2024 and 2025?"
+ },
+ {
+  "q": "ECU-27",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "Guayaquil: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ECU-28",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "Puerto Bolívar (Machala): which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ECU-29",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "Puerto Bolívar (Machala): which exports of copper concentrate does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-30",
+  "url": "https://www.camae.org/wp-content/uploads/2026/08/Estadisitica-Porturaria-2025.pdf",
+  "question": "Puerto Bolívar (Machala): which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-31",
+  "url": "https://primicias.ec/economia/unidad-especial-estatal-tomara-control-oleoducto-petrolero-ocp-salga-licitacion-83232",
+  "question": "SOTE (Trans-Ecuadorian pipeline): what does the page say about the route and the length of the pipeline?"
+ },
+ {
+  "q": "ECU-32",
+  "url": "https://www.primicias.ec/economia/erosion-regresiva-rio-coca-percibir-millones-transporte-petrolero-124381/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): what does the page say about the stoppage of July 2025 and the bypasses built?"
+ },
+ {
+  "q": "ECU-33",
+  "url": "https://www.primicias.ec/economia/produccion-petroleo-ecuador-reduccion-precios-ingresos-137113/",
+  "question": "SOTE (Trans-Ecuadorian pipeline): what does the page say about the fire at a pumping station in October 2026?"
+ },
+ {
+  "q": "ECU-34",
+  "url": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "question": "OCP (heavy crude pipeline): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-35",
+  "url": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "question": "OCP (heavy crude pipeline): which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ECU-36",
+  "url": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "question": "OCP (heavy crude pipeline): when did it start, according to this page?"
+ },
+ {
+  "q": "ECU-37",
+  "url": "https://www.primicias.ec/economia/oleoducto-ocp-reanuda-transporte-petroleo-90423",
+  "question": "OCP (heavy crude pipeline): what does the page say about the route and the length of the pipeline?"
+ },
+ {
+  "q": "ECU-38",
+  "url": "https://www.primicias.ec/economia/ocp-concesion-oleoducto-petrolero-petrolera-privada-103897/",
+  "question": "OCP (heavy crude pipeline): which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-39",
+  "url": "https://primicias.ec/economia/ecuatoriano-administracion-oleoducto-crudos-pesados-ocp-84483",
+  "question": "OCP (heavy crude pipeline): what does the page say about who took over the pipeline, and when?"
+ },
+ {
+  "q": "ECU-40",
+  "url": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/",
+  "question": "Esmeraldas: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-41",
+  "url": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/",
+  "question": "Esmeraldas: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ECU-42",
+  "url": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/",
+  "question": "Esmeraldas: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-43",
+  "url": "https://www.primicias.ec/economia/refineria-esmeraldas-paralizacion-lluvias-petroecuador-140383/",
+  "question": "Esmeraldas: what does the page say about the floods of December 2026 and the planned restart?"
+ },
+ {
+  "q": "ECU-44",
+  "url": "https://www.primicias.ec/economia/petroecuador-exportaciones-petroleo-refineria-esmeraldas-ecuador-135819/",
+  "question": "Esmeraldas: which crude oil processed does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-45",
+  "url": "https://www.primicias.ec/economia/petroecuador-exportaciones-petroleo-refineria-esmeraldas-ecuador-135819/",
+  "question": "Esmeraldas: what does the page say about the fire of 2025 and the rate at which the refinery ran that year?"
+ },
+ {
+  "q": "ECU-46",
+  "url": "https://www.expreso.ec/uploads/files/2026/01/07/BoletinMIrador-1.pdf",
+  "question": "Mirador: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-47",
+  "url": "https://www.expreso.ec/uploads/files/2026/01/07/BoletinMIrador-1.pdf",
+  "question": "Mirador: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ECU-48",
+  "url": "https://www.primicias.ec/economia/segunda-fase-mina-cobre-mirador-adenda-contrato-hidroelectrica-113350/",
+  "question": "Mirador: when did it start, according to this page?"
+ },
+ {
+  "q": "ECU-49",
+  "url": "https://www.elcomercio.com/actualidad/negocios/ecuador-bate-record-exportacion-minera-sin-abrir-mina-nueva-fruta-del-norte/",
+  "question": "Mirador: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-50",
+  "url": "https://en.wikipedia.org/wiki/Mirador_mine",
+  "question": "Mirador: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "ECU-51",
+  "url": "https://www.primicias.ec/economia/minera-china-ecuacorriente-inversion-hidroelectrica-cardenillo-permiso-mina-cobre-mirador-135723/",
+  "question": "Mirador: what does the page say about the second phase of the mine: whether it is built and what it waits for?"
+ },
+ {
+  "q": "ECU-52",
+  "url": "https://mundomaritimo.cl/noticias/friend/43615",
+  "question": "Mirador: what does the page say about the way the concentrate leaves the mine and the port it goes to?"
+ },
+ {
+  "q": "ECU-53",
+  "url": "https://mundomaritimo.cl/noticias/friend/43615",
+  "question": "Puerto Bolívar (Machala): what does the page say about the origin of the copper concentrate and since when it comes?"
+ },
+ {
+  "q": "ECU-54",
+  "url": "https://lundingold.com/site/assets/files/111721/lug_2025_annual_report_final_23apr.pdf",
+  "question": "Fruta del Norte: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "ECU-55",
+  "url": "https://lundingold.com/site/assets/files/111721/lug_2025_annual_report_final_23apr.pdf",
+  "question": "Fruta del Norte: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "ECU-56",
+  "url": "https://www.canadianminingjournal.com/news/lundin-gold-approves-300m-fruta-del-norte-expansion",
+  "question": "Fruta del Norte: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "ECU-57",
+  "url": "https://www.canadianminingjournal.com/news/lundin-gold-approves-300m-fruta-del-norte-expansion",
+  "question": "Fruta del Norte: what does the page say about the expansion approved in December 2026?"
+ },
+ {
+  "q": "ECU-58",
+  "url": "https://www.elcomercio.com/actualidad/mina-oro-fruta-norte-produccion/",
+  "question": "Fruta del Norte: when did it start, according to this page?"
+ },
+ {
+  "q": "ECU-59",
+  "url": "https://investingnews.com/lundin-gold-reports-third-quarter-2026-results/",
+  "question": "Fruta del Norte: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-60",
+  "url": "https://lundingold.com/fruta-del-norte/operational-overview/",
+  "question": "Fruta del Norte: what does the page say about the way the concentrate and the doré leave the mine and where they go?"
+ },
+ {
+  "q": "ECU-61",
+  "url": "https://www.eluniverso.com/noticias/economia/inversiones-para-impulsar-el-comercio-exterior-nota/",
+  "question": "Guayaquil: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ECU-62",
+  "url": "https://www.primicias.ec/economia/terminal-granelero-puerto-guayaquil-prorroga-operacion-nueva-delegacion-app-139576/",
+  "question": "Guayaquil: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "ECU-63",
+  "url": "https://www.primicias.ec/economia/terminal-granelero-puerto-guayaquil-prorroga-operacion-nueva-delegacion-app-139576/",
+  "question": "Guayaquil: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "ECU-64",
+  "url": "https://www.mundomaritimo.cl/noticias/friend/57215",
+  "question": "Puerto Bolívar (Machala): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ }
+]

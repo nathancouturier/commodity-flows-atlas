@@ -1,0 +1,206 @@
+[
+ {
+  "n": 1,
+  "verdict": "ok",
+  "page": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+  "remark": "The report files the mine under zinc: \"Bisha Zinc (Copper) Mine\". It has no line for gold of Bisha; the gold rests on the USGS table and on Mining Technology."
+ },
+ {
+  "n": 2,
+  "verdict": "ok",
+  "page": "https://mining.com.au/zijin-halts-bisha-processing-over-fuel-shortage/",
+  "remark": "The page cited prints the shares only. The name Bisha Mining Share Company is in the two Zijin reports (55%) and in the USGS table. Mining Technology says \"operated by Zijin Mining\", the majority holder."
+ },
+ {
+  "n": 3,
+  "verdict": "not on the pages",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "remark": "The figure, the year of the chapter and the estimate mark are right: 130,000e, \"Zinc, mine, Zn content\". Only the period is missing: the word annual and \"a year\" are not printed, the column is headed \"Capacity\" and the unit is t."
+ },
+ {
+  "n": 4,
+  "verdict": "ok",
+  "page": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0322/2026032200055.pdf",
+  "remark": "Whole mine, year 2025: 83,077 tonnes of zinc, 23,013 tonnes of copper, 61,342 kg of silver. The report says \"mine-produced zinc in concentrate form\"."
+ },
+ {
+  "n": 5,
+  "verdict": "ok",
+  "page": "https://www.mining-technology.com/projects/bisha-project/",
+  "remark": "\"Gold production began in February 2011.\" The Shabait page of this sheet has it a little earlier: \"full-scale mining operations at the end of 2010\"."
+ },
+ {
+  "n": 6,
+  "verdict": "ok",
+  "page": "https://mining.com.au/zijin-halts-bisha-processing-over-fuel-shortage/",
+  "remark": "Said of the processing only: \"has suspended processing at its Bisha copper-zinc mine\". No page says whether mining stopped too."
+ },
+ {
+  "n": 7,
+  "verdict": "differs",
+  "page": "https://news.metal.com/newscontent/104160505-fuel-shortage-brings-forward-bisha-maintenance-concentrate-deliveries-face-delays",
+  "remark": "Only the length is firmer than on the page, which gives it as a possibility told to customers: \"Some customers were told the stoppage could last around four weeks\", after \"no firm restart date has been announced\". Month, cause, maintenance brought forward and the absence of a restart are borne."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.mining-technology.com/projects/bisha-project/",
+  "remark": ""
+ },
+ {
+  "n": 9,
+  "verdict": "ok",
+  "page": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+  "remark": "Article of 31 May 2024: \"Kupfer- und Zinkerze oder -konzentrate\"."
+ },
+ {
+  "n": 10,
+  "verdict": "ok",
+  "page": "https://nominatim.openstreetmap.org/search?q=Bisha+mine+Eritrea&format=jsonv2",
+  "remark": ""
+ },
+ {
+  "n": 11,
+  "verdict": "ok",
+  "page": "https://nominatim.openstreetmap.org/search?q=Bisha+mine+Eritrea&format=jsonv2",
+  "remark": "The page prints 15.5144184, 37.5025054: the same point, rounded."
+ },
+ {
+  "n": 12,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/95440",
+  "remark": "The pages name copper first: \"Copper-Zinc-Gold\". By weight the plan at full rate has more zinc than copper: \"29,000 tons\" of copper against \"83,000 tons\" of zinc a year."
+ },
+ {
+  "n": 13,
+  "verdict": "ok",
+  "page": "https://minedocs.com/30/Asmara-WebSite-05222025.pdf",
+  "remark": ""
+ },
+ {
+  "n": 14,
+  "verdict": "ok",
+  "page": "https://www.seetaoe.com/details/262304.html",
+  "remark": "AidData has the same figure: \"at a full production rate of 4 million tonnes per year\"."
+ },
+ {
+  "n": 15,
+  "verdict": "ok",
+  "page": "https://news.metal.com/newscontent/104160505-fuel-shortage-brings-forward-bisha-maintenance-concentrate-deliveries-face-delays",
+  "remark": "The page speaks of a \"production ramp-up\", with \"no fuel-related shutdown\"."
+ },
+ {
+  "n": 16,
+  "verdict": "ok",
+  "page": "https://minedocs.com/30/Asmara-WebSite-05222025.pdf",
+  "remark": ""
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/95440",
+  "remark": "Borne by AidData and Seetao. But Germany Trade & Invest, on two pages of this sheet, still awaited the first shipments for the end of May 2024: \"Erste Verschiffungen Ende Mai 2024 erwartet\" (24 May 2024), \"ab dem für Ende Mai 2024 geplanten Verschiffungsstart\" (31 May 2024)."
+ },
+ {
+  "n": 18,
+  "verdict": "cannot check",
+  "page": "https://www.openstreetmap.org/node/11867313874",
+  "remark": "That Emba Derho is the deposit near the plant is borne by AidData: \"at a central location near the large Emba Derho deposit\". That this point lies in it is not: see 19."
+ },
+ {
+  "n": 19,
+  "verdict": "cannot check",
+  "page": "https://www.openstreetmap.org/node/11867313874",
+  "remark": "No page prints this point. The page cited prints only one node of the shape \"Emba Derho Deposit\", at 15.4164927, 38.8890779, which is 1.9 km south-southwest of it. The page of the way itself (1278305214) is not on the sheet."
+ },
+ {
+  "n": 20,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "remark": ""
+ },
+ {
+  "n": 21,
+  "verdict": "ok",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "remark": ""
+ },
+ {
+  "n": 22,
+  "verdict": "not on the pages",
+  "page": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-eritrea.pdf",
+  "remark": "The figure and the year of the chapter are right, and 3 t is not marked as estimated. Only the period is missing: the word annual and \"a year\" are not printed, the column is headed \"Capacity\" and the unit is t."
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://shabait.com/2025/03/26/eritreas-mining-sector-government-policy-progress-to-date-future-prospects/",
+  "remark": "\"currently engaged in gold production\", in a text dated 25 March 2025."
+ },
+ {
+  "n": 24,
+  "verdict": "ok",
+  "page": "https://shabait.com/2025/03/26/eritreas-mining-sector-government-policy-progress-to-date-future-prospects/",
+  "remark": "\"commencing at the end of 2015\" here; \"In Produktion seit 2016\" at Germany Trade & Invest; \"Anseba Region\" in the USGS table."
+ },
+ {
+  "n": 25,
+  "verdict": "ok",
+  "page": "https://shabait.com/2025/03/26/eritreas-mining-sector-government-policy-progress-to-date-future-prospects/",
+  "remark": "\"have primarily been companies based in the Middle East region\""
+ },
+ {
+  "n": 26,
+  "verdict": "cannot check",
+  "page": "https://www.openstreetmap.org/node/5292578574",
+  "remark": "The page is of OpenStreetMap and names the \"Koka Gold Mine\", but it prints another position than the sheet: see 27."
+ },
+ {
+  "n": 27,
+  "verdict": "cannot check",
+  "page": "https://www.openstreetmap.org/node/5292578574",
+  "remark": "No page prints this point. The page cited prints only one node of the shape \"Koka Gold Mine\", at 16.5053971, 37.9644579, which is 0.23 km north of it. The page of the way itself (547775326) is not on the sheet."
+ },
+ {
+  "n": 28,
+  "verdict": "not on the pages",
+  "page": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+  "remark": "Zinc and copper are borne, zinc as the main one is not: no page ranks them. This page names copper first and gives no split, \"Kupfer- und Zinkerze oder -konzentrate\"; the 20,000 tonnes a month it expects besides, from Asmara Mining, come from a copper pit (\"Kupfertagebau\", 24 May 2024)."
+ },
+ {
+  "n": 29,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/ERMSW",
+  "remark": "ERMSW on this page, \"port751\" on the PortWatch page."
+ },
+ {
+  "n": 30,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/ERMSW",
+  "remark": "The page has no word for the state, but shows traffic on 30 December 2026: \"There are 4 vessels in the Port of Massawa\", with 4 departures in the last 3 days."
+ },
+ {
+  "n": 31,
+  "verdict": "differs",
+  "page": "https://www.gtai.de/de/trade/eritrea/branchen/eritreas-haefen-hoffen-auf-politisches-tauwetter-in-der-region--1776242",
+  "remark": "The 30,000 tonnes are not copper and zinc but ores or concentrates of them: \"30.000 Tonnen Kupfer- und Zinkerze oder -konzentrate\". As metal the figure would be over three times what Bisha produced in 2025. The page also prints this figure flat, without \"etwa\" (about), which it keeps for the 20,000 tonnes of Asmara Mining. The rest is borne, for Bisha and Asmara Mining; the page does not speak of the gold of Koka."
+ },
+ {
+  "n": 32,
+  "verdict": "ok",
+  "page": "https://china.aiddata.org/projects/95440",
+  "remark": "The page gives the route by Massawa for this ore; its sentence on the first shipment does not repeat the port."
+ },
+ {
+  "n": 33,
+  "verdict": "cannot check",
+  "page": "https://portwatch.imf.org/pages/c66c96c9a1ee40e8b948ecfca64d21db",
+  "remark": "As its text reads, the page prints only \"Port Page: port751 Massawa\", no position and no UN/LOCODE. The code ERMSW is printed by Maritime Optima."
+ },
+ {
+  "n": 34,
+  "verdict": "ok",
+  "page": "https://maritimeoptima.com/public/ports/pages/ERMSW",
+  "remark": "The page prints 15.60, 39.45, about 1.2 km west of this point: close enough for a point given as approximate."
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "n": 3,
+  "verdict": "ok",
+  "page": "https://economie-ivoirienne.ci/activites-sectorielles/petroles-et-gaz-naturel.html",
+  "remark": "The portal gives the year: \"à environ 150 000 barils/jour de pétrole brut\" and \"à partir de 2029\". Eni has the figure without \"environ\", and the decision, on 25 May 2026."
+ },
+ {
+  "n": 8,
+  "verdict": "ok",
+  "page": "https://www.eni.com/en-IT/media/press-release/2026/05/eni-and-partners-approve-investment-for-baleine-phase-3-in-c-te-d-ivoire.html",
+  "remark": "\"All gas produced will be allocated to the domestic market\"."
+ },
+ {
+  "n": 17,
+  "verdict": "ok",
+  "page": "https://www.energy-pedia.com/news/cote-divoire/vaalco-energy-announces-baobab-field-production-resumes-after-successful-fpso-refurbishment-204198",
+  "remark": "\"ceased hydrocarbon operations in January 2025\"; \"Following a nine-month refurbishment in Dubai\". Vaalco gives the month of the restart: \"Production resumed from all producer wells in June 2026\". The sentence goes on in number 18."
+ },
+ {
+  "n": 23,
+  "verdict": "ok",
+  "page": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "remark": "Two units \"de 75 000 barils par jour\"; the study does not say whether each or both. The annex: 5.4 Mt at 74% makes 7.3 Mt a year, about 146 kb/d at 7.3 barrels a tonne. The press: \"runs at 80,000 barrels per stream day\"."
+ },
+ {
+  "n": 26,
+  "verdict": "not on the pages",
+  "page": "https://www.sir.ci/wp-content/uploads/2025/10/D-PR2-CIV-SIR-Complexe-HDS-EIES-Tome-1-20220411.pdf",
+  "remark": "Vridi is right; the port area is on no page of the sheet. The study has \"Zone industrielle de Vridi, Port-Bouët, Abidjan\", a map of the refinery's parcels headed with the same zone (page 127), and the \"Port Autonome d'Abidjan\" at 1 600 metres from the project site, which lies inside the refinery. What the pages bear: it stands in the industrial zone of Vridi, in Abidjan."
+ },
+ {
+  "n": 35,
+  "verdict": "ok",
+  "page": "https://www.dgbf.ci/wp-content/uploads/2025/11/Annexe9-SEF-2024.pdf",
+  "remark": "The region is in the annex: \"dans la région du BAFING\". The pits are in the summary of the EBRD: \"deux mines à ciel ouvert relativement peu profondes, Foungbesso et Moyango\"."
+ },
+ {
+  "n": 59,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2026/01/03049898.pdf",
+  "remark": "7.046 t. Table 4, calendar year 2025: 3,942,974 tonnes milled at 1.91 g/t with 93.7% recovered is about 226,900 oz (my sum), against the 226,532 oz printed."
+ },
+ {
+  "n": 63,
+  "verdict": "ok",
+  "page": "https://perseusmining.com/wp-content/uploads/2026/10/03153322.pdf",
+  "remark": "\"Commercial production achieved on 1st July 2026\", said of the underground mine. Only the order of the words: as it stands, the date can be read as that of the open pits; it would be clearer straight after the underground mine."
+ },
+ {
+  "n": 66,
+  "verdict": "ok",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "remark": "The order is that of the exports of 2025 in the port's table: ores 1 548 637 t, coffee and cocoa 732 665, palm 94 707, cotton 60 177. Rubber, second with 802 162, is still not in the list: if the atlas has a name for it, its place is between manganese and cocoa. The table has one line for all ores, \"Minerais\"; nickel before manganese rests on the annex: 1.36 Mt of nickel ore exported in 2024, against 0.97 Mt of manganese by the four companies together (my sum), the ports not told apart. No page gives a tonnage for lithium or iron ore."
+ },
+ {
+  "n": 71,
+  "verdict": "ok",
+  "page": "https://sanpedro-portci.com/wp-content/uploads/2026/07/Trfic_Site-PASP.pdf",
+  "remark": "1 548 637, 802 162 and 732 665 tonnes: exports of the country itself, transit and transhipment apart. The file dates from 21 July 2026."
+ },
+ {
+  "n": 72,
+  "verdict": "ok",
+  "page": "https://www.drycargomag.com/terminal-industriel-polyvalent-de-san-pedro-tipsp-strengthens-san-pedro-as-a-regional-bulk-hub",
+  "remark": "\"introducing Lithium Spodumene exports alongside established mineral commodities such as Nickel, Manganese, and Iron Ore\"; \"Iron ore transit (Mali & Guinea)\". No tonnage: the figures given with the iron ore are for 2030, and in the port's table all goods in transit that went out in 2025 were 70 235 t."
+ }
+]

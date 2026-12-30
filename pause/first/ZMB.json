@@ -1,0 +1,1337 @@
+{
+ "country": "ZMB",
+ "sites": [
+  {
+   "id": "sentinel",
+   "name": "Sentinel copper mine (Kalumbila, Trident project)",
+   "type": "mine",
+   "commodities": [
+    "copper"
+   ],
+   "why": "Copper is the main export of Zambia (1.08 Mt of refined copper in 2024 in the customs data): Sentinel gave 231 kt of copper in concentrate in 2024 and 189 kt in 2025, and part of its concentrate goes to the Kansanshi smelter.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "First Quantum Minerals Ltd. (100%)",
+     "year": 2025,
+     "quote": "Sentinel 100% Zambia",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 300,
+     "unit": "kt/y",
+     "of": "copper content of concentrates and ore (heading of the table), basis not stated (one owner holds 100%)",
+     "orig": "300,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Sentinel Mine North-Western Province 300,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 300,
+     "unit": "kt/y",
+     "of": "copper, basis not stated; the page gives no year for the figure",
+     "orig": "300Kt",
+     "year": null,
+     "planned": false,
+     "quote": "300Kt copper capacity",
+     "url": "https://www.first-quantum.com/operations/sentinel/",
+     "pageDate": "2026-09-29",
+     "publisher": "First Quantum Minerals Ltd. (company site)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 189.04,
+     "unit": "kt/y",
+     "of": "copper contained in concentrate, whole mine (First Quantum holds 100%); the columns are 2025, 2024 and 2023",
+     "orig": "189,040 tonnes",
+     "year": 2025,
+     "quote": "Copper in Concentrate Produced Tonnes 189,040 230,792 214,046",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 230.792,
+     "unit": "kt/y",
+     "of": "copper contained in concentrate, whole mine",
+     "orig": "230,792 t",
+     "year": 2024,
+     "quote": "Copper production at the Sentinel Mine was 230,792 metric tons (t) in 2024.",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "opened",
+     "value": 2015,
+     "quote": "with commissioning and progressive production ramp-up through 2015",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Sentinel reported copper production of 48,816 tonnes in Q3 2026, 1,519 tonnes lower than the previous quarter",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals Ltd. (third quarter 2026 results)"
+    },
+    {
+     "field": "position",
+     "lat": -12.26,
+     "lon": 25.3025,
+     "of": "the mine",
+     "quote": "12°15′36″S 25°18′09″E / 12.26000°S 25.30250°E",
+     "url": "https://en.wikipedia.org/wiki/Sentinel_mine",
+     "pageDate": "2026-11-14",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies about 150 km west of the town of Solwezi, in North-Western Province, by the airstrip of Kalumbila.",
+     "quote": "in the north-west province of Zambia, approximately 150 kilometers west of the town of Solwezi, with Chingola approximately 180 kilometers to the east of Solwezi. Sentinel is accessed via main road and an airstrip at Kalumbila.",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "other",
+     "value": "A part of the concentrate of Sentinel is smelted at the company's Kansanshi smelter (as of the technical report of July 2024).",
+     "quote": "This facility currently smelts all of the concentrate from Kansanshi and a portion of the concentrate emanating from Sentinel",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2025/08/240723-Kansanshi-Operations-Technical-Report_FINAL-reduced.pdf",
+     "pageDate": "2024-07",
+     "publisher": "First Quantum Minerals Ltd. (Kansanshi Operations technical report)"
+    },
+    {
+     "field": "other",
+     "value": "In 2025 the mine treated more ore of a lower grade: 55.75 Mt at 0.39% copper, against 51.3 Mt at 0.51% in 2024.",
+     "quote": "Ore Processed ‘000 Tonnes 55,750 51,300 49,221 Ore Grade % Cu 0.39 0.51 0.49",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    }
+   ],
+   "conflicts": [
+    "Opening: the annual information form of 10 February 2026 says that commissioning and the ramp-up of production went on through 2015; the technical report of March 2020 says that commercial production was declared in November 2016."
+   ]
+  },
+  {
+   "id": "enterprise",
+   "name": "Enterprise nickel mine (Kalumbila, Trident project)",
+   "type": "mine",
+   "commodities": [
+    "nickel"
+   ],
+   "why": "Explains the export of nickel ore and concentrate (0.21 Mt in 2024 in the customs data): 18.7 kt of nickel in concentrate in 2024, out of 21.0 kt mined in the whole country that year, and 23.2 kt in 2025, in a concentrate of 11 to 16% nickel.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "First Quantum Minerals Ltd. (100%)",
+     "year": 2025,
+     "quote": "Enterprise 100% Zambia",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 28,
+     "unit": "kt/y",
+     "of": "nickel content of the ore mined, basis not stated (one owner holds 100%)",
+     "orig": "28,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "First Quantum Minerals Ltd. Enterprise Mine Kalumbila, North- 28,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 60,
+     "unit": "kt/y",
+     "of": "nickel, the size to which the plant can be expanded; no date is given, the capacity of now is 28 kt",
+     "orig": "60k tonnes",
+     "year": null,
+     "planned": true,
+     "quote": "28kt nickel capacity, expandable to 60k tonnes",
+     "url": "https://www.first-quantum.com/operations/enterprise/",
+     "pageDate": "2026-10-06",
+     "publisher": "First Quantum Minerals Ltd. (company site)"
+    },
+    {
+     "field": "capacity",
+     "value": 4,
+     "unit": "Mt/y",
+     "of": "nickel ore treated in the plant, not nickel",
+     "orig": "4 Mtpa",
+     "year": 2025,
+     "planned": false,
+     "quote": "with a separate 4 Mtpa circuit designed to process nickel ore feed from Enterprise",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 23.184,
+     "unit": "kt/y",
+     "of": "nickel contained in concentrate, whole mine (First Quantum holds 100%); the columns are 2025, 2024 and 2023",
+     "orig": "23,184 tonnes",
+     "year": 2025,
+     "quote": "Ni in Concentrate Produced Tonnes 23,184 18,725 4,527",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 18.725,
+     "unit": "kt/y",
+     "of": "nickel contained in concentrate, whole mine (First Quantum holds 100%); the columns are 2025, 2024 and 2023",
+     "orig": "18,725 tonnes",
+     "year": 2024,
+     "quote": "Ni in Concentrate Produced Tonnes 23,184 18,725 4,527",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 2023,
+     "quote": "the plant was commissioned with first Nickel concentrate produced in Q2 2023",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Enterprise produced 9,831 tonnes of nickel in the third quarter of 2026, a 13% decrease from the previous quarter",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals Ltd. (third quarter 2026 results)"
+    },
+    {
+     "field": "other",
+     "value": "In October 2026 the company raised its target for the year 2026 to 40,000 to 45,000 t of nickel (on the page a dash joins the two figures).",
+     "quote": "Production guidance for 2026 has been increased to 40,000 ... 45,000 contained tonnes of nickel based on performance to date.",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals Ltd. (third quarter 2026 results)"
+    },
+    {
+     "field": "other",
+     "value": "The concentrate that leaves the plant holds 11 to 16% nickel, so its gross weight is about six to nine times the nickel in it.",
+     "quote": "a grade of between 11 and 16% nickel, is thickened and filtered in a dedicated concentrate handling facility",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "other",
+     "value": "No page prints the latitude and longitude of this mine: it lies 12 km from the Sentinel copper mine.",
+     "quote": "Enterprise is 12km from the Sentinel copper mine in the North-Western Province of Zambia.",
+     "url": "https://www.first-quantum.com/operations/enterprise/",
+     "pageDate": "2026-10-06",
+     "publisher": "First Quantum Minerals Ltd. (company site)"
+    },
+    {
+     "field": "other",
+     "value": "The corners of its mining licence are printed in the technical report of March 2020 (table 4-2), in metres and not in degrees.",
+     "quote": "Table 4-2 Coordinates of Enterprise Mining Licence, 15869-HQ-LML (coordinates are in ARC1950 SUTM35)",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2025/08/NI-43-101-Technical-Report-Trident.pdf",
+     "pageDate": "2020-03",
+     "publisher": "First Quantum Minerals Ltd. (Trident Project technical report)"
+    },
+    {
+     "field": "other",
+     "value": "All the nickel mined in Zambia: 21,040 t of nickel in concentrate in 2024, 7,704 t in 2023 (the columns are 2020 to 2024).",
+     "quote": "Nickel, mine, concentrates, Ni content 3,226 3,834 4,059 7,704 21,040",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    }
+   ],
+   "conflicts": [
+    "Commercial production: declared on June 1, 2024 for the annual information form of 10 February 2026 and for the USGS chapter of August 2026, in July 2024 for the company's site (6 October 2026)."
+   ]
+  },
+  {
+   "id": "lumwana",
+   "name": "Lumwana copper mine",
+   "type": "mine",
+   "commodities": [
+    "copper"
+   ],
+   "why": "One of the three big copper mines of North-Western Province behind the export of refined copper (1.08 Mt in 2024 in the customs data): 151 kt of copper in 2025, sold as concentrate to smelters in Zambia.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Lumwana Mining Company Limited, LMC (Barrick 100%)",
+     "year": 2025,
+     "quote": "Lumwana is owned by LMC, a Zambian registered exploration and mining company and wholly owned subsidiary of Barrick.",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 120,
+     "unit": "kt/y",
+     "of": "copper, basis not stated (one owner holds 100%); the facilities table marks the same figure as estimated",
+     "orig": "120,000 t/yr",
+     "year": 2024,
+     "planned": false,
+     "quote": "increase the Lumwana Mine’s production capacity to 240,000 metric tons per year (t/yr) from its current 120,000-t/yr capacity by 2028",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 240,
+     "unit": "kt/y",
+     "of": "copper, average over the life of the mine once the Super Pit expansion is built; 200 to 300 kt in most years",
+     "orig": "240 kilotonnes per annum",
+     "year": null,
+     "planned": true,
+     "quote": "for most of Lumwana’s life, with a life-of-mine average of 240 kilotonnes per annum",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 52,
+     "unit": "Mt/y",
+     "of": "ore treated in the plant after the expansion, not copper; 27 Mt/y at the date of the report",
+     "orig": "52 million tonnes per annum",
+     "year": null,
+     "planned": true,
+     "quote": "will be increased from the current 27 million tonnes per annum to 52 million tonnes per annum",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 150.871,
+     "unit": "kt/y",
+     "of": "copper, whole mine (Barrick holds 100%)",
+     "orig": "150,871 tonnes",
+     "year": 2025,
+     "quote": "Lumwana produced 150,871 tonnes of copper in 2025.",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 123,
+     "unit": "kt/y",
+     "of": "copper, 100% basis; the first three figures are 2025 (100% basis, attributable, sold), the last three are 2024",
+     "orig": "123 kt",
+     "year": 2024,
+     "quote": "Lumwana 151 151 157 2.54 1.86 3.05 123 123 109",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_financial/quarterly_results/2025/q4/Barrick_Q4_2025_Mine_Stats.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Barrick (mine statistics, fourth quarter and year 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 2008,
+     "quote": "Lumwana was brought into production in 2008 by Equinox Copper Ventures, which was acquired by Barrick in 2011.",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Lumwana 35 35 35 3.49 2.68 4.61",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_financial/quarterly_results/2026/q3/Barrick_Q3_2026_Mine_Stats.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Barrick (mine statistics, third quarter 2026)"
+    },
+    {
+     "field": "position",
+     "lat": -12.2242,
+     "lon": 25.8186,
+     "of": "the mine",
+     "quote": "12°13′27″S 25°49′07″E / 12.2242°S 25.8186°E",
+     "url": "https://en.wikipedia.org/wiki/Lumwana_mine",
+     "pageDate": "2026-12-25",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine sells its copper concentrate to smelters in Zambia.",
+     "quote": "At the Lumwana mine, copper concentrate is sold to Zambian smelters.",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies about 90 km west of Solwezi, in North-Western Province.",
+     "quote": "approximately 90 kilometers west of the provincial capital of Solwezi and 600 kilometers northwest of Lusaka",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_downloads/agm/2026/Barrick_AIF_2025.pdf",
+     "pageDate": "2026-02-27",
+     "publisher": "Barrick (Annual Information Form 2025)"
+    },
+    {
+     "field": "other",
+     "value": "The enlarged mill, which should double the output, was under construction in November 2026, on schedule for its first copper at the end of the first quarter of 2028.",
+     "quote": "The mill expansion is progressing well and is expected to double copper production. The project remains on budget and on schedule for first copper at the end of Q1 2028",
+     "url": "https://investingnews.com/barrick-reports-third-quarter-2026-results/",
+     "pageDate": "2026-11-09",
+     "publisher": "Investing News Network (Barrick release on the third quarter of 2026)"
+    },
+    {
+     "field": "other",
+     "value": "First nine months of 2026: 108 kt of copper, against 109 kt in the same months of 2025 (100% basis).",
+     "quote": "Lumwana 108 108 105 3.31 2.55 4.09 109 109 110",
+     "url": "https://s25.q4cdn.com/322814910/files/doc_financial/quarterly_results/2026/q3/Barrick_Q3_2026_Mine_Stats.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Barrick (mine statistics, third quarter 2026)"
+    }
+   ],
+   "conflicts": [
+    "Opening: brought into production in 2008, first commercial copper production in 2009, both in the annual information form of 27 February 2026.",
+    "Capacity: 120,000 t/y of copper for 2024 in the USGS chapter (August 2026), but the mine gave 123 kt in 2024 and 151 kt in 2025 (Barrick)."
+   ]
+  },
+  {
+   "id": "konkola",
+   "name": "Konkola copper mine (Konkola Copper Mines)",
+   "type": "mine",
+   "commodities": [
+    "copper"
+   ],
+   "why": "The large underground mine of Konkola Copper Mines (KCM): only 34.6 kt of copper in the year to March 2026 for a capacity of 200 kt/y, but it is the ore body on which the target of 300 kt/y of KCM rests.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Konkola Copper Mines Plc (CopperTech Metals, subsidiary of Vedanta Resources, 79.4%; ZCCM Investments Holdings 20.6%)",
+     "year": null,
+     "quote": "79.4% CopperTech Metals (Subsidiary of Vedanta Resources) 20.6% Zambia Consolidated Copper Mines Investments Holdings PLC",
+     "url": "https://kcm.co.zm/",
+     "pageDate": "read 2026-12",
+     "publisher": "Konkola Copper Mines Plc (company site)"
+    },
+    {
+     "field": "capacity",
+     "value": 200,
+     "unit": "kt/y",
+     "of": "copper content of the ore mined, basis not stated",
+     "orig": "200,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Konkola Mine Chililabombwe, 200,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 160,
+     "unit": "kt/y",
+     "of": "copper, output of the mine expected from the Konkola Deep Mining Project",
+     "orig": "160,000 tonnes of copper a year",
+     "year": null,
+     "planned": true,
+     "quote": "is expected to triple Konkola's production to approximately 160,000 tonnes of copper a year",
+     "url": "https://miningdataonline.com/property/3164/Konkola-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 34.6,
+     "unit": "kt/y",
+     "of": "mined copper metal, whole mine; year from April 2025 to March 2026",
+     "orig": "34.6 kt",
+     "year": "FY to March 2026",
+     "quote": "At Konkola, Production was 34.6 kt in the financial year 2026 vs 13.3kt in FY2025",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources Limited (results for the year ended 31 March 2026)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 13.3,
+     "unit": "kt/y",
+     "of": "mined copper metal, whole mine; year from April 2024 to March 2025",
+     "orig": "13.3kt",
+     "year": "FY to March 2025",
+     "quote": "At Konkola, Production was 34.6 kt in the financial year 2026 vs 13.3kt in FY2025",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources Limited (results for the year ended 31 March 2026)"
+    },
+    {
+     "field": "opened",
+     "value": 1957,
+     "quote": "Production Start1957",
+     "url": "https://miningdataonline.com/property/3164/Konkola-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "quote": "with mine development works, and mining activities already in progress for the installation of a pump chamber at the 1,390-metre level",
+     "url": "https://kcm.co.zm/newsroom/kdmp-investment-drives-kcm-s-growth-at-zambia-mining-and-investment-insaka-2026?type=news",
+     "pageDate": "2026-10-20",
+     "publisher": "Konkola Copper Mines Plc (company news)"
+    },
+    {
+     "field": "position",
+     "lat": -12.36667,
+     "lon": 27.82778,
+     "of": "the town of Chililabombwe, not the mine, which lies about 1 km south of the town",
+     "quote": "12°22′00″S 27°49′40″E / 12.36667°S 27.82778°E",
+     "url": "https://en.wikipedia.org/wiki/Chililabombwe",
+     "pageDate": "2026-09-18",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine lies 1 km south of the town of Chililabombwe.",
+     "quote": "1 Km S from Chililabombwe, Zambia",
+     "url": "https://miningdataonline.com/property/3164/Konkola-Mine.aspx",
+     "pageDate": "read 2026-12",
+     "publisher": "Mining Data Online"
+    },
+    {
+     "field": "other",
+     "value": "The deep mining project (KDMP) aims at 6 Mt of ore a year, for a target of 300,000 t of copper a year for the whole of KCM by 2030.",
+     "quote": "the KDMP seeks to unlock six million tonnes of ore production annually, translating to KCM’s 300,000 tonnes of copper metal target by 2030",
+     "url": "https://kcm.co.zm/newsroom/kdmp-investment-drives-kcm-s-growth-at-zambia-mining-and-investment-insaka-2026?type=news",
+     "pageDate": "2026-10-20",
+     "publisher": "Konkola Copper Mines Plc (company news)"
+    },
+    {
+     "field": "other",
+     "value": "All of KCM mined 81.6 kt of copper in the year to March 2026: Konkola 34.6, Nchanga 16.3 and the tailings leach plant 30.6 (32.6 kt in all a year before).",
+     "quote": "Total Mined Metal 81.6 32.6 - Konkola 34.6 13.3 - Nchanga 16.3 2.3 - Tailings Leach Plant 30.6 17.0",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources Limited (results for the year ended 31 March 2026)"
+    }
+   ],
+   "conflicts": [
+    "Output: 34.6 kt in the year to March 2026 (Vedanta, 7 August 2026); 70,000 t of copper estimated for 2025 in the country profile of the IISD (August 2026, https://www.iisd.org/system/files/2026-08/zambia-country-profile.pdf).",
+    "State in 2024: the USGS chapter (August 2026) lists the mine without a mark in its copper rows and as inactive in one cobalt row.",
+    "Target of 300,000 t of copper a year for KCM: by 2030 for the company (20 October 2026), by 2031 for Mining Technology (18 September 2026, https://www.mining-technology.com/newsletters/kcm-498m-copper-recovery-plant-contract-nerin/)."
+   ]
+  },
+  {
+   "id": "kansanshi-smelter",
+   "name": "Kansanshi copper smelter",
+   "type": "smelter",
+   "commodities": [
+    "copper"
+   ],
+   "why": "Turns the concentrate of Kansanshi and a part of that of Sentinel into copper anodes, 336 kt in 2024 and 275 kt in 2025, beside an export of 1.08 Mt of refined copper from Zambia in 2024 in the customs data.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Kansanshi Mining Plc (First Quantum Minerals 80%, ZCCM Investments Holdings 20%)",
+     "year": 2025,
+     "quote": "The Company holds 80% of the issued share capital of KMP, which owns the Kansanshi mine, with the remaining 20% held by ZCCM, an entity controlled by the GRZ.",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.6,
+     "unit": "Mt/y",
+     "of": "copper concentrate smelted, not copper, whole plant; the enlarged smelter was commissioned in the third quarter of 2025, 1.38 Mt/y before",
+     "orig": "1.6 Mtpa",
+     "year": 2025,
+     "planned": false,
+     "quote": "throughput capacity of the Kansanshi smelter to 1.6 Mtpa from the previous capacity level of 1.38 Mtpa",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 275.37,
+     "unit": "kt/y",
+     "of": "copper anode, whole plant, from concentrate of Kansanshi and of Sentinel",
+     "orig": "275,370 tonnes",
+     "year": 2025,
+     "quote": "In 2025, the smelter processed 1,205,574 dry metric tonnes of concentrate, producing 275,370 tonnes of copper anode",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 335.5,
+     "unit": "kt/y",
+     "of": "copper anode, whole plant; the columns are 2025, 2024, 2023 and 2022",
+     "orig": "335,500 tonnes",
+     "year": 2024,
+     "quote": "Copper Anode Produced Tonnes 275,370 335,500 315,860 304,914",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2026/02/260210-FQM-AIF-2026-FINAL.pdf",
+     "pageDate": "2026-02-10",
+     "publisher": "First Quantum Minerals Ltd. (Annual Information Form as at 31 December 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 2015,
+     "quote": "commenced operation in March 2015 with a capacity of 1.2 Mtpa of copper concentrate",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2025/08/240723-Kansanshi-Operations-Technical-Report_FINAL-reduced.pdf",
+     "pageDate": "2024-07",
+     "publisher": "First Quantum Minerals Ltd. (Kansanshi Operations technical report)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Copper anodes produced (tonnes)3 86,164 86,930 69,111",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals Ltd. (third quarter 2026 results)"
+    },
+    {
+     "field": "position",
+     "lat": -12.14333,
+     "lon": 26.38583,
+     "of": "the Kansanshi mine; the smelter stands on the site of the mine",
+     "quote": "12°08′36″S 26°23′09″E / 12.14333°S 26.38583°E",
+     "url": "https://en.wikipedia.org/wiki/Kansanshi_mine",
+     "pageDate": "2026-11-14",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "It smelts all the concentrate of the Kansanshi mine and a part of that of Sentinel (technical report of July 2024).",
+     "quote": "This facility currently smelts all of the concentrate from Kansanshi and a portion of the concentrate emanating from Sentinel",
+     "url": "https://www.first-quantum.com/wp-content/uploads/2025/08/240723-Kansanshi-Operations-Technical-Report_FINAL-reduced.pdf",
+     "pageDate": "2024-07",
+     "publisher": "First Quantum Minerals Ltd. (Kansanshi Operations technical report)"
+    },
+    {
+     "field": "other",
+     "value": "The smelter also makes sulphuric acid: about 316,000 t in the third quarter of 2026.",
+     "quote": "the Kansanshi smelter produced approximately 316,000 tonnes of sulphuric acid",
+     "url": "https://s205.q4cdn.com/781744543/files/doc_news/First-Quantum-Minerals-Reports-Third-Quarter-2026-Results-2026.pdf",
+     "pageDate": "2026-10-28",
+     "publisher": "First Quantum Minerals Ltd. (third quarter 2026 results)"
+    },
+    {
+     "field": "other",
+     "value": "The site lies near Solwezi, in North-Western Province.",
+     "quote": "the Kansanshi copper-gold mine near Solwezi, in the North-Western Province of Zambia",
+     "url": "https://www.first-quantum.com/operations/kansanshi/",
+     "pageDate": "2026-12-10",
+     "publisher": "First Quantum Minerals Ltd. (company site)"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "nchanga-smelter",
+   "name": "Nchanga copper smelter (Konkola Copper Mines, Chingola)",
+   "type": "smelter",
+   "commodities": [
+    "copper"
+   ],
+   "why": "The smelter of Konkola Copper Mines, 311 kt of copper a year on paper: the company as a whole turned out 128.9 kt of finished copper in the year to March 2026, out of an export of about 1.08 Mt of refined copper a year (2024, customs data).",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Konkola Copper Mines Plc (Vedanta Resources 79.4%, ZCCM Investments Holdings 20.6%)",
+     "year": 2026,
+     "quote": "KCM is one of the largest copper producers in Zambia owned by Vedanta Resources (79.4%) and ZCCM-IH (20.6%).",
+     "url": "https://kcm.co.zm/newsroom/kcm-restarts-its-smelter-operations-following-us-40-million-smelter-rehabilitation?type=press-release",
+     "pageDate": "2026-09-21",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "capacity",
+     "value": 311,
+     "unit": "kt/y",
+     "of": "copper, whole plant",
+     "orig": "311,000 tonnes",
+     "year": 2026,
+     "planned": false,
+     "quote": "The Nchanga Smelter currently has an annual production capacity of 311,000 tonnes.",
+     "url": "https://kcm.co.zm/newsroom/kcm-restarts-its-smelter-operations-following-us-40-million-smelter-rehabilitation?type=press-release",
+     "pageDate": "2026-09-21",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 128.9,
+     "unit": "kt/y",
+     "of": "finished copper of the whole company KCM, not of the smelter alone: 77.1 kt from its own mines and 51.8 kt from bought concentrate; year from April 2025 to March 2026",
+     "orig": "128.9 kt",
+     "year": "FY to March 2026",
+     "quote": "Finished Copper 128.9 48.3 - Integrated 77.1 30.4 - Custom 51.8 17.9",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/OFR_H2FY26_7Aug_signed.pdf",
+     "pageDate": "2026-08-07",
+     "publisher": "Vedanta Resources Limited (results for the year ended 31 March 2026)"
+    },
+    {
+     "field": "opened",
+     "value": 2010,
+     "quote": "the state-of-the-art Nchanga Smelter, which was commissioned in 2010",
+     "url": "https://kcm.co.zm/newsroom/kcm-restarts-its-smelter-operations-following-us-40-million-smelter-rehabilitation?type=press-release",
+     "pageDate": "2026-09-21",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "The milestone marks the restart of smelting operations after a 106-day shutdown",
+     "url": "https://kcm.co.zm/newsroom/kcm-restarts-its-smelter-operations-following-us-40-million-smelter-rehabilitation?type=press-release",
+     "pageDate": "2026-09-21",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "position",
+     "lat": -12.51,
+     "lon": 27.85,
+     "of": "the Nchanga mine at Chingola, rounded to the minute; the smelter belongs to the same site",
+     "quote": "12°31′S 27°51′E / 12.51°S 27.85°E",
+     "url": "https://en.wikipedia.org/wiki/Nchanga_Mines",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The repair stop of 2026, from the end of May to September, was planned for 60 days and lasted 106.",
+     "quote": "The shutdown was initially scheduled for 60 days. However, detailed inspections undertaken after the plant was opened identified additional critical work that required the programme to be extended to 106 days.",
+     "url": "https://kcm.co.zm/newsroom/kcm-restarts-its-smelter-operations-following-us-40-million-smelter-rehabilitation?type=press-release",
+     "pageDate": "2026-09-21",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "other",
+     "value": "KCM also has the Nkana copper refinery in Kitwe, listed with a capacity of 300,000 t/y for 2024.",
+     "quote": "Nkana copper refinery Kitwe, Copperbelt 300,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "other",
+     "value": "The Nkana refinery ran far below its size: 4 kt of cathode from April to September 2025.",
+     "quote": "Nkana refinery produced 4 KT of copper cathode in 1H FY2026.",
+     "url": "https://vedantaresources.com/uploads/investor-overview/financial-results/VedantaEarningsRelease_04Dec2025.pdf",
+     "pageDate": "2025-12-04",
+     "publisher": "Vedanta Resources Limited (first half of FY2026)"
+    },
+    {
+     "field": "other",
+     "value": "KCM as a whole passed 10,000 t of copper a month in July 2026.",
+     "quote": "has achieved a major production milestone, exceeding 10,000 tonnes of monthly copper production in July",
+     "url": "https://kcm.co.zm/newsroom/kcm-exceeds-10-000-tonnes-month-copper-production-as-ceo-outlines-us-1-7-b-investment-pipeline?type=press-release",
+     "pageDate": "2026-08-01",
+     "publisher": "Konkola Copper Mines Plc (press release)"
+    },
+    {
+     "field": "other",
+     "value": "Mines, concentrators, the flash smelter and the tailings leach plant stand together at Nchanga.",
+     "quote": "Nchanga integrates underground and open-pit mining with concentrators, a flash smelter, tailings leach facilities and associated facilities",
+     "url": "https://kcm.co.zm/",
+     "pageDate": "read 2026-12",
+     "publisher": "Konkola Copper Mines Plc (company site)"
+    }
+   ],
+   "conflicts": [
+    "State in 2024: the USGS chapter (August 2026) marks the smelter as inactive that year; Vedanta (7 August 2026) reports 48.3 kt of finished copper for KCM from April 2024 to March 2025.",
+    "Start of the stop of 2026: 29 May for the company (release of 2 June 2026, https://kcm.co.zm/newsroom/acting-ceo-mewett-conducts-vfl-visit-during-kcm-smelter-shutdown?type=press-release); BC Insight (16 June 2026, https://www.bcinsight.crugroup.com/2026/06/16/maintenance-halt-for-konkola-copper-smelter/) dates the announcement June 3rd.",
+    "First anode after the stop: company release of 21 September 2026; announced on 17 September 2026 for Benin Web TV (18 September 2026, https://beninwebtv.bj/en/zambia-kcm-restarts-its-smelter-after-106-days-of-shutdown/). 106 days from 29 May end in the middle of September.",
+    "Last large repair before 2026: more than eight years for the company on 21 September 2026, the first major shutdown in five years for the company on 2 June 2026 (the release named above).",
+    "Capacity: 311,000 t for the company (21 September 2026), Reuters and the USGS, 300,000 t for Benin Web TV (18 September 2026, the article named above).",
+    "Copper of KCM: 80,215 t in calendar 2025 for the mines ministry (Reuters, 21 September 2026, https://www.kitco.com/news/off-the-wire/2026-09-21/vedantas-zambian-unit-resumes-copper-smelter-operations-after), 128.9 kt of finished copper with bought concentrate in the year to March 2026 for Vedanta (7 August 2026). The periods and the contents differ."
+   ]
+  },
+  {
+   "id": "mufulira-smelter-refinery",
+   "name": "Mufulira copper smelter and refinery (Mopani Copper Mines)",
+   "type": "smelter",
+   "commodities": [
+    "copper"
+   ],
+   "why": "The smelter and the refinery of Mopani Copper Mines on the Copperbelt, sized for 200 kt of anodes and 275 kt of cathode a year, but Mopani mined only 63.6 kt of copper in 2024: a small part of the 1.08 Mt exported that year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Mopani Copper Mines Plc (International Resources Holding 51%, ZCCM Investments Holdings 49%)",
+     "year": 2026,
+     "quote": "IRH acquired a 51% stake in Mopani in 2024, while ZCCM retained 49%.",
+     "url": "https://mining.com.au/irh-zccm-ih-reaffirm-mopani-copper-partnership/",
+     "pageDate": "2026-10-14",
+     "publisher": "Mining.com.au"
+    },
+    {
+     "field": "capacity",
+     "value": 200,
+     "unit": "kt/y",
+     "of": "smelter: copper anode, gross weight, basis not stated",
+     "orig": "200,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mufulira (ISASMELT) Mufulira, Copperbelt 200,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 275,
+     "unit": "kt/y",
+     "of": "refinery: copper cathode, basis not stated",
+     "orig": "275,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mufulira refinery Copperbelt Province 275,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 63.61,
+     "unit": "kt/y",
+     "of": "copper of the two mines of Mopani, not the output of the smelter",
+     "orig": "63,610 t",
+     "year": 2024,
+     "quote": "produced a total of 63,610 t of copper in 2024 at the Nkana and Mufulira Mines",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "opened",
+     "value": 1937,
+     "quote": "The Mufulira smelter was first built in 1937.",
+     "url": "https://en.wikipedia.org/wiki/Mopani_Copper_Mines",
+     "pageDate": "2026-12-11",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-10",
+     "of": "the complexes of Mopani, Mufulira among them; the page does not speak of the smelter alone",
+     "quote": "Mopani operates mining and processing facilities in Zambia’s Copperbelt Province, including the Nkana and Mufulira mining complexes.",
+     "url": "https://mining.com.au/irh-zccm-ih-reaffirm-mopani-copper-partnership/",
+     "pageDate": "2026-10-14",
+     "publisher": "Mining.com.au"
+    },
+    {
+     "field": "position",
+     "lat": -12.53556,
+     "lon": 28.24194,
+     "of": "the town of Mufulira, not the plant",
+     "quote": "12°32′08″S 28°14′31″E / 12.53556°S 28.24194°E",
+     "url": "https://en.wikipedia.org/wiki/Mufulira",
+     "pageDate": "2026-10-01",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Mines, concentrator, smelter and refinery stand together at Mufulira.",
+     "quote": "underground mines, a concentrator, a smelter and a refinery at Mufulira mine site",
+     "url": "https://www.zccm-ih.com.zm/investments/mining-assets/mopani-copper-mines-plc/",
+     "pageDate": "2024-10-01",
+     "publisher": "ZCCM Investments Holdings Plc (company site)"
+    },
+    {
+     "field": "other",
+     "value": "Mopani ran well below its capacity of 225,000 t of finished copper in April 2026, for want of concentrate.",
+     "quote": "Mopani is operating well below its 225,000 metric tonne finished copper capacity after years of underinvestment left it short of copper concentrate",
+     "url": "https://www.businessday.co.za/world/africa/2026-04-20-zambia-smelter-shutdowns-threaten-copper-output-and-sulphuric-acid-supply/",
+     "pageDate": "2026-04-20",
+     "publisher": "Reuters, on Business Day"
+    },
+    {
+     "field": "other",
+     "value": "In June 2026 Mopani made 5,140 t of cathode, from its own ore only.",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104134613-mopani-copper-posts-5140-tonnes-of-cathode-in-june",
+     "pageDate": "2026-09-25",
+     "publisher": "Shanghai Metals Market"
+    },
+    {
+     "field": "other",
+     "value": "Mopani as a whole plans to go from about 65,000 t of copper now (September 2026) to 110,000 t and then 180,000 t.",
+     "quote": "[quote left out: the site does not allow its text to be copied; read the page at the address]",
+     "url": "https://news.metal.com/newscontent/104134613-mopani-copper-posts-5140-tonnes-of-cathode-in-june",
+     "pageDate": "2026-09-25",
+     "publisher": "Shanghai Metals Market"
+    },
+    {
+     "field": "other",
+     "value": "The mine of Mufulira alone: 47,000 t of copper in 2025, an estimate.",
+     "quote": "Mufulira Main commodity: Copper Production (2025e): 47,000 mt copper",
+     "url": "https://www.iisd.org/system/files/2026-08/zambia-country-profile.pdf",
+     "pageDate": "2026-08",
+     "publisher": "International Institute for Sustainable Development (country profile of Zambia)"
+    },
+    {
+     "field": "other",
+     "value": "The owners aim at 300,000 t of finished copper a year by 2029.",
+     "quote": "The operation is targeting annual finished copper production of 300,000 tonnes by 2029.",
+     "url": "https://mining.com.au/irh-zccm-ih-reaffirm-mopani-copper-partnership/",
+     "pageDate": "2026-10-14",
+     "publisher": "Mining.com.au"
+    }
+   ],
+   "conflicts": [
+    "Owners: the facilities table of the USGS chapter (August 2026) gives ZCCM Investments Holdings 100% for 2024; the text of the same chapter, the owners and the press give International Resources Holding 51% and ZCCM Investments Holdings 49% since 2024. Shanghai Metals Market (25 September 2026) calls ZCCM Investments Holdings the majority owner.",
+    "Capacity: 200,000 t of anode and 275,000 t of cathode (USGS, for 2024), 225,000 t of finished copper (Reuters, 20 April 2026).",
+    "Stop of 2026: Reuters announced on 20 April 2026 a maintenance stop of the Mufulira smelter of 40 to 45 days between August and the middle of September; no page read says whether it took place or ended."
+   ]
+  },
+  {
+   "id": "chambishi-copper-smelter",
+   "name": "Chambishi Copper Smelter",
+   "type": "smelter",
+   "commodities": [
+    "copper"
+   ],
+   "why": "One of the two largest makers of blister and anodes in Zambia: 263 kt in 2024 and 261 kt in 2025, smelted for the Chinese group's own mines and for others, for an export of 1.08 Mt of refined copper in 2024 in the customs data.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Chambishi Copper Smelter Limited, CCS (China Nonferrous Mining Corporation 60%, Yunnan Copper Industry (Group) 40%); the 60% stands in the next fact",
+     "year": 2025,
+     "quote": "Yunnan Copper Group and its subsidiary ... are respectively the substantial shareholders of CCS and LCS, holding 40% and 38% of the issued share capital of CCS and LCS, respectively.",
+     "url": "https://cnmcl.net/media/z1ungstj/2025ar.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "China Nonferrous Mining Corporation Limited (annual report 2025)"
+    },
+    {
+     "field": "owners",
+     "value": "Chambishi Copper Smelter Co., Ltd. (China Nonferrous Metal Mining (Group) 60%, Yunnan Copper Industry (Group) 40%)",
+     "year": 2024,
+     "quote": "Chambishi Copper Smelter Co., Ltd. [China Nonferrous Metal Mining (Group) Corp., Ltd., 60%; Yunnan Copper Industry (Group) Co. Ltd., 40%]",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 250,
+     "unit": "kt/y",
+     "of": "blister copper and anodes, gross weight, basis not stated",
+     "orig": "250,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Chambishi Copper Smelter Co., Ltd. Chambishi Copper near Chingola and Kitwe, 250,000 t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 261.067,
+     "unit": "kt/y",
+     "of": "blister copper and copper anodes, whole plant, metal smelted for others included",
+     "orig": "261,067 tonnes",
+     "year": 2025,
+     "quote": "In 2025, CCS produced 261,067 tonnes in total of blister copper and copper anodes",
+     "url": "https://cnmcl.net/media/z1ungstj/2025ar.pdf",
+     "pageDate": "2026-03-24",
+     "publisher": "China Nonferrous Mining Corporation Limited (annual report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 263.001,
+     "unit": "kt/y",
+     "of": "blister copper and copper anodes, whole plant",
+     "orig": "263,001 t",
+     "year": 2024,
+     "quote": "produced a total of 263,001 t of blister copper and copper anodes in 2024",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zambia.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-06",
+     "quote": "In the first half of 2026, CCS produced 125,208 tonnes of blister copper and copper anodes",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0821/2026082102069.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "China Nonferrous Mining Corporation Limited (interim results 2026)"
+    },
+    {
+     "field": "position",
+     "lat": -12.71667,
+     "lon": 28.06667,
+     "of": "the town of Chambishi, not the plant",
+     "quote": "12°43′00″S 28°04′0″E / 12.71667°S 28.06667°E",
+     "url": "https://en.wikipedia.org/wiki/Chambishi",
+     "pageDate": "2026-11-20",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "CCS is the short name of Chambishi Copper Smelter Limited in the reports of its parent, China Nonferrous Mining Corporation.",
+     "quote": "CCS mainly operates the Chambishi Smelting Plant.",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0821/2026082102069.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "China Nonferrous Mining Corporation Limited (interim results 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The first half of 2026 was 10.9% below the same half of 2025, because the suppliers of concentrate sent less than expected.",
+     "quote": "representing a period-over-period decrease of 10.9% ... The decrease in copper products and sulphuric acid output was mainly due to major copper concentrate suppliers being affected by the rainy season and maintenance work",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0821/2026082102069.pdf",
+     "pageDate": "2026-08-21",
+     "publisher": "China Nonferrous Mining Corporation Limited (interim results 2026)"
+    },
+    {
+     "field": "other",
+     "value": "The smelter stands at the town of Chambishi.",
+     "quote": "It also has a couple of multimillion-dollar smelting plants- Chambishi Copper Smelter and Chambishi Metals.",
+     "url": "https://en.wikipedia.org/wiki/Chambishi",
+     "pageDate": "2026-11-20",
+     "publisher": "Wikipedia"
+    }
+   ],
+   "conflicts": [
+    "Owners: 60% for the Chinese group and 40% for Yunnan Copper (annual report of 24 March 2026, interim results of 21 August 2026, USGS chapter); Reuters gave the Chinese group 85% on 20 April 2026, which is its share in another company, NFCA, in the annual report.",
+    "Stop of 2026: Reuters announced on 20 April 2026 a stop of about two months until August 2026; no page read says whether it took place as planned or when the furnace started again."
+   ]
+  },
+  {
+   "id": "tazama-pipeline",
+   "name": "TAZAMA pipeline (Dar es Salaam to Ndola)",
+   "type": "pipeline",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "Brings diesel from the port of Dar es Salaam to landlocked Zambia: 1.0 Mt in 2025, 56.5% of the low sulphur diesel imported that year. It is part of the transit of refined products of Tanzania; it carries no export of Zambia.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "TAZAMA Pipelines Limited (Zambia 66.7%, Tanzania 33.3%)",
+     "year": 2025,
+     "quote": "Shareholding is divided between the two nations, with Zambia owning 66.7% and Tanzania holding 33.3%.",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.1,
+     "unit": "Mt/y",
+     "of": "petroleum products, whole line",
+     "orig": "1.1 million tons",
+     "year": 2026,
+     "planned": false,
+     "quote": "It transports around 800,000 metric tons of petroleum products annually, compared with an installed capacity of approximately 1.1 million tons.",
+     "url": "https://dabafinance.com/en/news/vitol-wins-tender-to-upgrade-tanzania-zambia-fuel-pipeline",
+     "pageDate": "2026-11-19",
+     "publisher": "Daba Finance"
+    },
+    {
+     "field": "capacity",
+     "value": 22.6,
+     "unit": "kb/d",
+     "of": "low sulphur diesel, whole line, after the use of a flow improver from the first quarter of 2025; 3,600 m3 a day at 6.2898 barrels to the m3",
+     "orig": "3.6 million litres a day",
+     "year": 2025,
+     "planned": false,
+     "quote": "raised daily throughput capacity from 2.8 million litres to approximately 3.6 million litres representing a 28.57% increase",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 1.006695,
+     "unit": "Mt/y",
+     "of": "low sulphur diesel carried, whole line",
+     "orig": "1,006,695MT",
+     "year": 2025,
+     "quote": "annual throughput increased by 34.73% in 2025, rising from 747,185MT in 2024 to 1,006,695MT",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.747185,
+     "unit": "Mt/y",
+     "of": "low sulphur diesel carried, whole line",
+     "orig": "747,185MT",
+     "year": 2024,
+     "quote": "annual throughput increased by 34.73% in 2025, rising from 747,185MT in 2024 to 1,006,695MT",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 1968,
+     "quote": "The TAZAMA pipeline, commissioned in 1968, runs for 1,710 kilometres between Dar es Salaam and Ndola in Zambia",
+     "url": "https://www.tanzaniainvest.com/energy/tazama-oil-pipeline-expansion-lobito-corridor-otr",
+     "pageDate": "2026-11-10",
+     "publisher": "TanzaniaInvest"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "The existing pipeline moves approximately 800,000 tons of petroleum products annually from Tanzania's Dar es Salaam port to Ndola",
+     "url": "https://dabafinance.com/en/news/vitol-wins-tender-to-upgrade-tanzania-zambia-fuel-pipeline",
+     "pageDate": "2026-11-19",
+     "publisher": "Daba Finance"
+    },
+    {
+     "field": "other",
+     "value": "The open access of all importers to the line was suspended in April 2026 and is to come back in January 2027.",
+     "quote": "Zambia has postponed the return of open access to its primary fuel-import pipeline until January 2027. The east African country suspended open access to the TAZAMA Pipeline in April 2026",
+     "url": "https://africaoilgasreport.com/2026/10/downstream/downstream-retail/zambia-postpones-open-access-to-fuel-pipeline/",
+     "pageDate": "2026-10-01",
+     "publisher": "Africa Oil+Gas Report"
+    },
+    {
+     "field": "other",
+     "value": "Length 1,710 km, from the port of Dar es Salaam to the fuel terminal of Ndola.",
+     "quote": "The company owns and operates the 1,710 kilometer TAZAMA pipeline, a strategic asset that transports petroleum products from the port of Dar es Salaam, Tanzania, to the Ndola Fuel Terminal (NFT) in Zambia.",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "other",
+     "value": "Built for crude oil, the line has carried low sulphur diesel since March 2023.",
+     "quote": "TAZAMA converted the line from pumping crude oil to pumping finished product, specifically low-sulphur gas oil, in March 2023.",
+     "url": "https://www.tanzaniainvest.com/energy/tazama-oil-pipeline-expansion-lobito-corridor-otr",
+     "pageDate": "2026-11-10",
+     "publisher": "TanzaniaInvest"
+    },
+    {
+     "field": "other",
+     "value": "It brought 56.5% of the low sulphur diesel that Zambia imported in 2025.",
+     "quote": "The pipeline accounted for 56.5% of the total LSGO volume imported into Zambia in 2025.",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "other",
+     "value": "A Vitol company was chosen in November 2026 to enlarge the line and to build a new one of 7 Mt/y; the agreements were still to be negotiated.",
+     "quote": "Vitol's Bahrain subsidiary was selected as project developer following an evaluation by both governments, according to a letter dated November 6, 2026 ... construction of a new pipeline capable of transporting 7 million metric tons of refined petroleum products annually, alongside upgrades",
+     "url": "https://dabafinance.com/en/news/vitol-wins-tender-to-upgrade-tanzania-zambia-fuel-pipeline",
+     "pageDate": "2026-11-19",
+     "publisher": "Daba Finance"
+    },
+    {
+     "field": "other",
+     "value": "The Indeni refinery at Ndola, to which the line used to bring crude oil, no longer refines: it has become a fuel marketing company.",
+     "quote": "transitioned from a petroleum refinery into a fully licensed Oil Marketing Company",
+     "url": "https://www.erb.org.zm/wp-content/uploads/esr/esr2026.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Energy Regulation Board of Zambia (Energy Sector Report 2025)"
+    },
+    {
+     "field": "other",
+     "value": "Route: Dar es Salaam, Morogoro, Iringa, Mbeya, then Chinsali and Mpika in Zambia, to Ndola.",
+     "quote": "the pipeline passes through or near the following cities and towns: Dar es Salaam, Morogoro, Epass, Iringa, Mbeya, Chinsali, Mpika, Kalonje and Ndola",
+     "url": "https://en.wikipedia.org/wiki/Tazama_Pipeline",
+     "pageDate": "2026-09-06",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -6.82417,
+     "lon": 37.66333,
+     "of": "the city of Morogoro (Tanzania), which the line passes; not a point of the line itself",
+     "quote": "06°49′27″S 37°39′48″E / 6.82417°S 37.66333°E",
+     "url": "https://en.wikipedia.org/wiki/Morogoro",
+     "pageDate": "2026-12-29",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -7.767,
+     "lon": 35.7,
+     "of": "the city of Iringa (Tanzania), which the line passes; not a point of the line itself",
+     "quote": "7°46′S 35°42′E / 7.767°S 35.700°E",
+     "url": "https://en.wikipedia.org/wiki/Iringa",
+     "pageDate": "2026-12-25",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -8.9,
+     "lon": 33.45,
+     "of": "the city of Mbeya (Tanzania), which the line passes; not a point of the line itself",
+     "quote": "08°54′00″S 33°27′00″E / 8.90000°S 33.45000°E",
+     "url": "https://en.wikipedia.org/wiki/Mbeya",
+     "pageDate": "2026-12-13",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -10.55222,
+     "lon": 32.06917,
+     "of": "the town of Chinsali (Zambia), which the line passes; not a point of the line itself",
+     "quote": "10°33′08″S 32°04′09″E / 10.55222°S 32.06917°E",
+     "url": "https://en.wikipedia.org/wiki/Chinsali",
+     "pageDate": "2026-12-08",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -11.85,
+     "lon": 31.43333,
+     "of": "the town of Mpika (Zambia), which the line passes; not a point of the line itself",
+     "quote": "11°51′00″S 31°26′00″E / 11.85000°S 31.43333°E",
+     "url": "https://en.wikipedia.org/wiki/Mpika",
+     "pageDate": "2026-10-01",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "position",
+     "lat": -13.04056,
+     "lon": 28.68,
+     "of": "the end of the line at Ndola (Zambia); the start is the port of Dar es Salaam, already on the map",
+     "quote": "13°02′26″S 28°40′48″E / 13.04056°S 28.68000°E",
+     "url": "https://en.wikipedia.org/wiki/Tazama_Pipeline",
+     "pageDate": "2026-09-06",
+     "publisher": "Wikipedia"
+    }
+   ],
+   "conflicts": [
+    "Throughput: 1,006,695 t in 2025 for the Zambian energy regulator (May 2026), around 800,000 t a year for Daba Finance (19 November 2026).",
+    "Daily rate after the use of a flow improver: from 2.8 to about 3.6 million litres (3,600 m3) a day on one page of the regulator's report, from 2,600 to 4,000 m3 a day on another page of the same report.",
+    "Commodity: Wikipedia (6 September 2026) still calls it a crude oil pipeline that ends at the Indeni refinery."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Indeni refinery (Ndola)",
+   "why": "It no longer refines: the energy regulator's report of May 2026 says that it has become an oil marketing company."
+  },
+  {
+   "site": "Silico-manganese and other ferro-alloy plants (Kabwe, Serenje, Kapiri Mposhi)",
+   "why": "No page read names a silico-manganese plant with its capacity or its output, although the export is 0.10 Mt in 2024. The USGS chapter only lists a manganese metal plant at Serenje (Chimetal Zambia, 18,000 t of manganese content) and one at Kapiri Mposhi without a capacity. A blog of 4 April 2026 (https://francismaingaila.blogspot.com/2026/04/factories-reopen-union-seeks-power.html) reports from a union that about 15 factories of Central Province, manganese above all, closed in 2025 and have reopened, many at half of their capacity for want of power."
+  },
+  {
+   "site": "Nkana copper refinery (Kitwe, KCM)",
+   "why": "Told in the entry of the Nchanga smelter, of the same company: 300,000 t/y of capacity, 4 kt of cathode from April to September 2025."
+  },
+  {
+   "site": "Nkana mine (Kitwe, Mopani)",
+   "why": "No page read gives its output alone; the total of Mopani stands in the entry of Mufulira."
+  },
+  {
+   "site": "Nchanga mine and tailings leach plant (Chingola, KCM)",
+   "why": "Small beside the others: 16.3 kt and 30.6 kt of copper in the year to March 2026 (Vedanta). The figures stand in the entry of Konkola."
+  },
+  {
+   "site": "Chambishi mines of NFCA",
+   "why": "No room among nine sites: 55,464 t of copper anodes in 2025 (annual report of China Nonferrous Mining Corporation, 24 March 2026), more than Konkola gives now; the smelter of the same group at Chambishi has its own entry."
+  },
+  {
+   "site": "Luanshya (CNMC Luanshya Copper Mines)",
+   "why": "No room among nine sites: 45,018 t of copper cathode in 2025 (the same annual report)."
+  },
+  {
+   "site": "Lubambe, Mimbula, Sable",
+   "why": "Smaller: 45,000, 10,000 and 14,000 t of copper a year of capacity in the USGS chapter for 2024."
+  },
+  {
+   "site": "Munali nickel mine",
+   "why": "Capacity 4,500 t of nickel a year in the USGS chapter, small beside Enterprise."
+  },
+  {
+   "site": "New oil refinery at Ndola",
+   "why": "Under construction since April 2026 (60 kb/d for Enerdata, 16 April 2026, https://www.enerdata.net/publications/daily-energy-news/zambia-begins-construction-60-kbd-oil-refinery-ndola.html); it explains no export."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://tazama.co.zm",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.lusakatimes.com/2026/04/26/fuel-crisis-forces-govt-to-suspend-tazama-open-access-for-six-months/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://clubofmozambique.com/news/vitol-won-emergency-zambia-fuel-deal-that-drew-imf-scrutiny/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://mopani.com.zm/mopani-records-highest-monthly-production-in-2-years/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.zawya.com/en/press-release/companies-news/uae-backed-investment-drives-revival-of-zambias-mopani-copper-mines-d3y30sfx",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.fastmarkets.com/insights/zambias-copper-concentrate-export-duty-waiver-set-to-expire-september-30-as-kcm-restarts-nchanga-smelter/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.pwc.com/zm/en/assets/pdf/zambia-mining-report-2025.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://kalkine.co.uk/news/announcements/zccm-ih-zcc-posts-zmw-492-billion-net-loss-for-fy2025-as-exceptional-2024-gains-unwind",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://africanfinancials.com/?p=159098",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://zccm-ih.financifi.com/download/zccm-ih-annual-report-2025-2/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.morningstar.com/news/globe-newswire/9873161/barrick-reports-third-quarter-2026-results",
+   "what": "HTTP 403"
+  }
+ ]
+}

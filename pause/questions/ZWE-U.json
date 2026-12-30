@@ -1,0 +1,67 @@
+[
+ {
+  "q": "ZWE-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Bikita Mine and Bikita plants: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Arcadia Mine and the plant of the same company: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Sabi Star Mine and plant: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Kamativi plant and Kamativi Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, the ferrochromium smelter at Kwekwe of ZIMASCO: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-6",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, the smelter at Selous: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-7",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Ngezi Mine (platinum-group metals): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-8",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Mimosa Mine (platinum and palladium): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-9",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Unki Mine (platinum and palladium): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-10",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, Manhize Steel Plant and Manhize Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-11",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Facilities table, the chromite mines (every row under Chromium, Mine): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "ZWE-U-12",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Production table, 2024 column: what is given for chromite, ferrochromium, lithium, gold and platinum-group metals (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "ZWE-U-13",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-zimbabwe.pdf",
+  "question": "Text of the chapter: what does it say about lithium mines and plants, chromite, ferrochromium, coal and coke (output, exports, new plants, bans), each with its year?"
+ }
+]

@@ -1,0 +1,48 @@
+[
+ {
+  "q": "TGO-U-1",
+  "answer": "Both are listed under 'Phosphate, phosphate rock', one row each: (1) Mines at Akoumape: Société Nouvelle des Phosphates du Togo (SNPT) (Government of Togo, 100%), location Akoumape, Maritime Region, 2,000,000C1, t; (2) Mines at Hahotoe: company 'do.' (the same), location Hahotoe, Maritime Region, 2,000,000C1, t. C1 means one capacity shared by the two. Neither name carries the raised 1, so neither is marked as inactive.",
+  "value": "2,000,000C1",
+  "unit": "t",
+  "year": 2024,
+  "of": "Phosphate, phosphate rock: one capacity shared by the mines at Akoumape and the mines at Hahotoe (mark C1)",
+  "quote": "Phosphate, phosphate rock | Société Nouvelle des Phosphates du Togo (SNPT) (Government of Togo, 100%) | Mines at Akoumape | Akoumape, Maritime Region | 2,000,000C1 | t / Do. | do. | Mines at Hahotoe | Hahotoe, Maritime Region | 2,000,000C1 | t / Capacity shared with similarly numbered facilities",
+  "pageDate": "2026-08",
+  "remark": "2,000,000 t is one figure for the two sites together, not for each. It has no e, so it is not marked as estimated. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "TGO-U-2",
+  "answer": "One row, under 'Phosphate, phosphate rock' (the cell reads 'Do.'): company 'do.', which repeats Société Nouvelle des Phosphates du Togo (SNPT) (Government of Togo, 100%); facility Plant at Kpeme; location Kpeme, Plateaux Region; capacity 3,400,000, with no mark; unit t. The name carries no raised 1, so the plant is not marked as inactive.",
+  "value": "3,400,000",
+  "unit": "t",
+  "year": 2024,
+  "of": "Phosphate, phosphate rock (Plant at Kpeme)",
+  "quote": "Do. | do. | Plant at Kpeme | Kpeme, Plateaux Region | 3,400,000 | t / Société Nouvelle des Phosphates du Togo (SNPT) (Government of Togo, 100%) | Mines at Akoumape",
+  "pageDate": "2026-08",
+  "remark": "No e and no C: neither estimated nor shared with the mines, whose shared capacity is lower (2,000,000C1 t). The table prints 'Plateaux Region' for Kpeme, while it puts the two groups of phosphate mines in 'Maritime Region'. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "TGO-U-3",
+  "answer": "2024 column (the last of the table): 'Phosphate rock' 1,600,000e (metric tons, gross weight) and 'Phosphate rock, P2O5 content' 570,000e (metric tons of P2O5 content). Both carry the e: estimated.",
+  "value": [
+   "1,600,000e",
+   "570,000e"
+  ],
+  "unit": [
+   "metric tons, gross weight",
+   "metric tons"
+  ],
+  "year": 2024,
+  "of": "in this order: Phosphate rock; Phosphate rock, P2O5 content",
+  "quote": "Phosphate rock 1,400,000e 1,500,000e 1,600,000e 1,600,000 1,600,000e / Phosphate rock, P2O5 content 490,000e 540,000e 570,000e 560,000 570,000e",
+  "pageDate": "2026-08",
+  "remark": "Totals for the country. The quoted rows give 2020, 2021, 2022, 2023 and 2024 in that order: the figures of 2023 have no e (reported), those of 2024 are estimates. The two lines count the same rock, by gross weight and by P2O5 content: they are not to be added. The table includes data available through July 28, 2025."
+ },
+ {
+  "q": "TGO-U-4",
+  "answer": "Phosphate: the text says one thing only, that phosphate rock is among the mineral commodities produced in Togo (the sentence has no year of its own; its paragraph opens with 'In 2024'). It gives no output, no exports and no plans for phosphate, and names no phosphate mine, plant or company. Manganese: the chapter does not mention it at all.",
+  "quote": "In 2024, Togo was not a globally significant producer of mineral commodities / Mineral commodities produced in Togo included cement, diamond, gold, gravel, iron ore, limestone, and phosphate rock",
+  "pageDate": "2026-08",
+  "remark": "For output, exports and plans, and for manganese, the text of the chapter does not say. Figures on phosphate rock are only in the Production table and the Facilities table."
+ }
+]

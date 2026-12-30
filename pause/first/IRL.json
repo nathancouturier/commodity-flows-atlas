@@ -1,0 +1,727 @@
+{
+ "country": "IRL",
+ "sites": [
+  {
+   "id": "aughinish-alumina-refinery",
+   "name": "Aughinish alumina refinery",
+   "type": "smelter",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The only alumina refinery of the country: it makes all the alumina that Ireland exports (1.70 Mt in 2024 in the atlas), from imported bauxite.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Aughinish Alumina Limited (UC Rusal 100%)",
+     "year": 2026,
+     "quote": "“Alumina refinery Aughinish” – Aughinish Alumina Limited, incorporated in Ireland, which is a 100% indirect [...] subsidiary of the Company.",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0819/2026081900105.pdf",
+     "pageDate": "2026-08-19",
+     "publisher": "UC Rusal (interim report 2026, HKEX filing)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.99,
+     "unit": "Mt/y",
+     "of": "alumina, nominal capacity of the whole refinery at the end of 2025 (columns: share of Rusal, thousand tonnes, utilisation)",
+     "orig": "1,990 thousand tonnes",
+     "year": 2025,
+     "planned": false,
+     "quote": "Aughinish Alumina Refinery Ireland 100% 1,990 88%",
+     "url": "https://rusal.ru/upload/iblock/f36/f4vpwrk1cuys55tzcybm773gd7go4wu4/Rusal_AR2025_ENG.pdf",
+     "pageDate": "2026-04",
+     "publisher": "UC Rusal (consolidated report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.746,
+     "unit": "Mt/y",
+     "of": "alumina, whole refinery, thousand tonnes (columns: 2025, 2024, change)",
+     "orig": "1,746 thousand tonnes",
+     "year": 2025,
+     "quote": "Aughinish Alumina Refinery 100% 1,746 1,740 0.4%",
+     "url": "https://rusal.ru/upload/iblock/f36/f4vpwrk1cuys55tzcybm773gd7go4wu4/Rusal_AR2025_ENG.pdf",
+     "pageDate": "2026-04",
+     "publisher": "UC Rusal (consolidated report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.74,
+     "unit": "Mt/y",
+     "of": "alumina, whole refinery, thousand tonnes (second column: 2024)",
+     "orig": "1,740 thousand tonnes",
+     "year": 2024,
+     "quote": "Aughinish Alumina Refinery 100% 1,746 1,740 0.4%",
+     "url": "https://rusal.ru/upload/iblock/f36/f4vpwrk1cuys55tzcybm773gd7go4wu4/Rusal_AR2025_ENG.pdf",
+     "pageDate": "2026-04",
+     "publisher": "UC Rusal (consolidated report 2025)"
+    },
+    {
+     "field": "opened",
+     "value": 1983,
+     "quote": "The production was launched in 1983.",
+     "url": "https://rusal.ru/en/about/geography/aughinish-alumina/",
+     "pageDate": "read 2026-12",
+     "publisher": "UC Rusal"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "However, a new round of European measures signed off this week includes a mechanism requiring Aughinish Alumina is to send reports to Irish authorities every three months, setting out the value of all shipments to Russia",
+     "url": "https://www.irishtimes.com/business/2026/12/18/aughinish-alumina-posts-pretax-loss-of-56m/",
+     "pageDate": "2026-12-18",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "position",
+     "lat": 52.626389,
+     "lon": -9.064722,
+     "of": "the refinery",
+     "quote": "52.626389°N 9.064722°W",
+     "url": "https://en.wikipedia.org/wiki/Aughinish_Alumina",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The plant sent 775,985 t of alumina to Russia in 2025.",
+     "quote": "During the whole of 2025, the plant exported 775,985 tonnes to Russia or an average of 64,665 tonnes a month.",
+     "url": "https://irishtimes.com/ireland/2026/09/01/aughinish-aluminas-exports-to-russia-continue-to-rise",
+     "pageDate": "2026-09-01",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "other",
+     "value": "In the first half of 2026 almost half of its exports (49%) went to Russia and 37% to the European Union.",
+     "quote": "So far this year, almost 49 per cent of alumina exports from Aughinish have gone to Russia, up from 43 per cent last year. EU countries received 37 per cent, compared with 38 per cent last year.",
+     "url": "https://irishtimes.com/ireland/2026/09/01/aughinish-aluminas-exports-to-russia-continue-to-rise",
+     "pageDate": "2026-09-01",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "other",
+     "value": "No EU, US or British sanctions had hit the plant before December 2026, when new European measures made it report its shipments to Russia every three months.",
+     "quote": "The business was not previously subjected to anti-war sanctions imposed by EU, US or British authorities. However, a new round of European measures signed off this week includes a mechanism requiring Aughinish Alumina is to send reports to Irish authorities every three months,",
+     "url": "https://www.irishtimes.com/business/2026/12/18/aughinish-alumina-posts-pretax-loss-of-56m/",
+     "pageDate": "2026-12-18",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "other",
+     "value": "Its bauxite comes from Guinea and Brazil.",
+     "quote": "reporters traced bauxite from Brazil and Guinea to Aughinish, where it is processed into alumina.",
+     "url": "https://www.occrp.org/en/news/the-eu-could-be-tracking-irish-alumina-shipments-to-russia-amid-defense-industry-scrutiny",
+     "pageDate": "2026-11-25",
+     "publisher": "OCCRP"
+    },
+    {
+     "field": "other",
+     "value": "Its area for bauxite residue has room until 2031; the permit to extend it was quashed in court in June 2026.",
+     "quote": "The existing disposal area has capacity to continue to 2031. A previous permission for an expanded area was quashed by the High Court in June necessitating the new planning application.",
+     "url": "https://www.irishtimes.com/business/2026/12/18/aughinish-alumina-posts-pretax-loss-of-56m/",
+     "pageDate": "2026-12-18",
+     "publisher": "The Irish Times"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 1,990,000 t a year of alumina in the reports of Rusal for 2024 and 2025; its web page (undated) says 1,990,000 t of hydrate and 1,915,000 t of alumina; the USGS (August 2026) prints 1,915,000 t in its table and 1,990,000 t in its text.",
+    "Output of 2024: 1,740,000 t (Rusal, 2026) or 1,720,000 t (USGS, August 2026).",
+    "Share of exports to Russia in 2025: 43% (Irish Times, 1 September 2026) or 45% (Kyiv Independent, 30 May 2026)."
+   ]
+  },
+  {
+   "id": "aughinish-terminal",
+   "name": "Aughinish terminal (Shannon Foynes Port)",
+   "type": "port",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The jetty of the alumina refinery on the Shannon estuary: bauxite comes in and the alumina that Ireland exports (1.70 Mt in 2024 in the atlas) goes out.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Private jetty of the Aughinish refinery (UC Rusal), in the estuary run by Shannon Foynes Port Company",
+     "year": 2026,
+     "quote": "The vast majority of what comes in and out of Aughinish passes through by sea via the plant’s private jetty next to the port of Foynes on the Shannon estuary.",
+     "url": "https://www.irishtimes.com/world/europe/2026/03/24/from-the-shannon-to-siberia-how-alumina-from-a-limerick-refinery-enters-russias-weapons-supply-chain/",
+     "pageDate": "2026-03-24",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "quote": "Twice a day, ships dock here, importing bauxite from mines in Guinea and Brazil to the Co Limerick plant, and exporting finished alumina",
+     "url": "https://www.irishtimes.com/world/europe/2026/03/24/from-the-shannon-to-siberia-how-alumina-from-a-limerick-refinery-enters-russias-weapons-supply-chain/",
+     "pageDate": "2026-03-24",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 7.553,
+     "unit": "Mt/y",
+     "of": "dry bulk of every kind, in and out, all six terminals of Shannon Foynes, not Aughinish alone; bauxite and alumina are not shown apart",
+     "orig": "7553 thousand tonnes",
+     "year": 2025,
+     "quote": "\"TBA08C1\",\"All Goods Handled\",\"2025\",\"2025\",\"IEFOV\",\"Shannon Foynes\",\"4\",\"Dry bulk\",\"000 Tonnes\",\"7553\"",
+     "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/TBA08/CSV/1.0/en",
+     "pageDate": "read 2026-12",
+     "publisher": "Central Statistics Office, Ireland (table TBA08)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.876,
+     "unit": "Mt/y",
+     "of": "dry bulk of every kind sent out, all six terminals of Shannon Foynes; alumina is not shown apart",
+     "orig": "1876 thousand tonnes",
+     "year": 2025,
+     "quote": "\"TBA08C3\",\"Goods Forwarded\",\"2025\",\"2025\",\"IEFOV\",\"Shannon Foynes\",\"4\",\"Dry bulk\",\"000 Tonnes\",\"1876\"",
+     "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/TBA08/CSV/1.0/en",
+     "pageDate": "read 2026-12",
+     "publisher": "Central Statistics Office, Ireland (table TBA08)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Shannon Foynes | 209 | 1,259 | 76 | 757 | 120 | 2,420",
+     "url": "https://www.cso.ie/en/releasesandpublications/ep/p-spt/statisticsofporttrafficquarter32026/",
+     "pageDate": "2026-12-17",
+     "publisher": "Central Statistics Office, Ireland (port traffic, third quarter 2026)"
+    },
+    {
+     "field": "position",
+     "lat": 52.6425,
+     "lon": -9.0719,
+     "of": "the Aughinish terminal",
+     "quote": "Latitude: 52.6425 (52°38'33\"N) Longitude: -9.0719 (9°4'19\"W)",
+     "url": "https://ports.marinelink.com/ports/port/aughinish",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink (port directory)"
+    },
+    {
+     "field": "other",
+     "value": "Its outer berth takes ships of up to 90,000 dwt, its inner berth up to 40,000 dwt.",
+     "quote": "Dedicated to bauxite imports and alumina exports, the 285m outer berth handles vessels up to 90,000dwt with 12.4 depth alongside, while the inner berth caters for vessels up to 40,000dwt",
+     "url": "https://sfpc.ie/terminals/aughinish/",
+     "pageDate": "2020-11-17",
+     "publisher": "Shannon Foynes Port Company"
+    }
+   ],
+   "conflicts": [
+    "All cargo of the Shannon estuary in 2025: 9.36 Mt (Shannon Foynes Port Company, 10 June 2026) or 9,238,000 t (Central Statistics Office, tables of 2026).",
+    "Position: the same directory page prints 52.6402, -9.05948 at its top and 52.6425, -9.0719 in its text."
+   ]
+  },
+  {
+   "id": "tara-mine",
+   "name": "Tara mine, Navan",
+   "type": "mine",
+   "commodities": [
+    "zinc",
+    "lead"
+   ],
+   "why": "The only zinc and lead mine at work in Ireland: all its concentrate is exported, 76,000 t of zinc and 7,000 t of lead contained in 2025, after a closure from July 2023 to October 2024.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Boliden Tara Mines DAC (Boliden Mineral AB 100%)",
+     "year": 2024,
+     "quote": "Boliden Tara Mines DAC (Boliden Tara Mine Navan, County Meath 250,000C1 t concentrates, Mineral AB, 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ireland.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 250,
+     "unit": "kt/y",
+     "of": "lead and zinc concentrates together (mark C1: the lead line and the zinc line of the table share the figure)",
+     "orig": "250,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Boliden Tara Mines DAC (Boliden Tara Mine Navan, County Meath 250,000C1 t concentrates, Mineral AB, 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-ireland.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey"
+    },
+    {
+     "field": "capacity",
+     "value": 2.2,
+     "unit": "Mt/y",
+     "of": "ore milled a year, target for 2028, not concentrate or metal",
+     "orig": "2.2 Mtonnes per annum",
+     "year": 2028,
+     "planned": true,
+     "quote": "Tara’s full production target is 2.2 Mtonnes per annum and it is expected to be reached by 2028, the company said.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41618725.html",
+     "pageDate": "2025-04-23",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 76,
+     "unit": "kt/y",
+     "of": "zinc contained in concentrate, whole mine (columns: 2025, 2024, 2023, 2022, 2021)",
+     "orig": "76 ktonnes",
+     "year": 2025,
+     "quote": "Zn, ktonnes 76 6 53 103 112",
+     "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/05/667552_Boliden_Annual_and_Sustainability_Report_2025.pdf?VersionId=eBnfrlSU.a5agUB84LuyS58YUASpPL9h",
+     "pageDate": "2026-03-05",
+     "publisher": "Boliden (annual report 2025, exchange filing)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 7,
+     "unit": "kt/y",
+     "of": "lead contained in concentrate, whole mine (columns: 2025, 2024, 2023, 2022, 2021)",
+     "orig": "7 ktonnes",
+     "year": 2025,
+     "quote": "Pb, ktonnes 7 1 7 14 13",
+     "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/05/667552_Boliden_Annual_and_Sustainability_Report_2025.pdf?VersionId=eBnfrlSU.a5agUB84LuyS58YUASpPL9h",
+     "pageDate": "2026-03-05",
+     "publisher": "Boliden (annual report 2025, exchange filing)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.441,
+     "unit": "Mt/y",
+     "of": "ore milled, whole mine (columns: 2025, 2024, 2023, 2022, 2021)",
+     "orig": "1,441 ktonnes",
+     "year": 2025,
+     "quote": "Milled ore, ktonnes 1,441 156 1,093 2,090 2,149",
+     "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/05/667552_Boliden_Annual_and_Sustainability_Report_2025.pdf?VersionId=eBnfrlSU.a5agUB84LuyS58YUASpPL9h",
+     "pageDate": "2026-03-05",
+     "publisher": "Boliden (annual report 2025, exchange filing)"
+    },
+    {
+     "field": "opened",
+     "value": 1977,
+     "quote": "Development started in 1973 and production began in 1977.",
+     "url": "https://en.wikipedia.org/wiki/Tara_Mine",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-04",
+     "quote": "Since the restart, operations have stabilised and the mine has successfully returned to normal production activities",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41828444.html",
+     "pageDate": "2026-04-16",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "position",
+     "lat": 53.65528,
+     "lon": -6.715,
+     "of": "the mine",
+     "quote": "53.65528°N 6.71500°W",
+     "url": "https://en.wikipedia.org/wiki/Tara_Mine",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The mine was closed from July 2023 to the end of 2024, when zinc prices were low.",
+     "quote": "Operations at Tara Mines ceased in July 2023 due to sustained financial losses. It gradually began resuming operations towards the end of 2024.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41828444.html",
+     "pageDate": "2026-04-16",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "other",
+     "value": "The mine works for export; its reserves and resources last until 2032.",
+     "quote": "The mine is primarily focused on the extraction of zinc and lead for export. The current reserves and resources support a mine life through 2032.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41828444.html",
+     "pageDate": "2026-04-16",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "other",
+     "value": "The concentrates leave through the port of Dublin for the smelters of Kokkola (Finland) and Odda (Norway).",
+     "quote": "The concentrates are shipped via Dublin Port to Boliden's smelters in Kokkola, Finland and Odda, Norway and to other smelters throughout Europe.",
+     "url": "https://en.wikipedia.org/wiki/Tara_Mine",
+     "pageDate": "2026-08-07",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Boliden calls it Europe's largest underground zinc mine.",
+     "quote": "Tara has been Europe’s largest underground zinc mine",
+     "url": "https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2026/03/05/667552_Boliden_Annual_and_Sustainability_Report_2025.pdf?VersionId=eBnfrlSU.a5agUB84LuyS58YUASpPL9h",
+     "pageDate": "2026-03-05",
+     "publisher": "Boliden (annual report 2025, exchange filing)"
+    }
+   ],
+   "conflicts": [
+    "Ore milled in 2025: 1,441,000 t (Boliden annual report, March 2026) or 1.45 Mt (accounts of the Irish company, Irish Examiner, 16 April 2026).",
+    "Closure: July 2023 (Irish Examiner, April 2026) or June 2023 (Irish Examiner, April 2025); the summary of the first article says that work resumed in late 2023, its text says the end of 2024.",
+    "Life of the mine: until 2032 (Irish Examiner, April 2026); a further 7 years at planned production (Boliden, March 2026)."
+   ]
+  },
+  {
+   "id": "whitegate-refinery",
+   "name": "Whitegate refinery",
+   "type": "refinery",
+   "commodities": [
+    "refined-products",
+    "crude-oil"
+   ],
+   "why": "The only oil refinery of the country: most of the energy that Ireland exports (0.92 Mt of refined products in 2024 in the atlas) is made here from imported crude.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Irving Oil (Canada)",
+     "year": 2026,
+     "quote": "It opened in 1959 and was acquired by Irving Oil in 2016.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41933580.html",
+     "pageDate": "2026-11-05",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "capacity",
+     "value": 75,
+     "unit": "kb/d",
+     "of": "crude oil, whole refinery, the most it can process",
+     "orig": "75,000 barrels of oil a day",
+     "year": 2025,
+     "planned": false,
+     "quote": "Whitegate, which opened in 1959, can process up to 75,000 barrels of oil a day.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41752650.html",
+     "pageDate": "2025-12-01",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "opened",
+     "value": 1959,
+     "quote": "Whitegate Refinery first opened in 1959, jointly owned by Shell, Texaco, BP and Esso.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41933580.html",
+     "pageDate": "2026-11-05",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Whitegate is Ireland's only oil refinery, processing almost 75,000 barrels of crude oil each day and employing more than 200 people.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41933580.html",
+     "pageDate": "2026-11-05",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "position",
+     "lat": 51.81889,
+     "lon": -8.2475,
+     "of": "the refinery",
+     "quote": "51.81889°N 8.24750°W",
+     "url": "https://en.wikipedia.org/wiki/Whitegate_refinery",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "In November 2026 Irving Oil said that it was considering a sale.",
+     "quote": "The owners of the Whitegate Refinery in Cork Harbour are considering the sale of the vital asset.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41933580.html",
+     "pageDate": "2026-11-05",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "other",
+     "value": "Most of the energy that Ireland exports is oil products from this refinery.",
+     "quote": "energy exports consist of oil products refined at the Whitegate refinery in County Cork, refined from imported crude oil.",
+     "url": "https://www.seai.ie/sites/default/files/2026-07/First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Sustainable Energy Authority of Ireland"
+    },
+    {
+     "field": "other",
+     "value": "Its crude came in 2025 from the United States (67.7%), Azerbaijan (18.0%) and Algeria (14.3%).",
+     "quote": "In 2025, 67.7% of crude oil imported into Ireland came from the USA, followed by 18.0% from Azerbaijan and 14.3% from Algeria.",
+     "url": "https://www.seai.ie/sites/default/files/2026-07/First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Sustainable Energy Authority of Ireland"
+    },
+    {
+     "field": "other",
+     "value": "It stopped for a while in 2024 for the maintenance done every five years, which lowered its output that year.",
+     "quote": "This reduction was due to the scheduled temporary cessation of refining at Whitegate to allow for the refinery s 5-yearly turnaround maintenance programme",
+     "url": "https://www.seai.ie/sites/default/files/2026-07/First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf",
+     "pageDate": "2026-07",
+     "publisher": "Sustainable Energy Authority of Ireland"
+    },
+    {
+     "field": "other",
+     "value": "Fuel protesters blocked its gates from 8 to 11 April 2026.",
+     "quote": "On 8 April 2026, protesters began to block the two entrances to the Irving Oil Whitegate Refinery [...] 11 April 2026, four busloads of gardaí arrived at Whitegate to disperse protesters and unblock the road",
+     "url": "https://en.wikipedia.org/wiki/Whitegate_refinery",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    }
+   ],
+   "conflicts": [
+    "Sale: the annual report of the Port of Cork Company for 2025 (signed in May 2026) says that Irving \"have confirmed that the Whitegate facility is no longer for sale\"; the Irish Examiner of 5 November 2026 says that Irving is considering the sale.",
+    "75,000 barrels a day is the most it can process in the Irish Examiner of 1 December 2025, and \"almost 75,000\" is what it processes in the same newspaper on 5 November 2026: no page gives the crude refined in a year."
+   ]
+  },
+  {
+   "id": "port-of-cork",
+   "name": "Port of Cork",
+   "type": "port",
+   "commodities": [
+    "crude-oil",
+    "refined-products"
+   ],
+   "why": "Handles the crude and the products of the Whitegate refinery: 5.0 Mt of oil in and out in 2025, against 0.92 Mt of refined products exported by Ireland in 2024 in the atlas.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Port of Cork Company (Irish State 100%, held by the Minister for Transport)",
+     "year": 2025,
+     "quote": "As at 31 December 2025, the Minister for Transport beneficially held all of the Share Capital of the",
+     "url": "https://www.portofcork.ie/wp-content/uploads/2026/12/PoCC-Annual-Report-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Port of Cork Company (annual report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 5.017,
+     "unit": "Mt/y",
+     "of": "crude oil and products, in and out, thousand tonnes, port of Cork without Bantry Bay (columns: 2025, 2024, 2023)",
+     "orig": "5,017 thousand tonnes",
+     "year": 2025,
+     "quote": "Oil Traffic 5,017 3,686 4,763",
+     "url": "https://www.portofcork.ie/wp-content/uploads/2026/12/PoCC-Annual-Report-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Port of Cork Company (annual report 2025)"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 9.986,
+     "unit": "Mt/y",
+     "of": "all cargo in and out, thousand tonnes, port of Cork (columns: 2025, 2024, 2023)",
+     "orig": "9,986 thousand tonnes",
+     "year": 2025,
+     "quote": "Total PoC Traffic Volumes 9,986 8,906 9,468",
+     "url": "https://www.portofcork.ie/wp-content/uploads/2026/12/PoCC-Annual-Report-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Port of Cork Company (annual report 2025)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Cork | 214 | 923 | 197 | 1,002 | 219 | 2,555",
+     "url": "https://www.cso.ie/en/releasesandpublications/ep/p-spt/statisticsofporttrafficquarter32026/",
+     "pageDate": "2026-12-17",
+     "publisher": "Central Statistics Office, Ireland (port traffic, third quarter 2026)"
+    },
+    {
+     "field": "position",
+     "lat": 51.85,
+     "lon": -8.27,
+     "of": "the port, in Cork Harbour (rounded)",
+     "quote": "51.85°N 8.27°W",
+     "url": "https://en.wikipedia.org/wiki/Port_of_Cork",
+     "pageDate": "read 2026-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "refined-products"
+     ],
+     "quote": "During 2025, Oil traffic mainly at the Irving Whitegate Oil Refinery amounted to 5 million tonnes",
+     "url": "https://www.portofcork.ie/wp-content/uploads/2026/12/PoCC-Annual-Report-2025.pdf",
+     "pageDate": "2026-05",
+     "publisher": "Port of Cork Company (annual report 2025)"
+    },
+    {
+     "field": "other",
+     "value": "The oil traffic rose by 1.2 Mt in 2025, driven by the Whitegate refinery.",
+     "quote": "Liquid bulk traffic rose to five million tonnes, an increase of 1.2 million tonnes, driven by activity at Whitegate Oil Refinery.",
+     "url": "https://www.irishexaminer.com/business/companies/arid-41918329.html",
+     "pageDate": "2026-10-01",
+     "publisher": "Irish Examiner"
+    },
+    {
+     "field": "other",
+     "value": "The crude tankers berth at Corkbeg Island, opposite the refinery.",
+     "quote": "Corkbeg Island serves as both a dock point for crude oil tankers travelling from all over the world, as well as essential storage for the Whitegate refinery across the bay",
+     "url": "https://irishtimes.com/ireland/2026/06/12/is-irelands-oil-supply-stable-its-a-question-of-time/",
+     "pageDate": "2026-06-12",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "other",
+     "value": "1.81 Mt of liquid bulk was sent out of the port in 2025, to other Irish ports or abroad.",
+     "quote": "\"TBA08C3\",\"Goods Forwarded\",\"2025\",\"2025\",\"IEORK\",\"Cork\",\"3\",\"Liquid bulk\",\"000 Tonnes\",\"1812\"",
+     "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/TBA08/CSV/1.0/en",
+     "pageDate": "read 2026-12",
+     "publisher": "Central Statistics Office, Ireland (table TBA08)"
+    }
+   ],
+   "conflicts": [
+    "All cargo in 2025: 9,986,000 t (Port of Cork Company, annual report 2025) or 9,342,000 t (Central Statistics Office, table TBA08).",
+    "Oil in 2024: 3,686,000 t in the table of the annual report, 3.8 Mt in its text."
+   ]
+  },
+  {
+   "id": "corrib-gas-field",
+   "name": "Corrib gas field",
+   "type": "field",
+   "commodities": [
+    "natural-gas"
+   ],
+   "why": "Explains no export but the gas balance: it is the only gas output of the country, and it feeds Irish homes, industry and power stations.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Vermilion Energy 56.5% (operator), Nephin Energy 43.5% (owned by the Canada Pension Plan Investment Board)",
+     "year": 2026,
+     "quote": "It owns 56.5 per cent of Corrib. Retirement fund Canada Pension Plan Investment Board owns Nephin Energy, which holds 43.5 per cent of Corrib.",
+     "url": "https://www.irishtimes.com/business/2026/02/25/corrib-gasfield-owners-pilot-green-hydrogen-project-with-gas-networks-ireland/",
+     "pageDate": "2026-02-25",
+     "publisher": "The Irish Times"
+    },
+    {
+     "field": "capacity",
+     "value": 3.62,
+     "unit": "bcm/y",
+     "of": "gas, capacity of the gas plant, whole field; 350 million cubic feet a day x 365 x 0.0283168",
+     "orig": "350 mmcf/d",
+     "year": 2016,
+     "planned": false,
+     "quote": "Production volumes reached full plant capacity of approximately 350 mmcf/d (gross) at the end of 2016.",
+     "url": "https://www.vermilionenergy.com/wp-content/uploads/2026/03/VEI-2025-Annual-Information-Form.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Vermilion Energy (annual information form 2025)"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 0.508,
+     "unit": "bcm/y",
+     "of": "gas, the 56.5% share of Vermilion, not the whole field; 49.12 million cubic feet a day x 365 x 0.0283168 (columns: first nine months of 2026, then 2025, 2024, 2023, 2022, 2021)",
+     "orig": "49.12 mmcf/d",
+     "year": 2025,
+     "quote": "Conventional natural gas (mmcf/d) 37.96 49.12 58.10 51.12 27.48 29.25",
+     "url": "https://www.vermilionenergy.com/wp-content/uploads/2026/11/VEI-Q3-2026-Report.pdf",
+     "pageDate": "2026-11-04",
+     "publisher": "Vermilion Energy (third quarter report 2026)"
+    },
+    {
+     "field": "opened",
+     "value": 2015,
+     "quote": "Corrib first began natural gas production in late December 2015.",
+     "url": "https://www.vermilionenergy.com/wp-content/uploads/2026/03/VEI-2025-Annual-Information-Form.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Vermilion Energy (annual information form 2025)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "The 32-day turnaround in Ireland was safely completed on-time and on-budget, reflecting Vermilion's track record of operational excellence, with production fully restored in September 2026.",
+     "url": "https://www.vermilionenergy.com/wp-content/uploads/2026/11/VEI-Q3-2026-Report.pdf",
+     "pageDate": "2026-11-04",
+     "publisher": "Vermilion Energy (third quarter report 2026)"
+    },
+    {
+     "field": "position",
+     "lat": 54.329,
+     "lon": -11.063,
+     "of": "the field, offshore",
+     "quote": "Latitude: 54.3290000 Longitude: -11.0630000",
+     "url": "https://ports.marinelink.com/oilrigs/rig/corrib",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink (offshore directory)"
+    },
+    {
+     "field": "other",
+     "value": "It is the only gas production of the country.",
+     "quote": "The Corrib field constitutes 100% of Ireland's domestic natural gas production.",
+     "url": "https://www.vermilionenergy.com/wp-content/uploads/2026/03/VEI-2025-Annual-Information-Form.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Vermilion Energy (annual information form 2025)"
+    },
+    {
+     "field": "other",
+     "value": "The field lies 83 km off the northwest coast; a 90 km pipeline brings the gas to the Bellanaboy Bridge plant.",
+     "quote": "The Corrib gas field is located approximately 83 km off the northwest coast of Ireland. Gas is transported to the Bellanaboy Bridge gas plant through 90km of pipeline",
+     "url": "https://www.vermilionenergy.com//our-operations/europe/ireland/",
+     "pageDate": "2025-07-18",
+     "publisher": "Vermilion Energy"
+    },
+    {
+     "field": "other",
+     "value": "The network operator counted on 22.7 GWh a day from the field in the summer of 2026.",
+     "quote": "Corrib during this period is 22.7 GWh/day.",
+     "url": "https://www.gasnetworks.ie/sites/default/files/2026-06/Summer-Outlook-2026.pdf",
+     "pageDate": "2026-06",
+     "publisher": "Gas Networks Ireland (Summer Outlook 2026)"
+    }
+   ],
+   "conflicts": [
+    "End of the gas: within 10 to 15 years (Irish Times, 25 February 2026) or 2026 to 2027 (Wikipedia, page of 5 October 2026)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Whiddy Island oil terminal, Bantry Bay",
+   "why": "A store of oil reserves rather than an export site: 242,276 t of traffic in 2025; 17 tanks for almost nine million barrels, bought by Sunoco LP on 13 March 2024 (Port of Cork Company, annual report 2025)."
+  },
+  {
+   "site": "Port of Foynes (the public port)",
+   "why": "Told in the Aughinish terminal: the same port company runs the estuary, and no page splits its cargo by terminal."
+  },
+  {
+   "site": "Galmoy mine",
+   "why": "Marked inactive in the USGS table of 2024."
+  },
+  {
+   "site": "Port of Dublin",
+   "why": "Already on the map (it ships the concentrates of Tara, says Wikipedia)."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://investors.boliden.com/en/press/boliden-guidance-2027-2503386",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.limerickpost.ie/2026/06/20/record-tonnages-through-shannon-foynes-port/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://seai.ie/data-and-insights/seai-statistics/annual-energy-data/energy-transformations/oil-refining",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://epawebapp.epa.ie/licences/lic_eDMS/090151b2806ec707.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.afloat.ie/itemlist/tag/Corrib%20gas%20field",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://euronews.com/2026/11/25/eu-seeks-fuller-picture-of-irelands-alumina-sales-to-russia-as-doubts-remain",
+   "what": "HTTP 406"
+  }
+ ]
+}

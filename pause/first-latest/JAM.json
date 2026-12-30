@@ -1,0 +1,1162 @@
+{
+ "country": "JAM",
+ "sites": [
+  {
+   "id": "jamalco-alumina-refinery",
+   "name": "Jamalco alumina refinery, Halse Hall",
+   "type": "smelter",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The largest alumina refinery at work in Jamaica: about 1.0 Mt of alumina in 2025, a year in which the whole country exported 1.42 Mt.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Century Aluminum 55% (controlling stake), Government of Jamaica 45%",
+     "year": 2026,
+     "quote": "THE Government is looking to divest its 45 per cent stake in Jamalco, the bauxite mining and alumina operation it owns jointly with Century Alumina Company, which has a controlling 55 per cent stake.",
+     "url": "https://www.jamaicaobserver.com/2026/11/03/govt-sell-45-stake-jamalco/",
+     "pageDate": "2026-11-03",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "owners",
+     "value": "Century Aluminum 55%, through General Alumina Jamaica Ltd. (GAJL), the managing partner",
+     "year": 2026,
+     "quote": "The Company owns a 55% ownership interest in Jamalco through its wholly-owned subsidiary, GAJL, which serves as the managing partner.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/2026-09-30-Q3-10-Q.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Century Aluminum, quarterly report (Form 10-Q)"
+    },
+    {
+     "field": "capacity",
+     "value": 1.4,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery (100% of the joint venture)",
+     "orig": "approximately 1.4 million tonnes",
+     "year": 2025,
+     "planned": false,
+     "quote": "Jamalco has alumina production capacity of approximately 1.4 million tonnes, and produced approximately 1.0 million tonnes of alumina in 2025 and approximately 1.1 million tonnes of alumina in 2024.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "capacity",
+     "value": 1.4,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery, estimated by the USGS",
+     "orig": "1,400,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Jamaica Aluminum Co. (Jamalco) Refinery at Halse Hall Halse Hall, Clarendon 1,400,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.0,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery (100% of the joint venture)",
+     "orig": "approximately 1.0 million tonnes",
+     "year": 2025,
+     "quote": "Jamalco has alumina production capacity of approximately 1.4 million tonnes, and produced approximately 1.0 million tonnes of alumina in 2025 and approximately 1.1 million tonnes of alumina in 2024.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.1,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery (100% of the joint venture)",
+     "orig": "approximately 1.1 million tonnes",
+     "year": 2024,
+     "quote": "Jamalco has alumina production capacity of approximately 1.4 million tonnes, and produced approximately 1.0 million tonnes of alumina in 2025 and approximately 1.1 million tonnes of alumina in 2024.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "opened",
+     "value": 1972,
+     "quote": "The Company also built an alumina refinery in Clarendon that commenced operations in 1972 at an annual capacity of 0.5mdmt",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "At Jamalco, the team continues to work through the bauxite quality issue we first discussed in May. The revised mine plan is being implemented, and we are making progress, but as I've said, the new plan will take a few quarters to implement.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2026/q3/Q326-Transcript.pdf",
+     "pageDate": "2026-11-05",
+     "publisher": "Century Aluminum, third quarter 2026 earnings call"
+    },
+    {
+     "field": "position",
+     "lat": 17.9,
+     "lon": -77.2417,
+     "of": "the refinery (17°54'N, 77°14'30\"W, converted to degrees)",
+     "quote": "Jamalco’s refinery is located at 17°54’N and 77°14’30’’W",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "other",
+     "value": "The alumina goes by the refinery's own railway to its port at Rocky Point, 18 km away on the south coast.",
+     "quote": "Alumina is transported from the refinery by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "other",
+     "value": "About 320,000 t, or 31% of the alumina made in 2025, was sold to Century's own aluminium smelters.",
+     "quote": "For the year ended December 31, 2025, approximately 320,000 tonnes, or 31% of Jamalco's alumina production, was sold to our aluminum smelters.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "other",
+     "value": "Hurricane Melissa (October 2025) did no material damage to the works, but the return to full output has been delayed; it was still not complete in November 2026.",
+     "quote": "Although Hurricane Melissa did not directly cause material damage to Jamalco’s operations, there has been a delay to restore full production.",
+     "url": "https://www.jamaicaobserver.com/2026/11/18/jamalco-loss-shrinks-due-us10-million-insurance-payment/",
+     "pageDate": "2026-11-18",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "other",
+     "value": "Alumina output of the whole country, that is of this refinery and of Ewarton, fell by 24.5% in July to September 2026 against the same months of 2025.",
+     "quote": "Alumina production fell by 24.5%, reflecting a fall in the alumina capacity utilization rate to 28.6%",
+     "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+     "pageDate": "2026-11-24",
+     "publisher": "Planning Institute of Jamaica"
+    }
+   ],
+   "conflicts": [
+    "Capacity: about 1.4 Mt of alumina a year (Century Aluminum, annual report for 2025, March 2026; USGS estimate for 2024), but a \"full annual capacity of 1.2 million tonnes of alumina\" (The Gleaner, 20 September 2024, https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job)."
+   ]
+  },
+  {
+   "id": "ewarton-alumina-refinery",
+   "name": "Ewarton alumina refinery (Windalco)",
+   "type": "smelter",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The second alumina refinery at work: 396,000 t of alumina in 2025, equal to about 28% of the country's alumina exports of that year.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Windalco (UC Rusal 100% since 2014)",
+     "year": 2026,
+     "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal. ... Rusal has owned all of Windalco since 2014",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "capacity",
+     "value": 0.6,
+     "unit": "Mt/y",
+     "of": "alumina, the Ewarton refinery, estimated by the USGS",
+     "orig": "600,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "West Indies Alumina Co. (Windalco) Refinery at Ewarton Ewarton Works, Saint 600,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 0.65,
+     "unit": "Mt/y",
+     "of": "smelter grade alumina, the Ewarton refinery, after debottlenecking and expansions; no year given",
+     "orig": "650ktpa",
+     "year": null,
+     "planned": false,
+     "quote": "Through successive de-bottlenecking programmes and expansions, capacity rose to 650ktpa of smelter grade alumina.",
+     "url": "https://www.woodmac.com/reports/metals-ewarton-alumina-refinery-16434284",
+     "pageDate": "2025-12-08",
+     "publisher": "Wood Mackenzie"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 396,
+     "unit": "kt/y",
+     "of": "alumina, Windalco as a whole; Ewarton is the only refinery that the page names",
+     "orig": "396,000 tonnes",
+     "year": 2025,
+     "quote": "It produced 1.565 million tonnes of bauxite and 396,000 tonnes of alumina in 2025, according to Rusal’s annual report.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 435,
+     "unit": "kt/y",
+     "of": "alumina, Windalco as a whole, 100% (columns: 2024, 2023, change)",
+     "orig": "435 kt",
+     "year": 2024,
+     "quote": "(kt) (%) 2024 2023 (%) ... Windalco 100% 435 456 (4.5%)",
+     "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0429/2025042904964.pdf",
+     "pageDate": "2025-04",
+     "publisher": "UC Rusal, annual report 2024"
+    },
+    {
+     "field": "opened",
+     "value": 1959,
+     "quote": "The refinery started production in 1959.",
+     "url": "https://www.woodmac.com/reports/metals-ewarton-alumina-refinery-16434284",
+     "pageDate": "2025-12-08",
+     "publisher": "Wood Mackenzie"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal. ... repairs continue at both Jamalco and Windalco.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "position",
+     "lat": 18.1833,
+     "lon": -77.0833,
+     "of": "the town of Ewarton, beside which the refinery stands; no page prints the point of the plant",
+     "quote": "Coordinates: 18°11′00″N 77°05′00″W",
+     "url": "https://en.wikipedia.org/wiki/Ewarton",
+     "pageDate": "2026-09-20",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "Rusal has started looking for buyers for Windalco (reported in September 2026); the plan is at an early stage.",
+     "quote": "UC Rusal, has started looking for buyers for its Windalco alumina complex in Jamaica ... The sources told Bloomberg the plans remain at an early stage and a sale may not happen.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "Its output of 2025 equals about 28% of the 1.42 Mt of alumina that Jamaica exported that year.",
+     "quote": "export volumes fell 8.9 per cent to 1.42 million tonnes. Windalco’s alumina output last year equalled about 28 per cent of that export volume.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "The refinery is fed by Windalco's own bauxite mines, which gave 1.565 Mt in 2025.",
+     "quote": "It produced 1.565 million tonnes of bauxite and 396,000 tonnes of alumina in 2025",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "A haulage road finished in 2026 opens bauxite of better quality to Windalco.",
+     "quote": "So far this year, several critical investment projects have been completed, such as the haulage road at Windalco, granting access to better-quality bauxite.",
+     "url": "https://www.jamaicaobserver.com/2026/11/23/new-ministry-marks-major-shift-jamaicas-mineral-resource-management-witter-says/",
+     "pageDate": "2026-11-23",
+     "publisher": "Jamaica Observer"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 600,000 t of alumina a year (USGS estimate for 2024) or 650,000 t (Wood Mackenzie, 8 December 2025) for Ewarton alone; for Windalco as a whole, 1,210,000 t (UC Rusal, annual report 2024: \"Windalco Jamaica 100% 1,210 36%\", capacity in thousand tonnes and rate of use) or 502,000 t (rusal.ru, no date, https://rusal.ru/en/about/geography/windalco/, which counts Ewarton and the Kirkvine refinery).",
+    "Start: production from 1959 (Wood Mackenzie, 8 December 2025), but a plant built by Alcan near the town from 1957 (Wikipedia, Ewarton, version of 20 September 2026)."
+   ]
+  },
+  {
+   "id": "discovery-bay-bauxite-mine",
+   "name": "Discovery Bay bauxite mine (Discovery Bauxite), Saint Ann",
+   "type": "mine",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The only mine whose bauxite is exported as ore: 2.02 Mt left by its port in 2024, for the Gramercy alumina refinery in the United States and other buyers.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Discovery Bauxite Partners (Government of Jamaica 51%, Discovery Bauxite Operation Ltd. 49%)",
+     "year": 2024,
+     "quote": "Discovery Bauxite Partners ... (Discovery Bauxite Operation Ltd., ... 49%; Government of Jamaica, 51%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 5.4,
+     "unit": "Mt/y",
+     "of": "bauxite, the whole mine, estimated by the USGS; wet or dry not stated",
+     "orig": "5,400,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Discovery Bauxite Partners Mine at Discovery Bay Discovery Bay, Saint Ann 5,400,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2.02,
+     "unit": "Mt/y",
+     "of": "bauxite exported through Port Rhoades, the port of the mine (column BAUXITE, PORT RHOADES); wet or dry not stated",
+     "orig": "2,021,829 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2.35,
+     "unit": "Mt/y",
+     "of": "bauxite exported through Port Rhoades, the port of the mine (column BAUXITE, PORT RHOADES); wet or dry not stated",
+     "orig": "2,353,071 t",
+     "year": 2023,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2023 3,711,206 2,353,071 1,358,135 481,338 - 876,797 7,245 556,173 713,239",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.73,
+     "unit": "Mt/y",
+     "of": "crude bauxite exported by the country; this is the only mine that exports ore; wet or dry not stated",
+     "orig": "approximately 1.73 million tonnes",
+     "year": 2025,
+     "quote": "Export volumes increased 1.1 per cent to approximately 1.73 million tonnes. Total bauxite production, however, declined 4.4 per cent to approximately 5.62 million tonnes in 2025.",
+     "url": "https://www.jamaicaobserver.com/2026/07/26/bauxite-earnings-forecast-rebound-us148-million/",
+     "pageDate": "2026-07-26",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Discovery Bauxite mines ore in St Ann and ships it to Atlantic Alumina’s refinery in Gramercy, Louisiana.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "position",
+     "lat": 18.467,
+     "lon": -77.4,
+     "of": "the town of Discovery Bay, where the ore is loaded; no page prints a point for the mine",
+     "quote": "Coordinates: 18°28′N 77°24′W",
+     "url": "https://en.wikipedia.org/wiki/Discovery_Bay,_Jamaica",
+     "pageDate": "2026-07-23",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "It is the only mine of Jamaica that exports bauxite; it supplies the Gramercy refinery of the same group and other buyers.",
+     "quote": "Discovery Bay is the only mine that exports bauxite in Jamaica; supplying the company's Gramercy refinery in the US and to third-parties.",
+     "url": "https://woodmac.com/reports/metals-discovery-bay-bauxite-mine-16177434",
+     "pageDate": "2026-01-15",
+     "publisher": "Wood Mackenzie"
+    },
+    {
+     "field": "other",
+     "value": "Cargoes shipped by the company were still being recorded in the United States in December 2026.",
+     "quote": "There are a total of 173 bills of lading on file for Discovery Bauxite Operations Ltd between August 18th, 2023 and December 14th, 2026.",
+     "url": "https://www.importinfo.com/discovery-bauxite-operations-ltd",
+     "pageDate": "read 2026-12",
+     "publisher": "ImportInfo (United States import manifests)"
+    },
+    {
+     "field": "other",
+     "value": "Crude bauxite output fell by 37.6% in July to September 2026 against the same months of 2025.",
+     "quote": "Crude Bauxite production also decreased, with output down 37.6%.",
+     "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+     "pageDate": "2026-11-24",
+     "publisher": "Planning Institute of Jamaica"
+    },
+    {
+     "field": "other",
+     "value": "The partner that manages the mine belongs to ATALCO, owner of the Gramercy refinery, which announced an investment partnership with United States interests in January 2026.",
+     "quote": "In January, ATALCO, the parent company of the managing partner in Discovery Bauxite, announced a strategic investment partnership with US interests",
+     "url": "https://www.jamaicaobserver.com/2026/07/26/bauxite-earnings-forecast-rebound-us148-million/",
+     "pageDate": "2026-07-26",
+     "publisher": "Jamaica Observer"
+    }
+   ],
+   "conflicts": [
+    "Raw bauxite exported in 2024: 2,021,829 t through Port Rhoades (Port Authority of Jamaica, bulletin of January 2025), but about 1.71 Mt by the press figure for 2025 (about 1.73 Mt, up 1.1% on the year; Jamaica Observer, 26 July 2026). Neither page says whether the tonnes are wet or dry."
+   ]
+  },
+  {
+   "id": "alpart-alumina-refinery",
+   "name": "Alpart alumina refinery, Nain",
+   "type": "smelter",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The largest alumina refinery of the country by capacity (1.65 Mt a year), shut since 2019: it exports nothing today, and its Chinese owner prepares its return.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Jiuquan Iron and Steel Company (JISCO), China",
+     "year": 2026,
+     "quote": "China’s state-owned Jiuquan Iron and Steel Company, or JISCO, owns the Alpart refinery in St Elizabeth, which has been closed since 2019.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "capacity",
+     "value": 1.65,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery, inactive, estimated by the USGS",
+     "orig": "1,650,000 t (estimated)",
+     "year": 2024,
+     "planned": false,
+     "quote": "Alumina Partners of Jamaica Refinery at Nain1 Nain, Saint Elizabeth 1,650,000e t",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-jamaica.pdf",
+     "pageDate": "2026-08",
+     "publisher": "USGS, Minerals Yearbook 2024"
+    },
+    {
+     "field": "capacity",
+     "value": 2.0,
+     "unit": "Mt/y",
+     "of": "alumina, the whole refinery after a rebuilding in two equal steps",
+     "orig": "approximately two million tonnes",
+     "year": null,
+     "planned": true,
+     "quote": "return the refinery to a production capacity of approximately two million tonnes of alumina annually, implemented in two equal tranches over a two-year period",
+     "url": "https://www.jamaicaobserver.com/2026/07/08/alpart-resume-operations-june-2027/",
+     "pageDate": "2026-07-08",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "status",
+     "value": "idle",
+     "asOf": "2026-11",
+     "quote": "the much-anticipated reopening of Alpart, which is projected for the first quarter of 2027, will contribute to the continued recovery in the bauxite/alumina sector",
+     "url": "https://www.jamaicaobserver.com/2026/11/23/new-ministry-marks-major-shift-jamaicas-mineral-resource-management-witter-says/",
+     "pageDate": "2026-11-23",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "position",
+     "lat": 17.965,
+     "lon": -77.599,
+     "of": "the settlement of Nain, where the refinery stands; no page prints the point of the plant",
+     "quote": "Coordinates: 17°57′54″N 77°35′56″W",
+     "url": "https://en.wikipedia.org/wiki/Nain,_Jamaica",
+     "pageDate": "2025-12-25",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "It has made no alumina since 2019.",
+     "quote": "The sector also continues to operate without Alpart, which has been out of production since 2019.",
+     "url": "https://www.jamaicaobserver.com/2026/09/11/export-rebound-blocked-us155m-mining-hit/",
+     "pageDate": "2026-09-11",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "other",
+     "value": "The first step of the rebuilding is put at about 490 million US dollars.",
+     "quote": "Phase one represents an investment of approximately US$490 million",
+     "url": "https://www.jamaicaobserver.com/2026/07/08/alpart-resume-operations-june-2027/",
+     "pageDate": "2026-07-08",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "other",
+     "value": "Hurricane Melissa (October 2025) badly damaged Port Kaiser, the port of the refinery, and JISCO had to redo its plan for the reopening.",
+     "quote": "The team from Alpart came to us in December to say that they had to delay because there was significant damage done to the Port Kaiser facility",
+     "url": "https://www.jamaicaobserver.com/2026/05/16/alpart-reopening-push/",
+     "pageDate": "2026-05-16",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "other",
+     "value": "Port Kaiser last shipped alumina in 2022 (15,858 t) and none in 2023 and 2024.",
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2022 3,580,599 2,966,066 614,533 359,253 15,858 ... 2023 3,711,206 2,353,071 1,358,135 481,338 - ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "other",
+     "value": "JISCO bought the refinery in 2017 and restarted it after several years of closure.",
+     "quote": "JISCO acquired Alpart in 2017 and restarted operations after several years of closure.",
+     "url": "https://www.jamaicaobserver.com/2026/07/08/alpart-resume-operations-june-2027/",
+     "pageDate": "2026-07-08",
+     "publisher": "Jamaica Observer"
+    }
+   ],
+   "conflicts": [
+    "Return of the refinery: first quarter of 2027 (head of the Jamaica Bauxite Institute, Jamaica Observer, 23 November 2026, https://www.jamaicaobserver.com/2026/11/23/new-ministry-marks-major-shift-jamaicas-mineral-resource-management-witter-says/); work launched by June 2027 and operations \"within the next 20 months\" (Jamaica Observer, 8 July 2026); \"the reopening of JISCO Alpart remains uncertain\" (government filing in the Jamaica Observer, 26 July 2026)."
+   ]
+  },
+  {
+   "id": "port-rhoades",
+   "name": "Port Rhoades, Discovery Bay",
+   "type": "port",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "All the raw bauxite that Jamaica exports leaves here: 2.02 Mt in 2024.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Jamaica Bauxite Mining Ltd. (JBM)",
+     "year": 2025,
+     "quote": "JBM owns two ports, including one in Discovery Bay, St Ann.",
+     "url": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+     "pageDate": "2025-04-04",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "quote": "“We do the largest export of raw bauxite through our Discovery Bay port.",
+     "url": "https://past.jamaica-gleaner.com/article/lead-stories/20250404/jamaica-bauxite-mining-aims-mitigate-tariff-impact-through-green-port",
+     "pageDate": "2025-04-04",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2.02,
+     "unit": "Mt/y",
+     "of": "bauxite loaded (column BAUXITE, PORT RHOADES), the whole of the country's raw bauxite exports in the table; wet or dry not stated",
+     "orig": "2,021,829 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2.35,
+     "unit": "Mt/y",
+     "of": "bauxite loaded (column BAUXITE, PORT RHOADES); wet or dry not stated",
+     "orig": "2,353,071 t",
+     "year": 2023,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2023 3,711,206 2,353,071 1,358,135 481,338 - 876,797 7,245 556,173 713,239",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 2.97,
+     "unit": "Mt/y",
+     "of": "bauxite loaded (column BAUXITE, PORT RHOADES); wet or dry not stated",
+     "orig": "2,966,066 t",
+     "year": 2022,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2022 3,580,599 2,966,066 614,533 359,253 15,858 239,422 - 897,397 362,401",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-12",
+     "quote": "Port of Lading | Total Records | Recent Shipment | Port Rhoades Jamaica | 173 | 2026-12-17",
+     "url": "https://www.importinfo.com/discovery-bauxite-operations-ltd",
+     "pageDate": "read 2026-12",
+     "publisher": "ImportInfo (United States import manifests)"
+    },
+    {
+     "field": "position",
+     "lat": 18.4642,
+     "lon": -77.4132,
+     "of": "the port",
+     "quote": "Coordinates: Latitude 18.4642° N, Longitude 77.4132° W",
+     "url": "https://ports.marinelink.com/ports/port/port-rhoades",
+     "pageDate": "read 2026-12",
+     "publisher": "MarineLink"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes to the Gramercy alumina refinery in Louisiana, United States: one ship landed 62,763 t there on 21 November 2026.",
+     "quote": "Actual Arrival Date | 2026-11-21 ... Vessel Name | BULK PROMISE ... Foreign Port of Lading | PORT RHOADES JAMAICA (24167) | Port of Unlading | GRAMERCY, LOUISIANA (2010) ... Weight in KG | 62,763,000 KG",
+     "url": "https://www.importinfo.com/discovery-bauxite-operations-ltd",
+     "pageDate": "read 2026-12",
+     "publisher": "ImportInfo (United States import manifests)"
+    },
+    {
+     "field": "other",
+     "value": "51 ships called in 2024 (column Port Rhoades of the table of ship visits).",
+     "quote": "TOTAL VESSEL VISITS ... Esquivel Kaiser Rhoades Bueno Point Ports Royal ... Jan. 2024 313 143 68 ... Total 3,453 1,604 846 226 293 157 105 4 85 - 51 31 48 - 3",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    }
+   ],
+   "conflicts": [
+    "Raw bauxite exported in 2024: 2,021,829 t (Port Authority of Jamaica, bulletin of January 2025), but about 1.71 Mt by the press figure for 2025 (about 1.73 Mt, up 1.1% on the year; Jamaica Observer, 26 July 2026). Neither page says whether the tonnes are wet or dry.",
+    "Operator: MarineLink (no date) still names Noranda Bauxite Limited; the United States import manifests of 2026 and the USGS chapter for 2024 name Discovery Bauxite.",
+    "Position: the same MarineLink page prints 18.464, -77.4076 at its top and 18.4642, -77.4132 in its text, about 600 m apart."
+   ]
+  },
+  {
+   "id": "rocky-point-port",
+   "name": "Rocky Point port (Jamalco), Clarendon",
+   "type": "port",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The port of the Jamalco refinery: 1.01 Mt of alumina in 2024, 63% of the 1.62 Mt that left Jamaica's ports.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Jamalco: the dedicated port of its refinery (Century Aluminum 55%, Government of Jamaica 45%, see the refinery)",
+     "year": 2025,
+     "quote": "Jamalco’s refinery is located at 17°54’N and 77°14’30’’W and the dedicated port is located at Rocky Point on Jamaica’s south coast",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina",
+     "quote": "Alumina loading on the restored conveyor at Jamalco port, Rocky Point, Clarendon.",
+     "url": "https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job",
+     "pageDate": "2024-09-20",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.01,
+     "unit": "Mt/y",
+     "of": "alumina loaded (column ALUMINA, ROCKY POINT), all shippers",
+     "orig": "1,012,027 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 0.877,
+     "unit": "Mt/y",
+     "of": "alumina loaded (column ALUMINA, ROCKY POINT), all shippers",
+     "orig": "876,797 t",
+     "year": 2023,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2023 3,711,206 2,353,071 1,358,135 481,338 - 876,797 7,245 556,173 713,239",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-03",
+     "quote": "Alumina is transported from the refinery by the rail line to the Rocky Point Port on the southern coast, again a distance of 18.0 km.",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "position",
+     "lat": 17.8167,
+     "lon": -77.1667,
+     "of": "the port (17°49'N, 77°10'W, converted to degrees)",
+     "quote": "the dedicated port is located at Rocky Point on Jamaica’s south coast at 17°49’N and 77°10’W",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "other",
+     "value": "Hurricane Beryl broke part of the alumina conveyor in early July 2024, and Jamalco shipped through another port during the repairs; no page names that port.",
+     "quote": "In early July 2024, Hurricane Beryl temporarily impacted our operations in Jamaica. ... a portion of the alumina conveyor was damaged. Jamalco secured alternative port arrangements to allow for alumina shipments to its customers",
+     "url": "https://s25.q4cdn.com/716080898/files/doc_financials/2025/ar/2025-12-31-10-K-R.pdf",
+     "pageDate": "2026-03",
+     "publisher": "Century Aluminum, annual report (Form 10-K) for 2025"
+    },
+    {
+     "field": "other",
+     "value": "The port was back in service in September 2024, after repairs of 10 million US dollars.",
+     "quote": "Jamalco port back in commission after US$10m repair job ... Bauxite-alumina producer Jamalco has reopened its Rocky Point port following repairs, restoring normal shipments in the process.",
+     "url": "https://past.jamaica-gleaner.com/article/business/20240920/jamalco-port-back-commission-after-us10m-repair-job",
+     "pageDate": "2024-09-20",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "48 ships called in 2024 (column Rocky Point of the table of ship visits).",
+     "quote": "TOTAL VESSEL VISITS ... Esquivel Kaiser Rhoades Bueno Point Ports Royal ... Jan. 2024 313 143 68 ... Total 3,453 1,604 846 226 293 157 105 4 85 - 51 31 48 - 3",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "id": "port-esquivel",
+   "name": "Port Esquivel",
+   "type": "port",
+   "commodities": [
+    "bauxite"
+   ],
+   "why": "The port of Windalco, the second for alumina: 605,358 t in 2024, 37% of the 1.62 Mt that left Jamaica's ports.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Windalco (UC Rusal)",
+     "year": 2026,
+     "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina",
+     "quote": "In addition to its main business, which is the export of alumina, Port Esquivel also handles animal feed for Jamaica Broilers (Hi-Pro); molasses for Caribbean Molasses; bunkers for West Indies Petroleum",
+     "url": "https://jamaica-gleaner.com/article/shipping/20201020/exploring-jamaicas-outports-port-esquivel-and-port-kaiser",
+     "pageDate": "2020-10-20",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "bauxite"
+     ],
+     "of": "alumina, loaded in 2024 (column ALUMINA, PORT ESQUIVEL)",
+     "quote": "BAUXITE / ALUMINA ... BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 605.4,
+     "unit": "kt/y",
+     "of": "alumina loaded (column ALUMINA, PORT ESQUIVEL), all shippers",
+     "orig": "605,358 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 481.3,
+     "unit": "kt/y",
+     "of": "alumina loaded (column ALUMINA, PORT ESQUIVEL), all shippers",
+     "orig": "481,338 t",
+     "year": 2023,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... 2023 3,711,206 2,353,071 1,358,135 481,338 - 876,797 7,245 556,173 713,239",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "opened",
+     "value": 1952,
+     "quote": "Built in 1952, and previously known as Puerta de Esquivela, Port Esquivel is located about 22 miles west of Kingston.",
+     "url": "https://jamaica-gleaner.com/article/shipping/20201020/exploring-jamaicas-outports-port-esquivel-and-port-kaiser",
+     "pageDate": "2020-10-20",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Windalco runs the Ewarton alumina refinery in St Catherine, bauxite mines and the Port Esquivel shipping terminal.",
+     "url": "https://jamaica-gleaner.com/article/business/20260925/rusal-seeks-buyers-windalco-it-pulls-back-caribbean",
+     "pageDate": "2026-09-25",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "position",
+     "lat": 17.894,
+     "lon": -77.133,
+     "of": "the settlement of Port Esquivel, at the port",
+     "quote": "Coordinates: 17°53′38″N 77°07′59″W",
+     "url": "https://en.wikipedia.org/wiki/Port_Esquivel,_Jamaica",
+     "pageDate": "2026-10-08",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "85 ships called in 2024 (column Port Esquivel of the table of ship visits).",
+     "quote": "TOTAL VESSEL VISITS ... Esquivel Kaiser Rhoades Bueno Point Ports Royal ... Jan. 2024 313 143 68 ... Total 3,453 1,604 846 226 293 157 105 4 85 - 51 31 48 - 3",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    }
+   ],
+   "conflicts": [
+    "In 2024 the port loaded 605,358 t of alumina (Port Authority of Jamaica, bulletin of January 2025), more than the 435,000 t that Windalco made that year (UC Rusal, annual report 2024). After Hurricane Beryl (July 2024) Jamalco shipped through another port while its own was repaired (Century Aluminum, annual report for 2025), but no page names that port.",
+    "Opening: \"Built in 1952\" (The Gleaner, 20 October 2020), but a harbour completed in 1959, with alumina shipments from early 1952 (Wikipedia, Port Esquivel, version of 8 October 2026)."
+   ]
+  },
+  {
+   "id": "petrojam-kingston-refinery",
+   "name": "Petrojam refinery, Kingston",
+   "type": "refinery",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "The State's oil refinery and the seller of Jamaica's exports of oil products: 4.5 million barrels in 2024.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Government of Jamaica",
+     "year": 2026,
+     "quote": "State-owned refinery Petrojam says Jamaica’s fuel supply remains secure",
+     "url": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+     "pageDate": "2026-09-20",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "capacity",
+     "value": 36,
+     "unit": "kb/d",
+     "of": "the whole refinery (hydroskimming); the page gives no year and does not spell out crude oil",
+     "orig": "36,000 barrel-per-day",
+     "year": null,
+     "planned": false,
+     "quote": "The 36,000 barrel-per-day hydroskimming refinery produces a variety of petroleum products",
+     "url": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+     "pageDate": "2024-05-31",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "capacity",
+     "value": 35,
+     "unit": "kb/d",
+     "of": "the whole refinery; the page gives no year and does not spell out crude oil",
+     "orig": "35,000 barrels per day (b/d)",
+     "year": null,
+     "planned": false,
+     "quote": "the company’s 35,000 barrels per day (b/d) plant in Kingston at Marcus Garvey Drive",
+     "url": "https://our.today/jamaica-pushing-ahead-with-petrojam-us22-54-million-expansion/",
+     "pageDate": "2024-09-28",
+     "publisher": "Our Today"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 4.5,
+     "unit": "Mb",
+     "of": "petroleum products exported by Petrojam in the year; the page does not say how much of it was refined in Kingston and how much was bought and sold on",
+     "orig": "4.5 million barrels",
+     "year": 2024,
+     "quote": "Jamaica earned over US$500 million from the sale of 4.5 million barrels of petroleum products by Petrojam in 2024.",
+     "url": "https://www.jamaicaobserver.com/2025/05/25/petrojam-earns-us500m-4-5-million-barrels-exports-vaz/",
+     "pageDate": "2025-05-25",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "opened",
+     "value": 1964,
+     "quote": "since the establishment of the refinery by Esso in 1964. The refinery was later acquired , in 1982, by the Government of Jamaica.",
+     "url": "https://past.jamaica-gleaner.com/article/business/20240531/petrojam-beef-power-facility",
+     "pageDate": "2024-05-31",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "The refinery purchases crude oil on the international market for its refining operation and also imports finished petroleum products to supplement local production.",
+     "url": "https://www.jamaicaobserver.com/2026/09/20/petrojam-keeps-watch-oil-market/",
+     "pageDate": "2026-09-20",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "position",
+     "lat": 17.95,
+     "lon": -76.8,
+     "of": "Kingston Harbour, not the refinery: no page prints the point of the plant, which stands on Marcus Garvey Drive in Kingston and has its own pier in the port",
+     "quote": "Coordinates: 17°57′N 76°48′W",
+     "url": "https://en.wikipedia.org/wiki/Kingston_Harbour",
+     "pageDate": "2026-09-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The refinery (the page says \"the refinery\", without its name) was closed for 25 days in July to September 2026, and the output of oil products fell: diesel by 70.3%.",
+     "quote": "Production of all Petroleum Products surveyed decreased, led by: Automotive Diesel Oil, down 70.3% ... due to the closure of the refinery for twenty-five days during the quarter.",
+     "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+     "pageDate": "2026-11-24",
+     "publisher": "Planning Institute of Jamaica"
+    },
+    {
+     "field": "other",
+     "value": "A fire broke out on 27 August 2026; it was put out the same night, and some units stayed shut as a precaution.",
+     "quote": "A fire at the Petrojam refinery on Marcus Garvey Drive in Kingston was extinguished shortly after breaking out Thursday night ... Some operational units remain shut down as a precaution.",
+     "url": "https://jamaica-gleaner.com/article/news/20260829/petrojam-refinery-fire-extinguished-no-injuries-or-disruption-fuel-supplies",
+     "pageDate": "2026-08-28",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "A major overhaul was planned for October 2026; no page read says whether it took place.",
+     "quote": "a planned major turnaround scheduled for October 2026",
+     "url": "https://jamaica-gleaner.com/article/business/20260703/petrojam-absorbs-us156000-day-loss-after-gas-unit-shuts-down-april",
+     "pageDate": "2026-07-03",
+     "publisher": "The Gleaner"
+    },
+    {
+     "field": "other",
+     "value": "Plan for the financial year 2026/2027: 12.21 million barrels sold, 4.9 million of them abroad.",
+     "quote": "for the 2026/2027 financial year, it is projecting sales of 12.21 million barrels, with 7.2 million barrels allocated to the domestic market and 4.9 million barrels for export",
+     "url": "https://www.jamaicaobserver.com/2026/05/07/us15-million-upgrade-petrojam/",
+     "pageDate": "2026-05-07",
+     "publisher": "Jamaica Observer"
+    },
+    {
+     "field": "other",
+     "value": "Its crude comes mainly from Brazil, Ecuador and Colombia.",
+     "quote": "The refinery processes crude sourced primarily from Brazil, Ecuador and Colombia into finished products",
+     "url": "https://our.today/jamaica-pushing-ahead-with-petrojam-us22-54-million-expansion/",
+     "pageDate": "2024-09-28",
+     "publisher": "Our Today"
+    }
+   ],
+   "conflicts": [
+    "Capacity: 36,000 barrels a day (The Gleaner, 31 May 2024) or 35,000 (Our Today, 28 September 2024)."
+   ]
+  },
+  {
+   "id": "port-of-kingston",
+   "name": "Port of Kingston",
+   "type": "port",
+   "commodities": [
+    "crude-oil",
+    "refined-products"
+   ],
+   "why": "The main port of the country: the crude oil (0.51 Mt in 2024) and the oil products (0.64 Mt) that Petrojam buys abroad are landed here, beside a large traffic of containers in transit.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Terminals run by Kingston Freeport Terminal Ltd. and Kingston Wharves, and private sufferance wharves, one of them Petrojam's; the pages read do not name the owner of the port",
+     "year": 2024,
+     "quote": "DOMESTIC CARGO HANDLED AT THE PORT OF KINGSTON ... KINGSTON FREEPORT TERMINAL LTD KINGSTON WHARVES KINGSTON SUFFERANCE WHARVES",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "crude-oil",
+      "refined-products"
+     ],
+     "of": "oil landed for Petrojam, whose pier is one of the sufferance wharves of Kingston",
+     "quote": "IMPORTED OTHER IMP. ... CRUDE OIL PET. PROD. ... BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.508,
+     "unit": "Mt/y",
+     "of": "crude oil imported by Petrojam (column IMPORTED CRUDE OIL, PETROJAM)",
+     "orig": "507,896 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 0.643,
+     "unit": "Mt/y",
+     "of": "other petroleum products imported by Petrojam (column OTHER IMP. PET. PROD., PETROJAM)",
+     "orig": "642,888 t",
+     "year": 2024,
+     "quote": "BAUX / ALUM PORT RHOADES TOTAL ESQUIVEL PORT KAISER ROCKY POINT OCHO RIOS PETROJAM PETROJAM ... Jan. 2024 ... Total 3,639,214 2,021,829 1,617,385 605,358 - 1,012,027 4,450 507,896 642,888",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 5.93,
+     "unit": "Mt/y",
+     "of": "domestic cargo of all kinds, all terminals of Kingston (5.29 Mt landed, 0.64 Mt loaded)",
+     "orig": "5,930,340 t",
+     "year": 2024,
+     "quote": "DOMESTIC CARGO HANDLED AT THE PORT OF KINGSTON ... TOTAL CARGO ... Jan. 2024 386,559 351,599 34,960 ... Total 5,930,340 5,292,863 637,477",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "output",
+     "what": "throughput",
+     "value": 17.54,
+     "unit": "Mt/y",
+     "of": "cargo in transit from ship to ship, landed and loaded both counted",
+     "orig": "17,542,182 t",
+     "year": 2024,
+     "quote": "TRANSSHIPMENT CARGO ... PORT OF KINGSTON ... Jan. 2024 2,221,504 1,177,397 1,044,107 ... Total 29,420,383 16,795,212 12,625,171 17,542,182 9,307,219 8,234,963",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "maritime transport activities, reflecting a 4.7% decrease in total cargo handled, due to Port of Kingston, down 5.7%, and Outports, down 0.3%.",
+     "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+     "pageDate": "2026-11-24",
+     "publisher": "Planning Institute of Jamaica"
+    },
+    {
+     "field": "position",
+     "lat": 17.95,
+     "lon": -76.8,
+     "of": "Kingston Harbour",
+     "quote": "Coordinates: 17°57′N 76°48′W",
+     "url": "https://en.wikipedia.org/wiki/Kingston_Harbour",
+     "pageDate": "2026-09-12",
+     "publisher": "Wikipedia"
+    },
+    {
+     "field": "other",
+     "value": "The cargo handled at Kingston fell by 5.7% in July to September 2026 against the same months of 2025.",
+     "quote": "maritime transport activities, reflecting a 4.7% decrease in total cargo handled, due to Port of Kingston, down 5.7%, and Outports, down 0.3%.",
+     "url": "http://www.pioj.gov.jm/wp-content/uploads/2026/11/DGs-QPB-31_2-Speaking-Notes-Nov-24-FINAL.pdf",
+     "pageDate": "2026-11-24",
+     "publisher": "Planning Institute of Jamaica"
+    },
+    {
+     "field": "other",
+     "value": "The sufferance wharves of Kingston, the Petrojam pier among them, handled 1.39 Mt of liquid bulk in 2024.",
+     "quote": "LIQUID & DRY CARGO HANDLED AT KINGSTON SUFFERANCE WHARVES ... LIQUID BULK DRY BULK ... Jan. 2024 108,620 96,721 11,899 67,000 ... Total 2,138,196 1,868,688 269,508 1,388,302",
+     "url": "https://www.portjam.com/wp-content/uploads/2025/04/Statistical_Publication_January_202557.pdf",
+     "pageDate": "2025-01",
+     "publisher": "The Port Authority of Jamaica, Statistical Publication"
+    },
+    {
+     "field": "other",
+     "value": "The sufferance wharves of the country also land wheat, rice and bulk corn; the page does not split them by port.",
+     "quote": "Among the items offloaded at Sufferance Wharves are: fuel of all types, bulk cement, limestone, wheat, rice and bulk corn. Sufferance Wharves are located in: Kingston -Gypsum Pier; Caribbean Cement Pier; Cement Coal Pier; Rubis Pier; Rockfort Pier; Petrojam Pier",
+     "url": "https://jca.gov.jm/?p=1719",
+     "pageDate": "read 2026-12",
+     "publisher": "Jamaica Customs Agency"
+    },
+    {
+     "field": "other",
+     "value": "The ports of Jamaica handled about 3.03 million containers (TEU) in 2025, 88% of them in transit.",
+     "quote": "The country’s ports handled roughly 3.03 million twenty-foot-equivalent units (TEUs) in 2025, down from about 3.17 million a year earlier. Trans-shipment accounted for about 88 per cent of that total",
+     "url": "https://www.jamaicaobserver.com/2026/04/22/jamaica-rides-cargo-boom-deepens-exposure-global-shipping-shifts/",
+     "pageDate": "2026-04-22",
+     "publisher": "Jamaica Observer"
+    }
+   ],
+   "conflicts": [
+    "Domestic cargo of 2024: 5,930,340 t in tables 4.1 and 5 of the bulletin of the Port Authority (January 2025), but 5,897,782 t in its table 4. The gap of 32,558 t lies in June 2024, where table 4 counts as loaded only the 10,214 t of the sufferance wharves."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Port Kaiser (port of the Alpart refinery)",
+   "why": "No cargo today: 15,858 t of alumina in 2022, none in 2023 and 2024 (Port Authority of Jamaica, bulletin of January 2025), and damaged by Hurricane Melissa in October 2025: the only sufferance wharf not in operation in December 2025 (Our Today, 9 December 2025, https://our.today/?p=699108). Told at the Alpart site."
+  },
+  {
+   "site": "Kirkvine alumina refinery (Windalco)",
+   "why": "Named only on an undated page of Rusal (https://rusal.ru/en/about/geography/windalco/); no page of 2025 or 2026 says that it runs, and the USGS table for 2024 lists only Ewarton."
+  },
+  {
+   "site": "Bauxite mines of Windalco (Russell Place, Schwallenburgh) and of Jamalco (Manchester)",
+   "why": "Their ore feeds the refineries of Ewarton and Halse Hall and is not exported as ore. Capacity in the USGS table for 2024, estimated: 4.0 Mt a year for the two Windalco mines together, 1.8 Mt for Jamalco."
+  },
+  {
+   "site": "Alpart bauxite mine, Nain",
+   "why": "Inactive like the refinery (USGS table for 2024: 4.9 Mt a year, estimated)."
+  },
+  {
+   "site": "Port of Ocho Rios",
+   "why": "Small for the commodities of the atlas: 4,450 t of sugar in 2024 and no bauxite or alumina in the table of the Port Authority (bulletin of January 2025, table 6:1)."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://jis.gov.jm/petrojam-projects-sales-of-12-21-million-barrels-for-2026-2027/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.petrojam.com/about-us/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://jbi.org.jm/wp-content/uploads/2026/01/JBI-Monthly-Bulletin-December-2025.pdf",
+   "what": "HTTP 406"
+  },
+  {
+   "url": "https://jbi.org.jm/economics/",
+   "what": "HTTP 406"
+  },
+  {
+   "url": "https://www.sec.gov/Archives/edgar/data/0000053078/000119312526310342/d303556dex99d.htm",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://enplusgroup.com/upload/uf/d87/lqogklxm45rrtehi70rodz2e38kzk65i/Consolidated_report.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://logcluster.org/sites/default/files/public/2026-07/reporthurricane-melissa-maritime-lessons-learned-20260627_0.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://caribbean-maritime.com/index.php/latest22/issue-30-jan-apr-2017/427-special-report-jamaica.html",
+   "what": "HTTP 406"
+  },
+  {
+   "url": "https://centuryaluminum.com/insights/century-aluminum-resumes-production-at-grundartangi/",
+   "what": "HTTP 403 (the filings of the company on its investor site opened)"
+  }
+ ]
+}

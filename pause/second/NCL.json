@@ -1,0 +1,359 @@
+[
+ {
+  "q": "NCL-1",
+  "answer": "The Doniambo plant is operated by Le Nickel-SLN (SLN), Eramet's subsidiary in New Caledonia. Eramet holds 66% of SLN: in March 2026 it took over the 10% stake of the minority shareholder Nishin, for a symbolic amount. The other 34% are non-controlling interests (44% in 2025), whose holders the page does not name. As of 30 June 2026.",
+  "value": 66,
+  "unit": "% (Eramet's stake in SLN)",
+  "year": 2026,
+  "of": "Eramet's stake in Le Nickel-SLN, the company that operates the Doniambo plant",
+  "quote": "In 2026, Eramet bought 10% of the stake of a minority shareholder of SLN, thus increasing its stake to 66%. / The guarantees granted temporarily by Eramet to its / subsidiary for operating the Doniambo plant and the",
+  "pageDate": "2026-07-29",
+  "remark": "Two wordings for one purchase: the footnote says \"10% of the stake of a minority shareholder\", the text \"the 10% stake of the minority shareholder Nishin\"; the second one fits the fall of the other holders from 44% to 34%. The French State finances SLN's losses with undated notes (996 million euros subscribed at 30 June 2026) that are booked as non-controlling interests: that is not a share of SLN's capital. The report names no sale of SLN; it only says that minority stakes in certain operations of the Group, not named, may be sold."
+ },
+ {
+  "q": "NCL-2",
+  "answer": "One capacity: a nominal capacity (\"capacité nominale\") of about 60,000 tonnes for the whole industrial complex of Doniambo. The bracket prints only \"tonnes\"; the sentences just before count tonnes of nickel produced in a year. No year is printed for the capacity (the article is of 21 April 2026), and the page calls it nominal, not installed, designed or planned.",
+  "value": 60000,
+  "unit": "tonnes (environ: about)",
+  "year": 2026,
+  "of": "la capacité nominale du complexe industriel (Doniambo)",
+  "quote": "Pour 2026, l’usine de Doniambo table sur une production d’environ 40 000 tonnes. Si c’est loin d’atteindre la capacité nominale (environ 60 000 tonnes) du complexe industriel, la tendance est plutôt positive",
+  "pageDate": "2026-04-21",
+  "remark": "A rounded figure; 2026 is the year of the article, not a year printed with the capacity. The other figures of the page are productions, not capacities: 36,000 tonnes of nickel in 2025 (4,000 more than the year before) and about 40,000 tonnes aimed at for 2026. Page updated on 4 May 2026."
+ },
+ {
+  "q": "NCL-3",
+  "answer": "Ferronickel production of SLN, whose one ferronickel plant is Doniambo, in thousands of metric tons of nickel content, full years: 36.3 in 2025, 32.9 in 2024, 44.8 in 2023, 40.9 in 2022, 39.0 in 2021 and 47.8 in 2020 (p. 73). The text below the table rounds 2025 to around 3,000 metric tons per month, approximately 75% of the nominal amount. Another table (p. 431) gives for ferronickel (FeNi) 38,184 t of nickel in the quantity produced and 40,142.50 t in the quantity used, and names neither the plant nor the year.",
+  "value": 36.3,
+  "unit": "thousands of metric tons of nickel content",
+  "year": 2025,
+  "of": "Ferronickel production of SLN (Doniambo), nickel content, full year 2025",
+  "quote": "2025 2024 2023 2022 2021 2020 / Ferronickel production (in thousands of metric tons of nickel content) 36.3 32.9 44.8 40.9 39.0 47.8 / levels were thus limited to around 3,000 metric tons per / month (i.e. approximately 75% of the nominal amount).",
+  "pageDate": "2026-04-10",
+  "remark": "The document disagrees with itself for 2025: 36.3 for SLN alone (p. 73), but 34.9 for the finished nickel of the whole of New Caledonia (p. 67, source Eramet, January 2026) and 38,184 t on p. 431 (sustainability report). The figures are nickel contained, not tonnes of ferronickel (about 23% nickel in the final product). The paragraph on mining quotes 44.8 kt Ni for 2023: that is the ferronickel figure, not ore."
+ },
+ {
+  "q": "NCL-4",
+  "answer": "The Doniambo plant was first put into service in 1910, by the Société des Hauts-Fourneaux of the Bordeaux firm Ballande.",
+  "year": 1910,
+  "quote": "L’usine de Doniambo a été mise en service pour la première fois en 1910 par la Société des Hauts-Fourneaux de la firme bordelaise Ballande.",
+  "pageDate": "2026-05-27",
+  "remark": "It was not started by the company Le Nickel, which merged with that firm after the nickel price collapsed in 1931 (Calédonickel, later Société Le Nickel). The plant was enlarged from the 1950s and its technology changed several times since. The date of the page is its last change."
+ },
+ {
+  "q": "NCL-5",
+  "answer": "The page does not say it in one sentence, but it speaks of the plant as running in mid-December 2026: ore from Koniambo is arriving in its furnaces, work has resumed at the Kouaoua mine, and a union official thinks that the plant's supply difficulties are about to be solved; the cost of energy remains. It gives no stop, no reduced rate and no output figure.",
+  "quote": "Avec la reprise de l’activité à Kouaoua et l’arrivée du minerai de Koniambo dans les fours de Doniambo, le syndicaliste estime que les difficultés d’approvisionnement de l’usine sont en passe d’être résolues.",
+  "pageDate": "2026-12-18",
+  "remark": "This is the view of a union official (Glenn Delathière), not a statement of the company. A closure appears only as a fear: that a buyer would shut Doniambo after three or four loss-making years."
+ },
+ {
+  "q": "NCL-6",
+  "answer": "Negotiations with the Indian group Jindal are going on and nothing has been signed. According to the union official Glenn Delathière, an offer for SLN alone had not even been officially filed yet (JSL Global Commodities, linked to Jindal, has already made one for Koniambo Nickel). He thinks that the talks could succeed as early as January or February, in any case before the presidential election; the money that the Indian group expects from the State would be among the points still discussed. As of 18 December 2026.",
+  "quote": "Alors que les négociations avec le groupe indien Jindal se poursuivent, les représentants des 1 800 salariés veulent des garanties avant la signature d’un éventuel accord. / celle concernant la seule SLN n’aurait pas encore été officiellement déposée",
+  "pageDate": "2026-12-18",
+  "remark": "Talks, not a sale; several points are printed in the conditional and come from a union official. The same page says that the State has become the first shareholder of Eramet (47.43%), which holds 66% of SLN."
+ },
+ {
+  "q": "NCL-7",
+  "answer": "The page gives three places. The plant is \"Usine de Doniambo\" (factory), Nouméa, South Province: S 22°15′12″, E 166°26′32″. The two others are not the plant: \"Vallée du Tir\", also called Doniambo (section of populated place), S 22°15′39″, E 166°26′50″, and \"Pointe Doniambo\" (point), S 22°16′00″, E 166°26′00″.",
+  "value": "S 22°15′12″, E 166°26′32″",
+  "unit": "degrees, minutes, seconds",
+  "of": "Usine de Doniambo (Factory), Nouméa, South Province",
+  "quote": "Usine de DoniamboNCSMFG FactoryNouméa98818,South Province02,New Caledoniaelev. ca. 5 mPacific/NoumeaS 22°15′12″, E 166°26′32″",
+  "pageDate": null,
+  "remark": "The cells of the table run together in the saved text, hence the look of the quote. The page's own map data give -22.25334, 166.44224 for the plant, the same point in decimals. The page does not say how precise the point is and carries no date."
+ },
+ {
+  "q": "NCL-8",
+  "answer": "Ferronickel is made by two plants, that of SLN and that of Koniambo Nickel (KNS), but the page prints no output by plant, only for the territory: 36,182 tonnes of nickel contained in 2025 and 37,522 in 2024 (71,912 in 2023). KNS worked until it was put to sleep in February 2024, and the two metallurgists still active are SLN and Prony Resources, which makes another product (NHC). So 2025 is SLN alone and 2024 is SLN plus KNS until February, though no sentence says so outright. The activity of the Koniambo plant is interrupted since 2024 and Glencore has put its stake up for sale; the management of KNS has given no word of a credible buyer.",
+  "quote": "utilisé pour la fabrication d’acier inoxydable, et produit par la SLN et KNS ; / Ferronickels 56 486 37 522 36 182 -3,6% / KNS est interrompue depuis 2024 et Glencore / a mis en vente sa participation.",
+  "pageDate": "2026-07",
+  "remark": "Several words for the state of Koniambo in one report: put to sleep in February 2024 (p. 112), interrupted since 2024 (p. 119), closure (p. 116 and 118) and once \"fermeture définitive\" (p. 41). In the table the columns are 2015, 2024 and 2025. Nickel contained, not tonnes of ferronickel (about 25% nickel)."
+ },
+ {
+  "q": "NCL-9",
+  "answer": "The Koniambo plant went into production in 2013.",
+  "year": 2013,
+  "quote": "L’usine qui est entrée en production en 2013,",
+  "pageDate": "2026-07",
+  "remark": "This is the start of the plant, not of the mine. The rise in output was difficult: a 2014 expert report found a design fault and the two furnaces had to be rebuilt. The plant was put to sleep in February 2024."
+ },
+ {
+  "q": "NCL-10",
+  "answer": "Production of NHC (Nickel Hydroxyde Cake), the product of the Prony Resources plant, in tonnes of nickel contained, full years: 36,031 in 2025 (+128.0%), 15,805 in 2024 and 31,741 in 2023. For 2015 the table gives 9,686 t in NHC and 21,044 t in nickel oxide (NiO), which the plant gave up in 2020. Exports of NHC: 34,005 t of nickel contained in 2025 and 15,178 t in 2024.",
+  "value": 36031,
+  "unit": "tonnes de nickel contenu (tonnes of nickel contained)",
+  "year": 2025,
+  "of": "production de NHC (Nickel Hydroxyde Cake), full year 2025",
+  "quote": "la production de NHC (36 031 tonnes de nickel contenu) qui croit de 128,0 % avec la reprise d’activité de Prony Resources et dépasse même son niveau de 2023 (31 741 tonnes)",
+  "pageDate": "2026-07",
+  "remark": "Nickel contained, not tonnes of product (NHC holds about 17% nickel). The table counts the territory; the report says that NHC is made by the Prony Resources plant. 2024 is a low base: the plant was stopped for six months (p. 119; another page says more than 6 months)."
+ },
+ {
+  "q": "NCL-11",
+  "answer": "The port is at work and its traffic recovers in 2025 after the fall of 2024: the goods carried by sea rise by 10.5% to 10.0 million tonnes (after a fall of 36.2% in 2024), with 327 freight ships (345 in 2024) and 103,599 containers handled (+1.7%). The extension of the port (13 billion XPF) was still going on, with delivery planned for 2026.",
+  "quote": "le volume total du transport maritime de / marchandises se redresse en 2025, pour / s’établir à 10,0 millions de tonnes (+10,5 %). / Parmi eux, l’extension du port autonome / (13 milliards XPF, livraison prévue en 2026)",
+  "pageDate": "2026-07",
+  "remark": "No sentence says outright that the port is running: this is read from its traffic in 2025. The 10.0 million tonnes are the sea freight of the whole territory (source: Port autonome de Nouvelle-Calédonie), ore from the mining ports included, not the throughput of Nouméa alone."
+ },
+ {
+  "q": "NCL-12",
+  "answer": "The ore of Népoui goes by truck to the seaside, where the loading quay is, and from there by ship to the metallurgical plant of Doniambo (Nouméa). Before that it comes down from the Kopéto massif as pulp in a hydraulic pipe 7 km long, to a washing plant that makes a concentrate. By-products that the plant cannot use are sold for export.",
+  "quote": "Enfin, le minerai est acheminé par camions vers le bord de mer où se situe le quai de chargement, permettant d’expédier le minerai par bateaux vers l’usine métallurgique de Doniambo (Nouméa).",
+  "pageDate": "2024-08-13",
+  "remark": "Output of the washing plant on this page: about 1,400 tonnes of concentrate a day (2.40% Ni), about 500,000 tonnes a year. The date is the last change of the page."
+ },
+ {
+  "q": "NCL-13",
+  "answer": "SMSP (Société minière du Sud Pacifique) holds 100% of Koniambo Nickel (KNS) and is its only shareholder, since it bought Glencore's 49% for a symbolic dollar, as announced on Friday 11 December 2026. The page names no operator other than Koniambo Nickel itself.",
+  "value": 100,
+  "unit": "% des parts de Koniambo Nickel",
+  "year": 2026,
+  "of": "SMSP's share of Koniambo Nickel",
+  "quote": "La Société minière du Sud Pacifique détient désormais 100 % des parts de Koniambo Nickel.",
+  "pageDate": "2026-12-11",
+  "remark": "A change is to come: SMSP looks for one or several partners to take the 49%. Four offers are on the table, among them Lygend Resources & Technology and JSL Global Commodities; none is chosen."
+ },
+ {
+  "q": "NCL-14",
+  "answer": "The mine comes first. SMSP's head Karl Therby speaks of a restart of the mine \"in the coming weeks\" (article of 11 December 2026), but several months are needed to put the 12 km conveyor and the machines back in order before the first ore is mined. The aim is 1.2 million tonnes a year. The metallurgical plant would follow only with an industrial partner, and the page gives no date for it.",
+  "quote": "« redémarrage de la mine dans les semaines à venir », indique Karl Therby. Il faudra cependant plusieurs mois, le temps de remettre les équipements en état / avant de voir les premières tonnes de minerai extraites",
+  "pageDate": "2026-12-11",
+  "remark": "The 1.2 million tonnes a year are a target, not an output. For now the only client is SLN. The page dates the closure of the site to the end of August 2024."
+ },
+ {
+  "q": "NCL-15",
+  "answer": "The business is idle: the plant was halted in 2024 and mining has not resumed yet. As of 16 December 2026, SMSP plans to resume mining while it looks for a partner to restart the plant. It aims to choose that partner in the first quarter of 2027, and restarting the plant would take at least a year of preparation.",
+  "quote": "SMSP, the mining investment arm of New Caledonia’s North Province, now plans to resume mining while securing a partner to restart KNS’ plant that was halted in 2024.",
+  "pageDate": "2026-12-16",
+  "remark": "No month is given for the stop and no date for the return of mining. The page also dates the plant's inauguration to 2014 and says that its output peaked at half its annual capacity of 55,000 metric tons."
+ },
+ {
+  "q": "NCL-16",
+  "answer": "The ore mined before the stop of 2024 is sold to SLN and shipped from the port of Vavouto to its plant in Nouméa (Doniambo); the first ore carrier left in mid-November 2026. The whole stock is estimated at between 200,000 and 240,000 tonnes, to be carried at about 26,000 tonnes a ship. The page does not say how much was left after the first ship.",
+  "value": "200 000 à 240 000",
+  "unit": "tonnes (estimated)",
+  "year": 2026,
+  "of": "the stock of ore mined before the stop, all of it sold to SLN",
+  "quote": "Mi-novembre, un premier minéralier a quitté le port de Vavouto, à Voh, pour approvisionner l’usine de Nouméa de la SLN. / « Le stock est estimé entre 200 000 et 240 000 tonnes », détaille Alexandre Rousseau",
+  "pageDate": "2026-11-24",
+  "remark": "An estimate: the exact volume is to be known as the ships load. A further 600,000 tonnes or so a year is only an intention and would need mining to start again. The page does not say if the tonnes are wet or dry. It dates the stop of the metallurgical complex to September 2024."
+ },
+ {
+  "q": "NCL-17",
+  "answer": "The page does not name the furnaces. For the metallurgical side it says that no immediate restart is planned: the plant stays in cold standby (\"veille froide\") and its teams are kept. A restart waits for a new industrial partner, on whom a modernisation or a change of process would also depend, and whose choice could slip to early 2027. As of 11 December 2026.",
+  "quote": "Sur le volet métallurgique, aucun redémarrage immédiat n’est envisagé. Les équipes actuellement mobilisées pour assurer la veille froide, autrement dit la préservation de l’outil industriel en attendant une éventuelle remise en service, seront maintenues.",
+  "pageDate": "2026-12-11",
+  "remark": "The title speaks of a restart (\"prépare son redémarrage\"), but only the mine is meant for now: 150 to 170 people are to be hired, the first of them in early 2027."
+ },
+ {
+  "q": "NCL-18",
+  "answer": "Since February 2024 the French State controls 74% of the shares of the plant through a trust (\"fiducie\"), while a new investor is sought; the page does not say who holds the other 26%. The plant is run by Prony Resources (PRNC). As of September 2026.",
+  "value": 74,
+  "unit": "% des parts de l’usine",
+  "year": 2026,
+  "of": "shares of the plant controlled by the State through a trust, since February 2024",
+  "quote": "Depuis février 2024, l’État contrôle 74 % des parts de l’usine via une fiducie, dans le cadre de la recherche d’un nouvel investisseur.",
+  "pageDate": "2026-09-17",
+  "remark": "The page says that the State controls the shares through a trust, not that it owns them. The only candidate, New Battery Metals (NBM), gave up filing a new offer on 10 September 2026. Page updated on 5 October 2026."
+ },
+ {
+  "q": "NCL-19",
+  "answer": "The mine and the plant at Goro opened in 2010.",
+  "year": 2010,
+  "quote": "The large mine and plant was opened at Goro in 2010 although it has had frequent problems and stoppages.",
+  "pageDate": "2026-11-15",
+  "remark": "It opened after substantial delays and an acid spill in April 2010; it was out of action for six months in 2012 and shut down in May 2014. The date of the page is its last edit."
+ },
+ {
+  "q": "NCL-20",
+  "answer": "The page speaks of a plant at work at a reduced pace: the Goro complex employs nearly 1,400 people and gives work to nearly as many subcontractors, hard hit by \"le ralentissement de la production\" (the slowdown of production). It does not say since when nor by how much. The date is that of the article, 12 December 2026.",
+  "quote": "Le complexe industriel de Goro emploie près de 1 400 salariés et fait travailler presque autant de sous-traitants, durement éprouvés par le ralentissement de la production.",
+  "pageDate": "2026-12-12",
+  "remark": "No sentence says outright that the plant is running; the slowdown is only mentioned in passing."
+ },
+ {
+  "q": "NCL-21",
+  "answer": "To the consortium New Battery Metals (NBM), which brings together Qatari and Emirati investors. What is agreed, announced on 12 December 2026, is an agreement in principle for the takeover of Prony Resources New Caledonia (PRNC). Its terms remain to be settled by the end of January. Also open: the State's support, which hangs on the adoption of the 2027 budget (the Senate voted in first reading that the State may give up the repayment of two loans, up to 42.4 billion francs), how much the buyer will invest, and the vote of the South Province's elected members.",
+  "quote": "un accord a été trouvé avec le consortium New Battery Metals (NBM) / Bercy salue un \"accord de principe\" dont les modalités doivent encore être arrêtées d’ici à la fin janvier.",
+  "pageDate": "2026-12-12",
+  "remark": "The page contradicts itself: its title says that an agreement \"a été signé\" (was signed), its text that one \"a été trouvé\" (was found) and that it is an \"accord de principe\". It is not a closed sale. The 74% of the capital were NBM's offer of March 2025; the page does not say if the agreement keeps that share."
+ },
+ {
+  "q": "NCL-22",
+  "answer": "The mining centre of Tiébaghi opened in 1997.",
+  "year": 1997,
+  "quote": "Le centre minier de Tiébaghi, ouvert en 1997, exploite notamment les gisements Alpha et Dôme.",
+  "pageDate": "2026-09-17",
+  "remark": "This is the mining centre; its ore washing plant came later, in 2008."
+ },
+ {
+  "q": "NCL-23",
+  "answer": "The mine is running and goes on. Only its ore washing plant (UTM) is to stop, at the end of December 2026. The page is of 17 September 2026 and quotes a statement by SLN of 18 September.",
+  "quote": "La direction de la SLN a donc annoncé son arrêt pour la fin décembre 2026. / L’exploitation minière va donc se poursuivre.",
+  "pageDate": "2026-09-17",
+  "remark": "The stop concerns the washing plant, not the mine, and was announced, not yet done, on the day of the page."
+ },
+ {
+  "q": "NCL-24",
+  "answer": "The washing plant (UTM) was put into service in 2008. It is to stop at the end of December 2026 because it costs too much to run, above all for energy (a bill near one billion CFP francs a year). About 300,000 tonnes of ore a year that went through it should then go to the Doniambo plant in Nouméa. Mining goes on, and the 48 employees are to be moved to other work at the mining centre.",
+  "quote": "Mise en service en 2008 sur le centre minier de la SLN / Après l’arrêt de l’UTM, environ 300 000 tonnes de minerai extraites chaque année et jusqu’ici concernées par ce traitement devraient être orientées vers l’usine métallurgique de Doniambo, à Nouméa.",
+  "pageDate": "2026-09-17",
+  "remark": "An announced stop, not yet carried out on the day of the page. The page does not say if the 300,000 tonnes are wet or dry."
+ },
+ {
+  "q": "NCL-25",
+  "answer": "The page does not describe the loading itself. It says that Tiébaghi has a mechanised seaside with a conveyor 1.8 km long, 1.3 km of it over the sea, which spares the fringing reefs. High-grade ore comes to the seaside by truck; medium-grade ore is turned into pulp in the washing plant and sent down by a hydraulic pipe.",
+  "quote": "Tiébaghi dispose d’un convoyeur en mer long de 1,8 km dont 1,3 km sur la mer. Cette installation permet de préserver les récifs frangeants.",
+  "pageDate": "2024-08-06",
+  "remark": "No size of ship, loading rate or depth is given. The date is the last change of the page."
+ },
+ {
+  "q": "NCL-26",
+  "answer": "The mine lies 10 km from the village of Koumac, on the west coast of New Caledonia, on the Tiébaghi massif (9,700 hectares).",
+  "quote": "Situé à 10 km du village de Koumac, sur la côte ouest de la Nouvelle-Calédonie, / Le massif de Tiébaghi (9700 hectares)",
+  "pageDate": "2024-08-06",
+  "remark": "No coordinates on the page."
+ },
+ {
+  "q": "NCL-27",
+  "answer": "The page gives no shares for the owners of the mines. It names the operators NMC, Ballande and Gemini, and says that the company Pokwetaa, one of the structures linked to the chiefdoms, has taken over Gemini. With the Ballande group an agreement provides for a customary stake of 5% in the operating company, which could rise step by step to 30%. As of 9 October 2026.",
+  "value": "5 %, pouvant atteindre 30 %",
+  "unit": "% du capital de la société exploitante",
+  "year": 2026,
+  "of": "participation coutumière (customary stake) agreed with the Ballande group",
+  "quote": "la société Pokwetaa a repris Gemini. Avec le groupe Ballande, les discussions ont abouti à un accord prévoyant une participation coutumière de 5 % au capital de la société exploitante, pouvant atteindre progressivement 30 %",
+  "pageDate": "2026-10-09",
+  "remark": "The 5% is agreed with one operator only; the page does not say that it has been handed over, does not name the operating company and does not say who holds the rest."
+ },
+ {
+  "q": "NCL-28",
+  "answer": "The mines work again after nineteen months of blockade: an ore carrier is being loaded in the bay of Nakéty, and three ships loaded by the young people of Mwa Ciri have already left. The page is of 9 October 2026 and does not print the day on which work resumed.",
+  "quote": "dans la baie de Nakéty, le fracas métallique d’un minéralier en cours de chargement couvre par moments les conversations. / Trois bateaux chargés par les jeunes de Mwa Ciri ont déjà quitté la baie.",
+  "pageDate": "2026-10-09",
+  "remark": "The page speaks of Nakéty as a whole (several operators), not of one mine."
+ },
+ {
+  "q": "NCL-29",
+  "answer": "The mines were blocked for nineteen months, according to Sara Toussi, who set up the ore laboratory there. The barricades went up before 13 May (the riots of May 2024) and stayed well beyond. The page prints no exact first or last day.",
+  "value": 19,
+  "unit": "mois (months)",
+  "of": "length of the blockade of the mines of Nakéty, begun before 13 May 2024",
+  "quote": "Les barrages dressés avant le 13 mai se sont prolongés bien au-delà. « On a bloqué les mines pendant dix-neuf mois », rappelle Sara Toussi.",
+  "pageDate": "2026-10-09",
+  "remark": "Printed in words (\"dix-neuf mois\"). The year 2024 comes from the paragraph before, which speaks of the riots of May 2024."
+ },
+ {
+  "q": "NCL-30",
+  "answer": "The ore is exported around the world, loaded on ore carriers in the bay of Nakéty. A local laboratory measures the grade and the moisture of the exported ore, and several stocks are blended to reach the grade that the client asks for without using up the richest deposits too fast. An important Japanese client has divided its purchases by three. The page gives no tonnage.",
+  "quote": "Nakéty exporte son riche minerai à travers le monde. / Les analyses servent à composer le « blending », un mélange de plusieurs stocks destiné à atteindre la teneur demandée par le client",
+  "pageDate": "2026-10-09",
+  "remark": "Japan is the only country of destination named, through that client, whose purchases have shrunk."
+ },
+ {
+  "q": "NCL-31",
+  "answer": "33,000 tonnes of ore have been loaded since Saturday on an ore carrier bound for Japan. The ore comes from the Ballande operation and had been held on the shore since April 2024, when mining was blocked at Canala. Page of 17 September 2025.",
+  "value": 33000,
+  "unit": "tonnes de minerais",
+  "year": 2025,
+  "of": "ore loaded on one ore carrier for Japan, from an old stock",
+  "quote": "depuis samedi, 33 000 tonnes de minerais ont été chargées sur un minéralier à destination du Japon. Ce stock issu de l'exploitation Ballande était immobilisé sur le bord de mer depuis avril 2024",
+  "pageDate": "2025-09-17",
+  "remark": "The page does not call it the first ship after the blockade. The ore was mined before the blockade: it is no sign of new output. The site is run by the société des Mines de Nakety, a subsidiary of the Ballande group."
+ },
+ {
+  "q": "NCL-32",
+  "answer": "the page does not say"
+ },
+ {
+  "q": "NCL-33",
+  "answer": "The company is the Nickel Mining Company (NMC), held at 51% by SMSP. It works four sites: Ouaco and Poya on the west coast, Nakéty and Kouaoua on the east coast. Their ore feeds the metallurgical plant at Gwangyang, in South Korea, which gets all its ore from NMC.",
+  "quote": "sur les quatre sites miniers qu’elle exploite (Ouaco et Poya sur la côte Ouest et Nakéty et Kouaoua sur la côte Est), afin d’alimenter en minerai l’usine métallurgique offshore, située à Gwangyang, en Corée du Sud.",
+  "pageDate": "2025-12-03",
+  "remark": "Nothing more is said on Ouaco itself. NMC also bought ore from other miners and sent it to the same plant. At that date work had resumed at Nakéty in early October 2025 and was still very difficult at Kouaoua. Page updated on 3 February 2026."
+ },
+ {
+  "q": "NCL-34",
+  "answer": "The company (NMC) did not exceed 2.7 million tonnes of ore in 2025, 70% of what it is able to extract. The figure is for the whole company, which works four sites (Ouaco, Poya, Nakéty and Kouaoua); the page does not split it by site and gives none for Ouaco.",
+  "value": 2.7,
+  "unit": "millions de tonnes de minerai",
+  "year": 2025,
+  "of": "la production de la NMC (whole company)",
+  "quote": "elle n’a pas dépassé 2,7 millions de tonnes de minerai en 2025, soit 70 % de ce que la société est capable d’extraire.",
+  "pageDate": "2025-12-03",
+  "remark": "An upper limit (\"n’a pas dépassé\"), written on 3 December 2025, before the year was over. The page does not say if the tonnes are wet or dry. To make up for the shortfall NMC also bought ore from other miners; the page prints no tonnage for it."
+ },
+ {
+  "q": "NCL-35",
+  "answer": "Work has resumed at Kouaoua: the release gives \"resumed activity at the Kouaoua site\" as one of the reasons for the rise of SLN's ore production in the third quarter of 2026. It does not print the day of the restart. Release of 29 October 2026.",
+  "quote": "SLN’s mining production stood at 944 kwmt in Q3 2026, up 17% year-on-year, notably driven by the opening of a new mine in Houaïlou and resumed activity at the Kouaoua site.",
+  "pageDate": "2026-10-29",
+  "remark": "The 944 kwmt are the output of all SLN mines, not of Kouaoua. Other sites on the East Coast are still closed."
+ },
+ {
+  "q": "NCL-36",
+  "answer": "The mining centre was blocked from 30 March 2026, and work was to resume step by step from Monday 1 June 2026, as SLN announced on 28 May. The cause: a conflict with some residents over the building of bridges for a track that will carry the ore to the sea, needed since fires destroyed the La Serpentine conveyor. The 120 employees had been put on leave.",
+  "quote": "Bloqué depuis le 30 mars en raison d’un conflit autour d’un chantier, le centre minier de Kouaoua va reprendre progressivement son activité à compter de lundi 1er juin, annonce la SLN ce jeudi 28 mai.",
+  "pageDate": "2026-05-28",
+  "remark": "The restart was announced, not yet seen, on the day of the article. Page updated on 2 June 2026."
+ },
+ {
+  "q": "NCL-37",
+  "answer": "The conveyor (the \"serpentine\", 11 km) has been out of service for more than two years, badly damaged and burnt along almost its whole length, and the ore could no longer be taken out. SLN replaces it by trucks on a dedicated track along the Kouaoua river, with four river crossings; their delivery is planned for September 2026 and haulage is to resume as soon as they are available. Cost: 600 million CFP francs.",
+  "quote": "Afin de garantir la poursuite de l'activité du centre minier, la SLN a retenu la solution de roulage du minerai entre la mine et le bord de mer via une piste dédiée longeant la rivière Kouaoua.",
+  "pageDate": "2026-06-12",
+  "remark": "September 2026 is a forecast. The release is dated Friday 12 June in its text, while its file name says 17 June 2026."
+ },
+ {
+  "q": "NCL-38",
+  "answer": "The mine lies in the south of the North Province, in the commune of Kouaoua, about 175 km from Nouméa and 10 km from the east coast of Grande Terre. Ships are loaded on that coast, at installations at the head of a sheltered bay: a bucket wheel takes the ore from the stockpile and loads it on the ore carrier for the Doniambo plant.",
+  "quote": "se trouve au sud de la province Nord, à environ 175 km de Nouméa et à 10 km de la côte Est de la Grande Terre où se situent, au fond d’une baie abritée, les installations de chargement en mer.",
+  "pageDate": "2024-08-06",
+  "remark": "The page was last changed in August 2024 and still describes the 11 km conveyor as in use. The Kiel mine, run from Kouaoua, lies in the commune of Houaïlou."
+ },
+ {
+  "q": "NCL-39",
+  "answer": "For 2024: solid bulk 2.5 Mt (down 22.8%), of which ore carried from the mines to the processing plants 2.2 Mt (down 26.1%); liquid bulk such as imported fuels, nearly 440,000 tonnes (down 2%); containers 61,950 TEU (down 5.6%), of which imports 38,344 (down 14.7%) and transhipment 5,057 (up 5.7%); exports of general cargo 204,613 tonnes (down 0.8%), among them ferronickel, 4,367 TEU (down 9.3%); imports of new vehicles 5,375 units (down 32.6%). All cargo together: 3.6 Mt (down 18.9%). Nickel ore exported straight from wharves near the mines, 4.4 Mt (down 37%), is not counted in the port's figures.",
+  "value": "solid bulk 2,5 Mt (of which ore 2,2 Mt); liquid bulk near 440 000 tonnes; containers 61 950 EVP; general cargo exports 204 613 tonnes (ferronickel 4 367 EVP); new vehicles 5 375 units",
+  "unit": "Mt; tonnes; EVP (TEU); units",
+  "year": 2024,
+  "of": "traffic of the port autonome de Nouméa by cargo, full year 2024",
+  "quote": "les vracs solides — essentiellement des matières sèches transportées en grande quantité comme le minerai — enregistrent une baisse de 22,8 %, à 2,5 Mt. / Les vracs liquides — comme les carburants importés / sorties de ferronickel, en recul de 9,3 %, à 4 367 EVP",
+  "pageDate": "2026-04-14",
+  "remark": "Only some cargoes are given as loaded (general cargo, ferronickel) or unloaded (fuels, vehicles, container imports). The two container parts printed (38,344 and 5,057) do not add up to 61,950. A low year because of the riots of 2024. A picture on the page, \"Les principaux trafics de 2022 à 2024\", was not read."
+ },
+ {
+  "q": "NCL-40",
+  "answer": "3.6 million tonnes in 2024, all cargo of the port autonome de Nouméa, down 18.9% (after a rise of 11.7% in 2023). Within it: solid bulk 2.5 Mt, of which ore carried from the mines to the processing plants 2.2 Mt; imports of liquid bulk nearly 440,000 tonnes; containers 61,950 TEU, of which imports 38,344 and transhipment 5,057; general exports 204,613 tonnes; 5,375 new vehicles. Cruises: 61 calls and 185,284 passengers.",
+  "value": 3.6,
+  "unit": "millions de tonnes (Mt)",
+  "year": 2024,
+  "of": "trafic du port autonome de Nouméa, all cargo, full year 2024",
+  "quote": "En 2024, les émeutes ont nettement freiné l’activité du port autonome de Nouméa, dont le trafic a chuté de 18,9%, pour atteindre 3,6 millions de tonnes (Mt).",
+  "pageDate": "2026-04-11",
+  "remark": "Does not count the 4.4 Mt of nickel ore exported from wharves near the mines. A low year because of the riots of 2024. The two container parts printed do not add up to 61,950. The figures are reported from a study by the site Ports et corridors. Page updated on 3 June 2026."
+ },
+ {
+  "q": "NCL-41",
+  "answer": "Ferronickel is counted in twenty-foot containers (EVP), within the general exports of the port: 4,367 EVP in 2024, down 9.3%. The page gives no tonnage for it.",
+  "value": 4367,
+  "unit": "EVP (TEU)",
+  "year": 2024,
+  "of": "sorties de ferronickel, full year 2024",
+  "quote": "« Elles perdent 0,8% à 204 613 tonnes. Cette diminution est liée aux sorties de ferronickel qui perdent 9,3% à 4367 EVP », relève l’étude.",
+  "pageDate": "2026-04-11",
+  "remark": "That it leaves in containers is read from the unit; no sentence says it outright. The 204,613 tonnes are all general exports, not ferronickel."
+ },
+ {
+  "q": "NCL-42",
+  "answer": "Not at the port of Nouméa: the ore that is exported straight from the mines leaves by wharves close to them, and this traffic is not counted in the port's figures. It came to 4.4 Mt in 2024, down 37% because of the unrest.",
+  "value": 4.4,
+  "unit": "Mt",
+  "year": 2024,
+  "of": "nickel ore exported straight from wharves near the mines, whole of New Caledonia",
+  "quote": "Ces produits sortent par des appontements à proximité des lieux de production. Ces trafics ne sont pas comptabilisés dans les chiffres globaux du port. En 2024, ils représentent 4,4 Mt.",
+  "pageDate": "2026-04-11",
+  "remark": "A figure for the whole territory; the wharves are not named. The page does not say if the tonnes are wet or dry."
+ }
+]

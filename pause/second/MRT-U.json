@@ -1,0 +1,95 @@
+[
+ {
+  "q": "MRT-U-1",
+  "answer": "The four mines are listed under 'Iron and steel, Iron ore, Mine, crude', one row each: (1) Guelb el Rhein Mine, Tiris Zemmour Region, 16,000,000C2, t; (2) Kedia d'Idjill Mine, location 'do.' (Tiris Zemmour Region), 16,000,000C2, t; (3) M'Haoudat Mine, location 'do.' (Tiris Zemmour Region), 16,000,000C2, t; (4) TO14 Mine, location 'do.' (Tiris Zemmour Region), 16,000,000C2, t. Company: the table names none, and so no owner and no share. The four company cells read 'do.' (ditto), and that chain goes up to the row 'Guelb el Rhein plant 1', whose company cell is blank. C2 means one capacity shared by the four mines. None of the four names carries the raised 1, so none is marked as inactive.",
+  "value": "16,000,000C2",
+  "unit": "t",
+  "year": 2024,
+  "of": "Iron ore, 'Mine, crude': one capacity shared by the Guelb el Rhein, Kedia d'Idjill, M'Haoudat and TO14 mines (mark C2)",
+  "quote": "Mine, crude | do. | Guelb el Rhein Mine | Tiris Zemmour Region | 16,000,000C2 | t / Do. | do. | Kedia d'Idjill Mine | do. | 16,000,000C2 | t / Do. | do. | M'Haoudat Mine | do. | 16,000,000C2 | t / Do. | do. | TO14 Mine | do. | 16,000,000C2 | t / Capacity shared with similarly numbered facilities",
+  "pageDate": "2026-08",
+  "remark": "16,000,000 t is one figure for the four mines together, not for each. It has no e, so it is not marked as estimated. The company cell at the top of the dittos is blank; the last company printed higher up is Mauritanian Copper Mines S.A.R.L. (MCM), for the Guelb Moghrein Mine, but the text of the chapter says that Société Nationale Industrielle et Minière S.A. (SNIM) operated these four mines, without giving SNIM's owners. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook). The text gives another capacity for SNIM: expected to increase to 18 Mt from 12 Mt a year."
+ },
+ {
+  "q": "MRT-U-2",
+  "answer": "The four plants are listed under 'Iron and steel, Iron ore, Mine, concentrates', one row each: (1) Guelb el Rhein plant 1, Tiris Zemmour Region, 5,000,000e, t, company cell blank; (2) Guelb el Rhein plant 2, location 'do.' (Tiris Zemmour Region), 5,000,000e, t, company 'do.'; (3) Dakhlet Nouadhibou plant, Dakhlet Nouadhibou Region, 5,000,000e, t, company 'do.'; (4) TO14 Plant in Kedia, location Kedia, Tiris Zemmour Region, 2,000,000e, t, company 'do.'. So the table gives no company, no owner and no share for any of them: the first cell is blank and the others only repeat it. The e means estimated. There is no C mark, so each capacity is that plant's own. None is marked as inactive.",
+  "value": [
+   "5,000,000e",
+   "5,000,000e",
+   "5,000,000e",
+   "2,000,000e"
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "Iron ore, 'Mine, concentrates', in this order: Guelb el Rhein plant 1, Guelb el Rhein plant 2, Dakhlet Nouadhibou plant, TO14 Plant in Kedia",
+  "quote": "Do. | Guelb el Rhein plant 1 | Tiris Zemmour Region | 5,000,000e | t / Do. | do. | Guelb el Rhein plant 2 | do. | 5,000,000e | t / Do. | do. | Dakhlet Nouadhibou plant | Dakhlet Nouadhibou Region | 5,000,000e | t / Do. | do. | TO14 Plant in Kedia | Kedia, Tiris Zemmour Region | 2,000,000e | t",
+  "pageDate": "2026-08",
+  "remark": "All four capacities are estimates (e). The 1 and the 2 after 'Guelb el Rhein plant' are printed at full size: they are plant numbers, not the raised 1 for inactive. The text of the chapter says that SNIM operated 'plants in Tiris Zemmour and Dakhlet Nouadhibou regions', without naming them. Two other rows are called 'Plant at Dakhlet Nouadhibou' (raw steel, 10,000e t, and quartz, 100,000C4 t): they are not this plant. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "MRT-U-3",
+  "answer": "Guelb Moghrein Mine has three rows, all with Mauritanian Copper Mines S.A.R.L. (MCM) (First Quantum Minerals Ltd., 100%), at Akjoujt, Inchiri Region: (1) Copper, mine, Cu content: 30,000, no mark, t; (2) Gold, mine, Au content: 1.5e, t (company, facility and location cells read 'do.'); (3) Iron and steel, Iron ore, Mine, concentrates: 645,000e, t. The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": [
+   "30,000",
+   "1.5e",
+   "645,000e"
+  ],
+  "unit": "t",
+  "year": 2024,
+  "of": "in this order: Copper, mine, Cu content; Gold, mine, Au content; Iron ore, 'Mine, concentrates'",
+  "quote": "Copper, mine, Cu content | Mauritanian Copper Mines S.A.R.L. (MCM) (First Quantum Minerals Ltd., 100%) | Guelb Moghrein Mine | Akjoujt, Inchiri Region | 30,000 | t / Gold, mine, Au content | do. | do. | do. | 1.5e | t / Mine, concentrates | Mauritanian Copper Mines S.A.R.L. (MCM) (First Quantum Minerals Ltd., 100%) | Guelb Moghrein Mine | Akjoujt, Inchiri Region | 645,000e | t",
+  "pageDate": "2026-08",
+  "remark": "The gold and iron ore capacities are estimates (e), the copper one is not marked. Copper counts Cu content, gold Au content, and the iron ore row counts concentrates. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "MRT-U-4",
+  "answer": "One row, under gold ('Do.' below 'Gold, mine, Au content'): company Tasiast Mauritanie Ltd. S.A. (Kinross Gold Corp., 100%); facility Tasiast gold mine; location Dakhlet Nouadhibou Region; capacity 15e (estimated); unit t. The name carries no raised 1, so the mine is not marked as inactive.",
+  "value": "15e",
+  "unit": "t",
+  "year": 2024,
+  "of": "Gold, mine, Au content",
+  "quote": "Do. | Tasiast Mauritanie Ltd. S.A. (Kinross Gold Corp., 100%) | Tasiast gold mine | Dakhlet Nouadhibou Region | 15e | t",
+  "pageDate": "2026-08",
+  "remark": "Estimated (e). The text of the same chapter gives 19,358 kg of gold produced at Tasiast in 2024, which is more than this capacity. The table heads the column 'Capacity' and prints 't': it does not say 'per year' and gives no year of its own (2024 is the year of the yearbook)."
+ },
+ {
+  "q": "MRT-U-5",
+  "answer": "2024 column (the last of the table): 'Iron ore, mine' 14,307,000 (metric tons, gross weight); 'Iron ore, mine, Fe content' 8,940,000 (metric tons of iron content); 'Copper, mine, concentrates, Cu content' 17,792 (metric tons of copper content); 'Gold, mine, Au content (kilograms)' 21,950 (kilograms of gold content). None of the four carries the e, and the note says 'All data are reported unless otherwise noted', so they are reported, not estimated.",
+  "value": [
+   "14,307,000",
+   "8,940,000",
+   "17,792",
+   "21,950"
+  ],
+  "unit": [
+   "metric tons, gross weight",
+   "metric tons",
+   "metric tons",
+   "kilograms"
+  ],
+  "year": 2024,
+  "of": "in this order: Iron ore, mine; Iron ore, mine, Fe content; Copper, mine, concentrates, Cu content; Gold, mine, Au content (kilograms)",
+  "quote": "Iron ore, mine 12,515,000 13,148,000 13,400,700 14,100,000 14,307,000 / Iron ore, mine, Fe content 7,822,000 8,220,000 8,380,000 8,790,000 8,940,000 / Copper, mine, concentrates, Cu content 28,491 18,845 13,313 13,014 17,792 / Gold, mine, Au content (kilograms) 19,725 8,104 19,317 21,774 21,950 / All data are reported unless otherwise noted",
+  "pageDate": "2026-08",
+  "remark": "Totals for the country, not for one mine. The quoted rows give 2020, 2021, 2022, 2023 and 2024 in that order. The two iron ore lines count the same ore, by gross weight and by iron content: they are not to be added. The table includes data available through August 14, 2025."
+ },
+ {
+  "q": "MRT-U-6",
+  "answer": "SNIM: the text says that it operated the Guelb el Rhein, Kedia d'Idjill, M'Haoudat and TO14 mines, and plants in Tiris Zemmour and Dakhlet Nouadhibou regions (no year in the sentence; the chapter is on 2024). It gives no output for SNIM, only the country's iron ore production, 14.3 million metric tons (gross weight) in 2024, similar to 2023. Plans of SNIM: in early 2024 it signed a contract with TAKRAF Group of Germany to develop the F'Derick iron ore project (a crushing, screening and material handling system with a train loading station), and its annual production capacity is expected to increase to 18 Mt from 12 Mt through that project, with no date given. Guelb Moghrein (Mauritanian Copper Mines SARL, a wholly owned subsidiary of First Quantum Minerals Ltd. of Canada) produced copper, gold and iron ore concentrate: in 2024 copper production increased by 37% to 17,792 metric tons, owing to better ore grades from stockpiles and a mining area called Cutback 4, and gold production increased by 19% to 979 kg; no figure is given for its iron ore concentrate, and no plan. Tasiast: gold production in 2024 was 19,358 kg, similar to 2023; no plan is given.",
+  "value": [
+   "17,792",
+   "979",
+   "19,358"
+  ],
+  "unit": [
+   "metric tons",
+   "kg",
+   "kg"
+  ],
+  "year": 2024,
+  "of": "in this order: Guelb Moghrein Mine copper production; gold production at Guelb Moghrein; Tasiast production of gold",
+  "quote": "Société Nationale Industrielle et Minière S.A. [National Industrial and Mining Company S.A.] (SNIM) operated the Guelb el Rhein Mine, the Kedia d’Idjill Mine, the M’Haoudat Mine, the TO14 Mine in Tiris Zemmour region and plants in Tiris Zemmour and Dakhlet Nouadhibou regions / Mauritania’s iron ore (gross weight) production remained similar to that of 2023 at 14.3 million metric tons (Mt) / In early 2024, SNIM signed a contract with TAKRAF Group of Germany to develop the F’Derick iron ore project / The agreement will include a complete iron ore crushing, screening, and material handling system [cut here; read the rest on the page]",
+  "pageDate": "2026-08",
+  "remark": "14.3 million metric tons is the country's iron ore: the text does not give it as SNIM's output. 18 Mt is an expected capacity, not an output, and its base of 12 Mt differs from the Facilities table, where the four mines share 16,000,000 t. The sentence on gold at Guelb Moghrein has no year of its own: its paragraph is about 2024. 17,792 metric tons is the same figure as the country's copper in the Production table."
+ }
+]

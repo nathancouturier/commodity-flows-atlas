@@ -1,0 +1,212 @@
+[
+ {
+  "q": "NCL-1",
+  "url": "https://www.eramet.com/wp-content/uploads/2026/07/2026-07-29-Eramet-2026-Interim-financial-report-EN.pdf",
+  "question": "Doniambo: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "NCL-2",
+  "url": "https://www.lnc.nc/article/nickel-la-sln-vise-un-retour-a-la-rentabilite-d-ici-2029-2030",
+  "question": "Doniambo: which capacity does the page give (each figure with its unit, what it counts and which part of the site it covers), for which year or date, and is it installed, designed, planned or estimated?"
+ },
+ {
+  "q": "NCL-3",
+  "url": "https://www.eramet.com/wp-content/uploads/2026/04/2026-Eramet-URD-2025-EN.pdf",
+  "question": "Doniambo: which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "NCL-4",
+  "url": "https://sln.eramet.com/sln/nous-connaitre/lusine-pyrometallurgique-de-doniambo/",
+  "question": "Doniambo: when did it start, according to this page?"
+ },
+ {
+  "q": "NCL-5",
+  "url": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+  "question": "Doniambo: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-6",
+  "url": "https://www.lnc.nc/article/rachat-de-la-sln-les-syndicats-veulent-des-garanties-avant-signature",
+  "question": "Doniambo: what does the page say about the sale of the company: to whom, and has anything been signed?"
+ },
+ {
+  "q": "NCL-7",
+  "url": "https://www.geonames.org/search.html?q=Doniambo&country=NC",
+  "question": "Doniambo: which coordinates or which place does the page give for it, and for what exactly?"
+ },
+ {
+  "q": "NCL-8",
+  "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "question": "Doniambo: what does the page say about which plants made ferronickel in 2025 and in 2024, and what became of the Koniambo plant?"
+ },
+ {
+  "q": "NCL-9",
+  "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "question": "Koniambo (Vavouto): when did it start, according to this page?"
+ },
+ {
+  "q": "NCL-10",
+  "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "question": "Goro (Prony Resources): which production does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "NCL-11",
+  "url": "https://www.ieom.fr/IMG/pdf/rapport_annuel_nc_2025_-_bd2.pdf",
+  "question": "Nouméa: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-12",
+  "url": "https://sln.eramet.com/sln/nous-connaitre/nepoui-une-laverie-permet-de-faire-durer-la-mine/",
+  "question": "Doniambo: what does the page say about where the ore of Népoui goes, and how?"
+ },
+ {
+  "q": "NCL-13",
+  "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+  "question": "Koniambo (Vavouto): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "NCL-14",
+  "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-rachat-des-parts-de-glencore-activite-miniere-processus-de-reprise-la-smsp-fait-le-point-sur-kns",
+  "question": "Koniambo (Vavouto): what does the page say about what will start again first, and when?"
+ },
+ {
+  "q": "NCL-15",
+  "url": "https://www.kitco.com/news/off-the-wire/2026-12-16/new-caledonias-koniambo-nickel-has-four-bidders-replace-glencore-owner",
+  "question": "Koniambo (Vavouto): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-16",
+  "url": "https://outremers360.com/bassin-pacifique-appli/nouvelle-caledonie-du-minerai-du-koniambo-dans-les-fours-de-doniambo",
+  "question": "Koniambo (Vavouto): what does the page say about the ore mined before the stop: where it goes, since when, how much is left?"
+ },
+ {
+  "q": "NCL-17",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/usine-du-nord-comment-kns-prepare-son-redemarrage-apres-l-annonce-du-rachat-par-la-smsp-1766372.html",
+  "question": "Koniambo (Vavouto): what does the page say about the restart of the furnaces?"
+ },
+ {
+  "q": "NCL-18",
+  "url": "https://www.lnc.nc/article/prony-resources-l-etat-accorde-un-nouveau-pret-face-a-la-hausse-du-prix-du-soufre",
+  "question": "Goro (Prony Resources): who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "NCL-19",
+  "url": "https://en.wikipedia.org/wiki/Goro_mine",
+  "question": "Goro (Prony Resources): when did it start, according to this page?"
+ },
+ {
+  "q": "NCL-20",
+  "url": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+  "question": "Goro (Prony Resources): what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-21",
+  "url": "https://lnc.nc/article/usine-du-sud-un-accord-a-ete-signe-avec-nbm",
+  "question": "Goro (Prony Resources): what does the page say about the sale of the plant: to whom, what has been agreed, what remains to be settled?"
+ },
+ {
+  "q": "NCL-22",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "question": "Tiébaghi: when did it start, according to this page?"
+ },
+ {
+  "q": "NCL-23",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "question": "Tiébaghi: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-24",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/la-sln-va-fermer-la-laverie-de-tiebaghi-a-koumac-a-la-fin-de-l-annee-1739147.html",
+  "question": "Tiébaghi: what does the page say about the ore washing plant: when it opened, when and why it stops, and what happens to the ore?"
+ },
+ {
+  "q": "NCL-25",
+  "url": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "question": "Tiébaghi: what does the page say about how ships are loaded?"
+ },
+ {
+  "q": "NCL-26",
+  "url": "https://sln.eramet.com/sln/nous-connaitre/tiebaghi-une-gestion-durable-moderne/",
+  "question": "Tiébaghi: what does the page say about where the mine lies?"
+ },
+ {
+  "q": "NCL-27",
+  "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "question": "Nakéty: who owns it and who operates it according to this page, with which shares, and as of when?"
+ },
+ {
+  "q": "NCL-28",
+  "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "question": "Nakéty: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-29",
+  "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "question": "Nakéty: what does the page say about the blockade of the mines: from when, for how long?"
+ },
+ {
+  "q": "NCL-30",
+  "url": "https://www.dnc.nc/dossier-a-nakety-la-jeunesse-veut-reprendre-la-main-sur-la-mine/",
+  "question": "Nakéty: what does the page say about what is done with the ore?"
+ },
+ {
+  "q": "NCL-31",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/nickel-la-reouverture-des-exploitations-minieres-se-prepare-a-canala-1623488.html",
+  "question": "Nakéty: what does the page say about the first ship after the blockade: tonnage, destination, origin of the ore?"
+ },
+ {
+  "q": "NCL-32",
+  "url": "https://la1ere.franceinfo.fr/nouvellecaledonie/daniel-marini-prendra-la-presidence-de-la-nickel-mining-company-mi-avril-1689995.html",
+  "question": "Ouaco: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-33",
+  "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+  "question": "Ouaco: what does the page say about the mining centres of the company and where their ore goes?"
+ },
+ {
+  "q": "NCL-34",
+  "url": "https://www.lnc.nc/article/nouvelle-caledonie/mines/nickel/economie/sans-aide-la-societe-disparait-dans-dix-jours-les-salaries-de-la-nmc-se-mobilisent-pour-interpeller-l-etat",
+  "question": "Ouaco: what does the page say about the ore mined in 2025 by the company: how much, from which sites?"
+ },
+ {
+  "q": "NCL-35",
+  "url": "https://mfn.se/all/a/eramet/eramet-solid-operational-momentum-in-q3-and-progress-on-the-funding-plan-c3ea32b2",
+  "question": "Kouaoua: what does the page say about its state (running, stopped, reduced, restarted, under construction), and of which date does it speak?"
+ },
+ {
+  "q": "NCL-36",
+  "url": "https://www.lnc.nc/article/nickel-la-sln-annonce-une-reprise-de-l-activite-au-centre-minier-de-kouaoua",
+  "question": "Kouaoua: what does the page say about the stoppage of 2026: from when to when, and why?"
+ },
+ {
+  "q": "NCL-37",
+  "url": "https://sln.eramet.com/wp-content/uploads/sites/5/2026/06/20260617-Communique-de-presse-point-detape-Kouaoua.pdf",
+  "question": "Kouaoua: what does the page say about the conveyor to the coast and what replaces it?"
+ },
+ {
+  "q": "NCL-38",
+  "url": "https://sln.eramet.com/sln/nous-connaitre/kouaoua-porteur-davenir/",
+  "question": "Kouaoua: what does the page say about where the mine lies and where the ships are loaded?"
+ },
+ {
+  "q": "NCL-39",
+  "url": "https://www.lnc.nc/article/port-de-noumea-l-activite-en-net-recul-en-2024-plombee-par-les-emeutes",
+  "question": "Nouméa: which cargoes does the page name for it (loaded, unloaded), with figures and years where it gives them?"
+ },
+ {
+  "q": "NCL-40",
+  "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+  "question": "Nouméa: which throughput does the page give (each figure with its unit, what it counts and the period it covers)?"
+ },
+ {
+  "q": "NCL-41",
+  "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+  "question": "Nouméa: what does the page say about how ferronickel leaves and how much?"
+ },
+ {
+  "q": "NCL-42",
+  "url": "https://outremers360.com/bassin-pacifique-appli/serie-ports-en-outre-mer-5-6-en-nouvelle-caledonie-une-annee-2024-en-berne-due-principalement-aux-mouvements-sociaux",
+  "question": "Nouméa: what does the page say about where the nickel ore for export is loaded, and how much?"
+ }
+]

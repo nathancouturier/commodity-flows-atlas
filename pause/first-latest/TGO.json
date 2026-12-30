@@ -1,0 +1,597 @@
+{
+ "country": "TGO",
+ "sites": [
+  {
+   "id": "hahotoe-kpogame-phosphate-mines",
+   "name": "Hahotoé and Kpogamé phosphate mines (SNPT)",
+   "type": "mine",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "These open pits give Togo's phosphate rock, its first export product: 1.50 Mt mined in 2024 and, by the central bank's estimate, 1.62 Mt in 2025.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nouvelle des Phosphates du Togo (SNPT), 100% Government of Togo",
+     "year": 2024,
+     "quote": "Société Nouvelle des Phosphates du | Togo (SNPT) (Government of Togo, | 100%)",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Togo chapter"
+    },
+    {
+     "field": "capacity",
+     "value": 2,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight; one figure for the whole company, shared by the mines at Akoumapé and at Hahotoé (both rows carry the mark C1)",
+     "orig": "2,000,000C1 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Mines at Akoumape | 2,000,000C1 | Mines at Hahotoe | Hahotoe, Maritime | 2,000,000C1",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Togo chapter"
+    },
+    {
+     "field": "capacity",
+     "value": 3.4,
+     "unit": "Mt/y",
+     "of": "phosphate rock, gross weight; the treatment plant at Kpémé on the coast, which receives the ore of the pits, not the pits themselves",
+     "orig": "3,400,000 t",
+     "year": 2024,
+     "planned": false,
+     "quote": "Plant at Kpeme | Kpeme, Plateaux Region | 3,400,000",
+     "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-togo.pdf",
+     "pageDate": "2026-08",
+     "publisher": "U.S. Geological Survey, Minerals Yearbook 2024, Togo chapter"
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.496,
+     "unit": "Mt/y",
+     "of": "phosphate (\"phosphates de calcium\"), tonnes as published; figure for the whole country, where SNPT is the only producer listed by EITI Togo",
+     "orig": "1 496 089 t",
+     "year": 2024,
+     "quote": "UMOA - PRODUCTIONS MINIÈRES | Togo | Phosphates de calcium | tonnes | 2024 | 1 496 089",
+     "url": "https://ns2.bceao.int/sites/default/files/2026-07/Rapport_Annuel_2025_BCEAO_vf.pdf",
+     "pageDate": "2026-07",
+     "publisher": "BCEAO, annual report 2025, table A13 \"UMOA - Productions minières\""
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.619,
+     "unit": "Mt/y",
+     "of": "phosphate (\"phosphates de calcium\"), tonnes as published; whole country; the bank marks the year 2025 as an estimate",
+     "orig": "1 618 518 t",
+     "year": 2025,
+     "quote": "UMOA - PRODUCTIONS MINIÈRES | Togo | Phosphates de calcium | tonnes | 2025 (*) | 1 618 518 | (*) : Estimations",
+     "url": "https://ns2.bceao.int/sites/default/files/2026-07/Rapport_Annuel_2025_BCEAO_vf.pdf",
+     "pageDate": "2026-07",
+     "publisher": "BCEAO, annual report 2025, table A13 \"UMOA - Productions minières\""
+    },
+    {
+     "field": "output",
+     "what": "production",
+     "value": 1.517,
+     "unit": "Mt/y",
+     "of": "phosphate, tonnes as published; SNPT, whole company (permits 97-068/PR and 97-069/PR)",
+     "orig": "1 517 448 t",
+     "year": 2023,
+     "quote": "SNPT | Phosphate Maritime | Tonne | 1 541 772 | 1 517 448",
+     "url": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+     "pageDate": "2025-12-30",
+     "publisher": "ITIE Togo (EITI Togo), report on 2023"
+    },
+    {
+     "field": "opened",
+     "value": 1959,
+     "of": "the Hahotoé pit",
+     "quote": "sur les sites de Hahotoé ouvert en 1959 et de Kpogamé ouvert en 1973",
+     "url": "https://revuegeographieouaga.com/wp-content/uploads/2023/06/03_RGO_179_VF_VF.pdf",
+     "pageDate": "2018-10",
+     "publisher": "Revue de Géographie de l'Université de Ouagadougou, no. 07, vol. 1"
+    },
+    {
+     "field": "opened",
+     "value": 1973,
+     "of": "the Kpogamé pit",
+     "quote": "sur les sites de Hahotoé ouvert en 1959 et de Kpogamé ouvert en 1973",
+     "url": "https://revuegeographieouaga.com/wp-content/uploads/2023/06/03_RGO_179_VF_VF.pdf",
+     "pageDate": "2018-10",
+     "publisher": "Revue de Géographie de l'Université de Ouagadougou, no. 07, vol. 1"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Le secteur extractif repose surtout sur le phosphate, le calcaire et le clinker, exploités notamment par la Société nouvelle des phosphates du Togo (SNPT) et Scan Togo.",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/eco-finance/une-croissance-soutenue-au-deuxieme-trimestre-selon-l-inseed",
+     "pageDate": "2026-11-18",
+     "publisher": "République Togolaise (government portal)"
+    },
+    {
+     "field": "position",
+     "lat": 6.367,
+     "lon": 1.4,
+     "of": "the village of Hahotoé, printed as 1°24'E and 6°22'N, about 50 km north-east of Lomé",
+     "quote": "Situé sur le plateau de Vogan-Attitogon à 1°24'E et 6°22'N, le village de Hahotoé se trouve dans la Préfecture de Vo",
+     "url": "https://www.memoireonline.com/09/13/7392/m_Impact-de-lexploitation-des-ressources-sur-lenvironnement-de-lUnion-Economique-et-Monetair7.html",
+     "pageDate": "2002",
+     "publisher": "Memoire Online (thesis on the phosphate of Hahotoé, Université de Lomé, 2002)"
+    },
+    {
+     "field": "position",
+     "lat": 6.38441,
+     "lon": 1.43475,
+     "of": "the Hahotoé deposit",
+     "quote": "Mine detail: Hahotoe Deposit | Lat / long: | 6.38441, 1.43475",
+     "url": "https://mineralresourcemap.com/detail/60000672",
+     "pageDate": "read 2026-12",
+     "publisher": "mineralresourcemap.com (deposit record citing British Sulphur Corp., 1980)"
+    },
+    {
+     "field": "other",
+     "value": "The ore goes to the coast at Kpémé on a private railway of 37 km that SNPT uses for it.",
+     "quote": "la ligne privée entre Ahatoé et le terminal maritime spécialisé de Kpémé (37 km). Cette ligne est utilisée pour acheminer les phosphates par la SNPT.",
+     "url": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+     "pageDate": "2025-12-30",
+     "publisher": "ITIE Togo (EITI Togo), report on 2023"
+    },
+    {
+     "field": "other",
+     "value": "The soft layer mined since the 1960s is running out; work has begun on a carbonate layer of about 2 billion tonnes, unused until now.",
+     "quote": "Le démarrage des travaux d'exploitation des phosphates carbonatés ... Mais cette couche est aujourd'hui en voie d'épuisement. ... une réserve estimée à environ 2 milliards de tonnes brutes, restée jusqu'ici inexploitée",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/eco-finance/nouvelle-ere-pour-le-phosphate",
+     "pageDate": "2026-09-14",
+     "publisher": "République Togolaise (government portal)"
+    },
+    {
+     "field": "other",
+     "value": "India took 40.6% of the exports of Togo in the second quarter of 2026, mostly phosphate.",
+     "quote": "l'Inde s'impose comme le principal client du Togo, absorbant 40,6 % des ventes du trimestre. Il s'agit essentiellement de phosphates.",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/eco-finance/la-chine-domine-a-l-import-et-l-inde-a-l-export",
+     "pageDate": "2026-09-05",
+     "publisher": "République Togolaise (government portal)"
+    }
+   ],
+   "conflicts": [
+    "Opening year: 1959 for Hahotoé and 1973 for Kpogamé (Revue de Géographie de l'Université de Ouagadougou, October 2018); mined since 1961 (République Togolaise, 2026-09-14, and mineralresourcemap.com record 60000672); in operation since 1962 (https://larhyss.net/ojs/index.php/larhyss/article/download/252/239).",
+    "Capacity: 2.0 Mt/y for the mines and 3.4 Mt/y for the Kpémé plant (USGS, August 2026, for 2024); up to 3.5 Mt/y of saleable product in normal conditions (Revue de Géographie, October 2018); 3.5 Mt/y of concentrate if the plant's five lines all ran (World Bank, September 2010); 4.8 Mt/y for the Kpémé unit (IFDC, fertilizer statistics of Togo, 2024 edition, https://hub.ifdc.org/bitstreams/25e2e550-ef76-48a9-b6b3-3dc08e778353/download).",
+    "Output of 2024: 1,496,089 t (BCEAO, July 2026, which repeats the same figure as the sales of 2024) against 1,600,000 t, estimated (USGS, August 2026). Output of 2023: 1,517,478 t (BCEAO) and 1,517,448 t (EITI Togo, December 2025) against 1,600,000 t (USGS)."
+   ]
+  },
+  {
+   "id": "kpeme-phosphate-wharf",
+   "name": "Kpémé phosphate wharf",
+   "type": "port",
+   "commodities": [
+    "phosphate"
+   ],
+   "why": "The open-sea pier, about 35 km from Lomé, where SNPT loads its phosphate onto ships; Togo exported 1.29 Mt in 2024 by the customs count and 1.57 Mt by the count of the exporters.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Nouvelle des Phosphates du Togo (SNPT)",
+     "year": 2022,
+     "quote": "Le port de la Société Nouvelle des Phosphates du Togo (SNPT) est dédié au chargement du phosphate.",
+     "url": "https://iho.int/uploads/user/Inter-Regional%20Coordination/RHC/EAtHC/EAtHC17/EAtHC17_2022_06.16A_Rev1_FR_TOGO_DV%2025092022.pdf",
+     "pageDate": "2022-09",
+     "publisher": "National hydrographic report of Togo to the EAtHC17 conference (International Hydrographic Organization)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "phosphate"
+     ],
+     "quote": "Le port de la Société Nouvelle des Phosphates du Togo (SNPT) est dédié au chargement du phosphate. | C’est un port ouvert à la mer par un warf.",
+     "url": "https://iho.int/uploads/user/Inter-Regional%20Coordination/RHC/EAtHC/EAtHC17/EAtHC17_2022_06.16A_Rev1_FR_TOGO_DV%2025092022.pdf",
+     "pageDate": "2022-09",
+     "publisher": "National hydrographic report of Togo to the EAtHC17 conference (International Hydrographic Organization)"
+    },
+    {
+     "field": "cargo",
+     "value": [
+      "phosphate"
+     ],
+     "quote": "The second busiest port in Togo is Kpeme, around 23 miles northeast of Lome. It handles shipments of phosphates and breakbulk.",
+     "url": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+     "pageDate": "2026-09-08",
+     "publisher": "Marine Insight (first published 2022-07-12, modified 2026-09-08)"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.293,
+     "unit": "Mt/y",
+     "of": "all phosphate exports of Togo by the customs count, tonnes as published; no page gives the throughput measured at the wharf itself",
+     "orig": "1 293 152 t",
+     "year": 2024,
+     "quote": "PHOSPHATE | 2020 | 2021 | 2022 | 2023 | 2024 | Volume (tonnes) | 1 332 101 | 1 745 938 | 1 643 790 | 1 670 487 | 1 293 152 | -22,6",
+     "url": "https://www.bceao.int/sites/default/files/2026-09/Balance%20des%20Paiements%20et%20Position%20Ext%C3%A9rieure%20Globale%202024%20-%20Togo.pdf",
+     "pageDate": "2026-09",
+     "publisher": "BCEAO, balance of payments of Togo 2024"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.566,
+     "unit": "Mt/y",
+     "of": "all phosphate exports of Togo by the count of the exporters, tonnes as published; no page gives the throughput measured at the wharf itself",
+     "orig": "1 566 134 t",
+     "year": 2024,
+     "quote": "Phosphates | 1 566 134 | 1 293 152 | 272 982",
+     "url": "https://www.bceao.int/sites/default/files/2026-09/Balance%20des%20Paiements%20et%20Position%20Ext%C3%A9rieure%20Globale%202024%20-%20Togo.pdf",
+     "pageDate": "2026-09",
+     "publisher": "BCEAO, balance of payments of Togo 2024"
+    },
+    {
+     "field": "output",
+     "what": "exports",
+     "value": 1.67,
+     "unit": "Mt/y",
+     "of": "all phosphate exports of Togo, tonnes as published",
+     "orig": "1 670 488 t",
+     "year": 2023,
+     "quote": "Phosphate | Tonne | 1 782 665 | 1 670 488",
+     "url": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+     "pageDate": "2025-12-30",
+     "publisher": "ITIE Togo (EITI Togo), report on 2023"
+    },
+    {
+     "field": "opened",
+     "value": 1961,
+     "quote": "Operational since 1961, this 1,000 m-long steel wharf is an important installation for phosphate mining company SNPT",
+     "url": "https://www.vinci.com/en/newsroom/news/rehabilitation-wharf-kpeme",
+     "pageDate": "2017-12-28",
+     "publisher": "VINCI"
+    },
+    {
+     "field": "position",
+     "lat": 6.202,
+     "lon": 1.5145,
+     "of": "the port (point of a port directory)",
+     "quote": "KPEME (UN/Locode: TGKPE), Togo is a seaport located at approximately 6.20200° N, 1.51450° E.",
+     "url": "https://magicport.ai/ports/togo/kpeme-port-tgkpe",
+     "pageDate": "read 2026-12",
+     "publisher": "MagicPort"
+    },
+    {
+     "field": "other",
+     "value": "Steel wharf 1,000 m long, from which the ore is loaded onto bulk carriers.",
+     "quote": "this 1,000 m-long steel wharf is an important installation for phosphate mining company SNPT (Société Nouvelle des Phosphates du Togo), which uses it to load the ore onto bulk carriers",
+     "url": "https://www.vinci.com/en/newsroom/news/rehabilitation-wharf-kpeme",
+     "pageDate": "2017-12-28",
+     "publisher": "VINCI"
+    },
+    {
+     "field": "other",
+     "value": "The loading pier takes ships of up to 225 m in length and 33 m in beam, with a draught of 11.9 m.",
+     "quote": "The loading pier can accommodate carriers with a maximum LOA of 225 m, 33 m beam and an 11.9 m draught.",
+     "url": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+     "pageDate": "2026-09-08",
+     "publisher": "Marine Insight (first published 2022-07-12, modified 2026-09-08)"
+    },
+    {
+     "field": "other",
+     "value": "Largest ship handled, by the same page: the Atlantic Sovereign, 68,642 dwt, draught 12.7 m; about 2 Mt of cargo a year, no year given.",
+     "quote": "The largest vessel handled here was the Atlantic Sovereign, measuring 68,642 DWT with a draught of 12.7 m. Approximately 2,000,000 tonnes of cargo pass through the port annually.",
+     "url": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+     "pageDate": "2026-09-08",
+     "publisher": "Marine Insight (first published 2022-07-12, modified 2026-09-08)"
+    },
+    {
+     "field": "other",
+     "value": "No breakwater protects it: loading stops in bad weather (statement of 2010).",
+     "quote": "the dock is not protected by a | seawall, loading operations must be suspended during inclement weather",
+     "url": "https://webfs.oecd.org/aidfortrade/Partners/DTIS/Togo_2010_AfT_DTIS.pdf",
+     "pageDate": "2010-09",
+     "publisher": "World Bank, Diagnostic Trade Integration Study of Togo"
+    },
+    {
+     "field": "other",
+     "value": "Works announced in January 2013: four new mooring piles 1.2 km from the coast and a new loading arm.",
+     "quote": "the project involves creating 4 new dolphins (mooring piles), 1.2 km from the coast, replacing a phosphates loading arm",
+     "url": "https://www.vinci.com/en/newsroom/news/rehabilitation-offshore-wharf",
+     "pageDate": "2013-01-21",
+     "publisher": "VINCI"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Togo has two major ports- the Port of Lome and the port of Kpeme. These facilities operate at their optimum capacity to drive the country’s economy.",
+     "url": "https://www.marineinsight.com/know-more/major-ports-of-togo/",
+     "pageDate": "2026-09-08",
+     "publisher": "Marine Insight (first published 2022-07-12, modified 2026-09-08)",
+     "of": "weak evidence: a general article of 2022, modified on 2026-09-08; no dated news of 2025 or 2026 found that names the wharf at work"
+    },
+    {
+     "field": "other",
+     "value": "Phosphate was the first export of Togo in the second quarter of 2026: 46.7 billion CFA francs, 15.8% of all exports (the page does not name the wharf).",
+     "quote": "Le phosphate reste le premier produit d’exportation du pays, avec 46,7 milliards de FCFA de recettes, soit 15,8 % des expéditions du trimestre.",
+     "url": "https://beninwebtv.bj/les-exportations-togolaises-en-hausse-de-295-au-2e-trimestre-portees-par-les-phosphates/",
+     "pageDate": "2026-09-02",
+     "publisher": "Bénin Web TV, on figures of INSEED"
+    }
+   ],
+   "conflicts": [
+    "Exports of 2024: 1,293,152 t in the customs data against 1,566,134 t declared by the exporters, a gap of 272,982 t shown by the same document (BCEAO, balance of payments of Togo 2024, September 2026). Exports of 2023: 1,670,488 t by customs (EITI Togo, December 2025) against sales of 1,451,792 t (BCEAO annual report 2025).",
+    "Length: a wharf of 1,000 m (VINCI, 2017-12-28) against a steel bridge of 1,250 m with the conveyor belts (Marine Insight, modified 2026-09-08).",
+    "Draught: 11.9 m for the loading pier, although a ship drawing 12.7 m is said to have called (Marine Insight, modified 2026-09-08), against a maximum of about 11.08 m (MagicPort, read 2026-12).",
+    "Position: the MarineLink directory prints 6.202, 1.5145 at the top of its page and 6.2833, 1.3667 in the text (https://ports.marinelink.com/ports/port/kpeme, read 2026-12); MagicPort gives the first point."
+   ]
+  },
+  {
+   "id": "nayega-manganese-mine",
+   "name": "Nayéga manganese mine",
+   "type": "mine",
+   "commodities": [
+    "manganese"
+   ],
+   "why": "A new mine in the north, at work since July 2025, that adds manganese ore to the exports of Togo; planned rate 96 kt a year, no yearly output found yet.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "Société Togolaise de Manganèse (STM), 100% State of Togo",
+     "year": 2025,
+     "quote": "Société Togolaise de Manganèse (STM), the State's 100% owned investment company has obtained a mining permit to commence the exploitation of Nayéga",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/8813871",
+     "pageDate": "2025-04-04",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "capacity",
+     "value": 96,
+     "unit": "kt/y",
+     "of": "saleable manganese ore, gross weight, whole mine; 8,000 t a month x 12; the rate to be reached after the first three months of work, which no later page confirms",
+     "orig": "8,000 tonnes per month",
+     "year": 2025,
+     "planned": true,
+     "quote": "processing ore at an initial rate of 4,000 tonnes per month of saleable manganese for the first 3 months and thereafter at nameplate capacity of 8,000 tonnes per month of saleable ore",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/9132949",
+     "pageDate": "2025-09-26",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "opened",
+     "value": 2025,
+     "quote": "Nayéga starting mining activities at the end of July 2025",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/9132949",
+     "pageDate": "2025-09-26",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-09",
+     "quote": "Together with the Company’s existing Nayéga royalty interest, the two royalty streams are currently estimated to generate approximately £50,000 per month",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/interim-results/9797682",
+     "pageDate": "2026-09-30",
+     "publisher": "Keras Resources plc, interim results to 30 June 2026 (Investegate)",
+     "of": "indirect: no page of 2026 found describes the mine at work, but the fee paid to Keras is due only on ore produced and sold"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2025-09",
+     "quote": "Nayéga starting mining activities at the end of July 2025",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/9132949",
+     "pageDate": "2025-09-26",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)",
+     "of": "direct statement of the partner company"
+    },
+    {
+     "field": "other",
+     "value": "First shipment: 2,700 t of ore in containers on 5 September 2025.",
+     "quote": "post the shipment of the initial 2,700 tonnes of ore in containers on 5 September 2025",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/9132949",
+     "pageDate": "2025-09-26",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "other",
+     "value": "The contractor CMTP was chosen to run the pit and the processing and to bring the ore to the port of Lomé (April 2025).",
+     "quote": "CMTP who will manage the mining and processing operations at Nayéga and manage the logistics of the upgraded manganese ore to Lomé port",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/8813871",
+     "pageDate": "2025-04-04",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "other",
+     "value": "The first 400,000 t are sold in advance to one buyer, Fujax Group Limited.",
+     "quote": "STM and Fujax have entered into a sale and purchase agreement for the first 400,000 tonnes (\"t\") of manganese ore produced at Nayéga.",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/corporate-update/8813871",
+     "pageDate": "2025-04-04",
+     "publisher": "Keras Resources plc, stock exchange announcement (Investegate)"
+    },
+    {
+     "field": "other",
+     "value": "Keras Resources, whose project went to the State under an agreement of May 2023, is paid 7.5% of the gross sales of the mine (1.5% for advice, 6% for brokerage), so its income shows that ore is being sold.",
+     "quote": "advisory fees of 1.5% of gross revenue for three years and brokerage fees of 6.0% of gross revenue for the lesser of 3.5 years or 900,000 tonnes of beneficiated manganese ore produced and sold from Nayéga",
+     "url": "https://okopaplc.com/interests-and-royalties/",
+     "pageDate": "2026-11-05",
+     "publisher": "Okopa plc (Keras Resources plc until October 2026)"
+    },
+    {
+     "field": "other",
+     "value": "That income was £244,000 in the first half of 2026, against £93,000 in the whole of 2025.",
+     "quote": "Six months ended 30 June 2026 | External revenue | 582 | 244 | 826 | Year ended 31 December 2025 | 1,349 | 93 | 1,442 | Revenue in Other relates to Togo",
+     "url": "https://www.investegate.co.uk/announcement/rns/keras-resources--krs/interim-results/9797682",
+     "pageDate": "2026-09-30",
+     "publisher": "Keras Resources plc, interim results to 30 June 2026 (Investegate)"
+    },
+    {
+     "field": "other",
+     "value": "Resource of 13.97 Mt at 12.4% manganese, of which 8.48 Mt of reserves at 14%.",
+     "quote": "Le gisement de Nayega est estimé à 13,97 millions | de tonnes de minerai contenant 12,4 % de manganèse, avec des réserves prouvées de 8,48 | millions de tonnes titrant 14 % de manganèse",
+     "url": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+     "pageDate": "2025-12-30",
+     "publisher": "ITIE Togo (EITI Togo), report on 2023"
+    },
+    {
+     "field": "other",
+     "value": "Place: Kpendjal-Ouest, region of Savanes; no page read prints its coordinates.",
+     "quote": "Projet d’Exploitation du Gisement de Manganèse de Nayega (Kpendjal | manganèse de Nayega, situé dans la région des Savanes",
+     "url": "https://itietogo.org/wp-content/uploads/2025/12/Rapport-ITIE-Togo-2023-Version-finale-30-12-2025.pdf",
+     "pageDate": "2025-12-30",
+     "publisher": "ITIE Togo (EITI Togo), report on 2023"
+    },
+    {
+     "field": "other",
+     "value": "It lies south-east of the town of Dapaong (spelled Dapaon on the page); no distance is given.",
+     "quote": "indices de manganèse à Nayéga au sud-est de Dapaon",
+     "url": "https://base.afrique-gouvernance.net/docs/agbossoumonde.pdf",
+     "pageDate": "read 2026-12",
+     "publisher": "Y. Agbossoumondé, note on the mineral resources of Togo"
+    }
+   ],
+   "conflicts": [
+    "Planned rate: 8,000 t of saleable ore a month (Keras Resources, 2025-09-26) against 6,500 t a month (EITI Togo, December 2025)."
+   ]
+  },
+  {
+   "id": "lome-petroleum-depot",
+   "name": "Lomé petroleum depot (STSL and COMPEL)",
+   "type": "storage",
+   "commodities": [
+    "refined-products"
+   ],
+   "why": "Togo refines no oil: all its fuel comes in by sea and is put in these tanks, and the refined products it exports are re-exports of such fuel.",
+   "facts": [
+    {
+     "field": "owners",
+     "value": "COMPEL: Togo Invest Corporation (State) 100%; storage company STSL: Togo Invest Corporation 40%, other holders not stated",
+     "year": 2019,
+     "quote": "In 2019, the Togolese government transferred its 100% stake in COMPEL to Togo Invest Corporation, alongside a 40% stake in the Société Togolaise de Stockage de Lomé",
+     "url": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+     "pageDate": "2026-09-29",
+     "publisher": "African Sustainability Matters"
+    },
+    {
+     "field": "capacity",
+     "value": 1.54,
+     "unit": "Mb",
+     "of": "tank capacity for petroleum products, whole depot; 244,400 m³ x 6.2898 barrels",
+     "orig": "environ 244 400 m³",
+     "year": 2026,
+     "planned": false,
+     "quote": "À leur arrivée, ils sont transférés dans les réservoirs de la STSL, qui peuvent contenir environ 244 400 m³ de produits pétroliers.",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+     "pageDate": "2026-11-22",
+     "publisher": "République Togolaise (government portal)"
+    },
+    {
+     "field": "capacity",
+     "value": 2.6,
+     "unit": "Mb",
+     "of": "tank capacity after the expansion, 244,000 + 170,000 = 414,000 m³ x 6.2898 barrels; loan approved on 24 September 2026, no date for the end of the works",
+     "orig": "170,000 cubic metres added to about 244,000 cubic metres",
+     "year": null,
+     "planned": true,
+     "quote": "The project will add 170,000 cubic metres to COMPEL’s existing operational storage capacity of about 244,000 cubic metres.",
+     "url": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+     "pageDate": "2026-09-29",
+     "publisher": "African Sustainability Matters"
+    },
+    {
+     "field": "status",
+     "value": "operating",
+     "asOf": "2026-11",
+     "quote": "Avant d’arriver à la pompe, l’essence et le gasoil font une halte obligée dans les cuves de la Société togolaise de stockage de Lomé (STSL).",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+     "pageDate": "2026-11-22",
+     "publisher": "République Togolaise (government portal)"
+    },
+    {
+     "field": "other",
+     "value": "Place: in the industrial zone of Lomé, about 3.5 km from the port, with a sea terminal for ships of up to 250 m; no page read prints its coordinates.",
+     "quote": "COMPEL is located in Lomé’s industrial zone, about 3.5 kilometres from the Port Autonome de Lomé. According to the facility, its infrastructure includes a petroleum terminal capable of handling vessels of up to 250 metres",
+     "url": "https://africasustainabilitymatters.com/boad-approves-64-million-to-expand-togos-fuel-storage-and-strengthen-lomes-regional-energy-hub/",
+     "pageDate": "2026-09-29",
+     "publisher": "African Sustainability Matters"
+    },
+    {
+     "field": "other",
+     "value": "Togo refines no oil: all its fuel arrives by sea.",
+     "quote": "Le Togo ne raffine pas de pétrole : tous ses carburants sont importés par la mer.",
+     "url": "https://www.republicoftogo.com/toutes-les-rubriques/societe/la-stsl-gardienne-des-reserves-de-carburant",
+     "pageDate": "2026-11-22",
+     "publisher": "République Togolaise (government portal)"
+    },
+    {
+     "field": "other",
+     "value": "Re-exports of refined products fell by 40.1% in 2024, to 73.6 billion CFA francs; most of it was fuel for aircraft and ships that called in Togo. No page gives the tonnage.",
+     "quote": "Les réexportations de produits pétroliers se chiffrent à 73.574 millions en 2024, en régression ... Pour l'essentiel de ces transactions, il s'agit d'avitaillement d'aéronefs et de navires.",
+     "url": "https://www.bceao.int/sites/default/files/2026-09/Balance%20des%20Paiements%20et%20Position%20Ext%C3%A9rieure%20Globale%202024%20-%20Togo.pdf",
+     "pageDate": "2026-09",
+     "publisher": "BCEAO, balance of payments of Togo 2024"
+    },
+    {
+     "field": "other",
+     "value": "Refined products came after phosphate and clinker among the exports of the second quarter of 2026: 21.7 billion CFA francs.",
+     "quote": "Il devance le clinker (22,3 milliards de FCFA) et les produits pétroliers raffinés (21,7 milliards de FCFA).",
+     "url": "https://beninwebtv.bj/les-exportations-togolaises-en-hausse-de-295-au-2e-trimestre-portees-par-les-phosphates/",
+     "pageDate": "2026-09-02",
+     "publisher": "Bénin Web TV, on figures of INSEED"
+    }
+   ],
+   "conflicts": [
+    "Holder of the tanks: the same capacity, about 244,000 m³, is given to the company STSL (République Togolaise, 2026-11-22) and to the complex COMPEL (African Sustainability Matters, 2026-09-29)."
+   ]
+  }
+ ],
+ "leftOut": [
+  {
+   "site": "Port of Lomé",
+   "why": "Already on the map; not researched, as asked."
+  },
+  {
+   "site": "Bassar iron ore mine (MM Mining)",
+   "why": "Stopped: the central bank writes that no iron ore has been exported since 2016 because the producer ceased work (BCEAO, balance of payments of Togo 2024, September 2026)."
+  },
+  {
+   "site": "Limestone quarries and clinker plants of Tabligbo (Scantogo, WACEM)",
+   "why": "Clinker was the second export of Togo by value in the second quarter of 2026, but it is not a commodity of the layer."
+  },
+  {
+   "site": "Phosphate fertiliser complex with Dangote",
+   "why": "An agreement of 2019; no page of 2026 found that shows works, and a fertiliser plant is not a site of the layer."
+  },
+  {
+   "site": "Floating fuel terminal of 160,000 t off Lomé (United Petro Group)",
+   "why": "Announced in July 2025; no page found that says it started."
+  }
+ ],
+ "refused": [
+  {
+   "url": "https://www.stockopedia.com/share-prices/keras-resources-LON:KRS/news/corporate-update-019e69e8-6d8b-7a1b-b59f-0cf4d609de6a/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.banque-france.fr/system/files/2025-11/CMAF_UEMOA_Togo2024.pdf",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://discoveryalert.com.au/togo-exports-india-phosphate-trade-corridor-2026/",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.sharecast.com/news/aim-bulletin/keras-resources-reports-progress-on-togo-agreement--19292430.html",
+   "what": "HTTP 403"
+  },
+  {
+   "url": "https://www.jctrans.com/en/ports/Togo/KPEME/",
+   "what": "HTTP 418"
+  },
+  {
+   "url": "https://www.phosphatesdutogo.com/",
+   "what": "no connection (one attempt); own site of SNPT, not read"
+  },
+  {
+   "url": "https://compel.tg/",
+   "what": "no connection (one attempt); own site of COMPEL, not read"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+[
+ {
+  "q": "TZA-U-1",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-tanzania.pdf",
+  "question": "Facilities table, Geita Mine (gold): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "TZA-U-2",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-tanzania.pdf",
+  "question": "Facilities table, North Mara Mine and Bulyanhulu Mine (gold): which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "TZA-U-3",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-tanzania.pdf",
+  "question": "Facilities table, Lindi Jumbo Graphite Mine and Ruangwa Graphite Mine: which company is given, with which owners and shares, which location, which annual capacity (as printed, with every mark: e, C and a number) and unit, for each commodity it is listed under? Is the facility marked as inactive?"
+ },
+ {
+  "q": "TZA-U-4",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-tanzania.pdf",
+  "question": "Production table, 2024 column: what is given for gold, graphite and coal (figure as printed, unit, what it counts, estimated or not)?"
+ },
+ {
+  "q": "TZA-U-5",
+  "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-tanzania.pdf",
+  "question": "Text of the chapter: what does it say about coal mines, graphite, gold and nickel projects, each with its year?"
+ }
+]
