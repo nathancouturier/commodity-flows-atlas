@@ -292,7 +292,9 @@ class Pairs(unittest.TestCase):
             gz += len(gzip.compress(b, 9))
             big = max(big, len(b))
         print(f"\nP05: pairs folder {raw / 1024:.0f} KB raw, {gz / 1024:.0f} KB gzip, largest file {big / 1024:.0f} KB")
-        self.assertLessEqual(raw, 1.8 * 1024 * 1024)  # 1.5 MB before package NC2 added eight groups (1.6 MB with them); 1.75 MB with the overland part of the EU's pairs and its source
+        # 1.5 MB before package NC2 added eight groups (1.6 MB with them); 1.75 MB with the overland part of the EU's pairs and its source; 1.79 MB with the ports of the smaller
+        # trades, 1.81 MB with the sentences on the pairs that check K15 finds counted twice. No page loads the folder: it reads one file, whose limit is the next line
+        self.assertLessEqual(raw, 1.85 * 1024 * 1024)
         self.assertLessEqual(big, 230 * 1024)
         self.assertLessEqual(gz, 640 * 1024)  # 380 KB before package L1 added eight groups (406 KB with them), 466 KB with the ten groups of package NC1, 519 KB with the eight of NC2, 570 KB with the nine of NC3
 

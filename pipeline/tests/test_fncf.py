@@ -949,11 +949,14 @@ class F11TransitPortOfALandlockedCountry(unittest.TestCase):
         d = load(DATA, "commodities", "npk.json")
         t = next(x["table"] for x in d["extra"] if x["key"] == "two-nutrient-imports")
         i, row = next((k, r) for k, r in enumerate(t["rows"]) if r["c"] == "DJI")
-        # the row has the sentence on the tonnes from Morocco first, which are probably counted twice, and so is their value (check K15)
-        twice, note = re.fullmatch(r"(?:(The [\d.]+ Mt from Morocco in 2024 are probably counted twice, and so is their value, .+?); )?(Customs data record .+)", row["n"]).groups()
-        self.assertEqual(twice is not None, "double-npk-two-nutrient-mar" in load(DATA, "freight", "caveats.json"))
+        # the row has the sentences on the tonnes from Morocco first, which are probably counted twice, and so is their value (check K15): the note says it of the rank too
+        twice, note = re.fullmatch(r"(?:(The [\d.]+ Mt from Morocco in 2024 are probably counted twice, and so is their value, .+?); )?([Cc]ustoms data record .+)", row["n"]).groups()
+        note = note[0].upper() + note[1:]  # the note of the row goes on after the first sentences with a semicolon, and the note of the page stands alone
+        flagged = "double-npk-two-nutrient-mar" in load(DATA, "freight", "caveats.json")
+        self.assertEqual(twice is not None, flagged)
+        again = "; its cargo from Morocco is probably counted twice" if flagged else ""
         self.assertIn(f"Customs data record {row['v']:.2f} Mt of ", note)
-        self.assertIn(f"imported by Djibouti in 2024 (rank {i + 1}, {100 * row['v'] / t['world']:.1f}% of the world imports), against 0.04 Mt in 2015", note)
+        self.assertIn(f"imported by Djibouti in 2024 (rank {i + 1}, {100 * row['v'] / t['world']:.1f}% of the world imports{again}), against 0.04 Mt in 2015", note)
         self.assertIn("Djibouti is the port that the atlas's transit tables give Ethiopia, which has no coast", note)
         self.assertIn("Principal maritime outlet for Ethiopia's trade: Wikipedia, https://en.wikipedia.org/wiki/Port_of_Djibouti", note)
         self.assertIn("no import of this product by Ethiopia is recorded in 2024, against 0.96 Mt in 2023", note)

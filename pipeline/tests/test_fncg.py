@@ -145,9 +145,10 @@ class G1PassageNotes(unittest.TestCase):
         self.assertEqual(capped, 4)  # Lombok and Makassar iron ore, Torres LNG and refined products
 
     def test_the_size_of_the_passage_file(self):
-        """GV6D.1: the file no longer holds the same paragraph a hundred times (882,538 bytes before, 517,061 on the released site)."""
+        """GV6D.1: the file no longer holds the same paragraph a hundred times (882,538 bytes before, 517,061 on the released site). The 50 shares that hold a cargo
+        counted twice (check K15) have a sentence each, with their own figures: 14 kB of the 762 kB."""
         size = os.path.getsize(os.path.join(DATA, "freight", "chokepoints.json"))
-        self.assertLess(size, 760_000)
+        self.assertLess(size, 780_000)
 
     def test_wording_of_the_three_regimes(self):
         """FNCD's wording of the regimes is kept: the whole volume, the normal itinerary (an alert), and the line of PortWatch being an estimate."""
@@ -462,7 +463,7 @@ class G9Methodology(unittest.TestCase):
         self.assertIn(f"It binds on four groups of {whole} estimates", self.text)
         size = os.path.getsize(os.path.join(DATA, "freight", "chokepoints.json"))
         # the weekly job rewrites the headline figures of the file and moves its size by a few bytes: the text gives the size it had at a release
-        given = re.search(r"was 882,538 bytes and was ([\d,]+) (?:at the twelfth release|once the EIA's quarterly rows of section 24 were added to it); the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)
+        given = re.search(r"was 882,538 bytes and was ([\d,]+) once the EIA's quarterly rows of section 24 and the sentences on the shares counted once \(check K15\) were added to it; the weekly job, which rewrites its headline figures, moves the size by a few bytes", self.text)
         self.assertIsNotNone(given, "METHODOLOGY gives the size the file had and says that the weekly job moves it")
         self.assertLess(size, 882_538)
         self.assertAlmostEqual(int(given.group(1).replace(",", "")), size, delta=0.01 * size)
