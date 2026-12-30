@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { WHOLE_PAGE, groupChipLabels, routeChipLabels } from '../src/lib/cargoChips.ts';
+import { groupTitle } from '../src/lib/laneGroups.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const freight = fs.readFileSync(path.join(here, '../src/lib/laneGroups.ts'), 'utf8');
@@ -21,6 +22,7 @@ function table(name) {
 }
 const LANE_GROUPS = table('LANE_GROUPS');
 const GROUP_LABEL = table('GROUP_LABEL');
+const ALL_COAL = groupTitle('coal'); // as freight.ts and pageFacts.ts give it
 const data = (rel) => JSON.parse(fs.readFileSync(path.join(here, '../../data', rel), 'utf8'));
 
 test('a product of a page that is not its main group is named on the chip', () => {
@@ -53,12 +55,12 @@ test('the group that stands for the whole page keeps the page name, and so does 
   assert.equal(groupChipLabels('met-coal', 'coal', LANE_GROUPS, GROUP_LABEL), undefined);
   assert.equal(groupChipLabels('urea', undefined, LANE_GROUPS, GROUP_LABEL), undefined);
   assert.equal(groupChipLabels('urea', 'no-such-group', LANE_GROUPS, GROUP_LABEL), undefined);
-  assert.equal(routeChipLabels(undefined, LANE_GROUPS, GROUP_LABEL), undefined);
-  assert.equal(routeChipLabels([], LANE_GROUPS, GROUP_LABEL), undefined);
+  assert.equal(routeChipLabels(undefined, LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
+  assert.equal(routeChipLabels([], LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
   // two groups in one corridor, or an entry that names none (a hand-written route): the page's name
-  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'urea', g: 'uan' }], LANE_GROUPS, GROUP_LABEL), undefined);
-  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'urea' }], LANE_GROUPS, GROUP_LABEL), undefined);
-  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'phosphate', g: 'ammonia' }], LANE_GROUPS, GROUP_LABEL), undefined);
+  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'urea', g: 'uan' }], LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
+  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'urea' }], LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
+  assert.equal(routeChipLabels([{ k: 'urea', g: 'ammonia' }, { k: 'phosphate', g: 'ammonia' }], LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
 });
 
 test('every lane of the lane files: the label is the group name exactly when the page has several groups and the group does not stand for it', () => {
@@ -82,7 +84,7 @@ test('the generated routes of ammonia, coke and the other products: the label, a
   const routes = data('freight/routes.json');
   const byGroup = {};
   for (const r of routes) {
-    const got = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL);
+    const got = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL, ALL_COAL);
     if (got) {
       assert.deepEqual(Object.keys(got), r.cargoes, r.id);  // the chip that is labelled is the route's own cargo chip
       byGroup[r.corridor[0].g] = (byGroup[r.corridor[0].g] ?? 0) + 1;
@@ -93,7 +95,7 @@ test('the generated routes of ammonia, coke and the other products: the label, a
   }
   for (const g of ['ammonia', 'coke', 'coal']) assert.ok(byGroup[g] >= 1, `a generated route of ${g} is labelled: ${JSON.stringify(byGroup)}`);
   // a hand-written route names its coal, as its own page does: Queensland to India is a route of metallurgical coal
-  assert.equal(routeChipLabels(routes.find((r) => r.id === 'queensland-india-met-coal').corridor, LANE_GROUPS, GROUP_LABEL), undefined);
+  assert.equal(routeChipLabels(routes.find((r) => r.id === 'queensland-india-met-coal').corridor, LANE_GROUPS, GROUP_LABEL, ALL_COAL), undefined);
 });
 
 test('the chips that open a page keep their click: CommodityChips opens the page whatever the label', () => {

@@ -152,7 +152,7 @@ test('on the data: the voyage and the table under it never contradict each other
 
 test('on the data: a lane with other ports speaks of the voyage drawn, and names every passage that the voyages to those ports cross', () => {
   const pages = data('freight/chokepoint-lanes.json').chokepoints;
-  const counted = Object.fromEntries(Object.entries(pages).map(([id, rows]) => [id, new Map(rows.map(([g, o, d, , must]) => [`${g}:${o}-${d}`, must]))]));
+  const counted = Object.fromEntries(Object.entries(pages).map(([id, rows]) => [id, new Map(rows.map(([g, o, d, mt, must]) => [`${g}:${o}-${d}`, { mt, must }]))]));
   const words = { passage: (id) => `<${id}>`, options };
   const naked = { passage: (id) => id, options };
   let n = 0;
@@ -171,7 +171,12 @@ test('on the data: a lane with other ports speaks of the voyage drawn, and names
       for (const id of [...lane.via, ...open]) assert.ok(named.has(id), `${lane.id}: the page does not name ${id}`);
       // the last words hold for the trades that the pages of the passages count, and only for them
       const last = line.endsWith('A passage that only some of these voyages cross counts as "may cross" on its own page.');
-      for (const id of open) assert.equal(counted[id].get(lane.id), last ? 0 : undefined, `${lane.id}: ${id}`);
+      for (const id of open) {
+        const at = counted[id].get(lane.id);
+        // the lane rounds the customs tonnage, the file of the passages the pair's, which has one decimal of a thousand tonnes: at 500 t the first can print no tonnage and the second 0.001 Mt
+        if (!last && lane.flow.v === 0 && at) assert.deepEqual(at, { mt: 0.001, must: 0 }, `${lane.id}: ${id}`);
+        else assert.equal(at?.must, last ? 0 : undefined, `${lane.id}: ${id}`);
+      }
       if (!last) open_++;
       // the page of a passage that the voyage drawn crosses, and another port avoids, counts the trade as "may cross"
       for (const id of lane.drawn.via) assert.ok(lane.via.includes(id) || open.has(id), `${lane.id}: ${id}`);

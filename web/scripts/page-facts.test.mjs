@@ -1504,7 +1504,7 @@ test('a route page on made data: the places, the shares of the route, the first 
 test('the product a route page names for a cargo is the chip the app shows: a generated corridor of one customs group takes the group\'s name', () => {
   const alumina = routes.find((r) => r.id === 'gen-alumina-e-australia-meg');
   const f = routeFacts(alumina, ctx);
-  assert.equal(routeChipLabels(alumina.corridor, LANE_GROUPS, GROUP_LABEL).bauxite, 'Alumina');
+  assert.equal(routeChipLabels(alumina.corridor, LANE_GROUPS, GROUP_LABEL, 'Coal (all types)').bauxite, 'Alumina');
   assert.ok(f.links.some((l) => l.kind === 'commodity' && l.id === 'bauxite' && l.name === 'Alumina'), 'the link is named for the group');
   assert.match(f.description, /carrying alumina from/);
   assert.ok(f.blocks.some((b) => b.rows.some((r) => r.label === 'Corridor share of seaborne alumina')), 'and so is the share');

@@ -13,7 +13,8 @@ import { commodity, family, layers, select, selection, setFamily, toggleLayer, v
 // the two tables of customs groups are in a file with no import, so the route pages and their test read the same ones
 import { GROUP_LABEL, LANE_GROUPS } from './laneGroups';
 export { GROUP_LABEL, LANE_GROUPS };
-export { groupTitle, shareOf } from './laneGroups';
+import { groupTitle, shareOf } from './laneGroups';
+export { groupTitle, shareOf };
 
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';
@@ -284,7 +285,7 @@ export const BASIS_QUALIFIER: Record<string, string> = {
 /** Chip labels of a lane's commodity page when the lane is one product of it (see cargoChips.ts). */
 export const laneChipLabels = (l: { k: string; p?: string }) => groupChipLabels(l.k, l.p, LANE_GROUPS, GROUP_LABEL);
 /** Chip labels of a route's cargo page when its corridor is one product of it. */
-export const routeCargoLabels = (r: { corridor?: { k: string; g?: string }[] }) => routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL);
+export const routeCargoLabels = (r: { corridor?: { k: string; g?: string }[] }) => routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL, groupTitle('coal')!);
 
 /** The Route finder offers one "Coal" for thermal and metallurgical coal: customs data do not separate them. */
 export const finderCommodity = (k: string) => (k === 'thermal-coal' || k === 'met-coal' ? 'coal' : k);

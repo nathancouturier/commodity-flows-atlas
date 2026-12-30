@@ -4,10 +4,8 @@
  * for a cargo of ammonia. The chip is labelled with the group's own name when the cargo is one group and the page has more than one
  * group, and it still opens the page: the first group of a page is labelled like its siblings (a ferro-chromium route read "Ferro-alloys"
  * where ferro-silicon read "Ferro-silicon"). Pure: the tables are passed in, so that a node test can run the same function on the real
- * tables (src/lib/freight.ts: LANE_GROUPS, GROUP_LABEL).
+ * tables (src/lib/laneGroups.ts: LANE_GROUPS, GROUP_LABEL, groupTitle()).
  */
-import { groupTitle } from './laneGroups.ts';
-
 export type ChipLabels = Record<string, string>;
 
 /**
@@ -31,14 +29,15 @@ export function groupChipLabels(
 
 /** The same for a route: its corridor entries all name the same page and the same group (a generated corridor does; a hand-written
  * route that lists several groups or none keeps the page's name). The group of all coal is named too: a chip under "Commodity" says which page it opens, and one under "Cargoes" what the
- * route carries, whose tonnes are of all coal. */
+ * route carries, whose tonnes are of all coal (`allCoal`: the title of that group, "Coal (all types)"). */
 export function routeChipLabels(
   corridor: { k: string; g?: string }[] | undefined,
   laneGroups: Record<string, string[]>,
   groupLabel: Record<string, string>,
+  allCoal: string,
 ): ChipLabels | undefined {
   const first = corridor?.[0];
   if (!first || !corridor!.every((c) => c.g && c.g === first.g && c.k === first.k)) return undefined;
-  if (first.g === 'coal') return { [first.k]: groupTitle('coal')! };
+  if (first.g === 'coal') return { [first.k]: allCoal };
   return groupChipLabels(first.k, first.g, laneGroups, groupLabel);
 }

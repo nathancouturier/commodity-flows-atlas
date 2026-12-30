@@ -14,7 +14,7 @@ import { routeChipLabels } from './cargoChips.ts';
 import { checkedText, EVENT_KIND_LABEL, fmtEventDate } from './eventText.ts';
 import { atlasKind, fig as fmtFig, fmt, pct, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
 import { licenceAllows, licenceShort } from './licence.ts';
-import { GROUP_LABEL, LANE_GROUPS, shareOf } from './laneGroups.ts';
+import { GROUP_LABEL, LANE_GROUPS, groupTitle, shareOf } from './laneGroups.ts';
 import { isLinkOnly } from './linkOnly.ts';
 import { pageTables, type Table } from './commodityTables.ts';
 import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
@@ -966,7 +966,7 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
   const segment = vessel?.segment ?? (r.vclass === 'container' ? 'container' : 'dry');
   const vesselName = vessel?.name ?? (r.vclass === 'container' ? 'Container ship' : r.vclass);
   const kicker = r.generated ? `Atlas corridor · ${SEGMENT_LABEL[segment]}` : r.benchmark ? `Baltic benchmark · ${SEGMENT_LABEL[segment]}` : 'Heavy-traffic route';
-  const chips = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL);
+  const chips = routeChipLabels(r.corridor, LANE_GROUPS, GROUP_LABEL, groupTitle('coal')!);
   const cargoName = (k: string) => chips?.[k] ?? nameOf(cat.commodities, k) ?? k;
   const end = (e: Route['from']) => (e.ports.length ? `${e.region} · ${e.ports.join(', ')}` : e.region);
   // the places are the route's own words: no source line, no figure
