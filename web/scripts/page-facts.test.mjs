@@ -2294,6 +2294,10 @@ test('reprint: the clauses that name a source the rule leaves out are taken out 
   assert.deepEqual(r, { text: `Customs data; counted by sea. ${CLAUSE_TAKEN}`, taken: 1, flags: 0 });
   // the clause in the middle of two sentences: the sentence before it ends where the clause stood
   assert.equal(reprint('First sentence; The USDA counts 3 Mt. Last sentence').text, `First sentence. Last sentence. ${CLAUSE_TAKEN}`);
+  // a sentence, a clause taken out and a clause that a semicolon joins: no full stop before the semicolon; the full stop of a word before its own semicolon stays
+  assert.equal(reprint('First sentence (here). The USDA counts 3 Mt; Last clause').text, `First sentence (here); Last clause. ${CLAUSE_TAKEN}`);
+  assert.equal(reprint('First sentence. The USDA counts 3 Mt; ICCO gives 2 Mt \u00b7 last clause').text, `First sentence \u00b7 last clause. ${CLAUSE_TAKEN}`);
+  assert.equal(reprint('A mine of Vale S.A.; its port; the USDA counts 3 Mt').text, `A mine of Vale S.A.; its port. ${CLAUSE_TAKEN}`);
   // all taken out: the sentence alone; none: the text as it was, the same object of text
   r = reprint('As the USDA counts it; ICCO gives 2 Mt');
   assert.deepEqual(r, { text: CLAUSE_TAKEN, taken: 2, flags: 0 });
@@ -2324,6 +2328,7 @@ test('reprint: the clauses that name a source the rule leaves out are taken out 
     assert.equal(namesHeldSource(x.text.replace(CLAUSE_TAKEN, '')), false, `${n.slice(0, 80)}`);
     assert.ok(x.text.split(CLAUSE_TAKEN).length <= 2, 'the sentence is there once');
     assert.equal(x.text.includes(CLAUSE_TAKEN), x.taken > 0, n.slice(0, 80));
+    assert.ok(!/[a-z)]\. ?; /.test(x.text) || /[a-z)]\. ?; /.test(n), `${n.slice(0, 80)}: a full stop before a semicolon`);
     assert.deepEqual(reprint(x.text), { text: x.text, taken: 0, flags: 0 }, `${n.slice(0, 80)}: a second pass`);
     if (x.taken) partial++;
   }

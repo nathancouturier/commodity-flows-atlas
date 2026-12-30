@@ -171,6 +171,8 @@ export function reprint(notes: string | string[]): { text: string; taken: number
     }
     let out = '';
     let gap = '';
+    // the separator that the last clause kept had after it: ' ' when it ends a sentence with a full stop
+    let own = '';
     clauses.forEach((c, i) => {
       if (!keep[i]) {
         // the separator that stood before the next clause is the one this clause had after it
@@ -181,10 +183,13 @@ export function reprint(notes: string | string[]): { text: string; taken: number
         const before = gap || ' ';
         // a sentence that ended before the clause taken out ends here too
         if (before === ' ' && !/[.!?]$/.test(out)) out += '.';
+        // and one that ended with a full stop where a semicolon now follows is joined by the semicolon alone
+        else if (before !== ' ' && own === ' ') out = out.replace(/\.$/, '');
         out += before;
       }
       out += c.text;
       gap = c.sep;
+      own = c.sep;
     });
     out = out.trim().replace(/\s*[;·]$/, '').trim();
     if (out) kept.push(out);
