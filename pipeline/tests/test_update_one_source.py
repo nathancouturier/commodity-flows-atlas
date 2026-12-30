@@ -245,7 +245,10 @@ def box():
         p = os.path.join(repo, "data", "_status", name)
         _write(p, re.sub(r"20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ", "2026-11-15T22:30:00Z", _read(p)))
     shutil.copytree(os.path.join(repo, "raw"), b["raw"])
+    # git tells a changed file by its own defaults here, whatever the machine sets: with the size and the whole second of the time alone (a machine's
+    # core.trustctime and core.checkstat), a file that a turn puts back with its time, in the second of the reset, passes for the committed one
     for cmd in ("git init -q -b main", "git config user.email t@example.invalid", "git config user.name t", "git config commit.gpgsign false",
+                "git config core.trustctime true", "git config core.checkstat default",
                 "git add -A", "git commit -q -m base", f"git init -q --bare -b main {b['remote']}", f"git remote add origin {b['remote']}", "git push -q origin main"):
         subprocess.run(cmd.split(), cwd=repo, check=True, capture_output=True)
     b["base"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
