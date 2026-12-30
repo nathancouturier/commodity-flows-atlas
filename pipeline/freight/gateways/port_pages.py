@@ -110,6 +110,7 @@ MANUAL_EXTRA = {
     "CADEB": ("Deception Bay (Nunavik)", "CAN", -74.7, 62.15),  # UN/LOCODE code, position of the bay in Wikipedia
     "CDMOT": ("Moanda Oil Terminal", "COD", 12.108, -5.972),  # private code, position of the terminal in the port list of IMF PortWatch
     "CLPEO": ("Penco", "CHL", -72.99, -36.73),  # UN/LOCODE: the position in the searoute list is about 50 km away
+    "CRPUM": ("Punta Morales", "CRI", -84.9658, 10.0636),  # UN/LOCODE code, position in the port list of IMF PortWatch
     "DENHA": ("Nordenham", "DEU", 8.4667, 53.5),  # Wikipedia, Nordenham
     "ECMTV": ("Monteverde", "ECU", -80.73, -2.05),  # UN/LOCODE
     "ESAVS": ("Aviles", "ESP", -5.9167, 43.5667),  # Wikipedia, Port of Aviles
@@ -651,6 +652,10 @@ G = {
          "Wikipedia: 'accounting for nearly 60% of all Colombian sea imports and exports'", READ),
     ],
     "CRI": [
+        ("CRPUM", "cam-pacific", ("sugar",), "load", "public-agencies",
+         "https://www.cbp.gov/sites/default/files/2024-08/CF1400%20-%20Record%20of%20Vessel%20in%20Foreign%20Trade%20-%20Entrances.pdf",
+         "U.S. Customs and Border Protection, record of vessel entrances, August 2024: the Clipper Nassau, entered at Oakland on 27 July 2024, last foreign port 'PUNTA MORALES', "
+         "dock 'C & H SUGAR, CROCKETT'", READ),
         ("CRCAL", "cam-pacific", ("corn", "rice", "soymeal", "steel"), "discharge", "port-authorities",
          "https://incop.go.cr/wp-content/uploads/2024/09/SFC/CR-INCOP-Informe%20Factibilidad%20Puerto%20Caldera.pdf",
          "INCOP (Instituto Costarricense de Puertos del Pacifico), 2024: 'Caldera es el puerto de entrada para las importaciones destinadas a la alimentación humana. Los principales productos en esta categoría son el trigo y el arroz, complementados con maíz blanco y malta'", READ),
@@ -1030,6 +1035,9 @@ G = {
          "Wikipedia (zh): '青山發電廠主要以燒煤發電 [...] 建於海邊是方便經由海路運送煤炭'", READ),
     ],
     "HND": [
+        ("HNSLO", "cam-pacific", ("sugar",), "load", "trade-press",
+         "https://www.mundomaritimo.cl/noticias/en-honduras-puerto-san-lorenzo-movilizo-1400-millones-de-toneladas",
+         "MundoMaritimo, 10 May 2013: 'el puerto hondureño de San Lorenzo, en el Pacífico [...] Los productos enviados desde el sur fueron azúcar minerales y melaza y madera'", READ),
         ("HNPCR", "cam-caribbean", ("refined-products",), "discharge", "trade-press",
          "https://www.laprensa.hn/honduras/meta-recaudacion-aduanas-2025-honduras-FJ26949194",
          "La Prensa (Honduras), 2025: 'Alrededor del 41% de las importaciones que ingresan al país lo hacen por este puerto. Sobresalen productos como combustibles, maquinaria, textiles, prendas de vestir, alimentos y bebidas'", READ),

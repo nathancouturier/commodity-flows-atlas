@@ -440,7 +440,7 @@
  {
   "id": "public-agencies",
   "name": "Public agencies (see the page linked on each port)",
-  "publisher": "Public bodies whose pages name a port for a cargo: Norwegian Coastal Administration, Norwegian Safety Investigation Authority, International Finance Corporation, State of Victoria, Secretaría de Marina (Mexico), Puertos del Estado (Spain), Moji Customs (Japan), Superintendencia de Transporte (Colombia), Statistics Norway and others",
+  "publisher": "Public bodies whose pages name a port for a cargo: Norwegian Coastal Administration, Norwegian Safety Investigation Authority, International Finance Corporation, State of Victoria, Secretaría de Marina (Mexico), Puertos del Estado (Spain), Moji Customs (Japan), Superintendencia de Transporte (Colombia), Statistics Norway, U.S. Customs and Border Protection and others",
   "url": "https://github.com/nathancouturier/commodity-flows-atlas/blob/main/METHODOLOGY.md",
   "licence": "Per agency; facts cited with a link (terms to be confirmed)",
   "update": "irregular",
@@ -826,5 +826,15 @@
   "update": "quarterly; the tables read on 29 December 2026 were last updated between 19 August and 18 December 2026, by country, and hold whole years from 2005 to 2025. The atlas reads them again when the yearly customs file is replaced.",
   "access": "JSON-stat API, no key; one request per country (the 19 countries of the European Union on the mainland with a coast, and Norway), read by pipeline/trade/eu_sea.py --fetch, 2 seconds apart; the address of this entry is Italy's table, the others differ by the country code at the end of mar_go_qm. The yearly sums are in pipeline/cache/eu_sea_t.csv, the shares by sea in pipeline/cache/eu_sea_share.csv",
   "use": "The part by sea of the trade between two mainland countries of the European Union, by type of cargo and year: the customs tonnage (CEPII BACI) is cut in two with it"
+ },
+ {
+  "id": "census-port-imports",
+  "name": "US Census Bureau: imports by port of unlading and six-digit commodity code (port HS6 file, PORTHS6MM), December 2024",
+  "publisher": "U.S. Census Bureau, Foreign Trade Division",
+  "url": "https://www.census.gov/foreign-trade/data/PORTHS6MM.html",
+  "licence": "U.S. Census Bureau Public-Use Statement (own estimates from the data, with the Census Bureau cited as the source of the original data). The statement (https://www.census.gov/about/policies/citation.html) is quoted in full in the entry census-exports. The site publishes no row of the file and offers none for download: it prints shares of its own made from the data and the names of the customs ports, and the repository keeps a small cache of sums by cargo, country of origin and customs port. Not endorsed or certified by the Census Bureau",
+  "update": "monthly (the December file holds the calendar year)",
+  "access": "PORTHS6MM2412.ZIP and the list of customs districts and ports (Schedule D, dist3.txt) downloaded by hand on 30 December 2026; read by pipeline/trade/us_port_imports.py into a tracked cache of sums by cargo, country of origin and customs port (no row of the file is kept), never by a scheduled job",
+  "use": "The vessel shipping weight of the general imports of the United States by customs port of unlading and country of origin, 2024: the shares of the customs districts in what arrives from each seller, and the port where each main lane into the United States ends (computed by the atlas), on the lane pages"
  }
 ]

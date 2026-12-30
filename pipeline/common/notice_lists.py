@@ -142,7 +142,7 @@ def table_urls():
     src = open(os.path.join(ROOT, "pipeline", "freight", "routing.py"), encoding="utf-8").read()
     out["pipeline/freight/routing.py"] = urls_in(src, []) or (
         ["https://ja.wikipedia.org/wiki/%E9%96%A2%E9%96%80%E6%B5%B7%E5%B3%A1"] if "関門海峡" in src else [])
-    out["pipeline/freight/river_legs.py"] = [leg["url"] for leg in importlib.import_module("river_legs").RIVER_LEGS.values()]
+    out["pipeline/freight/river_legs.py"] = [leg["url"] for leg in importlib.import_module("river_legs").RIVER_LEGS.values() if leg["s"] == "wikipedia"]
     res = {}
     for path, us in out.items():
         seen = {}

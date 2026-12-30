@@ -491,25 +491,33 @@ class GatewayLanes(unittest.TestCase):
             if ln and {"panama", "cape-horn"} & set(ln["via"]):
                 bad.append(lid)
         # The bound of 25 Mt predates the reviewed rule that opens Cape Horn to the South Pacific (routing.horn_allowed):
-        # a pair with an end on the South Pacific is left out, the bound holds for the rest.
+        # a pair with an end on the South Pacific is left out, the bound holds for the rest. So is the part of a pair that the customs file of the imports lands on the
+        # Pacific coast of the United States (the crude oil of Brazil and Argentina): its coast is measured, and it is counted on its own.
         import routing
         horn = horn_sp = 0.0
+        west = {}
         for g in groups():
             p = pairs_file(g)
             if "cape-horn" not in p["gates"]:
                 continue
             bit = 1 << p["gates"].index("cape-horn")
             for r in p["rows"]:
-                if r[3] in (0, 1) and r[8] & bit:
+                if r[3] not in (0, 1):
+                    continue
+                mt = r[2] / 1e3 * sum(share for share, via, _ in p.get("coasts", {}).get(f"{r[0]}-{r[1]}", [[1, r[8], r[9]]]) if via & bit)
+                if mt:
                     ends = (ports.port(p["ports"][r[4]][0])["at"], ports.port(p["ports"][r[5]][0])["at"])
                     if any(routing.south_pacific(a) for a in ends):
-                        horn_sp += r[2] / 1e3
+                        horn_sp += mt
+                    elif r[1] == "USA" and "pacific" in ports.coast_shares(r[0], "USA", g):
+                        west[(g, r[0])] = mt
                     else:
-                        horn += r[2] / 1e3
+                        horn += mt
         print(f"\nG09: seaborne tonnage with cape-horn in via: {horn:.1f} Mt, plus {horn_sp:.1f} Mt with an end on the "
-              f"South Pacific; lanes still crossing: {bad}")
+              f"South Pacific and {sum(west.values()):.1f} Mt landed on the Pacific coast of the United States by its customs; lanes still crossing: {bad}")
         self.assertEqual(bad, [])
         self.assertLessEqual(horn, 25)
+        self.assertLessEqual({k for k, mt in west.items() if mt > 0.5}, {("crude-oil", "BRA"), ("crude-oil", "ARG")}, "Guyana's crude crosses Panama by pipeline")
 
     def test_G10_port_tables_and_zones(self):
         sources = {s["id"] for s in load_json(os.path.join(ROOT, "data", "sources.json"))}
@@ -805,19 +813,24 @@ class ReviewGE5(unittest.TestCase):
                     if t:
                         other = ln["d"] if iso == ln["o"] else ln["o"]
                         self.assertEqual(t["basis"], BL.transit_row(iso, g, other)["basis"], (ln["id"], t["port"]))
-                for role, iso in (("load", ln["o"]), ("discharge", ln["d"])):
+                for role, iso, other in (("load", ln["o"], ln["d"]), ("discharge", ln["d"], ln["o"])):
                     for code in ln[role]:
                         if code.startswith(P.UNKNOWN_MARK) or code in transit:
                             continue
+                        if BL.is_arrival(iso, g, role, code, other):  # the lane prints the statistic that names the port for this seller, not the record of the port
+                            self.assertIn("wSrc", ln, ln["id"])
+                            continue
                         p = f["ports"][code]
                         shown = (p.get("as") or {}).get(role, p)["basis"]
-                        self.assertEqual(shown, P.basis_of(iso, g, role, code), (ln["id"], role, code))
+                        self.assertEqual(shown, P.basis_of(iso, g, role, code, other), (ln["id"], role, code))
         self.assertGreater(both, 50)
         coal = lane_file("coal")["ports"]
         self.assertEqual(lane_file("wheat")["ports"]["KEMBA"]["basis"], P.BASIS_PAGE)  # Kenya's own wheat, not the cargo of its neighbours
-        for code in ("USBAL", "USHNV"):
-            self.assertEqual(coal[code]["as"]["load"]["basis"], P.BASIS_PAGE, code)
-            self.assertEqual(coal[code]["as"]["discharge"]["basis"], P.BASIS_OTHER, code)
+        for code in ("USBAL", "USHNV"):  # no coal lands there any more: the customs file of the imports gives the port of arrival
+            self.assertEqual((coal[code]["basis"], "as" in coal[code]), (P.BASIS_PAGE, False), code)
+        for g, code, load, discharge in (("dap", "USTPA", P.BASIS_PAGE, P.BASIS_OTHER), ("coal", "CNCFD", P.BASIS_OTHER, P.BASIS_PAGE)):
+            own = lane_file(g)["ports"][code]["as"]
+            self.assertEqual((own["load"]["basis"], own["discharge"]["basis"]), (load, discharge), (g, code))
 
     def test_GE5_7_history_years_follow_the_latest_year(self):
         import build_lanes as BL

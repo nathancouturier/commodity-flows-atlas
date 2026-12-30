@@ -56,7 +56,7 @@ class E1RiverLegTable(unittest.TestCase):
                 self.assertIn(tuple(leg["mouth"]), net.adj, "the mouth is a node of the sea network")
                 self.assertGreater(leg["km"], 0)
                 self.assertTrue(leg["url"].startswith("https://"))
-                self.assertEqual(leg["s"], "wikipedia")
+                self.assertIn(leg["s"], ("wikipedia", "public-agencies"))
                 figures = [int(x) for x in re.findall(r"(\d+) km", leg["sentence"])]
                 x, y = at(code)
                 straight = P._km(x, y, *leg["mouth"])
@@ -95,9 +95,14 @@ class E1RiverLegTable(unittest.TestCase):
         far = sorted(c for c in codes if P._known(c) and c not in P.MANUAL and P.sea_km(c) > 50)
         self.assertTrue(set(far) <= set(RL.RIVER_LEGS), far)
         for c, leg in RL.RIVER_LEGS.items():
-            if "near" in leg:  # Convent and Gramercy: the nearest node is not on the river, the leg starts the route on it
+            if "near" in leg:
                 self.assertLessEqual(P.sea_km(c), 50, c)
-                self.assertNotEqual(tuple(leg["mouth"]), min(RT.graph().nodes, key=lambda n: P._km(*at(c), n[0], n[1])), c)
+                nearest = min(RT.graph().nodes, key=lambda n: P._km(*at(c), n[0], n[1]))
+                if tuple(leg["mouth"]) == nearest:  # Stockton: the coast of the map is near the port, the network is not
+                    self.assertGreater(P._km(*at(c), *nearest), 50, c)
+                    self.assertIn("down the river", leg["near"], c)
+                else:  # Convent and Gramercy: the nearest node is not on the river, the leg starts the route on it
+                    self.assertIn("another water", leg["near"], c)
             else:
                 self.assertGreater(P.sea_km(c), 50, c)
 
@@ -105,7 +110,8 @@ class E1RiverLegTable(unittest.TestCase):
         """Ho Chi Minh City and the like: reported, not changed (FNCE). A port that comes into a table in this band is a decision for the owner:
         add it here with its distance, or give it a leg."""
         codes = {r.code for rs in P.G.values() for r in rs} | {c for t in P.LEGACY_P.values() for c in t.values()} \
-            | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs}
+            | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs} \
+            | {code for code, _ in P.ARRIVAL_PORTS.values() if code not in RL.RIVER_LEGS}
         band = {c: round(P.sea_km(c)) for c in codes if P._known(c) and c not in P.MANUAL and 20 <= P.sea_km(c) <= 50}
         manual = {c: round(P.sea_km(c)) for c in codes if c in P.MANUAL and P.sea_km(c) >= 20 and c not in RL.RIVER_LEGS}
         # Calcutta (transit port of Nepal and Bhutan), Ho Chi Minh City, Campana, Kashima, Yangon, and Das Island (an island: the terminal is the island);

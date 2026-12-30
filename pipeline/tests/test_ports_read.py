@@ -50,10 +50,13 @@ def readings(text):
 
 FIRST = ("food", "coasts", "energy")  # read in November 2026: the constant
 LATER = ("sourced", "port_pages", "us_districts")  # read in December 2026: every row carries the month
+ARRIVALS = "us_arrivals"  # its rows are made from the customs file of the imports, which carries the month it was taken (ports.arrival_rows())
 
 
 def module_rows(name):
     """Every row of a module: the countries' own (G), those of the customs districts (DISTRICTS) and those of its coast rules."""
+    if name == ARRIVALS:
+        return list(ports.arrival_rows().values())
     mod = importlib.import_module(f"gateways.{name}")
     rows = [r for L in getattr(mod, "G", {}).values() for r in L] + list(getattr(mod, "DISTRICTS", {}).values())
     rules = getattr(mod, "COAST_RULES", [])
@@ -113,7 +116,7 @@ class TheConstant(unittest.TestCase):
         self.assertEqual(readings("the loadings of September 2025 on the Argus page"), [])
 
     def test_the_modules_are_those_that_the_loader_merges(self):
-        self.assertEqual(ports.MODULES, FIRST + LATER)
+        self.assertEqual(ports.MODULES, FIRST + LATER + (ARRIVALS,))
         for name in ports.MODULES:
             self.assertTrue(os.path.exists(os.path.join(FREIGHT, "gateways", f"{name}.py")))
 

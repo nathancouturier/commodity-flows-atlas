@@ -86,7 +86,7 @@ test('every passage of the data: the sums by exporter and by importer are the su
 
 // ---------------------------------------------------------------- the notes of the estimates
 const DEFINITION =
-  'every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length, pairs split between coasts, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)';
+  'every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)';
 const OIL =
   `at least 509 Mt of 1,874 Mt of seaborne crude oil: ${DEFINITION}. 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). ` +
   'Exports that customs data do not record for 2024, or record only in part, are missing: Iran and Russia (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)';

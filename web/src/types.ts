@@ -1350,10 +1350,10 @@ export interface Lane {
   portRule?: boolean;
   /** the other coasts, with their distances, when `portBasis` is "open" or "measured" */
   opts?: LaneOption[];
-  /** with `portBasis` "measured": the share of the trade that left through the customs district of the loading port, 0..1 */
+  /** with `portBasis` "measured": the share of the trade that left or landed in the customs district of the lane's port of the United States, 0..1 */
   w?: number;
-  /** the statistic behind the shares of a "measured" lane: source id and year */
-  wSrc?: { s: string; y: number };
+  /** the statistic behind the shares of a "measured" lane: source id, year and the month it was read; it also names the port where a lane into the United States lands */
+  wSrc?: { s: string; y: number; read?: string };
   /** typical vessel classes, primary first (Atlas assumption) */
   vclass: string[];
   distanceNm: number;
@@ -1392,6 +1392,8 @@ export interface Lane {
   alts?: (AltRouting & { g: [number, number][] })[];
   /** why no alternative is shown */
   altNote?: string;
+  /** a voyage in two ships, with a pipeline between them (Guyana's crude across Panama): one sentence and its pages. The line, the distance and the days are those of both voyages */
+  way?: { n: string; src: PageRef[] };
   status?: StatusNote[];
 }
 
@@ -1468,6 +1470,11 @@ export interface PairsFile {
   rows: (string | number)[][];
   /** ends of routed rows that ship through a foreign port and have no coast at all (adjacency data) */
   landlocked?: Iso3[];
+  /**
+   * The pairs of the United States that the passages count by coast, keyed "<o>-<d>": for each part of the tonnage its share (they sum to 1), the mask of the passages it has
+   * to cross and the mask of those it may cross. The row's own masks are those of the route drawn. Absent for a pair whose parts all cross what the route drawn crosses.
+   */
+  coasts?: Record<string, [number, number, number][]>;
 }
 
 /** data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin. */
@@ -1673,6 +1680,9 @@ export interface WpiFile {
  * Bureau and the EIA, terminals), per lane group. A row is [place key, value] in the source's own unit, in thousands, largest first, the last row
  * `"*"` for the places not listed; no share is stored. `all` is every destination; `to` has an entry only for a destination with a lane, and is empty for a
  * group whose source has no destination (crude oil). `s` is `atlas` (the sums and the shares are the atlas's); `inputs` are the registry ids of the original data.
+ *
+ * usa-discharge.json is the same for the imports (`d` in place of `o`): `from` has the seller of every main lane, with no row when the Bureau recorded no arrival
+ * by ship, and `port`, for the districts that the lane needs, the customs port that received the most and its share of the district; `ports` names them.
  */
 export interface PortSplitGroup {
   kind: 'customs district' | 'terminal';
@@ -1681,14 +1691,18 @@ export interface PortSplitGroup {
   s: string;
   inputs: string[];
   read: string;
-  all: [string, number][];
+  all?: [string, number][];
   to?: Record<string, [string, number][]>;
+  from?: Record<string, [string, number][]>;
+  port?: Record<string, Record<string, [string, number]>>;
 }
 export interface PortSplitFile {
-  o: string;
+  o?: string;
+  d?: string;
   side: string;
   note: string;
   places: Record<string, string>;
+  ports?: Record<string, string>;
   groups: Record<string, PortSplitGroup>;
 }
 

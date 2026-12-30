@@ -17,6 +17,10 @@ export const loadPortIndex = () => (portIndex ??= loadOptional<{ ports: PortInde
 let portSplit: Promise<PortSplitFile | null> | null = null;
 export const loadPortSplit = () => (portSplit ??= loadOptional<PortSplitFile>('freight/port-split/usa-load.json'));
 
+/** The customs districts where the United States' imports land (data/freight/port-split/usa-discharge.json): asked for by the lanes into the United States only; null when the file is not there. */
+let portArrivals: Promise<PortSplitFile | null> | null = null;
+export const loadPortArrivals = () => (portArrivals ??= loadOptional<PortSplitFile>('freight/port-split/usa-discharge.json'));
+
 /** The World Port Index entries of the ports (data/infrastructure/wpi.json), read once when a port page first needs them; null when the file is not there. */
 let wpiFile: Promise<WpiFile | null> | null = null;
 export const loadWpi = () => (wpiFile ??= loadOptional<WpiFile>('infrastructure/wpi.json'));

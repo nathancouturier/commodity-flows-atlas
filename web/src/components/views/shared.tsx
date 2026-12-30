@@ -1,14 +1,15 @@
 /** Helpers shared by the freight detail views. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { AltRouting, HistFlag, PortRef, PortRiver } from '../../types';
+import type { AltRouting, HistFlag, Lane, LaneFile, PortRef, PortRiver, PortRole } from '../../types';
 import { commodityMeta, sources } from '../../lib/data';
-import { FAMILY_COLOR, fmt } from '../../lib/format';
+import { FAMILY_COLOR, fmt, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { BASIS_QUALIFIER, altLabel, altOptions, chokepointName, loadFreightCatalogue, openFreightView, openVesselClass, vesselById, vesselClassList, vesselName, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
 import { commodity, select } from '../../lib/store';
-import { Section, WayBack, shortSource } from '../ui';
+import { PagesLine, Section, WayBack, shortSource } from '../ui';
 import { monthYear } from '../../lib/infra';
-import { distancesNote, portsReadLine, routingSub, unknownPortNote } from '../../lib/provenance';
+import { arrivalSource } from '../../lib/portSplit';
+import { distancesNote, portAs, portsReadLine, routingSub, unknownPortNote } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
 
@@ -136,6 +137,17 @@ export function PortSource({ p, basis, cls = 'le-src' }: { p?: Partial<PortRef> 
   );
 }
 
+/** The record a page cites for a port at one end of a lane or pair: the port's own in that role or, where a measured lane into the United States lands, the statistic that names the port. */
+export function endPort(ports: LaneFile['ports'] | undefined, lane: Lane | undefined, id: string, role: PortRole): Partial<PortRef> | null | undefined {
+  const named = lane && arrivalSource(lane, role);
+  return named ? { ...named, url: sources.value[named.s]?.url } : portAs(ports?.[id], role);
+}
+
+/** The share printed beside a port of a measured lane: that of the customs district of the port, not of the port alone. */
+export function DistrictShare({ w }: { w: number | null | undefined }) {
+  return w == null ? null : <> (its district: <span class="num">{pct(w, true)}</span>)</>;
+}
+
 type End = { unknown?: boolean } | null | undefined;
 
 /** One line, once per card, when no page names the port of an end: `load` and `discharge` are the ports shown for each end. */
@@ -175,9 +187,10 @@ export function RiverNotes({ rivers }: { rivers: (PortRiver | undefined | null)[
 /**
  * The voyage with the chokepoints it has to cross. `viaAlt` lists passages that only some options cross. Two or more
  * options (parallel straits) read "One of:", the passages one option crosses together staying together; a single
- * passage reads "May also cross:" (another port option, or a route of similar length, avoids it).
+ * passage reads "May also cross:" (another port option, or a route of similar length, avoids it). `way` says that the
+ * voyage is made in two ships, with a pipeline between them, and names its pages.
  */
-export function ViaSection(props: { from: string; to: string; via: string[]; viaAlt?: string[][] }) {
+export function ViaSection(props: { from: string; to: string; via: string[]; viaAlt?: string[][]; way?: Lane['way'] }) {
   const n = props.via.length;
   const alt = props.viaAlt ?? [];
   return (
@@ -201,6 +214,8 @@ export function ViaSection(props: { from: string; to: string; via: string[]; via
           ))}
         </div>
       ))}
+      {props.way && <p class="le-note">{props.way.n}</p>}
+      <PagesLine pages={props.way?.src} />
     </Section>
   );
 }

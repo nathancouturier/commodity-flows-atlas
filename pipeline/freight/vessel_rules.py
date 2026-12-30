@@ -123,6 +123,25 @@ def classes(group, o, d, tonnes, nm):
     return ["supramax"]
 
 
+# ------------------------------------------------------------------ ports that a class cannot reach
+# A port of the Great Lakes lies behind the locks between Montreal and Lake Erie, which take ships of up to 225.5 m by 23.77 m with 8.08 m of draft (Great Lakes St. Lawrence Seaway
+# System, https://greatlakes-seaway.com/en/the-seaway/facts-figures/, read in December 2026): of the bulk carriers of the atlas, only the narrow Handysizes.
+LAKES = frozenset({"USCHI", "USCLE", "USDLH"})
+# "Tank vessels larger than 125,000 deadweight tons bound for a port or place in the United States may not operate" in the waters east of a line across the Strait of Juan de Fuca, Puget
+# Sound among them (33 CFR 165.1303(b)(1), https://www.law.cornell.edu/cfr/text/33/165.1303, read in December 2026): an Aframax may, a Suezmax or a VLCC may not.
+PUGET_SOUND = frozenset({"USOTS", "USSEA", "USTIW"})
+OVER_125000_DWT = frozenset({"suezmax", "vlcc"})
+
+
+def reach(vclasses, ports):
+    """The classes of a lane that can reach its ports, primary first. A bulk carrier to or from the Great Lakes is a Handysize."""
+    if LAKES & set(ports):
+        return ["handysize"]
+    if PUGET_SOUND & set(ports):
+        return [c for c in vclasses if c not in OVER_125000_DWT] or ["aframax"]
+    return vclasses
+
+
 # ------------------------------------------------------------------ draught rule for straits
 # A class avoids a passage only when its sourced laden draught exceeds the passage's sourced limit. A limit is a
 # navigable draught limit or a minimum depth read on the cited page; a draught is a laden draught of the class

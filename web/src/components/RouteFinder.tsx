@@ -38,12 +38,12 @@ import {
 } from '../lib/freight';
 import { UNKNOWN_MODE } from '../lib/flowMode';
 import { fmt, pct, sig2 } from '../lib/format';
-import { editionText, ladenSub, portAs, portsReadPlace, routingTitle } from '../lib/provenance';
+import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
-import { measuredLoads } from '../lib/portSplit';
-import { SourceLine, SourcesLine } from './ui';
-import { PortSource, PortsRead, RiverNotes, UnknownPorts } from './views/shared';
+import { measuredPorts, measuredSide } from '../lib/portSplit';
+import { PagesLine, SourceLine, SourcesLine } from './ui';
+import { DistrictShare, PortSource, PortsRead, RiverNotes, UnknownPorts, endPort } from './views/shared';
 import '../styles/finder.css';
 
 /** One "Coal" entry covers both coal commodities: customs data do not separate thermal and metallurgical coal. */
@@ -470,22 +470,20 @@ function Answer({
   const routed = pair.nm > 0 && !!pair.load && !!pair.dis;
   const shown = lane ?? undefined;
   const portName = (id: string) => laneFile?.ports[id]?.name ?? id;
-  // the loading ports of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
-  const measured = shown ? measuredLoads(shown) : [];
-  const loadIds = measured.length ? measured.map((x) => x.id) : shown ? shown.load : pair.load ? [pair.load.id] : [];
-  const disIds = shown ? shown.discharge : pair.dis ? [pair.dis.id] : [];
+  // the ports of the United States of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
+  const side = shown ? measuredSide(shown) : null;
+  const measured = shown && side ? measuredPorts(shown, side) : [];
+  const idsAt = (role: PortRole) => (side === role ? measured.map((x) => x.id) : shown![role]);
+  const loadIds = shown ? idsAt('load') : pair.load ? [pair.load.id] : [];
+  const disIds = shown ? idsAt('discharge') : pair.dis ? [pair.dis.id] : [];
   const pairBasis = (id: string) => [pair.load, pair.dis].find((p) => p?.id === id)?.basis;
-  const loadPart = (id: string) => {
-    const w = measured.length > 1 ? measured.find((x) => x.id === id)?.w : null;
-    return w != null && <> <span class="num">{pct(w, true)}</span></>;
-  };
   const portsOf = (ids: string[], role: PortRole) =>
     ids.map((id, i) => (
       <span key={id}>
         {i > 0 && ', '}
         {shown ? portName(id) : ([pair.load, pair.dis].find((p) => p?.id === id)?.name ?? id)}
-        {loadPart(id)}
-        <PortSource p={portAs(laneFile?.ports[id], role)} basis={pairBasis(id)} cls="rf-src" />
+        {side === role && measured.length > 1 && <DistrictShare w={measured.find((x) => x.id === id)?.w} />}
+        <PortSource p={endPort(laneFile?.ports, shown, id, role)} basis={side === role ? undefined : pairBasis(id)} cls="rf-src" />
       </span>
     ));
   // the ends as the card names them, for the line that says once that a port is not known
@@ -513,7 +511,7 @@ function Answer({
           })
         : transitPorts(pair).map((t) => ({ ...t, landlocked: pf.landlocked ? pf.landlocked.includes(t.end) : undefined, p: laneFile?.ports[t.id] }));
   // the line that dates the port pages sits where the page it dates is named: under "Sea via" when only a transit port names one
-  const portRefs = [...loadIds.map((id) => portAs(laneFile?.ports[id], 'load')), ...disIds.map((id) => portAs(laneFile?.ports[id], 'discharge'))];
+  const portRefs = [...loadIds.map((id) => endPort(laneFile?.ports, shown, id, 'load')), ...disIds.map((id) => endPort(laneFile?.ports, shown, id, 'discharge'))];
   const readAt = portsReadPlace(portRefs, transits.map((t) => t.p));
   // a class with no speed in the catalogue: the days cannot be checked against a speed, so none is printed and the card says so
   const noSpeed = !!typical && lacksSpeed(typical);
@@ -631,7 +629,7 @@ function Answer({
           )}
           {measured.length > 0 && shown?.wSrc && (
             <p class="rf-small">
-              Loading port{measured.length > 1 ? 's' : ''} from the shares of the customs districts in this trade ({shortSource(shown.wSrc.s)}, {shown.wSrc.y}).
+              Port{measured.length > 1 ? 's' : ''} of {side === 'discharge' ? 'arrival' : 'loading'} from the shares of the customs districts in this trade ({shortSource(shown.wSrc.s)}, {shown.wSrc.y}).
             </p>
           )}
           {status.map((st) => (
@@ -689,6 +687,9 @@ function Answer({
               ))}
             </div>
           ))}
+
+          {shown?.way && <p class="rf-small">{shown.way.n}</p>}
+          <PagesLine pages={shown?.way?.src} />
 
           {alts.length > 0 && (
             <>

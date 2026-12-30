@@ -160,6 +160,22 @@ RIVER_LEGS = {
         "sentence": "The town of Gramercy is bordered on the west by the town of Lutcher and on the south by the Mississippi River. (The page gives no length by river "
                     "to New Orleans: the leg is the straight line between the two.)",
     },
+    # Stockton, on the San Joaquin: 36 km from the coast of the map, but the nearest node of the network is 66 km down the river, in Suisun Bay ("near" says so).
+    # Coast Pilot 7 (National Oceanic and Atmospheric Administration, edition of 27 December 2026, chapter 7, read 30 December 2026).
+    "USSCK": {
+        "river": "San Joaquin",
+        "mouth_name": "Suisun Bay",
+        "mouth": [-122.057419, 38.065392],
+        "km": 66.13,
+        "measure": "straight",
+        "near": "the nearest node of the network is 66 km down the river",
+        "s": "public-agencies",
+        "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp7/CPB7_C07_WEB.pdf",
+        "page": "Coast Pilot 7, chapter 7",
+        "sentence": "San Joaquin River rises in the Sierra Nevada, flows 275 miles in a west direction, and enters Suisun Bay through New York Slough. The winding river is "
+                    "navigable for deep-draft vessels to Stockton. (The page gives no length by river from Stockton to the node of the network in Suisun Bay: the leg is the "
+                    "straight line between the two.)",
+    },
 }
 
 

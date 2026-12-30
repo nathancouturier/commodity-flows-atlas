@@ -384,6 +384,9 @@ class F5ReleasedRoutes(unittest.TestCase):
         "gen-nickel-fe-sea-n-china": ("the page of the port of Ningde names the ferro-nickel of Indonesia", "gen-nickel-fe-sea-e-china"),
         "gen-rapeseed-oil-nw-europe-nw-europe": ("between two mainland countries of the EU, no statistic says what part of the oil sails", "gen-rapeseed-oil-nw-europe-r-europe"),
         "gen-ammonium-nitrate-limestone-baltic-r-europe": ("most of its pairs are two mainland countries of the EU, where no statistic says what part sails", None),
+        # the imports of the United States end at the port of the customs district that receives the most of them (gateways/us_arrivals.py)
+        "gen-dri-caribbean-us-gulf": ("the customs of the United States land the reduced iron of Trinidad and Tobago first at Charleston", "gen-dri-caribbean-us-atlantic"),
+        "gen-uan-baltic-us-gulf": ("the customs of the United States land the UAN of Russia first at Baltimore", "gen-uan-baltic-us-atlantic"),
         # the zone West Africa is the coast from Dakar to Douala: Morocco has a zone of its own, and its corridors another id
         **{f"gen-{a}waf{b}": ("the ports are those of Morocco, which is no longer in the zone West Africa", f"gen-{a}morocco{b}")
            for a, b in (("ammonia-meg-", ""), ("monoammonium-phosphate-", "-ecsa"), ("npk-two-nutrient-", "-red-sea"), ("phosphoric-acid-", "-wc-india"),
@@ -501,8 +504,8 @@ class F5ReleasedRoutes(unittest.TestCase):
         self.assertGreater(n, 250)
 
     def test_the_pairs_are_those_that_were_recorded(self):
-        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded with the twenty-third release, when every port was read
-        again on a page of its own: a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
+        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States
+        took the ports of arrival of its customs file): a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         now = record_pairs()
         self.assertGreater(len(fixture), 70)

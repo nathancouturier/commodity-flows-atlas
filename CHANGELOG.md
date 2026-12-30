@@ -18,6 +18,9 @@ releases: the About window's "What changed" lists them. What is open is in
   chosen on the map was named before. The line still goes to a point of the coast, so that the distance can be read.
 - Exports of the United States: the lane loads at a port of the customs district that ships the most of the cargo to that
   buyer, with its share; when no district has half of it, the page gives the two largest.
+- Imports of the United States: in the same way, the lane ends at a port of the customs district that receives the most of the cargo
+  from that seller, with its share. Every lane of a cargo used to end at one port, whoever sold it: the crude oil of Iraq, Brazil and Guyana now lands in
+  California, which took more than half of each in 2024. Guyana's is drawn as two voyages, one on each side of Panama, which a large part of it crosses by pipeline.
 - Trade between two mainland countries of the European Union: the part that goes by sea, from Eurostat's port statistics, for the
   bulk cargoes and steel that these statistics count. Where they say nothing, the page reads "sea or land not known" and the map draws no ship.
 - Pages of the passages: the countries that export and import the cargo that crosses, and the largest lanes, with what has to cross apart from what may.
@@ -34,6 +37,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
+- Pages of the passages: a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
+  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 79.2 million tonnes of dry bulk the Panama Canal, where it said 84.1.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
   with one click, and each note on method is printed once. The pages of Hormuz and of crude oil open at less than half of their former length.

@@ -272,11 +272,11 @@ class Freight(unittest.TestCase):
             x = next(x for x in prof(iso)["freight"][side] if x["g"] == g)
             v = next((v for v in x["via"] if v["id"] == gate), None)
             self.assertTrue(v is None or v["high"] == v["low"], (iso, gate, v))
-        # the Panama tankers were at 97% of PortWatch's volume in 2024 (package FNCB: no cap there) and are at 84% since the ports were read again in December
-        # 2026: the page caps its crude oil "up to", so the country prints none (no crude oil of the United States has to cross the canal, so no row either)
+        # the crude oil that the United States buys through Panama: each coast counts by its share, and what crosses Panama by pipeline between two ships (Guyana, a part
+        # of Colombia) may cross the canal. The page of the passage caps nothing there any more, so the country prints its "up to"
         x = next(x for x in prof("USA")["freight"]["imports"] if x["g"] == "crude-oil")
-        v = next((v for v in x["via"] if v["id"] == "panama"), None)
-        self.assertTrue(v is None or v["high"] == v["low"], v)
+        v = next(v for v in x["via"] if v["id"] == "panama")
+        self.assertTrue(0 < v["low"] < 0.02 < v["high"] < 0.1, v)
 
     def test_kazakhstan_crude_leaves_through_a_foreign_port(self):
         fr = next(x for x in prof("KAZ")["freight"]["exports"] if x["g"] == "crude-oil")

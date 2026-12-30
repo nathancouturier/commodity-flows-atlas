@@ -10,6 +10,7 @@ import math
 import os
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -566,13 +567,19 @@ class FE4cGateways(unittest.TestCase):
                 self.assertEqual(r[5], "https://www.eia.gov/petroleum/imports/companylevel/")
         self.assertNotIn("USLOP", EN.MANUAL_EXTRA)
         self.assertEqual({x[1] for x in EN.G["USA"] if "crude" in x[2] and x[3] == "discharge"}, {"us-gulf", "us-west", "us-atlantic"})
-        # the principal stays on the Gulf: an Atlantic or Gulf origin has no Pacific option, a Pacific origin has one
-        a = self.ports.assign("SAU", "USA", "crude-oil")
-        self.assertEqual(a.main.discharge, "USHOU")
-        self.assertEqual({o.discharge for o in a.options}, {"USHOU", "USEWR"})
-        a = self.ports.assign("ECU", "USA", "crude-oil")
-        self.assertEqual(a.main.discharge, "USHOU")
-        self.assertIn("USLGB", {o.discharge for o in a.options})
+        # the ports of these rows serve a seller that the customs record does not place (a lane of the history, or no arrival by ship): the principal stays on the
+        # Gulf, an Atlantic or Gulf origin has no Pacific option, a Pacific origin has one
+        with mock.patch.object(self.ports, "measured_arrivals", return_value=None):
+            a = self.ports.assign("SAU", "USA", "crude-oil")
+            self.assertEqual(a.main.discharge, "USHOU")
+            self.assertEqual({o.discharge for o in a.options}, {"USHOU", "USEWR"})
+            a = self.ports.assign("ECU", "USA", "crude-oil")
+            self.assertEqual(a.main.discharge, "USHOU")
+            self.assertIn("USLGB", {o.discharge for o in a.options})
+        # the others end at the district that receives the most of that seller's crude (data/freight/port-split/usa-discharge.json)
+        for o, port in (("SAU", "USPOA"), ("ECU", "USLGB")):
+            a = self.ports.assign(o, "USA", "crude-oil")
+            self.assertEqual((a.main.discharge, a.basis, {x.discharge for x in a.options}), (port, "measured", {port}), o)
 
     def test_taiwan_crude_ports_are_the_two_of_the_brief_that_the_list_has(self):
         rows = [x for x in EN.G["TWN"] if "crude" in x[2]]

@@ -335,9 +335,10 @@ _meta = {}
 
 def port_entry(code, use):
     """A port of the lane file's `ports` table: id, name, country, coordinates, freight zone, and the basis and source
-    for that file's cargo. use: {role: {whether as a transit port: (basis, source id, url, month read) of the ends that use the port}}, from add_use(); the
-    weakest basis wins, with its source, and the month its page was read when it is not the file's `portsRead`. The ends of the port's own country go before
-    those of a landlocked neighbour, whose page stands on the lane itself (`transit`). A port that loads some lanes of the file and
+    for that file's cargo. use: {role: {kind: (basis, source id, url, month read) of the ends that use the port}}, from add_use(); the
+    weakest basis wins, with its source, and the month its page was read when it is not the file's `portsRead`. The ends of the port's own country ("own") go before
+    those of a landlocked neighbour, whose page stands on the lane itself (`transit`), and both before the sellers for which a statistic of the United States names the
+    port ("arrival"), whose lanes print that statistic themselves (`wSrc`). A port that loads some lanes of the file and
     discharges others has one record in `as` for each role where the two are not the same, and the pages print the one of the end they name (a coal port of
     the United States read "page names this cargo in the other direction" under Load, because other lanes land coal there). An end with no page
     (ports.public_code) is no port the atlas can name: `unknown`, with the point the line is drawn to and no source."""
@@ -349,7 +350,7 @@ def port_entry(code, use):
         return {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": None, "basis": P.BASIS_UNKNOWN, "s": None, "unknown": True}
     weakest = lambda us: max(us, key=lambda u: (BASIS_RANK[u[0]], *(x or "" for x in u[1:])))  # noqa: E731  # same pick on every run
     page = lambda u: {"basis": u[0], "s": u[1], **({"url": u[2]} if u[2] else {}), **({"read": u[3]} if u[3] else {})}  # noqa: E731
-    by_role = {role: weakest(ends.get(False) or ends[True]) for role, ends in use.items()}
+    by_role = {role: weakest(next(ends[kind] for kind in ("own", "transit", "arrival") if kind in ends)) for role, ends in use.items()}
     out = {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": m.get("zone"), **page(weakest(by_role.values()))}
     if len(set(by_role.values())) > 1:
         out["as"] = {role: page(by_role[role]) for role in ("load", "discharge")}
@@ -367,28 +368,34 @@ def transit_row_at(iso3, code, transit_rows):
     return next((t for t in transit_rows if t and code in t.get("ports", [t["port"]]) and t["end"] == iso3), None)
 
 
-def add_use(used, public, iso3, group, role, code, transit_rows):
-    """Adds one end of a lane to `used`, the ends that use each port of the file, as port_entry() reads them. public: the code the end is published under."""
-    through = transit_row_at(iso3, code, transit_rows) is not None
-    used.setdefault(public, {}).setdefault(role, {}).setdefault(through, set()).add(port_use(iso3, group, role, code, transit_rows))
+def is_arrival(iso3, group, role, code, partner):
+    """Whether the customs statistics of the United States name the port for what this seller ships there (ports.measured_arrivals())."""
+    return role == "discharge" and code in dict(P.measured_arrivals(partner, iso3, group) or ())
 
 
-def port_use(iso3, group, role, code, transit_rows=()):
+def add_use(used, public, iso3, group, role, code, transit_rows, partner):
+    """Adds one end of a pair to `used`, the ends that use each port of the file, as port_entry() reads them. public: the code the end is published under; partner: the
+    country at the other end."""
+    kind = "transit" if transit_row_at(iso3, code, transit_rows) else "arrival" if is_arrival(iso3, group, role, code, partner) else "own"
+    used.setdefault(public, {}).setdefault(role, {}).setdefault(kind, set()).add(port_use(iso3, group, role, code, transit_rows, partner))
+
+
+def port_use(iso3, group, role, code, transit_rows=(), partner=None):
     """(basis, source id, url, month read when it is not PORTS_READ) of a port at one end of a pair: its TRANSIT row when it is the end's transit port
     (a family row is a page that names the cargo, a "default" row a general port of that country's trade), else the
     gateway row behind ports.basis_of(). An end with no page has the basis "port not known"."""
     t = transit_row_at(iso3, code, transit_rows)
     if t:
         return t.get("basis") or (P.BASIS_PAGE if t["family"] else P.BASIS_GENERAL), t["s"], t["url"], t.get("read")
-    basis = P.basis_of(iso3, group, role, code)
+    basis = P.basis_of(iso3, group, role, code, partner)
     if basis in P.UNSOURCED:
         return P.BASIS_UNKNOWN, None, None, None
-    return basis, *P.source_of(iso3, group, role, code), P.read_of(iso3, group, role, code)
+    return basis, *P.source_of(iso3, group, role, code, partner), P.read_of(iso3, group, role, code, partner)
 
 
-def public_end(iso3, group, role, code, transit_rows=()):
+def public_end(iso3, group, role, code, transit_rows=(), partner=None):
     """The code an end of a pair is published under: the port's, or the pseudo id of ports.public_code when no page names the port."""
-    return P.UNKNOWN_MARK + code if port_use(iso3, group, role, code, transit_rows)[0] == P.BASIS_UNKNOWN else code
+    return P.UNKNOWN_MARK + code if port_use(iso3, group, role, code, transit_rows, partner)[0] == P.BASIS_UNKNOWN else code
 
 
 def mode_of(o, d, group):
@@ -429,6 +436,58 @@ PARTIAL = {
     "red-sea-houthi-2023": "It applies only to the part of this trade that would go through the Red Sea.",
     "iran-war-hormuz-2026": "It applies only to the part of this trade loaded or discharged inside the Gulf.",
 }
+
+# A cargo that crosses land between two ships, by a way that the sea network cannot draw: (group, origin, destination, ocean of the port of the United States) -> the port
+# where the first ship discharges, the one where the second loads, and the passage that a ship which makes the whole voyage takes. The line, the distance and the days are those of
+# the two voyages; the cargo may cross the passage, and has to cross none in between.
+# Panama's pipeline runs 130 km from Chiriqui Grande, on the Caribbean, to Charco Azul near Puerto Armuelles, on the Pacific, for crude oil bound for "Asia and the west coast of
+# the American continent" (PANAMA_WAY, the operator's page). Of Guyana's crude for the United States and Asia "gran parte de ese flujo primero se detiene en Panama", where the pipeline
+# spares it the waits and the draught limits of the canal (MundoMaritimo, 2021); in 2023 the west coast of the United States took about a quarter of Guyana's crude "via re-export on the
+# Trans-Panama pipeline" (Kaieteur News). No page read shows it going round Cape Horn. Many cargoes loaded at the Pacific end are "una combinacion de cargas colombianas, ecuatorianas y
+# guyanesas" (MundoMaritimo): the lane of Colombia ends in Texas, so only the passages of its part for the Pacific coast follow (coast_parts()).
+PANAMA_PIPELINE = ("PACHG", "PACHA", "panama")
+RELAYS = {
+    ("crude-oil", "GUY", "USA", "pacific"): PANAMA_PIPELINE,
+    ("crude-oil", "COL", "USA", "pacific"): PANAMA_PIPELINE,
+}
+# what the page of a lane drawn that way says, and its pages
+PANAMA_WAY = {
+    "n": "A large part of this crude crosses Panama by pipeline, between two ships: one discharges at Chiriqui Grande, on the Caribbean coast, the other loads at Charco Azul, on the "
+         "Pacific coast. The route drawn, its distance and its days are those of the two voyages.",
+    "src": [{"s": "trade-press", "url": "https://mundomaritimo.cl/noticias/tanqueros-se-benefician-de-la-produccion-petrolera-de-guyana-que-transportan-desde-panama-a-la-uswc",
+             "label": "MundoMaritimo", "published": "2021-08-13"},
+            {"s": "trade-press", "url": "https://kaieteurnewsonline.com/2024/06/01/guyanas-surge-in-oil-production-shifts-global-shipping-dynamics/",
+             "label": "Kaieteur News", "published": "2024-06-01"},
+            {"s": "operator-reports", "url": "https://www.petroterminal.com/en/home-en/", "label": "Petroterminal de Panama", "read": "2026-12"}],
+}
+
+
+def relay_of(group, o, d, load, dis):
+    """The way over land that a cargo takes between two ships (RELAYS), or None."""
+    return RELAYS.get((group, o, d, P.ocean_of(dis if d == "USA" else load)))
+
+
+def voyage(group, o, d, opt, classes, geometry=False):
+    """plan_summary() between the two ports of an option of a pair; for a cargo that crosses land between two ships, its two voyages as one, each in `legs`."""
+    a, b = (P.port(c)["at"] for c in opt)
+    relay = relay_of(group, o, d, *opt)
+    if not relay:
+        return plan_summary(a, b, classes, geometry)
+    first, second, canal = relay
+    legs = [plan_summary(a, P.port(first)["at"], classes, geometry), plan_summary(P.port(second)["at"], b, classes, geometry)]
+    if not all(legs):
+        return None
+    return {"nm": sum(s["nm"] for s in legs), "via": list(dict.fromkeys(g for s in legs for g in s["via"])), "viaAlt": [lst for s in legs for lst in s["viaAlt"]] + [[canal]],
+            "alts": [], "altNote": None, "legs": legs, "canal": canal, **({"g": [x for s in legs for x in s["g"]]} if geometry else {})}
+
+
+def reread(s, classes, pct, nm):
+    """The passages of a plan under other thresholds of the parallel rule (routing.classify()): {via, viaAlt}. For build_freight.sensitivity()."""
+    if "legs" in s:
+        legs = [reread(x, classes, pct, nm) for x in s["legs"]]
+        return {"via": [g for x in legs for g in x["via"]], "viaAlt": [lst for x in legs for lst in x["viaAlt"]] + [[s["canal"]]]}
+    via, via_alt = RT.classify(s["route"], s["par"], classes, pct, nm)
+    return {"via": via, "viaAlt": via_alt}
 
 
 def status_of(via, alt_gates):
@@ -480,16 +539,56 @@ def combine(summaries):
     return via, lists
 
 
-def _classes_and_plan(group, o, d, t, a, b, geometry=False):
-    c0 = VR.classes(group, o, d, t, 5000)
-    s = plan_summary(a, b, c0, geometry)
+def _classes_and_plan(group, o, d, t, opt, geometry=False):
+    """The ship classes of a pair, primary first, and the plan between the ports of its main option."""
+    c0 = VR.reach(VR.classes(group, o, d, t, 5000), opt)
+    s = voyage(group, o, d, opt, c0, geometry)
     if not s:
         return c0, None
-    c1 = VR.classes(group, o, d, t, s["nm"])
+    c1 = VR.reach(VR.classes(group, o, d, t, s["nm"]), opt)
     if c1 != c0:
-        s = plan_summary(a, b, c1, geometry) or s
+        s = voyage(group, o, d, opt, c1, geometry) or s
         return (c1 if s else c0), s
     return c0, s
+
+
+# The tonnage by passage of a pair whose customs districts are known. A lane is drawn to a port of the district that has half of the trade, or of the two largest, and the rest of the
+# trade can load or land on the other coast: each coast then counts by its own share and its own passages. Where the lane has no port on a coast, the passages are those of the ways to both
+# of COAST_PORTS, a port in the north and one in the south of that coast. What is left (the districts that the statistic does not name, and a coast with less than COAST_MIN) may take any
+# of these ways; under COAST_MIN it is left out, and the shares of the coasts are taken over the others.
+COAST_PORTS = {"atlantic": ("USNYC", "USHOU"), "pacific": ("USLAX", "USSEA")}
+COAST_MIN = 0.005
+
+
+def coast_parts(o, d, group, t, kind, opts, plans, classes):
+    """[(share of the tonnage, its plans, their ship classes)] of a measured pair by coast of the United States, the largest first; the part whose coast is not known comes last, with no
+    plan (None)."""
+    end = 1 if d == "USA" else 0
+    parts, rest = [], 0.0
+    for coast, share in sorted(P.coast_shares(o, d, group).items(), key=lambda x: (-x[1], x[0] or "")):
+        own, ships = [s for x, s in zip(opts, plans) if P.ocean_of(x[end]) == coast], classes
+        if coast and not own and share >= COAST_MIN:
+            rec, _ = route_pair(o, d, group, t, kind, us=COAST_PORTS[coast])
+            own, ships = (rec["plans"], rec["classes"]) if rec else ([], classes)
+        if own:
+            parts.append((share, own, ships))
+        else:
+            rest += share
+    if rest >= COAST_MIN:
+        parts.append((rest, None, classes))
+    whole = sum(share for share, *_ in parts)
+    return [(share / whole, *x) for share, *x in parts]
+
+
+def passages(parts, read=lambda s, classes: s):
+    """[(share, passages that this part of the tonnage has to cross, passages it may cross)] of coast_parts(). read: a plan with its `via` and `viaAlt` (reread() gives them under other
+    thresholds). The part whose coast is not known may cross every passage of the others."""
+    out = []
+    for share, plans, classes in parts:
+        via, lists = combine([read(s, classes) for s in plans]) if plans else ([], [])
+        out.append((share, set(via), {g for lst in lists for g in lst} - set(via)))
+    every = {g for _, via, alt in out for g in via | alt}
+    return [(share, via, alt if plans else every) for (share, via, alt), (_, plans, _) in zip(out, parts)]
 
 
 def transit_row(iso3, group, other=None):
@@ -550,7 +649,7 @@ def wrong_coast(o, d, group, opt, at, nm, classes, trows):
     for iso3, role, mine, other in ((o, "load", opt[0], opt[1]), (d, "discharge", opt[1], opt[0])):
         if iso3 in trows or port_iso3(mine) != iso3:
             continue
-        basis = P.basis_of(iso3, group, role, mine)
+        basis = P.basis_of(iso3, group, role, mine, d if iso3 == o else o)
         if basis == P.BASIS_PAGE:
             continue
         if basis == P.BASIS_NEAREST:
@@ -562,11 +661,12 @@ def wrong_coast(o, d, group, opt, at, nm, classes, trows):
     return None
 
 
-def route_pair(o, d, group, t, kind):
+def route_pair(o, d, group, t, kind, us=None):
     """Ports and route of a seaborne or mixed pair. Returns a record, or (None, reason) when the pair is not routed.
     A landlocked end uses its TRANSIT port whatever the gateway rows hold; a pair of two landlocked countries is
-    routed between their two transit ports (`transit` for the loading end, `transit2` for the discharging end)."""
-    a = P.assign(o, d, group)
+    routed between their two transit ports (`transit` for the loading end, `transit2` for the discharging end). `us`: the ports of the United States to take in place of
+    those of its customs districts (coast_parts())."""
+    a = P.assign(o, d, group, us)
     opts = [(x.load, x.discharge) for x in a.options]
     share = {(x.load, x.discharge): x.w for x in a.options}  # the measured part of the trade of an option, or None
     basis, transit, transit2, trows = a.basis, None, None, {}
@@ -582,7 +682,7 @@ def route_pair(o, d, group, t, kind):
                 for di in (trows[d]["ports"] if d in trows else [dd])]
         opts = list(dict.fromkeys(opts))
         share = {(lo, di): next((w for (a0, b0), w in share.items() if (o in trows or a0 == lo) and (d in trows or b0 == di)), None) for lo, di in opts}
-        basis = "measured" if a.basis == "measured" else "single" if len(opts) == 1 else "open"
+        basis = "measured" if any(w is not None for w in share.values()) else "single" if len(opts) == 1 else "open"
         transit = public_transit(trows.get(o) or trows.get(d))
         if o in trows and d in trows:
             transit2 = public_transit(trows[d])
@@ -592,27 +692,28 @@ def route_pair(o, d, group, t, kind):
         return None, "same port at both ends"
     opts = [x for x in opts if all(c and P._known(c) for c in x) and x[0] != x[1]]
     at = {c: P.port(c)["at"] for x in opts for c in x}
-    classes, main = _classes_and_plan(group, o, d, t, at[opts[0][0]], at[opts[0][1]])
+    classes, main = _classes_and_plan(group, o, d, t, opts[0])
     if not main:
         return None, "no sea route"
     if main["nm"] < MIN_NM:
         return None, "route under 50 nm"
-    if group in COAST_CHECK:
+    if group in COAST_CHECK and not us:
         why = wrong_coast(o, d, group, opts[0], at, main["nm"], classes, trows)
         if why:
             return None, why
     summaries, kept = [main], [opts[0]]
     for x in opts[1:]:
-        s = plan_summary(at[x[0]], at[x[1]], classes)
+        s = voyage(group, o, d, x, classes)
         if s and s["nm"] >= MIN_NM:
             summaries.append(s)
             kept.append(x)
     if len(kept) == 1 and basis == "open":
         basis = "single"
     via, via_alt = combine(summaries)
+    parts = coast_parts(o, d, group, t, kind, kept, summaries, classes) if basis == "measured" and not us else [(1.0, summaries, classes)]
     return {"opts": kept, "plans": summaries, "classes": classes, "nm": main["nm"], "via": via, "viaAlt": via_alt,
             "basis": basis, "rule": a.rule, "w": [share.get(x) for x in kept], "transit": transit, "transit2": transit2, "trows": list(trows.values()),
-            "at": at}, None
+            "at": at, "parts": parts}, None
 
 
 # ------------------------------------------------------------------ notes
@@ -862,8 +963,7 @@ def main():
             # two mainland countries of the EU: the split is known year by year, so the lane's history is by sea like its flow
             eu = eu_sea.applies(o, d)
             vlat = float(r_latest.t) if r_latest is not None and not (eu and r_latest.mode in ("land", "unknown")) else 0.0
-            a, b = rec["at"][rec["opts"][0][0]], rec["at"][rec["opts"][0][1]]
-            s = plan_summary(a, b, rec["classes"], geometry=True)
+            s = voyage(group, o, d, rec["opts"][0], rec["classes"], geometry=True)
             speed = VR.speed(rec["classes"][0])
             series = [rows.get((o, d, y)) for y in years]
             # a pair cut by split_known keeps its history in all modes, as the years before the year of the split: the sea share is in the lane note
@@ -929,15 +1029,15 @@ def main():
                 lane["transit"] = rec["transit"]
             if rec.get("transit2"):
                 lane["transit2"] = rec["transit2"]
-            ends = [(public_end(o, group, "load", lo, rec["trows"]), public_end(d, group, "discharge", di, rec["trows"])) for lo, di in rec["opts"]]
+            ends = [(public_end(o, group, "load", lo, rec["trows"], d), public_end(d, group, "discharge", di, rec["trows"], o)) for lo, di in rec["opts"]]
             lane.update({
                 "load": [ends[0][0]],
                 "discharge": [ends[0][1]],
                 "portBasis": rec["basis"],
             })
             if rec["w"][0] is not None:
-                lane["w"] = round(rec["w"][0], 4)  # the part of the trade that left through the district of the main loading port
-                lane["wSrc"] = P.measured_source(group)
+                lane["w"] = round(rec["w"][0], 4)  # the part of the trade that left or landed in the district of the lane's port of the United States
+                lane["wSrc"] = P.measured_source(group, "discharge" if d == "USA" else "load")
             if rec["basis"] == "open" and rec["rule"]:
                 lane["portRule"] = True  # the principal port of an open lane comes from a coast rule: the page says so
             if rec["basis"] in ("open", "measured") and len(rec["opts"]) > 1:
@@ -988,13 +1088,23 @@ def main():
                 lane["alts"] = alts
             if s.get("altNote"):
                 lane["altNote"] = s["altNote"]
+            if relay_of(group, o, d, *rec["opts"][0]):
+                lane["way"] = PANAMA_WAY
             st = status_of(rec["via"], alt_gates)
             if st:
                 lane["status"] = st
             lanes.append(lane)
             for (lo, di), (plo, pdi) in zip(rec["opts"], ends):
-                add_use(ports_used, plo, o, group, "load", lo, rec["trows"])
-                add_use(ports_used, pdi, d, group, "discharge", di, rec["trows"])
+                add_use(ports_used, plo, o, group, "load", lo, rec["trows"], d)
+                add_use(ports_used, pdi, d, group, "discharge", di, rec["trows"], o)
+        # a pair with no lane that ends at a port of arrival of the table, for a seller that the statistic does not have there: the page of the port is its own, not the statistic
+        for r in gy.itertuples(index=False):
+            rec = routed.get((r.o, r.d)) if r.d == "USA" and r.split != "rest" and r.mode not in ("land", "unknown") else None
+            if rec and rec["basis"] != "measured":
+                di = rec["opts"][0][1]
+                pdi = public_end(r.d, group, "discharge", di, rec["trows"], r.o)
+                if "discharge" in ports_used.get(pdi, {}):
+                    add_use(ports_used, pdi, r.d, group, "discharge", di, rec["trows"], r.o)
 
         lanes.sort(key=lambda x: (x["set"] != "main", -x["flow"]["v"], -max(v or 0 for v in x["hist"])))
         main_t = sum(rows[(o, d, latest)].t for o, d in main)
@@ -1104,7 +1214,7 @@ def main():
         write_json(os.path.join(OUT, f"{group}.json"), doc)
 
         # pairs table: every recorded pair of the latest year
-        pport, pcls, prow, puse, pnotes = {}, {}, [], {"load": defaultdict(set), "discharge": defaultdict(set)}, {}
+        pport, pcls, prow, puse, pnotes, pcoasts = {}, {}, [], {"load": defaultdict(set), "discharge": defaultdict(set)}, {}, {}
         landlocked = set()  # ends of routed rows that reach the sea through a foreign port and have no coast
         lane_pairs = set(main) | set(mixed_l)
         rest_rows = []  # the overland part of the pairs that split_known cut: the row of the pair carries the part by sea
@@ -1128,19 +1238,25 @@ def main():
             m = M_CODE[r.mode]
             if rec:
                 lo, di = rec["opts"][0]
-                plo, pdi = public_end(r.o, group, "load", lo, rec["trows"]), public_end(r.d, group, "discharge", di, rec["trows"])
+                plo, pdi = public_end(r.o, group, "load", lo, rec["trows"], r.d), public_end(r.d, group, "discharge", di, rec["trows"], r.o)
                 landlocked.update(t["end"] for t in rec["trows"] if not MD.coastal(t["end"]))
                 for code in (plo, pdi):
                     if code not in pport:
                         pport[code] = len(pport)
-                puse["load"][plo].add(port_use(r.o, group, "load", lo, rec["trows"])[0])
-                puse["discharge"][pdi].add(port_use(r.d, group, "discharge", di, rec["trows"])[0])
+                puse["load"][plo].add(port_use(r.o, group, "load", lo, rec["trows"], r.d)[0])
+                puse["discharge"][pdi].add(port_use(r.d, group, "discharge", di, rec["trows"], r.o)[0])
                 cls = rec["classes"][0]
                 if cls not in pcls:
                     pcls[cls] = len(pcls)
                 via = sum(bit[x] for x in rec["via"])
                 alt = sum(bit[x] for x in {x for lst in rec["viaAlt"] for x in lst})
                 prow.append([r.o, r.d, kt(r.t), m, pport[plo], pport[pdi], rec["nm"], pcls[cls], via, alt, f])
+                cuts = {}  # the masks of each part of a pair whose tonnage is known by coast -> its share
+                for share, must, may in passages(rec["parts"]):
+                    k = (sum(bit[x] for x in must), sum(bit[x] for x in may))
+                    cuts[k] = cuts.get(k, 0) + share
+                if set(cuts) != {(via, alt & ~via)}:
+                    pcoasts[f"{r.o}-{r.d}"] = [[round(share, 4), *k] for k, share in cuts.items()]
                 if r.mode != "mixed":
                     a, b = rec["at"][lo], rec["at"][di]
                     detour_in.append({"group": group, "o": r.o, "d": r.d, "t": r.t, "nm": rec["nm"], "gc_nm": round(gc_nm(a, b)),
@@ -1175,6 +1291,9 @@ def main():
             # the source of the split of two mainland EU countries (their rows above), when the file has one
             **({"seaSrc": eu_sea.SOURCE_ID} if group in eu_sea.TYPE_OF and any(eu_sea.applies(r[0], r[1]) for r in prow) else {}),
             "notes": pnotes,
+            # the pairs of the United States whose tonnage is known by coast and does not cross the same passages on both: [share, `via`, `alt`] of each part. The sums by passage
+            # take these in place of the masks of the row, which are those of the drawn route
+            **({"coasts": pcoasts} if pcoasts else {}),
             # the rows that the atlas adds from the importer's own declaration (bit 4 of `f`): the source of each, which is not the file's
             **({"added": added} if added else {}),
             # the ends above with no coast at all; another end whose port lies in a third country has a coast (DR Congo)

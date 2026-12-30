@@ -1,7 +1,7 @@
 /**
  * The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json), as the lane pages and the
- * country page print it: which rows a lane has, the shares of a row list, the rows that are shown, and the words of the block. Pure: no runtime import,
- * so that a test loads it as it is.
+ * country page print it, and that of its imports between the customs districts where they landed (usa-discharge.json), as the lane pages print it: which
+ * rows a lane has, the shares of a row list, the rows that are shown, and the words of the block. Pure: no runtime import, so that a test loads it as it is.
  *
  * A row is [place key, value] with the value in the source's unit, in thousands; the last row of a list may be "*" (the places the list does not
  * name). The file stores no share: it is the row's value over the sum of the values of all the rows of the list.
@@ -31,6 +31,25 @@ export function entryFor(file: PortSplitFile | null | undefined, group: string, 
     return rows && rows.length > 0 ? { group, scope: 'destination', rows } : null;
   }
   return g.all && g.all.length > 0 ? { group, scope: 'all', rows: g.all } : null;
+}
+
+/**
+ * The entry of a group for the seller `from` (an ISO3 code) in the file of the imports, or null. A seller of a main lane that the Bureau recorded no arrival
+ * by ship from has an entry with no row: the page says so. A seller with no entry has none (a lane of the history: the file is of one year).
+ */
+export function arrivalEntry(file: PortSplitFile | null | undefined, group: string, from: string): SplitEntry | null {
+  const sellers = file?.groups?.[group]?.from;
+  const rows = sellers && Object.prototype.hasOwnProperty.call(sellers, from) ? sellers[from] : undefined;
+  return rows ? { group, scope: 'destination', rows } : null;
+}
+
+/**
+ * For each district that a lane into the United States needs, in the order of its rows (the largest first), the customs port of the file that received the
+ * most and its share of the district: the lane ends at the first, its option at the second.
+ */
+export function arrivalPorts(file: PortSplitFile, entry: SplitEntry, from: string): { customs: string; share: number }[] {
+  const ports = file.groups[entry.group]?.port?.[from] ?? {};
+  return entry.rows.filter(([k]) => ports[k]).map(([k]) => ({ customs: file.ports?.[ports[k][0]] ?? ports[k][0], share: ports[k][1] }));
 }
 
 /** The entry of a group over all destinations (the country page), or null. */
@@ -92,16 +111,16 @@ export function topRows(entry: SplitEntry, places: Record<string, string>, n = 5
 
 type Kind = 'customs district' | 'terminal';
 
-/** What the block is called: its places are customs districts or terminals. */
-export const title = (kind: Kind): string => (kind === 'terminal' ? 'Terminals of loading' : 'Customs districts of export');
+/** What the block is called: its places are customs districts, of export or of arrival, or terminals. */
+export const title = (kind: Kind, side: string = 'load'): string => (kind === 'terminal' ? 'Terminals of loading' : side === 'discharge' ? 'Customs districts of arrival' : 'Customs districts of export');
 
 /** The label of the line of the country page: "Districts" or "Terminals". */
 export const kindLabel = (kind: Kind): string => (kind === 'terminal' ? 'Terminals' : 'Districts');
 
-/** The subject of a sentence that names the cargo of a group whose name is not enough ("LPG" stays upper case, "Soybean meal" becomes "soybean meal"). */
+/** The subject of a sentence that names the cargo of a group whose name is not enough ("LPG" and "(SOP)" stay upper case, "Soybean meal" becomes "soybean meal"). */
 const SUBJECT: Record<string, string> = { coal: 'coal', 'crude-oil': 'crude oil', lng: 'LNG' };
 export function subject(group: string, name: string): string {
-  return SUBJECT[group] ?? name.split(' ').map((w) => (/^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase())).join(' ');
+  return SUBJECT[group] ?? name.split(' ').map((w) => (/^\W*[A-Z0-9]{2,}\W*$/.test(w) ? w : w.toLowerCase())).join(' ');
 }
 
 /**
@@ -116,6 +135,38 @@ export function unitLine(a: { kind: Kind; basis: string; y: number | string; gro
   return `Share of the ${a.basis} of United States ${what} exports to ${dest}, ${a.y}. A district groups several ports.`;
 }
 
+/** The line under the shares of the imports: what a share is a share of, and that neither a district nor a customs port is a berth. */
+export function arrivalUnitLine(a: { basis: string; y: number | string; group: string; name: string; country: string }): string {
+  return `Share of the ${a.basis} of United States ${subject(a.group, a.name)} imports from ${a.country}, ${a.y}. A district groups several customs ports, and a customs port several harbours.`;
+}
+
+/** Under this part of a lane's tonnage recorded by the United States, its page says so (LOW of pipeline/freight/build_port_arrivals.py). */
+export const LOW_COVERAGE = 0.5;
+
+/**
+ * The part of a lane's tonnage (`kt`) that the rows of its entry hold (kt): the United States' own record against the tonnage that reconciles both declarations. Null when the
+ * lane is not of the year `y` of the rows: a new trade year comes with the yearly job, the rows are read by hand.
+ */
+export const coverage = (entry: SplitEntry, y: number, lane: { kt: number; y: number | string }): number | null =>
+  lane.kt > 0 && lane.y === y ? entry.rows.reduce((a, [, v]) => a + v, 0) / lane.kt : null;
+
+/**
+ * The sentence that says where a lane into the United States ends and why. `ends`: for the district that has half of the arrivals, or for the two largest,
+ * the port the lane ends at, the customs port of the file that it stands for, and that customs port's share of its district. With no end, the United States
+ * recorded no arrival by ship from the seller (`noArrival`). `part`: coverage(); under LOW_COVERAGE the page says how much of the lane the shares stand on.
+ */
+export function arrivalLine(ends: { port: string; customs: string; share: number }[], a: { y: number | string; country: string; mixed: boolean; part: number | null }): string {
+  const at = (e: { port: string; customs: string; share: number }, nth: string) => `${e.port}, in the customs port of ${e.customs} (${sharePct(e.share)}% of the ${nth} district)`;
+  const base =
+    ends.length === 0
+      ? `The United States recorded no arrival by ship of this cargo from ${a.country} in ${a.y}: only the seller declared the trade, and the lane ends at the port used for this cargo.`
+      : ends.length > 1
+        ? `No district has more than half of the arrivals: the lane ends at ${at(ends[0], 'first')}, and its other port is ${at(ends[1], 'second')}.`
+        : `The lane ends at ${at(ends[0], 'first')}.`;
+  const low = ends.length > 0 && a.part != null && a.part < LOW_COVERAGE ? ` The United States recorded ${sharePct(a.part)}% of the lane's tonnage, which also counts what the seller declared.` : '';
+  return `${base}${low}${a.mixed ? ' The weight is the sea part only; this trade also moves overland.' : ''}`;
+}
+
 /**
  * What a share of the line of the country page is a share of, as words for the muted clause: the vessel shipping weight of the Census Bureau's file, the tonnes of
  * the EIA's, the barrels of the crude oil quantity (a source that has no destination: all destinations). The component prints it and types no basis itself.
@@ -124,11 +175,32 @@ export function basisPhrase(basis: string): string {
   return basis === 'barrels' ? 'share in barrels, all destinations' : `share of the ${basis}`;
 }
 
-/** The loading ports of a lane whose shares are measured, each with its share of the trade: the main one, then those of the other options. Empty for any other lane. */
-export function measuredLoads(lane: { portBasis?: string; load: string[]; w?: number; opts?: { load: string; w: number | null }[] }): { id: string; w: number | null }[] {
-  if (lane.portBasis !== 'measured') return [];
-  const out = lane.load.map((id) => ({ id, w: lane.w ?? null }));
-  for (const o of lane.opts ?? []) if (!out.some((x) => x.id === o.load)) out.push({ id: o.load, w: o.w });
+type Side = 'load' | 'discharge';
+interface MeasuredLane {
+  portBasis?: string;
+  d: string;
+  load: string[];
+  discharge: string[];
+  w?: number;
+  wSrc?: { s: string; read?: string };
+  opts?: { load: string; discharge: string; w: number | null }[];
+}
+
+/** The end of a lane whose shares are measured: the United States' own, where the cargo loads or, for a lane into the United States, where it lands. Null for any other lane. */
+export const measuredSide = (lane: Pick<MeasuredLane, 'portBasis' | 'd'>): Side | null => (lane.portBasis !== 'measured' ? null : lane.d === 'USA' ? 'discharge' : 'load');
+
+/**
+ * The source of a port where a measured lane into the United States lands: the statistic names the customs port for this seller, so it is cited in place of the port's own page. Null
+ * at any other end (the statistic of the exports names a district, and the page of the port says that the cargo loads there).
+ */
+export const arrivalSource = (lane: Pick<MeasuredLane, 'portBasis' | 'd' | 'wSrc'>, side: Side): { s: string; read?: string } | null =>
+  side === 'discharge' && measuredSide(lane) === side && lane.wSrc ? { s: lane.wSrc.s, read: lane.wSrc.read } : null;
+
+/** The ports of that end, each with the share of its district in the trade: the main one, then those of the other options. Empty for the other end and for any other lane. */
+export function measuredPorts(lane: MeasuredLane, side: Side): { id: string; w: number | null }[] {
+  if (measuredSide(lane) !== side) return [];
+  const out = lane[side].map((id) => ({ id, w: lane.w ?? null }));
+  for (const o of lane.opts ?? []) if (!out.some((x) => x.id === o[side])) out.push({ id: o[side], w: o.w });
   return out;
 }
 
@@ -143,7 +215,7 @@ const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, 
 export function gatewayLine(basis: string | undefined, names: string[], mixed: boolean): string {
   const base =
     basis === 'measured' && names.length > 1
-      ? `No district has half of the shipments: the lane is drawn from ${names[0]}, a port of the first district above, and its page also gives ${names[1]}, a port of the second.`
+      ? `No district has more than half of the shipments: the lane is drawn from ${names[0]}, a port of the first district above, and its page also gives ${names[1]}, a port of the second.`
       : basis === 'measured' && names.length > 0
         ? `The lane is drawn from ${names[0]}, a port of the first district above.`
         : basis === 'single' && names.length > 0

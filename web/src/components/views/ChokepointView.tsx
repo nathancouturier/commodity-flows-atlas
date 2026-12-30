@@ -254,6 +254,8 @@ function LaneTable({ doc, id, name, estimates }: { doc: ChokepointLanes; id: str
                 {list.map((r) => {
                   const [, o, d, lv] = r;
                   const lane = `${g}:${o}-${d}`;
+                  // a pair counted by coast has two rows where a part of it has to cross and another may
+                  const key = `${o}-${d}${sure(r) ? '' : ' may'}`;
                   const drawn = !laneIds || laneIds.has(lane);
                   const body = (
                     <span class="small" style={GRID}>
@@ -266,11 +268,11 @@ function LaneTable({ doc, id, name, estimates }: { doc: ChokepointLanes; id: str
                     </span>
                   );
                   return drawn ? (
-                    <button class="list-btn" key={`${o}-${d}`} style={{ padding: '4px 8px' }} onClick={() => select({ kind: 'lane', id: lane })} title="Open this lane">
+                    <button class="list-btn" key={key} style={{ padding: '4px 8px' }} onClick={() => select({ kind: 'lane', id: lane })} title="Open this lane">
                       {body}
                     </button>
                   ) : (
-                    <div class="pair-static" key={`${o}-${d}`} title="Not drawn on the map: below the lanes shown for this commodity">
+                    <div class="pair-static" key={key} title="Not drawn on the map: below the lanes shown for this commodity">
                       {body}
                     </div>
                   );

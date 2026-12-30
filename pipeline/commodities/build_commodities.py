@@ -3364,6 +3364,15 @@ CENSUS_USE = ("Quantity and vessel shipping weight of United States LPG exports 
 CENSUS_ACCESS = ("EXDB2412.ZIP downloaded by hand; only the LPG codes are read, by pipeline/trade/us_lpg.py, into a small cache; by "
                  "pipeline/trade/us_districts.py for those groups, into a tracked cache of sums by group, destination and district "
                  "(no row of the file is kept); and by pipeline/trade/us_crude_districts.py for crude oil")
+# the import side of the same Bureau: the port file of the imports, summed by customs port and seller (us_port_imports.py), the shares by district and the port where a lane ends
+CENSUS_PORTS_LICENCE = ("U.S. Census Bureau Public-Use Statement (own estimates from the data, with the Census Bureau cited as the source of the original data). The statement "
+                        "(https://www.census.gov/about/policies/citation.html) is quoted in full in the entry census-exports. The site publishes no row of the file and offers none for "
+                        "download: it prints shares of its own made from the data and the names of the customs ports, and the repository keeps a small cache of sums by cargo, "
+                        "country of origin and customs port. Not endorsed or certified by the Census Bureau")
+CENSUS_PORTS_USE = ("The vessel shipping weight of the general imports of the United States by customs port of unlading and country of origin, 2024: the shares of the customs districts "
+                    "in what arrives from each seller, and the port where each main lane into the United States ends (computed by the atlas), on the lane pages")
+CENSUS_PORTS_ACCESS = ("PORTHS6MM2412.ZIP and the list of customs districts and ports (Schedule D, dist3.txt) downloaded by hand on 30 December 2026; read by "
+                       "pipeline/trade/us_port_imports.py into a tracked cache of sums by cargo, country of origin and customs port (no row of the file is kept), never by a scheduled job")
 DISR_LICENCE = ("CC BY 4.0 (Creative Commons Attribution 4.0 International, as the About sheet of the workbook states); attribution as it asks: \"Department of "
                 "Industry, Science, and Resources, Commonwealth of Australia Resources and Energy Quarterly, December 2025.\"")
 DISR_USE = ("Australia's LNG, metallurgical coal and thermal coal exports by principal market in 2024, beside the customs figures of the LNG page and the pairs "
@@ -3511,6 +3520,12 @@ def update_sources():
          "update": "monthly (the December file holds the calendar year)",
          "access": CENSUS_ACCESS,
          "use": CENSUS_USE},
+        {"id": "census-port-imports", "name": "US Census Bureau: imports by port of unlading and six-digit commodity code (port HS6 file, PORTHS6MM), December 2024",
+         "publisher": "U.S. Census Bureau, Foreign Trade Division", "url": "https://www.census.gov/foreign-trade/data/PORTHS6MM.html",
+         "licence": CENSUS_PORTS_LICENCE,
+         "update": "monthly (the December file holds the calendar year)",
+         "access": CENSUS_PORTS_ACCESS,
+         "use": CENSUS_PORTS_USE},
         {"id": "eia-exports-destination", "name": "EIA Exports by Destination: propane, normal butane and isobutane (annual, thousand barrels per day)",
          "publisher": "U.S. Energy Information Administration", "url": "https://www.eia.gov/dnav/pet/pet_move_expc_a_EPLLPA_EEX_mbblpd_a.htm",
          "licence": "Public domain (US Government)", "update": "annual (release of 30 October 2026)",
@@ -3563,6 +3578,7 @@ def update_sources():
                              "licence": GIIGNL_LICENCE},
              "disr-req": {"licence": DISR_LICENCE, "use": DISR_USE, "access": DISR_ACCESS},
              "census-exports": {"licence": CENSUS_LICENCE, "use": CENSUS_USE, "access": CENSUS_ACCESS},
+             "census-port-imports": {"licence": CENSUS_PORTS_LICENCE, "use": CENSUS_PORTS_USE, "access": CENSUS_PORTS_ACCESS},
              "comtrade": {"use": COMTRADE_USE},
              # the release day and the number of figures come from the file of cited figures: a refreshed release changes the text
              "icsg": {"licence": _study_licence("icsg"), "use": _study_use("icsg", "World refined copper production, usage and balance", "copper page")},

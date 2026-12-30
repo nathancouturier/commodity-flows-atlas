@@ -551,6 +551,16 @@ def order_capacity(entries):
     return [e for g in sorted(ordered, key=lambda g: (-(g[0][2]["share"] or 0), g[0][1])) for _, _, e in g]
 
 
+def by_coast(rows, coasts):
+    """The seaborne rows of a pairs table as the passages count them: a pair of the United States whose coasts do not cross the same passages (`coasts` of the pairs file) has a row for
+    each part of its tonnage, with the passages of that part."""
+    if not coasts:
+        return rows
+    cut = (rows["o"] + "-" + rows["d"]).isin(list(coasts))
+    parts = [r._replace(kt=r.kt * share, via=via, alt=alt) for r in rows[cut].itertuples(index=False) for share, via, alt in coasts[f"{r.o}-{r.d}"]]
+    return pd.concat([rows[~cut], pd.DataFrame(parts, columns=rows.columns)], ignore_index=True)
+
+
 def main():
     data = os.path.join(ROOT, "data")
     idx = load_json(os.path.join(data, "commodities", "index.json"))
@@ -863,8 +873,8 @@ def main():
         for est in c.get("estimates") or []:
             published[(c["id"], est["p"])] = est["mt"][1]
     upto_ok = {}  # (gate, group) -> the country's "up to" may be printed
-    for g, df in pair_frames.items():
-        sea_rows = df[df["m"].isin([0, 1])]
+    crossing = {g: by_coast(df[df["m"].isin([0, 1])], pair_meta[g].get("coasts")) for g, df in pair_frames.items()}
+    for g, sea_rows in crossing.items():
         vm, am, kt = (sea_rows[c].to_numpy() for c in ("via", "alt", "kt"))
         for gi, gate in enumerate(pair_meta[g]["gates"]):
             must = (vm.astype("int64") >> gi) & 1 == 1
@@ -931,7 +941,8 @@ def main():
                                    **({"basis": bases[bi]} if bi is not None and bi < len(bases) else {})})
                     x["ports"] = pl
                     via, every = [], {}
-                    vm, am, kt = (sea_rows[c].to_numpy() for c in ("via", "alt", "kt"))
+                    cut = crossing[g][crossing[g][side] == iso] if pf.get("coasts") else sea_rows
+                    vm, am, kt = (cut[c].to_numpy() for c in ("via", "alt", "kt"))
                     for gi, gate in enumerate(gates):
                         must = (vm.astype("int64") >> gi) & 1 == 1
                         may = ((am.astype("int64") >> gi) & 1 == 1) & ~must

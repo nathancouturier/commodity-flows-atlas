@@ -4,7 +4,7 @@ Written by `pipeline/freight/build_freight.py` (step `generated_routes.py`) at e
 
 - Target: 70% of the seaborne tonnes of each customs group named by routes. Caps: 12 generated routes per group, 120 in all, and 20 more for the 10 groups of a later package, and 10 more for the 8 groups of a later package, and 10 more for the 9 groups of a later package, and 6 more for the 2 groups of a later package. Floors: 0.5 Mt and 2% of the group's seaborne tonnes of a corridor not named by hand-written routes, at least 50% of the corridor's own tonnes outside them.
 - 167 generated routes over 71 groups, 8,271 Mt of seaborne trade. Named by hand-written routes: 43.6%. With the generated routes: 64.7%.
-- 158 of them are routes of the last release, kept because their corridor still holds at least 0.5 Mt of recorded seaborne tonnes: the caps never put one out and count them, the new corridors take the places that are left (9 new). Routes of the last release whose corridor is gone: `gen-ammonia-meg-waf`, `gen-ammonium-nitrate-limestone-baltic-r-europe`, `gen-ferrous-scrap-us-gulf-med`, `gen-monoammonium-phosphate-waf-ecsa`, `gen-nickel-fe-sea-n-china`, `gen-npk-two-nutrient-waf-red-sea`, `gen-phosphoric-acid-waf-wc-india`, `gen-rapeseed-oil-nw-europe-nw-europe`, `gen-sulphur-meg-waf`, `gen-superphosphates-waf-ecsa`.
+- 165 of them are routes of the last release, kept because their corridor still holds at least 0.5 Mt of recorded seaborne tonnes: the caps never put one out and count them, the new corridors take the places that are left (2 new). Routes of the last release whose corridor is gone: `gen-dri-caribbean-us-gulf`, `gen-uan-baltic-us-gulf`.
 - 10 of 71 groups reach the target; 61 are short of it.
 
 | Group | Seaborne Mt | Hand-written % | With generated % | Generated routes | Reason when under target |
@@ -91,7 +91,7 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - alumina: Alumina: Eastern Australia to Canada east, 1.3 Mt
 - alumina: Alumina: North-West Europe to the Baltic, 1.0 Mt
 - alumina: Alumina: South-East Asia to Russian Far East, 0.9 Mt
-- alumina: Alumina: East coast South America to US Atlantic coast, 0.8 Mt
+- alumina: Alumina: East coast South America to US Gulf, 0.8 Mt
 - alumina: Alumina within North-West Europe, 0.8 Mt
 - alumina: Alumina: Eastern Australia to South-East Asia, 0.8 Mt
 - aluminium: Aluminium within North-West Europe, 1.9 Mt
@@ -99,11 +99,11 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - aluminium: Aluminium: Middle East Gulf to the Mediterranean, 1.1 Mt
 - aluminium: Aluminium: Middle East Gulf to Japan and Korea, 0.7 Mt
 - aluminium: Aluminium: Western Australia to Japan and Korea, 0.7 Mt
-- aluminium: Aluminium: Middle East Gulf to US Gulf, 0.7 Mt
 - aluminium: Aluminium: Middle East Gulf to North-West Europe, 0.6 Mt
 - aluminium: Aluminium: US Gulf to South-East Asia, 0.5 Mt
 - aluminium: Aluminium: the Black Sea to the Mediterranean, 0.5 Mt
 - aluminium: Aluminium: Southern Africa to Europe, 0.9 Mt
+- aluminium: Aluminium: Middle East Gulf to North America, 0.7 Mt
 - aluminium: Aluminium: India and Pakistan, west coast to Europe, 0.6 Mt
 - aluminium: Aluminium: India and Pakistan, west coast to East Asia, 0.6 Mt
 - ammonia: Ammonia: the Gulf of Oman to India and Pakistan, west coast, 0.9 Mt

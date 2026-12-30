@@ -126,7 +126,7 @@ MOVED_ESTIMATES = {
     ("cape-good-hope", "copper-ore"): "the copper concentrate of Brazil loads at Itaqui, not at Santos: the way to China goes through the Panama Canal",
     ("hormuz", "coal"): "the coal of the United Arab Emirates lands at Fujairah, outside the strait",
     ("korea-strait", "nickel-ore"): "the nickel ore of New Caledonia lands at Gwangyang, not at Pohang",
-    ("panama", "cotton"): "the cotton of the United States for China and Vietnam loads at Los Angeles, in the customs record",
+    ("panama", "rice"): "the rice of Thailand for the United States lands first at Los Angeles, in the customs record of the imports",
     # two mainland countries of the European Union whose trade in the metal no port statistic splits: sea or land not known, so no ship and no passage
     ("bosphorus", "copper-refined"): "refined copper between mainland countries of the European Union",
     ("danish-straits", "aluminium"): "aluminium between mainland countries of the European Union",
@@ -226,12 +226,17 @@ class B1CapAgainstPortWatch(unittest.TestCase):
         self.assertEqual(chk["makassar"]["iron-ore"]["mt"][1], whole[("makassar", "dry")])
         self.assertEqual(chk["torres"]["lng"]["mt"][1], whole[("torres", "tanker")])
         self.assertEqual(chk["torres"]["refined-products"]["mt"][1], whole[("torres", "tanker")])
-        # the tankers of Hormuz and of Panama are at most 85% of PortWatch's volume since the ports of December 2026: the cap is by subtraction there, and the
-        # note gives the figure without it (750.7 and 43.8 Mt, the figures of the twenty-second release)
+        # the tankers of Hormuz are at most 85% of PortWatch's volume since the ports of December 2026: the cap is by subtraction there, and the note gives the
+        # figure without it (750.7 Mt, the figure of the twenty-second release)
         self.assertEqual(chk["hormuz"]["crude-oil"]["mt"][1], 663.1)
         self.assertIn("without the cap, 751 Mt", chk["hormuz"]["crude-oil"]["hi"]["n"])
-        self.assertEqual(chk["panama"]["crude-oil"]["mt"][1], 20.3)
-        self.assertIn("without the cap, 43.8 Mt", chk["panama"]["crude-oil"]["hi"]["n"])
+        # crude oil at Panama: up to 20.3 Mt under a cap by subtraction (43.8 Mt without it) while the crude of Mexico, Colombia and Ecuador for the United States
+        # could land on either coast. The customs record of the imports says where it lands (gateways/us_arrivals.py), and each coast counts by its share: 4.26 Mt has
+        # to cross, 12.9 Mt may, with the crude that crosses Panama by pipeline between two ships (build_lanes.RELAYS), and there is nothing to cap
+        crude = chk["panama"]["crude-oil"]
+        self.assertEqual(crude["mt"], [4.258, 12.9])
+        self.assertIn("largest: Guyana 6.67 Mt, Colombia 1.68 Mt", crude["hi"]["n"])
+        self.assertNotIn("capped", crude["hi"]["n"])
         self.assertIn("capped at IMF PortWatch's estimate", chk["lombok"]["iron-ore"]["hi"]["n"])
         self.assertNotIn("other", chk["lombok"]["iron-ore"]["hi"]["n"].split("without the cap")[0])
 
@@ -245,7 +250,7 @@ class B1CapAgainstPortWatch(unittest.TestCase):
             if c["id"] not in BF.RT.GATES:
                 continue
             for e in c.get("estimates") or []:
-                rows = [r for r in pairs[e["p"]]["rows"] if r["m"] in (0, 1)]
+                rows = [r for r in BF.by_coast(pairs[e["p"]]["rows"]) if r["m"] in (0, 1)]
                 low = sum(r["t"] for r in rows if c["id"] in r["via"])
                 alt = {}
                 for r in rows:

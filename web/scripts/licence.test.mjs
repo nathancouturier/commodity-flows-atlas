@@ -54,6 +54,8 @@ const allowed = new Set([
   // the Census Bureau's Public-Use Statement allows an estimate of one's own made from the data, citing the Census Bureau as the source of the original data
   // (the registry quotes it with its page and date): the LPG page's estimate of the United States to Mexico is exactly that
   'census-exports',
+  // the same Statement for the Bureau's port file of the imports: the shares of the customs districts on the lane pages are estimates of the atlas made from it
+  'census-port-imports',
   // Global Energy Monitor's LNG terminals workbook: its About sheet distributes it under CC BY 4.0, and the registry text begins with that permission
   'gem-ggit-lng',
   // Eurostat's port statistics: its copyright notice authorises the reuse, and the registry text quotes it and holds the disclaimer it asks for
@@ -410,6 +412,34 @@ for (const f of files(root)) {
   walk(JSON.parse(fs.readFileSync(f, 'utf8')), path.relative(root, f));
 }
 assert.deepEqual(own, [], `a row of the site has the Census file as its own source: ${own.join(', ')}`);
+// The Bureau's port file of the imports, under the same Statement: it is the own source of the name of a port in a lane file, and of nothing else. That entry holds the port's
+// name, country, point and page, no quantity; the shares are the atlas's own (`s` "atlas", the file in their `inputs`; the lanes' wSrc).
+const census6 = registry.find((s) => s.id === 'census-port-imports');
+assert.ok(census6 && census6.licence.startsWith('U.S. Census Bureau Public-Use Statement') && /citation\.html/.test(census6.licence) && /publishes no row of the file and offers none for download/.test(census6.licence));
+assert.ok(!/public domain|no copyright is claimed/i.test(census6.licence), 'the licence text of the port file must not say public domain or that no copyright is claimed');
+const PORT_KEYS = new Set(['id', 'name', 'c', 'at', 'zone', 'basis', 's', 'url', 'read', 'unknown', 'as', 'river']);
+/** The places where the port file is the own source of something that is not the entry of a port (or that holds more than a port's name, point and page). */
+const portFileRows = (doc, name) => {
+  const bad = [];
+  const look = (v, where, port) => {
+    if (Array.isArray(v)) return v.forEach((x, i) => look(x, `${where}[${i}]`, false));
+    if (!v || typeof v !== 'object') return undefined;
+    if (v.s === 'census-port-imports' && !(port && Object.keys(v).every((k) => PORT_KEYS.has(k)))) bad.push(where);
+    for (const [k, x] of Object.entries(v)) if (k !== 'wSrc') look(x, `${where}.${k}`, /\.ports$/.test(where) || (port && k === 'as') || /\.as$/.test(where));
+    return undefined;
+  };
+  look(doc, name, false);
+  return bad;
+};
+for (const f of files(root)) {
+  if (f === path.join(root, 'sources.json')) continue;
+  assert.deepEqual(portFileRows(JSON.parse(fs.readFileSync(f, 'utf8')), path.relative(root, f)), [], 'the port file of the imports is the own source of the name of a port only');
+}
+const madePort = { name: 'Houston', c: 'USA', at: [-95, 29], s: 'census-port-imports', url: 'https://x.example', basis: 'measured', read: '2026-12' };
+assert.deepEqual(portFileRows({ ports: { USHOU: madePort } }, 'f'), []);
+assert.deepEqual(portFileRows({ ports: { USHOU: { ...madePort, s: 'x', as: { discharge: { s: 'census-port-imports', url: 'https://x.example' } } } } }, 'f'), []);
+assert.deepEqual(portFileRows({ ports: { USHOU: { ...madePort, kt: 3 } } }, 'f'), ['f.ports.USHOU'], 'a quantity added to the entry of a port is found');
+assert.deepEqual(portFileRows({ rows: [{ s: 'census-port-imports', kt: 3 }] }, 'f'), ['f.rows[0]'], 'a row of the file is found');
 // The IMF's Primary Commodity Prices (uranium, cobalt, palladium, molybdenum): the IMF's terms of use for statistical data allow reuse with attribution, but the
 // same page prohibits bulk download by automated technology without permission, asks written permission for copying "in any systematic way" and leaves the rights
 // of third-party content to its owners, and the IMF's own documentation names Argus, Refinitiv, the London Metal Exchange and Nuexco among the sources. So the
