@@ -338,7 +338,8 @@ UNSOURCED = {
 # kind "basin": a zone chosen from the basin of the other end (sets of countries)
 # kind "ocean": a zone chosen from the ocean of the other end's principal gateway (see ports.ocean_of)
 # `two_ocean`: the country has a gateway on each ocean; two such countries trading together both take their
-# Atlantic (Gulf and Caribbean) gateway.
+# Atlantic (Gulf and Caribbean) gateway, unless another rule has chosen the port of one of them: the other then
+# takes its gateway on that ocean.
 # `also` (kinds "basin" and "ocean"): ports of the other coast that are options too, by basin or by ocean of the other end (ports._also())
 
 EAST_ASIA = {"CHN", "JPN", "KOR", "TWN", "PRK", "VNM", "PHL", "THA", "MYS", "IDN", "SGP", "HKG"}

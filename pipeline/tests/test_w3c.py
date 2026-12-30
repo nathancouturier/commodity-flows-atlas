@@ -67,9 +67,10 @@ class C3PortsChosenByARule(unittest.TestCase):
             self.assertEqual((lane["portBasis"], lane.get("portRule")), ("open", True), lane["id"])
 
     def test_the_lane_page_says_so_in_the_sentence_that_says_no_source_gives_the_split(self):
-        src = read("web", "src", "components", "views", "LaneView.tsx")
-        self.assertIn("No source says how this trade splits between ports: the first of each is the principal gateway, drawn on the map", src)
-        self.assertIn("lane.portRule ? ', chosen by a coast rule of the atlas' : ''", src)
+        src = read("web", "src", "lib", "portSplit.ts")
+        self.assertIn("const drawn = `the first of each is the principal gateway, drawn on the map${rule ? ', chosen by a coast rule of the atlas' : ''}.`;", src)
+        self.assertIn("`No source says how this trade splits between ports: ${drawn}`", src)
+        self.assertIn("openPortsLine(!!lane.portRule, ", read("web", "src", "components", "views", "LaneView.tsx"))
 
 
 class C4AnnualPriceYear(unittest.TestCase):

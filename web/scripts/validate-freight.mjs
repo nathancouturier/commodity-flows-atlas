@@ -616,11 +616,18 @@ function neededDistricts(rows) {
 }
 
 /**
+ * The customs ports of the United States where one cargo has a point of its own, an oil terminal: the lines of ARRIVAL_PORTS (pipeline/freight/gateways/us_arrivals.py) that carry a cargo,
+ * which test_port_arrivals.py compares with these. Every other cargo of a customs port ends at one port of the atlas.
+ */
+export const ONE_CARGO_POINTS = { 1102: 'crude-oil', 2001: 'crude-oil', 5104: 'refined-products' };
+export const customsPoint = (customs, group) => (ONE_CARGO_POINTS[customs] === group ? `${customs} (${group})` : customs);
+
+/**
  * The splits of the United States' exports and imports (freight/port-split): the shape of each file. That a lane exists for an entry of `to` or `from`, or that every
  * lane has an entry, is not checked here: the annual job rebuilds the lane files and a rule of that kind would discard the whole update at its finish step.
  * pipeline/freight/build_port_split.py and build_port_arrivals.py print those two facts at each release. A lane that says it is measured (`measured`: its file and
  * the lane) is held to the rows it stands on, which build_lanes.py read when it wrote it: the statistic, the year, the month read, the share of each district, and one port of
- * the atlas for each customs port of arrival. So are the rows of the pairs tables (`pairs`: group to its file, document and columns): a trade of the United States with a route has the
+ * the atlas for each customs port of arrival (customsPoint()). So are the rows of the pairs tables (`pairs`: group to its file, document and columns): a trade of the United States with a route has the
  * port of its districts (bit 6 of `f`) when the file of its side has rows for it, and only then. A split file that was read again without the lanes fails here.
  */
 export function validatePortSplit(root, errors, measured = [], pairs = new Map()) {
@@ -647,7 +654,7 @@ export function validatePortSplit(root, errors, measured = [], pairs = new Map()
     if (west !== undefined && !(Math.abs(west - there) <= 2e-4)) bad(`has the share of the Pacific side in ${at} (${there.toFixed(4)}), not ${west}`);
     if (parts.length !== shares.length || !parts.every(([, w], i) => Math.abs(w - shares[i]) <= 1e-4)) bad(`has the shares of its districts in ${at} (${shares.map((s) => s.toFixed(4)).join(', ')}), not ${parts.map(([, w]) => w).join(', ')}`);
     if (side === 'discharge') need.forEach(([k], i) => {
-      const customs = g.port?.[partner]?.[k]?.[0];
+      const customs = customsPoint(g.port?.[partner]?.[k]?.[0], lane.p);
       const port = (parts[i] ?? parts[0])[0];
       const seen = portOf.get(customs) ?? port;
       portOf.set(customs, seen);
@@ -672,7 +679,7 @@ export function validatePortSplit(root, errors, measured = [], pairs = new Map()
       const said = table.customs?.[side];
       if (!g.inputs?.includes(said?.s) || said.y !== g.y || said.read !== g.read) bad(`customs.${side} names the statistic of ${at} (${g.inputs}, ${g.y}, read ${g.read}), not ${JSON.stringify(said)}`);
       if (side !== 'discharge') continue;
-      const customs = g.port?.[partner]?.[neededDistricts(rows)[0]?.[0]]?.[0];
+      const customs = customsPoint(g.port?.[partner]?.[neededDistricts(rows)[0]?.[0]]?.[0], group);
       const port = table.ports[r[ix.dis]]?.[0];
       const seen = portOf.get(customs) ?? port;
       portOf.set(customs, seen);

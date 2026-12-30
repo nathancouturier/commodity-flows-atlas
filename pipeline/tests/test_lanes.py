@@ -957,8 +957,9 @@ class PassagesInTrouble(unittest.TestCase):
                                          "since December 2023, because of attacks there.")
         self.assertIn("The one by another port of this trade can go through the Red Sea", self.texts(["dover"], {"suez"}, cape)[self.RED])
         self.assertEqual(self.texts([], {"suez"}, {"gibraltar"}, {"suez"})[self.RED],
-                         "The voyage drawn does not go through the Red Sea. The one by another port of this trade does: many ships have avoided it since December 2023, because of attacks there.")
-        self.assertIn("The one by another port of this trade can: many ships", self.texts([], {"suez"}, {"gibraltar"})[self.RED])
+                         "The voyage drawn crosses neither the Suez Canal nor Bab el-Mandeb. The one by another port of this trade goes through the Red Sea, which many ships have avoided "
+                         "since December 2023, because of attacks there.")
+        self.assertIn("The one by another port of this trade can go through the Red Sea, which", self.texts([], {"suez"}, {"gibraltar"})[self.RED])
         # the strait has one note for both: the traffic through it is what it is
         self.assertEqual(goes[self.IRAN], self.texts([], {"hormuz"})[self.IRAN])
 
@@ -996,6 +997,10 @@ class PassagesInTrouble(unittest.TestCase):
         self.assertGreater(seen["through"], 300)
         self.assertGreater(seen["round the Cape"], 5)
         self.assertGreater(seen["elsewhere"], 5)
+        # Jeddah to Port Sudan: a voyage wholly in the Red Sea, that crosses neither passage; the text names the passages and not the sea
+        inside = next(ln for ln in lane_file("sugar")["lanes"] if ln["id"] == "sugar:SAU-SDN")
+        self.assertTrue(all(32 < x < 44 and 12 < y < 30 for x, y in inside["g"]))
+        self.assertTrue(next(x["text"] for x in inside["status"] if x["event"] == self.RED).startswith("The voyage drawn crosses neither the Suez Canal nor Bab el-Mandeb."))
         # the lanes that the review of December 2026 named, and the corridor of the same trade
         crude = {ln["d"]: ln for ln in lane_file("crude-oil")["lanes"] if ln["o"] == "SAU" and ln["set"] == "main"}
         for d in ("USA", "POL", "NLD", "LTU", "ESP"):

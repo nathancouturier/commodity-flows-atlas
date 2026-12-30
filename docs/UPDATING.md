@@ -831,7 +831,9 @@ reads the file when it builds the lanes again. From the repository root:
    lanes come first, and again after this file: the last line of its report names the sellers that were added or taken out (twenty at most, then their number), and says whether the lanes have to be built again
    (`validate-freight.mjs` refuses a lane whose ports or shares are not those of the file, and a smaller trade that is marked in the pairs file and not in this one, or the reverse). It stops on a
    customs port that a trade needs and `ARRIVAL_PORTS` of `pipeline/freight/gateways/us_arrivals.py` lacks, with the group and the seller: add the port with the place that a pilot
-   book, a dock record or a chart gives, and the words of that page at the head of the file. It stops too on a group whose weight is not between 0.5 and 2.0 times
+   book, a dock record or a chart gives, and the words of that page at the head of the file. A terminal that takes one cargo alone is written with that cargo (`("1102", "crude-oil")`), so
+   that the others stop the program until they have a place of their own, and in `ONE_CARGO_POINTS` of `web/scripts/validate-freight.mjs`, which allows a second point at a customs port to no
+   other cargo (`test_port_arrivals.py` compares the two lists). It stops too on a group whose weight is not between 0.5 and 2.0 times
    the atlas's: find out why, and say it in `RATIO_KNOWN`. Then `build_freight.py` and the steps of "Ports of the lanes" below.
 5. **What a person still writes**: `CENSUS_PORTS_USE`, `CENSUS_PORTS_ACCESS` and the name of the entry `census-port-imports` in `pipeline/commodities/build_commodities.py` (then the registry and
    `DATA_SOURCES.md` as above), the bullet "US Census Bureau" of `NOTICE.md`, the counts and the sellers named in METHODOLOGY.md ("The port of arrival of a United States import", A10, A11), and

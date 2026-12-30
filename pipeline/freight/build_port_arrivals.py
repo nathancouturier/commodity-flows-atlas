@@ -72,7 +72,7 @@ RATIO_KNOWN = {
     "sulphur": "Saudi Arabia declared 100.0 kt under 280200, the United States 53.7 kt under 250300; the lane adds both (UN Comtrade 2024)",
 }
 LOW = 0.5  # under this part of a lane's tonnage recorded by the Bureau, the page of the lane says so (web/src/lib/portSplit.ts has the same number)
-FLOOR_T = 100  # what the Bureau has to have recorded of a trade that is no main lane, in tonnes (the country pages and the Route finder give the same number)
+FLOOR_T = 100  # what the Bureau has to have recorded of a trade that is no main lane, in tonnes
 FLOOR_PART = 0.1  # and the part of that trade's tonnage by sea that it is, at least
 NAMED = 20  # the most sellers that the last line of the report names: a new year of the cache moves hundreds of the smaller trades
 
@@ -186,7 +186,7 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
             entry["from"][iso], entry["pacific"][iso], entry["port"][iso] = seller_entry(got[iso], districts)
             count["one" if len(entry["port"][iso]) == 1 else "two"] += 1
             for p, _ in entry["port"][iso].values():
-                if P.ARRIVAL_PORTS.get(p) is None or not P._known(P.ARRIVAL_PORTS[p][0]):
+                if not P._known(P.arrival_port(p, group)[0] or ""):
                     report["unplaced"][p].append(f"{group}:{iso}-USA")
             doc["places"].update({k: districts[k] for k, _ in entry["from"][iso] if k != "*"})
             doc["ports"].update({p: ports[p] for p, _ in entry["port"][iso].values()})

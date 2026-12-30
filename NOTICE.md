@@ -580,7 +580,7 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   six-digit commodity code (PORTHS6MM, December 2024, https://www.census.gov/foreign-trade/data/PORTHS6MM.html, read 30 December 2026), with the Bureau's list of
   customs districts and ports (Schedule D). The atlas sums the vessel shipping weight by cargo, country of origin and customs port into a small tracked
   cache (`pipeline/cache/us_port_imports.csv.gz`), shows the shares of the customs districts and ends each lane, and each smaller trade by sea of which the file holds
-  enough, at the port that received the most in the first of them, or in each of the first two when none has half, as estimates of its own made from the data under the Public-Use Statement quoted in the next
+  enough, at the port that received the most in the first of them, or in each of the first two when none has half (the Route finder names the first alone for a smaller trade), as estimates of its own made from the data under the Public-Use Statement quoted in the next
   entry, which asks that the Census Bureau be cited as the source of the original data. No row of the file is published, none is offered for download, and no
   value in dollars and no container weight is kept. Not endorsed or certified by the Census Bureau.
 - **US Census Bureau** (the LPG page, the Crude oil page and the United States country page): the USA Trade Online export detail file (EXDB, December 2024), for the quantity and the vessel shipping weight of LPG

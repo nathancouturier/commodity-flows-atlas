@@ -9450,14 +9450,14 @@
 },
 "mt": [
 0.509,
-1.055
+1.05
 ],
 "hi": {
-"v": 14.7,
+"v": 14.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.06 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Colombia 0.517 Mt, Honduras 0.0235 Mt, Costa Rica 0.0066 Mt)"
+"n": "up to 1.05 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Colombia 0.512 Mt, Honduras 0.0235 Mt, Costa Rica 0.0066 Mt)"
 }
 },
 {
@@ -9752,8 +9752,8 @@
 "n": "at least 7.03 Mt of 274 Mt of seaborne steel: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.85 Mt of seaborne steel could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-7.029,
-7.629
+7.028,
+7.628
 ],
 "hi": {
 "v": 2.8,
@@ -9837,18 +9837,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.856 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.854 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.856,
-1.347
+0.854,
+1.301
 ],
 "hi": {
-"v": 2.4,
+"v": 2.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.35 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guatemala 0.476 Mt, Costa Rica 0.00829 Mt, Brazil 0.0063 Mt)"
+"n": "up to 1.3 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guatemala 0.433 Mt, Costa Rica 0.00829 Mt, Brazil 0.0063 Mt)"
 }
 },
 {
@@ -10018,7 +10018,7 @@
 "dry": {
 "name": "dry bulk",
 "y": 2024,
-"low": 78.5,
+"low": 78.4,
 "ref": 60.1,
 "best": 119.5,
 "bestY": 2021,
@@ -10026,7 +10026,7 @@
 "regime": "whole",
 "capped": 0,
 "groups": 24,
-"line": "Dry bulk: 'at least' 78.5 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
+"line": "Dry bulk: 'at least' 78.4 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
 "n": "IMF PortWatch's volume is an estimate made from ship movements (60.1 Mt in 2024; 120 Mt in 2021, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry, so a tonnage of the atlas above it, with no alert that explains it, means that the ports, routes or ship types the atlas assumes probably overstate the passage. The 'up to' figure of a group cannot exceed the whole of PortWatch's volume of these ships (60.1 Mt), and is not reduced by the other groups' 'at least' tonnage, because the atlas's own tonnage is above 85% of that volume and the two are too close to compare. The cap binds only where a figure is tagged 'capped at PortWatch volume': none of the 24 dry bulk groups with an estimate at this passage"
 }
 },

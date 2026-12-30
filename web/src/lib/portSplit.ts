@@ -204,16 +204,34 @@ export const arrivalSource = (lane: Pick<MeasuredLane, 'portBasis' | 'd' | 'wSrc
 export const measuredPair = (pair: { d: string; customs: { s: string; read?: string } | null }): Pick<MeasuredLane, 'portBasis' | 'd' | 'wSrc'> | undefined =>
   pair.customs ? { portBasis: 'measured', d: pair.d, wSrc: pair.customs } : undefined;
 
+type PairEnd = { unknown?: boolean } | null;
+
 /**
  * What the Route finder says of the port in the United States of a trade that the map does not draw: where it comes from the customs districts of that very trade, and when it is the usual
- * port of the cargo. `source` is the name of the statistic.
+ * port of the cargo. `source` is the name of the statistic. Nothing when that port is not known: the card says so already, and an unknown port is not the usual one. A customs port is an
+ * area with several harbours, some under another name (Marcus Hook in that of Chester), so the port belongs to it.
  */
-export function smallTradeLine(pair: { d: string; customs: { y: number | string } | null }, source: string): string {
+export function smallTradeLine(pair: { d: string; load: PairEnd; dis: PairEnd; customs: { y: number | string } | null }, source: string): string | null {
+  const into = pair.d === 'USA';
   if (pair.customs)
-    return `The port in the United States is ${pair.d === 'USA' ? 'the customs port that received the most' : 'a port'} in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`;
+    return into
+      ? `The port in the United States belongs to the customs port that received the most in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`
+      : `The port in the United States is a port in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`;
+  if ((into ? pair.dis : pair.load)?.unknown) return null;
   return `The port in the United States is the usual one for this cargo: ${
-    pair.d === 'USA' ? 'the atlas has no customs record by district of this trade, or of too small a part of it' : 'of the exports, the atlas reads the customs districts only for the lanes it draws'
+    into ? 'the atlas has no customs record by district of this trade, or one too small to tell its port' : 'of the exports, the atlas reads the customs districts only for the lanes it draws'
   }.`;
+}
+
+/**
+ * The sentence of a lane whose ports nothing decides between. `rule`: a coast rule chose one of them. `arrivals`: the year of the customs records by district that the atlas has of a lane into
+ * the United States kept for its history: they say where the trade landed in that year, and nothing of the years for which the lane is drawn.
+ */
+export function openPortsLine(rule: boolean, arrivals: number | string | null = null): string {
+  const drawn = `the first of each is the principal gateway, drawn on the map${rule ? ', chosen by a coast rule of the atlas' : ''}.`;
+  return arrivals == null
+    ? `No source says how this trade splits between ports: ${drawn}`
+    : `The customs records by district are of ${arrivals}. For the earlier years of this lane no source says how the trade splits between ports: ${drawn}`;
 }
 
 /** The ports of that end, each with the share of its district in the trade: the main one, then those of the other options. Empty for the other end and for any other lane. */

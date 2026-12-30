@@ -438,12 +438,14 @@ PARTIAL = {
     "iran-war-hormuz-2026": "It applies only to the part of this trade that goes through the strait.",
 }
 # and in place of the note when the voyage drawn avoids the passage and only the one by another port of the trade crosses it: nothing is "drawn on the normal routing" there. Two texts, by
-# whether the voyage drawn goes round the Cape of Good Hope; the slot is the verb, by whether the other voyage has to cross the passage
+# whether the voyage drawn goes round the Cape of Good Hope; the slot is the verb, by whether the other voyage has to cross the passage. The second names the two passages and not the
+# Red Sea: a voyage from Jeddah to Port Sudan crosses neither and never leaves that sea
 ELSEWHERE = {
     "red-sea-houthi-2023": (
         "The voyage drawn goes round the Cape of Good Hope. The one by another port of this trade {goes} through the Red Sea, which many ships have avoided since December 2023, because of "
         "attacks there.",
-        "The voyage drawn does not go through the Red Sea. The one by another port of this trade {does}: many ships have avoided it since December 2023, because of attacks there."),
+        "The voyage drawn crosses neither the Suez Canal nor Bab el-Mandeb. The one by another port of this trade {goes} through the Red Sea, which many ships have avoided since December "
+        "2023, because of attacks there."),
 }
 
 # A cargo that crosses land between two ships, by a way that the sea network cannot draw: (group, origin, destination, ocean of the port of the United States) -> the port
@@ -515,8 +517,7 @@ def status_of(via, alt_gates, drawn=None, others=()):
         if cps & set(via):
             out.append({"text": text, "event": ev})
         elif cps & alt_gates and ev in ELSEWHERE and drawn is not None and not cps & set(drawn):
-            goes, does = ("goes", "does") if cps & set(others) else ("can go", "can")
-            out.append({"text": ELSEWHERE[ev]["cape-good-hope" not in drawn].format(goes=goes, does=does), "event": ev})
+            out.append({"text": ELSEWHERE[ev]["cape-good-hope" not in drawn].format(goes="goes" if cps & set(others) else "can go"), "event": ev})
         elif cps & alt_gates:
             out.append({"text": f"{text} {PARTIAL[ev]}", "event": ev})
     return out

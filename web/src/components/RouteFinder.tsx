@@ -474,8 +474,10 @@ function Answer({
   // the ports of the United States of a lane whose shares are measured: that of the district which has half, or those of the two largest, with their shares
   const side = shown ? measuredSide(shown) : null;
   const measured = shown && side ? measuredPorts(shown, side) : [];
-  // a trade with no lane may have the port of its own customs districts too: the statistic is its source
+  // a trade with no lane may have the port of its own customs districts too: the statistic is its source, and the reason that the file gives for the other trades of that port is not its own
   const cited = shown ?? measuredPair(pair);
+  const counted = cited ? measuredSide(cited) : null;
+  const usLine = pair.o === 'USA' || pair.d === 'USA' ? smallTradeLine(pair, pair.customs ? shortSource(pair.customs.s) : '') : null;
   const idsAt = (role: PortRole) => endPorts(shown!, role).map((x) => x.id);
   const loadIds = shown ? idsAt('load') : pair.load ? [pair.load.id] : [];
   const disIds = shown ? idsAt('discharge') : pair.dis ? [pair.dis.id] : [];
@@ -486,7 +488,7 @@ function Answer({
         {i > 0 && ', '}
         {shown ? portName(id) : ([pair.load, pair.dis].find((p) => p?.id === id)?.name ?? id)}
         {side === role && measured.length > 1 && <DistrictShare w={measured.find((x) => x.id === id)?.w} />}
-        <PortSource p={endPort(laneFile?.ports, cited, id, role)} basis={side === role ? undefined : pairBasis(id)} cls="rf-src" />
+        <PortSource p={endPort(laneFile?.ports, cited, id, role)} basis={counted === role ? undefined : pairBasis(id)} cls="rf-src" />
       </span>
     ));
   // the ends as the card names them, for the line that says once that a port is not known
@@ -722,7 +724,7 @@ function Answer({
           {!shown && !pair.lane && (
             <p class="rf-small">
               Not drawn on the map (below the lanes shown for this commodity).
-              {(pair.o === 'USA' || pair.d === 'USA') && ` ${smallTradeLine(pair, pair.customs ? shortSource(pair.customs.s) : '')}`}
+              {usLine && ` ${usLine}`}
             </p>
           )}
 

@@ -48,6 +48,11 @@ def load(path):
         return json.load(f)
 
 
+def customs_port(key):
+    """The customs port of a key of ARRIVAL_PORTS: the key itself, or its first part when the point is that of one cargo."""
+    return key if isinstance(key, str) else key[0]
+
+
 class Entries(unittest.TestCase):
     NAMES = {"01": "Portland, ME", "27": "Los Angeles, CA", "53": "Houston-Galveston, TX", **{f"0{n}": f"District {n}, TX" for n in range(2, 8)}, "08": "Honolulu, HI", "09": "Anchorage, AK"}
 
@@ -303,7 +308,7 @@ class Tracked(unittest.TestCase):
         for iso, code, of_the_trade in (("ARE", "USRIC", 0.99), ("LBY", "USEWR", 0.96), ("KAZ", "USILG", 0.81)):
             rows = crude["from"][iso]
             customs, share = crude["port"][iso][rows[0][0]]
-            self.assertEqual(UA.ARRIVAL_PORTS[customs][0], code, iso)
+            self.assertEqual(P.arrival_port(customs, "crude-oil")[0], code, iso)
             self.assertAlmostEqual(share * rows[0][1] / sum(v for _, v in rows), of_the_trade, delta=0.006, msg=iso)
 
     def test_the_rows_of_all_the_sellers_are_the_sums_of_the_cache(self):
@@ -365,8 +370,9 @@ class Tracked(unittest.TestCase):
 
 class Table(unittest.TestCase):
     def test_every_customs_port_that_a_lane_needs_is_placed_and_none_is_left_over(self):
-        needed = {p for e in load(TRACKED)["groups"].values() for d in e["port"].values() for p, _ in d.values()}
-        self.assertEqual(needed, set(UA.ARRIVAL_PORTS), "a customs port that no lane needs is a line to take out")
+        needed = {(p, g) for g, e in load(TRACKED)["groups"].items() for d in e["port"].values() for p, _ in d.values()}
+        used = {(p, g) if (p, g) in UA.ARRIVAL_PORTS else p for p, g in needed}
+        self.assertEqual(used, set(UA.ARRIVAL_PORTS), "a customs port that no trade needs, for that cargo, is a line to take out")
 
     def test_every_port_is_a_known_port_of_the_united_states_in_a_freight_zone(self):
         for customs, (code, zone) in UA.ARRIVAL_PORTS.items():
@@ -374,7 +380,24 @@ class Table(unittest.TestCase):
                 self.assertTrue(P._known(code))
                 self.assertIn(P.port(code)["c"], ("US", "USA"))  # searoute's table has two letters, the points placed by hand three
                 self.assertTrue(zone is None or zone in P.ZONES, zone)
-                self.assertRegex(customs, r"^\d{4}$")
+                self.assertRegex(customs_port(customs), r"^\d{4}$")
+
+    def test_a_point_that_serves_one_cargo_is_written_with_it(self):
+        """The customs port of Chester: its crude oil at Marcus Hook, its steel and its other cargoes at the terminal of Eddystone. The platforms of the Louisiana Offshore Oil Port and
+        Limetree Bay take oil alone: no other cargo of their customs port has a point, and the builder stops on one."""
+        self.assertEqual({k: v[0] for k, v in UA.ARRIVAL_PORTS.items() if isinstance(k, tuple)},
+                         {("1102", "crude-oil"): "USMAH", ("2001", "crude-oil"): "USLPT", ("5104", "refined-products"): "VILIB"})
+        self.assertEqual([P.arrival_port("1102", g)[0] for g in ("crude-oil", "steel", "aluminium")], ["USMAH", "USESX", "USESX"])
+        self.assertEqual([P.arrival_port(c, "steel") for c in ("2001", "5104", "9999")], [(None, None)] * 3)
+        self.assertLess(P._km(*P.port("USESX")["at"], -75.3415, 39.8501), 0.3, "the dock record of the terminal")
+        crude, steel = P.assign("NGA", "USA", "crude-oil"), P.assign("BEL", "USA", "steel")
+        self.assertEqual((crude.main.discharge, steel.main.discharge), ("USMAH", "USESX"))
+        for group, code in (("crude-oil", "USMAH"), ("steel", "USESX")):
+            self.assertIn((group, code), P.arrival_rows())
+        self.assertFalse({g for g, code in P.arrival_rows() if code == "USMAH"} - {"crude-oil"}, "no other cargo has the statistic as its source at Marcus Hook")
+        with open(os.path.join(ROOT, "web", "scripts", "validate-freight.mjs"), encoding="utf-8") as f:  # the validator lets these cargoes, and no other, have a second port at a customs port
+            said = re.search(r"export const ONE_CARGO_POINTS = \{([^}]*)\};", f.read()).group(1)
+        self.assertEqual(dict(re.findall(r"(\d{4}): '([a-z-]+)'", said)), dict(k for k in UA.ARRIVAL_PORTS if isinstance(k, tuple)))
 
     def test_the_points_placed_by_hand_are_the_ones_the_table_uses(self):
         codes = {code for code, _ in UA.ARRIVAL_PORTS.values()}
@@ -428,7 +451,7 @@ class Lanes(unittest.TestCase):
                 named = [(k, v / total) for k, v in rows if k != "*"]
                 want = {}
                 for k, w in named[:1] if named and named[0][1] >= 0.5 else named[:2]:
-                    code = UA.ARRIVAL_PORTS[e["port"][iso][k][0]][0]
+                    code = P.arrival_port(e["port"][iso][k][0], g)[0]
                     want[code] = want.get(code, 0) + w
                 with self.subTest(g=g, iso=iso):
                     got = P.measured_arrivals(iso, "USA", g)
@@ -465,7 +488,7 @@ class Lanes(unittest.TestCase):
         self.assertIsNone(P.measured_loads("SAU", "USA", "crude-oil"))
         with mock.patch.dict(P.ARRIVAL_PORTS):
             for customs, _ in self.groups["crude-oil"]["port"]["SAU"].values():
-                del P.ARRIVAL_PORTS[customs]
+                self.assertIsNotNone(P.ARRIVAL_PORTS.pop((customs, "crude-oil"), None) or P.ARRIVAL_PORTS.pop(customs, None))
             self.assertIsNone(P.measured_arrivals("SAU", "USA", "crude-oil"), "a customs port with no point leaves the choice to the ordinary rules")
 
     def test_the_lanes_of_the_files_end_where_the_file_says(self):
@@ -624,7 +647,8 @@ class Coasts(unittest.TestCase):
         self.assertEqual({n for n in names.values() if B.pacific_side(n)},
                          {"Seattle, WA", "Columbia-Snake, OR", "San Francisco, CA", "San Diego, CA", "Los Angeles, CA", "Anchorage, AK", "Honolulu, HI"})
         for customs, (code, _) in UA.ARRIVAL_PORTS.items():
-            self.assertEqual(P.ocean_of(code), "pacific" if B.pacific_side(names[customs[:2]]) else "atlantic", (names[customs[:2]], code))
+            name = names[customs_port(customs)[:2]]
+            self.assertEqual(P.ocean_of(code), "pacific" if B.pacific_side(name) else "atlantic", (name, code))
 
     def test_the_shares_of_the_two_coasts_are_the_whole_of_a_pair(self):
         entry = {"to": {"AAA": [["01", 3.0], ["*", 1.0]], "BBB": [["01", 2.0]], "CCC": [["01", 2.0]], "DDD": []}, "pacific": {"AAA": 0.8, "BBB": 0.0, "CCC": 2.0}}
@@ -837,7 +861,7 @@ class Coasts(unittest.TestCase):
         self.assertEqual(B.FLOOR_PART, 0.1)
         self.assertIn(f"for which the file was not read ({len(unread)} pairs, {sum(unread.values()) / 1000:.1f} Mt:", text)
         self.assertEqual(len({g for g, _ in unread}), 15, "the method says fifteen cargo groups")
-        self.assertIn(f"stands for each of the {len(UA.ARRIVAL_PORTS)} customs ports.", text)
+        self.assertIn(f"stands for each of the {len({customs_port(k) for k in UA.ARRIVAL_PORTS})} customs ports.", text)
         past = [lane["hist"] for path in glob.glob(os.path.join(B.LANES, "*.json")) for lane in load(path)["lanes"] if lane["d"] == "USA" and lane["set"] == "history"]
         left = [(h[-1] or 0) / max(v or 0 for v in h) for h in past]
         self.assertIn(f"({sum(x < 0.055 for x in left)} of the {len(left)} were at about a twentieth of their best year or less)", text)

@@ -217,7 +217,8 @@ class FoodGateways(unittest.TestCase):
                     if code is None:
                         continue
                     fams = set(ports._fams(g))
-                    family = {r.code for r in ports.G.get(iso, ()) if r.families & fams}
+                    # a row marked "one-way" (the page gives the terminal to one direction) is a port of the family in that direction only
+                    family = {r.code for r in ports.G.get(iso, ()) if r.families & fams and not (r.one_way and role not in (r.role, None))}
                     box = {r.code for r in ports.G.get(iso, ()) if "box" in r.families}
                     own = ports.LEGACY_P.get(iso, {}).get(ports.segment(g)) if g not in ports.OWN_FAMILY else None
                     if family:

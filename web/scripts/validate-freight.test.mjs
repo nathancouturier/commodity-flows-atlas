@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EU_SEA_THROUGH, FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
+import { customsPoint, EU_SEA_THROUGH, FOREIGN_SHARE, ONE_CARGO_POINTS, validateFreight } from './validate-freight.mjs';
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-freight.mjs');
 
@@ -475,6 +475,21 @@ rejects('two trades of one customs port that end at two ports of the atlas', dis
   d.pairs.rows.push(['MNG', 'USA', 0, 0, 0, 0, 100, 0, 2, 0, 64]);
   for (const k of ['from', 'pacific', 'port']) g[k].MNG = g[k].AUS;
 }), 'MNG-USA: ends at AAAAA for the customs port 1101, which is BBBBB in another trade');
+rejects('two trades of one cargo at a customs port where another cargo has its own terminal', districtTrade((d, g) => {
+  d.pairs.rows.push(['MNG', 'USA', 0, 0, 0, 0, 100, 0, 2, 0, 64]);
+  g.port.AUS['11'][0] = '1102';
+  d.arrivals.ports['1102'] = 'Port with a terminal';
+  delete d.arrivals.ports['1101'];
+  for (const k of ['from', 'pacific', 'port']) g[k].MNG = g[k].AUS;
+}), 'MNG-USA: ends at AAAAA for the customs port 1102, which is BBBBB in another trade');
+test('a customs port is one port of the atlas for every cargo, a terminal that takes one cargo alone apart', () => {
+  for (const [customs, group] of Object.entries(ONE_CARGO_POINTS)) {
+    assert.notEqual(customsPoint(customs, group), customsPoint(customs, 'steel'), customs);
+    assert.equal(customsPoint(customs, 'steel'), customsPoint(customs, 'aluminium'), customs);
+  }
+  assert.equal(customsPoint('1101', 'crude-oil'), customsPoint('1101', 'steel'));
+  assert.equal(customsPoint(undefined, 'steel'), undefined, 'a trade with no customs port of its district is refused elsewhere');
+});
 rejects('a trade that ends elsewhere than the measured lane of the same customs port', (d) => {
   arriving(0.6)(d); // the lane AUS-USA, at BBBBB
   d.countries.push({ c: 'USA' });

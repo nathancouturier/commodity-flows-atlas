@@ -8767,8 +8767,7 @@
     "type": "port",
     "k": [
      "crude-oil",
-     "lpg",
-     "steel"
+     "lpg"
     ],
     "c": "USA",
     "locode": "USMAH",

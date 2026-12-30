@@ -4423,14 +4423,14 @@
 "year": 2024,
 "chokepoint": "panama",
 "type": "dry",
-"value": 78.5,
-"high": 101.0,
+"value": 78.4,
+"high": 100.8,
 "reference": 60.1,
 "best": 119.5,
 "bestYear": 2021,
 "ratio": 0.66,
 "level": "flag",
-"text": "Panama Canal, dry bulk: at least 78.5 Mt and up to 101 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it"
+"text": "Panama Canal, dry bulk: at least 78.4 Mt and up to 101 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it"
 },
 {
 "check": "K9",

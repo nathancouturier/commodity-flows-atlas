@@ -5,10 +5,11 @@ build_port_arrivals.py). A trade into the United States ends in the customs dist
 when none has half; in the district, at the customs port that received the most (ports.measured_arrivals(); METHODOLOGY section 3, "The port of arrival of a
 United States import"). No page is needed to choose the port: the file names it. This table only says which point of the atlas stands for each customs port.
 
-ARRIVAL_PORTS = {customs port of Schedule D: (port code, freight zone or None)}
+ARRIVAL_PORTS = {customs port of Schedule D, or (customs port, cargo group): (port code, freight zone or None)}
 
-A customs port is an area with several harbours, not a berth: the point is the port of that name, except where a line below says otherwise. A customs port that a trade needs
-and that this table lacks stops build_port_arrivals.py, which prints it: add it here.
+A customs port is an area with several harbours, not a berth: the point is the port of that name, except where a line below says otherwise. A point that serves one cargo alone,
+an oil terminal, is written with that cargo, so that no other cargo of the customs port lands there (ports.arrival_port()). A customs port that a trade needs and that this table
+lacks for its cargo stops build_port_arrivals.py, which prints it: add it here.
 
 The points of MANUAL_EXTRA come from the Coast Pilot of the National Oceanic and Atmospheric Administration, editions of 27 December 2026, and from the dock records of the US
 Army Corps of Engineers (DOCKS below), all read on 30 December 2026:
@@ -29,20 +30,25 @@ Army Corps of Engineers (DOCKS below), all read on 30 December 2026:
 - Port Lavaca: the liquid cargo berths at Point Comfort, 28°38'37"N, 96°33'05"W, for the "receipt of ammonia" (volume 5, chapter 11: "Port Lavaca-Point Comfort is a customs
   port of entry"); searoute's point is the town, across the bay;
 - San Juan: the oil dock in the south of the harbour, 18°25'42"N, 66°06'38"W (volume 5, chapter 13); searoute's point is on the coast, 10 km to the west.
+Three customs ports that searoute's list lacks have the point that the atlas already gave them, with its origin: Gramercy and Wilmington (North Carolina) in MANUAL_EXTRA of
+port_pages.py, and Lake Charles in MANUAL of ports.py, at Cameron, where the ship channel meets the Gulf, 50 km south of the city.
 Ponce and Fajardo keep searoute's point: only their names say Puerto Rico, which "is a Customs district within the U.S. Customs territory", its trade "included in the U.S. export
 and import statistics" (Census Bureau, Guide to International Trade Statistics): the ports of the island are ports of the United States here, as in the customs data of the lanes. So are
 those of the Virgin Islands, whose trade with foreign countries the same guide counts "even though the Virgin Islands of the United States are not officially a part of the U.S.
 Customs territory". The public pier of Fajardo has 9 to 11 feet of water, and the tankers of that coast call at Puerto Yabucoa, 35 km to the south (volume 5, chapter 13): no page read
 says under which customs port they are entered, so the point stays that of the name.
 
-Three customs ports have the place where the ships of their one cargo call, which has another name:
-- Marcus Hook for Chester. Chester's own wharves have 15 to 20 feet of water; Marcus Hook, three miles down the river, "is an important petroleum center where large quantities of
-  crude oil are received" (Coast Pilot 3, chapter 6), and the only cargo that needs the customs port is crude oil;
-- the Louisiana Offshore Oil Port for Morgan City, for crude oil too. Its tankers are cleared "by personnel assigned to the Morgan City port of entry" (Federal Register, 9 May 1994,
+Three customs ports have the place where the ships of a cargo call, which has another name:
+- Marcus Hook and Eddystone for Chester, whose own wharves have 15 to 20 feet of water. Marcus Hook, three miles down the river, "is an important petroleum center where large
+  quantities of crude oil are received" (Coast Pilot 3, chapter 6). The other cargoes, steel first, have Eddystone, the next town up the river: the terminal of Penn Marine there has 35 feet
+  of water, for the "Receipt and shipment of conventional-and-containerized general cargo, contract cargo, and forest products in foreign-and-domestic trade", and no other wharf of that part
+  of the river has a dock record that names general cargo or "Primary Iron and Steel Products" (39.8501 N, 75.3415 W, which is searoute's point);
+- the Louisiana Offshore Oil Port for Morgan City, for crude oil alone. Its tankers are cleared "by personnel assigned to the Morgan City port of entry" (Federal Register, 9 May 1994,
   LOOP below); its platforms are "centered at" 28°53'07"N, 90°01'30"W (33 CFR 150.940, in Coast Pilot 5, chapter 2), and the wharf of the Port of Morgan City has 12 feet of water
   (chapter 9). searoute's point of the terminal is 39 km to the south: the minutes were read as decimals;
 - Limetree Bay, on the south coast of Saint Croix, for Christiansted, on the north coast, whose harbour channel had 14 feet of water in 2022. "Large tankers call here to deliver
-  crude oil and to load petroleum and petrochemical products" (Coast Pilot 5, chapter 14; the dock record gives 17.7003 N, 64.7500 W), and the only cargo is refined products.
+  crude oil and to load petroleum and petrochemical products" (Coast Pilot 5, chapter 14; the dock record gives 17.7003 N, 64.7500 W), and the one cargo that needs it is refined
+  products.
 Wilmington (Delaware) keeps searoute's point, in the port of that city. The crude oil that the customs port receives lands 17 km down the river, at the piers of the refinery of Delaware
 City (dock record: "Receipt of crude oil; and bunkering tankers berthed at wharf").
 """
@@ -90,7 +96,8 @@ ARRIVAL_PORTS = {
     "1003": ("USEWR", "us-atlantic"),
     "1004": ("USPAY", "us-atlantic"),
     "1101": ("USPHL", "us-atlantic"),
-    "1102": ("USMAH", "us-atlantic"),
+    "1102": ("USESX", "us-atlantic"),
+    ("1102", "crude-oil"): ("USMAH", "us-atlantic"),
     "1103": ("USILG", "us-atlantic"),
     "1303": ("USBAL", "us-atlantic"),
     "1401": ("USHNV", "us-atlantic"),
@@ -106,7 +113,7 @@ ARRIVAL_PORTS = {
     "1821": ("USPME", "us-gulf"),
     "1901": ("USMOB", "us-gulf"),
     "1903": ("USPGL", "us-gulf"),
-    "2001": ("USLPT", "us-gulf"),
+    ("2001", "crude-oil"): ("USLPT", "us-gulf"),
     "2002": ("USMSY", "us-gulf"),
     "2010": ("USGRY", "us-gulf"),
     "2017": ("USLCH", "us-gulf"),
@@ -137,7 +144,7 @@ ARRIVAL_PORTS = {
     "4904": ("PRFAJ", "caribbean"),
     "4908": ("PRPSE", "caribbean"),
     "4909": ("PRSJU", "caribbean"),
-    "5104": ("VILIB", "caribbean"),
+    ("5104", "refined-products"): ("VILIB", "caribbean"),
     "5201": ("USMIA", "us-atlantic"),
     "5203": ("USPEF", "us-atlantic"),
     "5301": ("USHOU", "us-gulf"),

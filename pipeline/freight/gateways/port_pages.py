@@ -4,7 +4,8 @@ Every row was found by one reader and read again by a second one, who had only t
 METHODOLOGY section 3 "Typical ports"). A cargo is on a row only when the page names it, or its family, at that port. The words of the page are quoted in the note, in their
 own language; the notes are kept here and are not published. The first row of a country for a cargo and a direction is the port drawn; the others are options.
 
-Rows: (code, zone, families, role, src, url, note[, "plant"], month of the reading). "plant": the page names the plant that the port serves and not a cargo at a port.
+Rows: (code, zone, families, role, src, url, note[, "plant" or "one-way"], month of the reading). "plant": the page names the plant that the port serves and not a cargo at a
+port. "one-way": the page gives the terminal to the direction of the row alone ("to suit the export of"), so the port does not stand for the other direction.
 The family "general" (role "both") is for a page that calls the port the main or the only port of its country and names no cargo: it answers, with the basis
 "general port of the country", for food, fertiliser, metals and general cargo that no other row names.
 """
@@ -195,6 +196,14 @@ COAST_RULES = [
         "reason": "The port statistics of 2025 name iron and steel among the exports of Puerto Quetzal, on the Pacific, and of no other port",
         "src": "atlas", "url": None,
     },
+    # Panama has a port on each ocean, and no page read names one for nickel ore: the point that stands for it is on the coast where Guatemala loads the ore, so that the voyage does not
+    # cross the canal on no page's word.
+    {
+        "id": "pan-gtm-nickel-ore", "kind": "origin", "country": "PAN", "role": "discharge", "groups": {"nickel-ore"}, "when_other_in": {"GTM"}, "port": "PACTB",
+        "reason": "No page read names the port where Panama lands nickel ore: it is published as not known, and for the ore of Guatemala, loaded on the Caribbean, the voyage is drawn to "
+                  "the Caribbean coast",
+        "src": "atlas", "url": None,
+    },
     # Colombia: the pages read name Buenaventura, on the Pacific, for the sugar, and Buenaventura and Cartagena for the coffee, whatever the buyer.
     {
         "id": "col-sugar-port", "kind": "basin", "country": "COL", "role": "load", "groups": {"sugar"},
@@ -379,7 +388,7 @@ G = {
         ("AERUW", "meg", ("urea", "ammonia"), "load", "port-authorities",
          "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description",
          "Petroleum Ports Authority of Abu Dhabi, 2026, section 7.16.10, 'FERTIL - Ruwais (Urea, Ammonia, Ethylene)': 'The bulk cargo terminal (FERTIL) at Ruwais is to suit the export of "
-         "bulk / bagged urea, liquid ammonia and liquid ethylene and is operated by FERTIL'", READ),
+         "bulk / bagged urea, liquid ammonia and liquid ethylene and is operated by FERTIL'", "one-way", READ),
     ],
     "ARG": [
         ("ARBUE", "ecsa", ("refined-products",), "discharge", "public-agencies",

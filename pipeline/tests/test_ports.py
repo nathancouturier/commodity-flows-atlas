@@ -596,6 +596,32 @@ class TwoCoasts(unittest.TestCase):
         for g in ("npk", "dap", "ammonium-sulphate"):
             self.assertEqual(self.ends("ARE", "IND", g, "load"), ["AEJEA"], g)
 
+    def test_a_terminal_that_its_page_gives_to_the_exports_receives_nothing(self):
+        """The terminal of Ruwais "is to suit the export of" urea and ammonia ("one-way"): it does not stand for what the Emirates buy. Their sulphur keeps both directions, because the
+        page has a second terminal there that takes it in from ships."""
+        self.assertEqual({(iso3, r.code, *sorted(r.families)) for iso3, rows in ports.G.items() for r in rows if r.one_way}, {("ARE", "AERUW", "ammonia", "urea")})
+        for o in ("NGA", "EGY"):
+            self.assertEqual(self.ends(o, "ARE", "urea", "discharge"), ["AEJEA"], o)
+        self.assertNotIn("AERUW", [c for c, _, _ in ports.candidates("ARE", "ammonia", "discharge")])
+        self.assertEqual(ports.candidates("ARE", "sulphur", "discharge")[0][::2], ("AERUW", ports.BASIS_OTHER))
+        row = ("XXXXX", "z", ("a",), "load", "wikipedia", "u", "n")
+        self.assertEqual([(r.one_way, r.basis, r.read) for r in map(ports._gw, (row, row + ("one-way", "2026-12"), row + ("plant",)))],
+                         [(False, None, None), (True, None, "2026-12"), (False, ports.BASIS_PLANT, None)])
+
+    def test_two_countries_with_two_oceans_when_a_page_names_the_port_of_one(self):
+        """The other takes its port on that ocean, and not on the Atlantic side as two such countries do when nothing names a port: no canal between Puerto Quetzal and Buenaventura."""
+        for o, d, g, ends in (("GTM", "COL", "sugar", ("GTPRQ", "COBUN")), ("COL", "MEX", "sugar", ("COBUN", "MXZLO")), ("COL", "MEX", "coffee", ("COBUN", "MXZLO")),
+                              ("COL", "GTM", "steel", ("COBUN", "GTPRQ"))):
+            with self.subTest(o=o, d=d, g=g):
+                self.assertEqual(ports.assign(o, d, g).main[:2], ends)
+                self.assertNotIn("panama", _via(*ends))
+
+    def test_the_nickel_ore_of_guatemala_for_panama(self):
+        """No page read names the port of Panama: published as not known, on the coast where the ore is loaded, so that the voyage does not have to cross the canal on no page's word."""
+        self.assertEqual(ports.assign("GTM", "PAN", "nickel-ore").main[:2], ("GTSTC", "PACTB"))
+        self.assertIn(ports.basis_of("PAN", "nickel-ore", "discharge", "PACTB"), ports.UNSOURCED)
+        self.assertNotIn("panama", _via("GTSTC", "PACTB"))
+
     def test_russian_fertilisers_and_sulphur_for_the_black_sea(self):
         """Ust-Luga, on the Baltic, was drawn for Romania and Turkey, four passages away, although Taman is on the same sea as the buyer."""
         for d in ("ROU", "BGR", "GEO", "TUR"):

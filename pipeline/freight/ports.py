@@ -224,9 +224,9 @@ ENERGY_SEGMENTS = ("crude", "products", "lpg", "lng")
 # ------------------------------------------------------------------ the new tables
 # pipeline/freight/gateways/{food,coasts,energy}.py each expose G = {iso3: [row, ...]} with plain tuples
 #   (code, zone, families, role, src, url, note)
-# and, optionally, after the note, "plant": the page names the plant that the port serves, not the cargo (BASIS_PLANT), and the month its page was read
-# ("2026-12") when it is not PORTS_READ, plus, optionally, MANUAL_EXTRA (ports missing from searoute, same shape as MANUAL), RENAME (display names),
-# ZONES / ZONE_OCEAN (coasts only), COAST_RULES (coasts only) and TRANSIT (energy only).
+# and, optionally, after the note, "plant": the page names the plant that the port serves, not the cargo (BASIS_PLANT); "one-way": the page gives the terminal to the direction
+# of the row alone, so that the port does not stand for the other one (BASIS_OTHER); and the month its page was read ("2026-12") when it is not PORTS_READ. Plus, optionally,
+# MANUAL_EXTRA (ports missing from searoute, same shape as MANUAL), RENAME (display names), ZONES / ZONE_OCEAN (coasts only), COAST_RULES (coasts only) and TRANSIT (energy only).
 # A module that does not exist yet is skipped; a module that exists is loaded strictly.
 import importlib  # noqa: E402
 import re  # noqa: E402
@@ -237,13 +237,13 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
-Gw = namedtuple("Gw", "code zone families role src url note basis read", defaults=(None, None))
+Gw = namedtuple("Gw", "code zone families role src url note basis read one_way", defaults=(None, None, False))
 Option = namedtuple("Option", "load discharge w")
 Assignment = namedtuple("Assignment", "main options basis rule", defaults=(None,))
 ROLES = ("load", "discharge", "both")
 MODULES = ("food", "coasts", "energy", "sourced", "port_pages", "us_districts", "us_arrivals")  # merge order: for one country, rows of food come first, then coasts, and so on
 DISTRICTS = {}  # (cargo group, customs district of the United States) -> the Gw of the port its shipments load at (gateways/us_districts.py): see measured_loads()
-ARRIVAL_PORTS = {}  # customs port of the United States (Schedule D) -> (port code, zone): the point of the atlas that stands for it (gateways/us_arrivals.py)
+ARRIVAL_PORTS = {}  # customs port of the United States (Schedule D), or (customs port, cargo group) -> (port code, zone): the point of the atlas that stands for it, see arrival_port()
 RULE_ROWS = {}  # iso3 -> the rows ("rows") of the coast rules of the country: a port that a page names for some partners only, no candidate of the others
 # The month the pages named in the gateway tables were read: the modules state it themselves (food.py and coasts.py "each
 # page was read on 22 November 2026", the passes of 23 and 24 November in coasts.py and food.py, energy.py "read in November 2026").
@@ -264,14 +264,14 @@ def _gw(row):
     if isinstance(row, Gw):
         return row
     if isinstance(row, dict):
-        row = (row["code"], row.get("zone"), row["families"], row["role"], row.get("src"), row.get("url"), row.get("note"), row.get("basis"), row.get("read"))
+        row = (row["code"], row.get("zone"), row["families"], row["role"], row.get("src"), row.get("url"), row.get("note"), row.get("basis"), row.get("read"), "one-way" if row.get("one_way") else None)
     code, zone, fams, role, src, url, note, *more = row
     fams = frozenset([fams] if isinstance(fams, str) else fams)
     more = [x for x in more if x is not None]
     read = [x for x in more if re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", x)]
-    if len(read) > 1 or any(x != "plant" and x not in read for x in more):
-        raise ValueError(f"gateway row {code}: after the note come 'plant' and a month (YYYY-MM), or nothing, not {more!r}")
-    return Gw(code, zone, fams, role, src, url, note, BASIS_PLANT if "plant" in more else None, read[0] if read else None)
+    if len(read) > 1 or any(x not in ("plant", "one-way") and x not in read for x in more):
+        raise ValueError(f"gateway row {code}: after the note come 'plant', 'one-way' and a month (YYYY-MM), or nothing, not {more!r}")
+    return Gw(code, zone, fams, role, src, url, note, BASIS_PLANT if "plant" in more else None, read[0] if read else None, "one-way" in more)
 
 
 def load_modules(names=MODULES):
@@ -462,8 +462,8 @@ def candidates(iso3, group, role=None):
     add(_rows(iso3, group, role), BASIS_PAGE)
     if not out and role and segment(group) not in ENERGY_SEGMENTS:
         # Not for oil and gas: an import terminal (a refinery's crude jetty, an LNG regasification plant) is no
-        # export terminal, and the reverse.
-        add(_rows(iso3, group), BASIS_OTHER)
+        # export terminal, and the reverse. Nor for a row whose page gives the terminal to one direction.
+        add([r for r in _rows(iso3, group) if not r.one_way], BASIS_OTHER)
     if group in GENERAL_BASIS:
         # same ports, in the same order; only the basis of the rows that do not name the group itself changes
         out = [(c, z, b if any(r.code == c and group in r.families for r in _rows(iso3, group)) else BASIS_GENERAL)
@@ -931,14 +931,20 @@ def measured_loads(o, d, group):
     return list(out.items()) or None
 
 
+def arrival_port(customs, group):
+    """(port code, zone) of the point that stands for a customs port of the United States: the one that ARRIVAL_PORTS gives it for this cargo alone, else the one for every cargo.
+    (None, None) when the table has neither."""
+    return ARRIVAL_PORTS.get((customs, group)) or ARRIVAL_PORTS.get(customs) or (None, None)
+
+
 def measured_arrivals(o, d, group):
     """[(port code, share)] of the ports where a United States import lands: in each district of measured_districts(), the customs port that received the most from
-    that seller, at the point that ARRIVAL_PORTS gives it. None for any other pair, for a seller the file does not have, and when ARRIVAL_PORTS lacks a port."""
+    that seller, at the point that stands for it (arrival_port()). None for any other pair, for a seller the file does not have, and when the table lacks a port."""
     if d != "USA":
         return None
     ports, out = _us_split("discharge", group).get("port", {}).get(o) or {}, {}
     for k, share in measured_districts(o, group, "discharge"):
-        code = ARRIVAL_PORTS.get((ports.get(k) or [None])[0], (None, None))[0]
+        code = arrival_port((ports.get(k) or [None])[0], group)[0]
         if code is None or not _known(code):
             return None
         out[code] = out.get(code, 0) + share
@@ -956,8 +962,8 @@ def arrival_rows():
             for group, g in sorted(_us_file("discharge")["groups"].items()):
                 for ports in g["port"].values():
                     for customs, _ in ports.values():
-                        if customs in ARRIVAL_PORTS:
-                            code, zone = ARRIVAL_PORTS[customs]
+                        code, zone = arrival_port(customs, group)
+                        if code:
                             rows.setdefault((group, code), Gw(code, zone, frozenset([group]), "discharge", g["inputs"][0], UA.PAGE,
                                                               f"Census Bureau, imports of {g['y']} by customs port of unlading", None, g["read"]))
     return rows
@@ -1005,7 +1011,7 @@ def assign(o, d, group, us=None, arrivals=True):
             for rule in _rules_for(iso[role], group, role):
                 if (rule["kind"] == "ocean") != ocean_pass:
                     continue
-                two = bool(rule.get("two_ocean")) and two_seaboards(iso[orole])
+                two = bool(rule.get("two_ocean")) and two_seaboards(iso[orole]) and orole not in chosen  # a port that another rule has chosen has its ocean
                 sides = {ocean_of(c[0]) for c in ocands[:MAX_OPTIONS]} - {None}
                 if ocean_pass and not two and (orole not in chosen or measured == orole) and len(sides) > 1:
                     # The other end is open on two oceans (or has two customs districts, one on each): each of its options
