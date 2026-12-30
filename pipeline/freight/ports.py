@@ -771,6 +771,11 @@ def two_seaboards(iso3):
     return any(r.get("two_ocean") and r["country"] == iso3 for r in COAST_RULES)
 
 
+def names_ports(rule_id):
+    """Whether a coast rule gives the ports of its country by partner, and not by the ocean of the other end: such a port is the country's own for every coast of the United States."""
+    return any(r["id"] == rule_id and r["kind"] != "ocean" for r in COAST_RULES)
+
+
 def _cands(iso3, group, role):
     """Candidate gateways of one end, principal first, as [(code, zone)]: candidates() without the basis."""
     return [(c, z) for c, z, _ in candidates(iso3, group, role)]
@@ -835,6 +840,20 @@ def _apply_rule(rule, iso3, group, role, other, other_port, other_is_two_ocean):
         side = ocean_of(other_port)
         return ("zone", rule["zones"][side]) if side in rule["zones"] else None
     raise ValueError("unknown coast rule kind " + kind)
+
+
+def _also(rule, other, other_port, other_is_two_ocean):
+    """The ports of a rule that are options of this end although they lie on the other ocean than its main port and the other end (_same_side() would leave them out): `also`, by basin
+    (kind "basin") or by ocean of the other end's port (kind "ocean"). For a cargo that a page puts at the ports of both coasts without its origin or its destination, or a partner whose
+    ships come by Suez and meet the Atlantic coast first."""
+    also = rule.get("also")
+    if not also:
+        return []
+    if rule["kind"] == "ocean":
+        key = "atlantic" if other_is_two_ocean else ocean_of(other_port) if other_port else None
+    else:
+        key = next((basin for basin, members in rule["basins"].items() if other in members), None)
+    return [(c, zone_of(c)) for c in also.get(key, ())]
 
 
 def _rules_for(iso3, group, role):
@@ -950,9 +969,10 @@ def measured_source(group, side="load"):
     return {"s": g["inputs"][0], "y": g["y"], "read": g["read"]}
 
 
-def assign(o, d, group, us=None):
+def assign(o, d, group, us=None, arrivals=True):
     """Load and discharge gateways of an exporter-importer pair for a group. `us`: the ports of the United States that a measured pair takes in place of those of its
-    districts, with no share (build_lanes.coast_parts(), for the part of its tonnage on the coast where it has no port of its own).
+    districts, with no share (build_lanes.coast_parts(), for the part of its tonnage on the coast where it has no port of its own). `arrivals` False: the usual port of the cargo,
+    whatever the districts of arrival say (a lane kept for its history: the statistic is of one year, in which that trade had all but stopped).
 
     Returns Assignment(main, options, basis, rule):
       basis "measured" the United States' end of the pair comes from its customs districts (measured_loads for an export, measured_arrivals for an import):
@@ -967,9 +987,10 @@ def assign(o, d, group, us=None):
     cands = {"load": _cands(o, group, "load"), "discharge": _cands(d, group, "discharge")}
     iso = {"load": o, "discharge": d}
     chosen, used, paired = {}, None, None
+    either = {"load": (), "discharge": ()}  # the ports of an end that are options whatever their ocean (_also())
     share = {}  # port of the United States -> share of the tonnage, of a measured pair
     measured = None  # the side that the customs districts give, or None (a pair never has the United States at both ends)
-    for side, found in (("load", measured_loads(o, d, group)), ("discharge", measured_arrivals(o, d, group))):
+    for side, found in (("load", measured_loads(o, d, group)), ("discharge", measured_arrivals(o, d, group) if arrivals else None)):
         if found:
             found = [(c, None) for c in us] if us else found
             measured, share, chosen[side] = side, dict(found), [(c, zone_of(c)) for c, _ in found]
@@ -994,8 +1015,8 @@ def assign(o, d, group, us=None):
                         side = ocean_of(oc[0])
                         mine = _in_zone(iso[role], group, role, cands[role], rule["zones"][side]) if side in rule["zones"] else None
                         mine = mine or (cands[role][0] if cands[role] else None)
-                        if mine:
-                            pairs.append((mine, oc) if role == "load" else (oc, mine))
+                        for c in ([mine] if mine else []) + _also(rule, iso[orole], oc[0], two):
+                            pairs.append((c, oc) if role == "load" else (oc, c))
                     if pairs:
                         paired, used = pairs, rule.get("id")
                         break
@@ -1012,6 +1033,8 @@ def assign(o, d, group, us=None):
                     if not hit:
                         continue
                     chosen[role] = [hit]
+                either[role] = [c for c in _also(rule, iso[orole], ocands[0][0] if ocands else None, two) if c not in chosen[role]]
+                chosen[role] = chosen[role] + either[role]
                 used = rule.get("id")
                 break
     if paired:
@@ -1023,17 +1046,17 @@ def assign(o, d, group, us=None):
         return Assignment(opts[0], opts, "measured" if measured else "open" if len(opts) > 1 else "rule", used)
     cl = chosen.get("load", cands["load"])
     cd = chosen.get("discharge", cands["discharge"])
-    if not cl or not cd:  # the measured ports are kept: a landlocked country gets its transit port in build_lanes.py, and the lane keeps their shares
-        ends = lambda side, found: [c for c, _ in found[:MAX_OPTIONS]] if measured == side else [found[0][0] if found else None]  # noqa: E731
+    if not cl or not cd:  # a landlocked country gets its transit port in build_lanes.py; the measured ports are kept with their shares, and the options that a rule gives whatever the ocean
+        ends = lambda side, found: [c for c, _ in found[:MAX_OPTIONS]] if measured == side else [found[0][0], *(c for c, _ in either[side])] if found else [None]  # noqa: E731
         opts = [Option(ld, dd, part(ld, dd)) for ld in ends("load", cl) for dd in ends("discharge", cd)]
         return Assignment(opts[0], opts, "unrouted", used)
     main = Option(cl[0][0], cd[0][0], part(cl[0][0], cd[0][0]))
     opts = [main]
     for c in cl[1:MAX_OPTIONS]:
-        if measured == "load" or _same_side(c[0], main.load, main.discharge):  # a measured share is listed whatever the coast
+        if measured == "load" or c in either["load"] or _same_side(c[0], main.load, main.discharge):  # a measured share is listed whatever the coast
             opts.append(Option(c[0], cd[0][0], share.get(c[0]) if measured == "load" else None))
     for c in cd[1:MAX_OPTIONS]:
-        if measured == "discharge" or _same_side(c[0], main.discharge, main.load):
+        if measured == "discharge" or c in either["discharge"] or _same_side(c[0], main.discharge, main.load):
             opts.append(Option(cl[0][0], c[0], share.get(c[0]) if measured == "discharge" else None))
     basis = "measured" if measured else "rule" if used and len(opts) == 1 else ("open" if len(opts) > 1 else "single")
     return Assignment(main, opts, basis, used)

@@ -966,6 +966,7 @@ def main():
             continue
         pa, pb = (P.port(a), P.port(b)) if r.get("_pair") else (route_port(a), route_port(b))
         spd = VR.speed(r["vclass"])
+        drawn, others = None, set()  # of a route that stands for a pair: the passages of the voyage drawn, and those that the voyages by the other ports of its lane have to cross
         if r.get("_pair"):
             # a generated route is planned as its largest pair is (classes of vessel_rules, same ports): the Route finder and the
             # route page give the same ports, distance and passages for that pair
@@ -976,8 +977,10 @@ def main():
             if s:
                 # the passages are the pair's own, as the Route finder gives them: those every port option crosses, and those
                 # some option or a parallel passage may cross (the drawn line is the main option's, which may cross more)
+                drawn = BL.gates_of(s)
                 lane = main_lane.get(f"{g}:{o}-{d}")
                 if lane:
+                    others = {x for op in lane.get("opts") or [] for x in op.get("via") or []}
                     s = {**s, "via": list(lane["via"]), "viaAlt": [list(x) for x in lane.get("viaAlt") or []]}
                 else:
                     row = pair_row[(g, o, d)]
@@ -1005,7 +1008,7 @@ def main():
         ref = None if r.get("_pair") else finder_pair(cor, pairs, a, b)
         if ref:
             out["finder"] = ref
-        st = BL.status_of(via, {x for lst in s["viaAlt"] for x in lst})
+        st = BL.status_of(via, {x for lst in s["viaAlt"] for x in lst}, drawn, others)
         if st:
             out["status"] = st
         feats.append({"type": "Feature", "properties": {"id": r["id"], "kind": "route"}, "geometry": {"type": "LineString", "coordinates": s["g"]}})

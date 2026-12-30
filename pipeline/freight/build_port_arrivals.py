@@ -1,15 +1,15 @@
 """
-Where the United States' imports land: the customs districts of arrival of each main lane into the United States, and in each district that a lane needs the
-customs port that received the most. The other side of build_port_split.py, which does the exports. The lane builder chooses the port of arrival from the file
-this program writes (ports.measured_arrivals(); METHODOLOGY section 3, "The port of arrival of a United States import"), and the lane pages show its districts, as the page of the country
-shows those of all the sellers together.
+Where the United States' imports land: the customs districts of arrival of each main lane into the United States and of the smaller trades by sea that the Census Bureau
+recorded, and in each district that a trade needs the customs port that received the most. The other side of build_port_split.py, which does the exports. The lane builder chooses the port
+of arrival from the file this program writes (ports.measured_arrivals(); METHODOLOGY section 3, "The port of arrival of a United States import"), and the lane pages show its districts, as
+the page of the country shows those of all the sellers together.
 
     .venv/bin/python -I pipeline/freight/build_port_arrivals.py
 
 Writes data/freight/port-split/usa-discharge.json and prints a report. It is a release step, not a job: nothing scheduled runs it, and it reads tracked files only.
 
-The order: build_lanes.py, then this file, then build_lanes.py again when this file has changed (the last line of the report says so): a lane into the United States
-that was added or taken out, or a new year of the cache.
+The order: build_lanes.py, then this file, then build_lanes.py again when this file has changed (the last line of the report says so): a lane or a smaller trade into the
+United States that was added or taken out, or a new year of the cache.
 
 It reads
   pipeline/cache/us_port_imports.csv.gz, us_port_names.csv, us_port_imports_meta.json   the Census Bureau's vessel shipping weight by group, country of origin
@@ -23,12 +23,16 @@ The file (keys sorted, the separators of data/freight/ports.json):
    "groups": {lane group id: {"kind": "customs district", "basis": "vessel shipping weight", "y": year, "s": "atlas", "inputs": ["census-port-imports"],
                               "read": "YYYY-MM", "all": [[district, kt], ...], "from": {ISO3: [[district, kt], ...]}, "pacific": {ISO3: kt},
                               "port": {ISO3: {district: [customs port, share of the district]}}}}}
-`all` is the weight of every seller, those of no lane too. `from` has the seller of every main lane: at most six districts, largest first, then ["*", rest], so that every share can be recomputed (none is stored), or an empty
-list when the Bureau recorded no arrival by ship from that seller. `pacific` is, for each of the others, what landed in all the districts of the Pacific side, those of the
-"*" row too: the tonnage by passage counts each coast by its share (ports.coast_shares()). `port` names, for the districts that the lane needs (ports.main_districts), the customs port that
-received the most.
-A lane of the history only (`set` "history") has no entry: the file is of one year, in which that trade had all but stopped, and says nothing of the years
-when it was large.
+`all` is the weight of every seller, those of no lane too. `from` has the seller of every main lane, and every other seller that passes the floor below: at most six districts, largest
+first, then ["*", rest], so that every share can be recomputed (none is stored), or, for a main lane, an empty list when the Bureau recorded no arrival by ship from that seller.
+`pacific` is, for each of the others, what landed in all the districts of the Pacific side, those of the "*" row too: the tonnage by passage counts each coast by its share
+(ports.coast_shares()). `port` names, for the districts that the trade needs (ports.main_districts), the customs port that received the most.
+
+The floor of a smaller trade (an Atlas assumption, METHODOLOGY section 3): the Bureau recorded at least FLOOR_T tonnes of it by ship, the smallest figure that the pairs file prints, and at
+least FLOOR_PART of its tonnage by sea in that file. Under it the districts are those of a few parcels, not of the trade (of the 39 kt of refined products of Estonia the Bureau has 0.1 kt),
+and the trade keeps the usual port of its cargo.
+A lane of the history only (`set` "history") keeps the usual port too, on its page and on the map: the file is of one year, in which that trade had all but stopped, and says nothing of the
+years when it was large. What the seller still shipped in that year is a pair like any other.
 
 Two measures of one trade. A lane's tonnage is CEPII BACI's, which reconciles what the seller and the buyer declared; the weight here is what the United States
 recorded at its ports. The shares are always the Bureau's. Where it recorded less than half of a lane's tonnage, the page of the lane says so; where it recorded no
@@ -68,10 +72,14 @@ RATIO_KNOWN = {
     "sulphur": "Saudi Arabia declared 100.0 kt under 280200, the United States 53.7 kt under 250300; the lane adds both (UN Comtrade 2024)",
 }
 LOW = 0.5  # under this part of a lane's tonnage recorded by the Bureau, the page of the lane says so (web/src/lib/portSplit.ts has the same number)
+FLOOR_T = 100  # what the Bureau has to have recorded of a trade that is no main lane, in tonnes (the country pages and the Route finder give the same number)
+FLOOR_PART = 0.1  # and the part of that trade's tonnage by sea that it is, at least
+NAMED = 20  # the most sellers that the last line of the report names: a new year of the cache moves hundreds of the smaller trades
 
 NOTE = ("A place is a customs district of the US Census Bureau: it groups several customs ports. The values are the Bureau's vessel shipping weight of general imports, in "
-        "thousand tonnes, by the district where the cargo was unloaded; the sums and the shares are the atlas's. For each district that a lane needs, the customs port "
-        "that received the most: a customs port is an area with several harbours, not a berth.")
+        "thousand tonnes, by the district where the cargo was unloaded; the sums and the shares are the atlas's. The sellers are those of the main lanes, and every other one of "
+        f"which the Bureau recorded at least {FLOOR_T} tonnes by ship and {FLOOR_PART:.0%} of the tonnage. For each district that a trade needs, the customs port that received the "
+        "most: a customs port is an area with several harbours, not a berth.")
 ENTRY = {"kind": "customs district", "basis": "vessel shipping weight", "s": "atlas", "inputs": ["census-port-imports"]}
 
 
@@ -87,7 +95,7 @@ def main_lanes(lanes_dir=LANES):
 
 
 def by_sea(group, pairs_dir=PAIRS):
-    """{ISO3 of the seller: kt} of what the pairs file of the group brings into the United States with a ship (every mode but land)."""
+    """{ISO3 of the seller: kt} of what the pairs file of the group brings into the United States with a ship (every mode but land). A pair cut by sea and overland has its part by sea."""
     doc = read_json(os.path.join(pairs_dir, f"{group}.json"))
     col = {k: i for i, k in enumerate(doc["cols"])}
     return {r[col["o"]]: r[col["kt"]] for r in doc["rows"] if r[col["d"]] == "USA" and r[col["m"]] != 3}
@@ -134,38 +142,57 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
     for g, _, p, t10 in rows:
         whole[g][district_of(p)] += t10
     doc = {"d": "USA", "side": "discharge", "note": NOTE, "places": {}, "ports": {}, "groups": {}}
-    report = {"ratio": {}, "none": [], "low": [], "lanes": 0, "unplaced": defaultdict(list), "one": 0, "two": 0, "year": meta["year"]}
-    for group, lane in sorted(lanes.items()):
-        if group not in meta["groups"]:
-            raise SystemExit(f"build_port_arrivals: the cache has no {group}: run pipeline/trade/us_port_imports.py again")
-        if meta["year"] > lane["y"]:
-            raise SystemExit(f"build_port_arrivals: the cache is of {meta['year']}, after the {lane['y']} of the lanes of {group}")
+    report = {"ratio": {}, "none": [], "low": [], "lanes": 0, "unplaced": defaultdict(list), "one": 0, "two": 0, "year": meta["year"],
+              "more": {"one": 0, "two": 0, "kt": 0.0}, "part": [], "under": 0}
+    for group in sorted(set(lanes) - set(meta["groups"])):
+        raise SystemExit(f"build_port_arrivals: the cache has no {group}: run pipeline/trade/us_port_imports.py again")
+    for group in sorted(meta["groups"]):
+        lane = lanes.get(group)
+        year, sellers = (lane["y"], lane["from"]) if lane else ((read_json(os.path.join(pairs_dir, f"{group}.json")) or {}).get("y"), {})
+        if year is None:  # a group that the atlas has no trade of
+            continue
+        if meta["year"] > year:
+            raise SystemExit(f"build_port_arrivals: the cache is of {meta['year']}, after the {year} of the lanes of {group}")
         sea = by_sea(group, pairs_dir)
-        got = {iso: totals(rows, group, set(census_countries.codes_of(iso, table))) for iso in {*sea, *lane["from"]}}
+        got = {iso: totals(rows, group, set(census_countries.codes_of(iso, table))) for iso in {*sea, *sellers}}
+        if not sum(sea.values()):
+            continue
         ratio = sum(sum(v.values()) for v in got.values()) / 10000 / sum(sea.values())
         report["ratio"][group] = ratio
         if not RATIO_MIN <= ratio <= RATIO_MAX and group not in RATIO_KNOWN:
             raise SystemExit(f"build_port_arrivals: {group}: the Bureau's weight is {ratio:.2f} times the tonnage of the pairs by sea (allowed {RATIO_MIN} to {RATIO_MAX}); "
                              "read why, then correct the codes or add the reason to RATIO_KNOWN")
         entry = {**ENTRY, "y": meta["year"], "read": meta["read"][:7], "all": cut_rows({k: (t10 + 5) // 10 for k, t10 in whole[group].items()}, 1000), "from": {}, "pacific": {}, "port": {}}
-        doc["places"].update({k: districts[k] for k, _ in entry["all"] if k != "*"})
-        for iso, kt in sorted(lane["from"].items()):
-            report["lanes"] += 1
-            if sum(got[iso].values()) < 5:  # under a tonne: no arrival by ship
-                report["none"].append(f"{group}:{iso}-USA ({kt:,.0f} kt)")
-                entry["from"][iso] = []
-                continue
+        for iso in sorted(got):
+            tonnes = sum(got[iso].values()) / 10
+            if iso in sellers:
+                count, kt = report, sellers[iso]
+                report["lanes"] += 1
+                if tonnes < 0.5:  # under half a tonne: no arrival by ship
+                    report["none"].append(f"{group}:{iso}-USA ({kt:,.0f} kt)")
+                    entry["from"][iso] = []
+                    continue
+                if tonnes / 1000 / kt < LOW:
+                    report["low"].append(f"{group}:{iso}-USA ({tonnes / 1000 / kt:.0%} of {kt:,.0f} kt)")
+            else:
+                count, kt = report["more"], sea[iso]
+                if tonnes < FLOOR_T:
+                    report["under"] += 1
+                    continue
+                if tonnes / 1000 < FLOOR_PART * kt:
+                    report["part"].append(f"{group}:{iso}-USA ({tonnes / 1000 / kt:.1%} of {kt:,.1f} kt)")
+                    continue
+                count["kt"] += kt
             entry["from"][iso], entry["pacific"][iso], entry["port"][iso] = seller_entry(got[iso], districts)
-            part = sum(got[iso].values()) / 10000 / kt
-            if part < LOW:
-                report["low"].append(f"{group}:{iso}-USA ({part:.0%} of {kt:,.0f} kt)")
-            report["one" if len(entry["port"][iso]) == 1 else "two"] += 1
+            count["one" if len(entry["port"][iso]) == 1 else "two"] += 1
             for p, _ in entry["port"][iso].values():
                 if P.ARRIVAL_PORTS.get(p) is None or not P._known(P.ARRIVAL_PORTS[p][0]):
                     report["unplaced"][p].append(f"{group}:{iso}-USA")
             doc["places"].update({k: districts[k] for k, _ in entry["from"][iso] if k != "*"})
             doc["ports"].update({p: ports[p] for p, _ in entry["port"][iso].values()})
-        doc["groups"][group] = entry
+        if entry["from"]:
+            doc["places"].update({k: districts[k] for k, _ in entry["all"] if k != "*"})
+            doc["groups"][group] = entry
     if report["unplaced"]:
         raise SystemExit("build_port_arrivals: customs ports that ARRIVAL_PORTS of pipeline/freight/gateways/us_arrivals.py does not place:\n"
                          + "\n".join(f"  {p} {ports[p]}: {', '.join(ls)}" for p, ls in sorted(report["unplaced"].items())))
@@ -177,6 +204,9 @@ def report_lines(doc, report):
     far = sorted(report["ratio"].items(), key=lambda x: x[1])
     return [f"{say}{report['lanes']} main lanes into the United States, {report['one'] + report['two']} with their districts of {report['year']} "
             f"({report['one']} with one district, {report['two']} with two), {len(doc['groups'])} groups, {len(doc['places'])} districts, {len(doc['ports'])} customs ports",
+            f"{say}{report['more']['one'] + report['more']['two']} smaller trades by sea with their districts ({report['more']['one']} with one district, {report['more']['two']} with two), "
+            f"{report['more']['kt']:,.0f} kt; {report['under']} others under {FLOOR_T} t recorded",
+            f"{say}less than {FLOOR_PART:.0%} of the tonnage recorded, the smaller trade keeps the usual port: {', '.join(report['part']) or 'none'}",
             f"{say}no arrival by ship recorded, the lane keeps the ordinary port: {', '.join(report['none']) or 'none'}",
             f"{say}less than half of the lane's tonnage recorded: {', '.join(report['low']) or 'none'}",
             f"{say}weight over the tonnage of the pairs by sea: from {far[0][1]:.2f} ({far[0][0]}) to {far[-1][1]:.2f} ({far[-1][0]}); outside {RATIO_MIN} to {RATIO_MAX}: "
@@ -188,7 +218,11 @@ def change_line(old, doc):
     if old == doc:
         return "build_port_arrivals: the file is the same as before, the lanes stand"
     before, now = ({f"{g}:{iso}-USA" for g, e in x.get("groups", {}).items() for iso in e.get("from", {})} for x in (old or {}, doc))
-    return (f"build_port_arrivals: sellers added: {', '.join(sorted(now - before)) or 'none'}; taken out: {', '.join(sorted(before - now)) or 'none'}; "
+
+    def names(moved):
+        moved = sorted(moved)
+        return ", ".join(moved[:NAMED]) + (f" and {len(moved) - NAMED} more" if len(moved) > NAMED else "") or "none"
+    return (f"build_port_arrivals: sellers added: {names(now - before)}; taken out: {names(before - now)}; "
             "the file has changed, build the lanes again (pipeline/freight/build_lanes.py)")
 
 

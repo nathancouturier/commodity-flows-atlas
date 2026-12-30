@@ -24,7 +24,7 @@ Output  with --apply only: one feature of type `port` for each planned port, app
 
 The rule. A port is considered when it has no asset and its pair-end tonnage is at least THRESHOLD_KT. In the order of tonnage:
   alias      the review file maps the port's code to an existing asset: the asset gets the code in an `engine` array (a part of that place: Newark is
-             a part of New York-New Jersey) and no feature is added;
+             a part of New York-New Jersey) and no feature is added; the threshold is for new pages, so an alias holds at any tonnage;
   rule       a PortWatch row of the port's country (its id starts with `port`: `fso` rows are offshore terminals and are never offered), at most
              MAX_KM from the engine's position, that answers R1 (the row's UN/LOCODE is the port's code; the nearest of several) or R2 (no row answers
              R1 and the names are equal once normalised: portwatch_pairs.rule's rule, including its exclusion of a row whose own name has a
@@ -32,7 +32,7 @@ The rule. A port is considered when it has no asset and its pair-end tonnage is 
   pair       the review file gives the PortWatch row for the code (also within MAX_KM, also not taken);
   hold       the review file says why the port has no page (no PortWatch position within MAX_KM, a floating terminal, an offshore row);
   undecided  none of the above: listed by --report, not an error.
-A port below the threshold is never planned. A port with no position of a source with a stated status gets no page: it is not placed from the
+A port below the threshold gets no page of its own. A port with no position of a source with a stated status gets no page: it is not placed from the
 routing table and no position is typed. A port that has its page keeps it below the threshold, as long as a lane or a pair names the port: the page
 says "the lane pages of the atlas that name this port", so it goes when none does (its port was chosen by a rule that a page read since replaced, or
 is published as "Port not known"), and its commodities are those of the lanes of the day.
@@ -240,11 +240,11 @@ def plan(index, tonnage, table, features, review, commodity_ids, position=routin
     entries = []
     dropped, capped = defaultdict(int), []
     month = read_month(features) if features else None
-    candidates = [p for p in index if not p.get("asset") and p["id"] not in have_code and tonnage.get(p["id"], 0) >= threshold]
-    candidates.sort(key=lambda p: (-tonnage[p["id"]], p["id"]))
+    candidates = [p for p in index if not p.get("asset") and p["id"] not in have_code and (tonnage.get(p["id"], 0) >= threshold or p["id"] in review["alias"])]
+    candidates.sort(key=lambda p: (-tonnage.get(p["id"], 0), p["id"]))
     for p in candidates:
         code = p["id"]
-        e = {"code": code, "name": p["name"], "c": p["c"], "kt": tonnage[code], "g": list(p.get("g", [])), "class": None, "why": ""}
+        e = {"code": code, "name": p["name"], "c": p["c"], "kt": tonnage.get(code, 0), "g": list(p.get("g", [])), "class": None, "why": ""}
         entries.append(e)
         al = review["alias"].get(code)
         if al:

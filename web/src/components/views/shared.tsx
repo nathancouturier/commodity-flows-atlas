@@ -138,8 +138,8 @@ export function PortSource({ p, basis, cls = 'le-src' }: { p?: Partial<PortRef> 
   );
 }
 
-/** The record a page cites for a port at one end of a lane or pair: the port's own in that role or, where a measured lane into the United States lands, the statistic that names the port. */
-export function endPort(ports: LaneFile['ports'] | undefined, lane: Lane | undefined, id: string, role: PortRole): Partial<PortRef> | null | undefined {
+/** The record a page cites for a port at one end of a lane or pair: the port's own in that role or, where a measured trade lands in the United States, the statistic that names the port. */
+export function endPort(ports: LaneFile['ports'] | undefined, lane: Parameters<typeof arrivalSource>[0] | undefined, id: string, role: PortRole): Partial<PortRef> | null | undefined {
   const named = lane && arrivalSource(lane, role);
   return named ? { ...named, url: sources.value[named.s]?.url } : portAs(ports?.[id], role);
 }

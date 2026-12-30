@@ -192,13 +192,13 @@ Mt are the tonnes of the corridor that no hand-written route names. The corridor
 - npk: NPK: North-West Europe to North China, 0.7 Mt
 - npk: NPK: North-West Europe to South-East Asia, 0.6 Mt
 - npk: NPK within North-West Europe, 0.6 Mt
-- npk: NPK: the Baltic to the Mediterranean, 0.5 Mt
+- npk: NPK: the Baltic to the rest of Europe, 0.7 Mt
 - npk: NPK: Morocco to the rest of Africa, 0.6 Mt
 - npk: NPK: Morocco to Europe, 0.5 Mt
 - palm-oil: Palm oil: South-East Asia to Middle East Gulf, 2.2 Mt
 - palm-oil: Palm oil: South-East Asia to East Africa, 1.8 Mt
 - palm-oil: Palm oil: South-East Asia to North-West Europe, 1.8 Mt
-- palm-oil: Palm oil: South-East Asia to US Gulf, 1.7 Mt
+- palm-oil: Palm oil: South-East Asia to US Gulf, 1.6 Mt
 - palm-oil: Palm oil: South-East Asia to India and Bangladesh, east coast, 1.5 Mt
 - palm-oil: Palm oil: South-East Asia to West Africa, 1.4 Mt
 - palm-oil: Palm oil: South-East Asia to Japan and Korea, 1.3 Mt

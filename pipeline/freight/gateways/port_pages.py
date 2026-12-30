@@ -19,6 +19,22 @@ class _Anyone:
         return True
 
 
+# Two pages that several rows and rules cite.
+GTM_PORTS = "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf"  # Comision Portuaria Nacional de Guatemala, port statistics of 2025
+COL_PORTS = "https://www.supertransporte.gov.co/documentos/2026/Febrero/Puertos_25/BOLETIN_TRAFICO_ANUAL_Rev_DELEG_250226_ok.pdf"  # Superintendencia de Transporte, port traffic of 2025
+
+# The dry fertilisers of the family "fert": the liquid ones and the raw materials name their own port (ports.OWN_FAMILY).
+FERTILISERS = {"potash", "phosphate-rock", "dap", "urea", "potassium-sulphate", "monoammonium-phosphate", "superphosphates", "npk", "ammonium-nitrate", "ammonium-sulphate",
+               "ammonium-nitrate-limestone", "npk-two-nutrient"}
+
+# Countries whose ships reach the Americas by Suez or round the Cape of Good Hope: they meet the Atlantic coast of a country with two before the Panama Canal, although their own
+# ports lie on the Indo-Pacific side (ports.ocean_of()). East Africa, the Red Sea, the Gulf and South Asia up to Sri Lanka, with the landlocked countries behind them.
+BY_SUEZ = {"ARE", "BHR", "IRN", "IRQ", "KWT", "OMN", "QAT", "SAU", "YEM", "JOR", "EGY", "SDN", "ERI", "DJI", "SOM", "KEN", "TZA", "MOZ", "MDG", "MUS", "SYC", "COM", "ZAF",
+           "IND", "PAK", "LKA", "MDV", "ETH", "SSD", "UGA", "RWA", "BDI", "MWI", "ZMB", "ZWE", "BWA", "LSO", "SWZ", "AFG", "COD"}
+# Countries of Europe whose ships call at a port of a neighbour, on the Atlantic side (their transit ports, ports.TRANSIT: Rotterdam, Hamburg, Koper and others): they have no port of their
+# own whose ocean a rule could read.
+EUROPE_BY_TRANSIT = {"AUT", "BIH", "BLR", "CHE", "CZE", "HUN", "LIE", "LUX", "MDA", "MKD", "SRB", "SVK"}
+
 # Ports that a page names for some partners only. The oil that Chinese customs count from Malaysia and that Malaysia does not produce changes ships at sea, off Johor: the
 # page read names that anchorage, which is no port of Malaysia's own crude.
 COAST_RULES = [
@@ -101,30 +117,139 @@ COAST_RULES = [
                   "port on its side",
         "src": "atlas", "url": None,
     },
-    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each cargo at each port and not where that cargo comes from, so a cargo from the Atlantic may
-    # cross Panama and does not have to.
+    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each cargo at each port and not where that cargo comes from, so a cargo that reaches the
+    # Atlantic coast first, from the Atlantic side or from the Gulf and India by Suez, may cross Panama and does not have to.
     {
         "id": "gtm-fuel-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"refined-products"},
-        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC", "GTPBR"]}, "zones": {},
+        "basins": {"suez": BY_SUEZ, "all": _Anyone()}, "ports": {"suez": ["GTPRQ"], "all": ["GTPRQ", "GTSTC", "GTPBR"]}, "also": {"suez": ["GTSTC", "GTPBR"]}, "zones": {},
         "rows": [
-            ("GTSTC", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+            ("GTSTC", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", GTM_PORTS,
              "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '1 Combustible 1,039,957 21% ▲19%'", READ),
-            ("GTPBR", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+            ("GTPBR", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", GTM_PORTS,
              "Comision Portuaria Nacional de Guatemala, 2025, table B.4.2.1, imports at Puerto Barrios: '1 Combustible 362,861 12% ▲7%'", READ),
         ],
         "reason": "The port statistics of 2025 land 72% of the imported fuel (5,047,271 t) at Puerto Quetzal, on the Pacific, 21% at Santo Tomas de Castilla and 7% at Puerto Barrios, on the "
-                  "Caribbean, and do not say where it comes from: the largest port is drawn for every seller, and the two others are options of those on the Atlantic side",
+                  "Caribbean, and do not say where it comes from: the largest port is drawn for every seller, and the two others are options of those on the Atlantic side and of those whose ships "
+                  "come by Suez",
         "src": "atlas", "url": None,
     },
     {
         "id": "gtm-coal-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"coal"},
-        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC"]}, "zones": {},
+        "basins": {"suez": BY_SUEZ, "all": _Anyone()}, "ports": {"suez": ["GTPRQ"], "all": ["GTPRQ", "GTSTC"]}, "also": {"suez": ["GTSTC"]}, "zones": {},
         "rows": [
-            ("GTSTC", "cam-caribbean", ("coal",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+            ("GTSTC", "cam-caribbean", ("coal",), "discharge", "public-agencies", GTM_PORTS,
              "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '4 Carbón mineral 279,065 6% ▲38%'", READ),
         ],
         "reason": "The port statistics of 2025 land 90% of the imported coal (2,682,503 t) at Puerto Quetzal, on the Pacific, and 10% at Santo Tomas de Castilla, on the Caribbean, and do not "
-                  "say where it comes from: the largest port is drawn for every seller, and the other is an option of those on the Atlantic side",
+                  "say where it comes from: the largest port is drawn for every seller, and the other is an option of those on the Atlantic side and of those whose ships come by Suez",
+        "src": "atlas", "url": None,
+    },
+    # The dry cargo of the same statistics: corn, fertilisers and rice on both coasts, the rest at Puerto Quetzal alone.
+    {
+        "id": "gtm-dry-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"corn", "rice"} | FERTILISERS,
+        "basins": {"suez": BY_SUEZ, "all": _Anyone()}, "ports": {"suez": ["GTPRQ"], "all": ["GTPRQ", "GTSTC"]}, "also": {"suez": ["GTSTC"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("corn", "fert"), "discharge", "public-agencies", GTM_PORTS,
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '2 Maíz 459,392 9% ▲166% [...] 6 Abonos, fertilizante "
+             "190,561 4% ▲52%'", READ),
+            ("GTSTC", "cam-caribbean", ("rice",), "discharge", "public-agencies", GTM_PORTS,
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.2, new import cargoes at Puerto Santo Tomas de Castilla in 2023, 2024 and 2025: 'Arroz 0 22,813 61,991'", READ),
+        ],
+        "reason": "The port statistics of 2025 land 78% of the imported corn (2,089,567 t) and 81% of the fertilisers (980,619 t) at Puerto Quetzal, on the Pacific, and the rest at Santo Tomas "
+                  "de Castilla, on the Caribbean, name rice at both, and do not say where the cargoes come from: the largest port is drawn for every seller, and the other is an option of "
+                  "those on the Atlantic side and of those whose ships come by Suez",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-quetzal-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"wheat", "soymeal", "steel", "soyoil", "sulphur"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ"]}, "zones": {},
+        "reason": "The port statistics of 2025 land all the imported wheat (743,007 t), soybean meal (512,127 t) and iron and steel (1,345,904 t) at Puerto Quetzal, on the Pacific, and name "
+                  "soybean oil and sulphur there and at no other port: it is drawn for every seller",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-sugar-ports", "kind": "basin", "country": "GTM", "role": "load", "groups": {"sugar"},
+        "basins": {"suez": BY_SUEZ, "all": _Anyone()}, "ports": {"suez": ["GTPRQ"], "all": ["GTPRQ", "GTSTC", "GTPBR"]}, "also": {"suez": ["GTSTC", "GTPBR"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("sugar",), "load", "public-agencies", GTM_PORTS,
+             "Comision Portuaria Nacional de Guatemala, 2025, section B.4.3, on the sugar exported: 'el 92.6% del total exportado, en contraposición al 4.82% movilizado en Puerto Santo "
+             "Tomás de Castilla, el 1.36% por Puerto Barrios'", READ),
+            ("GTPBR", "cam-caribbean", ("sugar",), "load", "public-agencies", GTM_PORTS,
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.2.1, exports of Puerto Barrios: '6 Azúcar 25,189 1% ▼-9%'", READ),
+        ],
+        "reason": "The port statistics of 2025 give 92.6% of the sugar exported to Puerto Quetzal, on the Pacific, 4.82% to Santo Tomas de Castilla and 1.36% to Puerto Barrios, on the "
+                  "Caribbean, and do not say where it goes: Puerto Quetzal is drawn for every buyer, and the two others are options of those on the Atlantic side and of those reached by Suez",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-caribbean-exports", "kind": "basin", "country": "GTM", "role": "load", "groups": {"nickel-ore", "palm-oil", "crude-oil"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTSTC"]}, "zones": {},
+        "reason": "The port statistics of 2025 load all the nickel ore (979,901 t) and the palm oil (423,639 t) that the country exports at Santo Tomas de Castilla, on the Caribbean, where "
+                  "the pipeline of the oil fields of Peten ends too: it is drawn for every buyer",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-steel-exports", "kind": "basin", "country": "GTM", "role": "load", "groups": {"steel"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ"]}, "zones": {},
+        "reason": "The port statistics of 2025 name iron and steel among the exports of Puerto Quetzal, on the Pacific, and of no other port",
+        "src": "atlas", "url": None,
+    },
+    # Colombia: the pages read name Buenaventura, on the Pacific, for the sugar, and Buenaventura and Cartagena for the coffee, whatever the buyer.
+    {
+        "id": "col-sugar-port", "kind": "basin", "country": "COL", "role": "load", "groups": {"sugar"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["COBUN"]}, "zones": {},
+        "reason": "The statistics of the regional port companies name sugar among the main exports of Buenaventura alone, on the Pacific (259,999 t in 2024), and from January to November "
+                  "2025 the port moved 93% of the country's sugar (Valora Analitik, 24 December 2025): it is drawn for every buyer, so sugar for the Atlantic side has to cross Panama",
+        "src": "atlas", "url": "https://www.valoraanalitik.com/asi-se-ha-movido-la-carga-este-ano-en-el-puerto-de-buenaventura/",
+    },
+    {
+        "id": "col-coffee-ports", "kind": "basin", "country": "COL", "role": "load", "groups": {"coffee"},
+        "basins": {"suez": BY_SUEZ, "transit": EUROPE_BY_TRANSIT, "all": _Anyone()}, "ports": {"suez": ["COBUN"], "transit": ["COBUN"], "all": ["COBUN", "COCTG"]},
+        "also": {"suez": ["COCTG"], "transit": ["COCTG"]}, "zones": {},
+        "rows": [
+            ("COCTG", "caribbean", ("coffee",), "load", "public-agencies", COL_PORTS,
+             "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, table 22, exports of the regional port company of Cartagena in 2023, 2024 and 2025: 'Café excelso "
+             "68.903 6,9 67.934 7,2 40.258 3,0'", READ),
+        ],
+        "reason": "The statistics of the regional port companies load coffee at Buenaventura, on the Pacific (244,063 t in 2024, the instant coffee included), and at Cartagena, on the "
+                  "Caribbean (67,934 t), and give under 1% of it to Santa Marta; from January to November 2025 Buenaventura moved 72% of the country's coffee (Valora Analitik, 24 December "
+                  "2025). No page says where the coffee of each port goes: Buenaventura is drawn for every buyer, and Cartagena is an option of those on the Atlantic side, the countries of "
+                  "Europe served by a neighbour's port among them, and of those reached by Suez",
+        "src": "atlas", "url": "https://www.valoraanalitik.com/asi-se-ha-movido-la-carga-este-ano-en-el-puerto-de-buenaventura/",
+    },
+    # Mexico: crude oil leaves mostly from the Gulf coast, for Asia too; Salina Cruz, on the Pacific, loads one grade for the Far East, and the cargoes of the west coast of the
+    # Americas (the rule mex-ocean).
+    {
+        "id": "mex-asia-crude", "kind": "basin", "country": "MEX", "role": "load", "groups": {"crude-oil"},
+        "basins": {"suez": BY_SUEZ, "asia": {"CHN", "JPN", "KOR", "PRK", "TWN", "HKG", "MNG", "VNM", "PHL", "THA", "MYS", "SGP", "IDN", "BRN", "KHM", "LAO", "MMR", "BGD", "AUS", "NZL"}},
+        "ports": {"suez": ["MXDBT"], "asia": ["MXDBT", "MXSCX"]}, "zones": {},
+        "reason": "The pages read load the crude oil that Mexico sells in Asia on both coasts: cargoes for Japan at Dos Bocas, on the Gulf, and at Salina Cruz, on the Pacific, in 2016 "
+                  "(MarineLink, 11 May 2016), and 68,700 barrels a day of the Zapoteco grade for the Far East, all from Salina Cruz, in February 2024 (Bloomberg Linea, 15 April 2024), a "
+                  "rate that would give about a quarter of what China, Japan, South Korea and Taiwan bought in the year. So Dos Bocas is drawn for the buyers in Asia and Salina Cruz is the "
+                  "option; the buyers reached by Suez or round the Cape of Good Hope, India among them, take Dos Bocas alone",
+        "src": "atlas", "url": "https://www.marinelink.com/news/shipments-boosts-crude409524",
+    },
+    # Russia: the fertilisers load on the Baltic and on the Black Sea; a buyer on the Black Sea, and Turkey, is not reached round Europe.
+    {
+        "id": "rus-black-sea-fert", "kind": "basin", "country": "RUS", "role": "load", "groups": FERTILISERS,
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM", "RUNVS", "RUULU"]}, "zones": {},
+        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman and Novorossiysk, on the Black Sea, for Russian fertilisers, and none gives the split. For a buyer on the Black Sea, "
+                  "and for Turkey, the voyage drawn starts at Taman, on the same sea; the two other ports are options",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "rus-black-sea-sulphur", "kind": "basin", "country": "RUS", "role": "load", "groups": {"sulphur"},
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM", "RUULU"]}, "zones": {},
+        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman, on the Black Sea, for Russian sulphur, and none gives the split: as for the fertilisers, the voyage drawn for a buyer "
+                  "on the Black Sea, and for Turkey, starts at Taman, and Ust-Luga is the option",
+        "src": "atlas", "url": None,
+    },
+    # Ammonia keeps Ust-Luga for every buyer: the page read calls its terminal, opened in December 2024, the first of the country. The nitrogen solutions (uan) have no page: their
+    # port is not known, and for a buyer on the Black Sea the point that stands for it is on that sea.
+    {
+        "id": "rus-black-sea-uan", "kind": "basin", "country": "RUS", "role": "load", "groups": {"uan"},
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM"]}, "zones": {},
+        "reason": "No page read names the port of Russia's nitrogen solutions: it is published as not known, and for a buyer on the Black Sea, and for Turkey, the voyage is drawn from that sea",
         "src": "atlas", "url": None,
     },
 ]
@@ -250,6 +375,10 @@ G = {
         ("AERUW", "meg", ("sulphur",), "load", "port-authorities",
          "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description",
          "Petroleum Ports Authority of Abu Dhabi, 2026, on the second of the two sulphur terminals: 'This facility is used for the export of bulk granulated Sulphur. The bulk Granulated Sulphur is transported by Etihad train from Habshan/Shah gas areas'; the first takes in 'liquid Sulphur' from 'vessels up to 9,000 DWT' (the country's own, from Das Island: no import is named)", READ),
+        ("AERUW", "meg", ("urea", "ammonia"), "load", "port-authorities",
+         "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description",
+         "Petroleum Ports Authority of Abu Dhabi, 2026, section 7.16.10, 'FERTIL - Ruwais (Urea, Ammonia, Ethylene)': 'The bulk cargo terminal (FERTIL) at Ruwais is to suit the export of "
+         "bulk / bagged urea, liquid ammonia and liquid ethylene and is operated by FERTIL'", READ),
     ],
     "ARG": [
         ("ARBUE", "ecsa", ("refined-products",), "discharge", "public-agencies",
@@ -666,9 +795,14 @@ G = {
         ("COBUN", "wcsa", ("urea", "ammonium-sulphate", "potash", "dap", "monoammonium-phosphate", "npk"), "discharge", "trade-press",
          "https://www.agronegocios.co/comentarios/cesar-palacio-3680916/anatomia-de-las-empresas-de-fertilizantes-en-colombia-2025-4356362",
          "Agronegocios, 2026: 'por Buenaventura ingresaron cerca de 980.000 toneladas de fertilizantes en 2025' (the page names the family, not each cargo)", READ),
-        ("COBUN", "wcsa", ("steel",), "discharge", "public-agencies",
-         "https://www.supertransporte.gov.co/documentos/2026/Febrero/Puertos_25/BOLETIN_TRAFICO_ANUAL_Rev_DELEG_250226_ok.pdf",
-         "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, 2025: 'Azúcar y preparados de azúcar y miel 232.102 19,7 259.999 20,0 305.945 21,6 12,0 17,7 Café excelso 111.328 9,5 171.563 13,2 206.782 14,6'", READ),
+        ("COBUN", "wcsa", ("steel",), "discharge", "public-agencies", COL_PORTS,
+         "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, table 20, imports of the regional port company of Buenaventura in 2023, 2024 and 2025: 'Acero 292.380 "
+         "4,7 386.448 6,0 389.381 4,3'", READ),
+        # the rule col-grain-ocean (coasts.py) makes it an option of the sellers of the Atlantic side
+        ("COBUN", "wcsa", ("corn", "soybeans", "soymeal"), "discharge", "trade-press",
+         "https://www.bluradio.com/regiones/pacifico/buenaventura-pierde-competitividad-y-pone-en-riesgo-el-25-del-pollo-y-huevo-del-pais-rg10",
+         "Blu Radio, 23 February 2026, the president of the poultry growers' association (Fenavi): 'En el año 2011 por Buenaventura ingresaba el 51% de la carga a granel del país, en nuestro "
+         "caso maíz, soya y torta de soya. En los últimos años esa participación ha venido disminuyendo y hoy está alrededor del 30%'", READ),
         ("COPOC", "caribbean", ("refined-products",), "discharge", "operator-reports",
          "https://cenit-transporte.com/wp-content/uploads/2026/04/PUBLICACION-7-ABR-INFORME-SOSTENIBILIDAD-CENIT-2025-firma.pdf",
          "Cenit (Ecopetrol group), 2025: 'un puerto diseñado para la importación de refinados, ubicado en Pozos Colorados'", READ),
@@ -681,9 +815,9 @@ G = {
         ("COBAQ", "caribbean", ("coke",), "load", "operator-reports",
          "https://compas.com.co/terminales/barranquilla/",
          "COMPAS (Compania de Puertos Asociados): 'Manejo de carbón y coque con cargue directo a buque. Manejo de carga general unitarizada (Paletizada, ensacada, acero). Manejo de carga de proyectos. Manejo de granel industrial, fertilizantes'", READ),
-        ("COBUN", "wcsa", ("coffee", "sugar"), "load", "public-agencies",
-         "https://www.supertransporte.gov.co/documentos/2026/Febrero/Puertos_25/BOLETIN_TRAFICO_ANUAL_Rev_DELEG_250226_ok.pdf",
-         "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, 2025: 'Azúcar y preparados de azúcar y miel 232.102 19,7 259.999 20,0 305.945 21,6 12,0 17,7 Café excelso 111.328 9,5 171.563 13,2 206.782 14,6'", READ),
+        ("COBUN", "wcsa", ("coffee", "sugar"), "load", "public-agencies", COL_PORTS,
+         "Superintendencia de Transporte (Colombia), Boletin de trafico portuario 2025, table 19, exports of the regional port company of Buenaventura in 2023, 2024 and 2025: 'Azúcar y "
+         "preparados de azúcar y miel 232.102 19,7 259.999 20,0 305.945 21,6 [...] Café excelso 111.328 9,5 171.563 13,2 206.782 14,6 [...] Café soluble 107.728 9,2 72.500 5,6 95.681 6,8'", READ),
         ("COBUN", "wcsa", ("general",), "both", "wikipedia",
          "https://en.wikipedia.org/wiki/Buenaventura,_Valle_del_Cauca",
          "Wikipedia: 'accounting for nearly 60% of all Colombian sea imports and exports'", READ),
@@ -1048,9 +1182,27 @@ G = {
          "HELLENiQ Petroleum: 'high storage capacity (3,3million m3 of crude oil and petroleum products) and the logistics infrastructure for imports and exports management, including a large private port' (the page names the cargo at this port and gives no direction)", READ),
     ],
     "GTM": [
-        ("GTPRQ", "cam-pacific", ("refined-products", "coal", "lpg"), "both", "public-agencies",
-         "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
-         "Comision Portuaria Nacional de Guatemala, 2025: '1 Combustible 3,644,453 26% ▲3% 2 Carbón mineral 2,403,438 17% ▲10% 3 Maíz 1,630,175 12% ▼-7% 4 Hierro 1,345,904 10% ▲6% 5 Fertilizante 790,058 6% ▼-6% 6 Trigo 743,007 5% ▲7% 7 Harina de Soya 512,127' (the page names the cargo at this port and gives no direction)", READ),
+        ("GTPRQ", "cam-pacific", ("refined-products", "coal", "lpg"), "both", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, table B.4.3.1, imports at Puerto Quetzal: '1 Combustible 3,644,453 26% ▲3% 2 Carbón mineral 2,403,438 17% ▲10% [...] 9 Gas 423,380 "
+         "3% ▲2%'; exports: '6 Combustible 22,122 1% ▲179%'", READ),
+        ("GTPRQ", "cam-pacific", ("corn", "steel", "fert", "wheat", "soymeal"), "discharge", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, table B.4.3.1, imports at Puerto Quetzal: '3 Maíz 1,630,175 12% ▼-7% 4 Hierro 1,345,904 10% ▲6% 5 Fertilizante 790,058 6% ▼-6% "
+         "6 Trigo 743,007 5% ▲7% 7 Harina de Soya 512,127 4% ▼-2%'", READ),
+        ("GTPRQ", "cam-pacific", ("rice", "soyoil", "sulphur"), "discharge", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, section B.3.3, on the main partners of Puerto Quetzal: 'productos de importación tales como azufre a granel, aceite de soya, arroz, "
+         "benceno, carbón, carga contenerizada, combustible, fertilizante, gas, granos destilados, harina de soya'", READ),
+        ("GTPRQ", "cam-pacific", ("sugar",), "load", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, section B.4.3: 'la exportación de azúcar, principalmente por Puerto Quetzal ya que por dicho puerto se movilizaron durante el 2025 "
+         "un total de 1.652 millones de toneladas métricas, lo que representó el 92.6% del total exportado'", READ),
+        ("GTPRQ", "cam-pacific", ("steel",), "load", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, table B.4.3.1, exports of Puerto Quetzal: '7 Hierro 16,641'", READ),
+        ("GTSTC", "cam-caribbean", ("nickel-ore", "palm-oil"), "load", "public-agencies", GTM_PORTS,
+         "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, exports of Puerto Santo Tomas de Castilla: '1 Níquel 979,901 26% ▲54% [...] 3 Aceite de palma 423,639 11%', the "
+         "tonnages of the whole country in table B.4.3", READ),
+        ("GTSTC", "cam-caribbean", ("crude-oil",), "load", "trade-press",
+         "https://www.prensalibre.com/economia/el-contrato-que-permite-la-explotacion-del-80-del-crudo-nacional-esta-por-vencer-y-el-mem-aun-no-sabe-lo-que-se-hara/",
+         "Prensa Libre, 4 August 2022: the pipeline 'va desde Petén hasta la terminal Piedras Negras en el Puerto Santo Tomás de Castilla', and of the crude of the main field 'el 60% se "
+         "exporta como crudo, principalmente a los Estados Unidos'", READ),
     ],
     "GUY": [
         ("GYGEO", "caribbean", ("refined-products",), "both", "eia-cab",
@@ -1552,6 +1704,12 @@ G = {
          "State Trading Organization: 'Diesel and Petrol required for utility infrastructure, resorts, and private customers are supplied from Funadhoo terminal' (the page names the cargo at this port and gives no direction)", READ),
     ],
     "MEX": [
+        # the Pacific port of the crude oil: the buyers of the west coast of the Americas take it (mex-ocean), and it is an option of those in Asia (mex-asia-crude)
+        ("MXSCX", "mexico-pacific", ("crude-oil",), "load", "trade-press",
+         "https://www.bloomberglinea.com/latinoamerica/mexico/pemex-incrementa-exportaciones-de-nuevo-petroleo-zapoteco-al-lejano-oriente/",
+         "Bloomberg Linea, 15 April 2024: 'Los cargamentos de crudo Zapoteco se exportan actualmente desde la terminal marítima de Salina Cruz'; for California and Washington, MarineLink "
+         "(Reuters), 19 May 2014: 'about 340,000 barrels of the crude to Valero Energy Corp at Benicia, California' and '150,000 barrels to Shell Trading at Anacortes, Washington, in May "
+         "from the Salina Cruz terminal'", READ),
         ("MXLZC", "mexico-pacific", ("coke",), "discharge", "public-agencies",
          "https://www.gob.mx/cms/uploads/attachment/file/903625/PAMILA00-1.pdf",
          "Secretaria de Marina, Anuario Estadistico de los Puertos de Mexico 2022, 2022: 'COQUES Y SEMICOQUES 639,857 FERTILIZANTES 438,077 AZUFRE 314,028 PRODUCTOS PRINCIPALES POR ENTIDAD DE DESTINO (TONELADAS) IMPORTACION LAZARO CARDENAS, MICH'", READ),

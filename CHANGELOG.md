@@ -21,6 +21,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Imports of the United States (since 30 December 2026): in the same way, the lane ends at a port of the customs district that receives the most of the cargo
   from that seller, with its share. Every lane of a cargo used to end at one port, whoever sold it: the crude oil of Iraq, Brazil and Guyana now lands in
   California, which took more than half of each in 2024. Guyana's is drawn as two voyages, one on each side of Panama, which a large part of it crosses by pipeline.
+  The smaller trades that the map does not draw follow the same records where these hold enough of them, 405 trades and 46 million tonnes in 2024: the Route finder
+  lands the crude oil of the United Arab Emirates at Richmond, in California, where it said Houston, and that of Libya at Newark.
   The page of the United States gives the customs districts of its imports under their ports, as it does for the exports.
 - Lanes of the United States whose coasts do not cross the same passages (since 30 December 2026): a small table gives the share of the trade that has to cross each passage and
   the share that may. The page of the passage prints the tonnage of that part and of what it is a part ("part of 23.7 Mt").
@@ -40,15 +42,20 @@ releases: the About window's "What changed" lists them. What is open is in
 - Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
-- Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
-  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 77.3 million tonnes of dry bulk the Panama Canal, where it said 84.1.
+- Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.3 million tonnes of
+  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 78.5 million tonnes of dry bulk the Panama Canal, where it said 84.1.
 - Lanes with several ports (since 30 December 2026): the page and the Route finder name the passages of the voyage that the map draws, then those of the voyages to the other ports.
 - Country pages (since 30 December 2026): the passages of a cargo have their "up to", counted as on the page of the passage. Where that page caps its own at IMF PortWatch's count of all ships,
   the country page gives none and says why.
 - Country pages, key figures (since 30 December 2026): they scroll with the text, as on the other pages. On a phone, with the panel at half height, the text of the United States has three
   times the height it had. The page no longer jumps while it loads, and the next country opens on its key figures, not where the text of the last one was left.
-- Guatemala (since 30 December 2026): the fuel and the coal it buys on the Atlantic side can also land on its Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel),
-  as its port statistics show.
+- Guatemala (since 30 December 2026): its port statistics now choose the ports of its lanes. The corn, wheat, rice, soybean meal, steel and fertilisers that it buys land at Puerto Quetzal, on the
+  Pacific, where those of the Atlantic side were drawn to the Caribbean coast: wheat and soybean meal from the Gulf of Mexico have to cross the Panama Canal. Fuel, coal, corn, rice and fertilisers
+  can also land on the Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel). Its nickel ore leaves from Santo Tomas de Castilla.
+- Colombia (since 30 December 2026): its sugar and its coffee load at Buenaventura, on the Pacific, where the page said "Port not known" for most of them; the coffee can also leave from
+  Cartagena. The corn, soybeans and soybean meal that it buys on the Atlantic side can also land at Buenaventura.
+- Crude oil from Mexico (since 30 December 2026): what lands in California loads at Salina Cruz, on the Pacific, and crosses no canal. For China, Japan, South Korea and Taiwan, Salina Cruz is a second
+  port of the lane.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
   with one click, and each note on method is printed once. The pages of Hormuz and of crude oil open at less than half of their former length.
@@ -64,7 +71,13 @@ releases: the About window's "What changed" lists them. What is open is in
   reports a new one, 24 December 2027.
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
   and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
-  Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
+  Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali; so do its urea and its ammonia, from the fertiliser terminal there.
+- Fertilisers and sulphur from Russia for Romania and Turkey (since 30 December 2026): the lanes start at Taman, on the Black Sea, and no longer on the Baltic, round Europe. To Constanta: 344 nm,
+  where the page said 4,560.
+- Red Sea (since 30 December 2026): the note "Drawn on the normal routing" is gone from the lanes that the map draws round the Cape of Good Hope, Saudi crude oil for the United States and
+  the Netherlands among them. Where another port of the lane is reached through the Red Sea, the page says so.
+- Coal (since 30 December 2026): the ports of the country pages, the pages of the passages and the routes of the map say "Coal (all types)" where they said "Thermal coal", since their tonnage is of
+  all coal. The lane of United States coal for South Korea says that Roberts Bank, where it loads, is in Canada.
 - Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal
   of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.

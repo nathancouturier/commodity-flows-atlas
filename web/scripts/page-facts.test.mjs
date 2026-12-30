@@ -1516,13 +1516,14 @@ test('the product a route page names for a cargo is the chip the app shows: a ge
   assert.ok(!/^import\s/m.test(lg), 'laneGroups.ts has no import');
   assert.match(lg, /export const LANE_GROUPS: Record<string, string\[\]> = \{/);
   assert.match(lg, /export const GROUP_LABEL: Record<string, string> = \{/);
-  // the label of a share is written as the route page of the app writes it (the page copies the rule: a change of either fails here)
+  // the label of a share comes from one function, shareOf() of lib/laneGroups.ts, on the page of the app, on the map and here
   const view = text('components/views/RouteView.tsx');
-  assert.ok(view.includes("k === 'thermal-coal' || k === 'met-coal' ? 'coal (all types)' : lowerName((g && GROUP_LABEL[g]) || (commodityMeta(k)?.name ?? k))"), 'the app\'s share name');
+  assert.ok(view.includes('lowerName(shareOf(k, g, commodityMeta(k)?.name ?? k))'), 'the app\'s share name');
+  assert.ok(text('map/modules/routes.ts').includes('lowerName(shareOf(share.k, share.g, commodityMeta(share.k)?.name ?? share.k))'), 'and the label on the map');
   assert.ok(view.includes('`Corridor share of seaborne ${name}`') && view.includes("label=\"Share of class tonne-miles\""));
   assert.ok(text('lib/prices.ts').includes("return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;"), 'the app\'s lowerName');
   const own = text('lib/pageFacts.ts');
-  assert.ok(own.includes("(/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name)") && own.includes("k === 'thermal-coal' || k === 'met-coal' ? 'coal (all types)' : lowerName((g && GROUP_LABEL[g]) || nameOf(cat.commodities, k) || k)"));
+  assert.ok(own.includes("(/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name)") && own.includes('lowerName(shareOf(k, g, nameOf(cat.commodities, k) || k))'));
 });
 
 test('the words of an event: eventText.ts loads as it is, the view re-exports them and defines none again, the "checked" line holds no clock and the app adds its clause to the same words', () => {

@@ -100,3 +100,17 @@ export const GROUP_LABEL: Record<string, string> = {
   'tin-metal': 'Unwrought tin',
   'tin-ore': 'Tin concentrate',
 };
+
+/**
+ * The name of a customs group that is named by itself, away from its commodity page: its product name, or "Coal (all types)" for the group of the two coal pages, because the customs codes
+ * do not separate thermal from metallurgical coal. Undefined for a group that is the whole of its commodity, which then has the name of the commodity. Coal is not in GROUP_LABEL: the names
+ * of that table tell apart the groups of one page.
+ */
+export const groupTitle = (g: string): string | undefined => (g === 'coal' ? 'Coal (all types)' : GROUP_LABEL[g]);
+
+/**
+ * The trade that a share of a route is a share of: the customs group `g` that was counted (alumina and DAP are not bauxite and phosphate rock), else the commodity, of which `name` is the
+ * name. The shares of both coal pages are computed on all coal; coke has its own group.
+ */
+export const shareOf = (k: string, g: string | undefined, name: string): string =>
+  (k === 'thermal-coal' || k === 'met-coal') && g !== 'coke' ? groupTitle('coal')! : (g && GROUP_LABEL[g]) || name;

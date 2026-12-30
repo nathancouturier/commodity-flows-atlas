@@ -152,14 +152,15 @@ export default function LaneView({ id }: { id: string }) {
   const discharges = endPorts(lane, 'discharge');
   // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
   const arrives = lane.d === 'USA';
-  const splitEntry = arrives ? arrivalEntry(split, file.group, lane.o) : entryFor(split, file.group, lane.d);
+  // a lane into the United States kept for its history ends at the usual port of its cargo: the arrivals of the file are of one year
+  const splitEntry = !arrives ? entryFor(split, file.group, lane.d) : lane.set === 'history' ? null : arrivalEntry(split, file.group, lane.o);
   const basisNote = split && splitEntry
     ? arrives
       ? arrivalLine(
           arrivalPorts(split, splitEntry, lane.o).slice(0, discharges.length).map((x, i) => ({ ...x, port: portNames([discharges[i].id])[0] })),
           { y: split.groups[file.group].y, country: countryName(lane.o), mixed, part: coverage(splitEntry, split.groups[file.group].y, { kt: lane.flow.u === 'Mt' ? lane.flow.v * 1000 : lane.flow.v, y: lane.flow.y }) },
         )
-      : gatewayLine(lane.portBasis, portNames(loads.map((x) => x.id)), mixed)
+      : gatewayLine(lane.portBasis, portNames(loads.map((x) => x.id)), mixed, loads.map((x) => (file.ports[x.id]?.c && file.ports[x.id].c !== lane.o ? countryName(file.ports[x.id].c) : null)))
     : lane.portBasis === 'open'
       ? `No source says how this trade splits between ports: the first of each is the principal gateway, drawn on the map${lane.portRule ? ', chosen by a coast rule of the atlas' : ''}.`
       : lane.portBasis === 'measured'

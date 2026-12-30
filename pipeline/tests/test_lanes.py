@@ -12,6 +12,7 @@ import math
 import os
 import sys
 import unittest
+from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 for sub in ("freight", "trade", "geo", "commodities"):
@@ -716,6 +717,8 @@ class ReviewGE5(unittest.TestCase):
             for ln in lane_file(g)["lanes"]:
                 if (ln["o"], ln["d"]) not in masks:  # a lane that is not routed has no row in the pairs table
                     continue
+                if ln["set"] == "history" and ln["d"] == "USA":  # it ends at the usual port of its cargo, and the pair of the latest year at the port of its customs districts
+                    continue
                 m = masks[(ln["o"], ln["d"])]
                 flat = {pf["gates"][i] for i in range(len(pf["gates"])) if m >> i & 1}
                 self.assertEqual(flat - set(ln["via"]), {x for lst in ln["viaAlt"] for x in lst} - set(ln["via"]), ln["id"])
@@ -818,12 +821,13 @@ class ReviewGE5(unittest.TestCase):
                     for code in ln[role]:
                         if code.startswith(P.UNKNOWN_MARK) or code in transit:
                             continue
-                        if BL.is_arrival(iso, g, role, code, other):  # the lane prints the statistic that names the port for this seller, not the record of the port
+                        past = ln["set"] == "history" and ln["d"] == "USA"  # it keeps the usual port, and with it the page of that port
+                        if BL.is_arrival(iso, g, role, code, other) and not past:  # the lane prints the statistic that names the port for this seller, not the record of the port
                             self.assertIn("wSrc", ln, ln["id"])
                             continue
                         p = f["ports"][code]
                         shown = (p.get("as") or {}).get(role, p)["basis"]
-                        self.assertEqual(shown, P.basis_of(iso, g, role, code, other), (ln["id"], role, code))
+                        self.assertEqual(shown, P.basis_of(iso, g, role, code, None if past and role == "discharge" else other), (ln["id"], role, code))
         self.assertGreater(both, 50)
         coal = lane_file("coal")["ports"]
         self.assertEqual(lane_file("wheat")["ports"]["KEMBA"]["basis"], P.BASIS_PAGE)  # Kenya's own wheat, not the cargo of its neighbours
@@ -920,6 +924,88 @@ class ReviewGE5(unittest.TestCase):
                 if r[10] & 16:
                     self.assertTrue(notes[k].startswith("Added from"), (g, k))
         self.assertGreater(n, 100)
+
+
+class PassagesInTrouble(unittest.TestCase):
+    """The notes on the Red Sea and on the Strait of Hormuz (build_lanes.status_of()): "Drawn on the normal routing" stood on ten lanes that the map draws round the Cape of Good Hope (the
+    crude oil of Saudi Arabia for Poland and the Netherlands), because another port of the trade ships by the Red Sea."""
+    RED, IRAN = "red-sea-houthi-2023", "iran-war-hormuz-2026"
+
+    @staticmethod
+    def texts(*args):
+        import build_lanes as BL
+        return {x["event"]: x["text"] for x in BL.status_of(*args)}
+
+    def test_a_voyage_that_crosses_the_passage(self):
+        got = self.texts(["hormuz", "bab-el-mandeb", "suez"], set())
+        self.assertTrue(got[self.RED].startswith("Drawn on the normal routing. Since December 2023 many ships have sailed around the Cape of Good Hope instead"))
+        self.assertTrue(got[self.IRAN].startswith("Traffic through the Strait of Hormuz has been severely reduced"))
+        self.assertFalse(any("applies only" in x for x in got.values()))
+        self.assertEqual(self.texts(["malacca"], {"singapore"}), {})
+
+    def test_a_passage_that_a_part_of_the_trade_crosses_and_the_voyage_drawn_too(self):
+        got = self.texts([], {"hormuz", "suez"}, {"hormuz", "suez"})
+        self.assertTrue(got[self.RED].endswith("It applies only to the part of this trade that would go through the Red Sea."))
+        self.assertTrue(got[self.IRAN].endswith("It applies only to the part of this trade that goes through the strait."))
+        # a caller that does not know the voyage drawn (a pair with no geometry) says no more than that
+        self.assertEqual(self.texts([], {"hormuz", "suez"}), got)
+
+    def test_a_voyage_drawn_that_avoids_the_red_sea(self):
+        cape = {"hormuz", "cape-good-hope", "dover"}
+        goes = self.texts(["cape-good-hope", "dover"], {"hormuz", "bab-el-mandeb"}, cape, {"bab-el-mandeb", "cape-good-hope", "dover"})
+        self.assertEqual(goes[self.RED], "The voyage drawn goes round the Cape of Good Hope. The one by another port of this trade goes through the Red Sea, which many ships have avoided "
+                                         "since December 2023, because of attacks there.")
+        self.assertIn("The one by another port of this trade can go through the Red Sea", self.texts(["dover"], {"suez"}, cape)[self.RED])
+        self.assertEqual(self.texts([], {"suez"}, {"gibraltar"}, {"suez"})[self.RED],
+                         "The voyage drawn does not go through the Red Sea. The one by another port of this trade does: many ships have avoided it since December 2023, because of attacks there.")
+        self.assertIn("The one by another port of this trade can: many ships", self.texts([], {"suez"}, {"gibraltar"})[self.RED])
+        # the strait has one note for both: the traffic through it is what it is
+        self.assertEqual(goes[self.IRAN], self.texts([], {"hormuz"})[self.IRAN])
+
+    @need_build
+    def test_the_note_on_the_red_sea_is_that_of_the_line_on_the_map(self):
+        """By the geometry of each lane, and not by its lists of passages: a line within 60 km of the Suez Canal or of Bab el-Mandeb."""
+        def near(line, at, km=60):
+            k = math.cos(math.radians(at[1])) * 111.2
+            flat = [((x - at[0]) * k, (y - at[1]) * 111.2) for x, y in line]
+            for (ax, ay), (bx, by) in zip(flat, flat[1:]):
+                dx, dy = bx - ax, by - ay
+                t = max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) if dx or dy else 0
+                if math.hypot(ax + t * dx, ay + t * dy) < km:
+                    return True
+            return False
+
+        seen = defaultdict(int)
+        for g in groups():
+            for ln in lane_file(g)["lanes"]:
+                notes = [x["text"] for x in ln.get("status") or [] if x["event"] == self.RED]
+                line = ln.get("g") or []
+                if not line:
+                    continue
+                through = near(line, (32.45, 30.6)) or near(line, (43.3, 12.6))
+                with self.subTest(id=ln["id"]):
+                    self.assertLessEqual(len(notes), 1)
+                    if not notes:
+                        self.assertFalse(through)
+                        continue
+                    self.assertEqual(notes[0].startswith("Drawn on the normal routing."), through)
+                    if not through:
+                        south = any(y < -33 and 10 < x < 30 for x, y in line)
+                        self.assertEqual(notes[0].startswith("The voyage drawn goes round the Cape of Good Hope."), south)
+                    seen["through" if through else "round the Cape" if south else "elsewhere"] += 1
+        self.assertGreater(seen["through"], 300)
+        self.assertGreater(seen["round the Cape"], 5)
+        self.assertGreater(seen["elsewhere"], 5)
+        # the lanes that the review of December 2026 named, and the corridor of the same trade
+        crude = {ln["d"]: ln for ln in lane_file("crude-oil")["lanes"] if ln["o"] == "SAU" and ln["set"] == "main"}
+        for d in ("USA", "POL", "NLD", "LTU", "ESP"):
+            self.assertNotIn("Drawn on the normal routing", " ".join(x["text"] for x in crude[d].get("status") or []), d)
+        with open(os.path.join(ROOT, "data", "freight", "routes.json"), encoding="utf-8") as f:
+            for r in json.load(f):
+                for x in r.get("status") or []:
+                    if x["event"] == self.RED:
+                        crosses = {"suez", "bab-el-mandeb"} & set(r["via"])
+                        self.assertTrue(crosses or not x["text"].startswith("Drawn on the normal routing") or "applies only" in x["text"], r["id"])
 
 
 class Compatibility(unittest.TestCase):

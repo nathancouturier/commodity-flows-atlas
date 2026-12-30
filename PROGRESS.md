@@ -44,6 +44,8 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - BRS Group: the city of its head office. BRS, Gibson, MB Shipbrokers and Affinity: that they are private companies.
 - Lavera (France): whether refined products are loaded or landed at its berths.
 - Rice from the United States for Saudi Arabia: Freeport led its customs district in 2024 by a small margin only.
+- Ammonia of Russia for Turkey (0.1 Mt in 2024): whether the ammonia terminal of Taman has opened. The lane stays drawn from Ust-Luga, on the Baltic; the fertilisers and the sulphur start at Taman.
+- Corn, soybeans and soybean meal of the United States for Colombia: which part lands at Buenaventura, on the Pacific. The page read gives it 30% of all of them, from every seller.
 - Routes C10_14 and C14: the end of the old Capesize average on 24 December 2027 rests on one publisher's page; the Baltic Exchange's circular does not open to a program.
 
 **Left to do:**

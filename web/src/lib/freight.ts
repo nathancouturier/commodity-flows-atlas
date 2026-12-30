@@ -13,6 +13,7 @@ import { commodity, family, layers, select, selection, setFamily, toggleLayer, v
 // the two tables of customs groups are in a file with no import, so the route pages and their test read the same ones
 import { GROUP_LABEL, LANE_GROUPS } from './laneGroups';
 export { GROUP_LABEL, LANE_GROUPS };
+export { groupTitle, shareOf } from './laneGroups';
 
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';
@@ -102,6 +103,8 @@ export interface Pair {
   estVolume: boolean;
   /** source id of a row the atlas adds from the importer's own declaration (not in the customs file), else null */
   added: string | null;
+  /** the statistic, when the port of the United States is that of the customs districts of this very trade; null when it is the usual port of the cargo, and for a pair of two other countries */
+  customs: { s: string; y: number; read?: string } | null;
   /** kt of the pair that did not go by sea, when its split by mode is known (the row's `kt` is then the part by sea), else 0 */
   restKt: number;
   /** source id of that split, null when the file does not name it */
@@ -167,6 +170,7 @@ export function decodePairs(file: PairsFile): Pair[] {
       flagged: !!(f & 8),
       estVolume: !!(f & 32),
       added: f & 16 ? (file.added?.[`${r[ix.o]}-${r[ix.d]}`] ?? null) : null,
+      customs: f & 64 ? (file.customs?.[r[ix.d] === 'USA' ? 'discharge' : 'load'] ?? null) : null,
       restKt: rest.get(`${r[ix.o]}-${r[ix.d]}`)?.kt ?? 0,
       restSrc: rest.get(`${r[ix.o]}-${r[ix.d]}`)?.s ?? null,
     };

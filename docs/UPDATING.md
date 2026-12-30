@@ -814,8 +814,8 @@ run without `raw/` and read the tracked files. From the repository root:
 
 ### United States ports of arrival (by hand, with the customs districts above)
 
-The block "Customs districts of arrival", the line "Districts" under the imports of the United States on its country page and the port where each main lane into the United States ends come from
-`data/freight/port-split/usa-discharge.json`, which
+The block "Customs districts of arrival", the line "Districts" under the imports of the United States on its country page and the port where each main lane into the United States ends, and each
+smaller trade by sea of which the Bureau recorded enough, come from `data/freight/port-split/usa-discharge.json`, which
 `pipeline/freight/build_port_arrivals.py` writes from tracked files only: the cache of the Census Bureau's port file of the imports (`pipeline/cache/us_port_imports.csv.gz`,
 `us_port_names.csv`, `us_port_imports_meta.json`, written by `pipeline/trade/us_port_imports.py`) and the lane and pairs files. Nothing scheduled writes any of this; the yearly job
 reads the file when it builds the lanes again. From the repository root:
@@ -825,10 +825,13 @@ reads the file when it builds the lanes again. From the repository root:
 2. **A new year needs its layout first**: the program stops, writing nothing, on a year that has no entry in `LAYOUTS` of `us_port_imports.py`. Check each position of the last entry against
    the Bureau's layout page (its address is in the docstring) and add one.
 3. **Extract.** `.venv/bin/python -I pipeline/trade/us_port_imports.py --zip raw/census/porths6mm<yy>12/PORTHS6MM<yy>12.ZIP --read YYYY-MM-DD`, the day you took the files. A second run changes nothing.
-4. **Build.** `.venv/bin/python -I pipeline/freight/build_port_arrivals.py`, then `build_lanes.py`, which ends each lane at the port that the file gives. When the customs archive changed too, the
-   lanes come first, and again after this file: the last line of its report names the sellers that were added or taken out, and says whether the lanes have to be built again
-   (`validate-freight.mjs` refuses a lane whose ports or shares are not those of the file). It stops on a customs port that a lane needs and `ARRIVAL_PORTS` of
-   `pipeline/freight/gateways/us_arrivals.py` lacks: add the port with the place that a pilot book or a chart gives. It stops too on a group whose weight is not between 0.5 and 2.0 times
+4. **Build.** `.venv/bin/python -I pipeline/freight/build_port_arrivals.py`, then `build_lanes.py`, which ends each lane and each smaller trade of the file at the port that the file gives.
+   The file takes the seller of every main lane whatever its weight, and a smaller seller from 100 t by ship and a tenth of the tonnage of its pair (`FLOOR_T` and `FLOOR_PART`, assumptions of
+   the Atlas); its report prints the groups, the smaller trades with one district and with two, and those left out under each floor. When the customs archive changed too, the
+   lanes come first, and again after this file: the last line of its report names the sellers that were added or taken out (twenty at most, then their number), and says whether the lanes have to be built again
+   (`validate-freight.mjs` refuses a lane whose ports or shares are not those of the file, and a smaller trade that is marked in the pairs file and not in this one, or the reverse). It stops on a
+   customs port that a trade needs and `ARRIVAL_PORTS` of `pipeline/freight/gateways/us_arrivals.py` lacks, with the group, the seller and the tonnage: add the port with the place that a pilot
+   book, a dock record or a chart gives, and the words of that page at the head of the file. It stops too on a group whose weight is not between 0.5 and 2.0 times
    the atlas's: find out why, and say it in `RATIO_KNOWN`. Then `build_freight.py` and the steps of "Ports of the lanes" below.
 5. **What a person still writes**: `CENSUS_PORTS_USE`, `CENSUS_PORTS_ACCESS` and the name of the entry `census-port-imports` in `pipeline/commodities/build_commodities.py` (then the registry and
    `DATA_SOURCES.md` as above), the bullet "US Census Bureau" of `NOTICE.md`, the counts and the sellers named in METHODOLOGY.md ("The port of arrival of a United States import", A10, A11), and
@@ -847,7 +850,7 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
    entries whose code is no longer a port of the lanes, and the customs groups dropped from `k`. **The list of undecided ports is the release step**: read each one,
    then add a line to the review file (a pair, an alias or a hold, each with a sentence and no figure in it) or leave it.
 2. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply`. It inserts the planned features at the end of `data/infrastructure/ports.geojson` and the
-   `engine` arrays, rewrites the commodities (`k`) of the ports that an earlier run added and whose lanes changed, takes out those that no lane names any more, changes no other byte, refuses an id that exists and writes nothing when anything is wrong.
+   `engine` arrays (an alias of the review file holds at any tonnage: the threshold is for new pages), rewrites the commodities (`k`) of the ports that an earlier run added and whose lanes changed, takes out those that no lane names any more, changes no other byte, refuses an id that exists and writes nothing when anything is wrong.
    `data/freight/ports.json` has to be that of the lanes: run step 4 first after a lane run. Run it twice: the second run does nothing. Never run
    `portwatch_pairs.py --apply` after it for these ports: a new port has no `portwatch` id on purpose, and `portwatch_pairs.py` leaves such a port out (`is_lane_port`).
 3. `.venv/bin/python -I pipeline/infrastructure/extract_wpi.py`, then `.venv/bin/python -I pipeline/infrastructure/wpi_limits.py`, so that the new ports are matched to the

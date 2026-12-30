@@ -1497,6 +1497,11 @@ export interface PairsFile {
    * to cross and the mask of those it may cross. The row's own masks are those of the route drawn. Absent for a pair whose parts all cross what the route drawn crosses.
    */
   coasts?: Record<string, [number, number, number][]>;
+  /**
+   * The statistic that gives the port of the United States of the rows with bit 6 of `f` (the port of the customs districts of that very trade, not the usual port of the cargo), by the
+   * role of that port: its source id, its year and the month it was read. Absent in a file with no such row.
+   */
+  customs?: Partial<Record<'load' | 'discharge', { s: string; y: number; read?: string }>>;
 }
 
 /** data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin. */
@@ -1704,7 +1709,8 @@ export interface WpiFile {
  * group whose source has no destination (crude oil). `s` is `atlas` (the sums and the shares are the atlas's); `inputs` are the registry ids of the original data.
  *
  * usa-discharge.json is the same for the imports (`d` in place of `o`, `all` every seller): `from` has the seller of every main lane, with no row when the Bureau recorded no arrival
- * by ship, and `port`, for the districts that the lane needs, the customs port that received the most and its share of the district; `ports` names them.
+ * by ship, and every other seller by sea of which it recorded enough (the floors of pipeline/freight/build_port_arrivals.py); `port`, for the districts that the trade needs, the customs
+ * port that received the most and its share of the district; `ports` names them.
  */
 export interface PortSplitGroup {
   kind: 'customs district' | 'terminal';

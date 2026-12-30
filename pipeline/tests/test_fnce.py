@@ -119,7 +119,7 @@ class E1RiverLegTable(unittest.TestCase):
         self.assertEqual(band, {"INCCU": 48, "VNSGN": 44, "ARCMP": 42, "JPKSM": 26, "MMRGN": 22, "AEDAS": 41, "BEGNE": 31, "NOSAU": 29, "USSAV": 21})
         self.assertFalse(set(band) & set(RL.RIVER_LEGS))
         # typed by hand, no leg: islands, an anchorage and offshore fields, where the terminal is in open water (the network has no node nearer), and Mo i Rana
-        offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24}
+        offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24, "USLPT": 30}
         self.assertEqual(manual, {**offshore, "QAHAL": 36, "PHHMH": 27, "PHSMR": 22, "NOMQN": 46})
 
     def test_narvik_leaves_by_its_fjord_and_not_round_the_lofoten_islands(self):

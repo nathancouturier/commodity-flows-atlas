@@ -10,8 +10,9 @@
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
  *    mode in 0..4 (4: sea or land not known, never routed), port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
  *    (countries/index.json and places.json), bit 2 of `f` set exactly when the group's lane file has a main lane for the pair,
- *    sea and transit tonnes adding up to `seaborne` (within 0.1%), the optional `bases` and `notes` well formed, `f` below 64 (bit 4: a row
- *    added from the importer's own declaration, which `added` then names with its source id; bit 5: an estimate made from a volume),
+ *    sea and transit tonnes adding up to `seaborne` (within 0.1%), the optional `bases` and `notes` well formed, `f` below 128 (bit 4: a row
+ *    added from the importer's own declaration, which `added` then names with its source id; bit 5: an estimate made from a volume; bit 6: a row whose
+ *    port of the United States is that of the customs districts of this very trade, of which `customs` then names the statistic by the role of the port),
  *    the optional `rest` (the part that did not go by sea, of a pair whose split by mode is known) naming pairs that have a row and the source of the split,
  *    the optional `coasts` (the parts of a pair of the United States by coast) naming pairs that have a row, with shares that add up to 1;
  *  - two mainland countries of the European Union (EU_MAINLAND, the list of pipeline/trade/eu_sea.py): a lane or a sea row between them rests on Eurostat's port
@@ -78,6 +79,8 @@
  *  - the split of the United States' imports by customs district (freight/port-split/usa-discharge.json, written by pipeline/freight/build_port_arrivals.py), when the file
  *    exists: the same rules with `d` USA, `side` discharge and `from` a country of origin, whose rows may be empty (no arrival by ship was recorded), and for each origin with
  *    rows the customs port of its district with half of the tonnage, else of its two largest (`port`), named in `ports`, with a share of the district above 0 and up to 1;
+ *  - the trades that stand on these two files: a lane with `portBasis` "measured" has the shares and the statistic of its rows, a pair of the United States with a route has bit 6 of
+ *    `f` exactly when one of the files has rows for it, and a customs port of arrival is one port of the atlas for all of them;
  *  - the official notices of the passage pages (freight/passage-notices.json, written by pipeline/freight/build_passage_notices.py), when the file exists: keys are passages of the
  *    catalogue, at most six per passage, a kind of the five, no word that reads as a present state, no digit in the text of a link, and a page of each that passes the rules of `limitsSrc`.
  * Called by validate-data.mjs; `node validate-freight.mjs [data folder]` runs it alone.
@@ -270,6 +273,7 @@ export function validateFreight(root, errors) {
     }
     const range = 2 ** Math.min(gates.length, 31);
     const unknownCodes = new Set();
+    const districtSides = new Set();
     let seaKt = 0;
     let n = 0;
     for (const r of doc.rows) {
@@ -289,7 +293,7 @@ export function validateFreight(root, errors) {
       int('cls', -1, doc.classes.length - 1);
       int('via', 0, range - 1);
       int('alt', 0, range - 1);
-      int('f', 0, 63);
+      int('f', 0, 127);
       int('nm', 0, 1e6);
       const kt = r[ix.kt];
       if (typeof kt !== 'number' || !(kt >= 0)) bad(file, `${at}: kt = ${kt} is not a tonnage`);
@@ -299,6 +303,10 @@ export function validateFreight(root, errors) {
       // a pair that goes overland, or whose mode is not known, has no ship: no port, no distance, no class, no passage, no lane
       if ((r[ix.m] === 3 || r[ix.m] === 4) && (r[ix.load] !== -1 || r[ix.dis] !== -1 || r[ix.nm] !== 0 || r[ix.cls] !== -1 || r[ix.via] !== 0 || r[ix.alt] !== 0 || Number(r[ix.f]) & 4))
         bad(file, `${at}: mode ${r[ix.m]} (${r[ix.m] === 3 ? 'overland' : 'sea or land not known'}) and a route or a lane`);
+      if (Number(r[ix.f]) & 64) {
+        if ((r[ix.o] === 'USA') === (r[ix.d] === 'USA') || r[ix.load] === -1 || r[ix.dis] === -1) bad(file, `${at}: bit 6 of f (the port of the customs districts of the trade) goes with a trade of the United States that has its two ports`);
+        else districtSides.add(r[ix.d] === 'USA' ? 'discharge' : 'load');
+      }
       if (euPair(r[ix.o], r[ix.d]) && ![0, 3, 4].includes(r[ix.m])) bad(file, `${at}: two mainland countries of the EU have the mode of Eurostat's port statistics (0, 3 or 4), not ${r[ix.m]}`);
       if (euPair(r[ix.o], r[ix.d]) && r[ix.m] === 0 && !doc.seaSrc) bad(file, `${at}: by sea between two mainland countries of the EU, and the file names no source for it (seaSrc)`);
     }
@@ -320,6 +328,13 @@ export function validateFreight(root, errors) {
       const named = Object.keys(doc.added ?? {});
       for (const k of addedRows) if (!named.includes(k)) bad(file, `row ${k} is flagged as added (bit 4 of f) but has no source in added`);
       for (const k of named) if (!addedRows.has(k) || typeof doc.added[k] !== 'string' || !doc.added[k]) bad(file, `added "${k}": no flagged row for that pair, or the source id is empty`);
+    }
+    // bit 6 of `f` (the port of the United States comes from customs districts) and `customs` say the same thing: the statistic of each side that has such a row
+    if (doc.customs !== undefined && (!doc.customs || typeof doc.customs !== 'object' || Array.isArray(doc.customs))) bad(file, 'customs is not an object');
+    else {
+      const named = Object.entries(doc.customs ?? {});
+      if (named.map(([side]) => side).sort().join() !== [...districtSides].sort().join()) bad(file, `customs names the statistic of ${named.map(([side]) => side).join(', ') || 'no side'}, and the rows with bit 6 of f are of ${[...districtSides].join(', ') || 'no side'}`);
+      for (const [side, x] of named) if (!Number.isInteger(x?.y) || (registryIds ? !registryIds.has(x.s) : typeof x.s !== 'string') || (x.read !== undefined && !MONTH.test(x.read))) bad(file, `customs.${side} is not a source of sources.json, a year and the month it was read: ${JSON.stringify(x)}`);
     }
     if (doc.rest !== undefined) {
       const keys = new Set(doc.rows.map((r) => `${r?.[ix.o]}-${r?.[ix.d]}`));
@@ -348,6 +363,7 @@ export function validateFreight(root, errors) {
 
   // ------------------------------------------------------------ lanes
   const mainLanes = new Map();
+  const measuredMains = new Map();
   const measured = [];
   for (const f of list('freight/lanes')) {
     const file = `lanes/${f}`;
@@ -390,9 +406,11 @@ export function validateFreight(root, errors) {
     const ids = new Set();
     const mains = new Set();
     mainLanes.set(group, mains);
+    measuredMains.set(group, new Set());
     for (const lane of doc.lanes) {
       const at = lane.id;
       if (lane.set === 'main') mains.add(`${lane.o}-${lane.d}`);
+      if (lane.set === 'main' && lane.portBasis === 'measured') measuredMains.get(group).add(`${lane.o}-${lane.d}`);
       if (ids.has(lane.id)) bad(file, `lane id ${at} appears twice`);
       ids.add(lane.id);
       if (lane.id !== `${lane.p}:${lane.o}-${lane.d}`) bad(file, `lane id ${at} does not match its group, origin and destination`);
@@ -436,7 +454,8 @@ export function validateFreight(root, errors) {
           const theirs = table(cut ?? []);
           if (pd && (mine.length !== theirs.length || mine.some(([k, w], i) => k !== theirs[i][0] || Math.abs(w - theirs[i][1]) > 0.0003))) bad(file, `${at}: coasts is not the parts of its pair in the pairs table, which the passages count`);
         }
-      } else if (cut) bad(file, `${at}: the pairs table counts it by coast, and the lane has no coasts`);
+        // (a lane into the United States kept for its history ends at the usual port of its cargo, where the pair of the latest year, a fraction of what it was, ends at that of its districts)
+      } else if (cut && !(lane.set === 'history' && lane.d === 'USA' && lane.portBasis !== 'measured')) bad(file, `${at}: the pairs table counts it by coast, and the lane has no coasts`);
       // the voyage drawn, from the main port to the main port, where another port of the trade changes its passages: the page names these two ports, and says under them the shares of a trade
       // on two coasts, or what the voyages to the other ports have to cross
       if (lane.drawn !== undefined) {
@@ -494,6 +513,10 @@ export function validateFreight(root, errors) {
     const mains = mainLanes.get(group) ?? new Set();
     const off = doc.rows.filter((r) => Array.isArray(r) && !!(Number(r[ix.f]) & 4) !== mains.has(`${r[ix.o]}-${r[ix.d]}`)).map((r) => `${r[ix.o]}-${r[ix.d]}`);
     if (off.length) bad(file, `${off.length} row(s) where bit 2 of f disagrees with the main lanes of lanes/${group}.json: ${off.slice(0, 5).join(', ')}`);
+    // and bit 6 that its port of the United States is that of the districts: a main lane then says that it is measured
+    const own = measuredMains.get(group) ?? new Set();
+    const other = doc.rows.filter((r) => Array.isArray(r) && Number(r[ix.f]) & 4 && !!(Number(r[ix.f]) & 64) !== own.has(`${r[ix.o]}-${r[ix.d]}`)).map((r) => `${r[ix.o]}-${r[ix.d]}`);
+    if (other.length) bad(file, `${other.length} row(s) where bit 6 of f disagrees with the measured main lanes of lanes/${group}.json: ${other.slice(0, 5).join(', ')}`);
   }
   validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad, read('sources.json'));
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
@@ -502,7 +525,7 @@ export function validateFreight(root, errors) {
   validateEvents(root, errors, { read, list, chokepoints, passages: new Map(chk.map((c) => [c.id, c])), knownCountries });
   if (read('freight/market-now.json') === null && fs.existsSync(path.join(root, 'freight/market-now.json'))) errors.push('freight/market-now.json: unreadable');
   else validateMarketNow(read('freight/market-now.json'), read('sources.json'), errors);
-  validatePortSplit(root, errors, measured);
+  validatePortSplit(root, errors, measured, pairDocs);
   validatePassageNotices(root, errors);
 }
 
@@ -597,9 +620,10 @@ function neededDistricts(rows) {
  * lane has an entry, is not checked here: the annual job rebuilds the lane files and a rule of that kind would discard the whole update at its finish step.
  * pipeline/freight/build_port_split.py and build_port_arrivals.py print those two facts at each release. A lane that says it is measured (`measured`: its file and
  * the lane) is held to the rows it stands on, which build_lanes.py read when it wrote it: the statistic, the year, the month read, the share of each district, and one port of
- * the atlas for each customs port of arrival. A split file that was read again without the lanes fails here.
+ * the atlas for each customs port of arrival. So are the rows of the pairs tables (`pairs`: group to its file, document and columns): a trade of the United States with a route has the
+ * port of its districts (bit 6 of `f`) when the file of its side has rows for it, and only then. A split file that was read again without the lanes fails here.
  */
-export function validatePortSplit(root, errors, measured = []) {
+export function validatePortSplit(root, errors, measured = [], pairs = new Map()) {
   const docs = new Map(SPLIT_FILES.map((f) => [f.side, { ...f, doc: validateSplitFile(root, errors, f) }]));
   const portOf = new Map();
   for (const { file, lane } of measured) {
@@ -629,6 +653,31 @@ export function validatePortSplit(root, errors, measured = []) {
       portOf.set(customs, seen);
       if (seen !== port) bad(`ends at ${port} for the customs port ${customs}, which is ${seen} in another lane`);
     });
+  }
+  for (const [group, { file, doc: table, ix }] of pairs) {
+    for (const r of table.rows) {
+      if (!Array.isArray(r) || (r[ix.o] === 'USA') === (r[ix.d] === 'USA')) continue;
+      const { at, by, side, doc } = docs.get(r[ix.d] === 'USA' ? 'discharge' : 'load');
+      const bad = (m) => errors.push(`freight/${file}: ${r[ix.o]}-${r[ix.d]}: ${m}`);
+      const g = doc?.groups?.[group];
+      const partner = side === 'discharge' ? r[ix.o] : r[ix.d];
+      const rows = g?.[by]?.[partner];
+      const has = Array.isArray(rows) && rows.length > 0;
+      const flagged = !!(Number(r[ix.f]) & 64);
+      if (flagged !== (has && r[ix.load] !== -1)) {
+        bad(`bit 6 of f says that its port of the United States is ${flagged ? '' : 'not '}that of its customs districts, and ${at} has ${has ? '' : 'no '}rows for this trade: build the lanes again after that file`);
+        continue;
+      }
+      if (!flagged) continue;
+      const said = table.customs?.[side];
+      if (!g.inputs?.includes(said?.s) || said.y !== g.y || said.read !== g.read) bad(`customs.${side} names the statistic of ${at} (${g.inputs}, ${g.y}, read ${g.read}), not ${JSON.stringify(said)}`);
+      if (side !== 'discharge') continue;
+      const customs = g.port?.[partner]?.[neededDistricts(rows)[0]?.[0]]?.[0];
+      const port = table.ports[r[ix.dis]]?.[0];
+      const seen = portOf.get(customs) ?? port;
+      portOf.set(customs, seen);
+      if (seen !== port) bad(`ends at ${port} for the customs port ${customs}, which is ${seen} in another trade`);
+    }
   }
 }
 

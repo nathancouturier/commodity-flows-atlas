@@ -6,6 +6,7 @@ Distances are read with `searoute` directly (no gates, no passage restrictions b
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
 """
+import glob
 import importlib
 import json
 import os
@@ -464,15 +465,16 @@ class G09(unittest.TestCase):
     """Two-ocean countries: the gateway is on the ocean of the other end (families with rows on both coasts)."""
 
     def test_guatemala(self):
-        self.assertEqual(ports.zone_of(ports.assign("USA", "GTM", "steel").main.discharge), "cam-caribbean")
-        self.assertEqual(ports.zone_of(ports.assign("CHN", "GTM", "steel").main.discharge), "cam-pacific")
+        # a cargo that the port statistics of the country do not name (TwoCoasts has those that they do)
+        self.assertEqual(ports.zone_of(ports.assign("USA", "GTM", "cotton").main.discharge), "cam-caribbean")
+        self.assertEqual(ports.zone_of(ports.assign("CHN", "GTM", "cotton").main.discharge), "cam-pacific")
         self.assertEqual(ports.zone_of(ports.assign("ARG", "GTM", "coffee").main.discharge), "cam-caribbean")
 
     def test_the_fuel_and_the_coal_of_guatemala_land_on_both_oceans(self):
         """Its port statistics give the tonnage of each port and not where each cargo comes from: the largest port is drawn for every seller, those of the Caribbean are options of the
-        sellers on the Atlantic side."""
+        sellers on the Atlantic side, and of those whose ships come by Suez or round the Cape of Good Hope."""
         for g, caribbean in (("refined-products", ["GTSTC", "GTPBR"]), ("coal", ["GTSTC"])):
-            for o, others in (("USA", caribbean), ("COL", caribbean), ("NLD", caribbean), ("KOR", []), ("ECU", [])):
+            for o, others in (("USA", caribbean), ("COL", caribbean), ("NLD", caribbean), ("IND", caribbean), ("ARE", caribbean), ("ZAF", caribbean), ("KOR", []), ("ECU", [])):
                 a = ports.assign(o, "GTM", g)
                 self.assertEqual(a.main.discharge, "GTPRQ", (g, o))
                 self.assertEqual([x for x in dict.fromkeys(m.discharge for m in a.options) if x != "GTPRQ"], others, (g, o))
@@ -480,8 +482,8 @@ class G09(unittest.TestCase):
         self.assertEqual({m.discharge for m in ports.assign("USA", "GTM", "lpg").options}, {"GTPRQ"})
 
     def test_houston_to_the_isthmus_does_not_cross_panama(self):
-        for d in ("GTM", "PAN", "HND"):
-            m = ports.assign("USA", d, "steel").main
+        for d, g in (("GTM", "coffee"), ("PAN", "steel"), ("HND", "steel")):
+            m = ports.assign("USA", d, g).main
             self.assertEqual(ports.ocean_of(m.discharge), "atlantic", d)
             self.assertLess(nm(m.load, m.discharge), 2500, d)
 
@@ -508,6 +510,157 @@ class G09(unittest.TestCase):
         self.assertEqual(ports.ocean_of("NLRTM"), "atlantic")
         self.assertEqual(ports.ocean_of("EGPSD"), "atlantic")  # Mediterranean
         self.assertEqual(ports.ocean_of("INMUN"), "pacific")   # Indian Ocean: Indo-Pacific side
+
+
+class TwoCoasts(unittest.TestCase):
+    """The ports that a page read contradicted, by the review of 30 December 2026. The statistics of Guatemala and of Colombia give the tonnage of each cargo at each port, and neither
+    where it comes from nor where it goes: the largest port is drawn for every partner, and a port of the Caribbean that they name too is an option of the partners whose ships meet that
+    coast first (`also` of a coast rule)."""
+    FERTILISERS = ("urea", "potash", "npk", "dap", "ammonium-sulphate")
+
+    @staticmethod
+    def ends(o, d, group, role, **kw):
+        """The ports of one end, in the order of the options, each once."""
+        return list(dict.fromkeys(getattr(x, role) for x in ports.assign(o, d, group, **kw).options))
+
+    def test_corn_rice_and_fertilisers_of_guatemala(self):
+        for g in ("corn", "rice") + self.FERTILISERS:
+            for o in ("USA", "BRA", "NLD", "RUS", "OMN", "IND"):  # the Atlantic side, and by Suez
+                self.assertEqual(self.ends(o, "GTM", g, "discharge"), ["GTPRQ", "GTSTC"], (o, g))
+            for o in ("CHN", "KOR", "VNM", "PER"):
+                self.assertEqual(self.ends(o, "GTM", g, "discharge"), ["GTPRQ"], (o, g))
+
+    def test_cargoes_that_guatemala_lands_at_puerto_quetzal_alone(self):
+        for g in ("wheat", "soymeal", "steel", "soyoil", "sulphur"):
+            for o in ("USA", "CAN", "ARG", "DEU", "CHN", "ARE"):
+                self.assertEqual(self.ends(o, "GTM", g, "discharge"), ["GTPRQ"], (o, g))
+
+    def test_exports_of_guatemala(self):
+        for d in ("NLD", "HTI", "SAU"):
+            self.assertEqual(self.ends("GTM", d, "sugar", "load"), ["GTPRQ", "GTSTC", "GTPBR"], d)
+        self.assertEqual(self.ends("GTM", "USA", "sugar", "load", us=["USSAV"]), ["GTPRQ", "GTSTC", "GTPBR"])
+        self.assertEqual(self.ends("GTM", "USA", "sugar", "load", us=["USCKT"]), ["GTPRQ"])  # Crockett, in California
+        for d in ("JPN", "KOR", "CHL"):
+            self.assertEqual(self.ends("GTM", d, "sugar", "load"), ["GTPRQ"], d)
+        for d in ("CHN", "NLD", "MEX"):
+            self.assertEqual(self.ends("GTM", d, "nickel-ore", "load"), ["GTSTC"], d)
+            self.assertEqual(self.ends("GTM", d, "palm-oil", "load"), ["GTSTC"], d)
+            self.assertEqual(self.ends("GTM", d, "steel", "load"), ["GTPRQ"], d)
+        self.assertEqual(self.ends("GTM", "USA", "crude-oil", "load"), ["GTSTC"])
+
+    def test_sugar_and_coffee_of_colombia(self):
+        for d in ("USA", "HTI", "ESP", "KEN", "PER", "CHL", "JPN"):
+            self.assertEqual(self.ends("COL", d, "sugar", "load"), ["COBUN"], d)
+        for d in ("USA", "DEU", "BEL", "SAU", "JOR", "CHE", "AUT", "CZE"):  # the last three through a neighbour's port
+            self.assertEqual(self.ends("COL", d, "coffee", "load"), ["COBUN", "COCTG"], d)
+        for d in ("JPN", "KOR", "PER"):
+            self.assertEqual(self.ends("COL", d, "coffee", "load"), ["COBUN"], d)
+
+    def test_the_countries_served_by_a_neighbour_s_port(self):
+        """A rule that reads the ocean of the other end's port has nothing to read for them: a set names them, and their transit ports are all on the Atlantic side."""
+        from gateways import port_pages
+        with_rows = sorted(port_pages.EUROPE_BY_TRANSIT & set(ports.TRANSIT))
+        self.assertEqual(with_rows, ["AUT", "BIH", "BLR", "CHE", "CZE", "HUN", "SRB"])
+        for iso3 in with_rows:
+            for key, row in ports.TRANSIT[iso3].items():
+                if row:
+                    self.assertEqual(ports.ocean_of(row[0]), "atlantic", (iso3, key))
+        self.assertFalse(port_pages.EUROPE_BY_TRANSIT & port_pages.BY_SUEZ)
+
+    def test_grain_and_soybean_meal_of_colombia(self):
+        """Buenaventura, on the Pacific, takes about 30% of them, by the page read, which does not say from whom: an option of the sellers of the Atlantic side. No page names it for wheat."""
+        for g in ("corn", "soybeans", "soymeal"):
+            for o in ("USA", "ARG", "BRA"):
+                got = self.ends(o, "COL", g, "discharge")
+                self.assertEqual((len(got), ports.ocean_of(got[0]), got[1]), (2, "atlantic", "COBUN"), (o, g))
+            self.assertEqual(self.ends("ECU", "COL", g, "discharge"), ["COBUN"], g)
+        for o in ("USA", "ARG", "CAN"):
+            self.assertNotIn("COBUN", self.ends(o, "COL", "wheat", "discharge"), o)
+
+    def test_mexican_crude_oil(self):
+        """Salina Cruz, on the Pacific, for the west coast of the Americas; for Asia the pages read name both coasts, and the Gulf carries the most; none for a buyer by Suez."""
+        self.assertEqual(self.ends("MEX", "USA", "crude-oil", "load", us=["USLAX"]), ["MXSCX"])
+        self.assertEqual(self.ends("MEX", "USA", "crude-oil", "load", us=["USHOU"]), ["MXDBT"])
+        for d in ("CHL", "PER"):
+            self.assertEqual(self.ends("MEX", d, "crude-oil", "load"), ["MXSCX"], d)
+        for d in ("CHN", "JPN", "KOR", "TWN"):
+            self.assertEqual(self.ends("MEX", d, "crude-oil", "load"), ["MXDBT", "MXSCX"], d)
+        for d in ("IND", "ESP", "ITA", "NLD"):
+            self.assertEqual(self.ends("MEX", d, "crude-oil", "load"), ["MXDBT"], d)
+
+    def test_fertilisers_of_the_emirates(self):
+        """The page of the port names urea and ammonia at the fertiliser terminal of Ruwais, and no other fertiliser."""
+        for g in ("urea", "ammonia", "sulphur"):
+            for d in ("IND", "JPN", "MAR"):
+                self.assertEqual(self.ends("ARE", d, g, "load"), ["AERUW"], (d, g))
+        for g in ("npk", "dap", "ammonium-sulphate"):
+            self.assertEqual(self.ends("ARE", "IND", g, "load"), ["AEJEA"], g)
+
+    def test_russian_fertilisers_and_sulphur_for_the_black_sea(self):
+        """Ust-Luga, on the Baltic, was drawn for Romania and Turkey, four passages away, although Taman is on the same sea as the buyer."""
+        for d in ("ROU", "BGR", "GEO", "TUR"):
+            for g in self.FERTILISERS:
+                self.assertEqual(self.ends("RUS", d, g, "load"), ["RUTAM", "RUNVS", "RUULU"], (d, g))
+            self.assertEqual(self.ends("RUS", d, "sulphur", "load"), ["RUTAM", "RUULU"], d)
+            self.assertEqual(ports.assign("RUS", d, "ammonia").main.load, "RUULU", d)  # the ammonia terminal of Taman is not open
+        for d in ("EST", "BRA", "IND", "MAR"):
+            for g in self.FERTILISERS + ("sulphur",):
+                self.assertEqual(ports.assign("RUS", d, g).main.load, "RUULU", (d, g))
+        # a port that no page names for the cargo stays "not known", whatever the sea that the voyage is drawn from
+        uan = ports.assign("RUS", "TUR", "uan").main.load
+        self.assertEqual((uan, ports.public_code(uan, ports.basis_of("RUS", "uan", "load", uan))), ("RUTAM", ports.UNKNOWN_MARK + "RUTAM"))
+
+    def test_a_page_names_each_of_these_ports_for_the_cargo(self):
+        named = [("GTM", g, "discharge", c) for g in ("corn", "rice", "refined-products", "coal") + self.FERTILISERS for c in ("GTPRQ", "GTSTC")]
+        named += [("GTM", g, "discharge", "GTPRQ") for g in ("wheat", "soymeal", "steel", "soyoil", "sulphur", "lpg")] + [("GTM", "refined-products", "discharge", "GTPBR")]
+        named += [("GTM", "sugar", "load", c) for c in ("GTPRQ", "GTSTC", "GTPBR")] + [("GTM", g, "load", "GTSTC") for g in ("nickel-ore", "palm-oil", "crude-oil")]
+        named += [("GTM", "steel", "load", "GTPRQ"), ("COL", "sugar", "load", "COBUN"), ("COL", "coffee", "load", "COBUN"), ("COL", "coffee", "load", "COCTG")]
+        named += [("COL", g, "discharge", "COBUN") for g in ("corn", "soybeans", "soymeal")] + [("MEX", "crude-oil", "load", "MXSCX")]
+        named += [("ARE", g, "load", "AERUW") for g in ("urea", "ammonia")] + [("RUS", g, "load", "RUTAM") for g in self.FERTILISERS + ("sulphur",)]
+        for iso3, g, role, code in named:
+            with self.subTest(iso3=iso3, g=g, code=code):
+                self.assertEqual(ports.basis_of(iso3, g, role, code), ports.BASIS_PAGE)
+                self.assertTrue(all(ports.source_of(iso3, g, role, code)))
+
+    def test_the_countries_whose_ships_come_by_suez(self):
+        """BY_SUEZ against the shortest route to Puerto Quetzal: it crosses Panama from these countries, whose own ports lie on the Indo-Pacific side, and from no other of that side. By
+        the port that carries the most of each country's trade with the three: Paradip, in the east of India, is nearer by the Pacific, and Sikka and Mumbai are not."""
+        from gateways.port_pages import BY_SUEZ
+        seen = {}
+        for path in glob.glob(os.path.join(ROOT, "data", "freight", "pairs", "*.json")):
+            with open(path, encoding="utf-8") as f:
+                table = json.load(f)
+            ix = {c: i for i, c in enumerate(table["cols"])}
+            for r in table["rows"]:
+                for iso3, end in ((r[ix["o"]], "load"), (r[ix["d"]], "dis")):
+                    if {r[ix["o"]], r[ix["d"]]} & {"GTM", "COL", "MEX"} and iso3 not in ("GTM", "COL", "MEX") and r[ix[end]] >= 0:
+                        code = table["ports"][r[ix[end]]][0].lstrip(ports.UNKNOWN_MARK)
+                        if ports.ocean_of(code) == "pacific":
+                            seen.setdefault(iso3, {}).setdefault(code, []).append(r[ix["kt"]])
+        self.assertGreater(len(seen), 30)
+        for iso3, codes in sorted(seen.items()):
+            code = max(sorted(codes), key=lambda c: sum(codes[c]))
+            self.assertEqual("panama" in _via(code, "GTPRQ"), iso3 in BY_SUEZ, (iso3, code))
+
+    def test_also(self):
+        """`also`: by basin of the partner, or by ocean of its port; a rule without it adds nothing."""
+        basin = {"kind": "basin", "basins": {"suez": {"IND"}, "all": {"IND", "USA"}}, "also": {"suez": ["GTSTC"]}}
+        self.assertEqual(ports._also(basin, "IND", "INSIK", False), [("GTSTC", "cam-caribbean")])
+        self.assertEqual(ports._also(basin, "USA", "USHOU", False), [])
+        self.assertEqual(ports._also(basin, "KOR", "KRUSN", False), [])
+        ocean = {"kind": "ocean", "also": {"atlantic": ["COBUN"]}}
+        self.assertEqual(ports._also(ocean, "USA", "USMSY", False), [("COBUN", "wcsa")])
+        self.assertEqual(ports._also(ocean, "KOR", "KRUSN", False), [])
+        self.assertEqual(ports._also(ocean, "MEX", "MXSCX", True), [("COBUN", "wcsa")])  # two countries with two oceans trade on the Atlantic side
+        self.assertEqual(ports._also(ocean, "XXX", None, False), [])
+        self.assertEqual(ports._also({"kind": "ocean"}, "USA", "USMSY", False), [])
+
+    def test_names_ports(self):
+        """A port that a rule gives by partner is the country's own for each coast of the United States; one chosen by the ocean of the other end is not (build_lanes.coast_parts())."""
+        for rule in ("gtm-dry-ports", "gtm-sugar-ports", "col-sugar-port", "col-coffee-ports"):
+            self.assertTrue(ports.names_ports(rule), rule)
+        for rule in ("mex-ocean", "col-ocean", "col-grain-ocean", "cam-ocean-gtm", None, "no-such-rule"):
+            self.assertFalse(ports.names_ports(rule), rule)
 
 
 class CoastRules(unittest.TestCase):

@@ -8,7 +8,7 @@ import type { ComponentChildren } from 'preact';
 import type { BasketRow, CountryProfile, FreightProduct, InfraType, Passage, PortSplitFile, ProfileBalance, ProfileEntry, ProfilePartners } from '../../types';
 import { commodityMeta, countryName, isCountry } from '../../lib/data';
 import { fmt, fmtEst, pct } from '../../lib/format';
-import { BASIS_QUALIFIER, GROUP_LABEL, chokepointName } from '../../lib/freight';
+import { BASIS_QUALIFIER, chokepointName, groupTitle } from '../../lib/freight';
 import { loadPortArrivals, loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
 import { commodity, select } from '../../lib/store';
@@ -54,7 +54,7 @@ function ShowAll<T>(props: { rows: T[]; first: number; render: (r: T, i: number)
 }
 
 const productName = (k: string, label?: string) => label ?? commodityMeta(k)?.name ?? k;
-const groupName = (g: string, k: string) => GROUP_LABEL[g] ?? commodityMeta(k)?.name ?? g;
+const groupName = (g: string, k: string) => groupTitle(g) ?? commodityMeta(k)?.name ?? g;
 function openCommodity(k: string) {
   if (!commodityMeta(k)) return;
   commodity.value = k;
@@ -438,7 +438,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
       <FreightSide p={p} side="imports" split={arrivals} />
       <div class="muted small cp-fr-note">
         Typical ports (Atlas assumption). {fr.note ?? 'The port of each recorded pair.'}{' '}
-        {usa && 'Where the customs districts are known by partner, a lane drawn on the map has the port of the district with the largest share of it; every other trade has the usual port of its cargo. So the shares of the ports are not those of the districts. '}
+        {usa && 'Where the customs districts are known by partner, a lane drawn on the map, and any other import by sea of which the customs records hold enough, has the port of the district with the largest share of it; every other trade has the usual port of its cargo. So the shares of the ports are not those of the districts. '}
         A port with no mention: a page read names this cargo at this port. The others say what they
         rest on: a page that names the cargo in the other direction, a page that names the plant (a steel works) and not the cargo, the general port of the country. "Port not known": no page that the atlas has read names the port of this cargo. Passages: the share of the seaborne tonnes whose assumed route has
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or

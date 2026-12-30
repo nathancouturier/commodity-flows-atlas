@@ -126,7 +126,7 @@ def classes(group, o, d, tonnes, nm):
 # ------------------------------------------------------------------ ports that a class cannot reach
 # A port of the Great Lakes lies behind the locks between Montreal and Lake Erie, which take ships of up to 225.5 m by 23.77 m with 8.08 m of draft (Great Lakes St. Lawrence Seaway
 # System, https://greatlakes-seaway.com/en/the-seaway/facts-figures/, read in December 2026): of the bulk carriers of the atlas, only the narrow Handysizes.
-LAKES = frozenset({"USCHI", "USCLE", "USDLH"})
+LAKES = frozenset({"USCHI", "USCLE", "USDET", "USDLH"})
 # "Tank vessels larger than 125,000 deadweight tons bound for a port or place in the United States may not operate" in the waters east of a line across the Strait of Juan de Fuca, Puget
 # Sound among them (33 CFR 165.1303(b)(1), https://www.law.cornell.edu/cfr/text/33/165.1303, read in December 2026): an Aframax may, a Suezmax or a VLCC may not.
 PUGET_SOUND = frozenset({"USOTS", "USSEA", "USTIW"})

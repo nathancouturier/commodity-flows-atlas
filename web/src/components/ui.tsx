@@ -8,7 +8,7 @@ import { trendOf } from '../lib/tableYears';
 import { atlasKind, fmt, fmtEst, pct, fig as fmtFig } from '../lib/format';
 import { MARK_BOX, markSvg } from '../lib/brandMark';
 import { ON_NAVY, UI } from '../lib/palette';
-import { GROUP_LABEL, loadChokepoints, loadEvents } from '../lib/freight';
+import { groupTitle, loadChokepoints, loadEvents } from '../lib/freight';
 import { select, year } from '../lib/store';
 import { sourceText, statusClassOf, statusText } from '../lib/infra';
 import { downloadRanked, rankedSources } from '../lib/rankedCsv';
@@ -302,7 +302,7 @@ function againstYear(m: Alert['measures'][number]): string | null {
 
 /** What the Atlas estimates of one commodity's seaborne trade say about one passage, "At least 27%, up to 32% of seaborne crude oil crossed it in 2024". */
 function exposureText(k: string, e: NonNullable<Chokepoint['estimates']>[number]): string {
-  const name = e.p && e.p !== e.k && GROUP_LABEL[e.p] ? GROUP_LABEL[e.p].replace(/ \(Atlas estimate\)$/, '') : (commodityMeta(k)?.name ?? k);
+  const name = (e.p && e.p !== e.k && groupTitle(e.p)?.replace(/ \(Atlas estimate\)$/, '')) || (commodityMeta(k)?.name ?? k);
   const what = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
   const lo = fmtEst(e.f.v, true);
   const hi = e.hi && fmtEst(e.hi.v, true) !== lo ? fmtEst(e.hi.v, true) : null;
