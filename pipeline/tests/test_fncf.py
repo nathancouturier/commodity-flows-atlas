@@ -338,7 +338,13 @@ def record_pairs():
     """The digests of the pairs files, as the fixture holds them. To record them again after a change of a port rule made on purpose:
     python pipeline/tests/test_fncf.py --record-pairs"""
     folder = os.path.join(DATA, "freight", "pairs")
-    return {name[:-5]: digest(decoded_rows(load(folder, name), skip=())) for name in sorted(os.listdir(folder)) if name.endswith(".json")}
+    return {name[:-5]: pairs_digest(load(folder, name)) for name in sorted(os.listdir(folder)) if name.endswith(".json")}
+
+
+def pairs_digest(doc):
+    """The rows of a pairs file and its cuts by coast of the United States, with the passages by name."""
+    named = lambda mask: [g for i, g in enumerate(doc.get("gates") or []) if (mask >> i) & 1]  # noqa: E731
+    return digest([decoded_rows(doc, skip=()), {k: [[share, named(via), named(alt)] for share, via, alt in v] for k, v in doc.get("coasts", {}).items()}])
 
 
 def _released_routes():
@@ -384,6 +390,9 @@ class F5ReleasedRoutes(unittest.TestCase):
         "gen-nickel-fe-sea-n-china": ("the page of the port of Ningde names the ferro-nickel of Indonesia", "gen-nickel-fe-sea-e-china"),
         "gen-rapeseed-oil-nw-europe-nw-europe": ("between two mainland countries of the EU, no statistic says what part of the oil sails", "gen-rapeseed-oil-nw-europe-r-europe"),
         "gen-ammonium-nitrate-limestone-baltic-r-europe": ("most of its pairs are two mainland countries of the EU, where no statistic says what part sails", None),
+        # the imports of the United States end at the port of the customs district that receives the most of them (gateways/us_arrivals.py)
+        "gen-dri-caribbean-us-gulf": ("the customs of the United States land the reduced iron of Trinidad and Tobago first at Charleston", "gen-dri-caribbean-us-atlantic"),
+        "gen-uan-baltic-us-gulf": ("the customs of the United States land the UAN of Russia first at Baltimore", "gen-uan-baltic-us-atlantic"),
         # the zone West Africa is the coast from Dakar to Douala: Morocco has a zone of its own, and its corridors another id
         **{f"gen-{a}waf{b}": ("the ports are those of Morocco, which is no longer in the zone West Africa", f"gen-{a}morocco{b}")
            for a, b in (("ammonia-meg-", ""), ("monoammonium-phosphate-", "-ecsa"), ("npk-two-nutrient-", "-red-sea"), ("phosphoric-acid-", "-wc-india"),
@@ -405,6 +414,8 @@ class F5ReleasedRoutes(unittest.TestCase):
     # the hand-written routes that changed on purpose since the twenty-second release: the fields that changed, and the reason. Every other field is compared
     CHANGED = {
         "TC26": (("notes", "a", "distanceNm", "days"), "its line starts at Karsto, which the table of ports now has, and no longer at Stavanger"),
+        "C10_14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
+        "C14": (("definition",), "the note on the old Capesize average gives both dates of its end, each with its source"),
     }
 
     def test_the_hand_written_routes_are_identical_field_by_field(self):
@@ -501,8 +512,8 @@ class F5ReleasedRoutes(unittest.TestCase):
         self.assertGreater(n, 250)
 
     def test_the_pairs_are_those_that_were_recorded(self):
-        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded with the twenty-third release, when every port was read
-        again on a page of its own: a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
+        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States
+        took the ports of arrival of its customs file): a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         now = record_pairs()
         self.assertGreater(len(fixture), 70)
@@ -511,13 +522,16 @@ class F5ReleasedRoutes(unittest.TestCase):
 
     def test_a_pair_moved_to_another_port_or_given_another_distance_changes_the_digest(self):
         doc = load(DATA, "freight", "pairs", "crude-oil.json")
-        h = digest(decoded_rows(doc, skip=()))
+        h = pairs_digest(doc)
         ix = {c: i for i, c in enumerate(doc["cols"])}
         row = next(i for i, r in enumerate(doc["rows"]) if r[ix["dis"]] >= 0 and r[ix["nm"]] > 0)
         for column, value in (("dis", (doc["rows"][row][ix["dis"]] + 1) % len(doc["ports"])), ("nm", doc["rows"][row][ix["nm"]] + 1)):
             moved = json.loads(json.dumps(doc))
             moved["rows"][row][ix[column]] = value
-            self.assertNotEqual(digest(decoded_rows(moved, skip=())), h, column)
+            self.assertNotEqual(pairs_digest(moved), h, column)
+        moved = json.loads(json.dumps(doc))
+        moved["coasts"]["MEX-USA"][0][0] += 0.01
+        self.assertNotEqual(pairs_digest(moved), h, "a share of a coast")
 
     def test_methodology_no_longer_says_that_no_earlier_route_moved(self):
         text = " ".join(read("METHODOLOGY.md").split())

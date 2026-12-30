@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, typeTexts } from '../src/lib/passageCargo.ts';
+import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, typeTexts, wholeOf } from '../src/lib/passageCargo.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
@@ -39,6 +39,24 @@ test('a row without a fifth element is a mapped lane: it crosses', () => {
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3]), true);
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3, 1]), true);
   assert.equal(hasToCross(['coal', 'AUS', 'CHN', 3, 0]), false);
+});
+
+test('a row that is a part of its pair says of what tonnage, in the largest lanes, in the list of a commodity and in the CSV', () => {
+  assert.equal(wholeOf(['crude-oil', 'COL', 'USA', 1.68, 0, 9.96]), 9.96);
+  assert.equal(wholeOf(['crude-oil', 'COL', 'USA', 9.96, 1]), null);
+  // of the data: Colombia's crude for the west coast is a part of the lane, and so is every row of a pair that has two
+  const rows = data('freight/chokepoint-lanes/panama.json').chokepoints.panama;
+  const col = rows.find((r) => r[0] === 'crude-oil' && r[1] === 'COL' && r[2] === 'USA');
+  const lane = data('freight/lanes/crude-oil.json').lanes.find((l) => l.id === 'crude-oil:COL-USA');
+  assert.ok(Math.abs(wholeOf(col) - lane.flow.v) < 0.01 && col[3] < wholeOf(col) / 2, JSON.stringify(col));
+  const seen = new Map();
+  for (const r of rows) seen.set(r.slice(0, 3).join(), [...(seen.get(r.slice(0, 3).join()) ?? []), r]);
+  for (const [k, two] of seen) if (two.length > 1) assert.ok(two.every((r) => wholeOf(r) > r[3]), k);
+  assert.match(src('components/PassageCargo.tsx'), /part of \{mt3\(whole\)\} Mt/);
+  const view = src('components/views/ChokepointView.tsx');
+  assert.match(view, /part of \{tonnes\(wholeOf\(r\)!, small\(g\)\)\}/);
+  assert.match(view, /'volume_mt', 'pair_volume_mt', 'share_of_commodity_seaborne_pct'/);
+  assert.match(view, /m\?\.y \?\? doc\.y, v, wholeOf\(r\) \?\? v,/);
 });
 
 test('where under a tenth of the cargo has to cross, what may cross ranks the countries and leads the lanes', () => {
@@ -86,11 +104,11 @@ test('every passage of the data: the sums by exporter and by importer are the su
 
 // ---------------------------------------------------------------- the notes of the estimates
 const DEFINITION =
-  'every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length, pairs split between coasts, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)';
+  'every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)';
 const OIL =
   `at least 509 Mt of 1,874 Mt of seaborne crude oil: ${DEFINITION}. 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). ` +
   'Exports that customs data do not record for 2024, or record only in part, are missing: Iran and Russia (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)';
-const MIXED = '1.42 Mt of steel that moves both by sea and overland (split not known) would cross it by sea and is not counted';
+const MIXED = '1.42 Mt of steel that moves both by sea and overland (split not known) may cross it by sea and is not counted';
 const OIL_UP =
   'up to 751 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United Arab Emirates 184 Mt, Saudi Arabia 57.5 Mt)';
 const CAP =
@@ -126,7 +144,7 @@ test('what the notes share is said once, with the commodities it concerns', () =
   );
   assert.equal(f.notRouted, 'A cargo that could not be routed has no gateway, no sourced transit port, or one port at both ends.');
   assert.equal(f.mixed, null);
-  assert.equal(estimateFacts([{ name: 'steel', n: `at least 60 Mt of 287 Mt of seaborne steel. ${MIXED}` }]).mixed, 'A cargo that moves both by sea and overland (split not known) would cross the passage by sea: it is not counted.');
+  assert.equal(estimateFacts([{ name: 'steel', n: `at least 60 Mt of 287 Mt of seaborne steel. ${MIXED}` }]).mixed, 'A cargo that moves both by sea and overland (split not known) may cross the passage by sea: it is not counted.');
   assert.match(f.cap, /^Capped at PortWatch volume: .+ in 2024 \(data adapted\), less, where a second tonnage stands beside it, the 'at least' tonnage of the atlas's other groups of that type\.$/);
 });
 

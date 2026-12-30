@@ -51,6 +51,6 @@
   "phosphate": ["production", "reserves", "trade", "lanes", "routes", "price", "assets", "companies"],
   "urea": ["production", "trade", "lanes", "routes", "price", "assets", "companies"],
   "sulphur": ["production", "trade", "lanes", "routes", "price", "assets"],
-  "npk": ["trade", "lanes", "routes"]
+  "npk": ["trade", "lanes", "routes", "assets"]
  }
 }

@@ -332,11 +332,13 @@ a complete archive already on disk is not downloaded again.
 .venv/bin/python pipeline/trade/eu_sea.py --fetch
 ```
 
-It asks Eurostat for twenty tables, one request each, two seconds apart, into `raw/eurostat-maritime/` (not in git) and writes `pipeline/cache/eu_sea_t.csv`; it needs no
+It asks Eurostat for the tables of nineteen countries and for the row of the port of Narvik, one request each, two seconds apart, into `raw/eurostat-maritime/` (not in git) and writes `pipeline/cache/eu_sea_t.csv`; it needs no
 key. The tables must hold the four quarters of the new BACI year: the file read on 29 December 2026 goes to 2025, so the BACI year 2025 can be built
 without it. A pair of a year that the cache lacks reads "sea or land not known". `build_lanes.py` then writes the shares (`pipeline/cache/eu_sea_share.csv`)
 from the customs tonnes. Commit the two caches with the lanes, and change the day of the reading in the registry entry `eurostat-maritime`
 (`pipeline/freight/sources_sea_split.json` and `data/sources.json`) and in METHODOLOGY. `pipeline/tests/test_eu_sea.py` checks the caches and the published files.
+Read at the same time which buyers of Swedish ore load at Lulea and which at Narvik in the new year, and correct the row of Sweden in `pipeline/freight/gateways/energy.py`
+("not"): its comment gives the tables and the figures of 2024. In 2025 the ore for the United States went back to Narvik.
 
 After a new BACI year, download the matching December export file of the US Census Bureau (`EXDB<yy>12.ZIP`) into `raw/census/exdb<yy>12` (the archive and its
 unpacked folder `extracted`, with `EXP_DETL.txt` and `DOCUMENTATION__EXP_DETL.STR`) and run `.venv/bin/python -I pipeline/trade/us_crude_districts.py`, which
@@ -351,6 +353,11 @@ and `ARCHIVE` constants and the docstring of each of the two readers, the bullet
 `us_lpg.py`, and compares the registry entry with `CENSUS_USE` and `CENSUS_ACCESS`: it turns red when the cache has moved to a new year and `CENSUS_USE` or `CENSUS_ACCESS` has not.
 The cache holds its own year, file name and reading day, and `build_commodities.py` reads the cache only. `pipeline/freight/build_port_split.py` reads the same cache for the crude oil
 entry of `data/freight/port-split/usa-load.json` (the subsection "United States customs districts" below): run it again after this reader.
+
+The imports of the United States have a file of their own, the December port file (`PORTHS6MM<yy>12.ZIP`): the subsections "United States customs districts" and "United States ports of
+arrival" below give the order of the two readings and of the builders. Run `.venv/bin/python -I pipeline/freight/build_port_arrivals.py` after the first command in any case: a new customs year adds
+and takes out sellers, and its last line says whether the lanes have to be built again. Until the Census files of the new year are read, the lanes keep the districts of the year before, and the
+passages cut the new tonnes by those shares.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
@@ -765,8 +772,9 @@ of the sources the IMF names for them are not confirmed.
 The block "customs districts of export" of the lane pages and of the United States country page reads `data/freight/port-split/usa-load.json`, which
 `pipeline/freight/build_port_split.py` writes from tracked files only: the Census Bureau's cache (`pipeline/cache/us_district_exports.csv.gz`,
 `us_district_names.csv`, `us_district_exports_meta.json`, written by `pipeline/trade/us_districts.py` from the December export file), the EIA's coal cache
-(`metcoal_ports.csv`), the cache of crude oil by district and the cache of LNG by terminal when they exist, and the lane files. **Nothing scheduled reads any of this**:
-no job, no staleness entry, no request. The files are a release step; the checks on GitHub run without `raw/` and read the tracked files. From the repository root:
+(`metcoal_ports.csv`), the cache of crude oil by district and the cache of LNG by terminal when they exist, and the lane files. **Nothing scheduled writes any of this**:
+no job, no staleness entry, no request. The yearly job reads the file when it builds the lanes again, and keeps it as it is. The files are a release step; the checks on GitHub
+run without `raw/` and read the tracked files. From the repository root:
 
 1. **Download the file** in a browser from the Census Bureau's page on its data products (<https://www.census.gov/foreign-trade/data/dataproducts.html>), the
    December export file (EXDB) of the new year, into `raw/census/exdb<yy>12/EXDB<yy>12.ZIP` (`raw/` is not tracked; the program downloads nothing). Read the page's terms first
@@ -803,6 +811,29 @@ no job, no staleness entry, no request. The files are a release step; the checks
    The cache files, `usa-load.json` and the year of each group are written by the programs; no text types them.
 6. **Check.** `node web/scripts/validate-data.mjs`, `node web/scripts/validate-freight.mjs`, `node web/scripts/licence.test.mjs`, `node web/scripts/validate-freight.test.mjs`, and
    `.venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_us_districts.py"` and the same with `test_port_split.py`.
+
+### United States ports of arrival (by hand, with the customs districts above)
+
+The block "Customs districts of arrival", the line "Districts" under the imports of the United States on its country page and the port where each main lane into the United States ends come from
+`data/freight/port-split/usa-discharge.json`, which
+`pipeline/freight/build_port_arrivals.py` writes from tracked files only: the cache of the Census Bureau's port file of the imports (`pipeline/cache/us_port_imports.csv.gz`,
+`us_port_names.csv`, `us_port_imports_meta.json`, written by `pipeline/trade/us_port_imports.py`) and the lane and pairs files. Nothing scheduled writes any of this; the yearly job
+reads the file when it builds the lanes again. From the repository root:
+
+1. **Download** in a browser, from <https://www.census.gov/foreign-trade/data/PORTHS6MM.html>, the December port file of the imports (`PORTHS6MM<yy>12.ZIP`) into
+   `raw/census/porths6mm<yy>12/`, and the list of customs districts and ports (Schedule D, `dist3.txt`) into `raw/census/schedule_d/`. Write down the day.
+2. **A new year needs its layout first**: the program stops, writing nothing, on a year that has no entry in `LAYOUTS` of `us_port_imports.py`. Check each position of the last entry against
+   the Bureau's layout page (its address is in the docstring) and add one.
+3. **Extract.** `.venv/bin/python -I pipeline/trade/us_port_imports.py --zip raw/census/porths6mm<yy>12/PORTHS6MM<yy>12.ZIP --read YYYY-MM-DD`, the day you took the files. A second run changes nothing.
+4. **Build.** `.venv/bin/python -I pipeline/freight/build_port_arrivals.py`, then `build_lanes.py`, which ends each lane at the port that the file gives. When the customs archive changed too, the
+   lanes come first, and again after this file: the last line of its report names the sellers that were added or taken out, and says whether the lanes have to be built again
+   (`validate-freight.mjs` refuses a lane whose ports or shares are not those of the file). It stops on a customs port that a lane needs and `ARRIVAL_PORTS` of
+   `pipeline/freight/gateways/us_arrivals.py` lacks: add the port with the place that a pilot book or a chart gives. It stops too on a group whose weight is not between 0.5 and 2.0 times
+   the atlas's: find out why, and say it in `RATIO_KNOWN`. Then `build_freight.py` and the steps of "Ports of the lanes" below.
+5. **What a person still writes**: `CENSUS_PORTS_USE`, `CENSUS_PORTS_ACCESS` and the name of the entry `census-port-imports` in `pipeline/commodities/build_commodities.py` (then the registry and
+   `DATA_SOURCES.md` as above), the bullet "US Census Bureau" of `NOTICE.md`, the counts and the sellers named in METHODOLOGY.md ("The port of arrival of a United States import", A10, A11), and
+   the record of the pairs, `.venv/bin/python pipeline/tests/test_fncf.py --record-pairs`, after reading what moved.
+6. **Check.** The commands of step 6 above, `test_us_port_imports.py`, `test_port_arrivals.py`, `test_ports.py`, `test_lanes.py` and `test_fnce.py`.
 
 ### Ports of the lanes (by hand, when the lanes change)
 

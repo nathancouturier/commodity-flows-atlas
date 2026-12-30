@@ -14,7 +14,10 @@ Output  data/freight/chokepoint-lanes.json
 Nothing is recomputed here: the tonnages are the customs tonnages of the pairs table and the seaborne totals
 are those of the same files, so the table follows any rebuild of the lanes. The fifth column of a row is 1 when
 the passage is in the pair's ``via`` and 0 when it is one of the passages the pair may use (``viaAlt``); the
-rows flagged 1 of a group sum to the "at least" tonnage of chokepoints.json. build_freight.py calls ``build``.
+rows flagged 1 of a group sum to the "at least" tonnage of chokepoints.json. A pair of the United States whose
+coasts do not cross the same passages (``coasts`` of the pairs file) has the tonnage of the parts that cross, in one
+row for what has to and one for what may, each with a sixth column: the tonnage of the whole pair. build_freight.py
+calls ``build``.
 """
 import glob
 import json
@@ -48,25 +51,34 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=LANES, split_dir=None, catalogue=C
         nd = 3 if d["seaborne"] >= 1e3 else 4
         groups[g] = {"k": d["k"], "label": label, "y": d["y"], "s": d["s"], "seaborne": round(d["seaborne"] / 1e3, 2 if nd == 3 else 4)}
         c = {k: i for i, k in enumerate(d["cols"])}
+        coasts = d.get("coasts", {})
         for r in d["rows"]:
-            v = round(r[c["kt"]] / 1e3, nd)
-            if r[c["m"]] not in SEABORNE or v <= 0:
+            o, dest, kt = r[c["o"]], r[c["d"]], r[c["kt"]]
+            if r[c["m"]] not in SEABORNE:
                 continue
             for i, cp in enumerate(d["gates"]):
-                if r[c["via"]] >> i & 1:
-                    through[cp].append([g, r[c["o"]], r[c["d"]], v, 1])
-                elif r[c["alt"]] >> i & 1:
-                    through[cp].append([g, r[c["o"]], r[c["d"]], v, 0])
+                must = may = 0.0
+                for share, via, alt in coasts.get(f"{o}-{dest}", [[1, r[c["via"]], r[c["alt"]]]]):
+                    if via >> i & 1:
+                        must += share
+                    elif alt >> i & 1:
+                        may += share
+                for part, sure in ((must, 1), (may, 0)):
+                    v, whole = round(kt * part / 1e3, nd), round(kt / 1e3, nd)
+                    if v > 0:
+                        through[cp].append([g, o, dest, v, sure] + ([whole] if v < whole else []))
     years = sorted({g["y"] for g in groups.values()})
     doc = {
         "s": "atlas", "y": years[-1] if len(years) == 1 else f"{years[0]}-{years[-1]}", "unit": "Mt",
         "n": "Recorded seaborne country pairs (CEPII BACI) whose route, as the atlas assumes it, crosses the passage. "
              "Rows marked 1 have to cross it: every recorded seaborne pair whose assumed route has to cross this "
              "passage, the 'at least' figure. Rows marked 0 may use it or a parallel passage of similar length, or "
-             "load or discharge on another coast: added, they give the 'up to' figure. Mixed sea-and-land pairs, pairs "
-             "that could not be routed and trades that customs data do not record are not in it.",
+             "load or discharge on another coast: added, they give the 'up to' figure. A pair of the United States "
+             "whose customs districts are known has only the tonnage of the coast whose route crosses the passage, "
+             "by the shares of its latest district records, and that of the whole pair after it. "
+             "Mixed sea-and-land pairs, pairs that could not be routed and trades that customs data do not record are not in it.",
         "groups": groups,
-        # per chokepoint: [group, origin, destination, Mt, 1 = has to cross | 0 = may cross], largest first
+        # per chokepoint: [group, origin, destination, Mt, 1 = has to cross | 0 = may cross, Mt of the whole pair for a row that is a part of it], largest first
         "chokepoints": {cp: sorted(rows, key=lambda r: (-r[3], -r[4])) for cp, rows in sorted(through.items())},
     }
     json.dump(doc, open(out, "w"), separators=(",", ":"))

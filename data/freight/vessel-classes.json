@@ -751,10 +751,10 @@
 "gen-corn-black-sea-n-china",
 "gen-corn-ecsa-waf",
 "gen-dap-meg-wc-india",
-"gen-dri-caribbean-us-gulf",
+"gen-dri-caribbean-us-atlantic",
 "gen-ferrous-scrap-nw-europe-med",
-"gen-ferrous-scrap-med-med",
 "gen-ferrous-scrap-us-atlantic-med",
+"gen-ferrous-scrap-med-med",
 "gen-manganese-s-africa-n-china",
 "gen-manganese-waf-n-china",
 "gen-manganese-s-africa-ec-india",
@@ -764,10 +764,10 @@
 "gen-nickel-ore-sea-sea",
 "gen-npk-baltic-wc-india",
 "gen-npk-baltic-ecsa",
+"gen-npk-two-nutrient-morocco-red-sea",
 "gen-npk-two-nutrient-n-china-ecsa",
 "gen-npk-two-nutrient-us-gulf-ecsa",
 "gen-npk-two-nutrient-n-china-sea",
-"gen-npk-two-nutrient-morocco-red-sea",
 "gen-phosphate-rock-red-sea-wc-india",
 "gen-phosphate-rock-wcsa-us-gulf",
 "gen-phosphate-rock-med-wc-india",
@@ -791,6 +791,7 @@
 "gen-steel-nw-europe-nw-europe",
 "gen-steel-nw-europe-med",
 "gen-sugar-sea-sea",
+"gen-sulphur-meg-morocco",
 "gen-sulphur-meg-n-china",
 "gen-sulphur-meg-sea",
 "gen-sulphur-japan-korea-n-china",
@@ -798,7 +799,6 @@
 "gen-sulphur-canada-west-n-china",
 "gen-sulphur-meg-ecsa",
 "gen-sulphur-us-gulf-ecsa",
-"gen-sulphur-meg-morocco",
 "gen-sunflower-meal-black-sea-med",
 "gen-sunflower-seed-black-sea-nw-europe",
 "gen-superphosphates-morocco-ecsa",
@@ -1014,7 +1014,8 @@
 "chromium",
 "pig-iron",
 "met-coal",
-"rice"
+"rice",
+"bauxite"
 ],
 "cargoLabels": {
 "met-coal": "Coke"
@@ -1868,7 +1869,7 @@
 "routes": [
 "indo-malay-india-palm-oil",
 "gen-phosphoric-acid-morocco-wc-india",
-"gen-uan-baltic-us-gulf"
+"gen-uan-baltic-us-atlantic"
 ],
 "notes": "The Atlas puts the class second on vegetable-oil lanes (palm oil, soybean oil, and the sunflower and rapeseed oils of M-023), after the MR: the Baltic's 40,000 t vegetable-oil basis is larger than the largest chemical tanker on the Wikipedia scale (35,000 dwt) and the size of an MR cargo, which is why the MR comes first. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). It is also first on the lanes of UAN solution (the Urea & nitrogen page) and of phosphoric acid (the Phosphate page), the Handy tanker second: liquids that are not dry bulk. This is an Atlas assumption: no page was read for the class of these lanes.",
 "s": "wikipedia-vessel-classes",
@@ -2163,8 +2164,8 @@
 },
 "fleetType": null,
 "routes": [
-"gen-ammonia-meg-wc-india",
 "gen-ammonia-meg-morocco",
+"gen-ammonia-meg-wc-india",
 "gen-lpg-nw-europe-nw-europe"
 ],
 "notes": "Band as a ship manager states it for its mid-size, fully refrigerated LPG ships (25,000 to 50,000 cbm); other published scales cut the gas-carrier classes differently. The typical size is the middle of the band, an Atlas convention: no typical size was read. The Atlas puts the class first on LPG lanes shorter than 1,000 nm, and on lanes under 3,000 nm that load less than one VLGC parcel a week (44 kt x 52); the two distances are Atlas assumptions. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). The Atlas also puts it first on ammonia lanes (the Urea & nitrogen page), the VLGC second: ammonia is a refrigerated liquid carried in gas carriers like LPG. This is an Atlas assumption: no page was read for the class of ammonia lanes.",

@@ -2065,6 +2065,9 @@
     ],
     "c": "USA",
     "locode": "USLAX",
+    "engine": [
+     "USLGB"
+    ],
     "portwatch": "port664",
     "status": "not-stated",
     "note": "The PortWatch database counts the neighbouring ports of Los Angeles and Long Beach as one port. Position and UN/LOCODE from the IMF PortWatch ports database.",
@@ -4001,7 +4004,8 @@
     "k": [
      "urea",
      "refined-products",
-     "lpg"
+     "lpg",
+     "sulphur"
     ],
     "c": "ARE",
     "locode": "AERUW",
@@ -6637,9 +6641,9 @@
     "name": "Jebel Ali",
     "type": "port",
     "k": [
-     "sulphur",
      "steel",
-     "sugar"
+     "sugar",
+     "bauxite"
     ],
     "c": "ARE",
     "locode": "AEJEA",
@@ -7783,8 +7787,9 @@
     "name": "Tampa",
     "type": "port",
     "k": [
-     "phosphate",
-     "potash"
+     "npk",
+     "potash",
+     "phosphate"
     ],
     "c": "USA",
     "locode": "USTPA",
@@ -8745,6 +8750,33 @@
     "coordinates": [
      27.4823,
      42.4695
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "marcus-hook",
+    "name": "Marcus Hook",
+    "type": "port",
+    "k": [
+     "crude-oil",
+     "lpg"
+    ],
+    "c": "USA",
+    "locode": "USMAH",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/8a6d1bd305bd42498721d7b62ace13df",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.4113,
+     39.8167
     ]
    }
   }

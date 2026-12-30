@@ -6,8 +6,10 @@ Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_*.py"
 import json
 import os
 import re
+import signal
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 for sub in ("freight", "trade", "annual"):
@@ -100,6 +102,19 @@ class AnnualJob(unittest.TestCase):
         step = int(re.search(r"timeout-minutes: (\d+)\n\s+run: exec python pipeline/annual/update_annual.py", wf).group(1))
         self.assertLessEqual(sum(UA.STEP_MIN.values()), step - 20)  # room left for the downloads
         self.assertIn("pipeline/commodities/QA.md", re.search(r'paths: "([^"]+)"', wf).group(1).split())
+
+    def test_the_two_steps_that_put_their_files_back_hear_the_stop(self):
+        # a runner stops a step by a signal to its shell, which does not pass it on: with exec the program takes the place of the shell
+        with open(os.path.join(ROOT, ".github", "workflows", "update-annual.yml"), encoding="utf-8") as f:
+            runs = re.findall(r"^\s+run: (.*(?:update_annual|update_monthly_trade)\.py.*)$", f.read(), re.M)
+        self.assertEqual([r for r in runs if "--put-back-downloads" not in r],
+                         ["exec python pipeline/annual/update_annual.py --baci-check-only", "exec python pipeline/trade/update_monthly_trade.py"])
+        # what the signal finds there: a handler for both signals in each program (the put-back itself: test_monthly_step_stops.py, test_update_jobs.py)
+        import update_annual as UA
+        import update_monthly_trade as UM
+        self.assertEqual(set(UA.STOPS), {signal.SIGTERM, signal.SIGINT})
+        with mock.patch.object(UM, "signalled", False), self.assertRaises(KeyboardInterrupt):
+            UM.stop_on_signal(signal.SIGTERM, None)
 
 
 if __name__ == "__main__":

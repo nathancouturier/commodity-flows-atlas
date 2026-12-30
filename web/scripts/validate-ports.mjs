@@ -8,7 +8,9 @@
  *    `g` is a group that uses it, and its `lane` is a pair with a lane page that uses it (a port the pairs files no longer
  *    name, or a wrong count, would stay searchable until the next build);
  *  - every port that a main lane page names, in its `load` or `discharge` list or in one of its options, is in the index;
- *    a port that only lane pages name has `n` = the main lanes that name it, `g` their groups and `lane` one of them.
+ *    a port that only lane pages name has `n` = the main lanes that name it, `g` their groups and `lane` one of them;
+ *  - `assets` has an entry for each port page that is several ports of the index (their `asset`), and for no other: groups with a lane file and lanes that exist,
+ *    the first one the first lane of one of these ports.
  * Called by validate-data.mjs; `node validate-ports.mjs [data folder]` runs it alone.
  */
 import fs from 'node:fs';
@@ -47,6 +49,21 @@ export function validatePorts(root, errors) {
     if (p.lane != null) {
       const g = String(p.lane).split(':')[0];
       if (!lanesOf(g)?.has(p.lane)) bad(`${at}: lane "${p.lane}" is not in freight/lanes/${g}.json`);
+    }
+  }
+  // the port pages that are several ports of the index
+  const together = new Map();
+  for (const p of doc.ports) if (p.asset) together.set(p.asset, [...(together.get(p.asset) ?? []), p]);
+  const assets = doc.assets ?? {};
+  for (const key of Object.keys(assets)) if (!(together.get(key)?.length > 1)) bad(`assets "${key}" is not the port page of several ports of the index`);
+  for (const [key, rows] of together) {
+    if (rows.length < 2) continue;
+    const a = assets[key];
+    if (!Array.isArray(a?.g) || !a.g.length || !Array.isArray(a?.lanes)) bad(`assets "${key}": the port page of ${rows.map((p) => p.id).join(', ')} has no groups (g) or no lanes`);
+    else {
+      if (rows.some((p) => p.lanes?.length) && !rows.some((p) => p.lanes?.[0] === a.lanes[0])) bad(`assets "${key}": its first lane is the first lane of none of ${rows.map((p) => p.id).join(', ')}`);
+      for (const l of a.lanes) if (!lanesOf(l.split(':')[0])?.has(l)) bad(`assets "${key}": lane "${l}" does not exist`);
+      for (const g of a.g) if (!lanesOf(g)) bad(`assets "${key}": group "${g}" has no lane file`);
     }
   }
   // the ports the main lanes name (their lists and their options): port -> ids of the lanes, and the groups

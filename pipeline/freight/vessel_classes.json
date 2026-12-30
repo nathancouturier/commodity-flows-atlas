@@ -819,7 +819,8 @@
    "chromium",
    "pig-iron",
    "met-coal",
-   "rice"
+   "rice",
+   "bauxite"
   ],
   "cargoLabels": {
    "met-coal": "Coke"

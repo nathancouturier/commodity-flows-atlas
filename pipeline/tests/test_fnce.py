@@ -56,7 +56,7 @@ class E1RiverLegTable(unittest.TestCase):
                 self.assertIn(tuple(leg["mouth"]), net.adj, "the mouth is a node of the sea network")
                 self.assertGreater(leg["km"], 0)
                 self.assertTrue(leg["url"].startswith("https://"))
-                self.assertEqual(leg["s"], "wikipedia")
+                self.assertIn(leg["s"], ("wikipedia", "public-agencies"))
                 figures = [int(x) for x in re.findall(r"(\d+) km", leg["sentence"])]
                 x, y = at(code)
                 straight = P._km(x, y, *leg["mouth"])
@@ -95,9 +95,14 @@ class E1RiverLegTable(unittest.TestCase):
         far = sorted(c for c in codes if P._known(c) and c not in P.MANUAL and P.sea_km(c) > 50)
         self.assertTrue(set(far) <= set(RL.RIVER_LEGS), far)
         for c, leg in RL.RIVER_LEGS.items():
-            if "near" in leg:  # Convent and Gramercy: the nearest node is not on the river, the leg starts the route on it
+            if "near" in leg:
                 self.assertLessEqual(P.sea_km(c), 50, c)
-                self.assertNotEqual(tuple(leg["mouth"]), min(RT.graph().nodes, key=lambda n: P._km(*at(c), n[0], n[1])), c)
+                nearest = min(RT.graph().nodes, key=lambda n: P._km(*at(c), n[0], n[1]))
+                if tuple(leg["mouth"]) == nearest:  # Stockton: the coast of the map is near the port, the network is not
+                    self.assertGreater(P._km(*at(c), *nearest), 50, c)
+                    self.assertIn("down the river", leg["near"], c)
+                else:  # Convent and Gramercy: the nearest node is not on the river, the leg starts the route on it
+                    self.assertIn("another water", leg["near"], c)
             else:
                 self.assertGreater(P.sea_km(c), 50, c)
 
@@ -105,7 +110,8 @@ class E1RiverLegTable(unittest.TestCase):
         """Ho Chi Minh City and the like: reported, not changed (FNCE). A port that comes into a table in this band is a decision for the owner:
         add it here with its distance, or give it a leg."""
         codes = {r.code for rs in P.G.values() for r in rs} | {c for t in P.LEGACY_P.values() for c in t.values()} \
-            | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs}
+            | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs} \
+            | {code for code, _ in P.ARRIVAL_PORTS.values() if code not in RL.RIVER_LEGS}
         band = {c: round(P.sea_km(c)) for c in codes if P._known(c) and c not in P.MANUAL and 20 <= P.sea_km(c) <= 50}
         manual = {c: round(P.sea_km(c)) for c in codes if c in P.MANUAL and P.sea_km(c) >= 20 and c not in RL.RIVER_LEGS}
         # Calcutta (transit port of Nepal and Bhutan), Ho Chi Minh City, Campana, Kashima, Yangon, and Das Island (an island: the terminal is the island);
@@ -115,6 +121,17 @@ class E1RiverLegTable(unittest.TestCase):
         # typed by hand, no leg: islands, an anchorage and offshore fields, where the terminal is in open water (the network has no node nearer), and Mo i Rana
         offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24}
         self.assertEqual(manual, {**offshore, "QAHAL": 36, "PHHMH": 27, "PHSMR": 22, "NOMQN": 46})
+
+    def test_narvik_leaves_by_its_fjord_and_not_round_the_lofoten_islands(self):
+        """The nearest node of the network is on the straits north of Harstad: the ore of Kiruna went up to 70 degrees north before it turned south."""
+        leg = RL.RIVER_LEGS["NONVK"]
+        self.assertEqual((RL.nm_of(leg), leg["measure"], leg["by"]), (110, "straight", "water"))
+        r = RT.route(at("NONVK"), at("NLRTM"))
+        self.assertEqual(r.nm, RT.route(leg["mouth"], at("NLRTM")).nm + 110)
+        self.assertLess(max(y for _, y in r.coords), 68.5)
+        self.assertTrue(1130 <= r.nm <= 1190, r.nm)  # by the straits of Harstad: 1,294
+        self.assertEqual(RL.note(leg, "Narvik"), "Narvik is up the Ofotfjord and the Vestfjord from the sea off Bodo: the distance includes 110 nm, the straight line drawn "
+                                                 "between the two (204 km, an Atlas measure: no page read gives the length by water).")
 
     def test_bremen_has_a_leg_of_the_weser_and_the_distance_of_its_options_includes_it(self):
         """FNCH H2 (GV7B.1), corrected after review GV9A.1: Bremen is 55 km from the network. No page read gives the length of the Weser between

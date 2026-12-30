@@ -335,7 +335,7 @@ def split_note(share, k, year, total, pair):
         several = len(eu_sea.TYPES[k.key[2]][1]) > 1
         port = eu_sea.THROUGH.get((k.key[0], k.key[2]))
         return (f"Eurostat's port statistics count {_tonnes(s.sea_t)} of {k.what} by sea between the two countries in {year}"
-                + (f" ({port[2]} included)" if port else "")
+                + (f" ({port.words} included)" if port else "")
                 + f", {share:.0%} of the {_tonnes(s.trade_t)} in customs data" + (", and the share is given to each cargo of the type" if several else "")
                 + "; the rest went overland, or by sea through a port of a third country")
     return (f"In {year}, {share:.0%} of the pair's {total} in all modes went by sea: {k.what}. {other_years(*pair, year)}")

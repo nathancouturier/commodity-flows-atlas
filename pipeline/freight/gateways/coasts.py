@@ -327,7 +327,7 @@ UNSOURCED = {
     "USA": "zinc, copper and lead concentrate exports: the zinc of Red Dog leaves from the DeLong Mountain Port on the Chukchi Sea (Wikipedia, Red Dog mine, read) but the page gives no coordinates of the port; no page was read for the copper and lead concentrate",
     "CAN": "potash by port: Canpotex ships the majority through Neptune Terminals, North Vancouver, and since 1997 also through Portland, Oregon (Wikipedia, Canpotex, read); Saint John's Barrack Point Potash Terminal (Wikipedia, Port of Saint John) is the one Atlantic terminal that a page names, and it was not added because the Pacific side would then lose its potash row",
     "MEX": "zinc and iron ore exports by the Gulf coast: the pages read name Manzanillo and Lazaro Cardenas, both on the Pacific (port yearbooks of the Secretaria de Marina)",
-    "COL": "steel, coffee, soybean meal and fertiliser by the Caribbean coast: the pages read name Buenaventura, on the Pacific, for these cargoes",
+    "COL": "steel, coffee, sugar, soybean meal and fertiliser by the Caribbean coast: the pages read name Buenaventura, on the Pacific, for these cargoes",
     "ZWE": "spodumene: the Reuters report cited by the lithium page (Kitco, 3 February 2026) says most of the concentrate is exported to China and names no port or corridor; no page read documents the corridor, so the transit row of Zimbabwe (Beira, a general row in gateways/energy.py) answers",
 }
 

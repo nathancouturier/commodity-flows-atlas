@@ -82,8 +82,8 @@
   "sure_review": 5,
   "doubtful": 42,
   "none": 21,
-  "pending": 23,
-  "ports": 291
+  "pending": 24,
+  "ports": 292
  },
  "review": {
   "aqaba": {
@@ -614,6 +614,7 @@
   "la-pampilla",
   "lumut",
   "madre-de-deus",
+  "marcus-hook",
   "mohammedia",
   "oita",
   "quintero",

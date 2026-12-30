@@ -95,9 +95,10 @@ def vessel_type(g):
 # share of the origin's exports in the reference year are named in the notes.
 UNRECORDED_BUYER_SHARE = 0.10
 EST_MIN_SHARE, EST_MIN_MT = 0.02, 1.0
-DEFINITION = ("every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel "
-              "passage of similar length, pairs split between coasts, mixed sea-and-land pairs and trades that customs "
-              "data do not record are not in it")
+# said in the note of every estimate, so in few words: that a pair of the United States counts by the share of each coast is in the definition that the page gives once
+# (ESTIMATE_DEFINITION of web/src/lib/freight.ts) and in METHODOLOGY.md
+DEFINITION = ("every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a "
+              "port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it")
 # K9: "at least" tonnage by vessel type against PortWatch's best full year since PW_FIRST_YEAR; a report, never a
 # failure. The Danish Straits counter is the Oresund only, so no comparison is valid there.
 PW_FIRST_YEAR, K9_MAX = 2019, 1.10
@@ -184,22 +185,30 @@ def label_of(g):
 
 def load_pairs(path=None):
     """Pairs files of build_lanes.py, decoded: {group: {k, y, seaborne (Mt), ports (the file's port table), rows: [{o, d,
-    t (Mt), m, load, dis, nm, cls, via (set), alt (set), f}]}}."""
+    t (Mt), m, load, dis, nm, cls, via (set), alt (set), f}]}}. A pair of the United States whose coasts do not cross the same passages has `parts` too: (share, via, alt) of each
+    part of its tonnage (by_coast())."""
     out = {}
     for f in sorted(glob.glob(os.path.join(path or os.path.join(OUT, "pairs"), "*.json"))):
         with open(f, encoding="utf-8") as fh:
             p = json.load(fh)
-        gates, classes, rows = p["gates"], p["classes"], []
+        gates, classes, rows, coasts = p["gates"], p["classes"], [], p.get("coasts", {})
+        of = lambda mask: {g for i, g in enumerate(gates) if mask >> i & 1}  # noqa: E731
         for r in p["rows"]:
             x = dict(zip(p["cols"], r))
             x["t"] = x["kt"] / 1e3
-            x["via"] = {g for i, g in enumerate(gates) if x["via"] >> i & 1}
-            x["alt"] = {g for i, g in enumerate(gates) if x["alt"] >> i & 1} - x["via"]
+            x["via"], x["alt"] = of(x["via"]), of(x["alt"]) - of(x["via"])
             x["cls"] = classes[x["cls"]] if x["cls"] >= 0 else None
+            if f"{x['o']}-{x['d']}" in coasts:
+                x["parts"] = [(share, of(via), of(alt) - of(via)) for share, via, alt in coasts[f"{x['o']}-{x['d']}"]]
             rows.append(x)
         out[p["group"]] = {"k": p["k"], "y": p["y"], "seaborne": p["seaborne"] / 1e3, "rows": rows, "ports": p["ports"],
                            "rest": {(o, d) for o, d, *_ in p.get("rest", [])}}
     return out
+
+
+def by_coast(rows):
+    """The rows of a pairs file as the passages count them: a row with `parts` becomes one row for each, with its share of the tonnage and its own passages."""
+    return [y for r in rows for y in ([{**r, "t": r["t"] * share, "via": via, "alt": alt} for share, via, alt in r["parts"]] if "parts" in r else [r])]
 
 
 def frame():
@@ -342,7 +351,7 @@ def passage_type_note(typ, kind, low, ref, best, best_y, year, reason, regime, c
 
 def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
     """`estimates` of every chokepoint and the K9 records of the passages with a PortWatch counter."""
-    k9 = []
+    k9, rows_of = [], {g: by_coast(p["rows"]) for g, p in pairs.items()}
     for c in chk:
         cid, est = c["id"], []
         if cid not in RT.GATES:
@@ -355,7 +364,7 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
         per_group = {}
         for g, p in pairs.items():
             typ = vessel_type(g)
-            seaborne_rows = [r for r in p["rows"] if r["m"] in (0, 1)]
+            seaborne_rows = [r for r in rows_of[g] if r["m"] in (0, 1)]
             low = sum(r["t"] for r in seaborne_rows if cid in r["via"])
             alt_by = defaultdict(float)
             for r in seaborne_rows:
@@ -449,9 +458,9 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
             unr = sum(r["t"] for r in seaborne_rows if r["load"] == -1)
             if unr >= 0.05:
                 n.append(f"{tn(unr)} of seaborne {label} could not be routed (no gateway, no sourced transit port, or one port at both ends)")
-            mixed = sum(r["t"] for r in p["rows"] if r["m"] == 2 and cid in r["via"] | r["alt"])
+            mixed = sum(r["t"] for r in rows_of[g] if r["m"] == 2 and cid in r["via"] | r["alt"])
             if mixed >= 0.05:
-                n.append(f"{tn(mixed)} of {label} that moves both by sea and overland (split not known) would cross it by sea and is not counted")
+                n.append(f"{tn(mixed)} of {label} that moves both by sea and overland (split not known) may cross it by sea and is not counted")
             names = [K._name(o) for o in unrec.get((g, cid), [])]
             if names:
                 n.append(f"Exports that customs data do not record for {latest}, or record only in part, are missing: {', '.join(names)} "
@@ -518,7 +527,8 @@ def sensitivity(df, pairs, latest):
     try:
         for g, p in pairs.items():
             for r in p["rows"]:
-                if r["m"] not in (0, 1) or r["load"] == -1 or not set(SENSITIVITY_GATES) & (r["via"] | r["alt"]):
+                crossed = {c for _, via, alt in r.get("parts", [(1, r["via"], r["alt"])]) for c in via | alt}
+                if r["m"] not in (0, 1) or r["load"] == -1 or not set(SENSITIVITY_GATES) & crossed:
                     continue
                 t, kind = tonnes.get((g, r["o"], r["d"]), (None, None))
                 try:
@@ -529,17 +539,12 @@ def sensitivity(df, pairs, latest):
                     skipped += r["t"]
                     continue
                 for pct, nm in SENSITIVITY:
-                    sums = []
-                    for s in rec["plans"]:
-                        v, va = RT.classify(s["route"], s["par"], rec["classes"], pct, nm)
-                        sums.append({"via": v, "viaAlt": va})
-                    via, lists = BL.combine(sums)
-                    alt = {x for lst in lists for x in lst}
-                    for c in SENSITIVITY_GATES:
-                        if c in via:
-                            acc[(pct, nm)][c][0] += r["t"]
-                        if c in via or c in alt:
-                            acc[(pct, nm)][c][1] += r["t"]
+                    for share, via, alt in BL.passages(rec["parts"], lambda s, classes: BL.reread(s, classes, pct, nm)):
+                        for c in SENSITIVITY_GATES:
+                            if c in via:
+                                acc[(pct, nm)][c][0] += r["t"] * share
+                            if c in via or c in alt:
+                                acc[(pct, nm)][c][1] += r["t"] * share
     finally:
         RT.plan = real
     out = []
@@ -796,7 +801,7 @@ def index_membership(defs):
             x["members"] = [{"r": y["r"], **({"w": y["w"]} if "w" in y else {}), "in": y["r"] in have} for y in ms]
             if weight(m) is not None:
                 x["covered"] = round(sum(weight(y) for y in ms if y["r"] in have), 2)
-            x.update({k: ix[k] for k in ("since", "note", "url", "doc") if ix.get(k)})
+            x.update({k: ix[k] for k in ("since", "note", "noteSrc", "url", "doc") if ix.get(k)})
             out[m["r"]].append(x)
     return out
 
@@ -965,7 +970,7 @@ def main():
             # a generated route is planned as its largest pair is (classes of vessel_rules, same ports): the Route finder and the
             # route page give the same ports, distance and passages for that pair
             g, o, d, _ = r["_pair"]
-            classes, s = BL._classes_and_plan(g, o, d, latest_t[(g, o, d)], pa["at"], pb["at"], geometry=True)
+            classes, s = BL._classes_and_plan(g, o, d, latest_t[(g, o, d)], (pa["id"], pb["id"]), geometry=True)
             if s and (classes[0] != r["vclass"] or round(s["nm"]) != round(r["_nm"])):
                 print("generated route differs from its pair", r["id"], classes, s["nm"], r["vclass"], r["_nm"])
             if s:

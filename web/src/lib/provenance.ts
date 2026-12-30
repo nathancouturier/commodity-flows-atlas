@@ -118,10 +118,14 @@ export function portsReadLine(
   return `Port pages read in ${words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0]}`;
 }
 
-/** What "Port not known" at one end of a lane or pair, or at both, means for its line and its distance: one sentence for the page, or null. */
-export function unknownPortNote(load: boolean, discharge: boolean): string | null {
+/**
+ * What "Port not known" at one end of a lane or pair, or at both, means for its line and its distance: one sentence for the page, or null. `part`: another port of the
+ * same end is known (the Pacific coast of a country whose Caribbean port no page names), and the sentence is about a part of the trade.
+ */
+export function unknownPortNote(load: boolean, discharge: boolean, part = false): string | null {
   if (!load && !discharge) return null;
-  const what = load && discharge ? 'names the ports of this trade: its line starts and ends' : `names the ${load ? 'loading' : 'discharge'} port of this trade: its line ${load ? 'starts' : 'ends'}`;
+  const trade = part ? 'a part of this trade' : 'this trade';
+  const what = load && discharge ? `names the ports of ${trade}: its line starts and ends` : `names the ${load ? 'loading' : 'discharge'} port of ${trade}: its line ${load ? 'starts' : 'ends'}`;
   return `No page that the atlas has read ${what} at a point on the coast, and the distance is approximate.`;
 }
 

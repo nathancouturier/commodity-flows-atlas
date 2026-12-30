@@ -273,11 +273,14 @@ class A2Added(unittest.TestCase):
         self.assertEqual(hist["world"][-1], 158.49)
 
     def test_the_country_profiles_do_not_take_the_origins_of_chinas_imports_for_exporters(self):
-        prof = load("countries", "profiles.json") if os.path.exists(os.path.join(DATA, "countries", "profiles.json")) else None
-        if prof is None:
-            self.skipTest("no profiles file")
-        mm = prof.get("MMR") or {}
-        self.assertFalse([e for e in (mm.get("imports") or []) if e.get("k") == "tin" and e.get("s") == "comtrade"])
+        # one file per country (build_profiles.py); Myanmar is the first origin of the table, and its page must not turn China's declaration into a figure of its own
+        origins = {e["key"]: e["table"] for e in load("commodities", "tin.json")["extra"]}["tin-china-declared"]
+        self.assertEqual((origins["s"], origins["rows"][0]["c"]), ("comtrade", "MMR"))
+        mm = load("countries", "profiles", "MMR.json")
+        tin = {side: [e for e in mm[side] if e["k"] == "tin"] for side in ("production", "exports", "imports")}
+        self.assertEqual([e["s"] for e in tin["production"]], ["usgs-mcs"])
+        self.assertTrue(tin["exports"])
+        self.assertFalse([e for rows in tin.values() for e in rows if e["s"] == "comtrade"])
 
 
 class A3Steel(unittest.TestCase):

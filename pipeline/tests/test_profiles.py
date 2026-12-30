@@ -248,9 +248,14 @@ class Freight(unittest.TestCase):
         self.assertEqual(via["hormuz"]["high"], via["hormuz"]["low"])
 
     def test_no_country_up_to_above_the_cap_of_its_passage_page(self):
-        """GC1.2: every country "up to" for a passage and a group is within what the passage page prints for that group."""
-        pages = {(c["id"], e["p"]): e["mt"] for c in load("freight/chokepoints.json") for e in c.get("estimates") or []}
-        n = 0
+        """GC1.2: every country "up to" for a passage and a group is within what the passage page prints for that group. It is left out only where that page caps its own: a group too
+        small at the passage to have a figure there (under 1 Mt and 2% of its seaborne trade) is not capped."""
+        pages = {(c["id"], e["p"]): e for c in load("freight/chokepoints.json") for e in c.get("estimates") or []}
+        flows = {}
+        for gate, rows in load("freight/chokepoint-lanes.json")["chokepoints"].items():
+            for r in rows:
+                flows[(gate, r[0])] = flows.get((gate, r[0]), 0.0) + r[3]
+        n = small = capped = 0
         for f in glob.glob(os.path.join(DATA, "countries", "profiles", "*.json")):
             with open(f, encoding="utf-8") as fh:
                 p = json.load(fh)
@@ -258,25 +263,69 @@ class Freight(unittest.TestCase):
                 for x in (p.get("freight") or {}).get(side, []):
                     for v in x.get("via", []):
                         self.assertFalse(v.get("capped") and v["high"] != v["low"], (p["c"], x["g"], v))
+                        page = pages.get((v["id"], x["g"]))
+                        if v.get("capped"):
+                            capped += 1
+                            self.assertRegex((page or {}).get("hi", {}).get("n", ""), "(?i)capped", (p["c"], side, x["g"], v["id"], "no up to, and the passage page caps nothing"))
                         if v["high"] > v["low"]:
                             n += 1
-                            mt = pages.get((v["id"], x["g"]))
-                            self.assertIsNotNone(mt, (p["c"], x["g"], v["id"], "an up to where the passage page prints none"))
                             up = v["high"] * x["seaKt"] / 1000
-                            self.assertLessEqual(up, mt[1] + 0.06 + 0.001 * mt[1], (p["c"], side, x["g"], v["id"], up, mt))
+                            most = page["mt"][1] if page else flows[(v["id"], x["g"])]
+                            small += page is None
+                            self.assertTrue(page or most < 1.01, (p["c"], side, x["g"], v["id"], most, "the passage page has no figure for this group"))
+                            self.assertLessEqual(up, most + 0.06 + 0.001 * most, (p["c"], side, x["g"], v["id"], up, most))
                         # the engine's floor on the printed figure: 2% of the seaborne tonnes or 1 Mt
                         self.assertTrue(v["high"] >= P.PASSAGE_MIN_SHARE or v["high"] * x["seaKt"] >= P.PASSAGE_MIN_KT * 0.999, (p["c"], x["g"], v))
         self.assertGreater(n, 1000)
+        self.assertTrue(small > 20 and capped > 20, (small, capped))
         # the review's cases: USA crude imports through Panama, Australia's LNG through Makassar
         for iso, side, g, gate in (("AUS", "exports", "lng", "makassar"), ("CHN", "imports", "crude-oil", "taiwan-strait")):
             x = next(x for x in prof(iso)["freight"][side] if x["g"] == g)
             v = next((v for v in x["via"] if v["id"] == gate), None)
             self.assertTrue(v is None or v["high"] == v["low"], (iso, gate, v))
-        # the Panama tankers were at 97% of PortWatch's volume in 2024 (package FNCB: no cap there) and are at 84% since the ports were read again in December
-        # 2026: the page caps its crude oil "up to", so the country prints none (no crude oil of the United States has to cross the canal, so no row either)
+        # the crude oil that the United States buys through Panama: each coast counts by its share, and what crosses Panama by pipeline between two ships (Guyana, a part
+        # of Colombia) may cross the canal. The page of the passage caps nothing there any more, so the country prints its "up to"
         x = next(x for x in prof("USA")["freight"]["imports"] if x["g"] == "crude-oil")
-        v = next((v for v in x["via"] if v["id"] == "panama"), None)
-        self.assertTrue(v is None or v["high"] == v["low"], v)
+        v = next(v for v in x["via"] if v["id"] == "panama")
+        self.assertTrue(0 < v["low"] < 0.02 < v["high"] < 0.1, v)
+
+    def test_all_the_cargoes_of_a_country_together_are_what_the_passage_pages_count(self):
+        """The two figures of a passage for all the groups of a country are those of its line among the exporters or the importers on the page of that passage: neither is capped."""
+        sums = {}
+        for gate, rows in load("freight/chokepoint-lanes.json")["chokepoints"].items():
+            for r in rows:
+                for side, iso in (("exports", r[1]), ("imports", r[2])):
+                    s = sums.setdefault((iso, side, gate), [0.0, 0.0, 0])
+                    s[0] += r[3] if r[4] else 0.0
+                    s[1] += r[3]
+                    s[2] += 1
+        n = 0
+        for f in glob.glob(os.path.join(DATA, "countries", "profiles", "*.json")):
+            with open(f, encoding="utf-8") as fh:
+                p = json.load(fh)
+            for side in ("exports", "imports"):
+                tot = (p.get("freight") or {}).get(side + "Total") or {}
+                for v in tot.get("via", []):
+                    low, high, rows = sums.get((p["c"], side, v["id"]), (0.0, 0.0, 0))
+                    mt = tot["seaKt"] / 1000
+                    off = 0.001 + 0.0006 * rows + 0.00006 * mt  # the table of a passage has tonnages to a thousand tonnes and no smaller pair, the profile shares to four decimals
+                    self.assertNotIn("capped", v, (p["c"], side, v))
+                    self.assertAlmostEqual(v["low"] * mt, low, delta=off, msg=(p["c"], side, v))
+                    self.assertAlmostEqual(v["high"] * mt, high, delta=off, msg=(p["c"], side, v))
+                    n += 1
+        self.assertGreater(n, 1000)
+
+    def test_a_port_that_the_customs_records_of_the_united_states_give_is_no_general_port(self):
+        """The pig iron and the palm oil of the United States land where the customs records of nearly all of them say, not by a general rule."""
+        imports = {x["g"]: x for x in prof("USA")["freight"]["imports"]}
+        split = load("freight/port-split/usa-discharge.json")
+        for g in ("pig-iron", "palm-oil"):
+            first, district = imports[g]["ports"][0], split["groups"][g]["all"][0][0]
+            # a customs port of the largest district of all the sellers: that of New Orleans in the files of 2024
+            self.assertIn(first["name"], {name.rsplit(", ", 1)[0] for code, name in split["ports"].items() if code[:2] == district}, g)
+            self.assertEqual(first["basis"], P.BASIS_PAGE, g)
+        # another country keeps the weakest word of the pairs that use the port
+        self.assertTrue(any(p.get("basis") == "general port of the country" for x in prof("BRA")["freight"]["imports"] for p in x.get("ports", [])))
 
     def test_kazakhstan_crude_leaves_through_a_foreign_port(self):
         fr = next(x for x in prof("KAZ")["freight"]["exports"] if x["g"] == "crude-oil")

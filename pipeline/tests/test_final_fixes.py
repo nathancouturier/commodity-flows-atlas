@@ -254,6 +254,8 @@ class ChokepointNotes(unittest.TestCase):
         # MOVED_ESTIMATES, names those that left): 969
         # block 8: between two mainland countries of the European Union only the tonnes that port statistics count sail, and a trade that no port statistic
         # splits has no ship: 961
+        # the lanes into the United States end where the customs record of the imports says, and a pair of the United States counts by the share of each coast: rice at
+        # Panama goes under the floor and cotton comes back over it: 961
         self.assertEqual((n, passages), (961, 20))
         # These four were under the floor on the released site because the PortWatch cap had emptied their "up to" figure (Suez and Bab el-Mandeb
         # dry bulk and tankers, Torres Strait tankers: the atlas's "at least" tonnage is above PortWatch's volume there). Since package FNCB the cap by

@@ -175,3 +175,55 @@
 .legend-gap {
   color: var(--ink-1);
 }
+
+/* a trade of the United States whose coasts do not cross the same passages: the share of it that crosses each, under the route drawn */
+.le-coasts {
+  margin-top: 12px;
+}
+.le-coasts .le-note {
+  margin-top: 6px;
+}
+.le-shares {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.le-shares th,
+.le-shares td {
+  padding: 5px 2px;
+  border-top: 1px solid var(--hairline);
+  font-weight: 400;
+  color: var(--ink-1);
+  text-align: right;
+  vertical-align: baseline;
+}
+.le-shares thead th {
+  border-top: 0;
+  padding-top: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.le-shares th:first-child {
+  text-align: left;
+  line-height: 1.35;
+}
+.le-shares th:not(:first-child),
+.le-shares td {
+  padding-left: 12px;
+  white-space: nowrap;
+}
+.le-shares td.num {
+  color: var(--ink-0);
+}
+/* a passage and the comma after it stay together; a name wider than its column breaks inside its button, on the left */
+.le-gate {
+  white-space: nowrap;
+}
+.le-gate .link-btn {
+  white-space: normal;
+  text-align: left;
+}
+.rf-card .le-shares thead th {
+  white-space: normal;
+}

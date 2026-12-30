@@ -17,7 +17,8 @@ Input   data/freight/pairs/<group>.json    every recorded pair with the typical 
 Output  data/freight/ports.json
 
 Nothing is recomputed: the file only lists, for each port of the pairs tables and of the lane pages, the customs groups
-it serves and the largest lane page that uses it, so that a search for a port can open that lane. The site would
+it serves and the largest lane page that uses it, so that a search for a port can open that lane. A port page that is
+several ports of the lanes (Los Angeles and Long Beach) has its lanes and its groups together in ``assets``. The site would
 otherwise have to download the 71 pairs files (more than 1 MB) to know the ports. Run it after build_lanes.py.
 """
 import glob
@@ -170,6 +171,22 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=None, infra_ports=INFRA_PORTS, rou
             if aka:
                 row["aka"] = aka
         rows.append(row)
+    # the port pages whose place is several rows: their lanes and their groups together, largest first
+    together = defaultdict(list)
+    for row in rows:
+        if "asset" in row:
+            together[row["asset"]].append(row["id"])
+    several = {}
+    for asset, ids in sorted(together.items()):
+        if len(ids) > 1:
+            by_lane, by_group = {}, defaultdict(float)
+            for pid in ids:
+                for lane, kt in lanes_of.get(pid, {}).items():
+                    by_lane[lane] = max(kt, by_lane.get(lane, 0))
+                for g, kt in tonnes[pid].items():
+                    by_group[g] += kt
+            several[asset] = {"g": sorted(by_group, key=lambda g: (-by_group[g], g))[:GROUPS_PER_PORT],
+                              "lanes": sorted(by_lane, key=lambda k: (-by_lane[k], k))[:LANES_PER_PORT]}
     doc = {
         "s": "atlas",
         "y": max(years) if len(years) == 1 else f"{min(years)}-{max(years)}",
@@ -179,8 +196,10 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=None, infra_ports=INFRA_PORTS, rou
              "(for a port only the lane pages name: the largest lane that names it), `lanes` = the largest lane pages that use it, "
              "`asset` = the port asset of the infrastructure layer that is this place (its `locode`): the search opens the asset; "
              "`aka` = the other names of that asset that the trade engine and the routes use (\"Pusan\" for Busan). "
+             "`assets` = for a port asset that is several of these ports, the `g` and the `lanes` of all of them together. "
              "Only the names and the links are used by the site; no figure is published here.",
         "ports": rows,
+        **({"assets": several} if several else {}),
     }
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, separators=(",", ":"), ensure_ascii=False)

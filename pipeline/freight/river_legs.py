@@ -81,6 +81,24 @@ RIVER_LEGS = {
                     "(The page gives the length of the inner fjord, not the way from Sunndalsora to the sea at Kristiansund: the leg is the straight line "
                     "between the port and the mouth, 65.0 km.)",
     },
+    # Narvik, at the head of the Ofotfjord, which opens on the Vestfjord (English Wikipedia, CC BY-SA 4.0, read 30 December 2026). The nearest node of the network, 54 km away,
+    # is on the straits north of Harstad ("near" says so): from it the router went round the Lofoten islands by the north, 1,294 nm to Rotterdam. Ore ships go down the two
+    # fjords. The mouth is the node of the network at the end of the Vestfjord. The page gives the length of the Ofotfjord only: the leg is the straight line.
+    "NONVK": {
+        "river": "Ofotfjord and the Vestfjord",
+        "mouth_name": "the sea off Bodo",
+        "mouth": [13.524866, 67.275137],
+        "km": 203.87,  # ports._km between the port's point and the mouth (a test recomputes it)
+        "measure": "straight",
+        "by": "water",
+        "near": "the nearest node of the network is on another water",
+        "s": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ofotfjord",
+        "page": "Ofotfjord, English Wikipedia",
+        "sentence": "Lødingen Municipality (and beyond that all of Lofoten) and the large Vestfjord are located west-south-west of the Ofotfjord. "
+                    "(The page gives the length of the Ofotfjord, not the way from Narvik by the Ofotfjord and the Vestfjord to the sea off Bodo: the leg is the straight line "
+                    "between the port and the mouth.)",
+    },
     # The next four rows (Wikipedia, CC BY-SA 4.0, pages read on 29 December 2026): the page places the port on its river and gives no length by river to the node of the
     # network at the mouth, so the leg is the straight line, as for Bremen. Bauxite leaves Brazil from Porto Trombetas and reaches Canada at Port-Alfred; iron ore and
     # direct-reduced iron leave Venezuela from the Orinoco.
@@ -159,6 +177,22 @@ RIVER_LEGS = {
         "page": "Gramercy, Louisiana, English Wikipedia",
         "sentence": "The town of Gramercy is bordered on the west by the town of Lutcher and on the south by the Mississippi River. (The page gives no length by river "
                     "to New Orleans: the leg is the straight line between the two.)",
+    },
+    # Stockton, on the San Joaquin: 36 km from the coast of the map, but the nearest node of the network is 66 km down the river, in Suisun Bay ("near" says so).
+    # Coast Pilot 7 (National Oceanic and Atmospheric Administration, edition of 27 December 2026, chapter 7, read 30 December 2026).
+    "USSCK": {
+        "river": "San Joaquin",
+        "mouth_name": "Suisun Bay",
+        "mouth": [-122.057419, 38.065392],
+        "km": 66.13,
+        "measure": "straight",
+        "near": "the nearest node of the network is 66 km down the river",
+        "s": "public-agencies",
+        "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp7/CPB7_C07_WEB.pdf",
+        "page": "Coast Pilot 7, chapter 7",
+        "sentence": "San Joaquin River rises in the Sierra Nevada, flows 275 miles in a west direction, and enters Suisun Bay through New York Slough. The winding river is "
+                    "navigable for deep-draft vessels to Stockton. (The page gives no length by river from Stockton to the node of the network in Suisun Bay: the leg is the "
+                    "straight line between the two.)",
     },
 }
 

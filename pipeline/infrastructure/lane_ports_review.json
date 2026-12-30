@@ -23,6 +23,10 @@
   "USHNV": {
    "asset": "hampton-roads",
    "why": "The engine names the harbour Hampton Roads; the asset of that name is coded by the engine with the code of Norfolk, so the engine's code is added to it as another code of the same place."
+  },
+  "USLGB": {
+   "asset": "los-angeles-long-beach",
+   "why": "The asset covers the neighbouring ports of Los Angeles and Long Beach, as its name and the name of its PortWatch row say; the engine codes the two apart."
   }
  },
  "groups": {

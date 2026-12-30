@@ -6,7 +6,8 @@
  * Visible when the layer is on or the Freight tab is active; when a route / lane /
  * chokepoint is selected, only the chokepoints it crosses (plus the selected one) are shown,
  * even when the layer itself is on (keeps the map uncluttered). A selected lane also shows, dimmed and
- * dashed, the passages it may cross (parallel straits, passages of one coast option only).
+ * dashed, the passages it may cross (parallel straits, passages of one coast option only) and, for a trade
+ * of the United States, those of its other coast.
  */
 import { effect, signal } from '@preact/signals';
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
@@ -20,6 +21,7 @@ import { canPlay, playOnce } from '../../lib/playOnce';
 import { hovered, laneVia, layers, routeVia, select, selection } from '../../lib/store';
 import { load, sourceLabel, sources } from '../../lib/data';
 import { SEEN_ON_AIS, chokepointDescription } from '../../lib/announce';
+import { drawnVoyage } from '../../lib/coasts';
 import { MAJOR_CHOKEPOINTS, chokepointList, laneGroup, loadLaneFile, loadRoutes } from '../../lib/freight';
 import { escapeHtml as esc, fmt } from '../../lib/format';
 import '../../styles/lane-engine.css';
@@ -270,7 +272,10 @@ registerLayerModule((m: MLMap) => {
         .then((f) => {
           if (my !== seq) return;
           const lane = f.lanes.find((l) => l.id === sel.id);
-          apply(new Set(lane?.via ?? []), null, new Set((lane?.viaAlt ?? []).flat()));
+          if (!lane) return apply(new Set(), null);
+          // lit: the passages of the line drawn; dimmed: those that it may cross, that another port of the lane crosses, or the part of the trade on the other coast
+          const { via, viaAlt } = drawnVoyage(lane);
+          apply(new Set(via), null, new Set([...viaAlt.flat(), ...(lane.viaAlt ?? []).flat(), ...(lane.coasts ?? []).flatMap((p) => [...p.via, ...p.alt])]));
         })
         .catch(() => undefined);
     } else {

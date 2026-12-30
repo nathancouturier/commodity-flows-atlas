@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import * as real from '../src/lib/portSplit.ts';
+import { unknownPortNote } from '../src/lib/provenance.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-load.json'), 'utf8'));
@@ -346,4 +347,147 @@ test('SplitLine of the country page prints the basis from basisPhrase() as visib
   assert.doesNotMatch(body, /unitLine\(/, 'the basis is not built in the component');
   assert.doesNotMatch(body, /['"`](?:share of the|in barrels|vessel shipping weight|tonnes)/i, 'the component types no basis itself');
   assert.match(src, /import \{[^}]*\bbasisPhrase\b[^}]*\} from '\.\.\/\.\.\/lib\/portSplit'/, 'the function is imported from portSplit.ts');
+});
+
+// ---------------------------------------------------------------- the imports: the districts where a lane into the United States lands
+
+const inbound = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-discharge.json'), 'utf8'));
+const sellers = Object.entries(inbound.groups).flatMap(([group, g]) => Object.entries(g.from).map(([c, rows]) => ({ group, c, rows, port: g.port[c] })));
+
+test('arrivalEntry: the rows of a seller of a group, none for a seller the file does not have, and the empty rows of a seller with no arrival by ship', () => {
+  assert.ok(sellers.length > 100, 'the real file has the sellers of the main lanes');
+  for (const { group, c, rows } of sellers) assert.deepEqual(real.arrivalEntry(inbound, group, c), { group, scope: 'destination', rows }, `${group} from ${c}`);
+  const [{ group }] = sellers;
+  for (const c of ['ZZZ', '', 'constructor']) assert.equal(real.arrivalEntry(inbound, group, c), null, `a seller the file does not have: ${c}`);
+  assert.equal(real.arrivalEntry(inbound, 'no-such-group', 'DEU'), null);
+  for (const none of [null, undefined]) assert.equal(real.arrivalEntry(none, group, 'DEU'), null);
+  assert.ok(sellers.some((x) => !x.rows.length), 'the real file has a seller with no arrival by ship, so that the empty case is read');
+});
+
+/** Checks on the real file that the module must pass: also run against a mutant. */
+function checkArrivalPorts(mod) {
+  let two = 0;
+  for (const { group, c, rows, port } of sellers) {
+    const total = rows.reduce((n, r) => n + r[1], 0);
+    const named = rows.filter((r) => r[0] !== '*');
+    const want = !rows.length ? [] : named[0][1] / total >= 0.5 ? named.slice(0, 1) : named.slice(0, 2);
+    const got = mod.arrivalPorts(inbound, mod.arrivalEntry(inbound, group, c), c);
+    assert.deepEqual(got, want.map(([k]) => ({ customs: inbound.ports[port[k][0]], share: port[k][1] })), `${group} from ${c}: the customs ports of the needed districts, the largest first`);
+    two += got.length === 2 ? 1 : 0;
+  }
+  assert.ok(two > 10, 'the real file has lanes with two districts, so that their order is read');
+}
+test('arrivalPorts: the customs port of the district with half of the tonnage, else those of the two largest, in the order of the rows', async () => {
+  checkArrivalPorts(real);
+  // the order of the keys of an object is not that of the rows: a district key that reads as a number comes first by its number
+  const m = await mutant('return entry.rows.filter(([k]) => ports[k]).map(([k]) =>', 'return Object.keys(ports).map((k) =>', 'order');
+  assert.throws(() => checkArrivalPorts(m), 'the ports in the order of the object would be caught');
+});
+
+test('coverage: the tonnage of the file over that of the lane, of the same year only', () => {
+  const half = { group: 'g', scope: 'destination', rows: [['a', 30], ['*', 20]] };
+  near(real.coverage(half, 2024, { kt: 100, y: 2024 }), 0.5, 'half');
+  near(real.coverage({ ...half, rows: [] }, 2024, { kt: 100, y: 2024 }), 0, 'nothing');
+  assert.equal(real.coverage(half, 2024, { kt: 100, y: 2025 }), null, 'the lane has a newer year: the two tonnages say nothing of each other');
+  assert.equal(real.coverage(half, 2024, { kt: 0, y: 2024 }), null, 'a lane with no tonnage');
+});
+
+test('the sentence of an arrival: one port, two ports, none; a record of less than half of the lane; the overland part', () => {
+  const at = { y: 2024, country: 'Testland', mixed: false, part: 1 };
+  const one = real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }], at);
+  const two = real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }, { port: 'Beta', customs: 'Beta, BB', share: 1 }], at);
+  assert.equal(one, 'The lane ends at Alpha, in the customs port of Alpha, AA (90% of the first district).');
+  // "more than half": two districts of 49.95% each are both printed as 50%
+  assert.equal(two, 'No district has more than half of the arrivals: the lane ends at Alpha, in the customs port of Alpha, AA (90% of the first district), and its other port is Beta, in the customs port of Beta, BB (100% of the second district).');
+  assert.ok(!real.arrivalLine([{ port: 'Ponce (Puerto Rico)', customs: 'Ponce, PR', share: 1 }], at).includes(') ('), 'a port whose name ends with a bracket is not followed by another');
+  const none = real.arrivalLine([], { ...at, part: 0 });
+  assert.equal(none, 'The United States recorded no arrival by ship of this cargo from Testland in 2024: only the seller declared the trade, and the lane ends at the port used for this cargo.');
+  const some = real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }], { ...at, part: 0.36 });
+  // not "the rest was declared by the seller": the lane adds what the two sides declared under different codes (coal of Colombia, sulphur of Saudi Arabia)
+  assert.equal(some, `${one} The United States recorded 36% of the lane's tonnage, which also counts what the seller declared.`);
+  assert.equal(real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }], { ...at, part: null }), one, 'nothing where the years differ');
+  assert.equal(real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }], { ...at, part: real.LOW_COVERAGE }), one, 'from half of the tonnage on, nothing is said');
+  assert.ok(real.arrivalLine([{ port: 'Alpha', customs: 'Alpha, AA', share: 0.9 }], { ...at, mixed: true }).endsWith('The weight is the sea part only; this trade also moves overland.'));
+  for (const t of [one, two, none, some]) for (const sentence of sentences(t)) assert.ok(!IMPERATIVES.includes(sentence.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '')), `a sentence starts with an imperative: ${sentence}`);
+});
+
+test('the title and the unit line of an arrival name the arrival, the seller and the year', () => {
+  assert.equal(real.title('customs district', 'discharge'), 'Customs districts of arrival');
+  assert.equal(real.title('customs district', 'load'), real.title('customs district'), 'the side of an export is the ordinary one');
+  const line = real.arrivalUnitLine({ basis: 'vessel shipping weight', y: 2000, group: 'steel', name: 'Steel', country: 'Testland' });
+  assert.equal(line, 'Share of the vessel shipping weight of United States steel imports from Testland, 2000. A district groups several customs ports, and a customs port several harbours.');
+});
+
+test('subject: the capitals of an abbreviation stay, in brackets too', () => {
+  assert.equal(real.subject('potassium-sulphate', 'Potassium sulphate (SOP)'), 'potassium sulphate (SOP)');
+  assert.equal(real.subject('uan', 'UAN solution'), 'UAN solution');
+  assert.equal(real.subject('chromium-ore', 'Chromium ore (chromite)'), 'chromium ore (chromite)');
+  assert.equal(real.subject('copper-refined', 'Refined & blister copper'), 'refined & blister copper');
+});
+
+test('the source of a port of arrival is the statistic that names it; that of a loading port is its own page', () => {
+  const lane = { portBasis: 'measured', d: 'USA', wSrc: { s: 'stat', y: 2024, read: '2026-12' } };
+  assert.deepEqual(real.arrivalSource(lane, 'discharge'), { s: 'stat', read: '2026-12' });
+  assert.equal(real.arrivalSource(lane, 'load'), null, 'the other end of the lane');
+  assert.equal(real.arrivalSource({ ...lane, d: 'CHN' }, 'load'), null, 'an export: the statistic names a district, the page of the port the cargo');
+  assert.equal(real.arrivalSource({ ...lane, portBasis: 'open' }, 'discharge'), null, 'a lane that is not measured');
+});
+
+test('the pages take the source of a port and the share beside it from one place, and say whose share it is', () => {
+  const shared = fs.readFileSync(path.join(here, '../src/components/views/shared.tsx'), 'utf8');
+  assert.match(shared, /its district: <span class="num">\{pct\(w, true\)\}/, 'the share is that of the customs district of the port');
+  for (const rel of ['views/LaneView.tsx', 'RouteFinder.tsx']) {
+    const src = fs.readFileSync(path.join(here, '../src/components', rel), 'utf8');
+    assert.match(src, /<DistrictShare w=/, `${rel}: the share is printed by DistrictShare`);
+    assert.match(src, /<PortSource p=\{endPort\(/, `${rel}: the source is the one of endPort`);
+    assert.doesNotMatch(src, /portAs\(/, `${rel}: no other way to the record of a port`);
+  }
+});
+
+test('the source line of a block with no share does not speak of shares', () => {
+  const src = fs.readFileSync(path.join(here, '../src/components/views/LanePortSplit.tsx'), 'utf8');
+  assert.match(src, /\$\{rows\.length \? '; shares computed by the atlas' : ''\}/);
+});
+
+test('endPorts: the measured end with its shares, the other end with the ports of the options, and a lane that is not measured as it is listed', () => {
+  const lane = { portBasis: 'measured', d: 'USA', load: ['?COCTG'], discharge: ['USPHL'], w: 0.4, opts: [{ load: 'COBUN', discharge: 'USLAX', w: 0.18 }] };
+  assert.deepEqual(real.endPorts(lane, 'discharge'), [{ id: 'USPHL', w: 0.4 }, { id: 'USLAX', w: 0.18 }]);
+  assert.deepEqual(real.endPorts(lane, 'load'), [{ id: '?COCTG', w: null }, { id: 'COBUN', w: null }]);
+  assert.deepEqual(real.endPorts({ ...lane, opts: [{ load: '?COCTG', discharge: 'USLAX', w: 0.18 }] }, 'load'), [{ id: '?COCTG', w: null }]);
+  // an open lane says that its first port is the principal gateway and gives the others with their distances
+  const open = { portBasis: 'open', d: 'KOR', load: ['AUFRE'], discharge: ['KRPUS'], opts: [{ load: 'AUBNE', discharge: 'KRPUS', w: null }] };
+  assert.deepEqual(real.endPorts(open, 'load'), [{ id: 'AUFRE', w: null }]);
+});
+test('the sentence on a port that is not known is about a part of the trade where another port of the same end is known', () => {
+  assert.equal(unknownPortNote(true, false), 'No page that the atlas has read names the loading port of this trade: its line starts at a point on the coast, and the distance is approximate.');
+  assert.equal(unknownPortNote(true, false, true), 'No page that the atlas has read names the loading port of a part of this trade: its line starts at a point on the coast, and the distance is approximate.');
+  assert.match(unknownPortNote(true, true), /names the ports of this trade: its line starts and ends/);
+  assert.equal(unknownPortNote(false, false), null);
+});
+test('the country page of the United States has the districts of its imports beside those of its exports', () => {
+  const file2 = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-discharge.json'), 'utf8'));
+  for (const g of Object.keys(file2.groups)) {
+    const e = real.allEntry(file2, g);
+    assert.ok(e && real.topRows(e, file2.places).length > 0, g);
+    // the sellers of the lanes are a part of all the sellers
+    const sum = (rows) => rows.reduce((a, [, v]) => a + v, 0);
+    assert.ok(sum(e.rows) >= Object.values(file2.groups[g].from).reduce((a, rows) => a + sum(rows), 0) * 0.999, `${g}: all the sellers against those of the lanes`);
+  }
+  const blocks = fs.readFileSync(path.join(here, '../src/components/views/CountryBlocks.tsx'), 'utf8');
+  assert.match(blocks, /side="exports" split=\{split\}/);
+  assert.match(blocks, /side="imports" split=\{arrivals\}/);
+  assert.match(blocks, /\{split && <SplitLine x=\{x\} split=\{split\} \/>\}/);
+});
+test('measuredSide and measuredPorts: the ports of the United States with the shares of their districts, at the end where they are', () => {
+  const out = { portBasis: 'measured', d: 'CHN', load: ['A'], discharge: ['X'], w: 0.4, opts: [{ load: 'B', discharge: 'X', w: 0.3 }, { load: 'A', discharge: 'Y', w: null }] };
+  const home = { portBasis: 'measured', d: 'USA', load: ['X'], discharge: ['A'], w: 0.4, opts: [{ load: 'X', discharge: 'B', w: 0.3 }, { load: 'Y', discharge: 'A', w: null }] };
+  const both = [{ id: 'A', w: 0.4 }, { id: 'B', w: 0.3 }];
+  assert.equal(real.measuredSide(out), 'load');
+  assert.equal(real.measuredSide(home), 'discharge');
+  assert.deepEqual([real.measuredPorts(out, 'load'), real.measuredPorts(out, 'discharge')], [both, []]);
+  assert.deepEqual([real.measuredPorts(home, 'discharge'), real.measuredPorts(home, 'load')], [both, []]);
+  for (const portBasis of ['open', 'single', 'rule', undefined]) {
+    assert.equal(real.measuredSide({ ...home, portBasis }), null);
+    assert.deepEqual(real.measuredPorts({ ...home, portBasis }, 'discharge'), []);
+  }
 });
