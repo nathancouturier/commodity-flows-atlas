@@ -2106,8 +2106,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     accents, parentheses and the words port, terminal, harbor, oil, marine, of, de and international are removed (R2; a row whose
     own name has a parenthesis is not offered). Nothing else pairs a port: a nearer row of another name is not evidence, and one
     PortWatch port serves at most one port of the atlas in this release (a choice made without the owner, listed in
-    `PROGRESS.md`). Of the 292 ports, 163 have an id: the rule reproduces 146 of them (117 by UN/LOCODE, 29 by name), and the other
-    17 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
+    `PROGRESS.md`). Of the 298 ports, 169 have an id: the rule reproduces 151 of them (122 by UN/LOCODE, 29 by name), and the other
+    18 were paired when their position was taken from the row of the ports table, so each stands at the row's own point
     (0.0 km). Of the 129 without an id, 120 have a row near them that the rule cannot pair and 9 have no PortWatch port of their
     country within 15 km; they show no block and no sentence. Of the 120, 102 are the ports added for the lanes (see **Ports of the
     lanes** below): the rule leaves them out on purpose, so they have no id. The rule is a test of plausibility, not a proof that the PortWatch
@@ -2142,7 +2142,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     of 8 to 14 seconds before the next (the chokepoint script's figures, read from its code; the seconds are the script's reading of
     "slowly", not the owner's figure), and waits out a quota answer of the service for the delay it names. The weekly run of the job
     also waits one such pause before its first request, because the chokepoint step before it asks the same host from another
-    process. A normal weekly run asks for 23 requests and never more than 42 (not counting a request repeated after an error), which
+    process. A normal weekly run asks for 24 or 25 requests and never more than 42 (not counting a request repeated after an error), which
     at that pace is a few minutes and never more than the 12 minutes after which the script stops asking. IMF PortWatch is credited on the block, in the CSV, in the registry, in `NOTICE.md` and in the
     About window; the IMF's terms, and the open points on them, are in `NOTICE.md`.
   - **Assumptions.** (1) A PortWatch port stands for the atlas port it is paired with, and the page names PortWatch's port. (2) A
@@ -4017,7 +4017,7 @@ date of the figures (Assumption A6). The terms of use of the file are not settle
 for it were read (`NOTICE.md`): the block gives the publication's name, the entry's name and number and a link, offers no
 download of the figures, and is a choice made without the owner, listed in `PROGRESS.md`.
 
-The match. Each of the 292 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
+The match. Each of the 298 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
 By code: exactly one row carries the port's UN/LOCODE, the code's country is the port's, the row lies within 15 km of the
 atlas point, and its name shares a form with the atlas name or it lies within 10 km. By name: no row carries the code and
 exactly one row of the same country has a main or alternate name equal to the atlas name within 15 km. Either way the
@@ -4029,9 +4029,9 @@ country carries an equal name within 60 km (the atlas's Forcados terminal is an 
 port Forcados 9.1 km away and a row Forcados Oil Terminal 27.5 km away, which carry the same name once its stop words are
 dropped, so the row found by name may be either and neither is shown), or a row within 10 km with no code or name in common. The distances are constants of `pipeline/infrastructure/extract_wpi.py`; the meta file
 `pipeline/cache/wpi_meta.json` writes them with the counts, the reason of every doubtful port and the farthest match kept
-and the nearest refused for its distance, which is how the radius by code was chosen. Of the 292 ports, 205 have an entry
-(178 by code, 22 by name and 5 by review), 42 are doubtful, 21 have no match and 24, added since the file was read, have not been looked for; the 87 without an entry have no block
-and nothing in its place. The 24 wait for the file (`pending` of the meta file): it is not in the repository, and on 29 December 2026 the publisher's site answered with its maintenance page. Among the doubtful, 10 ports have another row of their country nearer to the atlas point than the
+and the nearest refused for its distance, which is how the radius by code was chosen. Of the 298 ports, 205 have an entry
+(178 by code, 22 by name and 5 by review), 42 are doubtful, 21 have no match and 30, added since the file was read, have not been looked for; the 93 without an entry have no block
+and nothing in its place. The 30 wait for the file (`pending` of the meta file): it is not in the repository, and on 29 December 2026 the publisher's site answered with its maintenance page; on 30 December that page offered the file ("World Port Index CSV"), which has not been read yet. Among the doubtful, 10 ports have another row of their country nearer to the atlas point than the
 matched one. A short table of the extractor, written by a person who opened the two rows, promotes a doubtful match or
 holds a sure one, each with a sentence that says why (Assumption A7); nothing is promoted without it. A sure match is the
 same place, not necessarily the same scope of berths, which is why the block names the entry (its name and number).

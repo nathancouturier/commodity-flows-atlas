@@ -33,6 +33,9 @@ releases: the About window's "What changed" lists them. What is open is in
   MGO. When the atlas has no page for a word (petcoke, cement, ethanol, methanol, woodchips), it says so and gives the nearest pages where there are some.
   The lanes are in the search too.
 - Links: every static page of the site now carries the atlas's picture for the preview of a shared link.
+- Cuba (since 30 December 2026): its main sites, where the map had the Moa nickel mine alone: the zinc and lead mine of Castellanos, the nickel mine and the nickel plant of Punta Gorda, the oil
+  fields of the north coast, the refineries of Cienfuegos, Havana and Santiago de Cuba, and the ports of Mariel, Havana, Matanzas, Cienfuegos, Santiago de Cuba and Moa. The pages also say what is
+  known of each site in 2026: several are stopped, or run below their normal rate.
 
 ### Changed
 - Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
@@ -65,6 +68,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
   and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
   Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
+- Moa Nickel, in Cuba (since 30 December 2026): its page says that the mine and the plant have been stopped since the end of June 2026, and gives what they made in 2025. It lists 4,000 tonnes of cobalt
+  a year, where it said 4.
 - Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal
   of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
 - Pages of commodities, lanes, passages, vessel classes, assets and events (since 30 December 2026): each opens at its top. When the page before it was of the same kind, it could open

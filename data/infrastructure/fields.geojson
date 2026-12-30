@@ -1428,6 +1428,48 @@
      27.3541
     ]
    }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "north-coast-oil-fields-cuba",
+    "name": "North coast oil fields (Varadero to Havana)",
+    "type": "field",
+    "k": [
+     "crude-oil",
+     "natural-gas"
+    ],
+    "c": "CUB",
+    "operator": "Unión Cuba-Petróleo, CUPET (Cuban state)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "s": "trade-press",
+     "url": "https://cubanosporelmundo.com/en/new-sanctions-on-the-cuban-regime/"
+    },
+    "capacity": {
+     "v": 27.4,
+     "u": "kb/d",
+     "y": 2023,
+     "n": "crude oil, estimated annual capacity of the fields between Havana and Cárdenas, basis not stated",
+     "orig": "10,000 thousand barrels a year"
+    },
+    "status": "operating",
+    "statusAsOf": "2026-08",
+    "statusNote": "All Cuba gave about 22,000 barrels a day in August 2026, against 28,000 in 2024 (EIA estimates, read on 30 December 2026)",
+    "note": "Heavy oil fields. Two companies of the group work there: EPEP Centro, at Varadero, and EPEP Occidente, with more than 60% of the fields (US fact sheet of 18 December 2026, in Cubanos por el Mundo). Varadero alone gives close to 70% of Cuba's oil (CiberCuba, 2 June 2026). The source also lists a gas capacity of 1 bcm a year. The point is Puerto Escondido, near the middle of the belt (OpenStreetMap), not one field.",
+    "coord": "approx",
+    "s": "usgs-myb",
+    "url": "https://pubs.usgs.gov/myb/vol3/2023/myb3-2023-cuba.pdf",
+    "read": "2026-12"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.7251,
+     23.14204
+    ]
+   }
   }
  ]
 }

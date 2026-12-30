@@ -1149,15 +1149,16 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   when it passes that), a port that returned no rows only in the week of its quarter;
 - the requests, 18 ports at a time, in pages of 1,000 rows (a page that is full is followed by one more request, so the count is an upper
   bound of the rows; 18 is the most ports whose window of a normal week, at most 55 days, is fewer than 1,000 rows, one page, and no size
-  from 1 to 20 asks for fewer requests in a normal week): **23 requests** in a normal week (every port has a file, as the run of the week
-  before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before, whatever the quarter), and
+  from 1 to 20 asks for fewer requests in a normal week): **24 or 25 requests** in a normal week (every port has a file, as the run of the week
+  before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before; which of the two follows from
+  the quarter: 169 ports do not divide by four), and
   **never more than 42**, not counting a request repeated after an error: the plan keeps to that, whatever state the files are in (a service
   that was down for weeks leaves the files late and the run asks for more days). A table that gains two or more complete weeks between two
   runs (it ended on a Saturday or earlier at the run before and ends on a Sunday or later now, PortWatch skips a week, or it is the first run
-  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 29 requests;
-  after one missed week 29 to 31, after two 31 to 32, after three 31 to 33. The run set for Wednesday 2 December 2026 (the files then
-  ending with the week of 9 to 15 November 2026) was to ask for 23 requests if the table then ended on or before Saturday 28 November, 29
-  if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
+  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 31 or 32 requests;
+  after one missed week 31 to 34, after two 33 to 34, after three 33 to 34. The run set for Wednesday 2 December 2026, for the 163 ports of
+  that week (the files then ending with the week of 9 to 15 November 2026), was to ask for 23 requests if the table then ended on or before
+  Saturday 28 November, 29 if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
   that day at 20:10 UTC: the table that each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status
   entry). When the late files would need more, the ports whose files end earliest are
   read first and the others wait for the next run (the run says which); the ports without a file take what is left, each at its pages and one
@@ -1169,7 +1170,7 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   sitting by hand does not (the person keeps the twenty minutes), and the 12 minutes count that wait.
 
 **Time.** At the script's pace (a pause of 8 to 14 seconds before each request, the first included in a run of the job, an answer of about a
-second): a normal run of 23 requests is 23 pauses, 3.1 to 5.4 minutes, 4 to 6 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
+second): a normal run of 25 requests is 25 pauses, 3.3 to 5.8 minutes, 4 to 6 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
 9.8 minutes, 6 to 12 minutes in all (the 12 minutes are the limit of the script: a run that is not done by then asks for nothing more and fails as below). The job
 as a whole is a few minutes longer, and about ten minutes longer in the week of the chokepoint script's whole re-read (every fourth week). A
 first-load sitting of 15 ports is 45 requests (6 to 10 minutes of pauses), one more for a port that is checked against the newest.
