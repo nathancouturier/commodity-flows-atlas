@@ -61,6 +61,14 @@ readings are compared with, and it is listed from its next change on. The print 
 status file (the source left it, its entry holds no success, or the file could not be read) is kept, so that its next change is
 still listed.
 
+The prints are in `seen.sources` of `data/_status/changes.json`, and each has five parts (the data end, the file hash, the version, the item,
+the address). Do not add a part to them: every source would be listed as new at the next run. The FAO's print alone is longer. Its entry
+`faostat` records neither a data end nor a hash, only the day of each of its two files (`state.fao_updated`), so the print ends with the latest
+day known of each: `None||None|None|None|faostat=2025-12-31|faostat-rfb=2026-10-05`. A file whose day is later is listed, by its own name when
+the other has not moved. An answer with no readable day, or with an earlier one, lists nothing and leaves the day as it was. A print stored
+before the days were part of it is read with those of the files the atlas held (`pipeline/cache/source_editions.json`). The job recorded the days
+for the first time on 30 December 2026: they were those of the files held, so that reading is not listed.
+
 ## When something fails
 
 Every risky step is `continue-on-error`, so a data job always ends green. A failure is recorded in
@@ -417,7 +425,7 @@ BACI" above), not an edit of the tables.
 for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat` entry of `data/_status/updates.json`, replacing the earlier record
 (an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
-cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+cited from its own header. The two dates read by hand also stand in for the days that an older print of the digest does not hold (end of "One writer at a time"). The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
 The World Nuclear Association's citation of its uranium chart is made of what the reading recorded (next section).
 
 ### Uranium production by country (the monthly job reads the World Nuclear Association's page)

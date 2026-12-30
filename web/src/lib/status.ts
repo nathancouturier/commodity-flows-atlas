@@ -107,6 +107,8 @@ const TRACKED: Tracked[] = [
   { key: 'usgs-mcs', sources: ['usgs-mcs'], kind: 'edition', maxAge: MONTHLY },
   { key: 'usda-psd', sources: ['usda-psd'], kind: 'marketing-year', maxAge: MONTHLY },
   { key: 'eia-intl', sources: ['eia-intl'], kind: 'publisher-update', maxAge: MONTHLY },
+  // the same reading takes the FAO's fertiliser file (SOURCES_OF in pipeline/common/changes.py). The row names the crop file alone: the year it gives is that of
+  // the figures of its sources, and the urea table made from the other file can stand on an earlier year (fertilizer_year in build_commodities.py)
   { key: 'faostat', sources: ['faostat'], kind: 'none', maxAge: 80 + MONTHLY },
   { key: 'wna', sources: ['wna'], kind: 'none', maxAge: 80 + MONTHLY },
   // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
