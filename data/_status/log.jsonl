@@ -220,3 +220,19 @@
 {"t":"2026-12-29T06:24:11Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
 {"t":"2026-12-29T06:24:11Z","source":"customs-census","outcome":"fail","note":"3 requests in a row failed: the host is stopped for the run; 2025-01 head failed: HTTP 404 for www.census.gov/trade/downloads/2025/Merch/ex_m/EXDB2501.…; 2 more","records":22344,"data_to":"2026-10","consecutive_failures":1}
 {"t":"2026-12-29T06:24:12Z","source":"build-changes","outcome":"ok","note":"updated","records":24,"data_to":"2026-12-29","consecutive_failures":0}
+{"t":"2026-12-30T09:23:23Z","source":"baci","outcome":"ok","note":"no newer version","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:23:24Z","source":"usda-psd","outcome":"ok","note":"unchanged","records":2097742,"data_to":"2027","consecutive_failures":0}
+{"t":"2026-12-30T09:24:05Z","source":"usgs-mcs","outcome":"ok","note":"unchanged","records":8886,"data_to":"2026","consecutive_failures":0}
+{"t":"2026-12-30T09:24:05Z","source":"eia-intl","outcome":"fail","note":"not read: the EIA's site refuses the update jobs since 22 December 2026; the international series wait for a reader through the EIA's programmatic interface","records":105082,"data_to":"2026-11-19","consecutive_failures":4}
+{"t":"2026-12-30T09:24:23Z","source":"faostat","outcome":"ok","note":"files unchanged, the date of the FAO's files moved","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:27:16Z","source":"build-commodities","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:27:16Z","source":"build-coverage","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:27:59Z","source":"build-profiles","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:28:07Z","source":"wna","outcome":"ok","note":"updated","records":null,"data_to":"2025","consecutive_failures":0}
+{"t":"2026-12-30T09:31:00Z","source":"build-commodities","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:31:00Z","source":"build-coverage","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:31:43Z","source":"build-profiles","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:38:47Z","source":"customs-comext","outcome":"ok","note":"updated","records":259902,"data_to":"2026-10","consecutive_failures":0}
+{"t":"2026-12-30T09:38:47Z","source":"build-customs-monthly","outcome":"ok","note":"rebuilt","records":null,"data_to":null,"consecutive_failures":0}
+{"t":"2026-12-30T09:38:47Z","source":"customs-census","outcome":"fail","note":"2025-02 head failed: HTTP 404 for www.census.gov/trade/downloads/2025/Merch/ex_m/EXDB2502.…; 10 more","records":22344,"data_to":"2026-10","consecutive_failures":2}
+{"t":"2026-12-30T09:38:47Z","source":"build-changes","outcome":"ok","note":"updated","records":24,"data_to":"2026-12-29","consecutive_failures":0}

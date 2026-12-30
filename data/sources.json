@@ -345,7 +345,7 @@
   "update": "annual",
   "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download about every 80 days; the cocoa rows and the EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)",
   "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
-  "cite": "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."
+  "cite": "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 30 December 2026. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0."
  },
  {
   "id": "wna",
@@ -356,7 +356,7 @@
   "update": "annual",
   "access": "Web page, read about every 80 days with the data files that it loads for its chart of production by country (hub.world-nuclear.info), public and without a key (pipeline/commodities/fetch_external.py)",
   "use": "Uranium production by country",
-  "cite": "World Nuclear Association (2026). Uranium production, by country. Nuclear Energy Data Hub. Data: World Nuclear Association, OECD-NEA and IAEA. https://world-nuclear.org/information-library/charts/uranium-production-by-country (accessed 29 December 2026)."
+  "cite": "World Nuclear Association (2026). Uranium production, by country. Nuclear Energy Data Hub. Data: World Nuclear Association, OECD-NEA and IAEA. https://world-nuclear.org/information-library/charts/uranium-production-by-country (accessed 30 December 2026)."
  },
  {
   "id": "company-reports",
@@ -624,7 +624,7 @@
   "update": "annual",
   "access": "Bulk zip Inputs_FertilizersProduct_E_All_Data_(Normalized).zip, about every 80 days (pipeline/commodities/fetch_external.py)",
   "use": "Urea production in tonnes of product; potassium chloride production as a check on the potash units",
-  "cite": "FAO. 2026. FAOSTAT: Fertilizers by Product. Accessed on 22 November 2026. https://www.fao.org/faostat/en/data/RFB Licence: CC-BY-4.0."
+  "cite": "FAO. 2026. FAOSTAT: Fertilizers by Product. Accessed on 30 December 2026. https://www.fao.org/faostat/en/data/RFB Licence: CC-BY-4.0."
  },
  {
   "id": "icco",
