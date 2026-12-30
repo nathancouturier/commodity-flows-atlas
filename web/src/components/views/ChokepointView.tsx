@@ -4,10 +4,10 @@
  */
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Chokepoint, ChokepointLanes, Fig, FreightEvent, PassageNotices, PortwatchSeries } from '../../types';
+import type { CaveatsFile, Chokepoint, ChokepointLanes, Fig, FreightEvent, PassageNotices, PortwatchSeries } from '../../types';
 import { catalogueSettled, commodityMeta, countryName, load } from '../../lib/data';
 import { fig as fmtFig, fmt as fmtNum, pctText } from '../../lib/format';
-import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
+import { ESTIMATE_DEFINITION, GROUP_LABEL, caveatFor, caveatText, chokepointName, loadCaveats, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, pairSaid, SHARE_LABEL } from '../../lib/freight';
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
@@ -21,6 +21,7 @@ import { EVENT_COLOR, EVENT_KIND_LABEL, fmtEventDate } from './EventView';
 import { publisher, useFreightCatalogue, useLoaded } from './shared';
 import { sources } from '../../lib/data';
 import { ATLAS_LICENCE, csvCell, downloadCsv, licenceColumn, licenceTexts, publisherOf, slug, sourceColumn, sourceName, toCsv } from '../../lib/csv';
+import { forFile } from '../../lib/rankedCsv';
 import { CsvAction } from '../CsvAction';
 // `mt3` is the one rule for the atlas's own tonnages on this page (estimates, cargo rows, the yearly volumes by ship type): three significant digits
 import { calendarYearLines, mt3 } from '../../lib/calendarYears';
@@ -37,14 +38,21 @@ const shareLabel = (k: string) => SHARE_LABEL[k] ?? commodityMeta(k)?.name ?? k;
 const loadChokepointLanes = (id: string) =>
   load<ChokepointLanes>(`freight/chokepoint-lanes/${id}.json`).catch(() => load<ChokepointLanes>('freight/chokepoint-lanes.json'));
 
-/** Every flow of the table, not only the rows on screen: one line per recorded pair whose route crosses (or may cross) the passage. */
 /** The registry sources of the rows of this passage's flows table. */
 const flowSources = (doc: ChokepointLanes, id: string): string[] => [...new Set((doc.chokepoints[id] ?? []).map(([g]) => doc.groups[g]?.s ?? doc.s))];
 
-function flowsCsv(doc: ChokepointLanes, id: string, name: string, fromPairs: boolean): string {
-  const head = ['commodity', 'from_iso3', 'from', 'to_iso3', 'to', 'year', 'volume_mt', 'pair_volume_mt', 'share_of_commodity_seaborne_pct', 'passage', 'crossing', 'source', 'licence'];
+/**
+ * Every flow of the table, not only the rows on screen: one line per recorded pair whose route crosses (or may cross) the passage. `caveats`: the warnings of the customs data; a
+ * pair whose tonnage is probably counted twice, or too high, says so in `note`.
+ */
+export function flowsCsv(doc: ChokepointLanes, id: string, name: string, fromPairs: boolean, caveats: CaveatsFile | null): string {
+  const head = ['commodity', 'from_iso3', 'from', 'to_iso3', 'to', 'year', 'volume_mt', 'pair_volume_mt', 'share_of_commodity_seaborne_pct', 'passage', 'crossing', 'note', 'source', 'licence'];
   const out = [head.join(',')];
   const lic = licenceColumn();
+  const noteOf = (g: string, o: string, d: string, y: number | string) => {
+    const entry = caveatFor(caveats, g, o, d)?.entry;
+    return entry && entry.y === y && pairSaid(entry, o, d) ? forFile(caveatText(entry, o, d)) : '';
+  };
   for (const r of doc.chokepoints[id] ?? []) {
     const [g, o, d, v, sure] = r;
     const m = doc.groups[g];
@@ -52,6 +60,7 @@ function flowsCsv(doc: ChokepointLanes, id: string, name: string, fromPairs: boo
       [
         m?.label ?? commodityMeta(m?.k ?? g)?.name ?? g, o, countryName(o), d, countryName(d), m?.y ?? doc.y, v, wholeOf(r) ?? v,
         m?.seaborne ? ((100 * v) / m.seaborne).toFixed(2) : '', name, fromPairs ? (sure === 0 ? 'may use' : 'has to cross') : 'mapped lane',
+        noteOf(g, o, d, m?.y ?? doc.y),
         `${sources.value[m?.s ?? doc.s]?.name ?? m?.s ?? doc.s}; Atlas routing`,
         lic(...licenceTexts([m?.s ?? doc.s], `; Atlas routing: ${ATLAS_LICENCE}`)),
       ].map(csvCell).join(','),
@@ -297,7 +306,7 @@ function LaneTable({ doc, id, name, estimates }: { doc: ChokepointLanes; id: str
       <div class="lt-foot">
         <CsvAction
           sources={[...flowSources(doc, id), 'atlas']}
-          onClick={() => downloadCsv(`commodity-flows-atlas-${id}-cargo-${doc.y}.csv`, flowsCsv(doc, id, name, fromPairs))}
+          onClick={() => void loadCaveats().catch(() => null).then((caveats) => downloadCsv(`commodity-flows-atlas-${id}-cargo-${doc.y}.csv`, flowsCsv(doc, id, name, fromPairs, caveats)))}
           title="Every flow of this table, with its share of the commodity's seaborne trade, as a CSV file"
         >
           Download all {rows.length.toLocaleString('en-US')} flows (CSV)

@@ -6,7 +6,8 @@
  * table of the bloc's largest partners (CommodityMonthly).
  */
 import { useMemo, useState } from 'preact/hooks';
-import type { Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
+import type { CaveatsFile, Lane, LaneFile, LanesMonthlyFile, LanesMonthlyIndex, MonthlyReporter, MonthlySeries } from '../types';
+import { caveatFor, pairSaid } from '../lib/caveats';
 import { commodityMeta, countryName, isCountry, load, loadOptional, sources } from '../lib/data';
 import { FAMILY_COLOR, fmtFlow, sig2 } from '../lib/format';
 import { GROUP_LABEL, LANE_GROUPS } from '../lib/laneGroups';
@@ -15,10 +16,10 @@ import {
   ESTIMATE,
   EXPORT_DASH,
   MONTHLY_DEFINITION,
-  BAND_FOOTNOTE,
   ROWS_SHOWN,
   arrangeReadings,
   asMonthlyFile,
+  bandFootnote,
   baseHead,
   baseLine,
   baseYear,
@@ -392,8 +393,11 @@ function trendTitle(r: PartnerRow, unit: string, est = false): string {
   return `${one(at[0])} → ${one(at[at.length - 1])} ${unit}`;
 }
 
-/** The largest partners of one bloc reporter: name, 24-month line, last twelve months, the base year as the reporter declared it, and the change. */
-function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: MonthlyReporter; label: string; color?: string }) {
+/**
+ * The largest partners of one bloc reporter: name, 24-month line, last twelve months, the base year as the reporter declared it, and the change. `caveats`: the warnings on the
+ * yearly figures that the rows are compared with.
+ */
+function PartnerTable({ m, rep, label, color, caveats }: { m: LanesMonthlyFile; rep: MonthlyReporter; label: string; color?: string; caveats: CaveatsFile | null }) {
   const [all, setAll] = useState(false);
   const unit = m.unit;
   const rows = useMemo(() => partnerRows(m, rep), [m, rep]);
@@ -405,7 +409,13 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
   const toLabel = monthLabel(rep.to);
   const staleIn12 = staleText(rep.stale, (mo) => monthNumber(mo) > monthNumber(rep.to) - 12 && monthNumber(mo) <= monthNumber(rep.to));
   const marked = shown.some((r) => r.e12 != null || r.eb != null);
-  const compared = shown.some((r) => r.x != null && r.xk != null);
+  const compared = shown.filter((r) => r.x != null && r.xk != null);
+  // what the warning of the pair says that its yearly figure probably is ("counted twice"), for the year of the comparison
+  const said = (r: PartnerRow) => {
+    const [o, d] = rep.f === 'M' ? [r.p, rep.r] : [rep.r, r.p];
+    const entry = caveatFor(caveats, m.group, o, d)?.entry;
+    return entry?.y === m.base ? pairSaid(entry, o, d) : undefined;
+  };
   return (
     <>
       <div class="mt-table" role="table" aria-label={`${label}, ${reporterLabel(rep)}${est ? `, ${ESTIMATE}` : ''}`} style={{ '--bar-color': color }}>
@@ -424,7 +434,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
           const weights = estimatedWeights(r.e12, r.eb, m.base);
           const lastTitle = sumTitle(r.last, lastLine(r.last), r.last.sum == null ? '' : fig(r.last.sum), who, `the 12 months to ${toLabel}`, calc, est);
           // the comparison with the yearly flows: the series carries both of its figures or neither
-          const compared = r.x != null && r.xk != null ? xLine(m.base, who, r.x, est, `${fmtFlow(inUnit(r.xk, unit), unit)} ${unit}`) : '';
+          const compared = r.x != null && r.xk != null ? xLine(m.base, who, r.x, est, `${fmtFlow(inUnit(r.xk, unit), unit)} ${unit}`, said(r), '') : '';
           return (
             <div class="mt-row" role="row" key={`${r.p}`} title={`${name}: ${baseText}`}>
               <span role="cell" class="mt-pn">
@@ -490,7 +500,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
         })}
       </div>
       {marked && <div class="mt-note muted small">† UN Comtrade estimated part of the net weight of the partners marked.</div>}
-      {compared && <div class="mt-note mt-note-band muted small">‡ {BAND_FOOTNOTE}</div>}
+      {compared.length > 0 && <div class="mt-note mt-note-band muted small">‡ {bandFootnote(compared.map((r) => ({ name: countryName(r.p), said: said(r) })))}</div>}
       {rows.length > ROWS_SHOWN && (
         // the table is 2px wider than its box on each side: the same offset aligns the button, which follows the table, with the table's edge
         <div class="lt-foot" style={{ marginTop: '10px', marginInline: '-2px' }}>
@@ -507,7 +517,7 @@ function PartnerTable({ m, rep, label, color }: { m: LanesMonthlyFile; rep: Mont
  * One group of the page: its name, the chips of its reporters, the table of the chosen one, the share of the group that it covers and its source line. `said`:
  * a group above it prints the rule on what the tables cover.
  */
-function GroupMonthly({ m, title, color, at, setAt, said }: { m: LanesMonthlyFile; title?: string; color?: string; at: number; setAt: (k: number) => void; said: boolean }) {
+function GroupMonthly({ m, title, color, at, setAt, said, caveats }: { m: LanesMonthlyFile; title?: string; color?: string; at: number; setAt: (k: number) => void; said: boolean; caveats: CaveatsFile | null }) {
   const reps = useMemo(() => blocReporters(m), [m]);
   if (!reps.length) return null;
   const rep = reps[Math.min(at, reps.length - 1)];
@@ -525,7 +535,7 @@ function GroupMonthly({ m, title, color, at, setAt, said }: { m: LanesMonthlyFil
           ))}
         </div>
       )}
-      <PartnerTable key={`${rep.r}${rep.f}`} m={m} rep={rep} label={name} color={color} />
+      <PartnerTable key={`${rep.r}${rep.f}`} m={m} rep={rep} label={name} color={color} caveats={caveats} />
       {rep.est && <div class="mt-note muted small">{volumeLine(rep.how)}</div>}
       <div class="mt-note muted small" title={coverTitle({ ...rep, cover }, lowerName(name), m.unit)}>
         {coverText({ ...rep, cover }, lowerName(name), m.unit, said)}
@@ -540,9 +550,9 @@ function GroupMonthly({ m, title, color, at, setAt, said }: { m: LanesMonthlyFil
  * The folded table of a commodity page: the largest partners of the bloc as the bloc's members declared them, for each customs group of the page that has
  * a monthly file. Nothing at all (no request for a group file) for a page whose groups have none: the empty status region and the place of the block's
  * line are in the page only while the index and the files load, and the region stays after that only to hold the sentence of a file that failed. The
- * chips are component state.
+ * chips are component state. `caveats`: the warnings on the yearly flows (data/freight/caveats.json), which the page loads where one of its tables needs them.
  */
-export function CommodityMonthly({ id, color }: { id: string; color?: string }) {
+export function CommodityMonthly({ id, color, caveats }: { id: string; color?: string; caveats: CaveatsFile | null }) {
   const groups = LANE_GROUPS[id];
   // the reporter chosen in each group: component state, nothing stored
   const [chosen, setChosen] = useState<Record<string, number>>({});
@@ -578,7 +588,7 @@ export function CommodityMonthly({ id, color }: { id: string; color?: string }) 
       <Section fold latest title="Latest months, as declared">
         <div class="mt-define muted small">{MONTHLY_DEFINITION}</div>
         {groupsShown.map((m, i) => (
-          <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} said={rules.indexOf(rules[i]) < i} />
+          <GroupMonthly key={m.group} m={m} title={titled(m) ? groupName(m) : undefined} color={color} at={chosen[m.group] ?? 0} setAt={(k) => setChosen({ ...chosen, [m.group]: k })} said={rules.indexOf(rules[i]) < i} caveats={caveats} />
         ))}
         {disclaimer && <div class="mt-disclaimer muted small">{disclaimer}</div>}
       </Section>

@@ -63,11 +63,12 @@ releases: the About window's "What changed" lists them. What is open is in
   figures of every source.
 
 ### Corrected
-- Morocco's trade in fertilisers and sugar (since 30 December 2026): the pages now say that the tonnage of 2024 is probably counted twice, whole or in part, for two cargoes that Morocco imports and six
-  that it exports. Its partners declare about half of what it does, or less. Counted once, in million tonnes, its declaration to UN Comtrade gives 8.29 of sulphur where the atlas has 12.8, 1.85 of ammonia
-  (3.56), 3.94 of DAP (6.25), 3.76 of MAP (4.89), 2.6 of superphosphates (3.54), 2.21 of phosphoric acid (3.11), 1.12 of two-nutrient fertilisers (2.02) and 0.657 of sugar (1.13). The warning, with the
-  figures of the partners and of two Moroccan publications, stands on the pages of these cargoes, of Morocco and of its partners, on the lanes, the passages and the routes, and in the Route finder. The
-  customs figures themselves are not changed.
+- Morocco's trade in fertilisers and sugar (since 30 December 2026): the pages now say that the tonnage of 2024 is probably counted twice, whole or in part, for two cargoes that Morocco imports and
+  six that it exports. Its partners declare about half of what it does, or less. Counted once, in million tonnes, its declaration to UN Comtrade gives 8.29 of sulphur where the atlas has 12.8, 1.85 of
+  ammonia (3.56), 3.94 of DAP (6.25), 3.76 of MAP (4.89), 2.6 of superphosphates (3.54), 2.21 of phosphoric acid (3.11), 1.12 of two-nutrient fertilisers (2.02) and 0.66 of sugar (1.13). The value of
+  most of them is too high as well. The whole warning, with the figures of the partners and of two Moroccan publications, stands on the pages of these cargoes, of Morocco and of its lanes; the pages
+  of its partners, of the passages and of the routes and the Route finder have a short one, and the CSV files of the lanes and of the passages a column `note`. The customs figures themselves are not
+  changed.
 - Routes C10_14 and C14 (since 30 December 2026): their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
   reports a new one, 24 December 2027.
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,

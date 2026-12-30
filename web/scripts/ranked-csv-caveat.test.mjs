@@ -129,8 +129,15 @@ test('the CSV of the tables of a cargo counted twice says so on the total row an
       for (const p of kept) assert.ok(text.includes(p.text.replace(/\.$/, '')), `${e.group}: "${p.text}"`);
     }
     const lines = rankedCsv(theirs[0], 'a table').text.split('\r\n');
-    for (const r of theirs[0].rows.filter((x) => e.pairs[x.c]?.v !== undefined)) {
-      assert.ok(lines.find((l) => l.split(',').includes(r.c)).includes(pieces(e.pairs[r.c].n)[0].text), `${e.group}: the row of ${r.c}`);
+    for (const r of theirs[0].rows.filter((x) => e.pairs[x.c]?.said || e.pairs[x.c]?.usdSaid)) {
+      // the sentence of the row as the page has it: after another note it is a clause, with a small letter
+      const opening = e.pairs[r.c].n.split(' (CEPII BACI). ')[0].slice(1);
+      const said = pieces(r.n).filter((p) => p.text.includes(opening));
+      assert.equal(said.length, 1, `${e.group} ${r.c}: ${r.n}`);
+      assert.doesNotMatch(said[0].text, QUOTED);
+      const line = lines.find((l) => l.split(',').includes(r.c));
+      assert.ok(line.includes(said[0].text), `${e.group}: the row of ${r.c}`);
+      assert.doesNotMatch(line, /[Cc]ounted once/, `${e.group}: what is counted once in the row of ${r.c} is a figure of UN Comtrade`);
       read++;
     }
   }
@@ -140,6 +147,8 @@ test('the CSV of the tables of a cargo counted twice says so on the total row an
 test('forFile takes out the sentences that quote one of these publications and nothing else', () => {
   assert.equal(forFile('Counted twice (CEPII BACI). In UN Comtrade, 2 Mt; OCP S.A. gives 1 Mt. The atlas keeps its figures; those of one seller match'), 'Counted twice (CEPII BACI). The atlas keeps its figures; those of one seller match');
   assert.equal(forFile('The Office des Changes counts them once'), '');
+  // the estimates that EIA bases on tanker tracking data are of the same kind, in a note as in a warning (csvCaveat)
+  assert.equal(forFile(`A figure of the EIA. ${'Vor' + 'texa'} data give 2 Mt. Another note`), 'A figure of the EIA. Another note');
   for (const t of ['A plain note. With two sentences; and a clause.', '']) assert.equal(forFile(t), t);
 });
 

@@ -896,9 +896,9 @@ test('a country page prints the lines of its profile as the profile gives them, 
         assert.equal(r.value, figText({ v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) }), `${r.fact}: value and unit`);
         assert.equal(r.source, `${registry[e.s].publisher} · ${e.y}`, `${r.fact}: publisher and year`);
         assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: share`);
-        // under the line the application prints the line's own note (an estimate's is the method) and the warning of its table: the page prints the same words, clause by clause, without
-        // the clauses that name a source the rule leaves out and, when it took one out, with the one sentence that says so
-        const texts = [e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
+        // under the line the application prints the sentence on a pair that is probably counted twice, the line's own note (an estimate's is the method) and the warning of its table: the
+        // page prints the same words, clause by clause, without the clauses that name a source the rule leaves out and, when it took one out, with the one sentence that says so
+        const texts = [e.pair, e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
         const taken = reprint(texts).taken > 0;
         assert.equal(r.note.endsWith(CLAUSE_TAKEN), taken, `${r.fact}: the sentence that says a clause was taken out`);
         assert.equal(r.note.split(CLAUSE_TAKEN).length - 1, taken ? 1 : 0, `${r.fact}: the sentence is there once`);

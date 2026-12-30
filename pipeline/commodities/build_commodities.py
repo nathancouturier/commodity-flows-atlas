@@ -221,6 +221,11 @@ def joinn(a, b):
     return (a[:-1] if a.endswith(".") and not a.endswith("..") else a) + "; " + b
 
 
+def add_sentence(a, s):
+    """A note with a sentence at its end: a clause of it, without the capital, when the note already says something."""
+    return joinn(a, CV.clause(s)) if a else s
+
+
 # The tonnage that moves both by sea and overland (split not known) is said beside the seaborne figure from this size, in Mt: the note below,
 # the line and the year note of the commodity panel share it (web/src/lib/mixedShown.ts, MIXED_MIN_MT; a test ties the two constants)
 MIXED_MIN_MT = 0.005
@@ -1300,7 +1305,7 @@ class Baci:
             n += "; " + lg["breakNote"]
         for e in self.caveats.values():
             if e["kind"] == "counted-twice" and e["group"] == g and e["y"] == lg["y"]:
-                n += "; " + e["short"]
+                n += "; " + CV.clause(e["short"])
         if label:
             n += "; " + label
         return fig(v, u, lg["y"], "baci", n)
@@ -3378,13 +3383,13 @@ COMTRADE_USE = "China's declared imports of tin ores and concentrates by origin 
 MIRROR_LICENCE = ("Not settled in writing. The atlas relies on UN Comtrade's page on the re-dissemination of data (https://uncomtrade.org/docs/re-dissemination-of-data/, read on 1 December 2026): "
                   "permission is not required for the \"Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform\"; attribution: "
                   "\"Source: UN Comtrade.\" UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication by themselves; the full statement, "
-                  "with the words of each page, is in the entry comtrade-monthly. The pages print a few figures of eight cargoes of one country, in sentences and in one small table. The repository keeps the atlas's sums, one row "
+                  "with the words of each page, is in the entry comtrade-monthly. The pages print a few figures of eight cargoes of one country and its total of all goods, in sentences and in one small table. The repository keeps the atlas's sums, one row "
                   "for each cargo that the check compares, in a small cache; the records as received stay in a folder that git ignores. No file and no download of these figures is offered (terms to be confirmed)")
 MIRROR_ACCESS = ("UN Comtrade API (data/v1/get/C/A/HS) with the key of a free account, which is kept outside the repository; no script, file or command holds the key; one request at a time, at least ten "
                  "seconds apart, at most forty in a sitting, by hand (pipeline/trade/fetch_comtrade_mirror.py)")
 MIRROR_USE = ("What importers and exporters each declare for a year, and by customs procedure: check K15 of the atlas (a cargo that a country "
               "probably declares twice) and the warnings on Morocco's cargoes of 2024 (imports of sulphur and ammonia; exports of DAP, MAP, superphosphates, phosphoric acid, two-nutrient compound "
-              "fertilisers and sugar), which give the declarations of the partners beside the customs figures. No figure of the atlas is replaced")
+              "fertilisers and sugar), which give the declarations of the partners beside the customs figures, and on its total of all goods. No figure of the atlas is replaced")
 # the Public-Use Statement is the permission the registry quotes (web/src/lib/licence.ts): the atlas publishes an estimate of its own made from the data
 CENSUS_LICENCE = ("U.S. Census Bureau Public-Use Statement (own estimates from the data, with the Census Bureau cited as the source of the original data). "
                   "The statement, on \"Citing our Data, Tools, Technical Documents and Research\" (https://www.census.gov/about/policies/citation.html, "
@@ -3511,7 +3516,12 @@ def update_sources():
     p = os.path.join(DATA, "sources.json")
     src = json.load(open(p, encoding="utf-8"))
     have = {s["id"] for s in src}
-    morocco = CV.morocco()
+
+    def cited(part, sid):
+        """The address of a Moroccan publication: that of the statements file or, when the file cannot be read, the one that the registry has."""
+        x = CV.morocco().get(part)
+        return (x.get("url") if isinstance(x, dict) else None) or next((s.get("url") for s in src if s["id"] == sid), None)
+
     new = [
         {"id": "eia-intl", "name": "EIA International Energy Data", "publisher": "U.S. Energy Information Administration",
          "url": "https://www.eia.gov/international/data/world", "licence": "Public domain (US Government)", "update": "annual, partial monthly"},
@@ -3568,13 +3578,13 @@ def update_sources():
          "update": "by hand, one reading for each new year of CEPII BACI; nothing is scheduled (year read: 2024, on 30 December 2026)", "access": MIRROR_ACCESS, "use": MIRROR_USE,
          "key": "A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file"},
         {"id": "office-des-changes", "name": "Office des Changes: Commerce extérieur du Maroc 2025, rapport annuel", "publisher": "Office des Changes (Morocco's exchange office)",
-         "url": morocco["oc"]["url"], "licence": "No terms of reuse found in the report or on the pages of oc.gov.ma read on 30 December 2026; a few figures cited with a link (terms to be confirmed)",
+         "url": cited("oc", "office-des-changes"), "licence": "No terms of reuse found in the report or on the pages of oc.gov.ma read on 30 December 2026; a few figures cited with a link (terms to be confirmed)",
          "update": "annual (the report on 2025 was published in October 2026)",
          "access": "PDF read by hand; pipeline/cache/morocco_statements.json gives the page, the table, the row and the cell of each figure",
          "use": "Morocco's trade of 2024, beside the customs figures: imports of raw sulphur and ammonia in value, the part of them in inward processing and the average price of the sulphur; "
                 "exports of fertilisers, phosphoric acid and sugar in tonnes, and the part of their value after inward processing"},
         {"id": "ocp-reference-document", "name": "OCP S.A.: Document de référence relatif à l'exercice 2025 (registered by the AMMC on 4 June 2026, EN/EM/007/2026)", "publisher": "OCP S.A.",
-         "url": morocco["ocp"]["url"], "licence": "No terms of reuse found in the document; a few figures cited with a link (terms to be confirmed)",
+         "url": cited("ocp", "ocp-reference-document"), "licence": "No terms of reuse found in the document; a few figures cited with a link (terms to be confirmed)",
          "update": "annual (the document on 2025 is dated June 2026)",
          "access": "PDF on the site of the Moroccan capital market authority (AMMC), read by hand; pipeline/cache/morocco_statements.json gives the page and the words or the cell of each figure",
          "use": "Sulphur that OCP imported, ammonia that it used and fertilisers that it sold in 2024, by product, beside the customs tonnage of Morocco's imports and exports"},
@@ -3623,6 +3633,7 @@ def update_sources():
          "access": "Press release PDFs read by hand (the site answers a verification page first); no scheduled job",
          "use": _study_use("ilzsg", "World refined and mine supply forecasts of lead and zinc", "lead and zinc pages")},
     ]
+    new = [s for s in new if s["url"]]  # a publication with no address anywhere gets no entry
     # fields of an existing entry that the builder corrects (the registry is otherwise only added to)
     fixes = {"baci": {"licence": BACI_LICENCE},
              "faostat": {"licence": FAOSTAT_LICENCE,
@@ -4616,10 +4627,11 @@ def registry_caveats(docs, baci):
 def counted_twice_notes(docs, baci):
     """A cargo of one country that the customs file probably holds twice (caveat kind "counted-twice", check K15). The registry text is the warning of the table of the country's
     side (the importers for an import, the exporters for an export) for the year it is about, and `partners` that of the table of the other side; a country profile has neither
-    on its lines (build_profiles.caveat_concerns): the page of the country itself has one note for all its cargoes. The short sentence on each pair counted twice goes to the
-    row of the partner, which its own page prints, and the short sentence on the cargo to the figure of world exports. The tables are those of the page whose main group it is
-    (sulphur) or the extra tables of a page that holds the group beside its own (ammonia, DAP). No figure changes. A table of another year or from another source (sugar: USDA)
-    keeps its figures and gets nothing: the reading at UN Comtrade is about one year of the customs file (docs/UPDATING.md)."""
+    on its lines (build_profiles.caveat_concerns): the page of the country itself has one note for all its cargoes. `twice` is the year that both tables hold too high: the
+    page says it where it draws on them. The short sentence on each pair whose tonnage or value is too high goes to the row of the partner, which its own page prints, and the
+    short sentence on the cargo to the figure of world exports. The tables are those of the page whose main group it is (sulphur) or the extra tables of a page that holds the
+    group beside its own (ammonia, DAP). No figure changes. A table of another year or from another source (sugar: USDA) keeps its figures and gets nothing: the reading at UN
+    Comtrade is about one year of the customs file (docs/UPDATING.md)."""
     for e in baci.caveats.values():
         if e["kind"] != "counted-twice":
             continue
@@ -4633,13 +4645,13 @@ def counted_twice_notes(docs, baci):
             tables = {sec: t for sec in ("exports", "imports") if (t := of(key.format(sec))) and t["y"] == e["y"] and t["s"] == "baci"}
             for sec, t in tables.items():
                 add_caveat(t, e["text"] if sec == side else e["partners"])
-                t["caveatYears"] = [e["y"]]
+                t["caveatYears"], t["twice"] = [e["y"]], e["y"]
                 for r in t["rows"] if sec != side else []:
-                    if "v" in e["pairs"].get(r["c"], {}):
-                        r["n"] = joinn(r.get("n"), CV.row_text(e, r["c"]))
+                    if r["c"] in e["pairs"] and (said := CV.row_text(e, r["c"])):
+                        r["n"] = add_sentence(r.get("n"), said)
             f = (d.get("summary") or {}).get("exports") if main else None
             if f and tables and f.get("y") == e["y"] and f.get("s") == "baci":
-                f["n"] = joinn(f.get("n"), e["short"])
+                f["n"] = add_sentence(f.get("n"), e["short"])
 
 
 def no_production_notes(docs, baci):

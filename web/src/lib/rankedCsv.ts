@@ -44,19 +44,19 @@ function methodOf(data: Ranked): string {
 }
 
 /**
- * Sources that a page quotes in a sentence beside its own figures and of which no file is offered (registry entries `comtrade-mirror`, `office-des-changes` and
- * `ocp-reference-document`: what is known of a cargo counted twice). A file leaves out the sentences that name one of them; the first sentence of such a text says what is wrong
- * with the figure and names none (pipeline/trade/caveats.py).
+ * Sources that a page quotes in a sentence beside its own figures and of which no file is offered: registry entries `comtrade-mirror`, `office-des-changes` and
+ * `ocp-reference-document` (what is known of a cargo counted twice), and the estimates that EIA bases on Vortexa tanker tracking data (Iran's crude oil exports, registry entry
+ * `eia-cab`). A file leaves out the sentences that name one of them. The first sentence of a text on a cargo counted twice says what is wrong with the figure and names none
+ * (pipeline/trade/caveats.py).
  */
-const QUOTED = /\bUN Comtrade\b|\bOffice des Changes\b|\bOCP S\.A\b/;
+const RESERVED = /Vortexa|tanker tracking/i;
+const QUOTED = /\bUN Comtrade\b|\bOffice des Changes\b|\bOCP S\.A\b|Vortexa|tanker tracking/i;
 export const forFile = (text: string): string => (QUOTED.test(text) ? joined(pieces(text).filter((p) => !QUOTED.test(p.text))) : text);
 
 /**
- * The warning that goes into the CSV, in the note of the total row. The estimates that EIA bases on Vortexa tanker tracking data (Iran's crude oil exports) are quoted
- * singly in a warning of the page, and no table or file of them is offered (registry entry `eia-cab`): a caveat that holds them gives way to its short form, or to
- * nothing where the table has none.
+ * The warning that goes into the CSV, in the note of the total row. One that rests on the estimates of `RESERVED` gives way to its short form, or to nothing where the table
+ * has none: without them the rest of it would say another thing.
  */
-const RESERVED = /Vortexa|tanker tracking/i;
 export function csvCaveat(data: Pick<Ranked, 'caveat' | 'caveatShort'>): string | undefined {
   if (!data.caveat || !RESERVED.test(data.caveat)) return data.caveat && forFile(data.caveat);
   return data.caveatShort && !RESERVED.test(data.caveatShort) ? data.caveatShort : undefined;

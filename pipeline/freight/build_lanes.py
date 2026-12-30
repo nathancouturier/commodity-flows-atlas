@@ -757,10 +757,10 @@ def _mt(v):
     return K._mt(v)
 
 
-def hist_note(flags, years, volume=(), twice=None):
+def hist_note(flags, years, volume=(), twice=None, see="see the notes"):
     """Compatibility text of the chart note (the site shows `histNote` until it reads `histFlags`). volume: the years whose tonnage is
     estimated from a volume (rule 10 of clean.py), not from the declared value; twice: {a year marked "check" by check K15: what its tonnage
-    probably is, "counted twice" or "too high"}, the other years marked "check" being compared with USDA PSD (check K2)."""
+    probably is, in the words of caveats.SAID}, the other years marked "check" being compared with USDA PSD (check K2); see: where the page has the whole."""
     by, twice = defaultdict(list), twice or {}
     for y, f in sorted(flags.items()):
         by[f].append(y)
@@ -775,10 +775,10 @@ def hist_note(flags, years, volume=(), twice=None):
     if by.get("suspect"):
         parts.append("not shown for " + ", ".join(by["suspect"]) + " (unit value at odds with the neighbouring years)")
     if [y for y in by.get("check", []) if y not in twice]:
-        parts.append("checked against USDA PSD for " + ", ".join(y for y in by["check"] if y not in twice) + " (see the notes)")
+        parts.append("checked against USDA PSD for " + ", ".join(y for y in by["check"] if y not in twice) + f" ({see})")
     for what in CV.SAID.values():
         if [y for y in by.get("check", []) if twice.get(y) == what]:
-            parts.append(f"probably {what} in " + ", ".join(y for y in by["check"] if twice.get(y) == what) + " (see the notes)")
+            parts.append(f"probably {what} in " + ", ".join(y for y in by["check"] if twice.get(y) == what) + f" ({see})")
     if not parts:
         return None
     s = "; ".join(parts)
@@ -828,6 +828,12 @@ def keep_caveats(active, previous, ran):
                 and (cid in order or (e.get("kind") == "no-production" and e.get("group") in K.NO_PRODUCTION))):
             out[cid] = e
     return {cid: out[cid] for cid in sorted(out, key=lambda c: (order.index(c) if c in order else len(order), c))}
+
+
+def known_findings(findings, ran):
+    """The findings of this run and, when the reading of UN Comtrade behind check K15 (a tracked file) could not be read, those of K15 as they were saved: the warnings that
+    rest on them stay."""
+    return K.merge([r for r in K.load() if r.get("check") == "K15"], findings, ran)
 
 
 def flow_notes(r, kind, pc, f2, pipelines=(), twice=None):
@@ -898,15 +904,16 @@ def main():
     # checks (single writer of trade_checks.json) and caveats
     ran = set()
     findings = K.run(customs, latest, ran=ran)
-    active = keep_caveats(CV.build(whole, findings, latest), previous_caveats(CAVEATS_OUT), ran)
+    known = known_findings(findings, ran)
+    active = keep_caveats(CV.build(whole, known, latest), previous_caveats(CAVEATS_OUT), ran)
     write_json(CAVEATS_OUT, active)
     write_json(ZONES_OUT, P.zones())
     k2 = {(r["group"], r["o"], r["d"], r["year"]): r for r in findings if r["check"] == "K2"}
     pair_check = {(r["group"], r["o"], r["d"]): r for r in findings
                   if r["check"] in PAIR_CHECKS and r.get("year") == latest and r.get("o")}
-    twice = CV.twice_marks(whole, findings)  # the pairs that the customs file holds twice, in every year read (check K15)
+    twice = CV.twice_marks(whole, known)  # the pairs that the customs file holds twice, in every year read (check K15)
     year_notes = defaultdict(lambda: defaultdict(list))
-    for (g, y), texts in CV.twice_totals(whole, findings).items():
+    for (g, y), texts in CV.twice_totals(whole, known).items():
         year_notes[g][y] += texts
     for r in findings:
         if r["check"] in ("K6", "K7") and r.get("level") == "flag" and r["group"] in GROUPS:

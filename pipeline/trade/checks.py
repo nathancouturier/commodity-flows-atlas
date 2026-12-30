@@ -528,13 +528,17 @@ def k14(df, year, raw=None, eia=None):
 
 
 def _partners(block, side, c, g):
-    """What a finding of K15 has of a cargo that was read partner by partner (CM.REVIEWED): `values`, its declared value by customs procedure (bn USD), and `partners`, Mt: what
-    the country declares with each, by procedure, and what the partner declares (`theirs`: None where UN Comtrade has no declaration of it, `est` where UN Comtrade estimated
-    its weight). {} for another cargo."""
-    out = {p: {"declared": round(r["declared"] / 1e3, 4), "procedures": {k: round(v / 1e3, 4) for k, v in r["procedures"].items()},
-               "theirs": None if r["theirs"] is None else round(r["theirs"] / 1e3, 4), **({"est": True} if r["theirs_estimated"] else {})}
+    """What a finding of K15 has of a cargo that was read partner by partner (CM.REVIEWED), in Mt and in bn USD: `values`, its declared value by customs procedure; `partners`,
+    what the country declares with each, by procedure (`procedures`, and `usd` for the value), and what the partner declares: `theirs` (`est` where UN Comtrade estimated its
+    weight) and `theirsUsd`, as comtrade_mirror.partners_of has them (`heading` where the value stands under the heading alone); `others`, the partners whose other pairs the
+    customs file holds well above both declarations (comtrade_mirror.others_of). {} for another cargo."""
+    k3 = lambda v: None if v is None else round(v / 1e3, 4)  # noqa: E731
+    out = {p: {"declared": k3(r["declared"]), "procedures": {k: k3(v) for k, v in r["procedures"].items()}, "usd": {k: k3(v) for k, v in r["usd"].items()},
+               "theirs": k3(r["theirs"]), "theirsUsd": k3(r["theirs_usd"]), **({"est": True} if r["theirs_estimated"] else {}),
+               **({"heading": r["theirs_heading"]} if r["theirs_heading"] else {})}
            for p, r in CM.partners_of(block, side, c, g).items()}
-    return {"values": {k: round(v / 1e3, 4) for k, v in CM.values_of(block, side, c, g).items()}, "partners": out} if out else {}
+    others = {p: {"declared": k3(x["declared"]), "pairs": {q: [k3(a), k3(b)] for q, a, b in x["pairs"]}} for p, x in CM.others_of(block, side, c, g).items()}
+    return {"values": {k: k3(v) for k, v in CM.values_of(block, side, c, g).items()}, "partners": out, **({"others": others} if others else {})} if out else {}
 
 
 def k15(df, year, mirror=None):

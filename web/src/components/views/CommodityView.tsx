@@ -106,7 +106,7 @@ const signed = (v: number, est: boolean) => `${v > 0 ? '+' : '−'}${fmtEst(Math
  * The five largest increases and decreases of the exporters and of the importers from one year to the next, from the
  * series by year; the History year when the series holds it, else its latest year.
  */
-function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: CommodityData; color?: string }) {
+export function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: CommodityData; color?: string }) {
   const yr = year.value;
   const series = (['exports', 'imports'] as const).flatMap((k) => (hist.t[k] && hist.t[k].years.length >= 2 ? [{ k, h: hist.t[k] }] : []));
   if (!series.length) return null;
@@ -130,8 +130,8 @@ function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: C
   const from = yearLabel(h, at - 1);
   const to = yearLabel(h, at);
   const anyEst = sides.some((s) => [...s.ch.up, ...s.ch.down].some((c) => c.est));
-  // a table whose warning is about the later year (a cargo counted twice, an exporter without a record) prints it under its rows
-  const warned = sides.some(({ k, h: s, at: i }) => !!data[k]?.caveat && data[k]!.caveatYears?.includes(Number(s.years[i])));
+  // a table that probably holds a cargo twice in the later year: a part of what rose is that second count. The other warnings of a table say nothing of its changes
+  const twice = sides.some(({ k, h: s, at: i }) => data[k]?.twice === Number(s.years[i]));
   const note = yr != null && !h.years.includes(yr) ? <span class="year-tag">no series for {yr}</span> : null;
   // no percentage where one year has no figure or a very small one: the words say why
   const pctText = (c: Change) =>
@@ -179,7 +179,7 @@ function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: C
           })}
         </div>
       ))}
-      {warned && <div class="muted small my-cap">The warning under the tables above is about {to}.</div>}
+      {twice && <div class="muted small my-cap">Part of the rises of {to} is probably the same cargo counted twice: see the warnings under the tables above.</div>}
       <SourceLine
         s={h.s}
         y={`${from} and ${to}`}
@@ -440,8 +440,8 @@ export default function CommodityView({ id }: { id: string }) {
   const firstFlows = hasLanes ? FLOW_ROWS : FIRST_ROWS;
   const [flowsAll, setFlowsAll] = useState(false);
   useEffect(() => setFlowsAll(false), [id]);
-  // the text of the reporting gaps that apply to the listed flows (freight/caveats.json)
-  const needCaveats = flows.some((f) => f.caveat);
+  // the text of the reporting gaps that apply to the listed flows (freight/caveats.json), and what it says of the pairs of a cargo counted twice, for the monthly table
+  const needCaveats = flows.some((f) => f.caveat) || (tables ? allTables(tables) : []).some((t) => t.data.twice);
   const caveats = useLoaded<CaveatsFile>(() => (needCaveats ? loadCaveats() : Promise.resolve(null)), [id, needCaveats]);
   const sum = d?.summary;
   const tiles = [
@@ -585,7 +585,7 @@ export default function CommodityView({ id }: { id: string }) {
             <AgriBlocks d={d} color={color} part="gaps" />
             {!hasLanes && flowsEl}
             <LaneSummary id={id} color={color} />
-            <CommodityMonthly id={id} color={color} />
+            <CommodityMonthly id={id} color={color} caveats={caveats ?? null} />
             {/* the secondary blocks, folded to their title: the other tables and the flows, then the blocks of the commodity's family */}
             {kindEl('production')}
             {kindEl('consumption')}

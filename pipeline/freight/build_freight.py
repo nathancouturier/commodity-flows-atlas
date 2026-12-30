@@ -303,6 +303,13 @@ def second_count(again, rows, year):
     return (adds, CV.counted([whose[k] for k in sorted(whose)])) if adds >= SECOND_COUNT_MIN else None
 
 
+def second_text(second, say):
+    """The sentence of a note on the second count that its total holds (``second``, of second_count): whose cargo it is, then how much, in a clause of its own with its two
+    sources, which a static page leaves out (it prints nothing of UN Comtrade). ``say`` writes a tonnage."""
+    return (f"Probably too high: {second[1]} (CEPII BACI); the excess is about {say(float(f'{second[0]:.2g}'))} (Atlas calculation from CEPII BACI and UN Comtrade; see the "
+            "notes of the lanes)")
+
+
 def _wiki_name(url):
     if url and "wikipedia.org/wiki/" in url:
         return "Wikipedia, " + unquote(url.rsplit("/", 1)[-1]).replace("_", " ")
@@ -476,7 +483,7 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None, again=
                 n = [f"at least {tf(low_s)} of {tn(sea)} of seaborne {label}: {DEFINITION} (CEPII BACI {latest}, Atlas routing)"]
             second = second_count(again or {}, [(g, r["o"], r["d"], r["t"]) for r in seaborne_rows if cid in r["via"]], latest)
             if second:
-                n.append(f"{second[1]}, which adds about {tn(float(f'{second[0]:.2g}'))} to this tonnage (see the notes of the lanes)")
+                n.append(second_text(second, tn))
             unr = sum(r["t"] for r in seaborne_rows if r["load"] == -1)
             if unr >= 0.05:
                 n.append(f"{tn(unr)} of seaborne {label} could not be routed (no gateway, no sourced transit port, or one port at both ends)")
@@ -1093,7 +1100,7 @@ def main():
                     n += f"; a further {vm:.1f} Mt move both by sea and overland (split not known) and are not counted"
                 second = second_count(again, [(x.group, x.o, x.d, x.t / 1e6) for x in sub[sub["year"] == latest].itertuples()], latest)
                 if second:
-                    n = f"Probably too high: {second[1]}, which adds about {mtn(float(f'{second[0]:.2g}'))} (see the notes of the lanes). {n}"
+                    n = f"{second_text(second, mtn)}. {n}"
             n += ". Routes that share a country pair show the same tonnes; the figures of such routes are not additive"
             share = round(100 * v / tot, 1) if v > 0 and tot > 0 else 0.0
             if share > 0:
@@ -1144,7 +1151,9 @@ def main():
             y0 = max((f[0] for f in late), default=0)
             out["history"] = [{"y": y, "v": v} for y, v in zip(years, series) if v is not None and y >= y0]
             flags, twice = {str(years[i]): m for i, m in marks.items() if m != "kept"}, {str(y): CV.SAID["raised"] for y in years if y in hist_2}
-            hn = BL.hist_note({**{y: "check" for y in twice}, **flags}, years, twice=twice)
+            # the note on the second count is that of the corridor share, a tile of the page: the route's own notes have nothing of it
+            told = any(x["f"]["n"].startswith("Probably too high") for x in shares)
+            hn = BL.hist_note({**{y: "check" for y in twice}, **flags}, years, twice=twice, see="see the corridor share" if told else "see the notes of the lanes")
             if mixed_na:
                 hn = "All modes: the volume includes trade that moves both by sea and overland (split not known)" + (f". {hn}" if hn else "")
             if late:

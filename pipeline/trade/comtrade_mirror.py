@@ -18,11 +18,12 @@ The pattern (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with th
      left out of the comparison: UN Comtrade's breakdowns of members of the European Union have the trade with other members there, which is another trade and not the same one
      again (Hungary's exports of refined products of 2024: 1,034 kt under C03, its sales outside the Union, and 995 kt under C20, its sales to other members).
 
-The cache holds sums only, in thousand tonnes (net weight): for each year read, a row for each cargo that rises in the customs file, or that stands twice under two
-procedures (`cases`), and for the cargoes whose warning is on the pages their partners (`partners_of`) and their value by procedure (`values_of`, million USD). Each side
-is read under the same codes, those of the edition of the Harmonized System in which the country declares: a heading a little wider than the atlas's group (1005 holds seed
-corn, 0901 roasted coffee) is as wide for the seller as for the buyer, and only their ratio is used. UN Comtrade's page on re-dissemination asks no permission for the
-publication of limited amounts of its data, with the credit "Source: UN Comtrade.".
+The cache holds sums only, in thousand tonnes (net weight) and in million US dollars: for each year read, a row for each cargo that rises in the customs file, or that
+stands twice under two procedures (`cases`); for the cargoes whose warning is on the pages, their partners (`partners_of`), their value by procedure (`values_of`) and the
+other pairs of these partners that the customs file holds well above both declarations (`others_of`); and the total of all goods of the country by procedure (`goods_of`).
+Each side is read under the same codes, those of the edition of the Harmonized System in which the country declares: a heading a little wider than the atlas's group (1005
+holds seed corn, 0901 roasted coffee) is as wide for the seller as for the buyer, and only their ratio is used. UN Comtrade's page on re-dissemination asks no permission
+for the publication of limited amounts of its data, with the credit "Source: UN Comtrade.".
 """
 import json
 import os
@@ -39,6 +40,7 @@ RATIO_MIN, RATIO_MAX = 1.6, 2.6   # the country's declaration over its partners'
 COVER = 1 / 3                 # the share of its declared total that those pairs hold: under it the partners' declarations say too little
 SAME = 0.05                   # two customs procedures hold the same tonnes when they differ by no more than this share of the larger
 NO_PROCEDURE = "C20"          # "CPC N.E.S.": no procedure is named
+ABOVE = 1.3                   # another pair of a partner is above both declarations when the customs file holds this many times the larger, and FLOOR_KT kt more
 
 PROCEDURE = {"C01": "clearance for home use", "C02": "re-importation", "C03": "outright exportation", "C04": "customs warehouses", "C05": "free zone",
              "C06": "inward processing", "C07": "outward processing"}   # the words of UN Comtrade's list of customs procedures
@@ -95,6 +97,11 @@ def ratio_of(own, partners):
     return own / partners if own and partners else None
 
 
+def above(held, a, b):
+    """Whether the customs file holds a pair (``held``) well above both of its declarations, all three in kt."""
+    return held >= ABOVE * max(a, b) and held - max(a, b) >= FLOOR_KT
+
+
 def same_tonnes(procedures):
     """The two procedures of a declaration that hold the same tonnes, the larger first ("C01", "C06"), or None."""
     top = sorted(((c, v) for c, v in (procedures or {}).items() if c != NO_PROCEDURE), key=lambda x: (-x[1], x[0]))[:2]
@@ -125,10 +132,23 @@ def _reviewed(block, part, side, c, g):
 
 
 def partners_of(block, side, c, g):
-    """The partners of a reviewed cargo of a year of the cache, in its order: {partner: {column: value}}; {} for a cargo that was not reviewed."""
+    """The partners of a reviewed cargo of a year of the cache, in its order: {partner: {column: value}}; {} for a cargo that was not reviewed. `theirs` (kt) is None where
+    the partner declares no tonnage; `theirs_usd` (million USD) is then what it declares in value alone, 0 where its data of the year have nothing, None where UN Comtrade has
+    no data of it for the year. A value that the partner declares under the heading of the cargo and none of its six-digit codes has that heading in `theirs_heading`."""
     return {r[0]: dict(zip(block["detailColumns"], r)) for r in _reviewed(block, "detail", side, c, g)}
 
 
 def values_of(block, side, c, g):
     """The declared value of a reviewed cargo by customs procedure, million USD: {"C03": 2073.5, "C06": 2048.3}; {} for a cargo that was not reviewed."""
     return _reviewed(block, "values", side, c, g)
+
+
+def others_of(block, side, c, g):
+    """The partners of a reviewed cargo whose other pairs the customs file held well above both declarations when the reading was made: {partner: {"declared": the kt that it
+    declares with all countries, "pairs": [[the other country, kt that the partner declares, kt that the other country declares]]}}."""
+    return _reviewed(block, "others", side, c, g)
+
+
+def goods_of(block, c):
+    """The declared value of all goods of a country whose cargoes are reviewed, million USD: {"imports": {"C00": the total, "C01": ...}, "exports": {...}}."""
+    return block["goods"].get(c) or {}

@@ -1,6 +1,7 @@
 /**
  * The CSV of the lane table of a commodity page (lanesCsv in src/components/LaneTable.tsx), built from a real lane file: the
- * `distance_source` column that names the routing edition, and the registry's licence text for the distance in the `licence` cell.
+ * `distance_source` column that names the routing edition, the registry's licence text for the distance in the `licence` cell, and the
+ * `note` column with what the page of the lane says of its figure (an estimate, a tonnage that is probably counted twice).
  * The table is bundled with esbuild (a dependency of vite) into a temporary folder, with its stylesheet left out.
  *
  * The test holds no version, date or licence text: it reads them from data/sources.json.
@@ -85,6 +86,45 @@ test('the head of the lane CSV ends with the distance_source column, after licen
   assert.equal(head.at(-1), 'distance_source');
   assert.equal(head.at(-2), 'licence');
   assert.equal(head.filter((h) => h === 'distance_source').length, 1);
+});
+
+/** What a file offers of no table: sources quoted in a sentence of a page (`forFile` in src/lib/rankedCsv.ts). */
+const QUOTED = /UN Comtrade|Office des Changes|OCP S\.A/;
+
+test('the note of a lane is in a column of its own, before the source: the estimate of an estimated row, nothing on a plain one and on a remainder', () => {
+  const text = lanesCsv(rows, rest);
+  const { head, records } = parse(text);
+  assert.deepEqual(head.slice(head.indexOf('atlas_estimate'), head.indexOf('source') + 1), ['atlas_estimate', 'note', 'source']);
+  assert.ok(records.length > 0 && records.every((r) => Object.values(r).every((v) => v !== undefined)), 'every row has every column');
+  for (const [i, r] of rows.entries()) assert.equal(records[i].note, r.note ?? '', r.id);
+  for (const r of records.filter((x) => x.to.startsWith('Other destinations'))) assert.equal(r.note, '');
+  // an estimated lane of the atlas says how it was made
+  const copper = laneRows([json('data/freight/lanes/copper-ore.json')], null);
+  const est = parse(lanesCsv(copper.rows, copper.rest)).records.filter((r) => r.atlas_estimate === 'yes' && !r.to.startsWith('Other destinations'));
+  assert.ok(est.length > 0 && est.every((r) => r.note.startsWith('Atlas estimate')), est.map((r) => r.note).join('\n'));
+});
+
+test('the row of a lane whose tonnage is probably counted twice says so, without the figures that are quoted from UN Comtrade; a past year has the note of that year', () => {
+  const caveats = json('data/freight/caveats.json');
+  let read = 0;
+  for (const e of Object.values(caveats).filter((x) => x.kind === 'counted-twice')) {
+    const f = json(`data/freight/lanes/${e.group}.json`);
+    const now = laneRows([f], null);
+    const { records } = parse(lanesCsv(now.rows, now.rest));
+    for (const [i, r] of now.rows.entries()) {
+      const p = e.o ? r.o === e.o && e.pairs[r.d] : r.d === e.d && e.pairs[r.o];
+      assert.doesNotMatch(records[i].note, QUOTED, r.id);
+      if (!p?.said) continue;
+      read++;
+      assert.ok(records[i].note.startsWith(`${p.n.split(' (CEPII BACI). ')[0]} (CEPII BACI)`), `${r.id}: ${records[i].note}`);
+      assert.match(records[i].note, new RegExp(`probably ${p.said}`));
+      assert.equal(Number(records[i].volume), r.v, 'the tonnage is the one of the page');
+    }
+    const past = laneRows([f], e.y - 1);
+    assert.ok(past.rows.length > 0);
+    for (const r of parse(lanesCsv(past.rows, past.rest)).records) assert.doesNotMatch(r.note, /probably (?:counted|too high)/, `${r.from} to ${r.to} in ${r.year}`);
+  }
+  assert.ok(!Object.values(caveats).some((x) => x.kind === 'counted-twice') || read > 40, `${read} lanes`);
 });
 
 test('a row with a distance names the network, the package version and the date of its changelog, all read from the registry', () => {

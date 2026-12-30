@@ -6,8 +6,10 @@ anything on the network.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_counted_twice.py"
 """
+import collections
 import contextlib
 import copy
+import glob
 import io
 import json
 import os
@@ -63,12 +65,13 @@ def doc(rows):
     return {"count": len(rows), "data": rows, "error": ""}
 
 
-# Morocco declares 1,000 kt of sulphur, 500 kt under each of two procedures: Kazakhstan 600 (it declares 300), Saudi Arabia 300 (150), the United Arab Emirates 100 (nothing).
-# It exports 1,200 kt of DAP, 600 under each of two procedures: to Bangladesh 800 (which declares nothing), India 300 (160) and Argentina 100 (60)
+# Morocco declares 1,000 kt of sulphur, 500 kt under each of two procedures: Kazakhstan 600 (it declares 300), Saudi Arabia 300 (150), the United Arab Emirates 100 (UN Comtrade
+# has no data of it). It exports 1,200 kt of DAP, 600 under each of two procedures: to Bangladesh 800 (no data either), India 300 (160) and Argentina 100 (60). A tonne of each
+# is worth 100 dollars on both sides
 MIRRORS = [row("MAR", "M", None, "2503", 1000), row("MAR", "M", "KAZ", "2503", 600), row("MAR", "M", "SAU", "2503", 300), row("MAR", "M", "ARE", "2503", 100),
-           row("KAZ", "X", "MAR", "2503", 300), row("SAU", "X", "MAR", "2503", 150),
+           row("KAZ", "X", "MAR", "2503", 300, usd=30e6), row("SAU", "X", "MAR", "2503", 150, usd=15e6),
            row("MAR", "X", None, "310530", 1200), row("MAR", "X", "BGD", "310530", 800), row("MAR", "X", "IND", "310530", 300), row("MAR", "X", "ARG", "310530", 100),
-           row("IND", "M", "MAR", "310530", 160), row("ARG", "M", "MAR", "310530", 60),
+           row("IND", "M", "MAR", "310530", 160, usd=16e6), row("ARG", "M", "MAR", "310530", 60, usd=6e6),
            # Brazil declares 900 kt of potash, 800 of them on pairs that the sellers declare at 400: far apart, and no breakdown by procedure
            row("BRA", "M", None, "310420", 900), row("BRA", "M", "CAN", "310420", 800), row("BRA", "M", "LAO", "310420", 100), row("CAN", "X", "BRA", "310420", 400),
            # India's wheat rises too, and the two sides agree
@@ -78,15 +81,22 @@ MIRRORS = [row("MAR", "M", None, "2503", 1000), row("MAR", "M", "KAZ", "2503", 6
 PROCEDURES = {"M": [row("MAR", "M", None, "2503", 1000, usd=99e6), row("MAR", "M", None, "2503", 500, "C01", usd=50e6), row("MAR", "M", None, "2503", 500, "C06", usd=49e6)],
               "X": [row("HUN", "X", None, "2710", 398), row("HUN", "X", None, "2710", 200, "C03"), row("HUN", "X", None, "2710", 198, "C20"),
                     row("MAR", "X", None, "310530", 1200, usd=118e6), row("MAR", "X", None, "310530", 600, "C03", usd=60e6), row("MAR", "X", None, "310530", 600, "C06", usd=58e6)]}
-DETAIL = {"M": [row("MAR", "M", p, "2503", v, c) for p, kt in ((None, 1000), ("KAZ", 600), ("SAU", 300), ("ARE", 100)) for c, v in (("C00", kt), ("C01", kt / 2), ("C06", kt / 2))],
-          "X": [row("MAR", "X", p, "310530", v, c) for p, kt in ((None, 1200), ("BGD", 800), ("IND", 300), ("ARG", 100)) for c, v in (("C00", kt), ("C03", kt / 2), ("C06", kt / 2))]}
+DETAIL = {"M": [row("MAR", "M", p, "2503", v, c, usd=v * 1e5) for p, kt in ((None, 1000), ("KAZ", 600), ("SAU", 300), ("ARE", 100)) for c, v in (("C00", kt), ("C01", kt / 2), ("C06", kt / 2))],
+          "X": [row("MAR", "X", p, "310530", v, c, usd=v * 1e5) for p, kt in ((None, 1200), ("BGD", 800), ("IND", 300), ("ARG", 100)) for c, v in (("C00", kt), ("C03", kt / 2), ("C06", kt / 2))]}
+# what the partners declare with Morocco under the headings of the six-digit codes read: India its DAP alone, and Argentina other goods of the heading as well, under their code
+HEADS = [row("IND", "M", "MAR", "3105", 160, usd=16e6), row("IND", "M", "MAR", "310530", 160, usd=16e6), row("ARG", "M", "MAR", "3105", 80, usd=9e6),
+         row("ARG", "M", "MAR", "310530", 60, usd=6e6), row("ARG", "M", "MAR", "310540", 20, usd=3e6)]
+# the value of all goods, by procedure
+GOODS = [row("MAR", f, None, "TOTAL", None, c, usd=v * 1e6) for f, of in (("M", {"C00": 900, "C01": 700, "C06": 200}), ("X", {"C00": 750, "C03": 400, "C06": 350})) for c, v in of.items()]
 READ = {"MAR": {"imports": ("sulphur",), "exports": ("dap",)}}
+THERE = ("MAR", "HUN", "KAZ", "SAU", "BRA", "CAN", "IND", "AUS", "AUT", "ARG")  # the countries of which UN Comtrade has data for the year
 
 
-def answers(mirrors=MIRRORS, procedures=PROCEDURES, detail=DETAIL):
+def answers(mirrors=MIRRORS, procedures=PROCEDURES, detail=DETAIL, heads=HEADS, there=THERE):
     """The answers of a reading by their names, as they would stand on disk."""
-    out = {f"availability_{Y}": {"data": [{"reporterCode": NUM[c], "isExtendedCustomsCode": c in ("MAR", "HUN"), "firstReleased": f"{Y + 1}-02-03T00:00:00"}
-                                          for c in ("MAR", "HUN", "KAZ", "SAU", "BRA", "CAN", "IND", "AUS", "AUT")]}}
+    out = {f"availability_{Y}": doc([{"reporterCode": NUM[c], "isExtendedCustomsCode": c in ("MAR", "HUN"), "firstReleased": f"{Y + 1}-02-03T00:00:00"} for c in there]
+                                    + [{"reporterCode": 97, "isExtendedCustomsCode": True}]),  # the European Union as one reporter
+           f"headings_{Y}_MAR": doc(heads), f"total_{Y}_MAR": doc(GOODS)}
     for i, codes in enumerate(F.BATCHES, 1):
         out[f"mirror_{Y}_{i:02d}"] = doc([r for r in mirrors if r["cmdCode"] in codes])
     for flow, rows in procedures.items():
@@ -109,10 +119,10 @@ def customs(rows=None):
     return pd.DataFrame([{"year": y, "group": g, "o": o, "d": d, "t": kt * 1e3} for y, g, o, d, kt in rows])
 
 
-def block(**kw):
+def block(df=None, **kw):
     a = answers(**kw)
     with mock.patch.dict(CM.REVIEWED, READ, clear=True):
-        return F.reduce_year(Y, a.__getitem__, customs(), f"{Y + 1}-03-04")
+        return F.reduce_year(Y, a.__getitem__, customs() if df is None else df, f"{Y + 1}-03-04")
 
 
 def mirror(b=None):
@@ -221,16 +231,60 @@ class TheReduction(unittest.TestCase):
         self.assertEqual(cs[("imports", "BRA", "potash")]["pairs"], 1)
         self.assertIsNone(cs[("imports", "BRA", "potash")]["procedures"])
         self.assertEqual(cs[("exports", "HUN", "refined-products")]["procedures"], {"C03": 200.0, "C20": 198.0})
-        self.assertEqual((b["reporters"], b["withProcedures"], b["firstReleased"], b["read"]), (9, 2, {"MAR": f"{Y + 1}-02-03"}, f"{Y + 1}-03-04"))
-        self.assertEqual(b["detail"]["MAR"]["imports"]["sulphur"], [["KAZ", 600.0, {"C01": 300.0, "C06": 300.0}, 300.0, False], ["SAU", 300.0, {"C01": 150.0, "C06": 150.0}, 150.0, False],
-                                                                    ["ARE", 100.0, {"C01": 50.0, "C06": 50.0}, None, False]])
+        self.assertEqual((b["reporters"], b["withProcedures"], b["firstReleased"], b["read"]), (len(THERE), 2, {"MAR": f"{Y + 1}-02-03"}, f"{Y + 1}-03-04"),
+                         "the European Union as one reporter is not a country")
+        self.assertEqual(b["detail"]["MAR"]["imports"]["sulphur"],
+                         [["KAZ", 600.0, {"C01": 300.0, "C06": 300.0}, {"C01": 30.0, "C06": 30.0}, 300.0, False, 30.0, None],
+                          ["SAU", 300.0, {"C01": 150.0, "C06": 150.0}, {"C01": 15.0, "C06": 15.0}, 150.0, False, 15.0, None],
+                          ["ARE", 100.0, {"C01": 50.0, "C06": 50.0}, {"C01": 5.0, "C06": 5.0}, None, False, None, None]])
         # what a country exports is compared with what its buyers declare
         self.assertEqual({k: cs[("exports", "MAR", "dap")][k] for k in ("declared", "own", "partners", "pairs", "procedures")},
                          {"declared": 1200.0, "own": 400.0, "partners": 220.0, "pairs": 2, "procedures": {"C03": 600.0, "C06": 600.0}})
-        self.assertEqual(CM.partners_of(b, "exports", "MAR", "dap")["IND"], {"partner": "IND", "declared": 300.0, "procedures": {"C03": 150.0, "C06": 150.0}, "theirs": 160.0, "theirs_estimated": False})
+        self.assertEqual(CM.partners_of(b, "exports", "MAR", "dap")["IND"],
+                         {"partner": "IND", "declared": 300.0, "procedures": {"C03": 150.0, "C06": 150.0}, "usd": {"C03": 15.0, "C06": 15.0}, "theirs": 160.0, "theirs_estimated": False,
+                          "theirs_usd": 16.0, "theirs_heading": None})
         self.assertEqual(CM.partners_of(b, "imports", "MAR", "dap"), {}, "the other side was not read")
         self.assertEqual((CM.values_of(b, "exports", "MAR", "dap"), CM.values_of(b, "imports", "MAR", "sulphur"), CM.values_of(b, "exports", "MAR", "sugar")),
                          ({"C03": 60.0, "C06": 58.0}, {"C01": 50.0, "C06": 49.0}, {}), "million USD, in the order of the tonnages")
+        self.assertEqual((CM.goods_of(b, "MAR"), CM.goods_of(b, "HUN")), ({"imports": {"C00": 900.0, "C01": 700.0, "C06": 200.0}, "exports": {"C00": 750.0, "C03": 400.0, "C06": 350.0}}, {}))
+
+    def test_a_partner_that_declares_no_tonnage_is_one_of_three_cases(self):
+        def theirs(mirrors=(), heads=(), there=THERE):
+            """What the cache has of Bangladesh, whose tonnage Morocco declares at 800 kt."""
+            r = CM.partners_of(block(mirrors=[*MIRRORS, *mirrors], heads=[*HEADS, *heads], there=there), "exports", "MAR", "dap")["BGD"]
+            return r["theirs"], r["theirs_usd"], r["theirs_heading"]
+        with_bgd = (*THERE, "BGD")
+        self.assertEqual(theirs(), (None, None, None), "UN Comtrade has no data of it for the year")
+        self.assertEqual(theirs(there=with_bgd), (None, 0.0, None), "its data of the year have none of the cargo")
+        value = [row("BGD", "M", "MAR", "310530", None, usd=74e6)]
+        self.assertEqual(theirs(value, there=with_bgd), (None, 74.0, None), "a value with no weight")
+        # a value under the heading and none of its six-digit codes: the cargo may be in it, and the sentence names the heading
+        heading = row("BGD", "M", "MAR", "3105", None, usd=17e6)
+        self.assertEqual(theirs(heads=[heading], there=with_bgd), (None, 17.0, "3105"))
+        self.assertEqual(theirs(heads=[heading, row("BGD", "M", "MAR", "310540", None, usd=17e6)], there=with_bgd), (None, 0.0, None), "all of it is another cargo of the heading")
+        self.assertEqual(theirs(heads=[heading, row("BGD", "M", "MAR", "310540", None, usd=12e6)], there=with_bgd), (None, 5.0, "3105"), "what no six-digit code of the heading holds")
+
+    def test_the_other_pairs_of_a_partner_that_the_customs_file_holds_above_both_declarations(self):
+        # Saudi Arabia sells 500 kt to China in the customs file, 200 in its own declaration and 300 in China's; to India nobody but India declares a tonnage
+        more = [row("SAU", "X", None, "2503", 350), row("SAU", "X", "CHN", "2503", 200), row("CHN", "M", "SAU", "2503", 300), row("IND", "M", "SAU", "2503", 100)]
+        df = pd.concat([customs(), customs([(Y, "sulphur", "SAU", "CHN", 500), (Y, "sulphur", "SAU", "IND", 400)])])
+
+        def read(kt):
+            df.loc[df["d"] == "CHN", "t"] = kt * 1e3
+            return CM.others_of(block(mirrors=[*MIRRORS, *more], df=df), "imports", "MAR", "sulphur")
+        self.assertEqual(read(500), {"SAU": {"declared": 350.0, "pairs": [["CHN", 200.0, 300.0]]}})
+        self.assertEqual((read(389), read(399)), ({}, {}), "under 1.3 times the larger declaration; under 100 kt more than it")
+        self.assertEqual(CM.others_of(block(), "imports", "MAR", "sulphur"), {})
+        # the text of the table of the sellers says so, and what is left of its exports without the excess to Morocco when that is still well above its own declaration
+        df.loc[df["d"] == "CHN", "t"] = 5e5
+        b = block(mirrors=[*MIRRORS, *more], df=df)
+        text = CV._counted_twice("imports", "MAR", "sulphur")(CV.Ctx(df, k15(b, df)[0], Y, None))["partners"]
+        self.assertTrue(text.endswith(" Saudi Arabia's sales to China are probably too high here too; without the excess to Morocco its exports would still be about 1.1 Mt, against 0.35 Mt "
+                                      "in its own declaration to UN Comtrade."), text)
+        near = [r for r in more if r["partnerCode"]] + [row("SAU", "X", None, "2503", 1000)]
+        b = block(mirrors=[*MIRRORS, *near], df=df)
+        text = CV._counted_twice("imports", "MAR", "sulphur")(CV.Ctx(df, k15(b, df)[0], Y, None))["partners"]
+        self.assertTrue(text.endswith(" Saudi Arabia's sales to China are probably too high here too."), text)
 
     def test_a_weight_that_un_comtrade_estimated_is_marked(self):
         b = block(mirrors=[row("IND", "M", "MAR", "310530", 160, est=True) if (r["reporterCode"], r["cmdCode"]) == (NUM["IND"], "310530") else r for r in MIRRORS])
@@ -339,6 +393,20 @@ class TheReadingIsByHand(unittest.TestCase):
         rc, out = self.main(["--from-file", self.raw, "--read-date", written["years"][str(Y)]["read"]])
         self.assertEqual((rc, len(self.calls), read(self.cache)), (0, n, first))
 
+    def test_an_answer_that_cannot_be_used_is_not_written(self):
+        # a saved answer is never asked again: one that is an error, or that is not whole, would stay
+        good = answers()[f"availability_{Y}"]
+        for name, bad in {"an error": {"count": 0, "data": [], "error": "the service is busy"}, "a count": {**good, "count": 3}, "no object": ["x"], "no rows": {"count": 0, "error": ""}}.items():
+            for at in (1, 3):  # the first answer of the sitting, and a later one
+                with self.subTest(name, at=at), tempfile.TemporaryDirectory() as tmp:
+                    self.calls.clear()
+                    self.raw = os.path.join(tmp, "raw")
+                    rc, out = self.main(["--by-hand"], script=lambda n: Resp(bad if n == at else good if n == 1 else doc([])))
+                    self.assertEqual((rc, len(self.calls)), (1, at), out)
+                    self.assertIn("it is not written, and nothing more is asked", out)
+                    self.assertEqual(len([f for f in os.listdir(self.raw) if not f.startswith("_")]), at - 1, "the answers before it stay")
+                    self.assertFalse(os.path.exists(self.cache))
+
     def test_a_refusal_ends_the_sitting_at_once(self):
         for status in sorted(FC.REFUSED):
             with self.subTest(status):
@@ -374,13 +442,14 @@ class TheCheck(unittest.TestCase):
         r = next(x for x in found if x["group"] == "sulphur")
         self.assertEqual((r["value"], r["before"], r["declared"], r["own"], r["reference"], r["pairs"], r["ratio"], r["cover"]), (0.85, 0.5, 1.0, 0.9, 0.45, 2, 2.0, 0.9))
         self.assertEqual(r["procedures"], {"C01": 0.5, "C06": 0.5})
-        self.assertEqual(r["partners"]["KAZ"], {"declared": 0.6, "procedures": {"C01": 0.3, "C06": 0.3}, "theirs": 0.3})
-        self.assertIsNone(r["partners"]["ARE"]["theirs"])
+        self.assertEqual(r["partners"]["KAZ"], {"declared": 0.6, "procedures": {"C01": 0.3, "C06": 0.3}, "usd": {"C01": 0.03, "C06": 0.03}, "theirs": 0.3, "theirsUsd": 0.03})
+        self.assertEqual((r["partners"]["ARE"]["theirs"], r["partners"]["ARE"]["theirsUsd"]), (None, None))
+        self.assertNotIn("others", r)
         self.assertEqual(r["values"], {"C01": 0.05, "C06": 0.049})
         self.assertIn("probably counted twice", r["text"])
         x = next(x for x in found if x["group"] == "dap")
         self.assertEqual((x["value"], x["before"], x["declared"], x["own"], x["reference"], x["pairs"], x["procedures"]), (1.07, 0.5, 1.2, 0.4, 0.22, 2, {"C03": 0.6, "C06": 0.6}))
-        self.assertEqual(x["partners"]["IND"], {"declared": 0.3, "procedures": {"C03": 0.15, "C06": 0.15}, "theirs": 0.16})
+        self.assertEqual(x["partners"]["IND"], {"declared": 0.3, "procedures": {"C03": 0.15, "C06": 0.15}, "usd": {"C03": 0.015, "C06": 0.015}, "theirs": 0.16, "theirsUsd": 0.016})
         for w in found:
             if w["level"] == "watch":
                 self.assertNotIn("twice", w["text"], "two declarations far apart do not prove a double count")
@@ -432,15 +501,17 @@ def SMALL():
 
 # ------------------------------------------------------------------------------------------------ the texts
 SULPHUR = (
-    f"Morocco's sulphur imports of {Y} are probably counted twice: 0.85 Mt here, against 0.5 Mt in {Y - 1} (CEPII BACI). Counted once, they are 0.5 Mt in Morocco's declaration to "
-    "UN Comtrade. On the 2 pairs that both sides declare, the sellers declare 0.45 Mt and Morocco 0.9 Mt: Kazakhstan 0.3 against 0.6 Mt, Saudi Arabia 0.15 against 0.3 Mt (source: "
-    f"UN Comtrade, read on 4 March {Y + 1}). Morocco's total in UN Comtrade, 1 Mt, is the sum of 0.5 Mt cleared for home use and 0.5 Mt in inward processing (goods to be processed "
-    "and exported again): nearly the same tonnes from the same sellers. The atlas keeps the customs figures; those of Kazakhstan match the sellers' own declarations and are not doubled.")
+    f"Morocco's sulphur imports of {Y} are probably counted twice for 2 of its 3 sellers here: 0.85 Mt, against 0.50 Mt in {Y - 1} (CEPII BACI); counted once, 0.50 Mt in its "
+    "declaration to UN Comtrade. On the 2 pairs that both sides declare, the sellers declare 0.45 Mt and Morocco 0.90 Mt: Kazakhstan 0.30 against 0.60 Mt, Saudi Arabia 0.15 against "
+    f"0.30 Mt (source: UN Comtrade, read on 4 March {Y + 1}). Morocco's total in UN Comtrade, 1 Mt, is the sum of 0.50 Mt cleared for home use and 0.50 Mt in inward processing "
+    "(goods to be processed and exported again): nearly the same tonnes from the same sellers. The atlas keeps the customs figures; in tonnes, those of Kazakhstan match its own "
+    "declaration.")
 DAP = (
-    f"Morocco's DAP exports of {Y} are probably counted twice: 1.07 Mt here, against 0.5 Mt in {Y - 1} (CEPII BACI). Counted once, they are 0.6 Mt in Morocco's declaration to UN "
-    "Comtrade, which holds 1.2 Mt. On the 2 pairs that both sides declare, the buyers declare 0.22 Mt and Morocco 0.4 Mt (source: UN Comtrade, read on 4 March "
+    f"Morocco's DAP exports of {Y} are probably counted twice for 2 of its 3 buyers here: 1.07 Mt, against 0.50 Mt in {Y - 1} (CEPII BACI); counted once, 0.60 Mt in its declaration "
+    "to UN Comtrade, which holds 1.2 Mt. On the 2 pairs that both sides declare, the buyers declare 0.22 Mt and Morocco 0.40 Mt (source: UN Comtrade, read on 4 March "
     f"{Y + 1}). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same "
     "tonnes to the same buyers.")
+READ_ON = f"In UN Comtrade (read on 4 March {Y + 1})"
 # what two publications of a country give of the small world
 SAID = {"oc": {"publisher": "Office des Changes", "who": "Morocco's exchange office", "report": Y + 1, "y": Y, "sulphur": {"v": 1100, "inward": 1099, "u": "million dirhams", "price": 2000},
                "exports": {"fertilisers": {"product": "fertilisers", "v": 700, "value": 100, "inward": 99}, "dap": {"product": "DAP", "v": 610, "value": 80, "inward": 80},
@@ -458,25 +529,25 @@ class TheTexts(unittest.TestCase):
     def test_the_text_says_what_was_read_and_nothing_else(self):
         e = self.entry()
         self.assertEqual(e["text"], SULPHUR)
-        self.assertEqual(e["short"], "The total holds Morocco's sulphur imports, probably counted twice: 0.85 Mt (CEPII BACI); counted once, 0.5 Mt (UN Comtrade)")
-        self.assertEqual(e["partners"], f"Morocco's sulphur imports of {Y} are probably counted twice, so the exports of 2 of its 3 sellers are too high here (CEPII BACI). Against "
-                                        "Morocco's declaration to UN Comtrade counted once, the excess is about 0.3 Mt for Saudi Arabia and 0.05 Mt for the United Arab Emirates. The "
-                                        "figure of Kazakhstan matches its own declaration.")
+        self.assertEqual(e["short"], "The total holds Morocco's sulphur imports, probably counted twice: 0.85 Mt (CEPII BACI); counted once, 0.50 Mt (UN Comtrade)")
+        self.assertEqual(e["partners"], f"Morocco's sulphur imports of {Y} are probably counted twice, so the exports of 2 of its 3 sellers here are too high (CEPII BACI). Against "
+                                        "Morocco's declaration to UN Comtrade counted once, the excess is about 0.30 Mt for Saudi Arabia and 0.050 Mt for the United Arab Emirates. In "
+                                        "tonnes, the sales of Kazakhstan to Morocco match its own declaration.")
         self.assertEqual((e["y"], e["sum"]), (Y, {"v": 0.85, "once": 0.5, "rank": [1, 1], "declared": 1.0, "own": 0.9, "theirs": 0.45, "n": 2, "read": f"{Y + 1}-03-04"}),
                          "the customs file made here has no value")
 
     def test_the_text_on_an_export_compares_it_with_what_the_buyers_declare(self):
         e = self.entry(of=("exports", "dap"))
         self.assertEqual(e["text"], DAP)
-        self.assertEqual(e["short"], "The total holds Morocco's DAP exports, probably counted twice: 1.07 Mt (CEPII BACI); counted once, 0.6 Mt (UN Comtrade)")
-        self.assertEqual(e["partners"], f"Morocco's DAP exports of {Y} are probably counted twice, so the imports of 2 of its 3 buyers are too high here (CEPII BACI). Against Morocco's "
-                                        "declaration to UN Comtrade counted once, the excess is about 0.4 Mt for Bangladesh and 0.06 Mt for India. The figure of Argentina matches its own "
-                                        "declaration.")
+        self.assertEqual(e["short"], "The total holds Morocco's DAP exports, probably counted twice: 1.07 Mt (CEPII BACI); counted once, 0.60 Mt (UN Comtrade)")
+        self.assertEqual(e["partners"], f"Morocco's DAP exports of {Y} are probably counted twice, so the imports of 2 of its 3 buyers here are too high (CEPII BACI). Against Morocco's "
+                                        "declaration to UN Comtrade counted once, the excess is about 0.40 Mt for Bangladesh and 0.060 Mt for India. In tonnes, the purchases of Argentina "
+                                        "from Morocco match its own declaration.")
         self.assertEqual(self.entry(df=SMALL(), of=("exports", "dap"))["sum"],
                          {"v": 1.07, "once": 0.6, "usd": 0.107, "usdOnce": 0.06, "rank": [1, 1], "declared": 1.2, "own": 0.4, "theirs": 0.22, "n": 2, "read": f"{Y + 1}-03-04"})
-        # every sentence that quotes UN Comtrade names it: a static page and a CSV file leave those out, and the first one is whole without them
-        first, *others = re.split(r"\. (?=[A-Z])", e["text"])
-        self.assertNotIn("Comtrade", first)
+        # every clause that quotes UN Comtrade names it: a static page and a CSV file leave those out, and the first one is whole without them
+        first, *others = re.split(r"; |\. (?=[A-Z])", e["text"])
+        self.assertTrue(first.endswith("(CEPII BACI)") and "Comtrade" not in first, first)
         self.assertTrue(all("UN Comtrade" in x for x in others), others)
 
     def test_the_rank_with_the_single_count_leaves_the_other_countries_as_they_are(self):
@@ -489,38 +560,82 @@ class TheTexts(unittest.TestCase):
         # 750 kt here for 600 counted once: India 240 (one and a half times what it declares), Bangladesh 450 of the 800 declared, Argentina as it declares itself
         df = customs([(Y - 1, "dap", "MAR", "BGD", 300), (Y, "dap", "MAR", "BGD", 450), (Y, "dap", "MAR", "IND", 240), (Y, "dap", "MAR", "ARG", 60)])
         e = self.entry(df=df, of=("exports", "dap"))
-        self.assertTrue(e["text"].startswith(f"Morocco's DAP exports of {Y} are probably counted twice in part: 0.75 Mt here, against 0.3 Mt in {Y - 1} (CEPII BACI)."), e["text"])
-        self.assertTrue(e["partners"].startswith(f"Morocco's DAP exports of {Y} are probably counted twice in part, so the imports of 2 of its 3 buyers are too high here"), e["partners"])
+        self.assertTrue(e["text"].startswith(f"Morocco's DAP exports of {Y} are probably counted twice in part, for 2 of its 3 buyers here: 0.75 Mt, against 0.30 Mt in {Y - 1} (CEPII BACI); "
+                                             "counted once, 0.60 Mt"), e["text"])
+        self.assertTrue(e["partners"].startswith(f"Morocco's DAP exports of {Y} are probably counted twice in part, so the imports of 2 of its 3 buyers here are too high (CEPII BACI)."), e["partners"])
         self.assertTrue(e["short"].startswith("The total holds Morocco's DAP exports, probably counted twice in part: 0.75 Mt"), e["short"])
         self.assertIs(e["sum"]["part"], True)
         # a cargo that did not rise says nothing of the year before
         flat = customs([(Y - 1, "dap", "MAR", "BGD", 700), (Y, "dap", "MAR", "BGD", 450), (Y, "dap", "MAR", "IND", 240), (Y, "dap", "MAR", "ARG", 60)])
-        self.assertIn(": 0.75 Mt here (CEPII BACI). Counted once, they are 0.6 Mt", self.entry(df=flat, of=("exports", "dap"))["text"])
+        self.assertIn(", for 2 of its 3 buyers here: 0.75 Mt (CEPII BACI); counted once, 0.60 Mt", self.entry(df=flat, of=("exports", "dap"))["text"])
+        # when the figures of all its partners are too high, none is counted
+        every = customs([(Y, "dap", "MAR", "BGD", 800), (Y, "dap", "MAR", "IND", 300), (Y, "dap", "MAR", "ARG", 100)])
+        self.assertTrue(self.entry(df=every, of=("exports", "dap"))["text"].startswith(f"Morocco's DAP exports of {Y} are probably counted twice: 1.2 Mt here (CEPII BACI); counted once,"))
 
     def test_each_pair_says_which_figure_the_customs_file_has(self):
         p = self.entry()["pairs"]
-        self.assertEqual({o: (x.get("v"), x.get("once"), x.get("theirs")) for o, x in p.items()}, {"KAZ": (None, None, None), "SAU": (0.45, 0.15, 0.15), "ARE": (0.1, 0.05, None)})
-        self.assertEqual(p["KAZ"]["n"], f"The 0.3 Mt to Morocco in {Y} match Kazakhstan's own declaration (CEPII BACI). In UN Comtrade Morocco declares 0.6 Mt from Kazakhstan, 0.3 Mt "
-                                        "cleared for home use and 0.3 Mt in inward processing, probably the same cargo twice, and Kazakhstan declares 0.3 Mt")
-        self.assertEqual(p["SAU"]["n"], f"The 0.45 Mt to Morocco in {Y} are probably counted more than once (CEPII BACI). In UN Comtrade Morocco declares 0.3 Mt from Saudi Arabia, 0.15 Mt "
+        self.assertEqual({o: (x.get("v"), x.get("once"), x.get("theirs"), x.get("said")) for o, x in p.items()},
+                         {"KAZ": (None, None, None, None), "SAU": (0.45, 0.15, 0.15, "counted more than once"), "ARE": (0.1, 0.05, None, "counted twice")})
+        self.assertEqual(p["KAZ"]["n"], f"The 0.30 Mt to Morocco in {Y} match Kazakhstan's own declaration (CEPII BACI). {READ_ON} Morocco declares 0.60 Mt from Kazakhstan, 0.30 Mt "
+                                        "cleared for home use and 0.30 Mt in inward processing, probably the same cargo twice, and Kazakhstan declares 0.30 Mt")
+        self.assertEqual(p["SAU"]["n"], f"The 0.45 Mt to Morocco in {Y} are probably counted more than once (CEPII BACI). {READ_ON} Morocco declares 0.30 Mt from Saudi Arabia, 0.15 Mt "
                                         "cleared for home use and 0.15 Mt in inward processing, and Saudi Arabia declares 0.15 Mt")
-        self.assertTrue(p["ARE"]["n"].endswith("and there is no declaration by the United Arab Emirates"))
-        self.assertIn("probably counted twice (CEPII BACI)", p["ARE"]["n"])
+        self.assertTrue(p["ARE"]["n"].startswith(f"The 0.10 Mt to Morocco in {Y} are probably counted twice (CEPII BACI). "), p["ARE"]["n"])
+        self.assertTrue(p["ARE"]["n"].endswith(f"in inward processing, and the United Arab Emirates has no data there for {Y}"), p["ARE"]["n"])
+
+    def test_what_the_text_says_of_a_partner_that_declares_no_tonnage(self):
+        def said(there=THERE, mirrors=(), heads=()):
+            e = self.entry(block(mirrors=[*MIRRORS, *mirrors], heads=[*HEADS, *heads], there=there), of=("exports", "dap"))
+            return e["pairs"]["BGD"]["n"].split(" after inward processing, and ")[1], CV.row_text(e, "BGD")
+        with_bgd = (*THERE, "BGD")
+        short = f"The 0.80 Mt from Morocco in {Y} are probably counted twice (CEPII BACI). Counted once, they are 0.40 Mt in Morocco's declaration to UN Comtrade"
+        for want, given in ((f"Bangladesh has no data there for {Y}", {}), ("Bangladesh's own data have none from Morocco", {"there": with_bgd}),
+                            ("Bangladesh declares a value alone, 74 million US dollars, and no tonnage", {"there": with_bgd, "mirrors": [row("BGD", "M", "MAR", "310530", None, usd=74e6)]}),
+                            ("Bangladesh declares a value alone, 17 million US dollars under HS 3105 with no finer code, and no tonnage",
+                             {"there": with_bgd, "heads": [row("BGD", "M", "MAR", "3105", None, usd=17e6)]}),
+                            ("Bangladesh declares under 50 tonnes", {"there": with_bgd, "mirrors": [row("BGD", "M", "MAR", "310530", 0.014)]}),
+                            ("Bangladesh declares 0.41 Mt (a weight estimated by UN Comtrade)", {"there": with_bgd, "mirrors": [row("BGD", "M", "MAR", "310530", 410, est=True)]})):
+            self.assertEqual(said(**given), (want, short))
+
+    def test_a_partner_whose_declaration_is_nearer_to_the_two_together(self):
+        # Morocco declares 60 kt from Qatar, 30 under each procedure, and Qatar 57: two parts of one cargo rather than one cargo twice
+        b = block(mirrors=[*MIRRORS, row("MAR", "M", "QAT", "2503", 60), row("QAT", "X", "MAR", "2503", 57)],
+                  detail={**DETAIL, "M": DETAIL["M"] + [row("MAR", "M", "QAT", "2503", v, c) for c, v in (("C00", 60), ("C01", 30), ("C06", 30))]})
+        text = self.entry(b, pd.concat([customs(), customs([(Y, "sulphur", "QAT", "MAR", 57)])]))["pairs"]["QAT"]["n"]
+        self.assertEqual(text, f"The 0.057 Mt to Morocco in {Y} match Qatar's own declaration (CEPII BACI). {READ_ON} Morocco declares 0.060 Mt from Qatar, 0.030 Mt cleared for home use "
+                               "and 0.030 Mt in inward processing, and Qatar declares 0.057 Mt, nearer to the two together than to one")
+
+    def test_the_row_of_a_partner_has_its_value_where_that_is_too_high(self):
+        df = SMALL()  # a tonne is worth 100 dollars on both sides, and in the customs file: only pairs of 0.01 bn USD too much or more are said to have too high a value
+        e = self.entry(df=df)
+        self.assertEqual({k: e["pairs"]["SAU"][k] for k in ("usd", "usdOnce", "usdTheirs", "usdSaid")}, {"usd": 0.045, "usdOnce": 0.015, "usdTheirs": 0.015, "usdSaid": "counted more than once"})
+        self.assertEqual(CV.row_text(e, "SAU"), f"The 0.45 Mt to Morocco in {Y} are probably counted more than once, and so is their value, 0.045 bn USD (CEPII BACI). Counted once, they are "
+                                                "0.15 Mt and 0.015 bn USD in Morocco's declaration to UN Comtrade, and 0.15 Mt and 0.015 bn USD in Saudi Arabia's")
+        self.assertNotIn("usd", e["pairs"]["ARE"], "0.005 bn USD too much")
+        self.assertIsNone(CV.row_text(e, "KAZ"), "neither its tonnage nor its value is too high")
+        # the tonnage is the partner's own declaration and the value is not; the value is too high in part, and the tonnage twice
+        df.loc[(df["year"] == Y) & (df["o"] == "KAZ"), "usd"] = 6e4
+        df.loc[(df["year"] == Y) & (df["o"] == "SAU"), "usd"] = 2.6e4
+        e = self.entry(df=df)
+        self.assertEqual(CV.row_text(e, "KAZ"), f"The 0.30 Mt to Morocco in {Y} match Kazakhstan's own declaration, but their value, 0.060 bn USD, is probably counted twice (CEPII BACI). "
+                                                "Counted once, it is 0.030 bn USD in Morocco's declaration to UN Comtrade and 0.030 bn USD in Kazakhstan's")
+        self.assertNotIn("v", e["pairs"]["KAZ"], "its tonnage has no mark")
+        self.assertIn(f"The 0.45 Mt to Morocco in {Y} are probably counted more than once, and their value, 0.026 bn USD, is probably counted twice (CEPII BACI).", CV.row_text(e, "SAU"))
 
     def test_a_pair_that_lies_between_the_two_declarations_is_too_high_and_not_twice(self):
         e = self.entry(of=("exports", "dap"))
         p = e["pairs"]
-        self.assertEqual({d: (x.get("v"), x.get("once"), x.get("theirs"), x.get("raised")) for d, x in p.items()},
-                         {"BGD": (0.8, 0.4, None, None), "IND": (0.21, 0.15, 0.16, True), "ARG": (None, None, None, None)})
-        self.assertEqual(p["BGD"]["n"], f"The 0.8 Mt from Morocco in {Y} are probably counted twice (CEPII BACI). In UN Comtrade Morocco declares 0.8 Mt to Bangladesh, 0.4 Mt exported "
-                                        "outright and 0.4 Mt after inward processing, and there is no declaration by Bangladesh")
-        self.assertEqual(p["IND"]["n"], f"The 0.21 Mt from Morocco in {Y} are probably too high (CEPII BACI). In UN Comtrade Morocco declares 0.3 Mt to India, 0.15 Mt exported outright "
+        self.assertEqual({d: (x.get("v"), x.get("once"), x.get("theirs"), x.get("said")) for d, x in p.items()},
+                         {"BGD": (0.8, 0.4, None, "counted twice"), "IND": (0.21, 0.15, 0.16, "too high"), "ARG": (None, None, None, None)})
+        self.assertEqual(p["BGD"]["n"], f"The 0.80 Mt from Morocco in {Y} are probably counted twice (CEPII BACI). {READ_ON} Morocco declares 0.80 Mt to Bangladesh, 0.40 Mt exported "
+                                        f"outright and 0.40 Mt after inward processing, and Bangladesh has no data there for {Y}")
+        self.assertEqual(p["IND"]["n"], f"The 0.21 Mt from Morocco in {Y} are probably too high (CEPII BACI). {READ_ON} Morocco declares 0.30 Mt to India, 0.15 Mt exported outright "
                                         "and 0.15 Mt after inward processing, and India declares 0.16 Mt")
         self.assertIn("match Argentina's own declaration (CEPII BACI)", p["ARG"]["n"])
         # the row of a table, which the page of the partner prints, has fewer words
         self.assertEqual(CV.row_text(e, "IND"), f"The 0.21 Mt from Morocco in {Y} are probably too high (CEPII BACI). Counted once, they are 0.15 Mt in Morocco's declaration to UN "
                                                 "Comtrade and 0.16 Mt in India's")
-        self.assertEqual(CV.row_text(e, "BGD"), f"The 0.8 Mt from Morocco in {Y} are probably counted twice (CEPII BACI). Counted once, they are 0.4 Mt in Morocco's declaration to UN Comtrade")
+        self.assertIsNone(CV.row_text(e, "ARG"), "the customs file made here has no value")
         # the pairs of an entry are named by the partner: the destination of an export, the origin of an import
         self.assertIs(CV.pair_of(e, "MAR", "IND"), p["IND"])
         self.assertIsNone(CV.pair_of(e, "IND", "MAR"))
@@ -532,13 +647,18 @@ class TheTexts(unittest.TestCase):
             df = customs([(Y, "dap", "MAR", d, kt) for d, kt in rows])
             c2 = CV.counted_twice(df, k15(b, df)[0]).get(("exports", "MAR", "dap", Y))
             return c2 and {d: x["kind"] for d, x in c2["pairs"].items()}
-        whole = [("BGD", 800)]  # so that the cargo has one pair counted twice
+        whole = [("BGD", 800)]  # its second count is most of the cargo's
+        self.assertEqual(kinds(whole + [("IND", 331)]), {"BGD": "twice", "IND": "more"}, "above 1.1 times what the country declares of it, the second procedure included")
+        self.assertEqual(kinds(whole + [("IND", 330)]), {"BGD": "twice", "IND": "twice"})
         self.assertEqual(kinds(whole + [("IND", 240)]), {"BGD": "twice", "IND": "twice"}, "one and a half times the larger of the two single counts")
         self.assertEqual(kinds(whole + [("IND", 239)]), {"BGD": "twice", "IND": "raised"})
         self.assertEqual(kinds(whole + [("IND", 177)]), {"BGD": "twice", "IND": "raised"}, "1.1 times")
         self.assertEqual(kinds(whole + [("IND", 172)]), {"BGD": "twice"}, "under it: neither too high nor the partner's own figure")
         self.assertEqual(kinds(whole + [("IND", 167)]), {"BGD": "twice", "IND": "own"}, "within a twentieth of what the partner declares")
-        self.assertIsNone(kinds([("BGD", 500), ("IND", 239)]), "no pair counted twice: the cargo has no warning")
+        # the warning stands while the customs file holds a fifth of the second count, 600 kt: what is above the single counts, 400 for Bangladesh and 150 for India
+        self.assertEqual(kinds([("BGD", 441), ("IND", 229)]), {"BGD": "raised", "IND": "raised"}, "41 and 79 kt: no pair is counted twice, and the cargo is, in part")
+        self.assertIsNone(kinds([("BGD", 441), ("IND", 228)]), "under a fifth")
+        self.assertIsNone(kinds([("BGD", 400), ("IND", 239)]), "one pair alone")
         # a weight that UN Comtrade estimated is no second count: India's 160 kt no longer hold the figure down, nor match it
         b = block(mirrors=[row("IND", "M", "MAR", "310530", 160, est=True) if (r["reporterCode"], r["cmdCode"]) == (NUM["IND"], "310530") else r for r in MIRRORS])
         self.assertEqual(kinds(whole + [("IND", 230)], b), {"BGD": "twice", "IND": "twice"})
@@ -571,21 +691,21 @@ class TheTexts(unittest.TestCase):
         self.assertEqual((CV.counted_twice(df, found), CV.twice_totals(df, found), CV.twice_marks(df, found)), ({}, {}, {}))
         self.assertIsNone(self.entry(df=df))
         self.assertIsNone(self.entry(df=df, of=("exports", "dap")))
+        # nor has one in which a pair stays too high for another reason: Bangladesh's 510 kt for 400 are 110 of the 600 kt of the second count
+        df.loc[(df["year"] == Y) & (df["d"] == "BGD"), "t"] = 5.1e5
+        self.assertIsNone(self.entry(df=df, of=("exports", "dap")))
 
     def test_the_national_figures_stand_in_clauses_of_their_own(self):
         with mock.patch.object(CV, "morocco", lambda: SAID):
             text, sold = self.entry()["text"], self.entry(of=("exports", "dap"))["text"]
-        for clause in (f" The Office des Changes, Morocco's exchange office, counts them once: 1,100 million dirhams, of which 1,099 in inward processing (annual report {Y + 1}).",
-                       "; 0.55 Mt at the average price of the Office des Changes (Atlas calculation)",
-                       f"; OCP S.A., the phosphate company, gives about 0.6 Mt imported in {Y} (reference document for {Y + 1})"):
-            self.assertEqual(text.count(clause), 1, clause)
-            text = text.replace(clause, "")
-        self.assertEqual(text, SULPHUR, "nothing else of the text rests on them")
-        for clause in (f"; the Office des Changes, Morocco's exchange office, gives 0.61 Mt (annual report {Y + 1})",
-                       f"; OCP S.A., the phosphate company, sold 0.62 Mt in {Y}, its sales in Morocco included (reference document for {Y + 1})"):
-            self.assertEqual(sold.count(clause), 1, clause)
-            sold = sold.replace(clause, "")
-        self.assertEqual(sold, DAP)
+        # a sentence of its own, and in it a clause for each publication: a static page and a CSV file leave out each clause that names one of them
+        for whole, of, plain in (
+                (f" The Office des Changes, Morocco's exchange office, counts them once, 1,100 million dirhams in {Y}, of which 1,099 in inward processing, or 0.55 Mt at its average price "
+                 f"(annual report {Y + 1}, Atlas calculation); OCP S.A., the phosphate company, gives about 0.6 Mt imported in {Y} (reference document for {Y + 1}).", text, SULPHUR),
+                (f" The Office des Changes, Morocco's exchange office, gives 0.61 Mt (annual report {Y + 1}); OCP S.A., the phosphate company, sold 0.62 Mt in {Y}, its sales in Morocco "
+                 f"included (reference document for {Y + 1}).", sold, DAP)):
+            self.assertEqual(of.count(whole), 1, of)
+            self.assertEqual(of.replace(whole, ""), plain, "nothing else of the text rests on them")
         for broken in ({}, {"oc": {}, "ocp": {}}, {**SAID, "ocp": {**SAID["ocp"], "y": Y - 1}}):
             with mock.patch.object(CV, "morocco", lambda b=broken: b):
                 self.assertEqual((self.entry()["text"], self.entry(of=("exports", "dap"))["text"]), (SULPHUR, DAP))
@@ -598,6 +718,12 @@ class TheTexts(unittest.TestCase):
         self.assertEqual(note["rows"], [{"side": "exports", "g": "dap", "label": "DAP", "declared": 1.2, "once": 0.6, "theirs": 0.22, "own": 0.4},
                                         {"side": "imports", "g": "sulphur", "label": "Sulphur", "declared": 1.0, "once": 0.5, "theirs": 0.45, "own": 0.9}])
         self.assertEqual((note["y"], note["read"]), (Y, f"{Y + 1}-03-04"))
+        self.assertNotIn("goods", note, "the cache of the atlas has no reading of this year")
+        with mock.patch.object(CM, "load", lambda: mirror()):
+            both = ("{} probably too high: goods in inward processing are probably counted twice there, in whole or in part. Counted once, {} in Morocco's declaration to UN Comtrade.")
+            self.assertEqual(CV.country_note(made, "MAR")["goods"], both.format("The two totals below, and some of their lines, are", "the exports are 0.40 bn USD and the imports 0.70 bn USD"))
+            self.assertEqual(CV.country_note({"a": made["double-sulphur-mar"]}, "MAR")["goods"],
+                             both.format("The total of the imports below, and some of its lines, are", "the imports are 0.70 bn USD"), "the side that holds such a cargo")
         self.assertEqual(note["notes"], ["Morocco's total in UN Comtrade adds two customs procedures that hold nearly the same tonnes with the same partners: for exports, exported outright "
                                          "and after inward processing (made from imported goods); for imports, cleared for home use and in inward processing (goods to be processed and "
                                          "exported again). The last two columns hold only the pairs that both sides declare."], "no publication is about this year")
@@ -625,7 +751,7 @@ class TheTexts(unittest.TestCase):
         # what the publications give stands in a sentence for each, and only the cargoes shown are in it
         with mock.patch.object(CV, "morocco", lambda: SAID):
             self.assertEqual(CV.country_note(made, "MAR")["notes"][1:], [
-                f"The Office des Changes, Morocco's exchange office, counts them once: exports of 0.7 Mt of fertilisers and 0.61 Mt of DAP, nearly all of it after inward processing; imports of "
+                f"The Office des Changes, Morocco's exchange office, counts them once: exports of 0.70 Mt of fertilisers and 0.61 Mt of DAP, nearly all of it after inward processing; imports of "
                 f"sulphur for 1,100 million dirhams (annual report {Y + 1}).",
                 f"OCP S.A., the phosphate company, in {Y}: sold 0.62 Mt of DAP, its sales in Morocco included; imported about 0.6 Mt of sulphur (reference document for {Y + 1})."])
 
@@ -662,6 +788,10 @@ class TheBuilders(unittest.TestCase):
         self.assertIsNone(BF.second_count(again, rows, Y - 1), "another year")
         self.assertIsNone(BF.second_count(again, [("sulphur", "ARE", "MAR", 0.08)], Y), "too little to say")
         self.assertIsNone(BF.second_count({}, rows, Y))
+        # the note: whose cargo it is, then the excess in a clause of its own, which a static page leaves out with the source that it names
+        said = BF.second_text(BF.second_count(again, rows, Y), lambda v: f"{v} Mt")
+        self.assertEqual(said, f"Probably too high: Morocco's sulphur imports of {Y} are probably counted twice (CEPII BACI); the excess is about 0.35 Mt (Atlas calculation from CEPII BACI "
+                               "and UN Comtrade; see the notes of the lanes)")
 
     def test_the_history_of_a_lane_tells_the_reasons_of_a_checked_year_apart(self):
         import build_lanes as BL
@@ -671,13 +801,27 @@ class TheBuilders(unittest.TestCase):
         self.assertEqual(BL.hist_note({"2023": "check"}, years), "Checked against USDA PSD for 2023 (see the notes)")
         self.assertEqual(BL.hist_note({"2023": "check", "2024": "check"}, years, twice={"2024": "counted twice"}),
                          "Checked against USDA PSD for 2023 (see the notes); probably counted twice in 2024 (see the notes)")
+        self.assertEqual(BL.hist_note({"2024": "check"}, years, twice={"2024": "counted more than once"}, see="see the corridor share"),
+                         "Probably counted more than once in 2024 (see the corridor share)", "a route has no notes of its own on it")
+        for word in CV.SAID.values():
+            self.assertIn(word, BL.hist_note({"2024": "check"}, years, twice={"2024": word}), "no word of the registry is left out of the note")
         marks = CV.twice_marks(customs(), k15()[0])
         self.assertEqual({k: x[2] for k, x in marks.items()},
-                         {("sulphur", "SAU", "MAR", Y): "counted twice", ("sulphur", "ARE", "MAR", Y): "counted twice", ("dap", "MAR", "BGD", Y): "counted twice", ("dap", "MAR", "IND", Y): "too high"},
-                         "a partner whose own declaration the customs file has is not marked")
-        self.assertEqual(marks[("sulphur", "SAU", "MAR", Y)][1], "Probably counted twice: 0.15 Mt counted once (Morocco's declaration, UN Comtrade)")
+                         {("sulphur", "SAU", "MAR", Y): "counted more than once", ("sulphur", "ARE", "MAR", Y): "counted twice", ("dap", "MAR", "BGD", Y): "counted twice",
+                          ("dap", "MAR", "IND", Y): "too high"}, "a partner whose own declaration the customs file has is not marked")
+        self.assertEqual(marks[("sulphur", "SAU", "MAR", Y)][1], "Probably counted more than once: 0.15 Mt counted once (Morocco's declaration, UN Comtrade)")
         self.assertEqual(marks[("dap", "MAR", "IND", Y)][1], "Probably too high: 0.15 Mt counted once (Morocco's declaration, UN Comtrade)")
         self.assertEqual({k: len(v) for k, v in CV.twice_totals(customs(), k15()[0]).items()}, {("sulphur", Y): 1, ("dap", Y): 1})
+
+    def test_the_warnings_stay_when_the_reading_cannot_be_read(self):
+        import build_lanes as BL
+        found = k15()[0]
+        other = {"check": "K2", "group": "wheat"}
+        with mock.patch.object(K, "load", lambda: [*found, other]):
+            self.assertEqual(BL.known_findings([other], {"K2"}), [*found, other], "K15 did not run: its saved findings are read, and those of another check are not")
+            self.assertEqual(BL.known_findings([other], {"K2", "K15"}), [other], "K15 ran and found nothing")
+        # what the lanes and the pages take from the findings is then what it was
+        self.assertEqual([c for c, e in CV.build(SMALL(), found, Y, psd=None).items() if e["kind"] == "counted-twice"], ["double-sulphur-mar", "double-dap-mar"])
 
     def table(self, rows, y=Y, s="baci"):
         return {"y": y, "s": s, "n": "the table", "rows": [{"c": c, "v": v} for c, v in rows]}
@@ -699,10 +843,15 @@ class TheBuilders(unittest.TestCase):
         B.counted_twice_notes(docs, baci)
         d, e = docs["sulphur"], made["double-sulphur-mar"]
         self.assertEqual((d["imports"]["caveat"], d["exports"]["caveat"]), (e["text"], e["partners"]), "the table of the country's side, that of its sellers")
-        self.assertEqual((d["imports"]["caveatYears"], d["exports"]["caveatYears"]), ([Y], [Y]))
+        self.assertEqual((d["imports"]["caveatYears"], d["exports"]["caveatYears"], d["imports"]["twice"], d["exports"]["twice"]), ([Y], [Y], Y, Y))
         self.assertEqual({r["c"]: r.get("n") for r in d["exports"]["rows"]}, {"SAU": CV.row_text(e, "SAU"), "KAZ": None, "CHN": None})
+        self.assertNotIn("twice", docs["phosphate"]["exports"])
         self.assertTrue(all("n" not in r for r in d["imports"]["rows"]), "the page of the country has one note for all its cargoes")
-        self.assertTrue(d["summary"]["exports"]["n"].endswith(e["short"]))
+        self.assertEqual(d["summary"]["exports"]["n"], e["short"])
+        again = self.docs()
+        again["sulphur"]["summary"]["exports"]["n"] = "What it counts."
+        B.counted_twice_notes(again, baci)
+        self.assertEqual(again["sulphur"]["summary"]["exports"]["n"], "What it counts; the" + e["short"][3:], "a clause of a note that says something else")
         d, e = {x["key"]: x["table"] for x in docs["phosphate"]["extra"]}, made["double-dap-mar"]
         self.assertEqual((d["dap-exports"]["caveat"], d["dap-imports"]["caveat"]), (e["text"], e["partners"]))
         self.assertEqual({r["c"]: r.get("n") for r in d["dap-imports"]["rows"]}, {"BGD": CV.row_text(e, "BGD"), "IND": CV.row_text(e, "IND"), "ARG": None})
@@ -722,6 +871,14 @@ class TheBuilders(unittest.TestCase):
         # the general rule of the registry leaves these entries to the function above
         B.registry_caveats(docs, baci)
         self.assertEqual(docs, before)
+        # a partner whose tonnage is its own declaration has a note when its value is too high, which its page prints beside the tonnage
+        df = SMALL()
+        df.loc[(df["year"] == Y) & (df["o"] == "KAZ"), "usd"] = 6e4
+        baci = mock.Mock(caveats=CV.build(df, k15()[0], Y, psd=None))
+        docs = self.docs()
+        B.counted_twice_notes(docs, baci)
+        said = {r["c"]: r.get("n") for r in docs["sulphur"]["exports"]["rows"]}["KAZ"]
+        self.assertIn("match Kazakhstan's own declaration, but their value, 0.060 bn USD, is probably counted twice (CEPII BACI).", said)
 
     def test_the_warning_of_a_table_is_not_on_the_line_of_a_country_page(self):
         import build_profiles as P
@@ -753,6 +910,36 @@ class TheBuilders(unittest.TestCase):
         P.counted_once(p, "MAR", part, places)
         self.assertEqual(p["exports"][0]["once"], {"v": 0.6, "usd": 0.06, "part": True})
 
+    def test_the_line_of_a_partner_has_the_sentence_on_its_pair_apart_from_its_other_notes(self):
+        # it is about one year: a page that shows the line in another year leaves it out, and the other notes stay
+        import build_commodities as B
+        import build_profiles as P
+        made = CV.build(SMALL(), k15()[0], Y, psd=None)
+        docs = self.docs()
+        tables = {x["key"]: x["table"] for x in docs["phosphate"]["extra"]}
+        next(r for r in tables["dap-imports"]["rows"] if r["c"] == "BGD")["n"] = "Another note."
+        B.counted_twice_notes(docs, mock.Mock(caveats=made))
+        note = {r["c"]: r.get("n") for r in tables["dap-imports"]["rows"]}
+        said = {c: CV.row_text(made["double-dap-mar"], c) for c in ("BGD", "IND")}
+        self.assertEqual((note["BGD"], note["IND"]), (f"Another note; t{said['BGD'][1:]}", said["IND"]), "one capital in a note of two parts")
+        places = {"sulphur": ("sulphur", "exports", "imports"), "dap": ("phosphate", "dap-exports", "dap-imports")}
+        line = lambda t, n: {"k": "phosphate", "t": t, **({"n": n} if n else {})}  # noqa: E731
+        for c, rest in (("BGD", "Another note"), ("IND", None)):
+            p = {"exports": [line("dap-exports", note[c])], "imports": [line("imports", note[c]), line("dap-imports", note[c]), line("dap-imports", "Another note.")]}
+            others = copy.deepcopy([p["exports"][0], p["imports"][0], p["imports"][2]])
+            P.pair_notes(p, c, made, places)
+            self.assertEqual(p["imports"][1], {**line("dap-imports", rest), "pair": said[c]}, c)
+            self.assertEqual([p["exports"][0], p["imports"][0], p["imports"][2]], others, "a line of another table, and one without the sentence")
+        # a note that a later builder adds after the sentence (the entry on Djibouti's fertilisers does) stays as it was written
+        p = {"exports": [], "imports": [line("dap-imports", said["IND"] + "; Customs data record 1 Mt")]}
+        P.pair_notes(p, "IND", made, places)
+        self.assertEqual(p["imports"], [{**line("dap-imports", "Customs data record 1 Mt"), "pair": said["IND"]}])
+        # a partner whose figure is its own declaration has no sentence: its notes stay
+        p = {"exports": [], "imports": [line("dap-imports", said["IND"])]}
+        self.assertIsNone(CV.row_text(made["double-dap-mar"], "ARG"))
+        P.pair_notes(p, "ARG", made, places)
+        self.assertEqual(p["imports"], [line("dap-imports", said["IND"])])
+
 
 # ------------------------------------------------------------------------------------------------ the real files
 _FRAME = {}
@@ -765,8 +952,8 @@ def real():
 
 
 def printed(v):
-    """Three significant digits and the unit, as the texts print a tonnage given in thousand tonnes."""
-    return f"{v / 1e3:.3g} Mt"
+    """A tonnage given in thousand tonnes, as the texts print it."""
+    return CV.smt(v / 1e3)
 
 
 def customs_of(side, g, y=None):
@@ -853,7 +1040,7 @@ class TheRealFiles(unittest.TestCase):
             r, partners, text = CM.cases(b)[(side, "MAR", g)], CM.partners_of(b, side, "MAR", g), e["text"]
             once = r["declared"] - r["procedures"]["C06"]
             self.assertIn(f"On the {r['pairs']} pairs that both sides declare, the {who} declare {printed(r['partners'])} and Morocco {printed(r['own'])}", text)
-            self.assertIn(f"Counted once, they are {printed(once)} in Morocco's declaration to UN Comtrade", text)
+            self.assertIn(f"; counted once, {printed(once)} in its declaration to UN Comtrade", text)
             if side == "imports":
                 self.assertIn(f"Morocco's total in UN Comtrade, {printed(r['declared'])}, is the sum of {printed(r['procedures']['C01'])} cleared for home use and "
                               f"{printed(r['procedures']['C06'])} in inward processing", text)
@@ -863,29 +1050,87 @@ class TheRealFiles(unittest.TestCase):
                 for one, theirs, ours in named:
                     self.assertEqual((theirs + " Mt", ours + " Mt"), (printed(by_name[one]["theirs"]), printed(by_name[one]["declared"])), one)
             else:
-                self.assertIn(f"in Morocco's declaration to UN Comtrade, which holds {printed(r['declared'])};", text)
-            # the customs file's own figures, with those of the year before when the cargo rose, and whether it holds the whole cargo twice
-            x = customs_of(side, g)
+                self.assertIn(f"in its declaration to UN Comtrade, which holds {printed(r['declared'])}. ", text)
+            # the customs file's own figures: for how many of the partners that it holds, with the tonnage of the year before when the cargo rose; whether it has the whole twice
+            x, now = customs_of(side, g), customs_of(side, g, y)
             rose = x[y] >= CM.RISE * x[y - 1]
-            self.assertIn(f": {CV._printed(x[y])} here{f', against {CV._printed(x[y - 1])} in {y - 1}' if rose else ''} (CEPII BACI).", text)
-            self.assertEqual("counted twice in part" in text, x[y] < CV.TWICE * once / 1e3, g)
+            high, n = sum("v" in q for q in e["pairs"].values()), int((now > 0).sum())
+            part = x[y] < CV.TWICE * once / 1e3
+            opening = (" in part" if part else "") + (f"{',' if part else ''} for {high} of its {n} {who} here: {CV._printed(x[y])}" if high < n else f": {CV._printed(x[y])} here")
+            self.assertIn(f"of {y} are probably counted twice{opening}{f', against {CV._printed(x[y - 1])} in {y - 1}' if rose else ''} (CEPII BACI); counted once", text)
             # each pair: the customs figure is kept, and what it would be once is the country's own declaration without the second procedure
-            now = customs_of(side, g, y)
             # the rank of the page, and what it would be with the single count in its place
             other_mt = real()[(real()["group"] == g) & (real()["year"] == y) & (real()[CV.SIDE[side][0]] != "MAR")].groupby(CV.SIDE[side][0])["t"].sum() / 1e6
             self.assertEqual(e["sum"]["rank"], [1 + int((other_mt > v).sum()) for v in (x[y], once / 1e3)], g)
-            kinds = set()
+            value = real()[(real()["group"] == g) & (real()["year"] == y) & (real()[CV.SIDE[side][0]] == "MAR")].groupby(CV.SIDE[side][1])["usd"].sum() / 1e6
+            again = 0.0
             for p, q in e["pairs"].items():
+                s = partners[p]
+                if "usd" in q:  # the value is too high by itself: compared with the two values as the tonnage is with the two tonnages
+                    self.assertAlmostEqual(q["usd"], value[p], places=3)
+                    self.assertAlmostEqual(q["usdOnce"], (sum(s["usd"].values()) - s["usd"]["C06"]) / 1e3, places=3)
+                    self.assertGreaterEqual(q["usd"] - max(q["usdOnce"], q.get("usdTheirs", 0.0)), CV.NAMED_EXCESS - 0.001, f"{g} {p}")
                 if "v" not in q:
-                    self.assertAlmostEqual(now[p], partners[p]["theirs"] / 1e3, delta=CV.OWN * partners[p]["theirs"] / 1e3, msg=f"{g} {p}")
+                    self.assertAlmostEqual(now[p], s["theirs"] / 1e3, delta=CV.OWN * s["theirs"] / 1e3, msg=f"{g} {p}")
+                    self.assertNotIn("said", q)
                     continue
                 self.assertAlmostEqual(q["v"], now[p], places=3)
-                self.assertAlmostEqual(q["once"], (partners[p]["declared"] - partners[p]["procedures"]["C06"]) / 1e3, places=2)
+                self.assertAlmostEqual(q["once"], (s["declared"] - s["procedures"]["C06"]) / 1e3, places=2)
                 times = q["v"] / max(q["once"], q.get("theirs", 0.0))
-                self.assertGreaterEqual(times, (CV.RAISED if q.get("raised") else CV.TWICE) - 0.01, f"{g} {p}")
-                self.assertLess(times, CV.TWICE + 0.01 if q.get("raised") else 1e9, f"{g} {p}")
-                kinds.add(q.get("raised", False))
-            self.assertIn(False, kinds, "a cargo without a pair counted twice has no warning")
+                more = q["v"] > CV.MORE * s["declared"] / 1e3
+                self.assertGreaterEqual(times, CV.RAISED - 0.01, f"{g} {p}")
+                self.assertEqual(q["said"], "too high" if times < CV.TWICE else "counted more than once" if more else "counted twice", f"{g} {p}")
+                again += min(now[p] - (s["declared"] - s["procedures"]["C06"]) / 1e3, s["procedures"]["C06"] / 1e3)
+            self.assertGreaterEqual(again, CV.HELD * r["procedures"]["C06"] / 1e3, g)
+
+    def test_the_methodology_gives_the_figures_of_the_files(self):
+        # the paragraph is about the reading of 2024: its counts of pairs, its sums and its ranks are those of the files that the pages read
+        if self.latest != 2024 or not all(cid in self.caveats for cid in CASES):
+            self.skipTest("the warnings of 2024 are not on the pages any more")
+        text = " ".join(read(ROOT, "METHODOLOGY.md").split("- **A cargo counted twice (check K15)")[1].split("- **Pipeline gas tonnage**")[0].split())
+        b, words = self.cache["years"]["2024"], ("one", "two", "three", "four")
+        rising = b["rising"]
+        self.assertIn(f"the {sum(rising.values())} cargoes of a country, {rising['imports']} imported and {rising['exports']} exported,", text)
+        self.assertIn(f"({b['withProcedures']} of the {b['reporters']} countries of the reading do)", text)
+        cases = {(side, g): self.caveats[cid] for cid, (side, g) in CASES.items()}
+        rows = re.findall(r"\| (Imports|Exports) of [^|]+? \| ([\d.,]+) \| ([\d.,]+) \| ([\d.,]+) \| (\d+) \| ([\d.,]+) \| ([\d.,]+) \|", text)
+        self.assertEqual(len(rows), len(cases))
+        found = [(side.lower(), *(float(x.replace(",", "")) for x in cells)) for side, *cells in rows]
+        first = {"imports": "C01", "exports": "C03"}
+        read_there = [(side, CM.cases(b)[(side, "MAR", g)]) for side, g in cases]
+        self.assertEqual(sorted(found), sorted((side, r["declared"], r["procedures"][first[side]], r["procedures"]["C06"], r["pairs"], r["partners"], r["own"]) for side, r in read_there))
+        # what is left in the customs file, and the ranks with the single count
+        for (side, g), e in cases.items():
+            self.assertIn(f"{e['sum']['v'] - e['sum']['once']:.2f}", text, g)
+            self.assertIn(f"({e['sum']['v']:.3f} less {e['sum']['once']:.3f})", text, g)
+        order = ("first", "second", "third", "fourth")
+        for (side, g), of in {("imports", "sulphur"): "second and not first", ("exports", "dap"): "second and not first", ("imports", "ammonia"): "third and not first",
+                              ("exports", "npk-two-nutrient"): "fourth and not second", ("exports", "sugar"): "13th and not 8th"}.items():
+            now, once = cases[(side, g)]["sum"]["rank"]
+            self.assertEqual(of, f"{order[once - 1]} and not {order[now - 1]}" if once <= 4 else f"{once}th and not {now}th", g)
+            self.assertIn(of, text)
+        self.assertEqual({g for (side, g), e in cases.items() if e["sum"]["rank"] == [1, 1]}, {"monoammonium-phosphate", "superphosphates", "phosphoric-acid"})
+        self.assertEqual({g for (side, g), e in cases.items() if e["sum"].get("part")}, {"monoammonium-phosphate", "superphosphates", "phosphoric-acid"})
+        # the pairs, by what is said of them
+        pairs = [q for e in cases.values() for q in e["pairs"].values()]
+        said = collections.Counter(q.get("said") for q in pairs)
+        self.assertEqual(said["counted more than once"], 1)
+        self.assertIn(f"In tonnes, {said['counted twice']} pairs are counted twice, {words[0]} more than once, {said['too high']} are too high and {said[None]} match. "
+                      f"In value, {sum('usdSaid' in q for q in pairs)} are too high or counted twice or more", text)
+        # the lists of all goods, in billion dollars, and the other findings
+        goods, basket = b["goods"]["MAR"], load(DATA, "countries", "profiles", "MAR.json")["basket"]
+        bn = lambda side, k: f"{goods[side][k] / 1e3:.2f}"  # noqa: E731
+        self.assertIn(f"total of {bn('imports', 'C00')} billion dollars of imports is {bn('imports', 'C01')} cleared for home use and {bn('imports', 'C06')} in inward processing, that of "
+                      f"{bn('exports', 'C00')} billion of exports {bn('exports', 'C03')} outright and {bn('exports', 'C06')} after inward processing", text)
+        self.assertIn(f"the lists have {basket['imports']['total']:.1f} and {basket['exports']['total']:.1f} (CEPII BACI)", text)
+        watch = [r for r in self.checks if r["level"] == "watch" and r["year"] == 2024]
+        self.assertIn(f"The other {'ten' if len(watch) == 10 else len(watch)} findings of the check", text)
+        others = {(r["side"], r["group"]) for r in watch if r["country"] == "MAR"}
+        self.assertIn(f"{words[len(others) - 1].capitalize()} of them are Morocco's", text)
+        self.assertEqual(others, {("exports", "npk"), ("imports", "potash")})
+        for side, g in others:
+            r = CM.cases(b)[(side, "MAR", g)]["procedures"]
+            self.assertRegex(text, f"{r[first[side]]} kt (?:outright|cleared for home use) and {r['C06']} kt (?:after|in) inward processing", g)
 
     def test_the_moroccan_figures_are_the_cells_of_two_publications(self):
         # the thousands have a point in one and a space in the other, the decimals a comma
@@ -949,6 +1194,28 @@ class TheRealFiles(unittest.TestCase):
         self.assertIn("exports", said["office-des-changes"]["use"])
         self.assertIn("exports", said["ocp-reference-document"]["use"])
 
+    def test_a_lost_file_of_the_moroccan_statements_stops_no_builder_and_leaves_their_addresses(self):
+        # the registry is written in the turns of other sources of the monthly job too: a file that cannot be read must not stop them
+        import build_commodities as B
+        committed = load(DATA, "sources.json")
+        both = ("office-des-changes", "ocp-reference-document")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "sources.json")
+
+            def written(registry, statements):
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(registry, f)
+                with mock.patch.object(B, "DATA", tmp), mock.patch.object(CV, "morocco", return_value=statements), contextlib.redirect_stdout(io.StringIO()):
+                    B.update_sources()
+                return {s["id"]: s for s in load(path)}
+            for statements in ({}, {"oc": "a typing error", "ocp": {}}):
+                found = written(committed, statements)
+                self.assertEqual([found[sid] for sid in both], [s for sid in both for s in committed if s["id"] == sid], statements)
+            # an entry with no address anywhere is not made, and the others are written
+            found = written([s for s in committed if s["id"] not in both], {})
+            self.assertFalse(set(both) & set(found))
+            self.assertEqual(set(found), {s["id"] for s in committed} - set(both))
+
     def test_the_customs_figures_are_kept_on_every_page(self):
         y = self.latest
         for side, g in CASES.values():
@@ -982,9 +1249,20 @@ class TheRealFiles(unittest.TestCase):
                     self.assertGreater(was, x["once"][key], x.get("label", x["k"]))
             if "v" in x["once"]:
                 self.assertEqual(x["once"].get("part", False), x["v"] < CV.TWICE * x["once"]["v"], x.get("label", x["k"]))
-        # the page of a partner has the sentence on its pair in the note of its line, for each pair that is too high
+        # the page of a partner has the sentence on its pair on its line, for each pair that is too high and that has a line, and in a field of its own alone
+        found = 0
+        for path in sorted(glob.glob(os.path.join(DATA, "countries", "profiles", "*.json"))):
+            iso, page = os.path.basename(path)[:-5], load(path)
+            texts = {t for cid in CASES if iso in self.caveats[cid]["pairs"] and (t := CV.row_text(self.caveats[cid], iso))}
+            for side in ("exports", "imports"):
+                for x in page.get(side) or []:
+                    self.assertNotRegex(x.get("n", ""), r" (?:to|from) Morocco in \d{4} are probably", f"{iso} {x['k']}")
+                    if "pair" in x:
+                        found += 1
+                        self.assertIn(x["pair"], texts, f"{iso} {x['k']}")
+        self.assertGreater(found, 90)
         india = load(DATA, "countries", "profiles", "IND.json")
-        said = [x["n"] for x in india["imports"] if "from Morocco in" in x.get("n", "")]
+        said = [x["pair"] for x in india["imports"] if "pair" in x]
         self.assertEqual(len(said), sum(1 for cid, (side, _) in CASES.items() if side == "exports" and "v" in self.caveats[cid]["pairs"].get("IND", {})))
 
 

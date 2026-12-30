@@ -8,7 +8,7 @@ import type { CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry
 import { catalogueSettled, loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
-import { GROUP_LABEL, LANE_GROUPS, caveatFor, caveatText, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, onceText, pairLabel, vesselName, type Pair } from '../../lib/freight';
+import { GROUP_LABEL, LANE_GROUPS, caveatFor, caveatText, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, onceText, onceTile, pairLabel, vesselName, type Pair } from '../../lib/freight';
 import { flyToCountry } from '../../map/controller';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { commodity, select, year } from '../../lib/store';
@@ -19,7 +19,7 @@ import { EventList } from '../EventList';
 import { publisher, useFreightCatalogue, useLoaded } from './shared';
 import { InfraList } from './InfraList';
 import { joinRowNotes } from './rowNote';
-import { BalanceBlock, BasketBlock, EuLink, FoldSection, FreightBlock, GapNotes, OperatorsBlock, TwiceNote, entryAt, entryTrend, entryTrendTitle, unrecorded } from './CountryBlocks';
+import { BalanceBlock, BasketBlock, EuLink, FoldSection, FreightBlock, GapNotes, OperatorsBlock, TwiceNote, entryAt, entryTrend, entryTrendTitle, goodsNote, unrecorded } from './CountryBlocks';
 import '../../styles/lane-table.css';
 import '../../styles/tables-by-year.css';
 
@@ -46,7 +46,7 @@ const srcYear = (s: string, y: number | string) => `${shortSource(s)} ${y}`;
  * on each row, with what the tonnage measures and the warnings of its table: a hover tooltip cannot be
  * read on a touch screen.
  */
-function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: boolean; rp?: boolean; all?: boolean; setAll?: (v: boolean) => void }) {
+export function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: boolean; rp?: boolean; all?: boolean; setAll?: (v: boolean) => void }) {
   const [own, setOwn] = useState(false);
   // the Exports list tells the page which rows it shows: the notes under the list point to a row note above rather than repeat it
   const showAll = props.all ?? own;
@@ -137,8 +137,8 @@ function EntryList(props: { rows: ProfileEntry[]; p: CountryProfile; showUsd?: b
 
 const byUsd = (a: ProfileEntry, b: ProfileEntry) => (b.usd ?? -1) - (a.usd ?? -1);
 
-/** The note under a line: the words of the History year, the line's own note and the warning of its table. */
-const rowNote = (x: { note: string | null }, e: ProfileEntry) => joinRowNotes([x.note, e.n, e.warn]);
+/** The note under a line: the words of the History year, then, before the longer texts, the sentence on a pair that is probably counted twice in the latest year, the line's own note and the warning of its table. */
+const rowNote = (x: { note: string | null; past: boolean }, e: ProfileEntry) => joinRowNotes([x.note, x.past ? null : e.pair, e.n, e.warn]);
 
 /** Seaborne lanes touching a country, across the lane files of its profile commodities (or of the selected commodity). */
 function CountryLanes({ id, p }: { id: string; p: CountryProfile }) {
@@ -196,7 +196,7 @@ const PARTNER_ROWS = 8;
  * of its customs groups: every recorded pair of the latest year, whatever its mode. A row with a lane opens
  * the lane; a partner that is not a country of the index (Gibraltar, "Asia, not specified") is plain text.
  */
-function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows: Pair[]; caveats: CaveatsFile | null; twoGroups: boolean; src: { s: string; y: number } }) {
+export function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows: Pair[]; caveats: CaveatsFile | null; twoGroups: boolean; src: { s: string; y: number } }) {
   const [all, setAll] = useState(false);
   const { side, id } = props;
   // the row of a pair whose split by mode is known is its part by sea: the supplier's tonnage is the whole, with the part by sea beside it
@@ -390,7 +390,7 @@ export default function CountryView({ id }: { id: string }) {
             value={`${fmt(topExp.usd)} bn USD`}
             sub={`${topExp.label ?? commodityMeta(topExp.k)?.name ?? topExp.k} · of the atlas's commodities · ${shortSource(topExp.usdS ?? topExp.s)} ${topExp.usdY ?? topExp.y}`}
             title={`The largest export among the atlas's commodities, by customs value (${sourceLabel(topExp.usdS ?? topExp.s)} · ${topExp.usdY ?? topExp.y})`}
-            note={missNote ?? topExp.warn ?? (topExp.once?.usd != null ? `Probably counted twice: ${fmt(topExp.once.usd)} bn USD counted once` : undefined)}
+            note={missNote ?? topExp.warn ?? onceTile(topExp.once)}
             s={topExp.usdS ?? topExp.s}
             y={topExp.usdY ?? topExp.y}
           />
@@ -401,7 +401,7 @@ export default function CountryView({ id }: { id: string }) {
             value={`${fmt(allGoods.usd)} bn USD`}
             sub={`HS ${allGoods.hs4} ${allGoods.label} · ${pct(allGoods.share, allGoods.usd > 0)} of all exports · ${shortSource(p.basket!.s)} ${p.basket!.y}`}
             title={`The largest four-digit HS heading of the country's merchandise exports, every chapter (${sourceLabel(p.basket!.s)} · ${p.basket!.y})`}
-            note={missNote}
+            note={missNote ?? (goodsNote(p) ? 'The share is of a total that is probably too high (see All goods below)' : undefined)}
             span={ranked && !!topExp}
             s={p.basket!.s}
             y={p.basket!.y}

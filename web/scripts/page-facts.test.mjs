@@ -644,6 +644,42 @@ test('the static pages of a commodity and of the country say that a cargo is pro
   assert.ok(sellers.value.startsWith(clausesOf(e.partners)[0].text), sellers.value);
   // no line of the two pages names the publications that give no permission
   for (const r of rows) assert.equal(namesHeldSource(`${r.value} ${r.note ?? ''}`.replaceAll(CLAUSE_TAKEN, '')), false, r.fact);
+  // the exports and the seaborne trade both hold the cargo: the page says it under the first of the two
+  const holds = rows.filter((r) => /the total holds .+?, probably counted twice/i.test(`${r.value} ${r.note ?? ''}`));
+  assert.deepEqual(holds.map((r) => r.fact), ['commodity:sulphur:summary.exports']);
+  assert.ok(commodityFile('sulphur').summary.seaborne.n.includes(clausesOf(e.short)[0].text.slice(1)), 'the premise: the note of the second holds it too');
+  // the sentence on a pair, which the application prints under the line of the partner, is on the partner's page, without what is counted once at UN Comtrade; none stands twice
+  let pairs = 0;
+  for (const { c, f } of countryPages)
+    for (const list of ['exports', 'imports'])
+      for (const [i, x] of (profiles[c.c][list] ?? []).slice(0, 5).entries()) {
+        const row = f.blocks.flatMap((b) => b.rows).find((r) => r.fact === `country:${c.c}:${list}.${i}`);
+        if (!x.pair || !row?.fig) continue;
+        pairs++;
+        const said = clausesOf(x.pair)[0].text;
+        assert.equal(row.note.split(said).length, 2, `${row.fact}: ${row.note}`);
+        assert.doesNotMatch(row.note, /[Cc]ounted once, (?:they are|it is)/, row.fact);
+        assert.ok(row.note.includes(CLAUSE_TAKEN), `${row.fact}: the reader is told that a sentence is left out`);
+        assert.ok(f.left.some((l) => l.what === `${row.fact}:pair`), `${row.fact}: what is left out is recorded`);
+        // before the longer texts of the line, as in the application
+        const other = clausesOf(x.n ?? x.warn ?? '')[0]?.text;
+        if (other && !x.est && !namesHeldSource(other)) assert.ok(row.note.indexOf(said) < row.note.indexOf(other), `${row.fact}: ${row.note}`);
+      }
+  assert.ok(pairs >= 3, `${pairs} lines of partners read, of the five that a page prints of a list`);
+});
+
+test('a key figure that holds a cargo counted twice says so once on a page: another figure that holds the same cargo leaves the sentence out, and keeps the one on another cargo', () => {
+  const said = (what, the = 'the') => `${the} total holds Niger's ${what}, probably counted twice: 2 Mt (CEPII BACI); counted once, 1 Mt (UN Comtrade)`;
+  const figure = (v, n) => ({ v, u: 'Mt', y: 2024, s: 'baci', n });
+  const rows = (exports, seaborne) => commodityFacts(madeMeta, { id: 'xite', summary: { exports: figure(5, exports), seaborne: figure(4, seaborne) } }, madeReg(), {}).blocks[0].rows.map((r) => r.note);
+  const first = `the total holds Niger's xite exports, probably counted twice: 2 Mt (CEPII BACI). ${CLAUSE_TAKEN}`;
+  assert.deepEqual(rows(`All modes; ${said('xite exports')}`, `By sea; ${said('xite exports')}`), [`All modes; ${first}`, 'By sea']);
+  // a note that says nothing else begins with a capital (add_sentence in build_commodities.py)
+  const alone = said('xite exports', 'The');
+  assert.deepEqual(rows(alone, alone), [`T${first.slice(1)}`, undefined], 'a note that says nothing else');
+  assert.deepEqual(rows(alone, `By sea; ${said('xite exports')}`), [`T${first.slice(1)}`, 'By sea'], 'a capital and a small letter are the same sentence');
+  assert.deepEqual(rows(alone, `By sea; ${said('ore exports')}`), [`T${first.slice(1)}`, `By sea; ${first.replace('xite', 'ore')}`], 'another cargo');
+  assert.deepEqual(rows(undefined, `By sea; ${said('xite exports')}`), [undefined, `By sea; ${first}`], 'the first figure that holds it');
 });
 
 test('a passage page on made data: an alert is quoted only from a host the atlas quotes, flows only from a source that passes, limits only when every page passes', () => {
@@ -1566,6 +1602,33 @@ test('a route page on made data: the places, the shares of the route, the first 
   // the heavy-traffic and the container class
   assert.equal(routeFacts({ ...route, generated: false, vclass: 'container' }, { sources: reg, cat: catalog }).kicker, 'Heavy-traffic route');
   assert.match(routeFacts({ ...route, vclass: 'container' }, { sources: reg, cat: catalog }).description, /^Container ship route/);
+});
+
+test('a corridor share that holds a tonnage counted twice stays on the page of the route: it says that it is probably too high, and leaves out the excess, which the atlas works out from UN Comtrade', () => {
+  let n = 0;
+  for (const { r, f } of routePages) {
+    const second = (r.shares?.map((x) => x.f) ?? [r.shareCommodity]).filter((x) => x?.n?.startsWith('Probably too high: '));
+    const last = f?.blocks.flatMap((b) => b.rows).find((x) => x.fact === `route:${r.id}:history.${(r.history?.length ?? 0) - 1}`);
+    // the chart's last year points to the share, which is on the page
+    assert.equal(/Probably too high in \d{4} \(see the corridor share\)/.test(last?.note ?? ''), second.length > 0 && !!last, r.id);
+    if (!second.length) continue;
+    n++;
+    const rows = f.blocks.find((b) => b.heading === 'Corridor shares')?.rows ?? [];
+    assert.equal(rows.length, second.length, `${r.id}: every share is on the page`);
+    for (const x of rows) {
+      assert.match(x.note, /^Probably too high: Morocco's .+ of \d{4} are probably counted twice(?: in part)? \(CEPII BACI\)\. Country-pair corridor/, r.id);
+      assert.ok(x.note.endsWith(CLAUSE_TAKEN) && !/excess|UN Comtrade/.test(x.note), `${r.id}: ${x.note}`);
+      assert.ok(f.left.some((l) => l.what === `${x.fact}:note`), `${r.id}: the clause taken out is recorded`);
+    }
+  }
+  if (Object.values(J('freight/caveats.json')).some((e) => e.kind === 'counted-twice')) assert.ok(n >= 6, `${n} routes`);
+  // a share that is itself made from a source the rule leaves out is not printed, with the clause on the excess or without
+  const r = routes.find((x) => x.shareCommodity?.n?.startsWith('Probably too high: '));
+  if (!r) return;
+  const made = (note) => routeFacts({ ...r, shares: undefined, shareCommodity: { ...r.shareCommodity, n: note } }, ctx).blocks.some((b) => b.heading === 'Corridor shares');
+  assert.equal(made(r.shareCommodity.n), true);
+  assert.equal(made(`${r.shareCommodity.n}; Atlas estimate from the declarations of UN Comtrade`), false);
+  assert.equal(made('Atlas estimate from the declarations of UN Comtrade'), false);
 });
 
 test('the product a route page names for a cargo is the chip the app shows: a generated corridor of one customs group takes the group\'s name', () => {

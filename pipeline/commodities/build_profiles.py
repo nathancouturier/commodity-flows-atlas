@@ -482,6 +482,26 @@ def counted_once(p, iso, caveats, places):
                 line["once"] = {**once, **({"part": True} if e["sum"].get("part") else {})}
 
 
+def pair_notes(p, iso, caveats, places):
+    """Take the sentence on the pair of a partner of such a cargo out of the note of its line (build_commodities.counted_twice_notes puts it there, on the row of the table) and
+    keep it as `pair`: it is about the latest year alone, and the page leaves it out of a line that it shows in another year."""
+    for e in caveats.values():
+        said = CV.row_text(e, iso) if e["kind"] == "counted-twice" and iso in e["pairs"] else None
+        if not said:
+            continue  # another kind of entry, or a partner whose figure is its own declaration
+        k, exports, imports = places[e["group"]]
+        side, table = ("imports", imports) if e["o"] else ("exports", exports)
+        for line in p[side]:
+            note = line.get("n", "")
+            # alone, before the other notes of the row or after them
+            rest = "" if note == said else note[len(said) + 2:] if note.startswith(said + "; ") else note.replace("; " + CV.clause(said), "", 1)
+            if line["k"] == k and line["t"] == table and rest != note:
+                line["pair"] = said
+                del line["n"]
+                if rest:
+                    line["n"] = rest
+
+
 def bn(x):
     """A value in billions of US dollars: three decimals from 1 bn, three significant digits below it, so that a small line (USD 340,000)
     keeps its value and is not written 0.0 (review GNC1.9)."""
@@ -1044,6 +1064,8 @@ def main():
         for r in p["twice"]["rows"]:
             r["k"] = places[r["g"]][0]  # the page of the cargo
         counted_once(p, iso, caveats, places)
+    for iso, p in profiles.items():
+        pair_notes(p, iso, caveats, places)
 
     # ---- infrastructure, operators and companies
     by_country, operators = {}, defaultdict(lambda: defaultdict(set))

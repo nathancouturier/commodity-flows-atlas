@@ -57,8 +57,8 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - A test with a screen reader, Firefox and Safari: the browser checks use Chromium only.
 - The monthly job fails on the EIA's international file: its site refuses the job since 22 December 2026.
 
-**Waiting for the owner:** whether a job may ask the IMF for its four monthly series, which licence the documents carry, and the
-other questions of the full record.
+**Waiting for the owner:** whether a job may ask the IMF for its four monthly series, which licence the documents carry, and the other
+questions of the full record.
 
 ## Where to resume
 

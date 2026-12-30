@@ -510,7 +510,9 @@ export function validateFreight(root, errors) {
     const pd = pairDocs.get(e.group);
     for (const [c, p] of partners) {
       if (typeof p?.n !== 'string' || !p.n) bad('caveats.json', `"${id}": no sentence for ${c}`);
-      if ((p?.v === undefined) !== (p?.once === undefined) || (p?.v !== undefined && !(p.once > 0 && p.v > p.once))) bad('caveats.json', `"${id}": ${c} must have both v and once, once being the smaller, or neither`);
+      // the tonnage and the value of the pair are judged apart: each has its figure, the single count below it and what the figure probably is, or none of the three
+      for (const [v, once, said] of [['v', 'once', 'said'], ['usd', 'usdOnce', 'usdSaid']])
+        if ([v, once, said].some((k) => p?.[k] !== undefined) && !(p[once] > 0 && p[v] > p[once] && TWICE_SAID.includes(p[said]))) bad('caveats.json', `"${id}": ${c} must have ${v}, ${once}, the smaller, and ${said} (${TWICE_SAID.join(', ')}), or none of them`);
       const [o, d] = e.o != null ? [e.o, c] : [c, e.d];
       const row = pd?.doc.rows.find((r) => r[pd.ix.o] === o && r[pd.ix.d] === d);
       if (row && !(Number(row[pd.ix.f]) & 2)) bad(pd.file, `the row ${o}-${d} has no caveat bit (1 of f), and caveats.json has a sentence for it in "${id}"`);
@@ -527,6 +529,8 @@ export function validateFreight(root, errors) {
   validatePassageNotices(root, errors);
 }
 
+/** What the figure of a pair that a country probably declares twice is, in the words of pipeline/trade/caveats.py (SAID). */
+const TWICE_SAID = ['counted twice', 'counted more than once', 'too high'];
 const NOTICE_KINDS = ['statistics', 'operations', 'listing', 'season', 'link'];
 const NOTICE_MAX = 6;
 /** Words that make a notice read as the state of the world today (pipeline/freight/build_passage_notices.py, FORBIDDEN): a notice is what a page said on its date. */

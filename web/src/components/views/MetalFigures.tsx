@@ -340,12 +340,15 @@ function TradeValue({ d, color }: { d: CommodityData; color?: string }) {
 }
 
 // ------------------------------------------------------------------ concentration
-function ConcentrationBlock({ d }: { d: CommodityData }) {
+export function ConcentrationBlock({ d }: { d: CommodityData }) {
   const c = d.concentration;
   if (!c) return null;
   const keys = Object.keys(c);
   if (!keys.length) return null;
   const hhi = (x: Concentration) => `${x.cov < 0.995 ? '≥ ' : ''}${x.hhi.toLocaleString('en-US')}`;
+  // a table that probably holds a cargo twice says so under its own rows: here its line has a star, and one sentence says what it changes
+  const twice = (k: string) => (k === 'exports' || k === 'imports' ? d[k] : d.extra?.find((e) => e.key === k)?.table)?.twice;
+  const marked = [...new Set(keys.flatMap((k) => twice(k) ?? []))];
   return (
     <Section fold latest title="Concentration">
       <div class="mf-row mf-conc mf-th">
@@ -360,6 +363,7 @@ function ConcentrationBlock({ d }: { d: CommodityData }) {
           <div class="mf-row mf-conc" key={k}>
             <span class="mf-name" title={tableTitle(d, k)}>
               {shortKey(d, k)}
+              {twice(k) != null && ' *'}
               {x.est && <EstMark />}
             </span>
             <span class="num" title={`${countryName(x.top1.c)}, ${pct(x.top1.p)} of the table`}>
@@ -372,6 +376,9 @@ function ConcentrationBlock({ d }: { d: CommodityData }) {
           </div>
         );
       })}
+      {marked.length > 0 && (
+        <div class="mf-note">* The table of {marked.join(' and ')} probably holds one cargo twice: counted once, the shares and the index would differ, and the first country could be another.</div>
+      )}
       <FoldNote
         class="mf-note"
         style={{ marginTop: '2px' }}

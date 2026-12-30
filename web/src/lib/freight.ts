@@ -14,8 +14,8 @@ import { commodity, family, layers, select, selection, setFamily, toggleLayer, v
 import { GROUP_LABEL, LANE_GROUPS } from './laneGroups';
 export { GROUP_LABEL, LANE_GROUPS };
 
-// the lookup of a caveat is in a file with no import, so the tests read the same one
-export { beyondWarning, caveatFor, caveatText, onceText, pairLabel, pairSaid } from './caveats';
+// the lookup of a caveat and its words are in a file of pure functions, so the tests run the same one
+export { beyondWarning, caveatFor, caveatText, closedText, onceText, onceTile, pairLabel, pairSaid } from './caveats';
 
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';

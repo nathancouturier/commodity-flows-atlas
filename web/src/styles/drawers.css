@@ -1423,8 +1423,10 @@
     padding-block: 10px;
     margin-block: -10px;
   }
-  /* a warning under a table has a rule on its left, which the line above must not touch: its tap area takes its own room */
-  .app .table-caveat.kpi-note-btn {
+  /* a warning under a table has a rule on its left, which the line above must not touch, and the text folded in the warning of a lane is another one than the
+     sentence above it: their tap area takes its own room */
+  .app .table-caveat.kpi-note-btn,
+  .app .le-caveat .kpi-note-btn {
     padding-block: 6px;
     margin-block: 6px 0;
   }

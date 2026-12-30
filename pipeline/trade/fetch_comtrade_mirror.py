@@ -13,6 +13,8 @@ pipeline/common/fetch.py. An answer already on disk under its name is not asked 
     mirror_<year>_<nn>.json      the imports and the exports that every country declares, by partner, for the codes of BATCHES (partner2Code 0, motCode 0, customsCode C00)
     procedures_<year>_<M|X>.json the same codes by customs procedure, all partners together, for the countries with a breakdown
     detail_<year>_<ISO3>_<M|X>.json the reviewed cargoes of a country (comtrade_mirror.REVIEWED) by partner and by procedure, its imports (M) or its exports (X)
+    headings_<year>_<ISO3>.json  what every country declares with that country under the headings of the reviewed six-digit codes (HEADINGS): some declare a heading alone
+    total_<year>_<ISO3>.json     the imports and the exports of all goods that that country declares, by procedure
 
 The answers as received stay under raw/comtrade-mirror (git ignores raw/) and are never committed. The cache, pipeline/cache/comtrade_mirror.json, holds sums only.
 """
@@ -60,9 +62,11 @@ BATCHES = [b.split() for b in (
     "720211 720219 720221 720229 720230 720241 720249 720260 810520 810530",
 )]
 GROUP_OF = {c: g for g, cs in CM.CODES.items() for c in cs}
+# the headings of the six-digit codes of the reviewed cargoes, with every six-digit code under them: what a partner declares under a heading and none of its codes
+HEADINGS = {"2814": ["281410", "281420"], "3105": ["310510", "310520", "310530", "310540", "310551", "310559", "310560", "310590"]}
 
 COLUMNS = ["side", "country", "group", "declared", "own", "partners", "pairs", "procedures"]
-DETAIL_COLUMNS = ["partner", "declared", "procedures", "theirs", "theirs_estimated"]
+DETAIL_COLUMNS = ["partner", "declared", "procedures", "usd", "theirs", "theirs_estimated", "theirs_usd", "theirs_heading"]
 
 
 # ------------------------------------------------------------------------------------------------------------------ the answers
@@ -72,9 +76,8 @@ def names():
     return {n: CODE_FIX.get(iso, iso) for n, (iso, _) in MC.partner_numeric().items()}
 
 
-def rows_of(doc, year, flows, codes, reporters=None):
-    """The rows of an answer that is what the plan asked for, else Shape: an error, a count that is not the rows or reaches the cap of a call, another year, flow or
-    reporter. A row for a code that no group uses is left out (an older answer on disk may hold more codes than BATCHES asks)."""
+def usable(doc):
+    """The rows of an answer, else Shape: not an object, an error of the service, a count that is not that of the rows, or as many rows as a call may give."""
     if not isinstance(doc, dict):
         raise FC.Shape("the answer is not a JSON object")
     if doc.get("error"):
@@ -84,8 +87,14 @@ def rows_of(doc, year, flows, codes, reporters=None):
         raise FC.Shape("the count of the answer is not the number of its rows")
     if len(data) >= FC.MAX_RECORDS:
         raise FC.Shape(f"the answer holds {len(data)} records, as many as a call may give: it is not whole")
+    return data
+
+
+def rows_of(doc, year, flows, codes, reporters=None):
+    """The rows of an answer that is what the plan asked for, else Shape: an answer that is not usable, or a row for another year, flow or reporter. A row for a code that
+    no group uses is left out (an older answer on disk may hold more codes than BATCHES asks)."""
     out = []
-    for r in data:
+    for r in usable(doc):
         if str(r["period"]) != str(year) or r["flowCode"] not in flows or (reporters is not None and r["reporterCode"] not in reporters):
             raise FC.Shape(f"a row is for reporter {r['reporterCode']}, flow {r['flowCode']}, period {r['period']}, which was not asked")
         if r["partner2Code"] != 0 or r["motCode"] != 0:
@@ -174,23 +183,74 @@ def case(side, c, g, table, procedures):
     return [side, c, g, kt(declared) if declared else None, kt(a) if n else None, kt(b) if n else None, n, parts]
 
 
-def detail(side, c, g, table, by_partner):
-    """The partners of a reviewed cargo (DETAIL_COLUMNS), largest first: what the country declares with each, by procedure, and what the partner declares."""
+def musd(entry):
+    """The declared value of an entry, with a weight or without, in million USD."""
+    return round((entry[1] + entry[2]) / 1e6, 1) if entry else 0.0
+
+
+def headings(rows, iso):
+    """{(flow, reporter): {code: value, million USD}} of the answer on the headings."""
+    out = {}
+    for r in rows:
+        if iso.get(r["reporterCode"]):
+            out.setdefault((r["flowCode"], iso[r["reporterCode"]]), {})[str(r["cmdCode"])] = float(r["primaryValue"] or 0) / 1e6
+    return out
+
+
+def under_heading(of, g):
+    """(million USD, heading) that a partner declares under a heading of the group and none of its six-digit codes, or (0.0, None). ``of``: its rows of `headings`."""
+    for h in sorted({x[:4] for x in CM.CODES[g] if len(x) == 6}):
+        rest = of.get(h, 0.0) - sum(v for code, v in of.items() if len(code) == 6 and code[:4] == h)
+        if rest > NO_WEIGHT * of.get(h, 0.0):
+            return round(rest, 1), h
+    return 0.0, None
+
+
+def detail(side, c, g, table, by_partner, heads, there):
+    """The partners of a reviewed cargo (DETAIL_COLUMNS), largest first: what the country declares with each, by procedure, in tonnes and in value, and what the partner
+    declares, in tonnes and in value: under the codes of the cargo, else under their heading alone (``heads``, `headings`), else None when UN Comtrade has no data of the
+    partner for the year (``there``: the countries that it has)."""
     out = []
     mine, theirs = FLOWS[side]
     for p, entries in (by_partner.get((mine, c, g)) or {}).items():
         parts = parts_of(entries) if p != WORLD else None
         if parts:
             entry = (table.get((theirs, p, g)) or {}).get(c)
-            said = weight(entry)
-            out.append([p, kt(entries["C00"][0]), parts, kt(said) if said else None, bool(said and entry[3])])
+            said, usd, under = weight(entry), musd(entry), None
+            if not entry:
+                usd, under = under_heading(heads.get((theirs, p)) or {}, g) if p in there else (None, None)
+            out.append([p, kt(entries["C00"][0]), parts, {k: musd(entries[k]) for k in parts}, kt(said) if said else None, bool(said and entry[3]), usd, under])
     return sorted(out, key=lambda x: (-x[1], x[0]))
 
 
 def values(side, c, g, procedures):
     """The declared value of a reviewed cargo by procedure, million USD, in the order of the tonnages (parts_of)."""
     of = (procedures.get((FLOWS[side][0], c, g)) or {}).get(WORLD)
-    return {code: round((of[code][1] + of[code][2]) / 1e6, 1) for code in parts_of(of) or {}}
+    return {code: musd(of[code]) for code in parts_of(of) or {}}
+
+
+def others(side, c, g, year, table, by_partner, frame):
+    """The partners of a reviewed cargo whose other pairs the customs file holds well above both declarations (comtrade_mirror.ABOVE, FLOOR_KT): see `others_of` there. A
+    pair that one side alone declares is not in it."""
+    mine, theirs = FLOWS[side]
+    me, other = ("d", "o") if side == "imports" else ("o", "d")
+    partners = {p for p in by_partner.get((mine, c, g)) or {} if p != WORLD}
+    f = frame[(frame["group"] == g) & (frame["year"] == year) & (frame[me] != c)]
+    out = {}
+    for (p, q), t in (f[f[other].isin(partners)].groupby([other, me])["t"].sum() / 1e3).items():
+        a, b = weight((table.get((theirs, p, g)) or {}).get(q)), weight((table.get((mine, q, g)) or {}).get(p))
+        if a and b and CM.above(t, a / 1e6, b / 1e6):
+            out.setdefault(p, []).append([q, kt(a), kt(b)])
+    return {p: {"declared": kt(total_of(table[(theirs, p, g)])), "pairs": sorted(rows, key=lambda x: (-x[1], x[0]))} for p, rows in sorted(out.items())}
+
+
+def goods(rows, year):
+    """The declared value of all goods by procedure, million USD: {"imports": {"C00": ..., the largest first}, "exports": {...}}."""
+    out = {}
+    for side, (flow, _) in FLOWS.items():
+        of = {r["customsCode"]: round(float(r["primaryValue"] or 0) / 1e6, 1) for r in rows if r["flowCode"] == flow}
+        out[side] = dict(sorted(of.items(), key=lambda x: (-x[1], x[0])))
+    return out
 
 
 def reduce_year(year, answers, frame, read_date):
@@ -208,18 +268,25 @@ def reduce_year(year, answers, frame, read_date):
         for side, groups in sides.items():
             flow, asked = FLOWS[side][0], {x for g in groups for x in CM.CODES[g]}
             by_procedure(rows_of(answers(f"detail_{year}_{c}_{flow}"), year, (flow,), asked, {code[c]}), iso, by_partner)
+    heads = {c: headings(rows_of(answers(f"headings_{year}_{c}"), year, ("M", "X"), {x for h in headings_of(c) for x in (h, *HEADINGS[h])}), iso)
+             for c in CM.REVIEWED if headings_of(c)}
+    there = {iso.get(r["reporterCode"]) for r in avail}
     up = CM.rises(frame[frame["group"].isin(CM.CODES)], year)
     keys = set(up)
     keys |= {("imports" if flow == "M" else "exports", c, g) for (flow, c, g), of in procedures.items() if CM.same_tonnes(parts_of(of.get(WORLD)))}
     order = {"imports": 0, "exports": 1}
     dates = {r["reporterCode"]: str(r.get("firstReleased") or "")[:10] for r in avail}
-    return {"read": read_date, "reporters": len(avail), "withProcedures": len(split),
+    return {"read": read_date, "reporters": sum(1 for r in avail if r["reporterCode"] in MC.partner_numeric()), "withProcedures": len(split),
             "firstReleased": {c: dates.get(code[c]) for c in CM.REVIEWED},
             "rising": {s: sum(1 for k in up if k[0] == s) for s in FLOWS},
             "columns": COLUMNS, "cases": [case(*k, table, procedures) for k in sorted(keys, key=lambda k: (order[k[0]], k[2], k[1]))],
             "detailColumns": DETAIL_COLUMNS,
             "values": {c: {side: {g: values(side, c, g, procedures) for g in groups} for side, groups in sides.items()} for c, sides in CM.REVIEWED.items()},
-            "detail": {c: {side: {g: detail(side, c, g, table, by_partner) for g in groups} for side, groups in sides.items()} for c, sides in CM.REVIEWED.items()}}
+            "goods": {c: goods(rows_of(answers(f"total_{year}_{c}"), year, ("M", "X"), {"TOTAL"}, {code[c]}), year) for c in CM.REVIEWED},
+            "others": {c: {side: {g: x for g in groups if (x := others(side, c, g, year, table, by_partner, frame))} for side, groups in sides.items()}
+                       for c, sides in CM.REVIEWED.items()},
+            "detail": {c: {side: {g: detail(side, c, g, table, by_partner, heads.get(c) or {}, there) for g in groups} for side, groups in sides.items()}
+                       for c, sides in CM.REVIEWED.items()}}
 
 
 # ------------------------------------------------------------------------------------------------------------------ the plan and the sitting
@@ -246,7 +313,17 @@ def plan(year, avail=None):
             flow = FLOWS[side][0]
             out.append((f"detail_{year}_{c}_{flow}", DATA_URL,
                         [("reporterCode", number[c]), ("period", year), ("cmdCode", ",".join(x for g in groups for x in CM.CODES[g])), ("flowCode", flow), ("partner2Code", 0), ("motCode", 0)]))
+        heads = ",".join(x for h in headings_of(c) for x in (h, *HEADINGS[h]))
+        if heads:
+            out.append((f"headings_{year}_{c}", DATA_URL, [("period", year), ("partnerCode", number[c]), ("cmdCode", heads), ("flowCode", "M,X")] + whole))
+        out.append((f"total_{year}_{c}", DATA_URL,
+                    [("reporterCode", number[c]), ("period", year), ("cmdCode", "TOTAL"), ("flowCode", "M,X"), ("partnerCode", 0), ("partner2Code", 0), ("motCode", 0)]))
     return out
+
+
+def headings_of(c):
+    """The headings of the six-digit codes under which the reviewed cargoes of a country are read, in order."""
+    return sorted({x[:4] for groups in CM.REVIEWED[c].values() for g in groups for x in CM.CODES[g] if len(x) == 6})
 
 
 class Sitting:
@@ -305,6 +382,10 @@ def sit(year, directory, sitting):
         name, url, params = plan(year, avail)[i]
         if not os.path.exists(path_of(directory, name)):
             doc = sitting.get(name, url, params)
+            try:
+                usable(doc)  # before it is written: an answer on disk is never asked again
+            except FC.Shape as e:
+                raise FC.Stop(f"{name}: {e}; it is not written, and nothing more is asked")
             with open(path_of(directory, name), "w", encoding="utf-8") as f:
                 json.dump(doc, f)
         if i == 0:

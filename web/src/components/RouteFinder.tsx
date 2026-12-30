@@ -18,6 +18,7 @@ import {
   caveatFor,
   caveatText,
   chokepointName,
+  closedText,
   corridorHas,
   decodePairs,
   familyLabel,
@@ -765,7 +766,7 @@ function Notes({ pair, pf, lane, caveats, est }: { pair: Pair; pf: PairsFile; la
     <>
       {cav && (
         <div class="rf-status" role="note">
-          <span>{warning}</span>
+          <span>{closedText(warning)}</span>
         </div>
       )}
       {pair.added && note && <p class="rf-small">{note}</p>}

@@ -416,11 +416,12 @@ export function monthNotes(series: NoteSeries[], lead: number, span: number): (s
 /**
  * The sentence of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over the raw CEPII
  * BACI sum of the pair, printed with two decimals; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause:
- * `said` is what a lane's own warning says that its yearly figure probably is ("counted twice", "too high"), and the line then says the same instead of "does not establish why".
+ * `said` is what the pair's own warning says that its yearly figure probably is ("counted twice", "too high"), and the line then says the same instead of "does not establish why".
+ * `as`: the box that holds that warning, for a page that prints it (the lane's).
  */
-export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string, said?: string): string {
+export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string, said?: string, as = ', as the note on the customs data says'): string {
   const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
-  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); ${said ? `that yearly figure is probably ${said} (see the note on the customs data)` : 'the atlas does not establish why'}.`;
+  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); ${said ? `that yearly figure is probably ${said}${as}` : 'the atlas does not establish why'}.`;
 }
 
 /**
@@ -428,6 +429,18 @@ export function xLine(base: number, reporter: string, x: number, estimate: boole
  * says "the base-year figure", not "the figure declared": a table of volumes converted by the atlas carries the mark too, and its figures are estimates.
  */
 export const BAND_FOOTNOTE = 'The base-year figure lies outside the usual range around the CEPII BACI figure of the pair; the atlas does not establish why.';
+
+/**
+ * The footnote of a table by the rows that have the mark: `BAND_FOOTNOTE`, except for the partners whose CEPII BACI figure has a warning of its own (`said`: "counted twice"),
+ * which it names with what the warning says.
+ */
+export function bandFootnote(marked: { name: string; said?: string }[]): string {
+  const by = new Map<string, string[]>();
+  for (const { name, said } of marked) if (said) by.set(said, [...(by.get(said) ?? []), name]);
+  if (!by.size) return BAND_FOOTNOTE;
+  const known = [...by].map(([said, names]) => `for ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}, the CEPII BACI figure is probably ${said}`);
+  return `${BAND_FOOTNOTE.slice(0, BAND_FOOTNOTE.indexOf(';'))}: ${[...known, ...(marked.some((r) => !r.said) ? ['for the others, the atlas does not establish why'] : [])].join('; ')}.`;
+}
 
 // ---------------------------------------------------------------- the commodity page's table
 

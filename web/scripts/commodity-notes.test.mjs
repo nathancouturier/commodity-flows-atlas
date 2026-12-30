@@ -344,6 +344,18 @@ test('every page: an amount under "What the key figures count" stands with a yea
   for (const { id, text } of amounts) assert.match(text, /\b(?:19|20)\d\d\b/, `${id}: ${text}`);
 });
 
+test('every page: the sentence on a cargo that a total probably holds twice is under the lanes of that cargo alone, not under the key figures whose notes hold it too', () => {
+  const SAID = /^the total holds .+?, probably counted twice/i;
+  let held = 0;
+  for (const { id, input, out, printed } of PAGES) {
+    held += input.figures.filter((f) => pieces(f.note ?? '').some((x) => SAID.test(x.text))).length;
+    for (const f of out.figures) assert.doesNotMatch(f.text, /probably counted twice|counted once, [\d.]+ Mt/i, `${id}: ${f.label}`);
+    const twice = Object.values(caveats).filter((e) => e.kind === 'counted-twice' && LANE_GROUPS[id]?.includes(e.group));
+    assert.deepEqual(printed.filter((x) => SAID.test(x)).sort(), twice.map((e) => e.short).sort(), id);
+  }
+  assert.ok(held >= 2 || !Object.values(caveats).some((e) => e.kind === 'counted-twice'), `${held} key figures hold the sentence`);
+});
+
 test('each phrase that a table says in its own words is one of a key figure of the site, and its table has the words', () => {
   const used = new Set();
   for (const { input } of PAGES)
@@ -543,7 +555,7 @@ const at = (s) => {
 test('the order of a commodity page: the key figures, the exporters, the importers, the lanes or the main flows, then the folded blocks', () => {
   const order = [
     '<div class="kpis">', '<PriceFigure commodity={id} />', '<AlertBanners commodity={id} />', 'title="What the key figures count"', "{kindEl('exports', true)}", "{kindEl('imports', true)}", 'part="gaps"', '{!hasLanes && flowsEl}',
-    '<LaneSummary id={id} color={color} />', '<CommodityMonthly id={id} color={color} />', "{kindEl('production')}", "{kindEl('consumption')}", "{kindEl('reserves')}", '{hasLanes && flowsEl}', '<ProductBalance id={id} />', '<MetalFigures', '<KeyInfra id={id} />',
+    '<LaneSummary id={id} color={color} />', '<CommodityMonthly id={id} color={color} caveats={caveats ?? null} />', "{kindEl('production')}", "{kindEl('consumption')}", "{kindEl('reserves')}", '{hasLanes && flowsEl}', '<ProductBalance id={id} />', '<MetalFigures', '<KeyInfra id={id} />',
     'title="Main companies"', '<EventList commodity={id} fold />', 'title="Notes"', '<PageGaps id={id} />',
   ].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));

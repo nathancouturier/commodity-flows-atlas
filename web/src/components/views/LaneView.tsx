@@ -5,7 +5,7 @@ import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { drawnVoyage, otherPortsLine } from '../../lib/coasts';
-import { LANE_GROUPS, altOptions, beyondWarning, caveatText, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, pairSaid, transitWho, vesselById } from '../../lib/freight';
+import { LANE_GROUPS, altOptions, beyondWarning, caveatText, chokepointName, closedText, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, pairSaid, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
 import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
@@ -181,7 +181,7 @@ export default function LaneView({ id }: { id: string }) {
         {caveat && (
           <div class="alert alert-medium le-caveat" role="note">
             <div class="alert-head"><b>Note on the customs data</b></div>
-            <p>{warning}</p>
+            <p>{closedText(warning)}</p>
             {warning !== caveat.text && <FoldNote text={caveat.text} />}
           </div>
         )}

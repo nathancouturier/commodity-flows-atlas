@@ -234,11 +234,11 @@ rejects('a caveat that does not exist', (d) => (d.lane.lanes[0].caveat = 'nope')
 // ---- a caveat about the cargo of one country, counted twice: its partners in `pairs`, its two figures and what both sides declare in `sum`
 const SUM = { v: 1.2, once: 0.6, rank: [1, 2], declared: 1.2, own: 1.2, theirs: 0.6, n: 1 };
 const twice = (more = {}, bits = 6) => (d) => {
-  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, sum: SUM, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } }, ...more };
+  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, sum: SUM, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more };
   d.pairs.rows[0][10] = bits;
 };
 /** The same for the cargo that Australia exports: its buyer is named in `pairs`. */
-const sold = (more = {}, bits = 6) => twice({ o: 'AUS', d: null, pairs: { CHN: { n: 'y', v: 1.2, once: 0.6 } }, ...more }, bits);
+const sold = (more = {}, bits = 6) => twice({ o: 'AUS', d: null, pairs: { CHN: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more }, bits);
 test('a caveat about an importer and its sellers passes', () => assert.deepEqual(run(twice()).errors, []));
 test('a caveat about an exporter and its buyers passes', () => assert.deepEqual(run(sold()).errors, []));
 test('a partner whose figure is its own declaration has its sentence and no figure', () => {
@@ -255,10 +255,18 @@ rejects('a cargo counted once that is above the one counted twice', twice({ sum:
 rejects('a cargo counted twice without the ranks', twice({ sum: { ...SUM, rank: undefined } }), 'its rank is not that of the customs file');
 rejects('a rank that is better with the single count', twice({ sum: { ...SUM, rank: [2, 1] } }), 'its rank is not that of the customs file');
 test('a rank that the single count leaves as it is passes', () => assert.deepEqual(run(twice({ sum: { ...SUM, rank: [1, 1] } })).errors, []));
-rejects('a seller without a sentence', twice({ pairs: { AUS: { v: 1.2, once: 0.6 } } }), 'no sentence for AUS');
-rejects('a buyer without a sentence', sold({ pairs: { CHN: { v: 1.2, once: 0.6 } } }), 'no sentence for CHN');
-rejects('a seller with one figure of the two', twice({ pairs: { AUS: { n: 'y', v: 1.2 } } }), 'both v and once');
-rejects('a figure counted once that is above the one counted twice', twice({ pairs: { AUS: { n: 'y', v: 0.6, once: 1.2 } } }), 'both v and once');
+test('a partner whose value alone is too high, or whose value is another case than its tonnage, passes', () => {
+  assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y', usd: 0.4, usdOnce: 0.2, usdSaid: 'counted twice' } } })).errors, []);
+  assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.9, said: 'too high', theirs: 0.3, usd: 0.4, usdOnce: 0.2, usdSaid: 'counted more than once' } } })).errors, []);
+});
+const said = 'counted twice';
+rejects('a seller without a sentence', twice({ pairs: { AUS: { v: 1.2, once: 0.6, said } } }), 'no sentence for AUS');
+rejects('a buyer without a sentence', sold({ pairs: { CHN: { v: 1.2, once: 0.6, said } } }), 'no sentence for CHN');
+rejects('a seller with one figure of the two', twice({ pairs: { AUS: { n: 'y', v: 1.2, said } } }), 'must have v, once, the smaller, and said');
+rejects('a figure counted once that is above the one counted twice', twice({ pairs: { AUS: { n: 'y', v: 0.6, once: 1.2, said } } }), 'must have v, once, the smaller, and said');
+rejects('a seller whose tonnage does not say what it is', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } } }), 'must have v, once, the smaller, and said');
+rejects('a seller whose tonnage is said in other words', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said: 'doubled' } } }), 'and said (counted twice, counted more than once, too high)');
+rejects('a seller whose value has no single count', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said, usd: 0.4, usdSaid: said } } }), 'must have usd, usdOnce, the smaller, and usdSaid');
 rejects('a seller whose row has no caveat bit', twice({}, 4), 'the row AUS-CHN has no caveat bit');
 rejects('a buyer whose row has no caveat bit', sold({}, 4), 'the row AUS-CHN has no caveat bit');
 // ---- a voyage in two ships, with a pipeline between them: a sentence with the pages it rests on

@@ -676,6 +676,12 @@ export const withoutPointer = (t: string): string =>
     .replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '')
     .replace(/, which each row's note gives(?=[ ).;,]|$)/g, '');
 
+/**
+ * What the note of a world figure says of a cargo counted twice that the figure holds ("the total holds Morocco's sulphur imports, probably counted twice: ... (CEPII BACI); counted once,
+ * ... (UN Comtrade)"): the exports and the seaborne trade of a page both hold it, and a page prints it under the first of its key figures alone.
+ */
+const HOLDS_TWICE = /(?:^|; )([Tt]he total holds [^;]+, probably counted twice[^;]*; counted once, [^;]+)/g;
+
 const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
 const TABLES = ['production', 'exports', 'imports'] as const;
 /** Rows of a table a page prints: the largest five. */
@@ -706,6 +712,8 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
       consumption: d.kpis?.consumption ?? 'World consumption',
       seaborne: d.kpis?.seaborne ?? 'Seaborne trade',
     };
+    // the sentences of HOLDS_TWICE already printed, without their first letter: it is a capital where the note says nothing else
+    const held = new Set<string>();
     for (const k of TILES) {
       const f = d.summary[k];
       if (!f) continue;
@@ -718,7 +726,8 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
           p.skip(`${fact}.alt`, 'derived from a source the rule leaves out', f.alt.s, 0);
         }
       }
-      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact, kind: 'tile' }, f);
+      const note = a.note?.replace(HOLDS_TWICE, (x: string, said: string) => (held.has(said.slice(1)) ? '' : (held.add(said.slice(1)), x))).replace(/^; /, '') || undefined;
+      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note, fact, kind: 'tile' }, f);
     }
   }
   if (d) {
@@ -979,6 +988,16 @@ function shareName(k: string, g: string | undefined, cat: Catalog): string {
 }
 
 /**
+ * What a corridor share is made from, read in its note: the note without the clause on the tonnage that a second count adds ("the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and
+ * UN Comtrade; see the notes of the lanes)"). That excess is a calculation beside the share, which is of CEPII BACI's tonnes alone: its clause stays off the page, and the share does not.
+ */
+const shareBasis = (note: string | undefined): string =>
+  clausesOf(note ?? '')
+    .filter((c) => !/^the excess is about /.test(c.text))
+    .map((c) => c.text)
+    .join('; ');
+
+/**
  * The facts of a route page: where it goes (the regions and ports it joins), its vessel class, cargoes and the passages it crosses as links, the
  * corridor shares and the first and last year of its volume history when their source passes, and the route's own notes and cargo note when the
  * route's own source passes the rule (an atlas route: the notes of a route that rests on the Baltic Exchange, on its circulars or on a press item
@@ -1008,7 +1027,7 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
     const key = `${k}:${g ?? ''}:${f.v}`;
     if (seen.has(key)) return;
     seen.add(key);
-    p.fig('Corridor shares', { label: `Corridor share of seaborne ${shareName(k, g, cat)}`, value: fmtFig(f), source: factSource(f, sources), note: f.n, fact, kind: 'fig' }, f);
+    p.fig('Corridor shares', { label: `Corridor share of seaborne ${shareName(k, g, cat)}`, value: fmtFig(f), source: factSource(f, sources), note: f.n, fact, kind: 'fig' }, f, f.s, shareBasis(f.n));
   };
   if (r.shareCommodity) {
     const match = r.shares?.find((x) => x.f.v === r.shareCommodity!.v);
@@ -1224,10 +1243,10 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       ]
         .filter(Boolean)
         .join('. ');
-      // What the application prints under the line after those words (its `rowNote`, in the view of a country): the line's own note, which for an estimate is the method
-      // above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
+      // What the application prints under the line after those words (its `rowNote`, in the view of a country): the sentence on a pair that is probably counted twice, the line's
+      // own note, which for an estimate is the method above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
       // names a source the rule leaves out is not printed and is recorded below; the pointer to the notes of the page, a section a page does not have, is dropped.
-      const under = [e.est ? undefined : e.n, e.warn].map((t, j) => ({ t: t ? withoutPointer(t) : '', what: j ? 'warning' : 'note' })).filter((x) => x.t);
+      const under = [{ t: e.pair, what: 'pair' }, { t: e.est ? undefined : e.n, what: 'note' }, { t: e.warn, what: 'warning' }].map(({ t, what }) => ({ t: t ? withoutPointer(t) : '', what })).filter((x) => x.t);
       // by clause: the clauses that name such a source are taken out and the rest is printed, with one sentence that says so (`reprint`)
       const said = reprint(under.map((x) => x.t));
       const heldBack = under.filter((x) => reprint(x.t).taken > 0);

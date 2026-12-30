@@ -562,11 +562,16 @@ function BasketList({ side, x, note }: { side: string; x: { total: number; rows:
   );
 }
 
+/** The line on the totals of all goods where they hold goods counted twice (`twice.goods`), for the year that the lists show; null elsewhere. */
+export const goodsNote = (p: CountryProfile): string | null => (p.basket && p.twice?.y === p.basket.y && p.twice.goods) || null;
+
 export function BasketBlock({ p }: { p: CountryProfile }) {
   const b = p.basket;
   if (!b || (!b.exports && !b.imports)) return null;
+  const twice = goodsNote(p);
   return (
     <FoldSection title="All goods: largest exports and imports" aside={<span class="muted num">{(b.exports?.rows.length ?? 0) + (b.imports?.rows.length ?? 0)}</span>}>
+      {twice && <div class="cp-gap cp-basket-gap">{twice}</div>}
       {b.exports && <BasketList side="Exports" x={b.exports} note={unrecordedNote(p)} />}
       {b.imports && <BasketList side="Imports" x={b.imports} />}
       <SourceLine

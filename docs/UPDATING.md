@@ -1717,24 +1717,29 @@ sitting are those of the subsection above, and the script holds them: one reques
 
 - **When.** Once CEPII BACI has a new latest year and the first command of "CEPII BACI" has rebuilt the lanes. The cargoes to compare are the ones that rise in the customs file, so the new
   customs file must be there first.
-- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 21 for 2024, one for the list of the datasets, 16 for
-  the declarations, two for the customs procedures, and one for each country and side of `REVIEWED` in `pipeline/trade/comtrade_mirror.py` (what Morocco imports, what it exports).
-- **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 340 MB for 2024, not in git). An answer on disk is not asked again,
-  so a sitting that was cut short goes on with the next one. The year is added to the cache and the other years stay: the marks of 2024 under the charts come from there. `--from-file DIR` writes
-  the cache again from the answers, with no request.
+- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 23 for 2024. They are one for the list of the
+  datasets, 16 for the declarations, two for the customs procedures and, for each country of `REVIEWED` in `pipeline/trade/comtrade_mirror.py`, one for each side (what Morocco imports, what
+  it exports), one for what its partners declare under the headings of the cargoes (some give no finer code) and one for its total of all goods.
+- **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 330 MB for 2024, not in git). An answer on disk is not asked
+  again, so a sitting that was cut short goes on with the next one; an answer that cannot be used (an error, a list that was cut) ends the sitting and is not kept. The year is added to the
+  cache and the other years stay: the marks of 2024 under the charts come from there. `--from-file DIR` writes the cache again from the answers, with no request.
 - **The findings.** Run `build_lanes.py` and `build_commodities.py`, then read "K15" in `pipeline/commodities/QA.md`. "flag" is a cargo whose total holds the same tonnes under two customs procedures;
   "watch" is a gap between two declarations and proves no double count. Show the list to the owner before a new case goes on the pages.
-- **A case for the pages.** Add the country, the side (`imports` or `exports`) and the cargoes to `REVIEWED` and run the reading again (one request for each country and side that is new).
-  `caveats.py` then makes the warning of each cargo of `REVIEWED` that the check finds "flag", with a sentence for each partner, and the one note of the country's page that names them all. The figures
-  of the national publications beside it are in `pipeline/cache/morocco_statements.json`, for the imports and the exports, with the page, the table and the cell of each, and are printed for the year of
-  that file only: for a new year, read the next annual report of the Office des Changes and the next reference document of OCP S.A. (the addresses are in the file) and replace the figures, or leave the
-  file and the texts go without them.
+- **A case for the pages.** Add the country, the side (`imports` or `exports`) and the cargoes to `REVIEWED` and run the reading again: one request for each side that is new and, for a new
+  country, the two others of the plan. A cargo read under a six-digit code needs its heading in `HEADINGS` of the reading program. `caveats.py` then makes the warning of each cargo of
+  `REVIEWED` that the check finds "flag", with a sentence for each partner, and the one note of the country's page that names them all. The figures of the national publications beside it are
+  in `pipeline/cache/morocco_statements.json`, for the imports and the exports, with the page, the table and the cell of each, and are printed for the year of that file only: for a new year,
+  read the next annual report of the Office des Changes and the next reference document of OCP S.A. (the addresses are in the file) and replace the figures, or leave the file and the texts
+  go without them.
 - **After.** Run the builders in the order that `bash pipeline/bootstrap.sh --dry-run` prints, from `build_lanes.py` on. Change the year and the day of the reading in the registry entry `comtrade-mirror` (its
   `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), and the editions of the two Moroccan publications in theirs, run `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of
   METHODOLOGY.
-- **If the declaration is corrected.** Morocco may correct its data of 2024 at UN Comtrade, and a later version of CEPII BACI may hold the correction. The warnings and the marks of 2024 then go
-  by themselves, because no pair of the customs file is at least 1.5 times what Morocco declares once. The finding stays in `QA.md` until 2024 is read again (`--year 2024`, with the answers of 2024
-  moved out of `raw/comtrade-mirror/`).
+- **If the declaration is corrected.** Morocco may correct its data of 2024 at UN Comtrade, and a later version of CEPII BACI may hold the correction. The warning and the marks of a cargo
+  then go by themselves, because the customs file holds less than a fifth of its second count (`HELD` in `caveats.py`). The finding stays in `QA.md` until 2024 is read again (`--year 2024`,
+  with the answers of 2024 moved out of `raw/comtrade-mirror/`).
+- **When 2025 is the latest year.** The warnings are about the latest year only. The tables of 2024 that a reader then chooses in History keep 12.8 Mt of sulphur and 3.56 Mt of ammonia for
+  Morocco, and the six cargoes that it exports, with no warning under them; the marks under the charts of the lanes and the note of the lanes' total of 2024 stay. If these tables should say
+  so too, it is a change of the program, not of a file: tell the owner when the new file is loaded.
 
 ### LNG terminals of Global Energy Monitor (by hand, when a newer release is downloaded)
 

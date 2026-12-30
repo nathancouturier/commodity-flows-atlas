@@ -38,14 +38,14 @@ const reference = (texts) => {
   return parts.map((t, i) => (i < parts.length - 1 && !/[.!?]$/.test(t) ? `${t}.` : t)).join(' ');
 };
 
-test('every line of a country profile reads, once its note and warning are joined, as the reference join of the two gives', () => {
+test('every line of a country profile reads, once its sentence on a pair, its note and its warning are joined, as the reference join gives', () => {
   const files = fs.readdirSync(profilesDir).filter((f) => f.endsWith('.json'));
   assert.ok(files.length > 0, 'profiles read');
   for (const f of files) {
     const p = JSON.parse(fs.readFileSync(path.join(profilesDir, f), 'utf8'));
     for (const list of ['exports', 'imports', 'production', 'consumption', 'reserves']) {
       for (const e of p[list] ?? []) {
-        assert.equal(joinRowNotes([e.n, e.warn]), reference([e.n, e.warn]), `${f} ${list} ${e.k}`);
+        assert.equal(joinRowNotes([e.pair, e.n, e.warn]), reference([e.pair, e.n, e.warn]), `${f} ${list} ${e.k}`);
       }
     }
   }
@@ -60,6 +60,6 @@ test('the reference join agrees with the function over the table of cases', () =
 test('the view of a country joins the words under a line with this function', () => {
   const view = fs.readFileSync(path.join(here, '../src/components/views/CountryView.tsx'), 'utf8');
   assert.match(view, /import \{ joinRowNotes \} from '\.\/rowNote';/);
-  assert.match(view, /const rowNote = \(x: \{ note: string \| null \}, e: ProfileEntry\) => joinRowNotes\(\[x\.note, e\.n, e\.warn\]\);/);
+  assert.match(view, /const rowNote = \(x: \{ note: string \| null; past: boolean \}, e: ProfileEntry\) => joinRowNotes\(\[x\.note, x\.past \? null : e\.pair, e\.n, e\.warn\]\);/);
   assert.ok(!/\.filter\(Boolean\)\.join\('\. '\)/.test(view.slice(view.indexOf('const rowNote'), view.indexOf('const rowNote') + 300)), 'not the plain join');
 });
