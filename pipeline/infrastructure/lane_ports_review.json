@@ -200,6 +200,9 @@
   "SLPEP": "The nearest PortWatch row, Freetown, lies beyond the distance the rule allows from the engine's point.",
   "THSRI": "No PortWatch row carries the name or the code of Siracha, and no page read says that the nearest rows, Siam Seaport and Laem Chabang, are its place."
  },
+ "leave": {
+  "thevenard": "A port of its region: it loads gypsum and some wheat, and the map has many larger ports of Australia."
+ },
  "pair": {
   "CGPNR": {
    "portwatch": "port919",

@@ -112,12 +112,14 @@ class E1RiverLegTable(unittest.TestCase):
         codes = {r.code for rs in P.G.values() for r in rs} | {c for t in P.LEGACY_P.values() for c in t.values()} \
             | {row[0] for t in P.TRANSIT.values() for row in t.values() if row} | {r.code for rs in P.RULE_ROWS.values() for r in rs} \
             | {code for code, _ in P.ARRIVAL_PORTS.values() if code not in RL.RIVER_LEGS}
-        band = {c: round(P.sea_km(c)) for c in codes if P._known(c) and c not in P.MANUAL and 20 <= P.sea_km(c) <= 50}
+        inland = {c: round(P.sea_km(c)) for c in codes if P._known(c) and c not in P.MANUAL and 20 <= P.sea_km(c) <= 50}
+        # Izmail stands on the Kiliya arm of the Danube: it has its leg down the river to the Black Sea, so it is not one of the band
+        self.assertEqual({c: km for c, km in inland.items() if c in RL.RIVER_LEGS}, {"UAIZM": 46})
+        band = {c: km for c, km in inland.items() if c not in RL.RIVER_LEGS}
         manual = {c: round(P.sea_km(c)) for c in codes if c in P.MANUAL and P.sea_km(c) >= 20 and c not in RL.RIVER_LEGS}
         # Calcutta (transit port of Nepal and Bhutan), Ho Chi Minh City, Campana, Kashima, Yangon, and Das Island (an island: the terminal is the island);
         # since the pages of December 2026 also Ghent (its canal), Sauda (its fjord) and Savannah (its river)
         self.assertEqual(band, {"INCCU": 48, "VNSGN": 44, "ARCMP": 42, "JPKSM": 26, "MMRGN": 22, "AEDAS": 41, "BEGNE": 31, "NOSAU": 29, "USSAV": 21})
-        self.assertFalse(set(band) & set(RL.RIVER_LEGS))
         # typed by hand, no leg: islands, an anchorage and offshore fields, where the terminal is in open water (the network has no node nearer), and Mo i Rana
         offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24, "USLPT": 30}
         self.assertEqual(manual, {**offshore, "QAHAL": 36, "PHHMH": 27, "PHSMR": 22, "NOMQN": 46})

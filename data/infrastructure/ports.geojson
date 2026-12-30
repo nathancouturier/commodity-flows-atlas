@@ -8980,6 +8980,189 @@
      20.6525
     ]
    }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "port-elizabeth",
+    "name": "Port Elizabeth",
+    "type": "port",
+    "k": [
+     "manganese"
+    ],
+    "c": "ZAF",
+    "locode": "ZAPLZ",
+    "status": "not-stated",
+    "note": "Position and UN/LOCODE from the IMF PortWatch ports database. Commodities: the lane pages of the atlas that name this port.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/5463668d17a64f85aaea3d2052adbc41",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.6226,
+     -33.9034
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "pointe-noire",
+    "name": "Pointe Noire",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "rice",
+     "wheat",
+     "steel"
+    ],
+    "c": "COG",
+    "locode": "CGPNR",
+    "portwatch": "port919",
+    "status": "operating",
+    "statusAsOf": "2026-11",
+    "note": "Mostly a container port: 8.4 of its 11.2 million tonnes of 2023. In that year it loaded 442,508 t of fuel oil and landed 290,424 t of rice, 204,593 t of wheat, 140,088 t of gasoil and 86,286 t of steel bars (Port Autonome de Pointe-Noire, activity report 2023). The crude oil of Djeno is counted apart. Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/04805f4d4b6643478b825307698a8889",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.8359,
+     -4.7855
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "samsun",
+    "name": "Samsun",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "ferrous-scrap",
+     "wheat",
+     "copper"
+    ],
+    "c": "TUR",
+    "locode": "TRSSX",
+    "portwatch": "port1139",
+    "status": "operating",
+    "statusAsOf": "2026-11",
+    "note": "Several private terminals. Oil products: 1,402,257 t in 2024 (TURKLIM, March 2026). Scrap lands there (a cargo of 40,000 t for June 2026, Argus) and wheat (20,000 t from Ukraine in May 2025, UkrAgroConsult); copper concentrate leaves from Samsunport (Acacia Maden, October 2026). No page read gives the tonnage of these three. Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/0cb7197663bd4b8aa320e5e6c944e663",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     36.4153,
+     41.2609
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "southampton",
+    "name": "Southampton",
+    "type": "port",
+    "k": [
+     "ferrous-scrap"
+    ],
+    "c": "GBR",
+    "locode": "GBSOU",
+    "portwatch": "port1216",
+    "status": "operating",
+    "statusAsOf": "2026-11",
+    "note": "A container, car and cruise port. Its docks load scrap metal (Associated British Ports, masterplan of November 2026; S Norton, a scrap exporter). The crude oil and the fuels that the official statistics count at Southampton cross the terminals of Fawley and Hamble, which are other sites. Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/6b34477818da49c7be89dfb9e35c0fb2",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4295,
+     50.9021
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "helsinki",
+    "name": "Helsinki",
+    "type": "port",
+    "k": [
+     "steel"
+    ],
+    "c": "FIN",
+    "locode": "FIHEL",
+    "portwatch": "port460",
+    "status": "operating",
+    "statusAsOf": "2026-11",
+    "note": "A port of containers, lorries and passengers, the second of the country by tonnes: 13.2 million in 2025, a figure of Statistics Finland that counts the port of Loviisa with it since 2017. Its goods harbour, Vuosaari, moves steel and other metals; the coal that the city burned no longer comes (Port of Helsinki, annual report 2025). Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/ef5d80de6f9e415a9cebd13d160acfb1",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     25.0468,
+     60.1859
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "djeno",
+    "name": "Djeno oil terminal",
+    "type": "port",
+    "k": [
+     "crude-oil"
+    ],
+    "c": "COG",
+    "locode": "CGDJE",
+    "operator": "TotalEnergies EP Congo",
+    "owner": {
+     "y": 2024
+    },
+    "output": {
+     "v": 10.21,
+     "u": "Mt/y",
+     "y": 2023,
+     "what": "exports",
+     "n": "crude oil loaded",
+     "orig": "10,209,466 t"
+    },
+    "status": "operating",
+    "statusAsOf": "2026-11",
+    "note": "Loads nearly all the crude oil that the Republic of the Congo exports. Position: the village of Djeno, beside the terminal (OpenStreetMap).",
+    "coord": "approx",
+    "s": "port-authorities",
+    "url": "https://papn-cg.org/wp-content/uploads/2025/09/RAPPORT-ACTIVITE-2023-DU-PAPN.pdf#page=10",
+    "read": "2026-12"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.9479,
+     -4.9226
+    ]
+   }
   }
  ]
 }

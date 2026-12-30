@@ -150,6 +150,37 @@ RIVER_LEGS = {
         "sentence": "Ciudad Guayana está conformada por las localidades de San Félix y Puerto Ordaz, la ciudad ubicada en la desembocadura del Río Caroní. (Palua is the "
                     "quay of San Félix on the Orinoco. The page gives no length by river to the Boca Grande of the delta: the leg is the straight line between the two.)",
     },
+    # Port Kavkaz, on the Kerch Strait: the nearest node of the network is in the Sea of Azov, to the north ("near" says so), and the ships for the Black Sea go down the strait
+    # (English Wikipedia, CC BY-SA 4.0, read 30 December 2026). The mouth is the node of the network south of the strait.
+    "RUKZP": {
+        "river": "Kerch Strait",
+        "mouth_name": "the Black Sea",
+        "mouth": [36.4, 45],
+        "km": 43.74,  # ports._km between the port's point and the mouth (a test recomputes it)
+        "measure": "straight",
+        "by": "water",
+        "near": "the nearest node of the network is on another water",
+        "s": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Port_Kavkaz",
+        "page": "Port Kavkaz, English Wikipedia",
+        "sentence": "Port Kavkaz is a small harbour on the Chushka Spit in Krasnodar Krai, Russia, on the eastern side of Kerch Strait. (The page gives no length from the port to the "
+                    "Black Sea: the leg is the straight line between the port and the node of the network south of the strait.)",
+    },
+    # Izmail, on the Chilia arm of the Danube: 46 km from the coast of the map, but the nearest node of the network is the port of Constanta ("near" says so), so that a voyage to Izmail
+    # ended at Constanta. The mouth is the node of the network in the open sea off the delta. Fact sheet of the port, Danube Commission, 7 July 2022, read 30 December 2026.
+    "UAIZM": {
+        "river": "Danube",
+        "mouth_name": "the Black Sea",
+        "mouth": [30.114413, 44.090652],
+        "km": 171.02,  # ports._km between the port's point and the mouth (a test recomputes it)
+        "measure": "straight",
+        "near": "the nearest node of the network is the port of Constanta, on another water",
+        "s": "public-agencies",
+        "url": "https://www.danubecommission.org/uploads/doc/Solidarity_UA_EU/Factsheets/Port_factsheet_Izmail_07.07.2022.pdf",
+        "page": "Fact sheet of the port of Izmail, Danube Commission",
+        "sentence": "The water area of the port includes the water area of the Kiliya mouth of the Danube river from 81 to 97 kilometers. (The page places the port on the river and gives no "
+                    "length from it to the node of the network in the Black Sea: the leg is the straight line between the two.)",
+    },
     # Convent and Gramercy, on the Mississippi above New Orleans: nearer than 50 km to the network, but its nearest nodes are in Lake Maurepas and in the canal of
     # Houma, not on the river ("near" says so). Their routes start at the node of New Orleans.
     "USCEN": {

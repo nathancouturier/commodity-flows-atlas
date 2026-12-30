@@ -40,6 +40,7 @@ ZONE_OCEAN = {"us-lakes": "atlantic"}
 RENAME = {
     "USNYC": "New York and New Jersey",  # searoute: "New York"; the port has terminals on both banks
     "USFPO": "Freeport (Texas)",  # searoute: "Freeport", the name of a port of the Bahamas as well
+    "USVAN": "Vancouver (Washington)",  # searoute: "Vancouver", the name of a port of Canada as well
 }
 
 

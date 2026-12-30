@@ -902,6 +902,31 @@ class ReviewGE5(unittest.TestCase):
                 for b in e[4:6]:
                     self.assertTrue(b is None or 0 <= b < len(p["bases"]), (g, e))
 
+    def test_F2_a_port_is_marked_by_the_trades_of_its_own_country_first(self):
+        """The mark of a port in a pairs file, one for each role, is the weakest of its own country's trades: Swiss metal that goes through Rotterdam, where no page names it, does not undo the page that
+        names the cargo for the Netherlands. The Route finder and the country pages print it, and the lanes file follows the same rule (port_entry())."""
+        import build_lanes as BL
+        import ports as P
+        page, general = (P.BASIS_PAGE, "s1", "u1", None), (P.BASIS_GENERAL, "s2", "u2", None)
+        self.assertEqual(BL.role_use({"own": {page}, "transit": {general}, "arrival": {general}}), page)
+        self.assertEqual(BL.role_use({"transit": {page, general}, "arrival": {page}}), general)
+        self.assertEqual(BL.role_use({"own": {page, general}}), general)
+        seen = 0
+        for g in groups():
+            p = pairs_file(g)
+            ix = {c: i for i, c in enumerate(p["cols"])}
+            for role, side, other, col, k in (("load", "o", "d", "load", 4), ("discharge", "d", "o", "dis", 5)):
+                mine = {}
+                for r in p["rows"]:
+                    e = p["ports"][r[ix[col]]] if r[ix[col]] is not None and r[ix[col]] >= 0 else None
+                    if not e or e[2] != r[ix[side]] or P.is_unknown(e[0]) or BL.is_arrival(r[ix[side]], g, role, e[0], r[ix[other]]):
+                        continue
+                    mine.setdefault(r[ix[col]], set()).add(BL.BASIS_RANK[BL.port_use(r[ix[side]], g, role, e[0], (), r[ix[other]])[0]])
+                for i, ranks in mine.items():
+                    self.assertEqual(p["ports"][i][k], max(ranks), (g, role, p["ports"][i]))
+                    seen += 1
+        self.assertGreater(seen, 1000)
+
     def test_F3_no_alt_on_lanes(self):
         self.assertEqual([ln["id"] for g in groups() for ln in lane_file(g)["lanes"] if "alt" in ln], [])
 

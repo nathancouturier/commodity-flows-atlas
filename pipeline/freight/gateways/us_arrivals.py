@@ -35,15 +35,16 @@ port_pages.py, and Lake Charles in MANUAL of ports.py, at Cameron, where the shi
 Ponce and Fajardo keep searoute's point: only their names say Puerto Rico, which "is a Customs district within the U.S. Customs territory", its trade "included in the U.S. export
 and import statistics" (Census Bureau, Guide to International Trade Statistics): the ports of the island are ports of the United States here, as in the customs data of the lanes. So are
 those of the Virgin Islands, whose trade with foreign countries the same guide counts "even though the Virgin Islands of the United States are not officially a part of the U.S.
-Customs territory". The public pier of Fajardo has 8 to 12 feet of water, and the tankers of that coast call at Puerto Yabucoa, 35 km to the south (volume 5, chapter 13): no page read
+Customs territory". The public pier of Fajardo has 8 to 12 feet of water, and the tankers of that coast call at Puerto Yabucoa, 38 km to the south-west (volume 5, chapter 13): no page read
 says under which customs port they are entered, so the point stays that of the name.
 
 Three customs ports have the place where the ships of a cargo call, which has another name:
 - Marcus Hook and Eddystone for Chester, whose own wharves have 15 to 20 feet of water. Marcus Hook, three miles down the river, "is an important petroleum center where large
   quantities of crude oil are received" (Coast Pilot 3, chapter 6). The other cargoes, steel first, have Eddystone, the next town up the river: the terminal of Penn Marine there has 35 feet
   of water, for the "Receipt and shipment of conventional-and-containerized general cargo, contract cargo, and forest products in foreign-and-domestic trade" (39.8501 N, 75.3415 W, which is
-  searoute's point), and no other wharf of Chester or Eddystone has a dock record that names general cargo or "Primary Iron and Steel Products". Lower down, three records name steel products
-  beside other cargoes: the pier of Oceanport, for dry bulk, just below Marcus Hook in Delaware, and two oil terminals at Paulsboro, in New Jersey;
+  searoute's point), and no other wharf of Chester or Eddystone has a dock record that names general cargo or "Primary Iron and Steel Products". Lower down, the record
+  of the pier of Oceanport, for dry bulk, just below Marcus Hook in Delaware, names steel products beside other cargoes. Higher up, on the other bank at Paulsboro, in New Jersey (mile 77,
+  where Eddystone is at mile 73), so do those of two oil terminals, and the Paulsboro Marine Terminal has 40 feet of water for the "Receipt of steel slabs";
 - the Louisiana Offshore Oil Port for Morgan City, for crude oil alone. Its tankers are cleared "by personnel assigned to the Morgan City port of entry" (Federal Register, 9 May 1994,
   LOOP below); its platforms are "centered at" 28°53'07"N, 90°01'30"W (33 CFR 150.940, in Coast Pilot 5, chapter 2), and the wharf of the Port of Morgan City has 12 feet of water
   (chapter 9). searoute's point of the terminal is 39 km to the south: the minutes were read as decimals;
@@ -83,6 +84,7 @@ RENAME = {
     "USILG": "Wilmington (Delaware)",
     "USDET": "Detroit",
     "USMRZ": "Martinez (California)",
+    "USRIC": "Richmond (California)",
     "USSEA": "Seattle",
     "USOGG": "Kahului (Hawaii)",
 }

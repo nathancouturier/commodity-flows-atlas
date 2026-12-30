@@ -122,12 +122,12 @@ export function RouteStrip(props: { from: string; to: string; via: string[]; non
 
 /**
  * Where the atlas read a port: the source page of its gateway row. The basis adds a short qualifier where it matters (a page that
- * names the cargo in the other direction, the plant the port serves, the country's general port). Nothing for an end whose port is not known
- * (UnknownPorts says it once for the card), nor for a pair that is not drawn while its lane file, which carries the links, is not there.
+ * names the cargo in the other direction, the plant the port serves, the country's general port). A port that no lane of the cargo uses has no page in
+ * the lane file: its qualifier stands alone. Nothing for an end whose port is not known (UnknownPorts says it once for the card).
  */
 export function PortSource({ p, basis, cls = 'le-src' }: { p?: Partial<PortRef> | null; basis?: string; cls?: string }) {
-  if (!p?.s) return null;
-  const q = BASIS_QUALIFIER[p.basis ?? basis ?? ''];
+  const q = BASIS_QUALIFIER[p?.basis ?? basis ?? ''];
+  if (!p?.s) return q ? <span class={cls}><span class="le-q"> ({q})</span></span> : null;
   const name = shortSource(p.s).replace(/\s*\(.*\)$/, '');
   return (
     <span class={cls}>

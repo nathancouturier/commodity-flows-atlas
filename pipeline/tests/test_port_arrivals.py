@@ -734,9 +734,7 @@ class Coasts(unittest.TestCase):
         self.assertEqual(build_lanes.drawn_voyage({"plans": [suez, panama], "via": via, "viaAlt": via_alt}), {"via": ["suez", "bab-el-mandeb"], "viaAlt": [["malacca", "sunda"]]})
         self.assertEqual(build_lanes.drawn_voyage({"plans": [self.plan(), panama], "via": [], "viaAlt": [["panama"]]}), {"via": [], "viaAlt": []})
         self.assertIsNone(build_lanes.drawn_voyage({"plans": [suez, suez], "via": suez["via"], "viaAlt": suez["viaAlt"]}))
-        # a lane with no coasts has it where the voyage drawn has to cross a passage that another port avoids, and not where only the options differ
-        self.assertEqual(build_lanes.drawn_voyage({"plans": [panama, self.plan()], "via": [], "viaAlt": [["panama"]]}, False), {"via": ["panama"], "viaAlt": []})
-        self.assertIsNone(build_lanes.drawn_voyage({"plans": [self.plan(), panama], "via": [], "viaAlt": [["panama"]]}, False))
+        self.assertEqual(build_lanes.drawn_voyage({"plans": [panama, self.plan()], "via": [], "viaAlt": [["panama"]]}), {"via": ["panama"], "viaAlt": []})
 
     def test_the_voyages_to_the_other_ports_have_their_own_choice_of_straits(self):
         """Refined products from Singapore are drawn to Botany Bay through the Torres Strait, and a ship for Melbourne takes one of the straits of Indonesia: with `via` alone its page said "no
@@ -830,7 +828,7 @@ class Coasts(unittest.TestCase):
         lanes = {lane["id"]: lane for path in glob.glob(os.path.join(B.LANES, "*.json")) for lane in load(path)["lanes"]}
         drawn = [lane for lane in lanes.values() if "drawn" in lane]
         self.assertIn(f"has those of that voyage ({len(drawn)} lanes of {max(years)})", text)
-        self.assertIn(f"a passage that another of its ports avoids ({sum('coasts' not in lane for lane in drawn)} of them)", text)
+        self.assertIn(f"A lane with no `coasts` ({sum('coasts' not in lane for lane in drawn)} of them) has no such table", text)
         west = next(p["w"] for p in lanes["steel:JPN-USA"]["coasts"] if p["c"] == "pacific")
         self.assertIn(f"through the Panama Canal, and the {west:.0%} of it that landed on the Pacific side does not cross it", text)
         self.assertIn(f"Of the crude oil that Brazil sold to the United States, {crude['BRA']:.0%} has to go round Cape Horn, and of Nigeria's {crude['NGA']:.0%}.", text)
@@ -888,8 +886,16 @@ class Reach(unittest.TestCase):
         self.assertEqual(VR.reach(["supramax", "handysize"], ("USSEA", "JPTYO")), ["supramax", "handysize"])
         self.assertEqual(VR.reach(["suezmax", "aframax"], ("ARPRS", "USLAX")), ["suezmax", "aframax"])
 
+    def test_izmail_takes_no_tanker_of_the_sea_going_sizes(self):
+        self.assertEqual(VR.reach(["mr", "lr1"], ("GREEU", "UAIZM")), ["chemical-tanker"])
+        self.assertEqual(VR.reach(["mr", "lr1"], ("GREEU", "UAODS")), ["mr", "lr1"])
+        band = next(c for c in load(os.path.join(ROOT, "pipeline", "freight", "vessel_classes.json")) if c["id"] == "chemical-tanker")["size"]
+        self.assertTrue(band["min"] <= 7000 <= band["max"], "the fact sheet of the port: 7,000 deadweight tons at most")
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            self.assertIn("Izmail, on the Danube, takes ships of up to 150 m by 30 m, with 7 m of draught and 7,000 deadweight tons", " ".join(f.read().split()))
+
     def test_no_lane_of_the_files_has_a_ship_that_its_ports_refuse(self):
-        lakes = sound = 0
+        lakes = sound = danube = 0
         for path in sorted(glob.glob(os.path.join(B.LANES, "*.json"))):
             for lane in load(path)["lanes"]:
                 ports = {*lane["load"][:1], *lane["discharge"][:1]}
@@ -900,7 +906,10 @@ class Reach(unittest.TestCase):
                     if ports & VR.PUGET_SOUND:
                         self.assertFalse(set(lane["vclass"]) & VR.OVER_125000_DWT)
                         sound += 1
-        self.assertTrue(lakes and sound)
+                    if ports & VR.IZMAIL:
+                        self.assertEqual(lane["vclass"], ["chemical-tanker"])
+                        danube += 1
+        self.assertTrue(lakes and sound and danube)
 
 
 if __name__ == "__main__":

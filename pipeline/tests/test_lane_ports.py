@@ -447,7 +447,8 @@ class Settle(unittest.TestCase):
         out = io.StringIO()
         r = plan(index(("AAAAA", "Alpha", "AAA", ["coal"])), {"AAAAA": 900})
         LP.report(r, {"total": 1, "before": 0, "after": 1}, {"lane": 1, "before": 0, "after": 1}, review(), {"AAAAA"}, out=out, gone=["gamma"], moved=[("beta", ["urea"], ["coal"])])
-        self.assertIn("Ports added earlier that no lane names any more (taken out by --apply): gamma.", out.getvalue())
+        self.assertIn("Ports added earlier that no lane names any more: gamma.", out.getvalue())
+        self.assertIn("With no decision yet", out.getvalue())
         self.assertIn("  beta: urea -> coal", out.getvalue())
 
 
@@ -519,15 +520,27 @@ class RealLayer(unittest.TestCase):
 
     def test_the_review_file_is_well_formed_and_every_decision_has_a_sentence(self):
         self.assertEqual(LP.check_review(self.review, self.commodities), [])
-        for section in ("alias", "pair", "hold", "groups"):
+        for section in ("alias", "pair", "hold", "leave", "groups"):
             self.assertTrue(self.review[section], section)
 
     def test_the_review_file_has_no_digit_in_a_sentence(self):
         for section in ("alias", "pair", "groups"):
             for code, e in self.review[section].items():
                 self.assertFalse(any(ch.isdigit() for ch in e["why"]), f"{section} {code}")
-        for code, why in self.review["hold"].items():
-            self.assertFalse(any(ch.isdigit() for ch in why), f"hold {code}")
+        for section in ("hold", "leave"):
+            for code, why in self.review[section].items():
+                self.assertFalse(any(ch.isdigit() for ch in why), f"{section} {code}")
+
+    def test_the_main_ports_that_no_lane_names_are_on_the_map_with_a_page_of_their_own(self):
+        """The owner's rule (30 December 2026): a main port of its country stays on the map. These four were taken off by the run of the day before; each is written by hand, so no run of
+        lane_ports.py touches it, and a port that did leave is not on the map."""
+        by_id = {f["properties"]["id"]: f["properties"] for f in self.feats}
+        for fid in ("helsinki", "pointe-noire", "samsun", "southampton"):
+            self.assertIn(fid, by_id)
+            self.assertFalse(LP.is_rule_added(by_id[fid]), fid)
+            self.assertNotIn(LP.NOTE_TAIL, by_id[fid]["note"])
+        for fid in self.review["leave"]:
+            self.assertNotIn(fid, by_id)
 
     def test_a_port_the_rule_added_has_no_portwatch_id_no_figure_and_the_stated_status(self):
         added = [f["properties"] for f in self.feats if LP.is_rule_added(f["properties"])]
@@ -665,6 +678,23 @@ class Command(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("nothing to do", out)
             self.assertEqual(slurp(path), after)
+
+    def test_a_port_that_no_lane_names_any_more_waits_for_a_decision(self):
+        """A main port of its country stays on the map: nothing is written while a port that no lane names has no line under `leave`."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ports.geojson")
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(json.dumps({"type": "FeatureCollection", "features": with_read([Settle.added("gamma", "CCCCC", ["wheat"])])}, indent=1, ensure_ascii=False))
+            before = slurp(path)
+            code, _, err = self.run_main(["--apply"], built=self.built(path))
+            self.assertEqual(code, 1)
+            self.assertIn("no lane names gamma any more", err)
+            self.assertEqual(slurp(path), before)
+            r, cov, ctry, rev, ports, feats, paths = self.built(path)
+            code, out, _ = self.run_main(["--apply"], built=(r, cov, ctry, {**rev, "leave": {"gamma": "a small port"}}, ports, feats, paths))
+            self.assertEqual(code, 0)
+            self.assertIn("1 ports taken out", out)
+            self.assertEqual([f["properties"]["id"] for f in json.loads(slurp(path))["features"]], ["anchor", "beta"])
 
     def test_a_problem_stops_apply_and_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as d:

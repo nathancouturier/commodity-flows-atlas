@@ -3957,10 +3957,11 @@
      "y": 2025
     },
     "opened": 2009,
-    "status": "operating",
-    "statusAsOf": "2025-12",
+    "status": "closed",
+    "statusAsOf": "2023-12",
+    "statusNote": "No gas since the end of 2023: the bulletin of July 2025 of Brazil's Ministry of Mines and Energy has it at zero for 2024 and says that it was deactivated",
     "coord": "approx",
-    "note": "Floating terminal at the port of Pecem, Ceara. Position is the port. Coordinates: OpenStreetMap.",
+    "note": "Floating terminal at the port of Pecem, Ceara; the GIIGNL table still lists it with its capacity. Position is the port. Coordinates: OpenStreetMap.",
     "s": "giignl-2026",
     "read": "2026-11",
     "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=28"
@@ -4001,6 +4002,199 @@
     "coordinates": [
      -62.2709834,
      -38.7894434
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "tango-flng",
+    "name": "Tango FLNG (Congo LNG)",
+    "type": "lng-export",
+    "k": [
+     "lng",
+     "natural-gas"
+    ],
+    "c": "COG",
+    "operator": "Eni",
+    "owner": {
+     "y": 2025
+    },
+    "capacity": {
+     "v": 0.6,
+     "u": "Mtpa",
+     "y": 2025,
+     "n": "floating unit"
+    },
+    "output": {
+     "v": 0.7,
+     "u": "Mtpa",
+     "y": 2025,
+     "what": "exports"
+    },
+    "opened": 2024,
+    "status": "operating",
+    "statusAsOf": "2025-12",
+    "coord": "site",
+    "note": "The first phase of Congo LNG, a floating plant off Pointe Noire. In 2025, its first full year, it delivered 0.7 Mt, to Thailand, South Korea and European buyers among others (GIIGNL 2026). Position from the Global Gas Infrastructure Tracker of Global Energy Monitor (October 2026 release).",
+    "s": "giignl-2026",
+    "read": "2026-12",
+    "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=17"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.881,
+     -4.893
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "nguya-flng",
+    "name": "Nguya FLNG (Congo LNG)",
+    "type": "lng-export",
+    "k": [
+     "lng",
+     "natural-gas"
+    ],
+    "c": "COG",
+    "operator": "Eni",
+    "owner": {
+     "y": 2026
+    },
+    "capacity": {
+     "v": 2.4,
+     "u": "Mtpa",
+     "y": 2026,
+     "n": "floating unit"
+    },
+    "opened": 2026,
+    "status": "operating",
+    "statusAsOf": "2026-02",
+    "coord": "site",
+    "note": "The second phase of Congo LNG, a floating plant: its first cargo left in February 2026 and took the project to 3 Mtpa (GIIGNL 2026). Position from the Global Gas Infrastructure Tracker of Global Energy Monitor (October 2026 release).",
+    "s": "giignl-2026",
+    "read": "2026-12",
+    "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=15"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.521946,
+     -4.515222
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "bahia-lng",
+    "name": "Bahia LNG (Excelerate Sequoia FSRU)",
+    "type": "lng-import",
+    "k": [
+     "lng",
+     "natural-gas"
+    ],
+    "c": "BRA",
+    "operator": "Excelerate Energy; charterer Petrobras",
+    "owner": {
+     "y": 2025
+    },
+    "capacity": {
+     "v": 5.6,
+     "u": "Mtpa",
+     "y": 2025
+    },
+    "opened": 2014,
+    "status": "operating",
+    "statusAsOf": "2025-12",
+    "coord": "site",
+    "note": "Floating terminal in the Bay of All Saints, near Salvador, with its present ship since 2021 (GIIGNL 2026). It sent out the most gas of the country's LNG terminals in 2024: 3.84 million m³ a day (Ministry of Mines and Energy of Brazil, gas bulletin of July 2025). Opening year and position from the Global Gas Infrastructure Tracker of Global Energy Monitor (October 2026 release).",
+    "s": "giignl-2026",
+    "read": "2026-12",
+    "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=28"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -38.679085,
+     -12.815149
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "sao-paulo-lng",
+    "name": "São Paulo LNG (TRSP, Santos)",
+    "type": "lng-import",
+    "k": [
+     "lng",
+     "natural-gas"
+    ],
+    "c": "BRA",
+    "operator": "Terminal: Edge; FSRU: Höegh Evi",
+    "owner": {
+     "y": 2025
+    },
+    "capacity": {
+     "v": 3.7,
+     "u": "Mtpa",
+     "y": 2025
+    },
+    "opened": 2024,
+    "status": "operating",
+    "statusAsOf": "2025-12",
+    "coord": "site",
+    "note": "Floating terminal in the port of Santos. It sent out 2.57 million m³ of gas a day in 2024, its first year (Ministry of Mines and Energy of Brazil, gas bulletin of July 2025). Position from the Global Gas Infrastructure Tracker of Global Energy Monitor (October 2026 release).",
+    "s": "giignl-2026",
+    "read": "2026-12",
+    "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=28"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.364786,
+     -23.91218
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "barcarena-lng",
+    "name": "Barcarena LNG (Energos Celsius FSRU)",
+    "type": "lng-import",
+    "k": [
+     "lng",
+     "natural-gas"
+    ],
+    "c": "BRA",
+    "operator": "Terminal: New Fortress Energy; FSRU: Energos Infrastructure",
+    "owner": {
+     "y": 2025
+    },
+    "capacity": {
+     "v": 6.0,
+     "u": "Mtpa",
+     "y": 2025
+    },
+    "opened": 2024,
+    "status": "operating",
+    "statusAsOf": "2025-12",
+    "coord": "site",
+    "note": "Floating terminal at Vila do Conde, the port of Barcarena, near Belém. It sent out 1.34 million m³ of gas a day in 2024, its first year (Ministry of Mines and Energy of Brazil, gas bulletin of July 2025). Position from the Global Gas Infrastructure Tracker of Global Energy Monitor (October 2026 release).",
+    "s": "giignl-2026",
+    "read": "2026-12",
+    "url": "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page=28"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -48.74402,
+     -1.526747
     ]
    }
   }

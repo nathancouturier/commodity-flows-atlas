@@ -131,12 +131,18 @@ LAKES = frozenset({"USCHI", "USCLE", "USDET", "USDLH"})
 # Sound among them (33 CFR 165.1303(b)(1), https://www.law.cornell.edu/cfr/text/33/165.1303, read in December 2026): an Aframax may, a Suezmax or a VLCC may not.
 PUGET_SOUND = frozenset({"USOTS", "USSEA", "USTIW"})
 OVER_125000_DWT = frozenset({"suezmax", "vlcc"})
+# "Maximum vessel`s parameters: Draft <= 7 m, Length <= 150 m, Width <= 30 m, Deadweight <= 7000 tons": the fact sheet of the port of Izmail, on the Danube (Danube Commission, 7 July 2022,
+# https://www.danubecommission.org/uploads/doc/Solidarity_UA_EU/Factsheets/Port_factsheet_Izmail_07.07.2022.pdf, read in December 2026). The one tanker of the atlas whose band starts under
+# that size is the chemical tanker (5,000 to 35,000 dwt); an MR of 50,000 dwt is seven times too large. Fuel is the only cargo of the lanes there.
+IZMAIL = frozenset({"UAIZM"})
 
 
 def reach(vclasses, ports):
-    """The classes of a lane that can reach its ports, primary first. A bulk carrier to or from the Great Lakes is a Handysize."""
+    """The classes of a lane that can reach its ports, primary first. A bulk carrier to or from the Great Lakes is a Handysize, a tanker to Izmail a chemical tanker."""
     if LAKES & set(ports):
         return ["handysize"]
+    if IZMAIL & set(ports):
+        return ["chemical-tanker"]
     if PUGET_SOUND & set(ports):
         return [c for c in vclasses if c not in OVER_125000_DWT] or ["aframax"]
     return vclasses

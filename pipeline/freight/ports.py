@@ -1068,11 +1068,15 @@ def assign(o, d, group, us=None, arrivals=True):
     return Assignment(main, opts, basis, used)
 
 
+# Countries whose ports lie on two oceans and are next to each other by sea: the manganese ore of South Africa leaves from Port Elizabeth and from Saldanha Bay, on the two sides of the Cape
+ONE_COAST = frozenset({"ZA", "ZAF"})
+
+
 def _same_side(alt, own, other):
     """An option of one end on the other ocean than its main gateway is listed only when the other end of the pair
-    lies on that ocean too (Kalama for Japan, not for Germany or Brazil)."""
+    lies on that ocean too (Kalama for Japan, not for Germany or Brazil), or when no canal and no continent lies between the two (ONE_COAST)."""
     side = ocean_of(alt)
-    if side is None or side == ocean_of(own):
+    if side is None or side == ocean_of(own) or port(alt)["c"] in ONE_COAST:
         return True
     if _west_indian(other):
         # East and Southern Africa, the Red Sea and the Gulf are nearer the Atlantic side through Suez or round

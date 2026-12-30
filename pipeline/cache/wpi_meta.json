@@ -77,13 +77,13 @@
   }
  },
  "counts": {
-  "sure_code": 178,
+  "sure_code": 211,
   "sure_name": 22,
   "sure_review": 5,
-  "doubtful": 42,
-  "none": 21,
-  "pending": 30,
-  "ports": 298
+  "doubtful": 43,
+  "none": 23,
+  "pending": 0,
+  "ports": 304
  },
  "review": {
   "aqaba": {
@@ -511,6 +511,15 @@
     "name": "Al Aqabah",
     "km": 8.3
    }
+  },
+  {
+   "id": "el-dekheila",
+   "reason": "position only: no code or name in common (1 row(s) within 10 km)",
+   "candidate": {
+    "wpi": 45165,
+    "name": "Al Iskandariyh (Alexandria)",
+    "km": 3.4
+   }
   }
  ],
  "none": [
@@ -597,40 +606,17 @@
   {
    "id": "sabetta-yamal-lng",
    "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "dung-quat",
+   "reason": "no row of the file by code, by name or by position"
+  },
+  {
+   "id": "kimanis",
+   "reason": "no row of the file by code, by name or by position"
   }
  ],
- "pending": [
-  "aliaga",
-  "bejaia",
-  "burgas",
-  "campha",
-  "cienfuegos",
-  "dung-quat",
-  "duqm",
-  "el-dekheila",
-  "eregli",
-  "ghent",
-  "gijon",
-  "havana",
-  "kimanis",
-  "la-pampilla",
-  "lumut",
-  "madre-de-deus",
-  "marcus-hook",
-  "mariel",
-  "matanzas",
-  "moa",
-  "mohammedia",
-  "oita",
-  "quintero",
-  "santiago-de-cuba",
-  "sitra",
-  "skoldvik-kilpilahti",
-  "tuxpan",
-  "villanueva",
-  "zhoushan",
-  "zonguldak-eren-port"
- ],
+ "pending": [],
  "held_vessel": [
   {
    "id": "tema",
@@ -698,5 +684,5 @@
   "Pilotage - Compulsory",
   "Entrance Restriction - Tide"
  ],
- "published": 205
+ "published": 238
 }

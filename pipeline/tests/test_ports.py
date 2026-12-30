@@ -71,6 +71,10 @@ class Loader(unittest.TestCase):
         self.assertNotIn("Centerm", ports.port("CAVAN")["name"])
         self.assertIn("Vancouver", ports.port("CAVAN")["name"])
 
+    def test_a_port_of_the_united_states_that_has_the_name_of_another_place_says_its_state(self):
+        self.assertEqual([ports.port(c)["name"] for c in ("USVAN", "USRIC", "USPWM", "USILG")], ["Vancouver (Washington)", "Richmond (California)", "Portland (Maine)", "Wilmington (Delaware)"])
+        self.assertNotEqual(ports.port("USVAN")["name"], ports.port("CAVAN")["name"])
+
 
 class Sources(unittest.TestCase):
     """G10: every gateway row has a source id that exists, a url for Wikipedia, a known zone."""
@@ -548,6 +552,18 @@ class TwoCoasts(unittest.TestCase):
             self.assertEqual(self.ends("GTM", d, "steel", "load"), ["GTPRQ"], d)
         self.assertEqual(self.ends("GTM", "USA", "crude-oil", "load"), ["GTSTC"])
 
+    def test_a_gas_and_an_ore_of_central_america_stay_on_their_own_ocean(self):
+        """Two ports that were not known, on the wrong side of the isthmus: the LPG of Costa Rica lands at Moin, on the Caribbean, and the iron ore of Honduras leaves San Lorenzo, on the Pacific.
+        Both were drawn through the Panama Canal."""
+        for o in ("USA", "TTO", "NLD"):
+            self.assertEqual(self.ends(o, "CRI", "lpg", "discharge"), ["CRMOB"], o)
+        self.assertEqual(self.ends("HND", "CHN", "iron-ore", "load"), ["HNSLO"])
+        for group, pair in (("lpg", ("USA", "CRI")), ("iron-ore", ("HND", "CHN"))):
+            with open(os.path.join(ROOT, "data", "freight", "pairs", f"{group}.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            row = next(dict(zip(d["cols"], r)) for r in d["rows"] if (r[0], r[1]) == pair)
+            self.assertFalse((row["via"] | row["alt"]) >> d["gates"].index("panama") & 1, (group, pair))
+
     def test_sugar_and_coffee_of_colombia(self):
         for d in ("USA", "HTI", "ESP", "KEN", "PER", "CHL", "JPN"):
             self.assertEqual(self.ends("COL", d, "sugar", "load"), ["COBUN"], d)
@@ -599,7 +615,8 @@ class TwoCoasts(unittest.TestCase):
     def test_a_terminal_that_its_page_gives_to_the_exports_receives_nothing(self):
         """The terminal of Ruwais "is to suit the export of" urea and ammonia ("one-way"): it does not stand for what the Emirates buy. Their sulphur keeps both directions, because the
         page has a second terminal there that takes it in from ships."""
-        self.assertEqual({(iso3, r.code, *sorted(r.families)) for iso3, rows in ports.G.items() for r in rows if r.one_way}, {("ARE", "AERUW", "ammonia", "urea")})
+        self.assertEqual({(iso3, r.code, *sorted(r.families)) for iso3, rows in ports.G.items() for r in rows if r.one_way},
+                         {("ARE", "AERUW", "ammonia", "urea"), ("CAN", "CAVAN", "zinc-ore"), ("IDN", "IDWED", "nickel-ore"), ("IDN", "IDMOR", "nickel-ore")})
         for o in ("NGA", "EGY"):
             self.assertEqual(self.ends(o, "ARE", "urea", "discharge"), ["AEJEA"], o)
         self.assertNotIn("AERUW", [c for c, _, _ in ports.candidates("ARE", "ammonia", "discharge")])
@@ -627,20 +644,60 @@ class TwoCoasts(unittest.TestCase):
         for d in ("ROU", "BGR", "GEO", "TUR"):
             for g in self.FERTILISERS:
                 self.assertEqual(self.ends("RUS", d, g, "load"), ["RUTUA", "RUNVS", "RUULU"], (d, g))
-            self.assertEqual(self.ends("RUS", d, "sulphur", "load"), ["RUTAM", "RUULU"], d)
+            self.assertEqual(self.ends("RUS", d, "sulphur", "load"), ["RUKZP", "RUULU"], d)
             self.assertEqual(self.ends("RUS", d, "uan", "load"), ["RUNVS", "RULED"], d)
             self.assertEqual(ports.assign("RUS", d, "ammonia").main.load, "RUULU", d)  # the ammonia terminal of Taman is not open
         for d in ("EST", "BRA", "IND", "MAR"):
-            for g in self.FERTILISERS + ("sulphur",):
-                self.assertEqual(ports.assign("RUS", d, g).main.load, "RUULU", (d, g))
+            for g in self.FERTILISERS:
+                self.assertEqual(self.ends("RUS", d, g, "load"), ["RUULU", "RUNVS", "RULED"], (d, g))
+            self.assertEqual(self.ends("RUS", d, "sulphur", "load"), ["RUULU", "RUKZP"], d)
             self.assertEqual(self.ends("RUS", d, "uan", "load"), ["RULED", "RUNVS"], d)
 
+    def test_russian_iron_ore_leaves_from_the_sea_of_its_buyer(self):
+        """The page gives the tonnage of 2024 of four ports on three seas, and not where it went: the largest is drawn, Saint Petersburg for a buyer on the Baltic, and Nakhodka, on the Pacific, is an
+        option of a buyer there. The ore for Finland was drawn from the Black Sea, round Europe."""
+        self.assertEqual(self.ends("RUS", "FIN", "iron-ore", "load"), ["RULED", "RUULU", "RUNVS"])
+        self.assertEqual(self.ends("RUS", "CHN", "iron-ore", "load"), ["RUNVS", "RULED", "RUNJK"])
+        for d in ("TUR", "EGY"):
+            self.assertEqual(self.ends("RUS", d, "iron-ore", "load"), ["RUNVS", "RULED"], d)
+
     def test_taman_is_no_port_of_the_cargoes_that_it_loads_since_2025(self):
-        """Its bulk terminal shipped its first iron ore in July 2025 and waited for its first fertiliser in August of that year; the trades drawn end in 2024."""
-        for g in self.FERTILISERS + ("iron-ore",):
+        """Its bulk terminal shipped its first iron ore in July 2025 and its first fertilisers in September of that year, and in November 2024 it handled "only coal and sulphur"; the trades drawn end
+        in 2024. The sulphur that it loads is that of Kazakhstan."""
+        for g in self.FERTILISERS + ("iron-ore", "sulphur", "coke"):
             self.assertNotIn("RUTAM", [c for c, _, _ in ports.candidates("RUS", g, "load")], g)
-        for g in ("sulphur", "coal"):
-            self.assertIn("RUTAM", [c for c, _, _ in ports.candidates("RUS", g, "load")], g)
+        self.assertIn("RUTAM", [c for c, _, _ in ports.candidates("RUS", "coal", "load")])
+
+    def test_a_page_of_another_year_names_no_port_of_the_trades_of_2024(self):
+        """The rows were read against the year of their page (30 December 2026): a terminal to come, one that closed, one that opened after the trade."""
+        self.assertEqual(self.ends("ZAF", "CHN", "manganese", "load"), ["ZAPLZ", "ZASDB", "ZAZBA"])  # the terminal of Ngqura is not built
+        self.assertEqual(self.ends("IND", "CHN", "iron-ore", "load"), ["INPRT", "INDHA", "INMRM"])
+        for o in ("USA", "GBR", "QAT"):
+            self.assertEqual(self.ends(o, "BRA", "lng", "discharge"), ["BRSSA", "BRSSZ", "BRVLC"], o)  # Pecem closed at the end of 2023
+        for o in ("GRC", "TUR", "USA"):
+            self.assertEqual(self.ends(o, "UKR", "refined-products", "discharge"), ["UAIZM"], o)  # no tanker enters the sea ports since 2022
+        for o in ("AUS", "PER", "MEX"):
+            self.assertEqual(self.ends(o, "CAN", "zinc-ore", "discharge"), ["CAVAN"], o)
+        self.assertNotIn("panama", _via(*ports.assign("MEX", "CAN", "zinc-ore").main[:2]))
+        for d in ("TUR", "IND"):
+            self.assertEqual(self.ends("RUS", d, "coke", "load"), ["RUNVS"], d)
+            self.assertEqual(ports.basis_of("RUS", "coke", "load", "RUNVS"), ports.BASIS_GENERAL, d)
+        self.assertEqual(self.ends("RUS", "CHN", "coke", "load"), ["RUVVO"])
+        # the page of the row was of a later year and the only one: the port is published as not known
+        for iso3, d, g in (("CAN", "CHE", "zinc-ore"), ("CAN", "FRA", "zinc-ore"), ("LBY", "GRC", "refined-products"), ("IDN", "CHN", "nickel-ore"), ("IDN", "JPN", "nickel-ore")):
+            self.assertIn(ports.basis_of(iso3, g, "load", ports.assign(iso3, d, g).main.load), ports.UNSOURCED, (iso3, g))
+
+    def test_the_gas_that_canada_buys_lands_at_its_only_terminal(self):
+        """Vancouver, the general port of the Pacific, stood for the gas of Peru: it has no import terminal."""
+        for o in ("PER", "TTO", "USA", "NGA"):
+            self.assertEqual(self.ends(o, "CAN", "lng", "discharge"), ["CASJB"], o)
+
+    def test_the_two_coasts_of_south_africa_are_next_to_each_other(self):
+        """Saldanha Bay lies on the Atlantic and Port Elizabeth on the Indian Ocean: an option on the other ocean is listed only for a buyer there, but here no canal lies between the two."""
+        self.assertNotEqual(ports.ocean_of("ZASDB"), ports.ocean_of("ZAPLZ"))
+        for d in ("CHN", "IND", "NOR"):
+            self.assertIn("ZASDB", self.ends("ZAF", d, "manganese", "load"), d)
+        self.assertEqual({ports.port(c)["c"] for c in ("ZASDB", "ZAPLZ")}, set(ports.ONE_COAST))
 
     def test_a_page_names_each_of_these_ports_for_the_cargo(self):
         named = [("GTM", g, "discharge", c) for g in ("corn", "rice", "refined-products", "coal") + self.FERTILISERS for c in ("GTPRQ", "GTSTC")]
@@ -649,7 +706,7 @@ class TwoCoasts(unittest.TestCase):
         named += [("GTM", "steel", "load", "GTPRQ"), ("COL", "sugar", "load", "COBUN"), ("COL", "coffee", "load", "COBUN"), ("COL", "coffee", "load", "COCTG")]
         named += [("COL", g, "discharge", "COBUN") for g in ("corn", "soybeans", "soymeal")] + [("MEX", "crude-oil", "load", "MXSCX")]
         named += [("ARE", g, "load", "AERUW") for g in ("urea", "ammonia")] + [("RUS", g, "load", "RUTUA") for g in self.FERTILISERS]
-        named += [("RUS", "sulphur", "load", "RUTAM"), ("RUS", "uan", "load", "RULED"), ("RUS", "uan", "load", "RUNVS")]
+        named += [("RUS", g, "load", "RULED") for g in self.FERTILISERS + ("iron-ore",)] + [("RUS", "iron-ore", "load", c) for c in ("RUNVS", "RUULU", "RUNJK")] + [("RUS", "sulphur", "load", "RUKZP"), ("RUS", "uan", "load", "RULED"), ("RUS", "uan", "load", "RUNVS")]
         for iso3, g, role, code in named:
             with self.subTest(iso3=iso3, g=g, code=code):
                 self.assertEqual(ports.basis_of(iso3, g, role, code), ports.BASIS_PAGE)
@@ -860,7 +917,7 @@ class FE4b(unittest.TestCase):
         ("CHN", "iron-ore", "discharge", "CNTAO"), ("CHN", "bauxite", "discharge", "CNRZH"),
         ("CHN", "coal", "discharge", "CNCFD"), ("CHN", "soybeans", "discharge", "CNLYG"),
         ("IDN", "coal", "load", "IDTBA"), ("GIN", "bauxite", "load", "GNKMS"), ("CAN", "iron-ore", "load", "CASEI"),
-        ("ZAF", "iron-ore", "load", "ZASDB"), ("ZAF", "manganese", "load", "ZAZBA"), ("IND", "iron-ore", "load", "INDHA"),
+        ("ZAF", "iron-ore", "load", "ZASDB"),
         ("IND", "manganese", "discharge", "INVTZ"), ("PER", "iron-ore", "load", "PESNX"), ("SWE", "iron-ore", "load", "SELLA"),
         ("NLD", "iron-ore", "discharge", "NLRTM"), ("NLD", "coal", "discharge", "NLRTM"), ("DEU", "coal", "discharge", "DEWVN"),
         ("MOZ", "coal", "load", "MZBEW"), ("PAK", "coal", "discharge", "PKBQM"), ("SLE", "iron-ore", "load", "SLPEP"),
@@ -898,12 +955,14 @@ class FE4b(unittest.TestCase):
                 self.assertLess(ports.sea_km(code), 10)
 
     def test_replaced_ports(self):
-        # Samarinda, Zhanjiang, Paradip, Port Elizabeth and Callao stay in the legacy table but no longer answer
+        # Samarinda, Zhanjiang and Callao stay in the legacy table but no longer answer
         # for the cargo that a page now places elsewhere
         self.assertNotEqual(ports.gateway("IDN", "coal", "load"), "IDSRI")
         self.assertNotEqual(ports.assign("IDN", "CHN", "coal").main.discharge, "CNZHA")
-        self.assertNotEqual(ports.gateway("IND", "iron-ore", "load"), "INPRT")
-        self.assertNotEqual(ports.gateway("ZAF", "manganese", "load"), "ZAPLZ")
+        # Paradip and Port Elizabeth came back on 30 December 2026: Dhamra and Ngqura rested on pages that speak of the future, and official figures name the two
+        for iso, group, code in (("IND", "iron-ore", "INPRT"), ("ZAF", "manganese", "ZAPLZ")):
+            self.assertEqual(ports.gateway(iso, group, "load"), code)
+            self.assertEqual((ports.basis_of(iso, group, "load", code), ports.source_of(iso, group, "load", code)[0]), (ports.BASIS_PAGE, "public-agencies"))
         self.assertNotEqual(ports.gateway("PER", "iron-ore", "load"), "PECLL")
         # a cargo that no page places keeps the legacy port, and says so
         self.assertEqual(ports.gateway("DNK", "steel", "discharge"), "DKAAR")
@@ -914,11 +973,10 @@ class FE4b(unittest.TestCase):
         # a port used before that a page read since names for the cargo rests on that page
         self.assertEqual(ports.basis_of("JPN", "coal", "discharge", "JPKSM"), ports.BASIS_PAGE)
 
-    def test_indian_iron_ore_has_three_gateways_and_no_ranking(self):
+    def test_indian_iron_ore_has_three_gateways_the_largest_first(self):
         a = ports.assign("IND", "CHN", "iron-ore")
         self.assertEqual(a.basis, "open")
-        self.assertEqual({o.load for o in a.options} - {"INDHA", "INVTZ", "INMRM"}, set())
-        self.assertGreaterEqual(len({o.load for o in a.options}), 2)
+        self.assertEqual(list(dict.fromkeys(o.load for o in a.options)), ["INPRT", "INDHA", "INMRM"])
 
     def test_chinese_grain_and_coal_options(self):
         a = ports.assign("BRA", "CHN", "soybeans")

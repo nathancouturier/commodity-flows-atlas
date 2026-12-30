@@ -455,7 +455,7 @@ test('the lane page and the Route finder print the line once, from the month of 
   assert.ok(lane.includes("<PortSource p={endPort(file.ports, lane, p, 'load')} />") && lane.includes("<PortSource p={endPort(file.ports, lane, p, 'discharge')} />"), 'each port has the page of the end it is named for');
   assert.ok(lane.includes('<PortSource p={{ s: t.s, url: t.url, basis: t.basis }} />'), 'a transit port has its own page and basis');
   const finder = text('components/RouteFinder.tsx');
-  assert.ok(finder.includes('<PortSource p={endPort(laneFile?.ports, cited, id, role)}') && finder.includes('const cited = shown ?? measuredPair(pair);') && finder.includes("portsOf(loadIds, 'load')") && finder.includes("portsOf(disIds, 'discharge')"), 'and so has the finder, which cites the customs statistic for the port of arrival of a trade that the map does not draw');
+  assert.ok(finder.includes('<PortSource p={pageOf(id, role)}') && finder.includes('const p = endPort(laneFile?.ports, cited, id, role);') && finder.includes('const cited = shown ?? measuredPair(pair);') && finder.includes("portsOf(loadIds, 'load')") && finder.includes("portsOf(disIds, 'discharge')"), 'and so has the finder, which cites the customs statistic for the port of arrival of a trade that the map does not draw');
   assert.equal(finder.split('<PortsRead').length - 1, 2, 'the finder has the line in two places');
   assert.ok(finder.includes("readAt === 'transit' && <PortsRead") && finder.includes("readAt === 'ports' && <PortsRead"), 'each place is the one place of the line');
   assert.ok(finder.includes('portsReadPlace('), 'the place comes from the helper');

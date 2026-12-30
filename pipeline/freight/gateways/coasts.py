@@ -181,13 +181,20 @@ G = {
     ],
     # ------------------------------------------------------------------ Asia
     "IND": [
-        # Iron-ore gateways: Paradip, the legacy port, is named for bulk cargoes and crude oil, no ore. The
-        # order is not a ranking: no page gives shares, so the three ports are options, Odisha first.
+        # Iron ore: the ministry gives what each major port moves overseas, and the ports of each state outside them together. The largest first: Paradip, then Dhamra, which its
+        # page names for the ore of Odisha, then Mormugao. Until 30 December 2026 Dhamra came first, on a page that speaks of the future.
+        ("INPRT", "ec-india", ("iron-ore",), "load", "public-agencies",
+         "https://shipmin.gov.in/sites/default/files/Update%20on%20Indian%20Ports%20Sector%20upto%2031.03.2025_0.pdf",
+         "Ministry of Ports, Shipping and Waterways of India, Update on Indian Ports Sector up to 31 March 2025, Annexure III: iron ore and pellets moved overseas in 2024-25, in thousand tonnes: Paradip 15,426, "
+         "Mormugao 2,121, New Mangalore 988, Visakhapatnam 694 (the two directions together)", "2026-12"),
         ("INDHA", "ec-india", ("iron-ore",), "load", "wikipedia", W + "Dhamra_Port",
-         "Dhamra: berths built for 'import of coking coal, steam coal, thermal coal and limestone, and export of iron ore and steel'; 'the port will be used to export iron ore from a nearby mineral belt'"),
+         "Dhamra: berths built for 'import of coking coal, steam coal, thermal coal and limestone, and export of iron ore and steel'; 'the port will be used to export iron ore from a nearby mineral belt'. The ministry's report of March 2025 has 10,647 thousand tonnes of iron ore moved overseas in 2024-25 for the two ports of Odisha outside the major ones, Dhamra and Gopalpur"),
+        ("INMRM", "wc-india", ("iron-ore",), "load", "public-agencies",
+         "https://shipmin.gov.in/sites/default/files/Update%20on%20Indian%20Ports%20Sector%20upto%2031.03.2025_0.pdf",
+         "The same report: 2,121 thousand tonnes of iron ore and pellets moved overseas at Mormugao in 2024-25, 3,460 the year before (the two directions together)", "2026-12"),
         ("INVTZ", "ec-india", ("iron-ore", "manganese"), "both", "wikipedia", W + "Visakhapatnam_Port",
          "Visakhapatnam: 'iron ore, manganese ore, steel products, general cargo, coal and crude oil are the main commodities handled at this port' (the page does not say in which direction)"),
-        ("INMRM", "wc-india", ("iron-ore", "manganese"), "load", "wikipedia", W + "Mormugao_Port",
+        ("INMRM", "wc-india", ("manganese",), "load", "wikipedia", W + "Mormugao_Port",
          "Mormugao: 'MPT has berths for coal and iron ore'; the port 'briefly became the leading iron ore exporting port in India', about 54.5 Mt of iron ore in 2010-11 (a figure of that year, not of 2024); the page also says the port exports manganese and bauxite"),
         ("INKRI", "ec-india", ("coal",), "discharge", "wikipedia", W + "Krishnapatnam_Port",
          "Krishnapatnam Port: a mechanised coal berth in phase 1; 'coal is now the primary commodity handled by the port'"),
@@ -234,8 +241,16 @@ G = {
          "Port of Richards Bay: the Richards Bay Coal Terminal, the largest coal export facility in Africa"),
         ("ZASDB", "s-africa", ("iron-ore",), "load", "wikipedia", W + "Saldanha_Bay",
          "Saldanha Bay: 'the port developed into a modern harbour only recently, when it became necessary to facilitate the export of iron ore from the Northern Cape'; a deepwater jetty 'to accommodate Capesize ore carrier ships'; the Sishen-Saldanha railway line page: 'primarily to transport iron ore (60 million tonnes per year)'"),
-        ("ZAZBA", "s-africa", ("manganese",), "load", "wikipedia", W + "Port_of_Ngqura",
-         "Port of Ngqura (searoute point Coega): 'will serve as a bulk port to handle commodities such as manganese'; the rail corridor 'will connect Ngqura with manganese mines around Hotazel'. The page speaks of the port's purpose in the future tense; it does not give a tonnage. Port Elizabeth (legacy) is named for containers only"),
+        # Manganese ore: until 30 December 2026 the row of Ngqura stood alone, on a page that speaks of a terminal to come.
+        ("ZAPLZ", "s-africa", ("manganese",), "load", "public-agencies",
+         "https://pmg.org.za/committee-question/17417/",
+         "Reply of the Minister of Public Enterprises to question NW2416, 7 January 2022, with Transnet's figures: 8,347,956 t of manganese ore shipped from the Port of Port Elizabeth in 2020/21, against 2,918,683 t from the Port of Ngqura", "2026-12"),
+        ("ZASDB", "s-africa", ("manganese",), "load", "operator-reports",
+         "https://www.transnet.net/SubsiteRender.aspx?id=25659135",
+         "Transnet Freight Rail, financial year 2025/26: 'The Sishen-Saldanha flow accounts for 30.2% of Manganese exports'; Port Elizabeth has 64.5% of the export capacity", "2026-12"),
+        ("ZAZBA", "s-africa", ("manganese",), "load", "public-agencies",
+         "https://pmg.org.za/committee-question/17417/",
+         "The same reply of the Minister: 2,918,683 t of manganese ore shipped from the Port of Ngqura in 2020/21, and none before 2018/19", "2026-12"),
     ],
     "GIN": [
         ("GNKMS", "waf", ("bauxite",), "load", "wikipedia", W + "Kamsar",
@@ -288,7 +303,7 @@ G = {
     "RUS": [
         ("RUVYP", "russia-far-east", ("coal",), "load", "wikipedia", W + "Vostochny_Port",
          "Vostochny Port: the largest stevedoring firm 'specializes in coal handling with conveyor equipment'"),
-        # No "fert" here, although the page names fertilisers among the terminals: the port has loaded them only since the summer of 2025, and the trades drawn end in 2024 (the rule
+        # No "fert" here, although the page names fertilisers among the terminals: the port has loaded them only since September 2025, and the trades drawn end in 2024 (the rule
         # rus-black-sea-fert of port_pages.py)
         ("RUTAM", "black-sea", ("coal",), "load", "wikipedia", W + "Port_of_Taman",
          "Port of Taman: terminals for oil products, LPG, ammonia, grain, coal, fertilisers, iron ore and containers"),
@@ -468,6 +483,12 @@ COAST_RULES = [
         "id": "chn-south-coal", "kind": "origin", "country": "CHN", "role": "discharge", "groups": {"coal"},
         "when_other_in": {"IDN", "PHL", "VNM", "MYS"}, "port": "CNHUA",
         "reason": "South-East Asian coal is discharged in South China (Guangdong and Guangxi), not in the north (rule moved from build_lanes.gateway_pair). The port is Guangzhou (Huangpu), whose page names coal among the products shipped through the port; the rule used Zhanjiang before, a port whose page names iron ore only",
+        "src": "atlas", "url": None,
+    },
+    {
+        # Before can-coast, which has no list of cargoes and sent the gas of Peru to Vancouver, where there is no import terminal.
+        "id": "can-lng", "kind": "origin", "country": "CAN", "role": "discharge", "groups": {"lng"}, "when_other_in": PACIFIC_ASIA | PACIFIC_AMERICAS, "port": "CASJB",
+        "reason": "Saint John, on the Atlantic, is the only LNG import terminal of Canada in the report of GIIGNL: the gas of the countries of the Pacific lands there too",
         "src": "atlas", "url": None,
     },
     {

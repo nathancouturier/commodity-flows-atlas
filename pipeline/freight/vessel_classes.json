@@ -1525,7 +1525,8 @@
    "urea",
    "phosphate",
    "sunflower",
-   "rapeseed"
+   "rapeseed",
+   "refined-products"
   ],
   "cargoLabels": {
    "urea": "UAN solution",
@@ -1559,7 +1560,7 @@
   "routes": [
    "indo-malay-india-palm-oil"
   ],
-  "notes": "The Atlas puts the class second on vegetable-oil lanes (palm oil, soybean oil, and the sunflower and rapeseed oils of M-023), after the MR: the Baltic's 40,000 t vegetable-oil basis is larger than the largest chemical tanker on the Wikipedia scale (35,000 dwt) and the size of an MR cargo, which is why the MR comes first. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). It is also first on the lanes of UAN solution (the Urea & nitrogen page) and of phosphoric acid (the Phosphate page), the Handy tanker second: liquids that are not dry bulk. This is an Atlas assumption: no page was read for the class of these lanes.",
+  "notes": "The Atlas puts the class second on vegetable-oil lanes (palm oil, soybean oil, and the sunflower and rapeseed oils of M-023), after the MR: the Baltic's 40,000 t vegetable-oil basis is larger than the largest chemical tanker on the Wikipedia scale (35,000 dwt) and the size of an MR cargo, which is why the MR comes first. Speed: the class has none of its own, so the default speed the Atlas assumes for such a class applies (see the assumed laden service speed). It is also first on the lanes of UAN solution (the Urea & nitrogen page) and of phosphoric acid (the Phosphate page), the Handy tanker second: liquids that are not dry bulk. This is an Atlas assumption: no page was read for the class of these lanes. It stands alone on the lane of fuel to Izmail, on the Danube: the port takes ships of at most 7,000 deadweight tons (Danube Commission, July 2022), and no other tanker class of the atlas starts so low.",
   "s": "wikipedia-vessel-classes"
  },
  {

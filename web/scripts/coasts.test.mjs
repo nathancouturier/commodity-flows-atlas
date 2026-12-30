@@ -197,7 +197,7 @@ test('the page of a lane and the Route finder print the block', () => {
   assert.match(src('components/RouteFinder.tsx'), /\{\(shown\.drawn \|\| o\.via\.length > 0\) && ` · \$\{optionLine\(o, \{ passage: chokepointName, options: altOptions \}\)\}`\}/);
   assert.equal(src('components/RouteFinder.tsx').includes('otherPortsLine'), false);
   // the card of a trade that the map does not draw has the passages of every port and names the main ones: it says what "may also cross" means
-  assert.match(src('components/RouteFinder.tsx'), /\{!shown && !pair\.lane && alsoVia\.some\(\(l\) => altOptions\(l\)\.length === 1\) && \(\s+<p class="rf-small">"May also cross": it depends on which port of this trade is used, or a route of similar length avoids it\.<\/p>/);
+  assert.match(src('components/RouteFinder.tsx'), /\{!shown && !pair\.lane && alsoVia\.some\(\(l\) => altOptions\(l\)\.length === 1\) && \(\s+<p class="rf-small">"May also cross": the trade can also use ports that this card does not name, or a route of similar length\. A passage that only some of these voyages cross is listed here, even when the voyage between the ports named has to cross it\.<\/p>/);
   assert.match(src('components/RouteFinder.tsx'), /const \{ via, viaAlt: alsoVia \} = shown \? drawnVoyage\(shown\) : /);
   assert.equal(src('map/modules/lanes.ts').match(/lane\.via|l\.via/g), null, 'the map reads the passages of the line it draws');
   assert.match(src('map/modules/chokepoints.ts'), /const \{ via, viaAlt \} = drawnVoyage\(lane\);\s+apply\(new Set\(via\), null, /);

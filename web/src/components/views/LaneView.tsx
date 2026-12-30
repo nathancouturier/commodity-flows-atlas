@@ -249,6 +249,9 @@ export default function LaneView({ id }: { id: string }) {
             </div>
             {readAt === 'ports' && <PortsRead month={file.portsRead} refs={[...portRefs, ...transits.map((x) => x.t)]} />}
             <UnknownPorts load={loads.map((x) => file.ports[x.id])} discharge={discharges.map((x) => file.ports[x.id])} />
+            {lane.set === 'history' && [...loads, ...discharges].some((x) => file.ports[x.id] && !file.ports[x.id].unknown) && (
+              <div class="muted small le-years">These are the ports of the trades of {file.y}. In the years of this lane the cargo may have used another port.</div>
+            )}
             {distances.length > 0 && (
               <div class="le-dist">
                 {distances.map((x, i) => (

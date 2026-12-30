@@ -206,19 +206,26 @@ export const measuredPair = (pair: { d: string; customs: { s: string; read?: str
 
 type PairEnd = { unknown?: boolean } | null;
 
+/** What a port is for a cargo that no page read names there, or names in the other direction only: not "the usual one". The keys are the bases of the lanes and pairs files. */
+const NOT_THE_USUAL: Record<string, string> = {
+  'general port of the country': 'a general port of the country, where no page that the atlas has read names this cargo',
+  'page names the cargo in the other direction': 'one where a page names this cargo in the other direction',
+};
+
 /**
- * What the Route finder says of the port in the United States of a trade that the map does not draw: where it comes from the customs districts of that very trade, and when it is the usual
- * port of the cargo. `source` is the name of the statistic. Nothing when that port is not known: the card says so already, and an unknown port is not the usual one. A customs port is an
- * area with several harbours, some under another name (Marcus Hook in that of Chester), so the port belongs to it.
+ * What the Route finder says of the port in the United States of a trade that the map does not draw: where it comes from the customs districts of that very trade, and else whether it is the
+ * usual port of the cargo, a port whose page names the cargo in the other direction, or a general port. `source` is the name of the statistic, `basis` what the card prints of the page of
+ * that port. Nothing when that port is not known: the card says so already, and an unknown port is not the usual one. A customs port is an area with several harbours, some under another
+ * name (Marcus Hook in that of Chester), so the port belongs to it.
  */
-export function smallTradeLine(pair: { d: string; load: PairEnd; dis: PairEnd; customs: { y: number | string } | null }, source: string): string | null {
+export function smallTradeLine(pair: { d: string; load: PairEnd; dis: PairEnd; customs: { y: number | string } | null }, source: string, basis?: string): string | null {
   const into = pair.d === 'USA';
   if (pair.customs)
     return into
       ? `The port in the United States belongs to the customs port that received the most in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`
       : `The port in the United States is a port in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`;
   if ((into ? pair.dis : pair.load)?.unknown) return null;
-  return `The port in the United States is the usual one for this cargo: ${
+  return `The port in the United States is ${NOT_THE_USUAL[basis ?? ''] ?? 'the usual one for this cargo'}: ${
     into ? 'the atlas has no customs record by district of this trade, or one too small to tell its port' : 'of the exports, the atlas reads the customs districts only for the lanes it draws'
   }.`;
 }
@@ -252,6 +259,10 @@ export function endPorts(lane: MeasuredLane, side: Side): { id: string; w: numbe
   const others = lane.portBasis === 'measured' ? (lane.opts ?? []).map((o) => o[side]) : [];
   return [...new Set([...lane[side], ...others])].map((id) => ({ id, w: null }));
 }
+
+/** True when a lane of the file uses the port at that end, as its main port or as that of an option: the record of the port in the lane file is then of that end. */
+export const lanesUse = (lanes: Pick<MeasuredLane, 'load' | 'discharge' | 'opts'>[] | undefined, id: string, side: Side): boolean =>
+  !!lanes?.some((l) => l[side].includes(id) || (l.opts ?? []).some((o) => o[side] === id));
 
 const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));
 

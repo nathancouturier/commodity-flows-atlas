@@ -15,10 +15,11 @@ Input   data/freight/pairs/*.json                  the tonnage: each row of a pa
         pipeline/cache/portwatch_ports.csv         the PortWatch ports table: portid, name, iso3, locode, lat, lon, pageid
         pipeline/freight/ports.py                  the routing table: the engine's position of a port, only to find the PortWatch rows near it (read-only;
                                                    a position of the routing table is never written into a feature)
-        pipeline/infrastructure/lane_ports_review.json   the decisions of a person: aliases, pairs, holds and the table of groups, each with a sentence
+        pipeline/infrastructure/lane_ports_review.json   the decisions of a person: aliases, pairs, holds, the ports that may leave and the table of groups, each with a sentence
 Output  with --apply only: one feature of type `port` for each planned port, appended to the text of ports.geojson, and one `engine` array
         in each aliased asset; and, among the ports that this module added earlier (is_rule_added), the `k` of a port whose lanes changed, and the
-        features of the ports that no lane names any more taken out (settle). The file keeps its order and its format (indent 1, no trailing newline);
+        features of the ports that no lane names any more taken out (settle), once the review file says under `leave` why each may go: the owner's rule is
+        that a main port of its country stays on the map, so --apply writes nothing while one has no decision. The file keeps its order and its format (indent 1, no trailing newline);
         every other byte is unchanged. Nothing is downloaded, no `portwatch` property is ever written (the weekly PortWatch job reads every port that
         has one, and these ports have none on purpose), and the command refuses an id that exists and writes nothing when anything is wrong.
 
@@ -34,8 +35,9 @@ The rule. A port is considered when it has no asset and its pair-end tonnage is 
   undecided  none of the above: listed by --report, not an error.
 A port below the threshold gets no page of its own. A port with no position of a source with a stated status gets no page: it is not placed from the
 routing table and no position is typed. A port that has its page keeps it below the threshold, as long as a lane or a pair names the port: the page
-says "the lane pages of the atlas that name this port", so it goes when none does (its port was chosen by a rule that a page read since replaced, or
-is published as "Port not known"), and its commodities are those of the lanes of the day.
+says "the lane pages of the atlas that name this port", so it cannot stay as it is when none does (its port was chosen by a rule that a page read since replaced, or
+is published as "Port not known"), and its commodities are those of the lanes of the day. A person then decides, port by port (the owner's rule of 30 December 2026): a main
+port of its country stays, written by hand with a page that names its cargo (Helsinki, Pointe Noire, Samsun, Southampton); another one leaves, with the reason under `leave`.
 
 The feature has the properties of the ports that PortWatch alone places, in their order, and none that holds a figure or a status: no `portwatch`,
 `output`, `capacity`, `limits`, `maxClass`. Its `locode` is the engine's code (the field means "the code of the place in the trade engine"), its
@@ -115,7 +117,12 @@ def load_country_ids(path=COUNTRIES):
 
 def load_review(path=REVIEW):
     d = load_json(path)
-    return {k: d.get(k, {}) for k in ("alias", "pair", "hold", "groups")}
+    return {k: d.get(k, {}) for k in ("alias", "pair", "hold", "leave", "groups")}
+
+
+def undecided_to_leave(gone, review):
+    """The ports that no lane names any more and that the review file does not say may go: a main port of its country stays on the map, so a person looks at each first."""
+    return [i for i in gone if i not in review.get("leave", {})]
 
 
 def lane_countries(lanes_dir=LANES):
@@ -311,7 +318,7 @@ def plan(index, tonnage, table, features, review, commodity_ids, position=routin
 
 def settle(features, index, commodity_ids, review):
     """The features with the ports that this module added brought in line with the lanes of today: (features, gone, moved).
-    gone: the ids of the ports that data/freight/ports.json no longer has, taken out; moved: [(id, old `k`, new `k`)]. A port added by hand or by the
+    gone: the ids of the ports that data/freight/ports.json no longer has, taken out (main() asks for a decision on each first); moved: [(id, old `k`, new `k`)]. A port added by hand or by the
     weekly job is never touched, nor is an added port whose customs groups belong to no commodity page (it keeps its `k`)."""
     ports = {p["id"]: p for p in index}
     out, gone, moved = [], [], []
@@ -363,6 +370,9 @@ def check_review(review, commodity_ids):
     for code, why in review["hold"].items():
         if not LOCODE.match(code) or not (isinstance(why, str) and why.strip()):
             out.append("hold %s needs an engine code and a reason" % code)
+    for fid, why in review.get("leave", {}).items():
+        if not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$", fid) or not (isinstance(why, str) and why.strip()):
+            out.append("leave %s needs the id of a port asset and a reason" % fid)
     for g, e in review["groups"].items():
         if not e.get("k") or not e.get("why", "").strip() or any(i not in commodity_ids for i in e["k"]):
             out.append("groups %s needs commodity ids of data/commodities/index.json and a `why`" % g)
@@ -400,7 +410,10 @@ def report(result, cov, ctry, review, index_codes, out=None, gone=(), moved=()):
     r1 = sum(1 for e in es if e["class"] == "rule" and e["rule"] == "R1")
     r2 = sum(1 for e in es if e["class"] == "rule" and e["rule"] == "R2")
     w("Planned by rule %d (R1 %d, R2 %d), by pair %d, by alias %d; held %d; undecided %d." % (r1 + r2, r1, r2, n("pair"), n("alias"), n("hold"), n("undecided")))
-    w("Ports added earlier that no lane names any more (taken out by --apply): %s." % (", ".join(gone) or "none"))
+    w("Ports added earlier that no lane names any more: %s." % (", ".join(gone) or "none"))
+    waiting = undecided_to_leave(gone, review)
+    if waiting:
+        w("  With no decision yet (a main port of its country stays; for another one, the reason goes under `leave` of the review file; --apply waits): %s." % ", ".join(waiting))
     w("Ports added earlier whose commodities follow the lanes (`k` rewritten by --apply): %d." % len(moved))
     for fid, old, new in moved:
         w("  %s: %s -> %s" % (fid, ", ".join(old), ", ".join(new)))
@@ -547,6 +560,11 @@ def main(argv=None):
         text = fh.read()
     try:
         new, gone, moved = settle_text(text, index, load_commodity_ids(p.get("commodities", COMMODITIES)), review)
+        waiting = undecided_to_leave(gone, review)
+        if waiting:
+            print("lane_ports: nothing written: no lane names %s any more. A main port of its country stays on the map: write it by hand, with a page that names its cargo. For another one, "
+                  "give the reason under `leave` of %s." % (", ".join(waiting), os.path.relpath(REVIEW, ROOT)), file=sys.stderr)
+            return 1
         if not todo and not gone and not moved:
             print("lane_ports: nothing to do (every planned port is in %s already)" % os.path.relpath(p["geojson"], ROOT))
             return 0

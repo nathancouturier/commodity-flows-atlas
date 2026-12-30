@@ -273,7 +273,7 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
   Rochelle](https://fr.wikipedia.org/wiki/Grand_port_maritime_de_La_Rochelle) (French Wikipedia); [Port de
   Nantes-Saint-Nazaire](https://fr.wikipedia.org/wiki/Port_de_Nantes-Saint-Nazaire) (French Wikipedia); [Port de
   Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia).
-- Gateway ports for dry bulk and metals, and the coast rules (`pipeline/freight/gateways/coasts.py`, 56): [Balboa,
+- Gateway ports for dry bulk and metals, and the coast rules (`pipeline/freight/gateways/coasts.py`, 55): [Balboa,
   Panama](https://en.wikipedia.org/wiki/Balboa,_Panama); [Barcarena,
   Pará](https://en.wikipedia.org/wiki/Barcarena,_Par%C3%A1); [Caofeidian](https://en.wikipedia.org/wiki/Caofeidian);
   [Cerrejón](https://en.wikipedia.org/wiki/Cerrej%C3%B3n); [Corinto,
@@ -299,7 +299,6 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
   Manzanillo](https://en.wikipedia.org/wiki/Port_of_Manzanillo); [Port of
   Mobile](https://en.wikipedia.org/wiki/Port_of_Mobile); [Port of
   Newcastle](https://en.wikipedia.org/wiki/Port_of_Newcastle); [Port of
-  Ngqura](https://en.wikipedia.org/wiki/Port_of_Ngqura); [Port of
   Ploče](https://en.wikipedia.org/wiki/Port_of_Plo%C4%8De); [Port of
   Qingdao](https://en.wikipedia.org/wiki/Port_of_Qingdao); [Port of Richards
   Bay](https://en.wikipedia.org/wiki/Port_of_Richards_Bay); [Port of
@@ -393,9 +392,10 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
 - Passages closed to the routing (Kanmon Strait) (`pipeline/freight/routing.py`, 1):
   [関門海峡](https://ja.wikipedia.org/wiki/%E9%96%A2%E9%96%80%E6%B5%B7%E5%B3%A1) (Japanese Wikipedia).
 - River legs of the ports up a river that the sea network does not follow (Rouen, Bremen)
-  (`pipeline/freight/river_legs.py`, 10): [Convent, Louisiana](https://en.wikipedia.org/wiki/Convent,_Louisiana);
+  (`pipeline/freight/river_legs.py`, 11): [Convent, Louisiana](https://en.wikipedia.org/wiki/Convent,_Louisiana);
   [Gramercy, Louisiana](https://en.wikipedia.org/wiki/Gramercy,_Louisiana);
-  [Ofotfjord](https://en.wikipedia.org/wiki/Ofotfjord); [Saguenay River](https://en.wikipedia.org/wiki/Saguenay_River);
+  [Ofotfjord](https://en.wikipedia.org/wiki/Ofotfjord); [Port Kavkaz](https://en.wikipedia.org/wiki/Port_Kavkaz);
+  [Saguenay River](https://en.wikipedia.org/wiki/Saguenay_River);
   [Sunndalsfjorden](https://en.wikipedia.org/wiki/Sunndalsfjorden); [Weser](https://en.wikipedia.org/wiki/Weser);
   [Ciudad Guayana](https://es.wikipedia.org/wiki/Ciudad_Guayana) (Spanish Wikipedia); [Port de
   Rouen](https://fr.wikipedia.org/wiki/Port_de_Rouen) (French Wikipedia); [Puerto
@@ -406,7 +406,7 @@ The articles below are cited by rows of the trade engine's tables (English Wikip
 ## Points taken from OpenStreetMap: ODbL 1.0
 
 <!-- osm-points:start -->
-The coordinates of 213 assets of the infrastructure layer were looked up in OpenStreetMap (through its Nominatim search)
+The coordinates of 214 assets of the infrastructure layer were looked up in OpenStreetMap (through its Nominatim search)
   and the note of each feature says so: in `data/infrastructure/`, in `fields.geojson`, Ku-Maloob-Zaap,
   North coast oil fields and South Pars; in `lng.geojson`, Alexandroupolis FSRU, Altamira FLNG, Altamira LNG Terminal,
   Bahia Blanca GasPort, Canaport LNG, Cartagena LNG Terminal, Chita LNG Terminal, Damietta LNG, Donggi-Senoro LNG,
@@ -428,19 +428,20 @@ The coordinates of 213 assets of the infrastructure layer were looked up in Open
   Rössing, SOMAIR, Salar del Hombre Muerto, Salar de Olaroz, Salobo, Sangaredi, Sicomines, Sorowako mine, Tabang mine,
   Taganito mine, Tianshan Uranium, Toquepala, Tshipi Borwa, Vale Ontario operations, Vanscoy, Voisey's Bay, Weda Bay,
   West Angelas, Wodgina, Yanacocha and Yichun lithium mines; in `pipelines.geojson`, Enbridge Mainline and
-  Goreh-Jask crude oil pipeline; in `ports.geojson`, CPC terminal, Caofeidian, Dongying, Es Sider, Forcados terminal,
-  Halul Island, Lavera, Majishan, Mamonal, Mina al-Fahal, Pozos Colorados, Qua Iboe terminal, Roberts Bank, San Lorenzo,
-  Seria, Skikda, Tubay, Vadinar, Valdez Marine Terminal and Westridge Marine Terminal; in `refineries.geojson`,
-  Balikpapan, Baton Rouge, Chiba, Cienfuegos, Daesan, Deer Park, Fawley, Havana, Isfahan, Mizushima, Negishi, Yokohama,
-  Olmeca, Pascagoula, Pengerang, Persian Gulf Star, Priolo, Rotterdam, SATORP, Jubail, STAR, Salina Cruz,
-  Santiago de Cuba, Schwedt, Sitra, Szazhalombatta and Zhenhai; in `smelters.geojson`, Albras smelter, Alouette smelter,
-  Balkhash copper smelter and refinery, Birla Copper smelter, Bor smelter and refinery, Caletones smelter,
-  Chanderiya smelter, Hindalco Aditya smelter, Hydro aluminium smelters, Ilo smelter and refinery,
-  Inalum Kuala Tanjung smelter, Kazzinc Ust-Kamenogorsk metallurgical complex, Kitimat smelter,
-  Ma'aden Aluminium smelter, Mentok smelter, Met-Mex Peñoles refinery, NALCO Angul smelter, Port Pirie smelter,
-  Punta Gorda nickel plant, Ridder zinc refinery, Sayanogorsk aluminium smelter, Sorowako smelter, Tomago smelter,
-  Tongling smelter and refinery, Trail smelter and refinery and Vedanta Jharsuguda smelter; in `storage.geojson`,
-  Cushing and Mont Belvieu. Only a single point per asset is taken; no other OpenStreetMap data is used.
+  Goreh-Jask crude oil pipeline; in `ports.geojson`, CPC terminal, Caofeidian, Djeno oil terminal, Dongying, Es Sider,
+  Forcados terminal, Halul Island, Lavera, Majishan, Mamonal, Mina al-Fahal, Pozos Colorados, Qua Iboe terminal,
+  Roberts Bank, San Lorenzo, Seria, Skikda, Tubay, Vadinar, Valdez Marine Terminal and Westridge Marine Terminal; in
+  `refineries.geojson`, Balikpapan, Baton Rouge, Chiba, Cienfuegos, Daesan, Deer Park, Fawley, Havana, Isfahan,
+  Mizushima, Negishi, Yokohama, Olmeca, Pascagoula, Pengerang, Persian Gulf Star, Priolo, Rotterdam, SATORP, Jubail,
+  STAR, Salina Cruz, Santiago de Cuba, Schwedt, Sitra, Szazhalombatta and Zhenhai; in `smelters.geojson`,
+  Albras smelter, Alouette smelter, Balkhash copper smelter and refinery, Birla Copper smelter,
+  Bor smelter and refinery, Caletones smelter, Chanderiya smelter, Hindalco Aditya smelter, Hydro aluminium smelters,
+  Ilo smelter and refinery, Inalum Kuala Tanjung smelter, Kazzinc Ust-Kamenogorsk metallurgical complex,
+  Kitimat smelter, Ma'aden Aluminium smelter, Mentok smelter, Met-Mex Peñoles refinery, NALCO Angul smelter,
+  Port Pirie smelter, Punta Gorda nickel plant, Ridder zinc refinery, Sayanogorsk aluminium smelter, Sorowako smelter,
+  Tomago smelter, Tongling smelter and refinery, Trail smelter and refinery and Vedanta Jharsuguda smelter; in
+  `storage.geojson`, Cushing and Mont Belvieu. Only a single point per asset is taken; no other OpenStreetMap data is
+  used.
 <!-- osm-points:end -->
 
 Credit: **© OpenStreetMap contributors**. The data is available under the Open Database License 1.0
@@ -726,13 +727,13 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   with the publication's name, the entry's name and number and a link. A person took the CSV (UpdatedPub150.csv) on 24 November 2026 from the Internet Archive's copy, captured on 29 September 2026,
   of the publisher's download address
   (<https://web.archive.org/web/20260929232408id_/https://msi.nga.mil/api/publications/download?type=view&key=16920959%2FSFH00000%2FUpdatedPub150.csv>),
-  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 205 ports, in
+  the publisher's page being <https://msi.nga.mil/Publications/WPI>; the repository keeps 23 of its 109 columns, for 238 ports, in
   `pipeline/cache/wpi_ports.csv` and `data/infrastructure/wpi.json` (and, for a test, the names and positions of two further entries,
   `pipeline/tests/fixtures/wpi_ras_lanuf_entries.json`), and offers no file of the figures for download. Terms of
   the file used: not read; the file is an archived copy, and no terms of the Internet Archive's own for it were read (none is
   claimed). The publisher's site was in maintenance on 24 and 25 November 2026 and its page of the publication
   holds no text in the archived copies; the edition of the file is not stated and the file holds no date inside it (terms to be
-  confirmed). What was read is the
+  confirmed). On 30 December 2026 the publisher's page offered the file, and a person took it there: it is the same, byte for byte. What was read is the
   title page of the twenty-sixth edition (2017) of the publication, "© COPYRIGHT 2017 BY THE UNITED STATES GOVERNMENT / NO
   COPYRIGHT CLAIMED UNDER TITLE 17 U.S.C." (archived PDF,
   <https://web.archive.org/web/20170829062601if_/http://msi.nga.mil/MSISiteContent/StaticFiles/NAV_PUBS/WPI/Pub150bk.pdf>,
@@ -777,7 +778,8 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   licence page (<https://globalenergymonitor.org/creative-commons-license>, read on 1 December 2026) says that a user must "indicate if You
   modified the Licensed Material and retain an indication of any previous modifications; and indicate the Licensed Material is licensed
   under this Public License, and include the text of, or the URI or hyperlink to, this Public License." The data are adapted: the atlas
-  sums the capacity of the unit rows by country, for each status and kind of facility, and keeps a small extract of the rows
+  sums the capacity of the unit rows by country, for each status and kind of facility, takes from it the positions of five floating terminals of the map (Tango FLNG and
+  Nguya FLNG off Congo; Bahia, São Paulo and Barcarena in Brazil, with the opening year of Bahia; each page says so), and keeps a small extract of the rows
   (`pipeline/cache/gem_lng_units.csv.gz`: terminal, unit, status, capacity, years, position and date of the last research of each unit, no
   owner, parent, operator or contact). The tables carry the citation and "data adapted" in their notes, and the licence is CC BY 4.0.
 - **USDA Agricultural Marketing Service, Federal Grain Inspection Service, Export Grain Inspections** (the yearly files CY<year>.csv listed at

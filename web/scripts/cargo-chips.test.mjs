@@ -87,9 +87,13 @@ test('the generated routes of ammonia, coke and the other products: the label, a
       assert.deepEqual(Object.keys(got), r.cargoes, r.id);  // the chip that is labelled is the route's own cargo chip
       byGroup[r.corridor[0].g] = (byGroup[r.corridor[0].g] ?? 0) + 1;
     }
-    if (r.corridor?.every((c) => c.g && (LANE_GROUPS[c.k]?.length < 2 || WHOLE_PAGE[c.k] === c.g))) assert.equal(got, undefined, r.id);
+    if (r.corridor?.every((c) => c.g && c.g !== 'coal' && (LANE_GROUPS[c.k]?.length < 2 || WHOLE_PAGE[c.k] === c.g))) assert.equal(got, undefined, r.id);
+    // the tonnes of a generated corridor of coal are of all coal: "Thermal coal" under "Cargoes" would say that it carries that grade alone
+    if (r.generated && r.corridor[0].g === 'coal') assert.deepEqual(got, { 'thermal-coal': 'Coal (all types)' }, r.id);
   }
-  for (const g of ['ammonia', 'coke']) assert.ok(byGroup[g] >= 1, `a generated route of ${g} is labelled: ${JSON.stringify(byGroup)}`);
+  for (const g of ['ammonia', 'coke', 'coal']) assert.ok(byGroup[g] >= 1, `a generated route of ${g} is labelled: ${JSON.stringify(byGroup)}`);
+  // a hand-written route names its coal, as its own page does: Queensland to India is a route of metallurgical coal
+  assert.equal(routeChipLabels(routes.find((r) => r.id === 'queensland-india-met-coal').corridor, LANE_GROUPS, GROUP_LABEL), undefined);
 });
 
 test('the chips that open a page keep their click: CommodityChips opens the page whatever the label', () => {

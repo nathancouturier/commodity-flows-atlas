@@ -470,11 +470,21 @@ test('a trade that the map does not draw: its port of the customs districts has 
     assert.equal(real.smallTradeLine(pair, pair.customs ? 'Stat' : ''), text);
     for (const sentence of sentences(text)) assert.ok(!IMPERATIVES.includes(sentence.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '')), `a sentence starts with an imperative: ${sentence}`);
   }
+  // nor is a general port, or one whose page names the cargo in the other direction: the sentence says which it is, as the mark beside the port does
+  const rest = 'the atlas has no customs record by district of this trade, or one too small to tell its port.';
+  const what = (basis) => real.smallTradeLine({ ...into, customs: null }, '', basis);
+  assert.equal(what('general port of the country'), `The port in the United States is a general port of the country, where no page that the atlas has read names this cargo: ${rest}`);
+  assert.equal(what('page names the cargo in the other direction'), `The port in the United States is one where a page names this cargo in the other direction: ${rest}`);
+  for (const basis of [undefined, 'page names the cargo', 'page names the plant, not the cargo']) assert.equal(what(basis), `The port in the United States is the usual one for this cargo: ${rest}`);
+  // the record of a port in the lane file is that of the lanes, at the ends where one of them uses it: main port or option
+  const lanes = [{ load: ['A'], discharge: ['B'], opts: [{ load: 'A', discharge: 'C', w: null }] }];
+  assert.deepEqual([['A', 'load'], ['A', 'discharge'], ['B', 'discharge'], ['C', 'discharge'], ['C', 'load']].map(([id, side]) => real.lanesUse(lanes, id, side)), [true, false, true, true, false]);
+  assert.equal(real.lanesUse(undefined, 'A', 'load'), false);
   // a port of the United States that no page names is not "the usual one": the card says once that it is not known, and nothing here (the other end, not known in the lines above, changes nothing)
   assert.equal(real.smallTradeLine({ ...into, dis: { unknown: true }, customs: null }, ''), null);
   assert.equal(real.smallTradeLine({ ...from, load: { unknown: true }, customs: null }, ''), null);
   const finder = fs.readFileSync(path.join(here, '../src/components/RouteFinder.tsx'), 'utf8');
-  assert.match(finder, /const usLine = pair\.o === 'USA' \|\| pair\.d === 'USA' \? smallTradeLine\(pair, pair\.customs \? shortSource\(pair\.customs\.s\) : ''\) : null;/);
+  assert.match(finder, /pair\.o === 'USA' \|\| pair\.d === 'USA'\s+\? smallTradeLine\(pair, pair\.customs \? shortSource\(pair\.customs\.s\) : '', usEnd \? \(pageOf\(usEnd\.id, usRole\)\?\.basis \?\? usEnd\.basis\) : undefined\)\s+: null;/);
   assert.match(finder, /\{usLine && ` \$\{usLine\}`\}/);
   // beside a port cited to the statistic, the reason that the pairs file gives for the other trades of that port ("general port of the country") is not printed
   assert.match(finder, /const counted = cited \? measuredSide\(cited\) : null;/);
@@ -545,7 +555,8 @@ test('the pages take the source of a port and the share beside it from one place
   for (const rel of ['views/LaneView.tsx', 'RouteFinder.tsx']) {
     const src = fs.readFileSync(path.join(here, '../src/components', rel), 'utf8');
     assert.match(src, /<DistrictShare w=/, `${rel}: the share is printed by DistrictShare`);
-    assert.match(src, /<PortSource p=\{endPort\(/, `${rel}: the source is the one of endPort`);
+    assert.match(src, rel === 'RouteFinder.tsx' ? /<PortSource p=\{pageOf\(/ : /<PortSource p=\{endPort\(/, `${rel}: the source is the one of endPort`);
+    assert.match(src, /\bendPort\(/, `${rel}: pageOf reads it from endPort`);
     assert.doesNotMatch(src, /portAs\(/, `${rel}: no other way to the record of a port`);
   }
 });
@@ -569,6 +580,13 @@ test('the sentence on a port that is not known is about a part of the trade wher
   assert.equal(unknownPortNote(true, false, true), 'No page that the atlas has read names the loading port of a part of this trade: its line starts at a point on the coast, and the distance is approximate.');
   assert.match(unknownPortNote(true, true), /names the ports of this trade: its line starts and ends/);
   assert.equal(unknownPortNote(false, false), null);
+});
+test('the page of a lane kept for its history says whose year its ports are', () => {
+  const view = fs.readFileSync(path.join(here, '../src/components/views/LaneView.tsx'), 'utf8');
+  assert.match(view, /\{lane\.set === 'history' && \[\.\.\.loads, \.\.\.discharges\]\.some\(\(x\) => file\.ports\[x\.id\] && !file\.ports\[x\.id\]\.unknown\) && \(/, 'only where the page names a port');
+  assert.match(view, /These are the ports of the trades of \{file\.y\}\. In the years of this lane the cargo may have used another port\./);
+  const method = fs.readFileSync(path.join(here, '../../METHODOLOGY.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(method.includes('The page of a lane of this kind that names a port says that its ports are those of the trades of 2024, and that the cargo may have used another one in the years of the lane'));
 });
 test('the country page of the United States has the districts of its imports beside those of its exports', () => {
   const file2 = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-discharge.json'), 'utf8'));

@@ -6,6 +6,8 @@
  * where ferro-silicon read "Ferro-silicon"). Pure: the tables are passed in, so that a node test can run the same function on the real
  * tables (src/lib/freight.ts: LANE_GROUPS, GROUP_LABEL).
  */
+import { groupTitle } from './laneGroups.ts';
+
 export type ChipLabels = Record<string, string>;
 
 /**
@@ -28,7 +30,8 @@ export function groupChipLabels(
 }
 
 /** The same for a route: its corridor entries all name the same page and the same group (a generated corridor does; a hand-written
- * route that lists several groups or none keeps the page's name). */
+ * route that lists several groups or none keeps the page's name). The group of all coal is named too: a chip under "Commodity" says which page it opens, and one under "Cargoes" what the
+ * route carries, whose tonnes are of all coal. */
 export function routeChipLabels(
   corridor: { k: string; g?: string }[] | undefined,
   laneGroups: Record<string, string[]>,
@@ -36,5 +39,6 @@ export function routeChipLabels(
 ): ChipLabels | undefined {
   const first = corridor?.[0];
   if (!first || !corridor!.every((c) => c.g && c.g === first.g && c.k === first.k)) return undefined;
+  if (first.g === 'coal') return { [first.k]: groupTitle('coal')! };
   return groupChipLabels(first.k, first.g, laneGroups, groupLabel);
 }

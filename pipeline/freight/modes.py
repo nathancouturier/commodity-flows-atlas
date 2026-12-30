@@ -187,6 +187,11 @@ FLOW_OVERRIDES = {
         "Corumba ore goes down the Paraguay-Parana waterway on barges to Nueva Palmira in Uruguay, where it is loaded on ships for other countries",
         "https://www.semadesc.ms.gov.br/hidrovia-viabiliza-exportacao-de-minerio-conecta-ms-ao-uruguai-e-garante-desenvolvimento-regional",
     ),
+    ("refined-products", "LTU", "UKR"): FlowOverride(
+        "land",
+        "The fuel that Ukraine buys from Lithuania comes by rail and by road; what comes by sea, to the ports of the Danube, is that of other countries (NaftoRynok, 21 January 2025, on diesel)",
+        "https://www.nefterynok.info/en/news/diesel-fuel-supply-by-rail-returns-to-pre-war-levels-who-made-the-top-5",
+    ),
     # LNG Mozambique to South Africa: the LNG rule (LNG_PIPELINE) reads it as pipeline gas.
 }
 

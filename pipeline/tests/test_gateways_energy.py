@@ -415,7 +415,6 @@ class FE4aSourcedGateways(unittest.TestCase):
         ("USA", "crude-oil", "discharge"): "USHOU",   # EIA company-level imports 2024: Houston, the largest seaport of entry
         ("USA", "refined-products", "discharge"): "USEWR",   # same file: Newark (New York Harbor) enters the most products
         ("TWN", "crude-oil", "discharge"): "TWMAL",   # EIA country brief: Mai Liao 55% of Taiwan's crude imports in 2025
-        ("LBY", "refined-products", "load"): "LYRLA",  # the Ras Lanuf page: loading crude oil and oil products
         ("USA", "lpg", "load"): "USHOU",              # Enterprise Products NGL export terminals, Houston Ship Channel
         ("IRQ", "crude-oil", "load"): "IQBOT",
         ("JPN", "crude-oil", "discharge"): "JPCHB",   # Port of Chiba imports crude petroleum and oil products
@@ -574,11 +573,12 @@ class FE4cGateways(unittest.TestCase):
         self.assertEqual(self.ports.basis_of("KWT", "crude-oil", "load", "KWMEA"), self.ports.BASIS_PAGE)
         self.assertTrue(self.ports.source_of("KWT", "crude-oil", "load", "KWMEA")[1].endswith("/Economy_of_Kuwait"))
 
-    def test_ras_lanuf_page_names_crude_and_products(self):
+    def test_ras_lanuf_page_names_crude_and_products_and_its_refinery_does_not_run(self):
         r = [x for x in EN.G["LBY"] if x[0] == "LYRLA"][0]
-        self.assertEqual(r[2], {"crude", "products"})
+        self.assertEqual(r[2], {"crude"})
+        self.assertIn(self.ports.basis_of("LBY", "refined-products", "load", self.ports.assign("LBY", "GRC", "refined-products").main.load), self.ports.UNSOURCED)
         self.assertIn("loading crude oil and oil products", r[6])
-        self.assertEqual(self.ports.candidates("LBY", "refined-products", "load")[0], ("LYRLA", "med", self.ports.BASIS_PAGE))
+        self.assertEqual(self.ports.candidates("LBY", "crude-oil", "load")[0], ("LYRLA", "med", self.ports.BASIS_PAGE))
 
     def test_singapore_products_rest_on_the_eia_brief(self):
         r = [x for x in EN.G["SGP"] if "products" in x[2] and x[3] == "load"][0]

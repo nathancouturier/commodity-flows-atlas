@@ -349,9 +349,8 @@ def port_entry(code, use):
     p = P.port(code)
     if P.is_unknown(code):
         return {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": None, "basis": P.BASIS_UNKNOWN, "s": None, "unknown": True}
-    weakest = lambda us: max(us, key=lambda u: (BASIS_RANK[u[0]], *(x or "" for x in u[1:])))  # noqa: E731  # same pick on every run
     page = lambda u: {"basis": u[0], "s": u[1], **({"url": u[2]} if u[2] else {}), **({"read": u[3]} if u[3] else {})}  # noqa: E731
-    by_role = {role: weakest(next(ends[kind] for kind in ("own", "transit", "arrival") if kind in ends)) for role, ends in use.items()}
+    by_role = {role: role_use(ends) for role, ends in use.items()}
     out = {"id": code, "name": p["name"], "c": port_iso3(code), "at": p["at"], "zone": m.get("zone"), **page(weakest(by_role.values()))}
     if len(set(by_role.values())) > 1:
         out["as"] = {role: page(by_role[role]) for role in ("load", "discharge")}
@@ -362,6 +361,17 @@ def port_entry(code, use):
 
 
 BASIS_RANK = {b: i for i, b in enumerate(P.PUBLIC_BASES)}  # strongest first
+
+
+def weakest(uses):
+    """The use of a port, (basis, source id, url, month read), whose basis is the weakest: the same pick on every run."""
+    return max(uses, key=lambda u: (BASIS_RANK[u[0]], *(x or "" for x in u[1:])))
+
+
+def role_use(ends):
+    """The use that stands for a port at one end, from what add_use() collected there: the weakest of the port's own country, else of its landlocked neighbours, else of the sellers for which a
+    statistic of the United States names it. In the lanes file and in the pairs file: a page that names a cargo at Rotterdam for the Netherlands is not undone by the Swiss metal that goes through it."""
+    return weakest(next(ends[kind] for kind in ("own", "transit", "arrival") if kind in ends))
 
 
 def transit_row_at(iso3, code, transit_rows):
@@ -638,14 +648,13 @@ def lane_coasts(rec, kind="sea", recorded=True):
             for p, (share, must, may) in zip(rec["parts"], cut)]
 
 
-def drawn_voyage(rec, coasts=True):
+def drawn_voyage(rec):
     """`drawn` of a lane: {"via", "viaAlt"} of the voyage between its main ports, the one that the page names and the map draws, where another port of the lane changes them (its own
-    `via` and `viaAlt` are those of every option). With `coasts`, a table under the voyage gives the shares of the trade: written as soon as the two differ. Any other lane has it where
-    the voyage drawn has to cross a passage that another port avoids: the line goes through it, and the page says what the voyages to the other ports cross (`via` and `viaAlt` of
-    `opts`). None elsewhere."""
+    `via` and `viaAlt` are those of every option). Under the voyage, a table gives the shares of a trade by `coasts`, and for any other lane the page says what the voyages to the other
+    ports cross (`via` and `viaAlt` of `opts`). None where every port crosses the same. A passage that only the voyage of another port crosses is so never printed as one of the
+    voyage drawn: from Tuapse to Constanta a ship stays in the Black Sea, and the Danish Straits are on the way of the one from Ust-Luga."""
     via, via_alt = combine(rec["plans"][:1])
-    same = (via, via_alt) == (rec["via"], rec["viaAlt"]) if coasts else via == rec["via"]
-    return None if same else {"via": via, "viaAlt": via_alt}
+    return None if (via, via_alt) == (rec["via"], rec["viaAlt"]) else {"via": via, "viaAlt": via_alt}
 
 
 def transit_row(iso3, group, other=None, role=None):
@@ -1078,7 +1087,7 @@ def main():
                 flow["n"] = fn
             alt_gates = {x for lst in rec["viaAlt"] for x in lst}
             coasts = lane_coasts(rec, kind, r_latest is not None)
-            drawn = drawn_voyage(rec, bool(coasts))
+            drawn = drawn_voyage(rec)
             lane = {
                 "id": f"{group}:{o}-{d}",
                 "k": COMMODITY.get(group, group),
@@ -1284,7 +1293,7 @@ def main():
         write_json(os.path.join(OUT, f"{group}.json"), doc)
 
         # pairs table: every recorded pair of the latest year
-        pport, pcls, prow, puse, pnotes, pcoasts = {}, {}, [], {"load": defaultdict(set), "discharge": defaultdict(set)}, {}, {}
+        pport, pcls, prow, puse, pnotes, pcoasts = {}, {}, [], {}, {}, {}
         landlocked = set()  # ends of routed rows that reach the sea through a foreign port and have no coast
         lane_pairs = set(main) | set(mixed_l)
         rest_rows = []  # the overland part of the pairs that split_known cut: the row of the pair carries the part by sea
@@ -1317,8 +1326,8 @@ def main():
                 for code in (plo, pdi):
                     if code not in pport:
                         pport[code] = len(pport)
-                puse["load"][plo].add(port_use(r.o, group, "load", lo, rec["trows"], r.d)[0])
-                puse["discharge"][pdi].add(port_use(r.d, group, "discharge", di, rec["trows"], r.o)[0])
+                add_use(puse, plo, r.o, group, "load", lo, rec["trows"], r.d)
+                add_use(puse, pdi, r.d, group, "discharge", di, rec["trows"], r.o)
                 cls = rec["classes"][0]
                 if cls not in pcls:
                     pcls[cls] = len(pcls)
@@ -1346,10 +1355,10 @@ def main():
             "seaborne": round(sea_tot[latest] / 1e3, 1) if small else round(sea_tot[latest] / 1e3),
             # [code, name, country, zone, basis as a loading port, basis as a discharging port]: each basis indexes `bases`
             # and is null when no pair of the file uses the port in that role. A page can name a cargo at a port in one
-            # direction only, so the two differ (the weakest is kept where several countries share the port in one role). A code that starts with "?" is
-            # an end whose port is not known (ports.public_code).
+            # direction only, so the two differ (role_use() says whose use is kept where several countries share the port in one role). A code that starts
+            # with "?" is an end whose port is not known (ports.public_code).
             "ports": [[c, P.port(c)["name"], port_iso3(c), (_meta.get(c) or P.port_meta(c)).get("zone")]
-                      + [max(BASIS_RANK[b] for b in puse[role][c]) if puse[role].get(c) else None for role in ("load", "discharge")]
+                      + [BASIS_RANK[role_use(puse[c][role])[0]] if role in puse[c] else None for role in ("load", "discharge")]
                       for c in pport],
             "bases": list(P.PUBLIC_BASES),
             # the ports above that are up a river: the distance of every pair through them includes the leg (river_legs.py)

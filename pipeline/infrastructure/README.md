@@ -204,10 +204,12 @@ A port of `data/freight/ports.json` (the ports of the lanes) that no asset holds
 pairs files counted at both ends) is at least `THRESHOLD_KT` (10 Mt, an assumption of the Atlas), becomes a `port` feature when the PortWatch ports table
 holds a `port` row of its country that the pairing rule above gives it (R1 or R2, at most 15 km from the engine's point, one asset per row: a row that an asset holds by its `portwatch` id, or that a port added by this rule holds by the page in its `url`, is taken). The file
 `lane_ports_review.json` holds the decisions of a person, each with a sentence: `pair` (a row the rule does not give), `alias` (an engine code that
-becomes an `engine` code of an existing asset), `hold` (a port with no page, and why) and `groups` (the commodity ids of each customs group, for `k`).
+becomes an `engine` code of an existing asset), `hold` (a port with no page, and why), `leave` (a port that no lane names any more and that may go, and why)
+and `groups` (the commodity ids of each customs group, for `k`).
 `python pipeline/infrastructure/lane_ports.py --report` prints the plan, the coverage before and after, and the ports left undecided (read each one: a
 release step); `--apply` inserts the planned features at the end of `ports.geojson` and the `engine` arrays, changes no other byte and writes nothing when
-anything is wrong. The feature has the properties of the ports that PortWatch alone places and no figure: its `locode` is the engine's code, its position
+anything is wrong, or while a port that no lane names any more has no line under `leave`: a main port of its country stays on the map (the owner's rule of
+30 December 2026), and is then written by hand, with a page that names its cargo. The feature has the properties of the ports that PortWatch alone places and no figure: its `locode` is the engine's code, its position
 and `url` those of the PortWatch row, its status `not-stated`.
 
 **Warning: the ports added by rule have no `portwatch` id on purpose** (the weekly port-traffic job reads every port that has one, and a new series is a

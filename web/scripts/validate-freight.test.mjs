@@ -528,8 +528,12 @@ rejects('the lists of another port on a lane with no voyage of its own', (d) => 
 test('a lane with no coasts whose voyage drawn crosses a passage that another of its ports avoids passes', () => {
   assert.deepEqual(run(drawnThrough(['malacca', 'suez'])).errors, []);
 });
-rejects('a voyage drawn on a lane with no coasts and no other port', drawnThrough(['malacca', 'suez'], (l) => delete l.opts), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
-rejects('a voyage drawn whose passages every other port crosses', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].via = ['malacca', 'suez'])), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
+test('a lane with no coasts whose voyage drawn avoids a passage that another of its ports crosses passes', () => {
+  // fertilisers from Tuapse to Constanta stay in the Black Sea: the Danish Straits, on the way of the voyage from Ust-Luga, are not said of the one drawn
+  assert.deepEqual(run(drawnThrough(['malacca'], (l) => { l.via = ['malacca']; l.viaAlt = [['panama']]; })).errors, []);
+});
+rejects('a voyage drawn on a lane with no coasts and no other port', drawnThrough(['malacca', 'suez'], (l) => delete l.opts), 'drawn goes with a lane that has coasts, or another port (opts) that does not cross the passages');
+rejects('a voyage drawn whose passages every other port crosses', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0] = { ...l.opts[0], via: ['malacca', 'suez'], viaAlt: undefined })), 'drawn goes with a lane that has coasts, or another port (opts) that does not cross the passages');
 rejects('a voyage drawn through a passage that no port of the lane crosses', drawnThrough(['malacca', 'suez'], (l) => (l.viaAlt = [['panama']])), 'drawn crosses suez, which no port of the lane crosses');
 rejects('parts on a lane whose customs districts are not known', laneByCoast((l) => { l.portBasis = 'single'; delete l.w; delete l.wSrc; }), 'coasts goes with a lane whose customs districts are known');
 rejects('bit 2 set for a pair that has no main lane', (d) => (d.pairs.rows[1][10] = 4), 'bit 2 of f disagrees');

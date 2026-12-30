@@ -6,7 +6,7 @@
  *    exists) every port has an `s` (a source id, or null for a port of the older tables that no gateway row sources;
  *    those are counted in a warning), every `caveat` exists in caveats.json, a `way` (a voyage in two ships with a pipeline between them) is a sentence with dated pages of the registry,
  *    an estimated flow carries the source id `atlas`; the optional `coasts` (the parts of a trade of the United States by coast) are those of the pairs table, and the
- *    optional `drawn` (the passages of the voyage between the main ports, where another port changes them) goes with them, or with another port (`opts`) that avoids one;
+ *    optional `drawn` (the passages of the voyage between the main ports, where another port changes them) goes with them, or with another port (`opts`) that crosses others;
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
  *    mode in 0..4 (4: sea or land not known, never routed), port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
  *    (countries/index.json and places.json), bit 2 of `f` set exactly when the group's lane file has a main lane for the pair,
@@ -464,7 +464,9 @@ export function validateFreight(root, errors) {
           const mine = [...lane.drawn.via, ...lane.drawn.viaAlt.flat()];
           passages(file, `${at}: drawn`, mine);
           const parts = new Set(lane.coasts ? lane.coasts.flatMap((p) => [...p.via, ...p.alt]) : [...(lane.via ?? []), ...(lane.viaAlt ?? []).flat()]);
-          if (!lane.coasts && !(lane.opts ?? []).some((o) => lane.drawn.via.some((id) => !(o.via ?? []).includes(id)))) bad(file, `${at}: drawn goes with a lane that has coasts, or another port (opts) that avoids a passage of the voyage drawn`);
+          // (the straits of a list are a choice: their order does not count)
+          const crossed = (o) => JSON.stringify([o.via ?? [], (Array.isArray(o.viaAlt) ? o.viaAlt : []).map((l) => [...l].sort())]);
+          if (!lane.coasts && !(lane.opts ?? []).some((o) => crossed(o) !== crossed(lane.drawn))) bad(file, `${at}: drawn goes with a lane that has coasts, or another port (opts) that does not cross the passages of the voyage drawn`);
           else if (mine.some((id) => !parts.has(id))) bad(file, `${at}: drawn crosses ${mine.filter((id) => !parts.has(id)).join(', ')}, which no ${lane.coasts ? 'part of the trade' : 'port of the lane'} crosses`);
           if ((lane.via ?? []).some((id) => !lane.drawn.via.includes(id))) bad(file, `${at}: every port of the lane crosses ${lane.via.filter((id) => !lane.drawn.via.includes(id)).join(', ')}, and the voyage drawn does not`);
           if (JSON.stringify([lane.drawn.via, lane.drawn.viaAlt]) === JSON.stringify([lane.via, lane.viaAlt ?? []])) bad(file, `${at}: drawn repeats the passages of the lane`);

@@ -324,7 +324,7 @@ class Freight(unittest.TestCase):
             # a customs port of the largest district of all the sellers: that of New Orleans in the files of 2024
             self.assertIn(first["name"], {name.rsplit(", ", 1)[0] for code, name in split["ports"].items() if code[:2] == district}, g)
             self.assertEqual(first["basis"], P.BASIS_PAGE, g)
-        # another country keeps the weakest word of the pairs that use the port
+        # another country keeps the word of the pairs file, the weakest of its own trades through the port
         self.assertTrue(any(p.get("basis") == "general port of the country" for x in prof("BRA")["freight"]["imports"] for p in x.get("ports", [])))
 
     def test_kazakhstan_crude_leaves_through_a_foreign_port(self):

@@ -38,15 +38,18 @@ releases: the About window's "What changed" lists them. What is open is in
 - Cuba (since 30 December 2026): its main sites, where the map had the Moa nickel mine alone: the zinc and lead mine of Castellanos, the nickel mine and the nickel plant of Punta Gorda, the oil
   fields of the north coast, the refineries of Cienfuegos, Havana and Santiago de Cuba, and the ports of Mariel, Havana, Matanzas, Cienfuegos, Santiago de Cuba and Moa, with their weekly ship traffic. The pages also say
   what is known of each site in 2026: several are stopped, or run below their normal rate.
+- Main ports (since 30 December 2026): Helsinki, Pointe Noire, Samsun and Southampton are back on the map. This release had first left them out, because no lane named them any more; a main port of its
+  country now stays, whatever the lanes. New on the map: Port Elizabeth, in South Africa; the oil terminal of Djeno and the two floating LNG plants of Congo; the LNG terminals of Bahia, Santos and Barcarena, in Brazil.
+- Port pages (since 30 December 2026): 33 more have the block of the World Port Index, with the depths, the kind of harbour and, where the publication gives one, the largest ship: 238 ports in all, those of Cuba among them.
 
 ### Changed
 - Map, opening view: every layer is drawn again, the lanes, the freight routes, the passages and the infrastructure. The names of
   the countries stand over the lines and the icons while nothing is chosen.
-- Ports of loading and discharge: pages read in December 2026 now name the port at 89% of the tonnes at the two ends of the lanes; it was 67%.
+- Ports of loading and discharge: pages read in December 2026 now name the port at 91% of the tonnes at the two ends of the lanes; it was 67%.
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
 - Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.3 million tonnes of
-  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 78.4 million tonnes of dry bulk the Panama Canal, where it said 84.1.
+  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 77.8 million tonnes of dry bulk the Panama Canal, where it said 84.1.
 - Lanes with several ports (since 30 December 2026): the page and the Route finder name the passages of the voyage that the map draws, then those of the voyages to the other ports.
 - Country pages (since 30 December 2026): the passages of a cargo have their "up to", counted as on the page of the passage. Where that page caps its own at IMF PortWatch's count of all ships,
   the country page gives none and says why.
@@ -76,14 +79,24 @@ releases: the About window's "What changed" lists them. What is open is in
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
   and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
   Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali; so do its urea and its ammonia, from the fertiliser terminal there.
-- Fertilisers and sulphur from Russia for Romania, Bulgaria and Turkey (since 30 December 2026): the lanes start on the Black Sea, at Tuapse for the fertilisers and at Taman for the sulphur, and no longer on the
+- Fertilisers and sulphur from Russia for Romania, Bulgaria and Turkey (since 30 December 2026): the lanes start on the Black Sea, at Tuapse for the fertilisers and at Port Kavkaz for the sulphur, and no longer on the
   Baltic, at the other end of Europe. From Tuapse to Constanta: 470 nm, where the page said 4,560. The nitrogen solutions of Russia, whose port was not known, start at Saint Petersburg, or at
   Novorossiysk for the buyers on the Black Sea.
 - Liquefied natural gas from the United States for Panama (since 30 December 2026): it lands near Colon, on the Atlantic side, where the country has its only terminal, and no longer crosses the canal.
 - Red Sea (since 30 December 2026): the note "Drawn on the normal routing" is gone from the lanes that the map draws by the Cape of Good Hope, Saudi crude oil for the United States and
   the Netherlands among them. Where another port of the lane is reached through the Red Sea, the page says so.
-- Coal (since 30 December 2026): the ports of the country pages, the pages of the passages and the routes of the map say "Coal (all types)" where they said "Thermal coal", since their tonnage is of
-  all coal. The lane of United States coal for South Korea says that Roberts Bank, where it loads, is in Canada.
+- Costa Rica and Honduras (since 30 December 2026): the LPG that Costa Rica buys lands at Moín, on the Caribbean coast, and the iron ore of Honduras leaves from San Lorenzo, on the Pacific.
+  Neither port was known, and both voyages were drawn through the Panama Canal.
+- Ports that did not fit the trades of 2024, the year of the lanes (since 30 December 2026). The iron ore that China buys in India leaves from Paradip, where the page said Dhamra; the manganese of South Africa from Port Elizabeth,
+  where it said Ngqura. The liquefied natural gas that Brazil buys in the United States lands at Salvador, where the page said Pecem, whose terminal closed at the end of 2023. The fuel that Ukraine buys by sea lands at Izmail, on the Danube,
+  where the page said Odesa: the port takes ships of at most 7,000 deadweight tons. What Lithuania sells it goes overland. The zinc ore that Canada buys in Australia, Peru and Mexico lands at Vancouver, on the Pacific, where the page said
+  Churchill, on Hudson Bay. The coke of Russia loads at Novorossiysk or, for China, at Vladivostok, where the page said Taman. The liquefied natural gas of Congo has its loading port, Pointe Noire, off which its floating plants are moored.
+  Where no page read names the port of the year, the end now says "Port not known": the fuels of Libya, the zinc ore that Canada sells.
+- Lanes kept for their history (since 30 December 2026): their page says that the ports are those of the trades of 2024, and that the cargo may have used another port in the years of the lane.
+- Route finder (since 30 December 2026): for a trade that the map does not draw, the card says whether the port in the United States is the usual one for the cargo, a port whose page names the cargo in
+  the other direction, or a general port; and what "May also cross" means where the trade can use other ports than those named.
+- Coal (since 30 December 2026): the ports of the country pages, the pages of the passages, the routes of the map and the pages of the coal corridors say "Coal (all types)" where they said "Thermal coal",
+  since their tonnage is of all coal. The lane of United States coal for South Korea says that Roberts Bank, where it loads, is in Canada.
 - Moa Nickel, in Cuba (since 30 December 2026): its page says that the mine and the plant have been stopped since the end of June 2026, and gives what they made in 2025. It lists 4,000 tonnes of cobalt
   a year, where it said 4.
 - Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal

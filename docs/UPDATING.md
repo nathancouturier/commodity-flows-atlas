@@ -864,7 +864,9 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
    entries whose code is no longer a port of the lanes, and the customs groups dropped from `k`. **The list of undecided ports is the release step**: read each one,
    then add a line to the review file (a pair, an alias or a hold, each with a sentence and no figure in it) or leave it.
 2. `.venv/bin/python -I pipeline/infrastructure/lane_ports.py --apply`. It inserts the planned features at the end of `data/infrastructure/ports.geojson` and the
-   `engine` arrays (an alias of the review file holds at any tonnage: the threshold is for new pages), rewrites the commodities (`k`) of the ports that an earlier run added and whose lanes changed, takes out those that no lane names any more, changes no other byte, refuses an id that exists and writes nothing when anything is wrong.
+   `engine` arrays (an alias of the review file holds at any tonnage: the threshold is for new pages), rewrites the commodities (`k`) of the ports that an earlier run added and whose lanes changed, takes out those that no lane names any more and that the review file lets go, changes no other byte, refuses an id that exists and writes nothing when anything is wrong.
+   **A main port of its country stays on the map** (the owner's rule of 30 December 2026): while a port that no lane names any more has no decision, the command writes nothing and names it. Look at the port's size on a page (the port authority, the
+   statistics of the country). A main port is written by hand, with a page that names its cargo and with a note that does not end on the sentence about the lane pages, as for Helsinki; for another one, give the reason under `leave` of the review file, as for Thevenard.
    `data/freight/ports.json` has to be that of the lanes: run step 4 first after a lane run. Run it twice: the second run does nothing. Never run
    `portwatch_pairs.py --apply` after it for these ports: a new port has no `portwatch` id on purpose, and `portwatch_pairs.py` leaves such a port out (`is_lane_port`).
 3. `.venv/bin/python -I pipeline/infrastructure/extract_wpi.py`, then `.venv/bin/python -I pipeline/infrastructure/wpi_limits.py`, so that the new ports are matched to the
@@ -893,7 +895,7 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
    - `METHODOLOGY.md`, section 11, the paragraph "Ports of the lanes": its counts (the ports added by the rule, by the review table, the aliases, the ports held back, the coverage of
      the pair-end tonnage and of the countries, the ports that gained a World Port Index entry) are a record of the day that its text names, and no test reads them. Re-date them
      from the new `--report` or leave them with their date; they are not recomputed by a later run.
-   - `NOTICE.md`, the World Port Index bullet: "for N ports" is typed and no test reads it; set it to `published` of `pipeline/cache/wpi_meta.json`.
+   - `NOTICE.md`, the World Port Index bullet: "for N ports" is typed; set it to `published` of `pipeline/cache/wpi_meta.json`, which `test_wpi.py` compares it with.
 
 ### Metallurgical coal by pair of countries (by hand, when the Queensland file or EIA's coal file is newer)
 
@@ -1033,7 +1035,8 @@ The cache, the meta and `wpi.json` are one unit and are committed together; the 
 (`NOTICE.md`), so a change of the terms holds back all three, not `wpi.json` alone. What was done the first time: on 24 November 2026
 the publisher's site was in maintenance, and the owner took the file by hand from the Internet Archive's copy, captured on 29 September
 2026, of the publisher's download address (written down in the hand-over note kept under `raw/`, which is not tracked, with the file's hash, which the meta file also holds). The
-file holds no date inside it, so `CAPTURED` and `CAPTURED_FROM` say which copy it is. From the repository root:
+file holds no date inside it, so `CAPTURED` and `CAPTURED_FROM` say which copy it is. On 30 December 2026 the publisher's page offered the file again (the button "World Port Index CSV"): the owner took it there, and it was
+the same file, byte for byte. From the repository root:
 
 1. **Read the page, then download.** In a browser open <https://msi.nga.mil/Publications/WPI> and read what it says of the
    edition, the date and the terms of use. Download the CSV into `raw/nga/UpdatedPub150.csv`, keeping the old file aside until the checks pass
@@ -1156,14 +1159,14 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   when it passes that), a port that returned no rows only in the week of its quarter;
 - the requests, 18 ports at a time, in pages of 1,000 rows (a page that is full is followed by one more request, so the count is an upper
   bound of the rows; 18 is the most ports whose window of a normal week, at most 55 days, is fewer than 1,000 rows, one page, and no size
-  from 1 to 20 asks for fewer requests in the worst normal week, nor on average): **24 or 25 requests** in a normal week (every port has a file, as the run of the week
+  from 1 to 20 asks for fewer requests in the worst normal week, nor on average): **25 or 26 requests** in a normal week (every port has a file, as the run of the week
   before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before; which of the two follows from
-  the quarter: 169 ports do not divide by four), and
+  the quarter: 173 ports do not divide by four), and
   **never more than 42**, not counting a request repeated after an error: the plan keeps to that, whatever state the files are in (a service
   that was down for weeks leaves the files late and the run asks for more days). A table that gains two or more complete weeks between two
   runs (it ended on a Saturday or earlier at the run before and ends on a Sunday or later now, PortWatch skips a week, or it is the first run
-  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 31 or 32 requests;
-  after one missed week 31 to 34, after two 33 to 34, after three 33 to 34. The run set for Wednesday 2 December 2026, for the 163 ports of
+  after the files of the first load) makes the window of a full request more than one page of 1,000 rows, and the run asks for 32 or 33 requests;
+  after one missed week 32 to 35, after two 34 to 35, after three 34 to 35. The run set for Wednesday 2 December 2026, for the 163 ports of
   that week (the files then ending with the week of 9 to 15 November 2026), was to ask for 23 requests if the table then ended on or before
   Saturday 28 November, 29 if it ended on Sunday 29 November or later. A run by hand came first, on 3 December at 08:23 UTC, and GitHub started the scheduled one
   that day at 20:10 UTC: the table that each read ended on Friday 27 November, and each asked for 23 (`state.requests` of the status
@@ -1177,7 +1180,7 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   sitting by hand does not (the person keeps the twenty minutes), and the 12 minutes count that wait.
 
 **Time.** At the script's pace (a pause of 8 to 14 seconds before each request, the first included in a run of the job, an answer of about a
-second): a normal run of 25 requests is 25 pauses, 3.3 to 5.8 minutes, 4 to 6 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
+second): a normal run of 26 requests is 26 pauses, 3.5 to 6.1 minutes, 4 to 7 minutes in all; the worst run, 42 requests, is 42 pauses, 5.6 to
 9.8 minutes, 6 to 12 minutes in all (the 12 minutes are the limit of the script: a run that is not done by then asks for nothing more and fails as below). The job
 as a whole is a few minutes longer, and about ten minutes longer in the week of the chokepoint script's whole re-read (every fourth week). A
 first-load sitting of 15 ports is 45 requests (6 to 10 minutes of pauses), one more for a port that is checked against the newest.

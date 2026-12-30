@@ -42,7 +42,7 @@ import { fmt, pct, sig2 } from '../lib/format';
 import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
 import { rfCommodity, rfDest, rfFrom, rfGroup, rfOrigin, routeFinderOpen, select } from '../lib/store';
 import { isSheetLayout } from '../map/controller';
-import { endPorts, measuredPair, measuredPorts, measuredSide, smallTradeLine } from '../lib/portSplit';
+import { endPorts, lanesUse, measuredPair, measuredPorts, measuredSide, smallTradeLine } from '../lib/portSplit';
 import { PagesLine, SourceLine, SourcesLine } from './ui';
 import { CoastShares, DistrictShare, PortSource, PortsRead, RiverNotes, UnknownPorts, endPort } from './views/shared';
 import '../styles/finder.css';
@@ -477,18 +477,28 @@ function Answer({
   // a trade with no lane may have the port of its own customs districts too: the statistic is its source, and the reason that the file gives for the other trades of that port is not its own
   const cited = shown ?? measuredPair(pair);
   const counted = cited ? measuredSide(cited) : null;
-  const usLine = pair.o === 'USA' || pair.d === 'USA' ? smallTradeLine(pair, pair.customs ? shortSource(pair.customs.s) : '') : null;
   const idsAt = (role: PortRole) => endPorts(shown!, role).map((x) => x.id);
   const loadIds = shown ? idsAt('load') : pair.load ? [pair.load.id] : [];
   const disIds = shown ? idsAt('discharge') : pair.dis ? [pair.dis.id] : [];
   const pairBasis = (id: string) => [pair.load, pair.dis].find((p) => p?.id === id)?.basis;
+  // the page of a port, and what it names. The record of a port in the lane file is that of its lanes: a trade that the map does not draw takes what the pairs file says of the port at an end
+  // where no lane uses it (New Orleans loads the corn of the lanes, and its page names no corn that lands)
+  const pageOf = (id: string, role: PortRole) => {
+    const p = endPort(laneFile?.ports, cited, id, role);
+    return shown || counted === role || lanesUse(laneFile?.lanes, id, role) ? p : { ...p, basis: pairBasis(id) };
+  };
+  const [usEnd, usRole] = pair.d === 'USA' ? ([pair.dis, 'discharge'] as const) : ([pair.load, 'load'] as const);
+  const usLine =
+    pair.o === 'USA' || pair.d === 'USA'
+      ? smallTradeLine(pair, pair.customs ? shortSource(pair.customs.s) : '', usEnd ? (pageOf(usEnd.id, usRole)?.basis ?? usEnd.basis) : undefined)
+      : null;
   const portsOf = (ids: string[], role: PortRole) =>
     ids.map((id, i) => (
       <span key={id}>
         {i > 0 && ', '}
         {shown ? portName(id) : ([pair.load, pair.dis].find((p) => p?.id === id)?.name ?? id)}
         {side === role && measured.length > 1 && <DistrictShare w={measured.find((x) => x.id === id)?.w} />}
-        <PortSource p={endPort(laneFile?.ports, cited, id, role)} basis={counted === role ? undefined : pairBasis(id)} cls="rf-src" />
+        <PortSource p={pageOf(id, role)} basis={counted === role ? undefined : pairBasis(id)} cls="rf-src" />
       </span>
     ));
   // the ends as the card names them, for the line that says once that a port is not known
@@ -693,7 +703,7 @@ function Answer({
           ))}
           {/* a trade that the map does not draw: its row has the passages of every port, and the card names the main ones only */}
           {!shown && !pair.lane && alsoVia.some((l) => altOptions(l).length === 1) && (
-            <p class="rf-small">"May also cross": it depends on which port of this trade is used, or a route of similar length avoids it.</p>
+            <p class="rf-small">"May also cross": the trade can also use ports that this card does not name, or a route of similar length. A passage that only some of these voyages cross is listed here, even when the voyage between the ports named has to cross it.</p>
           )}
 
           {shown?.way && <p class="rf-small">{shown.way.n}</p>}

@@ -896,8 +896,8 @@ def main():
             v["capped"] = True  # no "up to": the passage page caps its own at IMF PortWatch
         return v
 
-    # the sellers whose port of arrival the customs records of the United States give (pipeline/freight/build_port_arrivals.py). A pairs file has one basis for a port, the weakest of the
-    # pairs that use it: the page of the country says that of the larger part of its tonnes
+    # the sellers whose port of arrival the customs records of the United States give (pipeline/freight/build_port_arrivals.py). A pairs file has one basis for a port, that of the
+    # rows of its own country before that of these records (role_use() of build_lanes.py): the page of the country says that of the larger part of its tonnes
     arrivals = os.path.join(data, "freight", "port-split", "usa-discharge.json")
     recorded = {g: set(e["port"]) for g, e in load_json(arrivals)["groups"].items()} if os.path.exists(arrivals) else {}
     for g, df in pair_frames.items():

@@ -62,6 +62,12 @@ COAST_RULES = [
         "reason": "The page read says that the crude oil of the Gulf is received at Ain Sokhna, on the Red Sea",
         "src": "atlas", "url": None,
     },
+    # Zinc ore of Mexico for Canada, which lands it at Vancouver: two countries with two oceans are drawn on the Atlantic side when nothing names a port, and here a page names one at each end, both on the Pacific.
+    {
+        "id": "mex-can-zinc-ore", "kind": "origin", "country": "MEX", "role": "load", "groups": {"zinc-ore"}, "when_other_in": {"CAN"}, "port": "MXZLO",
+        "reason": "The page read names Manzanillo, on the Pacific, for the zinc ore of Mexico, and Canada lands the ore at Vancouver, on the same ocean",
+        "src": "atlas", "url": None,
+    },
     # Mexico: the pages read name Lazaro Cardenas, on the Pacific, for two cargoes that come from Atlantic countries (through Panama); no page names a port of the Gulf coast for them.
     {
         "id": "mex-col-coal", "kind": "origin", "country": "MEX", "role": "discharge", "groups": {"coal"}, "when_other_in": {"COL"}, "port": "MXLZC",
@@ -196,6 +202,13 @@ COAST_RULES = [
         "reason": "The port statistics of 2025 name iron and steel among the exports of Puerto Quetzal, on the Pacific, and of no other port",
         "src": "atlas", "url": None,
     },
+    # Russian coke: Taman handles it since 2025, and not in 2024 ("сейчас это только уголь и сера", "now only coal and sulphur", its commercial director on 25 November 2024, Kommersant,
+    # https://www.kommersant.ru/doc/7312652), and no page read names another port of the Black Sea for it.
+    {
+        "id": "rus-west-coke", "kind": "origin", "country": "RUS", "role": "load", "groups": {"coke"}, "when_other_in": {"TUR", "IND"}, "port": "RUNVS",
+        "reason": "No page read names the port where Russia loads coke on the Black Sea: the general port there, and not Vladivostok, which a page names for the coke of the Pacific",
+        "src": "atlas", "url": None,
+    },
     # Panama has a port on each ocean, and no page read names one for nickel ore: the point that stands for it is on the coast where Guatemala loads the ore, so that the voyage does not
     # cross the canal on no page's word.
     {
@@ -241,24 +254,30 @@ COAST_RULES = [
     },
     # Russia: the fertilisers load on the Baltic and on the Black Sea; a buyer on the Black Sea, and Turkey, is not reached round Europe. Taman is no port of the dry fertilisers in these data,
     # which end in 2024: its terminal waited for its first lot in August 2025 (Kommersant, 12 August 2025: "20 августа ожидается отгрузка в адрес терминала первой партии минеральных удобрений
-    # объемом 50 тыс. тонн"), and the weekly report of Argus of 9 December 2024 has Tuapse and Novorossiysk, and not Taman, among the ports of shipment of each of them.
+    # объемом 50 тыс. тонн") and loaded its first ship of them in September (1520 International, 10 September 2025). The weekly report of Argus of 9 December 2024 has Tuapse and Novorossiysk,
+    # and not Taman, among the ports of shipment of the urea, the MAP, the NPK 16-16-16 and the potash; for the DAP and the ammonium nitrate it has ports of the Baltic alone.
     {
         "id": "rus-black-sea-fert", "kind": "basin", "country": "RUS", "role": "load", "groups": FERTILISERS,
         "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTUA", "RUNVS", "RUULU"]}, "zones": {},
-        "reason": "The pages read name Ust-Luga, on the Baltic, and Tuapse and Novorossiysk, on the Black Sea, for Russian fertilisers, and none says which port serves which buyer. The ports of the "
-                  "Black Sea and of the Sea of Azov ship about 3.4 Mt a year, 8.5% of the exports (Expert, 24 April 2025), and the bulk terminal of Tuapse alone moved 1.67 Mt from January to October "
-                  "2024 (Fertilizer Daily, 18 November 2024). For a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Tuapse, on the same sea; the two other ports are options",
-        "src": "atlas", "url": "https://www.fertilizerdaily.ru/20241118-gruzooborot-tbt-za-10-mesyaczev-vyros-na-122/",
+        "reason": "The pages read name Saint Petersburg and Ust-Luga, on the Baltic, and Novorossiysk and Tuapse, on the Black Sea, for Russian fertilisers. The ports of the Black Sea and of the "
+                  "Sea of Azov ship about 3.4 Mt a year, 8.5% of the exports (Expert, 24 April 2025), and the bulk terminal of Tuapse alone moved 1.67 Mt from January to October 2024 (Fertilizer "
+                  "Daily, 18 November 2024). A table of freight rates of 4 July 2024 has Tuapse for the urea of Constanta, in Romania, and of Iskenderun, in Turkey (ISM Report), and no page gives "
+                  "the tonnage by buyer. For a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Tuapse, on the same sea; Novorossiysk and Ust-Luga are options. For the DAP and "
+                  "the ammonium nitrate, for which the weekly report of Argus of 9 December 2024 has ports of the Baltic alone, it is an assumption",
+        "src": "atlas", "url": "https://ismreport.com/freight-chartering/8129-coasters-and-minibulkers-freight-assessments-week-27",
     },
     {
         "id": "rus-black-sea-sulphur", "kind": "basin", "country": "RUS", "role": "load", "groups": {"sulphur"},
-        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM", "RUULU"]}, "zones": {},
-        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman, on the Black Sea, for Russian sulphur, and none gives the split: for a buyer on the Black Sea, and for Turkey, the "
-                  "voyage drawn starts at Taman, on the same sea, and Ust-Luga is the option",
-        "src": "atlas", "url": None,
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUKZP", "RUULU"]}, "zones": {},
+        "reason": "The pages read name Ust-Luga, on the Baltic, and Port Kavkaz, on the Kerch Strait, for Russian sulphur. A table of freight rates of 4 July 2024 has Port Kavkaz for the ports of "
+                  "the Sea of Marmara, in Turkey (ISM Report), and in the first half of that year the refineries railed there 84.8 of the 133.8 kt that they sent to the southern ports, and none "
+                  "to Taman, 25 km to the south, which loads the sulphur of Kazakhstan (Argus, September 2025). For a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Port "
+                  "Kavkaz, and Ust-Luga is the option",
+        "src": "atlas", "url": "https://ismreport.com/freight-chartering/8129-coasters-and-minibulkers-freight-assessments-week-27",
     },
-    # Ammonia keeps Ust-Luga for every buyer. Its terminal, the first of the country, has loaded since 30 April 2024, before its opening in December (Delovoy Peterburg, 23 May 2025), Turkish
-    # buyers are among the regular outlets of Russian ammonia (Hellenic Shipping News, 24 December 2024), and the terminal of Taman was still to open in 2026 (Interfax, 27 April 2026).
+    # Ammonia keeps Ust-Luga for every buyer. Its terminal, the first of the country, has loaded since May 2023, before its opening in December 2024: "Initial volumes out of the port, around one
+    # 23,000t shipment per month, have gone to Europe and Turkey" (Argus Ammonia Analytics, 13 July 2023, page 29). Turkish buyers are among the regular outlets of Russian ammonia (Hellenic Shipping
+    # News, 24 December 2024), and the terminal of Taman was still to open in 2026 (Interfax, 27 April 2026).
     # The nitrogen solutions (uan) load on the two seas too: the pages name a port on each for cargoes to the United States.
     {
         "id": "rus-black-sea-uan", "kind": "basin", "country": "RUS", "role": "load", "groups": {"uan"},
@@ -266,6 +285,15 @@ COAST_RULES = [
         "reason": "The pages read name Saint Petersburg, on the Baltic, and Novorossiysk, on the Black Sea, for Russia's nitrogen solutions, each for cargoes to the United States, and none gives the "
                   "split: for a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Novorossiysk, on the same sea, and Saint Petersburg is the option",
         "src": "atlas", "url": None,
+    },
+    # Iron ore: the small trade with Finland (38 kt in 2024) was drawn from Novorossiysk, round Europe.
+    {
+        "id": "rus-baltic-iron-ore", "kind": "basin", "country": "RUS", "role": "load", "groups": {"iron-ore"},
+        "basins": {"baltic": {"FIN", "EST", "LVA", "LTU", "POL", "SWE", "DNK", "DEU"}}, "ports": {"baltic": ["RULED", "RUULU", "RUNVS"]}, "zones": {},
+        "reason": "The page read gives the iron ore that each port moved in 2024, 3.57 Mt at Novorossiysk, on the Black Sea, 2.08 Mt at Saint Petersburg and 1.27 Mt at Ust-Luga, on the Baltic, and "
+                  "1 Mt at Nakhodka, on the Pacific, and not where it went (Kommersant, 12 August 2025). For a buyer on the Baltic the voyage drawn starts at Saint Petersburg, on the same sea; "
+                  "Ust-Luga and Novorossiysk are options",
+        "src": "atlas", "url": "https://www.kommersant.ru/doc/7957654",
     },
 ]
 
@@ -297,6 +325,7 @@ MANUAL_EXTRA = {
     "GRPME": ("Pachi (Megara)", "GRC", 23.35, 37.9667),  # UN/LOCODE
     "IDGBT": ("Galang Batang (Bintan)", "IDN", 104.65, 0.95),  # private code, position of the industrial zone
     "IDKTJ": ("Kuala Tanjung", "IDN", 99.4833, 3.35),  # UN/LOCODE
+    "RUKZP": ("Port Kavkaz", "RUS", 36.6764, 45.3417),  # UN/LOCODE and position in Wikipedia, Port Kavkaz
     "JPCGJ": ("Chigirishima", "JPN", 132.9, 34.29),  # private code, Wikipedia, Chigirishima
     "JPSKD": ("Sakaide", "JPN", 133.85, 34.34),  # UN/LOCODE code, position of the finder
     "KHSTH": ("Stung Hav", "KHM", 103.6131, 10.7014),  # private code, Wikipedia, Stueng Hav District
@@ -616,9 +645,10 @@ G = {
         ("CAVAN", "canada-west", ("copper-ore",), "load", "operator-reports",
          "https://www.pembina.com/operations/facilities/vancouver-wharves/",
          "Pembina Pipeline: 'Export copper concentrates from B.C. mines Import zinc and lead concentrate for domestic smeltering Formed sulphur bulk exports Agricultural product exports Diesel and Renewable Diesel bulk liquids'", READ),
-        ("CACHV", "canada-east", ("zinc-ore",), "load", "trade-press",
-         "https://www.bnnbloomberg.ca/press-releases/2026/06/23/critical-minerals-moving-across-hudson-bay-railway-network/",
-         "Arctic Gateway Group release on BNN Bloomberg, 2026: 'zinc concentrate shipments from Hudbay’s operations in Snow Lake are moving north to the Port of Churchill, where the material is being unloaded and prepared for export to European markets'", READ),
+        # Zinc ore: what Canada buys by the Pacific. Churchill, the row before 30 December 2026, loaded its first in over twenty years in August 2024 (10,000 t of the 107,000 sold that year).
+        ("CAVAN", "canada-west", ("zinc-ore",), "discharge", "operator-reports",
+         "https://www.pembina.com/operations/facilities/vancouver-wharves/",
+         "Pembina Pipeline: 'Import zinc and lead concentrate for domestic smeltering'", "one-way", READ),
         ("CAVAN", "canada-west", ("crude-oil",), "load", "public-agencies",
          "https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2025/market-snapshot-trans-mountain-expansion-eases-pipeline-constraints-and-increases-exports-to-overseas-markets.html",
          "Canada Energy Regulator, 2025: 'driven primarily by heavy oil exports (and some light oil exports) (Figure 1). These volumes are being exported by marine vessel to the U.S. West Coast and Asia'", READ),
@@ -848,6 +878,9 @@ G = {
         ("CRMOB", "cam-caribbean", ("refined-products",), "discharge", "operator-reports",
          "https://www.recope.go.cr/contrataciones/importacion-de-hidrocarburos/",
          "RECOPE (Refinadora Costarricense de Petroleo), 2026: 'Se cuenta con el puesto petrolero 5-1 en Puerto Moín para atracar los barcos tanqueros y/o barcos quimiqueros que recibe Recope' (the page names the family, not each cargo)", READ),
+        ("CRMOB", "cam-caribbean", ("lpg",), "discharge", "operator-reports",
+         "https://www.recope.go.cr/wp-content/uploads/2015/11/SAGAS_4_Esferas-Nov2015.pdf",
+         "RECOPE, Proyecto SAGAS (storage of liquefied petroleum gas), November 2015: 'Importación: Muelle petrolero → Refinería: 4 km de tubería de 300mm', on a plan of the 'Plantel Moín'", READ),
         ("CRMOB", "cam-caribbean", ("general",), "both", "wikipedia",
          "https://en.wikipedia.org/wiki/Lim%C3%B3n",
          "Wikipedia: 'Limón is Costa Rica’s main port, as nearly 90% of the country’s imports and exports move through the two harbors located in Moín'", READ),
@@ -1242,6 +1275,10 @@ G = {
         ("HNSLO", "cam-pacific", ("sugar",), "load", "trade-press",
          "https://www.mundomaritimo.cl/noticias/en-honduras-puerto-san-lorenzo-movilizo-1400-millones-de-toneladas",
          "MundoMaritimo, 10 May 2013: 'el puerto hondureño de San Lorenzo, en el Pacífico [...] Los productos enviados desde el sur fueron azúcar minerales y melaza y madera'", READ),
+        ("HNSLO", "cam-pacific", ("iron-ore",), "load", "trade-press",
+         "https://www.mundomaritimo.cl/noticias/exportacion-de-oxido-de-hierro-puede-colapsar-el-puerto-de-san-lorenzo",
+         "MundoMaritimo, 24 May 2013: 'la salida del barco Hanjin Marugame desde el puerto de San Lorenzo en Honduras con destino a las instalaciones portuarias de Tianjin, China, transportando el primer embarque de "
+         "26.080 toneladas de óxido de hierro [...] La exportación de ese metal por el Océano Pacífico de Honduras'", READ),
         ("HNPCR", "cam-caribbean", ("refined-products",), "discharge", "trade-press",
          "https://www.laprensa.hn/honduras/meta-recaudacion-aduanas-2025-honduras-FJ26949194",
          "La Prensa (Honduras), 2025: 'Alrededor del 41% de las importaciones que ingresan al país lo hacen por este puerto. Sobresalen productos como combustibles, maquinaria, textiles, prendas de vestir, alimentos y bebidas'", READ),
@@ -1281,10 +1318,10 @@ G = {
          "detikFinance, 2026: 'terminal ini menjadi salah satu hub LPG terbesar di Indonesia. Komisaris Utama meninjau langsung aspek operasional terminal, mulai dari proses penerimaa' (the page names the cargo at this port and gives no direction)", READ),
         ("IDWED", "sea", ("nickel-ore",), "discharge", "trade-press",
          "https://www.petromindo.com/news/article/indonesia-nickel-ore-imports-jump-232-in-q1-on-stronger-philippine-supply",
-         "Petromindo, 2026: 'Indonesia imported 15.84 million tons of nickel ore in 2025, valued at $747.3 million, with the Philippines accounting for the majority of supply and Weda as the main entry point'", READ),
+         "Petromindo, 2026: 'Indonesia imported 15.84 million tons of nickel ore in 2025, valued at $747.3 million, with the Philippines accounting for the majority of supply and Weda as the main entry point'", "one-way", READ),
         ("IDMOR", "sea", ("nickel-ore",), "discharge", "trade-press",
          "https://www.petromindo.com/news/article/indonesia-nickel-ore-imports-jump-232-in-q1-on-stronger-philippine-supply",
-         "Petromindo, 2026: 'Other major entry points included Morowali with 215,000 tons'", READ),
+         "Petromindo, 2026: 'Other major entry points included Morowali with 215,000 tons'", "one-way", READ),
         ("IDDUM", "sea", ("palm-oil",), "load", "trade-press",
          "https://www.thejakartapost.com/news/2020/02/06/pelindo-to-upgrade-dumai-belawan-ports-to-accommodate-growing-cpo-exports",
          "The Jakarta Post, 2020: 'Dumai exported 4.75 million tons of CPO and its derivatives in 2019'", READ),
@@ -2120,6 +2157,11 @@ G = {
         ("RUKOZ", "russia-far-east", ("crude-oil",), "both", "eia-cab",
          "https://www.eia.gov/international/analysis/country/RUS",
          "U.S. Energy Information Administration, 2025: 'The Skovorodino-Mohe branch of the ESPO pipeline connects to Chinese-owned pipelines (Russia-China 1 and 2) in China’s northernmost county, and the main branch continues to Kozmino' (the page names the cargo at this port and gives no direction)", READ),
+        # an end shows three ports at most: for the buyers that no rule names, Ust-Luga, Novorossiysk (food.py) and Saint Petersburg, which moved more than Tuapse
+        ("RULED", "baltic", ("fert",), "load", "trade-press",
+         "https://morvesti.ru/themes/1694/112898/",
+         "Morskie Vesti Rossii, 2 December 2024, on the fertilisers of the first nine months of the year: 'перевалка в Большом порту Санкт-Петербург выросла с 10,7 млн до 15 млн тонн (+40%), "
+         "в порту Усть-Луга – с 10,2 млн до 12,4 млн тонн (+21%)'", READ),
         ("RUTUA", "black-sea", ("fert",), "load", "trade-press",
          "https://www.fertilizerdaily.ru/20250408-tbt-podvel-itogi-pervogo-kvartala/",
          "Fertilizer Daily, 8 April 2025, on the bulk terminal of Tuapse: 'через ТБТ переваливаются минеральные удобрения ведущих российских производителей, включая «Уралхим», «ФосАгро», "
@@ -2134,13 +2176,20 @@ G = {
         ("RUTUA", "black-sea", ("refined-products",), "load", "wikipedia",
          "https://en.wikipedia.org/wiki/Tuapse_refinery",
          "Wikipedia, 2026: 'the attacks on April 16 had put the port out of operation, which in turn meant the refinery ceased to operate due to inability to ship its outputs'", READ),
-        # iron ore: Novorossiysk alone. The same page has the first ship of iron ore of Taman on 28 July 2025, and the trades drawn end in 2024 (as for the fertilisers: rus-black-sea-fert)
+        # iron ore: on the Black Sea, Novorossiysk alone in 2024. The same page has the first ship of iron ore of Taman on 28 July 2025, and the trades drawn end in 2024 (as for the
+        # fertilisers: rus-black-sea-fert). Ust-Luga, the second port of the Baltic, comes last, since an end shows three ports at most
         ("RUNVS", "black-sea", ("iron-ore",), "load", "trade-press",
          "https://www.kommersant.ru/doc/7957654",
          "Kommersant, 2025: 'практически весь объем (3,57 млн тонн) пришелся на порт Новороссийск (НМТП). В первой половине года объемы перевалки ЖРС [...] рост интереса к поставкам руды на экспорт'", READ),
-        ("RUTAM", "black-sea", ("coke",), "load", "trade-press",
+        ("RULED", "baltic", ("iron-ore",), "load", "trade-press",
          "https://www.kommersant.ru/doc/7957654",
-         "Kommersant, 2025: '28 июля ушло первое судно класса Panamax [...] включая уголь, кокс, серу, железорудные окатыши, железорудный концентрат и минеральные удобрения'", READ),
+         "Kommersant, 12 August 2025, on the iron ore of 2024: 'Морской порт Санкт-Петербург — нарастил на 36,6%, до 2,08 млн тонн'", READ),
+        ("RUNJK", "russia-far-east", ("iron-ore",), "load", "trade-press",
+         "https://www.kommersant.ru/doc/7957654",
+         "Kommersant, 12 August 2025, on the iron ore of 2024: 'Находкинский МТП — на 26,8%, до 1 млн тонн'", READ),
+        ("RUULU", "baltic", ("iron-ore",), "load", "trade-press",
+         "https://www.kommersant.ru/doc/7957654",
+         "Kommersant, 12 August 2025, on the iron ore of 2024: '«Ультрамар» в Усть-Луге в 2024 году удвоил перевалку ЖРС до 1,27 млн тонн'", READ),
         ("RUULU", "baltic", ("sulphur",), "both", "wikipedia",
          "https://ru.wikipedia.org/wiki/Усть-Луга_(порт)",
          "Wikipedia, 2026: 'Комплекс перегрузки технической серы' (the page names the cargo at this port and gives no direction)", READ),
@@ -2150,9 +2199,10 @@ G = {
         ("RUULU", "baltic", ("ammonia",), "load", "trade-press",
          "https://interfax.com/newsroom/top-stories/108543/",
          "Interfax, 13 December 2024: 'JSC Port Alliance has launched Russia’s first ammonia handling facility at the Port Favor terminal in Ust-Luga'; until then the cargo 'was previously transshipped through foreign ports'", READ),
-        ("RUTAM", "black-sea", ("sulphur",), "load", "wikipedia",
-         "https://en.wikipedia.org/wiki/Port_of_Taman",
-         "Wikipedia, 2026: 'transshipment of goods for export. [...] oil and oil products, liquefied petroleum gases, ammonia, grain, coal, fertilizers, iron ore, sulfur, steel products, and containerized cargo'", READ),
+        # Taman loads the sulphur of Kazakhstan (Argus, September 2025): no row for that of Russia
+        ("RUKZP", "black-sea", ("sulphur",), "load", "trade-press",
+         "https://ismreport.com/freight-chartering/8129-coasters-and-minibulkers-freight-assessments-week-27",
+         "ISM Report, 4 July 2024, table of freight rates: 'sulphur', '5-6,000t', 'Port Kavkaz', 'Russia', 'Marmara Sea ports', 'Turkey'", READ),
         ("RUNVS", "black-sea", ("refined-products",), "load", "wikipedia",
          "https://ru.wikipedia.org/wiki/Новороссийский_морской_порт",
          "Wikipedia, 2026: 'На 2012 год через «Шесхарис» проходило более 30 % российского экспорта нефти и нефтепродуктов [...] перевалка металлов [...] (перевалка зерна)'", READ),
@@ -2444,9 +2494,9 @@ G = {
          "Tanzania Ports Authority: 'Dar es Salaam port is the Tanzania principal port' and 'handles about 95% of the Tanzania international trade'", READ),
     ],
     "UKR": [
-        ("UAODS", "black-sea", ("refined-products",), "discharge", "wikipedia",
-         "https://en.wikipedia.org/wiki/Port_of_Odesa",
-         "Wikipedia, 2026: 'The oil district allows to receive tankers with load capabilities from 1,000 to 100,000 tons. Fuel products are transferred through pipelines to reservoirs of the fuel depots'", READ),
+        ("UAIZM", "black-sea", ("refined-products",), "discharge", "trade-press",
+         "https://en.cfts.org.ua/articles/danube_on_the_off_chance_will_it_be_possible_to_keep_the_current_transshipment_volumes_on_the_river",
+         "CFTS, 16 September 2024: 'a lot of tankers call at Izmail and Reni' [...] 'tankers are simply not allowed to enter Ukrainian seaports'", READ),
         ("UAPIV", "black-sea", ("ammonium-sulphate", "npk", "npk-two-nutrient", "ammonium-nitrate", "monoammonium-phosphate"), "discharge", "trade-press",
          "https://mind.ua/publications/20286209-zrostannya-konkurenciyi-yak-zminilasya-logistika-postachan-mindobriv-v-ukrayinu",
          "Mind.ua, 2025: 'Понад 50 тис. тонн добрив прийшли однією партією в порт Південний' (the page names the family, not each cargo)", READ),

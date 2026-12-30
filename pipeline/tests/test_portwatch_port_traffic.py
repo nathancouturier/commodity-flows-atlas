@@ -2271,7 +2271,7 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         n = len(P.port_ids())
         bounds = [P.weekly_request_bounds(n, TODAY + timedelta(weeks=w), S.MAX_REQUESTS) for w in range(4)]
         least, most = min(b[0] for b in bounds), max(b[1] for b in bounds)
-        self.assertEqual((least, most), (24, 25), "the figures of the guide are 24 and 25, by the quarter and whatever the day the table ends on, for a table that gains one complete week: change the text with the code")
+        self.assertEqual((least, most), (25, 26), "the figures of the guide are 25 and 26, by the quarter and whatever the day the table ends on, for a table that gains one complete week: change the text with the code")
         self.assertIn(f"**{least} or {most} requests** in a normal week", self.section)
         self.assertIn(f"which of the two follows from the quarter: {n} ports do not divide by four)", " ".join(self.section.split()))
         self.assertNotEqual(n % 4, 0)
@@ -2297,7 +2297,7 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         self.assertIn("waits one pause of 8 to 14 seconds before its first request, a sitting by hand does not", " ".join(self.section.split()))
 
     def test_the_requests_of_a_run_after_a_table_that_gained_more_than_a_week_are_the_plans(self):
-        """24 and 25 are the counts of a table that gains one complete week between two runs. The guide gives what a longer gain asks for (a window
+        """25 and 26 are the counts of a table that gains one complete week between two runs. The guide gives what a longer gain asks for (a window
         that is more than one page), and what the run of 2 December 2026 was to ask for, with the 163 ports of that week, from the plan on a state the
         test builds."""
         now, then = len(P.port_ids()), 163
@@ -2319,12 +2319,12 @@ class TheTextsGiveTheFiguresOfTheCode(Env):
         runs = [first + timedelta(weeks=w) for w in range(4)]            # the four quarters
         lags = range(10)                                                 # the table ends 0 to 9 days before the run
         normal = {after(t, 1, lag, lag) for t in runs for lag in lags}
-        self.assertEqual(normal, {24, 25}, "24 or 25: the table gained one complete week, whatever the day it ends on")
+        self.assertEqual(normal, {25, 26}, "25 or 26: the table gained one complete week, whatever the day it ends on")
         self.assertEqual({len({after(t, 1, lag, lag) for lag in lags}) for t in runs}, {1}, "one figure for a quarter, whatever the day")
         # a table that moved on by ten days (it ended 4 days before the run before and ends 1 day before this one: Saturday, then Tuesday)
         moved = {after(t, 1, 4, 1) for t in runs}
         self.assertEqual((first - timedelta(days=1)) - (first - timedelta(weeks=1) - timedelta(days=4)), timedelta(days=10))
-        self.assertGreater(min(moved), 25)
+        self.assertGreater(min(moved), 26)
         self.assertEqual(max(moved) - min(moved), 1)
         self.assertIn(f"the run asks for {min(moved)} or {max(moved)} requests;", self.section)
         # it is the same whenever a table that ended on a Saturday or earlier ends on a Sunday or later (lags 4 to 9, then 0 to 3)

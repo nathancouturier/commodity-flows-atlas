@@ -49,6 +49,8 @@ EXTRA_ZONES / ZONES: freight zones used here that the plan's list of zones does 
 WP = "https://en.wikipedia.org/wiki/"
 GIIGNL = "https://www.worldlngsummit.com/media/5stjrkng/2026-giignl-annual-report.pdf#page="
 LIST = WP + "List_of_LNG_terminals"
+MME = ("https://www.gov.br/mme/pt-br/assuntos/secretarias/petroleo-gas-natural-e-biocombustiveis/publicacoes-1/boletim-mensal-de-acompanhamento-da-industria-de-gas-natural/2025/"
+       "07-boletim-de-acompanhamento-da-industria-de-gas-natural-julho-de-2025.pdf")
 EIAI = "https://www.eia.gov/petroleum/imports/companylevel/"
 EIACAB = "https://www.eia.gov/international/analysis/country/"
 EIAL = "https://www.eia.gov/international/content/analysis/countries_long/"   # the long country briefs
@@ -374,7 +376,11 @@ G = {
         ("CLQTV", "wcsa", {"lng"}, "discharge", "wikipedia", LIST, "GNL Quintero"),
     ],
     "BRA": [
-        ("BRPEC", "ecsa", {"lng"}, "discharge", "wikipedia", LIST, "Pecem terminal"),
+        # The three terminals that sent out the most in 2024, by the ministry's bulletin; Pecem, the row before 30 December 2026, has received nothing since the end of 2023.
+        ("BRSSA", "ecsa", {"lng"}, "discharge", "public-agencies", MME, "Ministry of Mines and Energy of Brazil, gas bulletin of July 2025, average of 2024: 'Terminal GNL da Bahia' 3,84 million m3 a day, "
+         "the most of the nine terminals; 'Terminal GNL de Pecém' 0,00 ('foi desativado') (nearest port: Salvador)", "2026-12"),
+        ("BRSSZ", "ecsa", {"lng"}, "discharge", "public-agencies", MME, "The same bulletin, average of 2024: 'Terminal de São Paulo - TRSP' 2,57 million m3 a day; the table of GIIGNL has it at Santos", "2026-12"),
+        ("BRVLC", "ecsa", {"lng"}, "discharge", "public-agencies", MME, "The same bulletin, average of 2024: 'Terminal GNL Barcarena' 1,34 million m3 a day (Vila do Conde is the port of Barcarena)", "2026-12"),
         ("BRADR", "ecsa", {"crude"}, "load", "wikipedia", WP + "Angra_dos_Reis", "The TEBIG terminal of Petrobras 'transports large quantities of crude oil' and the port has an oil terminal (the page does not say tankers load there)"),
     ],
     "BRN": [
@@ -387,6 +393,9 @@ G = {
     # of the report is that of the feature.
     "CMR": [
         ("CMKBI", "c-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "Kribi (FLNG) in the report's table, moored off Kribi (the layer's point is the town)"),
+    ],
+    "COG": [
+        ("CGPNR", "c-africa", {"lng"}, "load", "giignl-2026", GIIGNL + "17", "Tango (FLNG) in the report's table, moored 22 km south of Pointe Noire, the nearest port", "2026-12"),
     ],
     "PER": [
         ("PECAZ", "wcsa", {"lng"}, "load", "giignl-2026", GIIGNL + "19", "Peru LNG in the report's table, Pampa Melchorita (nearest port of the searoute list: Cerro Azul, 26 km up the coast)"),
@@ -409,7 +418,9 @@ G = {
         ("MXATM", "mexico-gulf", {"lng"}, "discharge", "giignl-2026", GIIGNL + "28", "Altamira LNG terminal, Tamaulipas (5.7 Mtpa)"),
     ],
     "LBY": [
-        ("LYRLA", "med", {"crude", "products"}, "load", "wikipedia", WP + "Ras_Lanuf", "'The Port of Ra's Lanuf consists of a small harbor ... Its primary activities include loading crude oil and oil products'; the town is the terminus of two oil pipelines from the fields (the page does not cover Es Sider or the other Libyan terminals)"),
+        # The crude oil alone: the page names oil products too, but the refinery has not run since 2013 (Kpler, 2025: "This facility has been offline since 2013",
+        # https://www.kpler.com/blog/libya-plans-rehabilitation-of-220-kbd-ras-lanuf-refinery), and no page read names the port of what Libya still sells.
+        ("LYRLA", "med", {"crude"}, "load", "wikipedia", WP + "Ras_Lanuf", "'The Port of Ra's Lanuf consists of a small harbor ... Its primary activities include loading crude oil and oil products'; the town is the terminus of two oil pipelines from the fields (the page does not cover Es Sider or the other Libyan terminals)"),
     ],
     "VEN": [
         ("VEPJO", "caribbean", {"crude", "products"}, "load", "wikipedia", WP + "Puerto_Jos%C3%A9", "Oil tanker loading complex: the port exports refined petroleum products, crude oil and containers"),
