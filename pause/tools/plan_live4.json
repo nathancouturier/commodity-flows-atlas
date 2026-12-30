@@ -1,0 +1,2 @@
+[{"name":"l820","size":"820x1180","wait":14000,"hash":"#f=energy&c=crude-oil&sel=commodity:crude-oil","steps":[["shot","start"],["click",40,1010],["shot","one"],["press",".legend-pill"],["shot","legend"]]},
+ {"name":"l1440","size":"1440x900","wait":14000,"hash":"#f=energy&c=crude-oil&sel=commodity:crude-oil","steps":[["click",300,870],["click",50,820],["shot","one"]]}]

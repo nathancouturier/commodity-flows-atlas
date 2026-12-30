@@ -1,0 +1,262 @@
+{
+ "verdict": "correct a part, warning for the rest",
+ "why": "B is right in substance, but the list of the branch cannot be published as it stands.\n\nTHE CAUSE HOLDS. I read the declarations by six-digit code at UN Comtrade for 14 of the 23 years (2002, 2008, 2011, 2013 to 2015, 2017 to 2024): 4,966 of the 8,203 rows, 1,209.9 of 1,856.4 Mt left out.\n- Both sides declare in all of them, and the customs file stands above BOTH declarations by 1% or more in 4,957.\n- The corrected tonnage is within 5% of the range of the two declarations in 4,953 rows. In 2024 it is so in 212 of 212.\n- The two declarations agree within 20% in 55.8% of the rows, against 53.2% in 25,352 pairs outside the list where both sides use the same main code, and 8.1% when the buyers are shuffled. So the list shows no measurable share of pairs that really ship two cargoes.\n\nINDEPENDENT SOURCES MOVE TO B.\n- EIA world coal, mean gap 2002 to 2024: exports 5.53 to 2.06%, imports 6.60 to 2.44%.\n- EIA coal of the United States by destination: 82 of 84 rows nearer, error 77.5 to 32.1 Mt.\n- Australia's own exports of 2024: total 362.0 Mt against 388.6 in the file and 366.0 corrected; India 41.86 against 58.24 and 41.31. Japan, South Korea, China and Taiwan have no correction.\n- USDA wheat importers: 179 of 220 country-years nearer, error 271 to 88 Mt.\n- 47 country totals of 2024 that B lowers by 5% or more: 42 come nearer to the country's own declaration, median ratio 1.194 to 1.026.\n\nA ALONE IS NOT ENOUGH. A sentence on each trade leaves totals, ranks, passages and 23 years of charts too high: coal exports of the Philippines 17.50 Mt (own declaration 9.07), coal imports of Morocco 15.61 (9.32), sulphur exports of Saudi Arabia 9.05 (4.69). The site already prints sentences that contradict its figure (India declares 0.71 times it; Australia's Department is 28% below). A can go out first, since it changes no figure.\n\nTHE PART TO CORRECT: the seven groups, all years with a reading. In 2024, 180 of 212 rows (58.49 of 62.07 Mt) have declarations at most two times apart. The other 32 rows (3.58 Mt) need the warning with both declarations as well.\nWARNING ONLY: the 37 pairs of K16 in other groups, any year without a reading, and Saudi sulphur to Morocco, which stays about twice too high after B.\n\nA SIMPLER RULE DOES AS WELL AND CAN BE REMADE: the customs figure, but never above the larger of the two declarations, and where that weight is an estimate of UN Comtrade and over 1.5 times the other side's own weight, the other side's. Absolute error on the rows of the 14 years, file / list / this rule, in Mt: coal of the United States by destination 68.0 / 30.0 / 23.4; EIA coal exports by country 1,298 / 706 / 651; EIA coal imports 1,307 / 721 / 716; USDA wheat importers 175.8 / 51.3 / 50.5; exporters 212.3 / 156.5 / 153.4. It takes out 59.2 Mt in 2024 instead of 62.1. I tested it only on the rows of the list.",
+ "wrong_corrections": [
+  {
+   "row": "2011, coal, Australia to India",
+   "now": "35,627,238 t",
+   "corrected": "23,331,383 t",
+   "why": "Less credible than now. It keeps India's declaration (23.33 Mt); Australia declares 30.33 Mt, and Queensland alone sold 25.68 Mt to India in that calendar year (pipeline/cache/metcoal_pairs.csv), so the corrected figure is under a floor. The present figure is 17% above Australia's, the corrected one 23% below. The simpler rule gives 30.33."
+  },
+  {
+   "row": "2015, coal, United States to India",
+   "now": "6,065,475 t",
+   "corrected": "5,150,755 t",
+   "why": "Less credible than now. EIA has 5,795,109 t and the United States declares 5,763,566 t: 5% above now, 11% below after."
+  },
+  {
+   "row": "2014, coal, United States to Jamaica",
+   "now": "94,208 t",
+   "corrected": "62,540 t",
+   "why": "Less credible than now. EIA has 94,333 t: here the sum in the file is right."
+  },
+  {
+   "row": "2020, coal, Russia to the Netherlands",
+   "now": "12,298,707 t",
+   "corrected": "8,819,927 t",
+   "why": "No better than now. Russia declares 10,494,067 t (17% below the file, 19% above the corrected figure), the Netherlands 5,048,452. The corrected unit value is 40 USD/t (45 now) where the two sides declare 55 and 61. Coal imports of the Netherlands go from 24.0 to 18.1 Mt against 24.9 in EIA. 2019 (13.54) and 2021 (13.17) stay uncorrected, so the chart falls by 35% in 2020; Russia's own series falls by 24%."
+  },
+  {
+   "row": "2018, coal, Australia to France",
+   "now": "5,352,048 t",
+   "corrected": "4,375,096 t",
+   "why": "Not shown to be too high: the present figure is inside the range of the two declarations as read today (2,915,440 and 5,459,735 t, the second a weight that UN Comtrade estimates)."
+  },
+  {
+   "row": "2021, coal, Mozambique to Pakistan",
+   "now": "298,958 t",
+   "corrected": "261,551 t",
+   "why": "The present figure stands between the two declarations of today (455,238 and 261,551 t), so the condition of the list is no longer met."
+  },
+  {
+   "row": "2018, ferrous scrap, Australia to Pakistan (and 2019: 45,789 to 41,371 t)",
+   "now": "69,699 t",
+   "corrected": "52,450 t",
+   "why": "The present figure is inside the range of the declarations in both years (2018: 45,236 and 90,723 t; 2019: 31,094 and 47,998 t). In 2018 the corrected one is further from their mean than the present one."
+  },
+  {
+   "row": "2018, ferrous scrap, Italy to Pakistan",
+   "now": "39,895 t",
+   "corrected": "33,582 t",
+   "why": "The present figure is inside the range (33,080 and 40,912 t); the corrected one is further from the mean of the two."
+  },
+  {
+   "row": "2018, coal, Spain to France",
+   "now": "67,729 t",
+   "corrected": "56,673 t",
+   "why": "The present figure is inside the range of the two declarations (25,335 and 76,300 t)."
+  },
+  {
+   "row": "2013, ferrous scrap, Italy to Spain",
+   "now": "11,994 t",
+   "corrected": "9,963 t",
+   "why": "Less credible than now: declared 10,718 and 12,169 t, so the present figure is between the two and the corrected one is 7% below the smaller."
+  },
+  {
+   "row": "2023, ferrous scrap, United Kingdom to Thailand",
+   "now": "16,738 t",
+   "corrected": "15,404 t",
+   "why": "Less credible than now: declared 18,197 and 27,979 t. Both figures are below the two declarations, and the corrected one is further below."
+  },
+  {
+   "row": "2017, coal, United States to Brazil",
+   "now": "14,956,786 t",
+   "corrected": "13,959,540 t",
+   "why": "Not credible, though nearer: EIA has 6,965,063 t and Brazil declares 6,638,922 t. The correction keeps the 13.97 Mt of the United States, a weight that UN Comtrade itself estimated."
+  },
+  {
+   "row": "2018, coal, United States to Brazil",
+   "now": "14,337,360 t",
+   "corrected": "13,403,620 t",
+   "why": "Not credible, same cause: EIA 7,725,439 t, Brazil 7,168,723 t."
+  },
+  {
+   "row": "2017, coal, United States to Italy",
+   "now": "6,401,730 t",
+   "corrected": "5,695,730 t",
+   "why": "Not credible, same cause: EIA 2,851,025 t, Italy 2,988,354 t."
+  },
+  {
+   "row": "2018, coal, United States to Poland",
+   "now": "3,071,422 t",
+   "corrected": "2,840,055 t",
+   "why": "Not credible, same cause: EIA 1,656,417 t, Poland 1,534,660 t."
+  },
+  {
+   "row": "2017, coal, United States to South Africa",
+   "now": "515,851 t",
+   "corrected": "439,353 t",
+   "why": "Not credible, same cause: EIA 107,362 t, South Africa 183,861 t."
+  },
+  {
+   "row": "2015, coal, United States to Chile",
+   "now": "3,513,425 t",
+   "corrected": "3,052,226 t",
+   "why": "Not credible: EIA has 780,454 t, the same as the declaration of the United States (780,455 t). The correction keeps about the 3,123,777 t of Chile."
+  },
+  {
+   "row": "2024, sulphur, Saudi Arabia to Morocco",
+   "now": "2,622,679 t",
+   "corrected": "1,796,260 t",
+   "why": "Not credible: Saudi Arabia declares 826,719 t, and Morocco's 1,830,261 t is itself doubled by customs procedure (single count 0.915 Mt). The corrected figure is still about twice the cargo."
+  },
+  {
+   "row": "2024, coal, Kazakhstan to India",
+   "now": "983,646 t, 33 USD/t",
+   "corrected": "819,540 t, 23 USD/t",
+   "why": "Not credible as a pair of figures: the tonnage kept is Kazakhstan's (17 USD/t), the value kept is India's (164,106 t at 117 USD/t). Neither side declares 23 USD/t."
+  },
+  {
+   "row": "2017, sulphur, Bahrain to India",
+   "now": "365,798 t, 66 USD/t",
+   "corrected": "317,628 t, 39 USD/t",
+   "why": "Doubtful: both sides declare nearly the same value (12.4 and 11.8 M USD) for 317,628 and 80,248 t. The correction keeps the larger weight at 39 USD/t; India's declaration gives 147."
+  },
+  {
+   "row": "2008, phosphate rock, Viet Nam to Malaysia",
+   "now": "21,441 t",
+   "corrected": "19,637 t",
+   "why": "Not corrected enough: the file is exactly the sum of 10,061 and 11,380 t, and only 1,804 t are left out."
+  },
+  {
+   "row": "2023, wheat, France to Angola (and Latvia to Angola: 242,860 to 128,255 t)",
+   "now": "512,855 t",
+   "corrected": "271,381 t",
+   "why": "Nearer than now, but 12% above the larger declaration of today in both (France: 241,474 and 121,120 t; Latvia: 114,605 and 70,741 t)."
+  },
+  {
+   "row": "2021, wheat, France to Angola (and Sweden to Ireland: 24,793 to 15,065 t)",
+   "now": "456,060 t",
+   "corrected": "321,173 t",
+   "why": "Nearer than now, but 9% above both declarations (293,796 and 294,491 t); Sweden to Ireland 21% above both (12,401 and 12,396 t)."
+  },
+  {
+   "row": "2023, phosphate rock, Egypt to Indonesia",
+   "now": "516,281 t",
+   "corrected": "365,019 t",
+   "why": "Nearer than now, but 15% above the larger declaration of today (200,231 and 316,050 t)."
+  }
+ ],
+ "must_be_handled": [
+  {
+   "point": "The list cannot be made again. No script writes it, and its inputs are not in git. Put the script and a small tracked cache of the declared tonnes by side and code in the repository, and compute the correction by rule at each build.",
+   "evidence": "git grep two_codes on refs/keep/two-codes finds only a table of QA.md (build_commodities.py:3773) and tests. The commit message says the list comes from readings that are not in git. pipeline/trade/extract_baci.py sums the six-digit rows of BACI into groups, so the rows by code are lost. From the declarations by code and the group's row alone, I find the corrected tonnage of the list within 1% in 75.7% of the rows and within 5% in 85.3%.",
+   "severity": "blocking"
+  },
+  {
+   "point": "Apply the correction after the rules of pipeline/trade/clean.py, never to the file before them.",
+   "evidence": "Applied before: coal from Mozambique to Japan in 2019 comes back as 101.35 Mt (rule 7 repairs it to 1.52 today), because the corrected 2020 neighbour goes from 92.3 to 78.9 USD/t. World coal of 2019 becomes 1,610.1 Mt instead of 1,510.4, and 461 rows outside the list move. Applied after: none of the 8,203 rows is an estimate of the atlas, so none is corrected twice.",
+   "severity": "blocking"
+  },
+  {
+   "point": "The yearly CEPII release breaks a fixed list. If the tonnage must match the file, the correction silently stops for revised rows; if not, it is subtracted from a changed figure. 2025 has no row at all. Needed: a rule computed again from the new file, a reading of the new year and of the last four years before publishing, a test that stops on a mismatch, and a visible notice for a year without a reading.",
+   "evidence": "pipeline/annual/update_annual.py:340-341 (BACI_CACHES) and 551-552 replace baci_flows.csv.gz with no step for a list; docs/UPDATING.md:315 and 1723 have none. Declarations already moved by over 5% since V202601 in 1.4% of the single-declaration pairs of 2022, 2.3% of 2023 and 1.5% of 2024 (5.2 Mt). Without rows for 2025 the seven groups would jump by about 62 Mt between 2024 and 2025: coal +3%, sulphur and phosphate rock +7 to 8%, Australia to India +41%. One request for the 29 codes gives a year (24,000 to 37,000 rows, 10 to 24 seconds).",
+   "severity": "blocking"
+  },
+  {
+   "point": "Two builders read the raw file and would disagree with the corrected pages.",
+   "evidence": "pipeline/freight/build_lanes_monthly.py:176-190 and 936 (the ratio and the reference of each monthly series). pipeline/commodities/build_profiles.py:635-641 and 700 (the value on each product line): the Philippines would show 9.18 Mt of coal exports with 1,091 M USD instead of 593 M.",
+   "severity": "blocking"
+  },
+  {
+   "point": "Sulphur from Saudi Arabia to Morocco is in K15 and in B. The caveat must subtract from the corrected figure, or the trade is corrected twice. Its words must change too.",
+   "evidence": "File 2.623 Mt, less the 1.707 of K15 and the 0.826 of B, leaves 0.09 Mt. With caveats.py run on the corrected frame: total 12.80 to 11.97, counted once 8.29 unchanged, excess 4.51 to 3.68, Saudi Arabia's excess 1.70 to 0.88, 'counted more than once' becomes 'counted twice'. 'The atlas keeps the customs figures' (pipeline/trade/caveats.py:923) and '(CEPII BACI)' are then untrue for this pair.",
+   "severity": "blocking"
+  },
+  {
+   "point": "A corrected tonnage is a figure of the atlas, not of CEPII BACI. It needs its own flag in the frame, and a line on the page with the customs figure, the two declarations and their codes.",
+   "evidence": "In 4,074 of the 4,966 rows tested the corrected tonnage is one side's declaration within 0.1%. The rules of clean.py already mark their estimates this way; the branch has no flag and no text for B.",
+   "severity": "blocking"
+  },
+  {
+   "point": "Replace the rule of the list by the simpler one (never above the larger declaration; the other side's own weight where the larger is an estimate of UN Comtrade over 1.5 times higher). Keep the condition that the two sides use different codes.",
+   "evidence": "Errors against EIA and USDA in the field 'why': equal or smaller in all five tests. It repairs Australia to India 2011 (30.33), United States to India 2015 (5.76), to Brazil 2017 and 2018 (6.64 and 7.17), to Italy 2017 (2.99), to Poland 2018 (1.53) and Russia to the Netherlands 2020 (10.49). It does not repair United States to Jamaica 2014, to Chile 2015, or Saudi Arabia to Morocco.",
+   "severity": "important"
+  },
+  {
+   "point": "Weights that UN Comtrade estimated are kept over real ones.",
+   "evidence": "217 rows of the 14 years (121.4 Mt) keep the estimated weight of one side although the other side gives its own. In 95 of them it is over 1.5 times the other side's: 72.1 Mt kept, 44.4 Mt above the other side. In 2024 one row (phosphate rock, Morocco to Taiwan, 71,858 against 47,000 t).",
+   "severity": "important"
+  },
+  {
+   "point": "The 5% limit works as a switch, so a pair is corrected in one year and not in the next.",
+   "evidence": "Coal from Russia to the Netherlands is corrected in 2011, 2013, 2015 and 2020, not in 2014, 2017 to 2019 and 2021, although the Netherlands declares 0.75 to 3.66 Mt under the second code in each of these years. Over the whole list: 321 yearly steps where the file moves by under 15% and the corrected series by over 35% (28 of 1 Mt or more), against 583 such jumps removed (60). The simpler rule has no step at the limit, but on the consecutive years I read the created jumps only fall from 147 to 134 (of 1 Mt or more, 15 to 12); I did not check which of the rest are real moves that the double count hid.",
+   "severity": "important"
+  },
+  {
+   "point": "Checks K15 and K16 must keep reading the uncorrected file, or they lose their pairs and print a false alarm.",
+   "evidence": "customs_frame, pipeline/trade/clean.py:311, and pipeline/tests/test_fw3a.py:64. On the corrected frame K16 falls from 131 to 37 pairs and prints 'the customs file of 2024 is not the one that was compared with UN Comtrade'; K15 asks for a new reading of Jordan's sulphur. A new K4 line appears: coal imports of the Netherlands 18.2 against 25.2 Mt in EIA.",
+   "severity": "important"
+  },
+  {
+   "point": "Published sentences and texts that B moves.",
+   "evidence": "data/freight/lanes-monthly/coal.json with web/src/lib/monthlyTrade.ts:424: India 0.71 times 58.2 Mt (1.00 after), Colombia to the Netherlands 0.65 (0.90), United States to Morocco 0.47 (0.75). data/commodities/coal/blocks.json:199: 'India 28% below' (within 2% after). data/commodities/met-coal.json: 58.2 Mt and the difference of 22.8 Mt. data/freight/caveats.json: double-sulphur-mar and grain-rus-wheat. data/freight/chokepoints.json: 10 of the 50 'once' shares are of sulphur. METHODOLOGY.md:420-422, 433-438, 445-449, 1837-1839, 3825-3827, and the K16 text of the branch. pipeline/freight/build_port_arrivals.py:69-74.",
+   "severity": "important"
+  },
+  {
+   "point": "The lists of all goods on country pages stay doubled beside corrected product lines.",
+   "evidence": "hs4_exports.csv.gz and hs4_imports.csv.gz, read in build_profiles.py:769-840. Philippines 2024: HS 2701 577.5 M USD and HS 2702 513.5 M USD, next to 593 M for coal after B. They need a note at least.",
+   "severity": "important"
+  },
+  {
+   "point": "Ranks change in public, once on a very small difference.",
+   "evidence": "Phosphate rock exports 2024: Morocco 9.81 to 7.32 Mt, so Jordan (7.37) becomes first by 0.05 Mt, while the countries themselves declare 7.57 and 7.07. The simpler rule keeps Morocco first (7.47). Others: scrap exports, United Kingdom 2nd to 3rd; coal imports, Malaysia 7th to 9th; wheat imports, Saudi Arabia 15th to 19th. Country pages print the rank and 20 years of ranks (build_profiles.py:408-437 and 680).",
+   "severity": "important"
+  },
+  {
+   "point": "Warnings are still needed after the correction.",
+   "evidence": "37 pairs of K16 in other groups (steel alone 19 pairs, 3.12 Mt; also refined products, copper, two-nutrient fertilisers, lead, pulses, rice, aluminium, iron ore, sugar). 32 corrected rows of 2024 (3.58 Mt) whose declarations are over two times apart, first Colombia to the Netherlands (5.03 and 1.91 Mt), Saudi Arabia to Morocco, Ukraine to Lebanon wheat (500 and 244 kt).",
+   "severity": "important"
+  },
+  {
+   "point": "The world total of wheat moves away from USDA. The double count hid trades that the customs file lacks, and the methodology must say so.",
+   "evidence": "World wheat against USDA: 2015 minus 3.8 to minus 12.6%, 2017 +3.5 to minus 7.9%, 2020 +1.4 to minus 8.8%. Importers improve all the same (179 of 220 country-years).",
+   "severity": "important"
+  },
+  {
+   "point": "The terms of UN Comtrade must be settled before a list or corrected tables are published.",
+   "evidence": "data/sources.json, entry comtrade-mirror: 'No file and no download of these figures is offered (terms to be confirmed)'. B puts one side's declaration to the tonne into tables, charts and files for 23 years, and two_codes.csv is itself a file of 8,203 rows.",
+   "severity": "important"
+  },
+  {
+   "point": "The value is corrected apart from the tonnage, so some unit values mix the two sides.",
+   "evidence": "In 346 rows (61.4 Mt) no value is left out although tonnes are; in 2024 12 rows, 0.18 Mt. Rows beyond a factor 3 of the group's median go from 285 to 333. On the whole the values improve: rows outside both sides' own unit value by over 25% fall from 100 to 29.",
+   "severity": "minor"
+  },
+  {
+   "point": "The note on what the tables do not hold gives only two reasons and needs a third.",
+   "evidence": "_gap_note, pipeline/commodities/build_commodities.py:3069: 'tonnage re-estimated from value, or flows left out'.",
+   "severity": "minor"
+  },
+  {
+   "point": "The condition that protects real double cargoes is not written down.",
+   "evidence": "Scrap from Turkey to Spain and coal from the United Kingdom to the United States in 2024 are rightly absent, but only because the generator reads weights that UN Comtrade gives as an alternative quantity (Spain 42,532 t of 720421; United Kingdom 13,501 t of 270111). The commit message does not say so.",
+   "severity": "minor"
+  }
+ ],
+ "checks_made": [
+  "List against the present file: 8,203 of 8,203 rows match, no duplicate, no t_out over 55% of t_file (largest 50.02%). 2024: 212 rows, 62.07 Mt, 6.91 bn USD.",
+  "UN Comtrade: 14 requests of the 15 allowed, one at a time, all HTTP 200, generic client name, no refusal. Every answer was complete (rows equal to the count given).",
+  "2024: 0 of 212 rows more than 5% below the smaller or above the larger declaration, also 0 of the 94 pairs of these groups in comtrade_mirror.json; 210 of 212 are within 1% of the range.",
+  "14 years: 13 of 4,966 rows outside by more than 5%: 2008 phosphate rock Viet Nam to Malaysia; 2011 wheat Australia to Malawi; 2013 scrap Italy to Spain; 2021 scrap United Kingdom to Indonesia, wheat France to Angola and Sweden to Ireland; 2022 scrap Morocco to Oman and Papua New Guinea to Singapore; 2023 scrap United Kingdom to Thailand and Morocco to Oman, phosphate rock Egypt to Indonesia, wheat France to Angola and Latvia to Angola. I read most of them as declarations revised since V202601, which I could not prove without the older declarations.",
+  "Claim test: agreement of the two declarations in the list, in same-code pairs outside it, and with buyers shuffled 20 times, by group and in all.",
+  "History: unit values before and after against the group and the year, zero values, starts and stops of the correction, jumps created and removed.",
+  "Independent sources: Australia's own exports (aus_req_coal.json), Queensland sales and EIA coal of the United States by destination (metcoal_pairs.csv), EIA coal totals, USDA wheat and palm oil, USGS phosphate rock production, Eurostat port totals (not usable: transit).",
+  "EIA by country and year where 0.5 Mt or more go out: 421 of 501 nearer, 80 further. The Netherlands gets worse in 13 of 23 years, Russia's exports in 10 of 14.",
+  "Country totals of 2024 against each country's own declaration: 47 totals, 42 nearer.",
+  "Interplay: clean.py run with the correction before and after its rules; the checks and caveats.py run on both frames in a scratch copy of the branch.",
+  "All readers of baci_flows.csv.gz found by search. The files written from the cleaned frame (sea and mixed flows, seaborne totals) follow if the lanes are built again; baci_hs6_detail holds no corrected group.",
+  "Not tested: the other groups of K16; BACI's rows by six-digit code (not in the repository, no raw file here); a real newer BACI version; the nine years of the list that I did not read (2003 to 2007, 2009, 2010, 2012, 2016), checked only against the file, EIA and USDA; the simpler rule outside the rows of the list; a full build of the site with B.",
+  "Nothing was changed in the repository: git status is empty after my runs. The 14 readings by code (ct/codes_YEAR.json) and the scripts are in /tmp/claude-0/s/976777888693/scratchpad/conduct/rev_codes/ and can seed the cache; that folder is temporary. No fact here comes from stored memory."
+ ]
+}

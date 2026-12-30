@@ -1,0 +1,176 @@
+Sierra Leone|45867|Bonthe||SL BTE|7.5333330|-12.50000|3.4|6.4||||||Very Small
+Sierra Leone|45865|Pepel||SL PEP|8.5833330|-13.05000|9.4|11|9.4|||||Very Small
+Sierra Leone|45862|Freetown||SL FNA|8.5000000|-13.23333|7.9|9.4|11|||37.4||Small
+New Caledonia|57320|Noumea||NC NOU|-22.28333|166.43333|7.9|9.4|9.4||262|44|10.3|Small
+New Caledonia|57275|Baie De Kouaoua||NC KOU|-21.38333|165.81666|4.9|7.9|||161|26|8.7|Very Small
+New Caledonia|57325|Baie Ugue||NC BUG|-21.14999|165.55000||11|||190|32.2|11|Very Small
+Liberia|45950|Buchanan|Grand Bassa; Lower Buchanan|LR UCN|5.8666670|-10.06666|12.5|9.4|9.4||||12.8|Very Small
+Liberia|45952|Greenville|Sinoe|LR GRE|4.9833330|-9.050000|9.4|4.9|4.9||||7|Very Small
+Liberia|45955|Cape Palmas||LR CPA|4.3666670|-7.716667|23.2|11||||||Very Small
+Liberia|45940|Monrovia||LR MLW|6.3166670|-10.81666|7.9|7.9|7.9||267||13.8|Small
+Jamaica|10710|Port Antonio||JM POT|18.183333|-76.45000|7.9|7.9|||167||7.9|Small
+Jamaica|10770|Kingston||JMKIN|17.966667|-76.78333|17.1|14|11||367|51|9.7|Medium
+Jamaica|10660|Ocho Rios||JMOCJ|18.416667|-77.11666|14|11|||320||9.7|Very Small
+Jamaica|10610|Montego Bay||JMMBJ|18.466667|-77.93333|9.4|9.4|7.9||323.6|42|10.1|Small
+Jamaica|10600|Lucea||JMLUC|18.449999|-78.16666|6.4|9.4|||168||9.1|Very Small
+Jamaica|10620|Falmouth||JMFMH|18.483332|-77.65000|12.5|11||||||Very Small
+Jamaica|10773|Rocky Point||JMROP|17.816666|-77.15000|11|9.4|9.4|||||Very Small
+Jamaica|10800|Savannah La Mar||JMSLM|18.199999|-78.13333|14|1.8||||||Very Small
+Jamaica|10630|Rio Bueno||JMRIB|18.466667|-77.46666|23.2|7.9|||||7|Very Small
+Jamaica|10772|Port Esquivel|Alumina Marine Term; Esquivel; Port Esquivel|JMPEV|17.883333|-77.13333|11|11|12.5||198|29.5|11.1|Very Small
+Jamaica|10775|Port Kaiser|Little Pedro Pt.|JMPKS|17.866667|-77.59999||11|11||213|32.3|10.7|Very Small
+Iceland|310|Akureyri|Krossanes|IS AKU|65.683333|-18.08333|47|11|||350|38|10|Very Small
+Iceland|320|Husavik||IS HUS|66.033332|-17.33333|7.9|6.4|||||8.3|Very Small
+Iceland|430|Eskifjordhur|Eske Fsord|IS ESK|65.066666|-14.01666|23.2|7.9|||237.9|32.2|7.3|Very Small
+Iceland|450|Budir|Budhir|IS FAS|64.933333|-14.01666|1.8|7.9||||||Very Small
+Iceland|480|Hornafjordur|Hofn|IS HFN|64.250000|-15.23333|6|4.9|||100||6|Very Small
+Iceland|280|Dalvik||IS DAL|65.983333|-18.51666|4.9|21.6|||40|10|2.5|Very Small
+Iceland|420|Neskaupstadur|Neseyri; Nordfjordur|IS NES|65.150000|-13.68333|23.2|7.9|||144|23|7.6|Very Small
+Iceland|80|Hafnarfjordur|Straumsvik|IS HAF|64.066666|-21.94999|9|7.9|11||190||10.8|Very Small
+Iceland|190|Isafjordur||IS ISA|66.066666|-23.11666|7.6|7.9|6.4||220||8.2|Very Small
+Iceland|160|Bildudalur||IS BIL|65.683333|-23.60000|4.9|4.9|||99.8|12.8|5.6|Very Small
+Iceland|185|Bolungarvik||IS BOL|66.166667|-23.23333|23.2|6.4|||45|10.2|6|Very Small
+Iceland|105|Grundartangi||IS GRT|64.266666|-22.00000|12.5|12.5|||||13|Medium
+Iceland|70|Keflavik|Njardvik|IS KEV|64.000000|-22.55000|23.2|12.5|||150||10|Very Small
+Iceland|510|Vestmannaeyjar||IS VES|63.433332|-20.28333|5|4.9|||160||7.5|Small
+Iceland|400|Seydhisfjordhur||IS SEY|65.266666|-14.00000|23.2|6.4||||||Small
+Iceland|260|Siglufjorhurd|Hvanneyri; Siglufjordur|IS SIG|66.150000|-18.91666|7.9|7.9|||200||9|Very Small
+Iceland|100|Reykjavik|Akranes; Grundartangi|IS REY|64.150000|-21.93333|6.5|7.9|12.5||200||13|Medium
+Iceland|250|Saudarkrokur||IS SAU|65.750000|-19.66666|23.2|6.4|||||6.3|Very Small
+Iceland|75|Straumsvik||IS STR|64.049999|-22.05000||||||||Very Small
+Iceland|170|Thingeyri|Pingeyri|IS TEY|65.883332|-23.48333|6.4|4.9|||25.6|12||Very Small
+Iceland|90|Skerjafjordur||IS KJF|64.150000|-22.01666|6.4|1.8|6.4|||||Very Small
+Iceland|40|Thorlakshofn||ISTHH|63.850000|-21.36666|6.6||||||6.6|
+Iceland|230|Skagastrond||ISSKA|65.816666|-20.31666|||||22|5|4|
+Iceland|340|Raufarhofn||ISRAU|66.450000|-15.93333|9|||||||
+Iceland|465|Djupivogur||ISDJU|64.666666|-14.28333|3.7||||124.2|16.5|6.4|
+Iceland|360|Vopnafjordur||ISVPN|65.750000|-14.81666|||||||7.5|
+Iceland|350|Thorshofn||IS THO|66.200000|-15.33333|||||||6.4|
+Iceland|400|Seydisfjordur||ISSEY|65.266666|-14.00000|||||230||9|
+Iceland|65|Grindavik||ISGRI|63.833333|-22.43333|9.5||||100|11|5.5|
+Iceland|120|Grundarfjordur||ISGRF|64.933333|-23.25000|||||160|18|6.7|
+Iceland|315|Grenivik||ISGRE|65.950000|-18.18333||||||||
+Iceland|453|Faskrudsfjordur||ISFAS|64.916666|-14.01666|||||||8|
+Iceland|72|Helguvik||ISHEL|64.016666|-22.55000|||14||200||10|
+Iceland|210|Hvammstangi||ISHVM|65.400000|-20.94999|||||128.3|16.5|6.5|
+Iceland|85|Kopavogur||ISKOV|64.116666|-21.94999||5||||||
+Iceland|155|Patreksfjordur||ISPAT|65.599999|-24.00000|22|||||||
+Iceland|270|Olafsfjordur||ISOLF|66.066666|-18.64999|7|||||||
+Iceland|125|Stykkisholmur||ISSTY|65.083333|-22.73333||||||||
+Iceland|435|Reydarfjordur|Mjoeyrarhofn|ISRFJ|65.033333|-14.10000|||||||12.8|
+Iceland|455|Stodhvarfjordur||ISSTD|64.833333|-13.88333|55|||||||
+Iceland|68|Sandgerdi|Sandgerdhi|ISSAN|64.033333|-22.71666||5||||||
+Iceland|110|Litlisandur||ISLSA|64.383333|-21.44999|||||250|40|12.3|
+Iceland|115|Borgarnes|Borganes|ISBOR|64.549999|-21.91666||||||||
+Eritrea|47900|Mitsiwa Harbor|Massaua; Massawa|ER MSW|15.616667|39.466667|9.4|12|11||210|32.2|12|Small
+Eritrea|47880|Assab|Aseb|ER ASA|13.000000|42.750000|11|11|10||101|19|10|Small
+Angola|46544|Psvm Terminal|||-6.250000|10.733333|23.2|23.2|23.2|||||Very Small
+Angola|46552|Greater Plutonio Terminal||AO GPO|-7.833333|12.100000|23.2|23.2|23.2|||||Very Small
+Angola|46549|Girassol Terminal||AO GIR|-7.650000|11.683332|||23.2|||||Very Small
+Angola|46551|Dalia Terminal||AO DAL|-7.683333|11.766667|23.2|23.2|23.2|||||Very Small
+Angola|46541|Kizomba A Terminal|||-6.316667|11.050000|23.2|23.2|23.2|||||Very Small
+Angola|46542|Kizomba B Terminal|||-6.350000|11.150000|23.2|23.2|23.2|||||Very Small
+Angola|46553|Estrela Oil Field|||-6.450000|12.400000|23.2||23.2|||||Small
+Angola|46580|Sumbe|Gunza-Kabolo; Nova Redonda|AO NDD|-11.19999|13.833333|23.2|3.4||||||Very Small
+Angola|46485|Takula Terminal||AO TAK|-5.216667|11.783333|70||68.5|||||Small
+Angola|46487|Malongo Oil Terminal||AO MAL|-5.433333|12.083333|||30.6||100.7|16.5|6|Small
+Angola|46545|Soyo Angola Lng Terminal|Soyo|AO SZA|-6.116667|12.333333|5.2|7.5|||299.1|49|12.2|Very Small
+Angola|46550|Porto Do Ambriz||AO AZZ|-7.833333|13.100000|5|5||||||Very Small
+Angola|46488|Kuito Oil Field||AO KOT|-5.466667|11.500000|23.2||600|||||Very Small
+Angola|46490|Cabinda|Kabinda|AO CAB|-5.533333|12.199999|1.8|3.4|9.4||||6.5|Small
+Angola|46543|Kizomba C Terminal|||-6.316667|11.283333|23.2|23.2|721|||||Very Small
+Angola|46495|Futila Terminal||AO FLT|-5.450000|12.183332|6.4||6.8|||||Very Small
+Angola|46547|Palanca Terminal||AO PAT|-6.950000|12.400000|||44|||||Small
+Angola|46570|Porto Amboim|Benguela Velha|AO PBN|-10.73333|13.750000|23.2|10|||146|22.6||Very Small
+Angola|46560|Luanda||AO LAD|-8.800000|13.250000|27.5|10.5|14.8||348.5|70|10.4|Small
+Angola|46590|Lobito||AO LOB|-12.33333|13.566667|18.3|14.7|14||258.9|36|10.3|Small
+Angola|46610|Namibe|Mocamedes|AO MSZ|-15.19999|12.150000|10.5|10.5|11||225|32.3|19|Small
+Ecuador|15290|La Libertad||ECLLD|-2.216667|-80.91666||4.9|11||200|||Very Small
+Ecuador|15250|Puerto Bolivar||ECPBO|-3.266667|-80.00000|9.4|9.4|||300.1|48.2|14|Very Small
+Ecuador|15330|Esmeraldas||ECESM|1.0000000|-79.65000|9.4|11|4.9||230|38|10.5|Very Small
+Ecuador|15310|Manta||ECMEC|-0.950000|-80.71666|9.4|11|4.9||300|37|9.7|Very Small
+Ecuador|15270|Guayaquil||ECGYE|-2.200000|-79.88333|9.4|9.4|9.4||212.5|51|9.7|Small
+Ecuador|15275|Puerto Maritimo De Guayaquil|Puero Nuevo|ECPEV|-2.283333|-79.90000|9.4|7.9|9.4||301|50||Medium
+Mauritania|45812|Nouadhibou|Etienne; Port Etienne|MR NDB|20.916667|-17.05000|7.9|17.1|11|||||Medium
+Mauritania|45814|Nouakchott||MR NKC|18.033332|-16.03333|11|7.9|9.4||||10.3|Small
+Cameroon|46295|Kribi Deep Sea Port||CM KBI|2.7185315|9.8605300|||||335|50|14.5|
+Cameroon|46285|Kole Oil Terminal|FPSO Massango|CM KOL|4.2500000|8.5500000|||57|||||Very Small
+Cameroon|46286|Moudi Marine Terminal||CMMOU|4.1166670|8.4833330|||23.2|||||Very Small
+Cameroon|46287|Ebome Marine Terminal||CM EBT|2.8000000|9.8166670|30||30|||||Very Small
+Cameroon|46292|Kome Kribi 1 Marine Terminal||CM KBI|2.9166670|9.8000000|||35|||||Very Small
+Cameroon|46280|Douala|Duala|CM DLA|4.0500000|9.6833329|6.5|11.5|||268.8|37.4|8.5|Medium
+Cameroon|46262|Limboh Terminal||CMLIT|3.9833330|9.1500000|23.2|9.4|17||247|45|14.5|Very Small
+Equatorial Guinea|46335|Ceiba Terminal|||1.4166670|9.2333330|||90|||||Very Small
+Equatorial Guinea|46340|Cogo|Puerto Iradier; Kogo|GC COG|1.0833330|9.6999999|6.2|11||||||Very Small
+Equatorial Guinea|46310|Serpentina Terminal||GQSER|3.8000000|8.0833330|23.2||475|||||Very Small
+Equatorial Guinea|46306|Punta Europa Terminal||GQPET|3.7833330|8.7166669|23.2||37.2|||||Very Small
+Equatorial Guinea|46330|Luba||GQ LUB|3.5000000|8.5666670|18.6|9.5|9.5||135|35|10|Very Small
+Equatorial Guinea|46320|Malabo|Rey Malabo; Santa Isabelle|GQ SSG|3.7500000|8.7833330|17.1|9.5|12||175||8|Small
+Equatorial Guinea|46305|Bata||GQ BSG|1.8666670|9.7666670|||10||||14.5|Very Small
+Tanzania|47020|Chake Chake|||-5.250000|39.766666|14|||||||Small
+Tanzania|47005|Mjimwema Terminal|||-6.816667|39.366667|23.2||15.5|||||Very Small
+Tanzania|47000|Kilwa Kivinje||TZ KIK|-8.733333|39.416666|9.4|7.9||||||Very Small
+Tanzania|47010|Dar Es Salaam||TZ DAR|-6.816667|39.299999|9.4|7.9|11|||||Medium
+Tanzania|46975|Mtwara||TZ MYW|-10.26666|40.200000|20.1|9.4|9.4|||||Very Small
+Tanzania|46970|Mikindani|Pimlea|TZ MIK|-10.26666|40.133333|7.9|1.8||||||Very Small
+Tanzania|47030|Tanga||TZ TGT|-5.083333|39.116667|17.1|4.9|3.4|||||Small
+Tanzania|47050|Zanzibar||TZ ZNZ|-6.166667|39.183332|11|4.9||||||Small
+Togo|46095|Kpeme||TG KPE|6.2000000|1.5166670|16|9.8|9.4||199.9|32.2|11.8|Very Small
+Togo|46090|Lome|Port De Lome|TG LFW|6.1333330|1.2833330|14.5|15|13.5||250|45|15.5|Medium
+Senegal|45822|Karabane|Carabane||12.566667|-16.66666|3.4|3.4|7.9|||||Very Small
+Senegal|45820|Dakar||SN DKR|14.683332|-17.43333|11|4.9|4.9|||||Medium
+Senegal|45819|M Bao Oil Terminal||SN MBA|14.716666|-17.39999||14|9.4|||||Very Small
+Senegal|45818|St Louis||SN XLS|16.016667|-16.51666|1.8|7.9||||||Small
+Senegal|45823|Lyndiane||SN LYN|14.166667|-16.16666||4.9|4.9|||||Very Small
+Senegal|45821|Rufisque||SN RQ2|14.711666|-17.28000|4.9|1.8||||||Very Small
+Cote D'Ivoire|45970|Baobab Marine Terminal|Baobab Ivoirien MV10|CI BAO|4.9666670|-4.550000|||970|||||Very Small
+Cote D'Ivoire|45990|Port Bouet|Bouet; Pickaninny Bassam|CI PBT|5.2333330|-3.966667|23.2||30||350|53|21|Very Small
+Cote D'Ivoire|46000|Abidjan||CI ABJ|5.2500000|-4.016667|13.5|12.5|30||400|61.5|11.5|Large
+Cote D'Ivoire|45963|San Pedro||CI SPY|4.7377777|-6.611111|13.5|9|4.9||294.1|45.6|14|Very Small
+Cote D'Ivoire|46008|Espoir Marine Terminal|Espoir Ivoirien|CI ESP|5.0500000|-4.450000|||110||332|58||Very Small
+Syria|45003|Tartus|Tartous|SY TTS|34.899999|35.866667|14|12.5|21.6||207|||Small
+Syria|45005|Baniyas||SY BAN|35.188333|35.943333|||15.5|||||Large
+Syria|45010|Al Ladhiqiyah|Latakia|SY ALD|35.533332|35.766666|14|12.5|11||294.1|32.3||Medium
+New Zealand|55330|Akaroa||NZ AKA|-43.79999|172.96666|12.5|1.8||||||Very Small
+New Zealand|55180|Wanganui|Castlecliff|NZ WAG|-39.95000|175.03333|3.4|4.9|4.9|||||Very Small
+New Zealand|55130|Napier||NZ NPE|-39.48333|176.91666|11|9.4|9.4|||||Small
+New Zealand|55300|Picton||NZ PCN|-41.28333|174.01666|12.5|4.9|||362||15.3|Small
+New Zealand|55270|Collingwood|||-40.68333|172.66666|1.8|1.8||||||Very Small
+New Zealand|55275|Tarakohe||NZ TKH|-40.85000|172.90000|3.4|6.4|||||6|Very Small
+New Zealand|55290|Nelson||NZ NSN|-41.26666|173.26666|6.4|7.9|7.9||243|40|9.8|Small
+New Zealand|55440|Greymouth||NZ GMN|-42.43333|171.21666|1.8|4.9|||109|15.2|5.5|Very Small
+New Zealand|55210|New Plymouth||NZ NPL|-39.06666|174.03333|9.4|9.4|23.2|||||Small
+New Zealand|55000|Whangaroa||NZ WHR|-35.04999|173.76666|15.5|4.9||||||Very Small
+New Zealand|55400|Bluff Harbor|Campbelltown|NZ BLU|-46.60000|168.33333|12.5||11|||||Small
+New Zealand|55450|Westport||NZ WSZ|-41.75000|171.59999|3.4|4.3|||||5.8|Very Small
+New Zealand|55350|Timaru||NZ TIU|-44.39999|171.25000|9.4|7.9|9.4||286|40|11.6|Small
+New Zealand|55370|Otago Harbor|Cavensbourne; Oavensbourne|NZ ORR|-45.81666|170.63333|14|12.5|4.9||348|42.8|13.6|Small
+New Zealand|55030|Opua||NZ OPX|-35.31666|174.11666|4.9|6.4|||240||8.5|Very Small
+New Zealand|55110|Gisborne||NZ GIS|-38.66666|178.03333|9.4|9.4|9.4|||||Small
+New Zealand|55060|Auckland||NZ AKL|-36.83850|174.77163|12.5|13|10.9||320|43|12.5|Large
+New Zealand|55320|Port Lyttelton|Lyttleton|NZ LYT|-43.60666|172.71797|17|13.7|12.6||362|42.8|13.4|Very Small
+New Zealand|55050|Whangarei|Marsden Point|NZ WRE|-35.79999|174.43333|7.9|4.9|12.5|||||Small
+New Zealand|55080|Tauranga||NZ TRG|-37.63333|176.16666|14|9.4|11||348|48.4|14.5|Small
+New Zealand|55150|Wellington|Port Nicholson|NZ WLG|-41.28333|174.78333|11.3|11.1|11.1||||11.3|Large
+New Zealand|55230|Manukau Harbor|Onehunga|NZ MCY|-36.93333|174.78333|3.4|4.9|9.4||26|7||Medium
+Ireland|34160|Fenit||IE FEN|52.266666|-9.866667|4.9|6.4||||||Very Small
+Ireland|34060|Galway||IE GWY|53.266666|-9.050000|3.4|6.4||||||Very Small
+Ireland|33930|Killybegs||IE KBS|54.633333|-8.449999|23.2|11||||||Very Small
+Ireland|34260|Bantry|Bantry Bay Oil Terminal|IE BTH|51.683332|-9.449999|9.4|9.4|21.6|||||Very Small
+Ireland|34190|Castletown Bearhaven||IE CTB|51.649999|-9.916667|7.9|4.9||||||Very Small
+Ireland|34200|Kilrush||IE KLR|52.633333|-9.500000|4.9|4.9||||||Very Small
+Ireland|34110|Limerick|Luimneach|IE LMK|52.633333|-8.616667|1.8|4.9|4.9|||||Small
+Ireland|34130|Foynes|Shannon Foynes|IE FOV|52.616667|-9.116667|6.4|23.2|14|||||Large
+Ireland|33880|Rathmullan||IE RAT|55.100000|-7.533333|9.4|6.4||||||Very Small
+Ireland|34196|Valentia|||51.933332|-10.30000|4.9|12.5||||||Very Small
+Ireland|34150|Tarbert||IE TAR|52.583333|-9.366667|18.6|1.8|14|||||Very Small
+Ireland|34020|Westport||IE WES|53.799999|-9.533333|1.8|3.4|||||4.1|Very Small
+Ireland|33950|Sligo||IE SLI|54.266666|-8.466666|1.8|3.4||||||Very Small
+Ireland|34560|Greenore||IE GRN|54.033332|-6.133333|5.9|4.3||||||Very Small
+Ireland|34360|Cork||IE ORK|51.850000|-8.266667|11|11|13.1||340||12.9|Medium
+Ireland|34480|Dublin|Baile Atha Cliath|IE MTL|53.350000|-6.250000|9.5|11|9.8||200|29|9.6|Medium
+Ireland|34390|New Ross||IE NRS|52.383333|-6.950000|4.9|6.4|7.9||110|18|6|Small
+Ireland|34025|Drogheda||IE DRO|53.716667|-6.300000|4.9|6.2|1.8||130|17|6.5|Very Small
+Ireland|34350|Cobh||IE COB|51.850000|-8.300000|11|7.9||||||Medium
+Ireland|34420|Rosslare|Rosslare Europort|IE ROE|52.250000|-6.333333|7.3|7.2|||200|30|6.8|Small
+Ireland|34400|Waterford||IE WAT|52.266666|-7.116667|6.5|8|||200||9|Very Small
