@@ -96,6 +96,7 @@ def vessel_type(g):
 UNRECORDED_BUYER_SHARE = 0.10
 # A cargo that the customs file probably holds twice (check K15): the note of a passage or of a corridor says how much of its tonnage is the second count, from this tonnage on
 SECOND_COUNT_MIN = 0.05  # Mt, as the other parts of a total that the notes name
+SECOND_SHARE_MIN = 0.5  # percentage points: the change of a share whose seaborne total alone holds a second count, from which its note says so
 EST_MIN_SHARE, EST_MIN_MT = 0.02, 1.0
 # said in the note of every estimate, so in few words: that a pair of the United States counts by the share of each coast is in the definition that the page gives once
 # (ESTIMATE_DEFINITION of web/src/lib/freight.ts) and in METHODOLOGY.md
@@ -292,22 +293,42 @@ def second_counts(df, findings):
     return {(g, *CV.ends(side, c, p), y): (1 - x["once"] / x["v"], c2) for (side, c, g, y), c2 in CV.counted_twice(df, findings).items() for p, x in CV.too_high(c2).items()}
 
 
-def second_count(again, rows, year):
-    """(Mt, the words on whose cargo it is) of the second count that the tonnage of ``rows`` holds, rows of (group, origin, destination, Mt); None under SECOND_COUNT_MIN."""
+def second_count(again, rows, year, least=None):
+    """(Mt, the words on whose cargo it is, the countries) of the second count that the tonnage of ``rows`` holds, rows of (group, origin, destination, Mt); None under
+    ``least`` Mt (SECOND_COUNT_MIN)."""
     adds, whose = 0.0, {}
     for g, o, d, t in rows:
         part, c2 = again.get((g, o, d, year), (0.0, None))
         if c2 and t > 0:
             adds += t * part
             whose[(c2["r"]["side"], c2["r"]["country"], g)] = c2
-    return (adds, CV.counted([whose[k] for k in sorted(whose)])) if adds >= SECOND_COUNT_MIN else None
+    if not whose or adds < (SECOND_COUNT_MIN if least is None else least):
+        return None
+    return adds, CV.counted([whose[k] for k in sorted(whose)]), sorted({c for _, c, _ in whose})
 
 
-def second_text(second, say):
-    """The sentence of a note on the second count that its total holds (``second``, of second_count): whose cargo it is, then how much, in a clause of its own with its two
-    sources, which a static page leaves out (it prints nothing of UN Comtrade). ``say`` writes a tonnage."""
-    return (f"Probably too high: {second[1]} (CEPII BACI); the excess is about {say(float(f'{second[0]:.2g}'))} (Atlas calculation from CEPII BACI and UN Comtrade; see the "
-            "notes of the lanes)")
+def share_once(again, part, whole, sea, year):
+    """What a share of the seaborne trade of a cargo is once the second counts of its two tonnages are left out: {"v": the share in %, "mt": [the part, the total] in Mt,
+    "whose": the words on whose cargo it is, "of": the countries whose cargo is one in the part (none where the total alone holds it)}. ``part`` and ``whole``: the rows of
+    the two, as those of second_count; ``sea``: the total, Mt. None where the part holds less than SECOND_COUNT_MIN of a second count and the share would change by less than
+    SECOND_SHARE_MIN."""
+    low, mine, every = sum(r[3] for r in part), second_count(again, part, year, 0.0), second_count(again, whole, year, 0.0)
+    if low <= 0 or not every:
+        return None
+    adds = mine[0] if mine else 0.0
+    v, here = 100 * (low - adds) / (sea - every[0]), adds >= SECOND_COUNT_MIN
+    if not here and abs(v - 100 * low / sea) < SECOND_SHARE_MIN:
+        return None
+    return {"v": v, "mt": [low - adds, sea - every[0]], "whose": (mine if here else every)[1], "of": mine[2] if here else []}
+
+
+def second_text(x, say, see=""):
+    """The sentence of a note on a share whose tonnages hold a second count (``x``, of share_once): whose cargo it is, then the share counted once, in a clause of its own
+    with its two sources, which a static page leaves out (it prints nothing of UN Comtrade). ``say`` writes a tonnage; ``see``: the words on where the pairs have theirs."""
+    share = f"{x['v']:.0f}%" if x["v"] >= 10 else f"{x['v']:.1f}%"
+    where = ", here and in" if x["of"] else ", in" if x["whose"].endswith("in part") else " in"
+    return (f"{x['whose']}{where} the seaborne total (CEPII BACI); counted once, the share would be about {share}: {say(x['mt'][0])} of "
+            f"{say(x['mt'][1])} (Atlas calculation from CEPII BACI and UN Comtrade{see})")
 
 
 def _wiki_name(url):
@@ -481,9 +502,10 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None, again=
                      f"cross this passage (CEPII BACI {latest}, Atlas routing)"]
             else:
                 n = [f"at least {tf(low_s)} of {tn(sea)} of seaborne {label}: {DEFINITION} (CEPII BACI {latest}, Atlas routing)"]
-            second = second_count(again or {}, [(g, r["o"], r["d"], r["t"]) for r in seaborne_rows if cid in r["via"]], latest)
-            if second:
-                n.append(second_text(second, tn))
+            of = lambda rows: [(g, r["o"], r["d"], r["t"]) for r in rows]  # noqa: E731
+            once = share_once(again or {}, of(r for r in seaborne_rows if cid in r["via"]), of(seaborne_rows), sea, latest)
+            if once:
+                n.append(second_text(once, tn, "; see the notes of the lanes"))
             unr = sum(r["t"] for r in seaborne_rows if r["load"] == -1)
             if unr >= 0.05:
                 n.append(f"{tn(unr)} of seaborne {label} could not be routed (no gateway, no sourced transit port, or one port at both ends)")
@@ -496,7 +518,7 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None, again=
                          "(see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)")
             e = {"k": BL.COMMODITY.get(g, g), "p": g,
                  "f": {"v": round(100 * low / sea, 1), "u": "%", "y": latest, "s": "atlas", "n": ". ".join(n)},
-                 "mt": [low_s, hi_s]}
+                 "mt": [low_s, hi_s], **({"once": {"v": round(once["v"], 1), **({"of": once["of"]} if once["of"] else {})}} if once else {})}
             if round(100 * hi_pub / sea, 1) > e["f"]["v"]:
                 top = sorted(alt_by.items(), key=lambda x: -x[1])[:3]
                 top = [x for x in top if x[1] >= 0.005] or top[:1]
@@ -1101,9 +1123,10 @@ def main():
                 n = (f"{lead}: {v:.1f} Mt of " if v >= 1 else f"{lead}: {v:.2f} Mt of ") + (f"{tot:,.0f}" if tot >= 10 else f"{tot:.1f}") + f" Mt seaborne {word} trade, CEPII BACI customs data"
                 if vm >= 0.05:
                     n += f"; a further {vm:.1f} Mt move both by sea and overland (split not known) and are not counted"
-                second = second_count(again, [(x.group, x.o, x.d, x.t / 1e6) for x in sub[sub["year"] == latest].itertuples()], latest)
-                if second:
-                    n = f"{second_text(second, mtn)}. {n}"
+                of = lambda x: [(r.group, r.o, r.d, r.t / 1e6) for r in x[x["year"] == latest].itertuples()]  # noqa: E731
+                once = share_once(again, of(sub), of(sea[sea["group"].isin(groups)]), tot, latest)
+                if once:
+                    n = f"{second_text(once, mtn)}. {n}"
             n += ". Routes that share a country pair show the same tonnes; the figures of such routes are not additive"
             share = round(100 * v / tot, 1) if v > 0 and tot > 0 else 0.0
             if share > 0:
@@ -1155,7 +1178,7 @@ def main():
             out["history"] = [{"y": y, "v": v} for y, v in zip(years, series) if v is not None and y >= y0]
             flags, twice = {str(years[i]): m for i, m in marks.items() if m != "kept"}, {str(y): CV.SAID["raised"] for y in years if y in hist_2}
             # the note on the second count is that of the corridor share, a tile of the page: the route's own notes have nothing of it
-            told = any(x["f"]["n"].startswith("Probably too high") for x in shares)
+            told = any("probably counted twice" in x["f"]["n"] for x in shares)
             hn = BL.hist_note({**{y: "check" for y in twice}, **flags}, years, twice=twice, see="see the corridor share" if told else "see the notes of the lanes")
             if mixed_na:
                 hn = "All modes: the volume includes trade that moves both by sea and overland (split not known)" + (f". {hn}" if hn else "")

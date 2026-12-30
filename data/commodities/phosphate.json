@@ -909,7 +909,7 @@
      {
       "c": "MEX",
       "v": 0.4897,
-      "n": "The 0.063 Mt from Morocco in 2024 are probably counted twice, and so is their value, 0.031 bn USD (CEPII BACI). Counted once, they are 0.031 Mt and 0.015 bn USD in Morocco's declaration to UN Comtrade, and 0.018 bn USD in Mexico's"
+      "n": "The 0.063 Mt from Morocco in 2024 are probably counted twice, and so is their value, 0.031 bn USD (CEPII BACI). Counted once, they are 0.031 Mt and 0.015 bn USD in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "TUR",
@@ -2582,9 +2582,9 @@
       "v": 0.0006
      }
     ],
-    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's phosphoric acid exports of 2024 are probably counted twice in part, for 5 of its 18 buyers here: 3.11 Mt, against 2 Mt in 2023 (CEPII BACI); counted once, 2.21 Mt in its declaration to UN Comtrade, which holds 4.36 Mt. On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. The Office des Changes, Morocco's exchange office, gives 2.21 Mt (annual report 2025).",
+    "n": "CEPII BACI HS92 phosphoric acid and polyphosphoric acids (HS 280920), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's phosphoric acid exports of 2024 are probably counted twice in part, for 5 of its 18 buyers here: 3.11 Mt, against 2 Mt in 2023 (CEPII BACI); counted once, 2.21 Mt in its declaration to UN Comtrade, which holds 4.36 Mt. On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. The Office des Changes, Morocco's exchange office, gives 2.21 Mt in 2024 (annual report 2025).",
     "basis": "gross weight",
-    "caveat": "Morocco's phosphoric acid exports of 2024 are probably counted twice in part, for 5 of its 18 buyers here: 3.11 Mt, against 2 Mt in 2023 (CEPII BACI); counted once, 2.21 Mt in its declaration to UN Comtrade, which holds 4.36 Mt. On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. The Office des Changes, Morocco's exchange office, gives 2.21 Mt (annual report 2025).",
+    "caveat": "Morocco's phosphoric acid exports of 2024 are probably counted twice in part, for 5 of its 18 buyers here: 3.11 Mt, against 2 Mt in 2023 (CEPII BACI); counted once, 2.21 Mt in its declaration to UN Comtrade, which holds 4.36 Mt. On the 26 pairs that both sides declare, the buyers declare 2.32 Mt and Morocco 4.31 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. The Office des Changes, Morocco's exchange office, gives 2.21 Mt in 2024 (annual report 2025).",
     "caveatYears": [
      2024
     ],
@@ -3275,10 +3275,10 @@
  ],
  "notes": [
   "The main trade tables are natural phosphates (HS 2510), gross weight; USGS production is marketable phosphate rock. The tables under them are the phosphate fertilisers and the acid, each its own customs code, gross weight, and none is in the totals of another.",
-  "Diammonium phosphate, DAP (HS 310530), 2024 (CEPII BACI): world 18.50 Mt gross weight; top exporters Morocco 6.25 Mt, China 4.25 Mt, Saudi Arabia 3.83 Mt.",
-  "Monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024 (CEPII BACI): world 14.15 Mt gross weight; top exporters Morocco 4.89 Mt, Russia 3.09 Mt, United States 1.72 Mt.",
-  "Superphosphates, single and triple (HS 310310), 2024 (CEPII BACI): world 7.84 Mt gross weight; top exporters Morocco 3.54 Mt, China 1.41 Mt, Israel 1.06 Mt.",
-  "Phosphoric acid and polyphosphoric acids (HS 280920), 2024 (CEPII BACI): world 7.13 Mt gross weight; top exporters Morocco 3.11 Mt, China 0.71 Mt, Jordan 0.70 Mt.",
+  "Diammonium phosphate, DAP (HS 310530), 2024 (CEPII BACI): world 18.50 Mt gross weight; top exporters Morocco 6.25 Mt (probably counted twice, here and in the world figure), China 4.25 Mt, Saudi Arabia 3.83 Mt.",
+  "Monoammonium phosphate, MAP, and its mixtures with DAP (HS 310540), 2024 (CEPII BACI): world 14.15 Mt gross weight; top exporters Morocco 4.89 Mt (probably counted twice in part, here and in the world figure), Russia 3.09 Mt, United States 1.72 Mt.",
+  "Superphosphates, single and triple (HS 310310), 2024 (CEPII BACI): world 7.84 Mt gross weight; top exporters Morocco 3.54 Mt (probably counted twice in part, here and in the world figure), China 1.41 Mt, Israel 1.06 Mt.",
+  "Phosphoric acid and polyphosphoric acids (HS 280920), 2024 (CEPII BACI): world 7.13 Mt gross weight; top exporters Morocco 3.11 Mt (probably counted twice in part, here and in the world figure), China 0.71 Mt, Jordan 0.70 Mt.",
   "HS 310310 holds all the superphosphates, single and triple, in one code; TSP, the triple grade, has no code of its own. The Pink Sheet's TSP price is the price of triple superphosphate only: it is not a price of the whole group. HS 310540 holds MAP and its mixtures with DAP. HS 280920 is the acid, a liquid, which the lanes treat as chemical-tanker cargo: the typical class is an Atlas assumption, as for every lane. Other phosphatic fertilisers (HS 310320, 310390) are not loaded; the compound fertilisers, with two or three nutrients, are on the NPK page."
  ]
 }

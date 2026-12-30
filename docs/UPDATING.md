@@ -369,8 +369,8 @@ arrival" below give the order of the two readings and of the builders. Run `.ven
 and takes out sellers, and its last line says whether the lanes have to be built again. Until the Census files of the new year are read, the lanes keep the districts of the year before, and the
 passages cut the new tonnes by those shares.
 
-**What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country declares twice, as Morocco does with eight cargoes of
-2024, two that it imports (sulphur and ammonia) and six that it exports. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of
+**What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country probably declares twice, as Morocco probably does with
+eight cargoes of 2024, two that it imports (sulphur and ammonia) and six that it exports. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of
 2024 and the one on Morocco's page stop, and the marks of 2024 stay under the charts of the lanes. The subsection "What importers and exporters declare for a year" below has the steps.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
@@ -1737,19 +1737,25 @@ sitting are those of the subsection above, and the script holds them: one reques
 - **The findings.** Run `build_lanes.py` and `build_commodities.py`, then read "K15" in `pipeline/commodities/QA.md`. "flag" is a cargo whose total holds the same tonnes under two customs procedures;
   "watch" is a gap between two declarations and proves no double count. Show the list to the owner before a new case goes on the pages.
 - **A case for the pages.** Add the country, the side (`imports` or `exports`) and the cargoes to `REVIEWED` and run the reading again: one request for each side that is new and, for a new
-  country, the two others of the plan. A cargo read under a six-digit code needs its heading in `HEADINGS` of the reading program. `caveats.py` then makes the warning of each cargo of
-  `REVIEWED` that the check finds "flag", with a sentence for each partner, and the one note of the country's page that names them all. The figures of the national publications beside it are
-  in `pipeline/cache/morocco_statements.json`, for the imports and the exports, with the page, the table and the cell of each, and are printed for the year of that file only: for a new year,
+  country, the two others of the plan. For a cargo added to a side already read, first move `detail_<year>_<country>_<M or X>.json` (and `headings_<year>_<country>.json` when its heading is new) out
+  of `raw/comtrade-mirror/`: an answer on disk is not asked again, and a cargo without its partners gets no warning. A cargo read under a six-digit code needs its heading in `HEADINGS` of the reading
+  program. `caveats.py` then makes the warning of each cargo of
+  `REVIEWED` that the check finds "flag", with a sentence for each partner whose figure is too high or is its own declaration, and the one note of the country's page that names them all. A country whose two
+  procedures are others needs their words in `PROCEDURE_WORDS` of `caveats.py` first. The figures of the national publications beside it are
+  in `pipeline/cache/morocco_statements.json`, for the imports and the exports, with the page, the table and the cell of each (the sentence, for the sulphur of OCP S.A.), and are printed for the year of that file only: for a new year,
   read the next annual report of the Office des Changes and the next reference document of OCP S.A. (the addresses are in the file) and replace the figures, or leave the file and the texts
   go without them.
 - **After.** Run the builders in the order that `bash pipeline/bootstrap.sh --dry-run` prints, from `build_lanes.py` on. Change the year and the day of the reading in the registry entry `comtrade-mirror` (its
-  `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), and the editions of the two Moroccan publications in theirs, run `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of
-  METHODOLOGY.
+  `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), and the editions of the two Moroccan publications in theirs, with the year and the cargoes in their `use` and `licence`, run
+  `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of METHODOLOGY. The same figures and dates are typed in NOTICE.md (the two entries), METHODOLOGY.md
+  (row K15, the kinds of caveats, the monthly reading, the static pages), DATA_SOURCES.md (the readings by hand), ADDING_A_COMMODITY.md (the number of entries) and at the top of this file.
 - **If the declaration is corrected.** Morocco may correct its data of 2024 at UN Comtrade, and a later version of CEPII BACI may hold the correction. The warning and the marks of a cargo
   then go by themselves, because the customs file holds less than a fifth of its second count (`HELD` in `caveats.py`). The finding stays in `QA.md` until 2024 is read again (`--year 2024`,
-  with the answers of 2024 moved out of `raw/comtrade-mirror/`).
+  with the answers of 2024 moved out of `raw/comtrade-mirror/`). Read 2024 again only once the customs file holds the corrected figures: read before, the check finds nothing and the warnings go while
+  the figures are still too high.
 - **When 2025 is the latest year.** The warnings are about the latest year only. The tables of 2024 that a reader then chooses in History keep 12.8 Mt of sulphur and 3.56 Mt of ammonia for
-  Morocco, and the six cargoes that it exports, with no warning under them; the marks under the charts of the lanes and the note of the lanes' total of 2024 stay. If these tables should say
+  Morocco, and five of the six cargoes that it exports (the tables of sugar are USDA's), with no warning under them; the marks under the charts of the lanes and the note of the lanes' total of 2024
+  stay, and the largest changes of a page and the note of check K8 on a pair say that a fall may be the end of the second count. If these tables should say
   so too, it is a change of the program, not of a file: tell the owner when the new file is loaded.
 
 ### LNG terminals of Global Energy Monitor (by hand, when a newer release is downloaded)

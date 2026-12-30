@@ -752,8 +752,34 @@ try {
     fails(own, (doc) => (line(doc).once.v = line(doc).v + 1), once);
     fails(own, (doc) => (line(doc).once = {}), once);
     fails(own, (doc) => delete doc.twice, once);
+    // the note itself: with the entries of freight/caveats.json, for their year, with a row for each cargo and its four tonnages
+    const missing = (doc) => {
+      delete doc.twice;
+      for (const side of ['exports', 'imports']) for (const x of doc[side]) delete x.once;
+    };
+    fails(own, missing, new RegExp(`${twice.d}\\.json: twice goes with a country that freight/caveats\\.json names for a cargo counted twice, and with no other`));
+    fails(own, (doc) => ((doc.twice.notes = null), doc.twice.rows.pop(), delete doc.twice.rows[0].declared), /^(?=[^]*twice must have its text, its notes, the day it was read and the year of the entries)(?=[^]*the rows of twice are not the cargoes of freight\/caveats\.json)(?=[^]*a row has its name, its page and four tonnages)/);
+    fails(own, (doc) => ((doc.twice.y -= 1), delete doc.twice.rows), /^(?=[^]*twice must have its text, its notes, the day it was read and the year of the entries)(?=[^]*the rows of twice are not the cargoes)/);
+    // the series by year: the year of the table that says so is among those of its `twice`, a list of year indexes
+    fails('commodities/history/sulphur.json', (doc) => (delete doc.t.imports.twice, (doc.t.exports.twice = [99])), /^(?=[^]*exports: twice must be a list of year indexes)(?=[^]*imports: the table holds a cargo twice in \d{4}, and its series does not say so)/);
     const seller = Object.keys(twice.pairs).find((c) => twice.pairs[c].said);
     fails(`countries/profiles/${seller}.json`, (doc) => (doc.exports.find((x) => x.k === 'sulphur').pair = ''), /exports sulphur: pair must be a sentence, on a line of the exports or of the imports/);
+  });
+  ok('the passages that a country page names without a share: an empty list, a passage that is not one of the atlas, one named twice and one that already has its share are refused', () => {
+    const profiles = path.join(data, 'countries/profiles');
+    const at = (doc) => ['exports', 'imports'].flatMap((s) => doc.freight?.[s] ?? []).find((x) => x.viaMay && x.via?.length);
+    const name = fs.readdirSync(profiles).find((f) => at(JSON.parse(fs.readFileSync(path.join(profiles, f), 'utf8'))));
+    if (!name) return; // no figure of the passage pages is capped: every passage has its two shares
+    const fails = (change, pattern) => {
+      const undo = edit(`countries/profiles/${name}`, change);
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+      assert.match(r.stderr, pattern);
+    };
+    fails((doc) => (at(doc).viaMay = []), /freight (?:exports|imports) [\w-]+: viaMay is empty/);
+    fails((doc) => (at(doc).viaMay = ['no-such-passage', at(doc).via[0].id]), new RegExp(`^(?=[^]*viaMay no-such-passage)(?=[^]*viaMay ${at(JSON.parse(fs.readFileSync(path.join(profiles, name), 'utf8'))).via[0].id})`));
+    fails((doc) => at(doc).viaMay.push(at(doc).viaMay[0]), /freight (?:exports|imports) [\w-]+: viaMay [a-z-]+/);
   });
   ok('a products file of a page that has no commodity file is refused', () => {
     const stray = path.join(productsDir, 'no-such-page.json');

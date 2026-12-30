@@ -165,9 +165,12 @@ lines, the search, the price drawer; no "undefined", "NaN", empty block or conso
 A new group meets these, in the order of the files above:
 - **Caveats** (`pipeline/trade/caveats.py`, `data/freight/caveats.json`, 43 entries): the kinds are `mirror`, `unrecorded`, `break`, `hub`, `landlocked-centre`, `above-production`,
   `declaration`, `origin-unchecked`, `destination`, `fall`, `counted-twice` and `no-production`. The entries of `REGISTRY` are written by hand with their text; `landlocked-centre` (a large flow
-  whose declared destination or origin is a landlocked trading centre) and `no-production` (check K14, an exporter with no production in the EIA table) are computed from the data, so a build without `raw/`
-  keeps them (`keep_caveats` of `build_lanes.py`). A `counted-twice` entry (check K15, a country that declares a cargo twice) names an importer and no origin, or an exporter and no
-  destination, and has a sentence for each partner; it rests on a reading of UN Comtrade by hand: give the group its codes in `CODES` of `pipeline/trade/comtrade_mirror.py`, or its reason in `NOT_READ`. Look for a pair that is most of a landlocked buyer's imports; the pair is left out of the generated corridors, its tonnes stay in the estimates of the passages.
+  whose declared destination or origin is a landlocked trading centre), `no-production` (check K14, an exporter with no production in the EIA table) and `counted-twice` (made from `REVIEWED` of
+  `comtrade_mirror.py`) are computed from the data, so a build without `raw/`
+  keeps them (`keep_caveats` of `build_lanes.py`). A `counted-twice` entry (check K15, a country that probably declares a cargo twice) names an importer and no origin, or an exporter and no
+  destination, and has a sentence for each partner whose figure is too high or is its own declaration; it rests on a reading of UN Comtrade by hand: give the group its codes in `CODES` of
+  `pipeline/trade/comtrade_mirror.py` and in `BATCHES` of `pipeline/trade/fetch_comtrade_mirror.py` (move the old answer of a batch that changes out of `raw/comtrade-mirror/`), or its reason in
+  `NOT_READ`. Look for a pair that is most of a landlocked buyer's imports; the pair is left out of the generated corridors, its tonnes stay in the estimates of the passages.
 - **Dropped origins** (`DROP` of `clean.py`): the exports of a country under a code for a product it cannot have made (Mozambique's coke) are left out by rule 5, listed in `LAST_DROPPED` and in
   `QA.md`; the page says how much was left out (`_left_out_note`, and the note of a table that holds under 97% of the file) and that the rows are not counted. Read the EIA series of every large exporter of a new group.
 - **The river leg** (`pipeline/freight/river_legs.py`): a port of a flow's gateway farther than 50 km from the sea network needs a row; its note is one sentence and one link.

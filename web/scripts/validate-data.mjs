@@ -701,6 +701,9 @@ function checkCommodityTables() {
       for (const [c, v] of Object.entries(s.cl ?? {})) if (!s.c?.[c] || !Array.isArray(v) || v.length !== n) errors.push(`${w}: cl of ${c} is not one label per year`);
       for (const [c, ix] of Object.entries(s.brk ?? {})) if (!s.c?.[c] || ix.some((i) => !(i > 0 && i < n))) errors.push(`${w}: brk of ${c} out of range`);
       if (s.n !== undefined && (!Array.isArray(s.n) || s.n.some((x) => typeof x !== 'string' || !x))) errors.push(`${w}: n must be a list of sentences`);
+      // the years that probably hold a cargo twice: the year of a table that says so is one of them
+      if (s.twice !== undefined && !(Array.isArray(s.twice) && s.twice.length && s.twice.every((i, j) => Number.isInteger(i) && i >= 0 && i < n && (j === 0 || i > s.twice[j - 1])))) errors.push(`${w}: twice must be a list of year indexes`);
+      if (tabs[k]?.twice !== undefined && !(s.twice ?? []).some((i) => s.years[i] === tabs[k].twice)) errors.push(`${w}: the table holds a cargo twice in ${tabs[k].twice}, and its series does not say so (twice)`);
       for (const [c, v] of Object.entries(s.c ?? {})) {
         if (!Array.isArray(v) || v.length !== n) errors.push(`${w}: series of ${c} is not one value per year`);
         else if (v.some((x) => x !== null && !(typeof x === 'number' && x > 0))) errors.push(`${w}: series of ${c} holds a value that is not positive`);
@@ -1149,6 +1152,14 @@ function checkCountryProfiles() {
   const years = JSON.parse(fs.readFileSync(path.join(root, 'countries', 'years.json'), 'utf8'));
   for (const [hk, ys] of Object.entries(years)) if (ys.w.length !== ys.y.length || (ys.l && ys.l.length !== ys.y.length)) errors.push(`countries/years.json ${hk}: not one entry per year`);
   const inUnit = (x) => typeof x === 'number' && x >= 0 && x <= 1.0001;
+  // the cargoes that customs data probably count twice, by country (freight/caveats.json): the page of that country has one note for all of them
+  const twiceOf = new Map();
+  const cavFile = path.join(root, 'freight', 'caveats.json');
+  for (const e of fs.existsSync(cavFile) ? Object.values(JSON.parse(fs.readFileSync(cavFile, 'utf8'))) : [])
+    if (e?.kind === 'counted-twice') twiceOf.set(e.o ?? e.d, [...(twiceOf.get(e.o ?? e.d) ?? []), e]);
+  // the passages of the atlas, for those that a line of the freight block names
+  const cpFile = path.join(root, 'freight', 'chokepoints.json');
+  const chokepointIds = new Set(fs.existsSync(cpFile) ? JSON.parse(fs.readFileSync(cpFile, 'utf8')).map((x) => x.id) : []);
   for (const c of expected) {
     const f = path.join(dir, `${c}.json`);
     if (!fs.existsSync(f)) {
@@ -1164,6 +1175,18 @@ function checkCountryProfiles() {
       continue;
     }
     if (p.years) errors.push(`${where}: the years of the series belong in countries/years.json`);
+    const doubled = twiceOf.get(c) ?? [];
+    if (!!p.twice !== doubled.length > 0) errors.push(`${where}: twice goes with a country that freight/caveats.json names for a cargo counted twice, and with no other`);
+    else if (p.twice) {
+      const t = p.twice;
+      const words = (x) => typeof x === 'string' && x.length > 0;
+      if (!words(t.text) || !(Array.isArray(t.notes) && t.notes.length && t.notes.every(words)) || !/^\d{4}-\d\d-\d\d$/.test(t.read ?? '') || doubled.some((e) => e.y !== t.y))
+        errors.push(`${where}: twice must have its text, its notes, the day it was read and the year of the entries of freight/caveats.json`);
+      const sides = doubled.map((e) => `${e.o != null ? 'exports' : 'imports'} ${e.group}`).sort();
+      const rows = Array.isArray(t.rows) ? t.rows : [];
+      if (JSON.stringify(rows.map((r) => `${r?.side} ${r?.g}`).sort()) !== JSON.stringify(sides)) errors.push(`${where}: the rows of twice are not the cargoes of freight/caveats.json (${sides.join(', ')})`);
+      for (const r of rows) if (!words(r?.label) || !words(r?.k) || !(r.declared > r.once && r.once > 0 && r.theirs > 0 && r.own > 0)) errors.push(`${where}: twice, ${r?.g}: a row has its name, its page and four tonnages, what is counted once below the total`);
+    }
     const secs = ['exports', 'imports', 'production', 'consumption', 'reserves', 'stocks', 'capacity'];
     const top10 = new Set();
     for (const sec of secs) {

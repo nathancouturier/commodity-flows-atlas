@@ -231,14 +231,15 @@ rejects('a lane port missing from the ports table', (d) => (d.lane.lanes[0].load
 rejects('a lane port without "s"', (d) => delete d.lane.ports.AAAAA.s, 'has no "s"');
 rejects('a transit port without a source', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS' }), 'transit port has no source');
 rejects('a caveat that does not exist', (d) => (d.lane.lanes[0].caveat = 'nope'), 'caveat "nope"');
-// ---- a caveat about the cargo of one country, counted twice: its partners in `pairs`, its two figures and what both sides declare in `sum`
-const SUM = { v: 1.2, once: 0.6, rank: [1, 2], declared: 1.2, own: 1.2, theirs: 0.6, n: 1 };
-const twice = (more = {}, bits = 6) => (d) => {
-  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, sum: SUM, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more };
+// ---- a caveat about the cargo of one country, counted twice: its partners in `pairs`, its two figures and what both sides declare in `sum`. The tonnages are those of the
+// rows: 1.2 Mt from Australia and 0.8 from Mongolia for China. The bits: a lane, a caveat (2) and a figure to check (8)
+const SUM = { v: 2, once: 1.4, rank: [1, 2], declared: 2, own: 1.2, theirs: 0.6, n: 1 };
+const twice = (more = {}, bits = 14) => (d) => {
+  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', short: 'x', partners: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, sum: SUM, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more };
   d.pairs.rows[0][10] = bits;
 };
 /** The same for the cargo that Australia exports: its buyer is named in `pairs`. */
-const sold = (more = {}, bits = 6) => twice({ o: 'AUS', d: null, pairs: { CHN: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more }, bits);
+const sold = (more = {}, bits = 14) => twice({ o: 'AUS', d: null, sum: { ...SUM, v: 1.2, once: 0.6, declared: 1.2 }, pairs: { CHN: { n: 'y', v: 1.2, once: 0.6, said: 'counted twice' } }, ...more }, bits);
 test('a caveat about an importer and its sellers passes', () => assert.deepEqual(run(twice()).errors, []));
 test('a caveat about an exporter and its buyers passes', () => assert.deepEqual(run(sold()).errors, []));
 test('a partner whose figure is its own declaration has its sentence and no figure', () => {
@@ -251,7 +252,18 @@ rejects('a caveat with no origin and no pairs', twice({ pairs: undefined }), 'ha
 rejects('a caveat with no origin and no year', twice({ y: undefined }), 'has pairs, or no origin');
 rejects('a caveat with pairs on an exporter and an importer', twice({ o: 'AUS' }), 'not both');
 rejects('a caveat with pairs and no sum', twice({ sum: undefined }), 'its sum has no v');
-rejects('a cargo counted once that is above the one counted twice', twice({ sum: { ...SUM, once: 1.3 } }), 'is not below that of the customs file');
+rejects('a cargo counted once that is above the one counted twice', twice({ sum: { ...SUM, once: 2.1 } }), 'is not below that of the customs file');
+rejects('a cargo counted twice without its short sentence', twice({ short: undefined }), 'has no sentence "short"');
+rejects('a cargo counted twice without the text of the table on the other side', twice({ partners: '' }), 'has no sentence "partners"');
+rejects('a cargo counted twice in another year than that of the pairs', twice({ y: 2023 }), 'is about 2023, and pairs/coal.json holds 2024');
+rejects('a cargo counted twice whose tonnage is not that of its rows', twice({ sum: { ...SUM, v: 20 } }), 'its tonnage, 20 Mt, is not that of its rows');
+rejects('a pair whose tonnage is not that of its row', twice({ pairs: { AUS: { n: 'y', v: 12, once: 0.6, said: 'counted twice' } } }), 'the 12 Mt of AUS are not the 1.2 Mt of its row');
+rejects('a partner that has no row', twice({ pairs: { KWX: { n: 'y' } } }), 'KWX has no row in pairs/coal.json');
+test('a lane tagged with the caveat of its own cargo passes', () => {
+  assert.deepEqual(run((d) => (twice()(d), (d.lane.lanes[0].caveat = 'double-coal-chn'))).errors, []);
+  assert.deepEqual(run((d) => (sold()(d), (d.lane.lanes[0].caveat = 'double-coal-chn'))).errors, []);
+});
+rejects('a lane tagged with the caveat of another cargo', (d) => (twice({ pairs: { MNG: { n: 'y' } } })(d), (d.pairs.rows[1][10] = 2), (d.lane.lanes[0].caveat = 'double-coal-chn')), 'is about the cargo of other countries');
 rejects('a cargo counted twice without the ranks', twice({ sum: { ...SUM, rank: undefined } }), 'its rank is not that of the customs file');
 rejects('a rank that is better with the single count', twice({ sum: { ...SUM, rank: [2, 1] } }), 'its rank is not that of the customs file');
 test('a rank that the single count leaves as it is passes', () => assert.deepEqual(run(twice({ sum: { ...SUM, rank: [1, 1] } })).errors, []));
@@ -267,8 +279,22 @@ rejects('a figure counted once that is above the one counted twice', twice({ pai
 rejects('a seller whose tonnage does not say what it is', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } } }), 'must have v, once, the smaller, and said');
 rejects('a seller whose tonnage is said in other words', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said: 'doubled' } } }), 'and said (counted twice, counted more than once, too high)');
 rejects('a seller whose value has no single count', twice({ pairs: { AUS: { n: 'y', v: 1.2, once: 0.6, said, usd: 0.4, usdSaid: said } } }), 'must have usd, usdOnce, the smaller, and usdSaid');
-rejects('a seller whose row has no caveat bit', twice({}, 4), 'the row AUS-CHN has no caveat bit');
-rejects('a buyer whose row has no caveat bit', sold({}, 4), 'the row AUS-CHN has no caveat bit');
+rejects('a seller whose row has no caveat bit', twice({}, 12), 'the row AUS-CHN has no caveat bit');
+rejects('a buyer whose row has no caveat bit', sold({}, 12), 'the row AUS-CHN has no caveat bit');
+rejects('a seller whose tonnage is too high and whose row has no check bit', twice({}, 6), 'the row AUS-CHN has no check bit');
+test('a partner whose value alone is too high needs no check bit: the row holds tonnes', () => assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y', usd: 0.4, usdOnce: 0.2, usdSaid: 'counted twice' } } }, 6)).errors, []));
+// ---- the share of a passage with such a cargo counted once: beside the note that says so, and there alone
+const HOLDS = 'at least 1 Mt of 2 Mt of seaborne coal. China\'s coal imports of 2024 are probably counted twice in the seaborne total (CEPII BACI); counted once, the share would be about 0.7%';
+const shareOnce = (once, n = HOLDS) => (d) => {
+  d.chokepoints[0].estimates = [{ k: 'coal', p: 'coal', f: { v: 1, u: '%', y: 2024, s: 'atlas', n }, mt: [1, 1], ...(once ? { once } : {}) }];
+};
+test('a share with a cargo counted once passes, with the countries whose cargo crosses the passage or with none', () => {
+  assert.deepEqual(run(shareOnce({ v: 0.7, of: ['CHN'] })).errors, []);
+  assert.deepEqual(run(shareOnce({ v: 0.7 })).errors, []);
+});
+rejects('a share whose note says that a cargo is counted twice, without the share counted once', shareOnce(null), 'once is a share in %');
+rejects('a share with a cargo counted once whose note does not say so', shareOnce({ v: 0.7 }, 'at least 1 Mt of 2 Mt of seaborne coal'), 'once is a share in %');
+for (const once of [{ v: 107 }, { v: -1 }, { v: 0.7, of: [] }, { v: 0.7, of: ['China'] }, { of: ['CHN'] }]) rejects(`a share counted once that is ${JSON.stringify(once)}`, shareOnce(once), 'once is a share in %');
 // ---- a voyage in two ships, with a pipeline between them: a sentence with the pages it rests on
 const twoShips = (page, way = {}) => (d) => {
   d.sources = [{ id: 'atlas' }, { id: 'baci' }, { id: 'wikipedia' }, { id: 'trade-press' }];

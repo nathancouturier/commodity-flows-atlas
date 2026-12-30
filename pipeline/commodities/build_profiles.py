@@ -466,7 +466,8 @@ def without_twice(caveat, caveats):
 
 def counted_once(p, iso, caveats, places):
     """Put on the lines of a country what is counted once for each of its cargoes that the customs file probably holds twice: `v`, the tonnage, on a line whose tonnage is
-    that file's, and `usd`, bn USD, on a line whose value is (sugar: the tonnage is USDA's, the value is not); `part` where the file does not hold the whole cargo twice.
+    that file's, and `usd`, bn USD, on a line whose value is (sugar: the tonnage is USDA's, the value is not) and is too high by more than caveats.OWN, as the note of the page
+    has it; `part` where the file does not hold the whole cargo twice.
     places: {group: (commodity, key of the exports table, key of the imports table)}."""
     for e in caveats.values():
         if e["kind"] != "counted-twice" or iso not in (e["o"], e["d"]):
@@ -477,14 +478,15 @@ def counted_once(p, iso, caveats, places):
             if line["k"] != k or line["t"] != table:
                 continue
             once = {**({"v": e["sum"]["once"]} if line["s"] == "baci" and line["y"] == e["y"] else {}),
-                    **({"usd": e["sum"]["usdOnce"]} if line.get("usdY") == e["y"] and "usdOnce" in e["sum"] else {})}
+                    **({"usd": e["sum"]["usdOnce"]} if line.get("usdY") == e["y"] and e["sum"].get("usd", 0) > (1 + CV.OWN) * e["sum"].get("usdOnce", 0) else {})}
             if once:
                 line["once"] = {**once, **({"part": True} if e["sum"].get("part") else {})}
 
 
 def pair_notes(p, iso, caveats, places):
     """Take the sentence on the pair of a partner of such a cargo out of the note of its line (build_commodities.counted_twice_notes puts it there, on the row of the table) and
-    keep it as `pair`: it is about the latest year alone, and the page leaves it out of a line that it shows in another year."""
+    keep it as `pair`: it is about the latest year alone, and the page leaves it out of a line that it shows in another year. What followed it there as a clause (add_sentence)
+    is a sentence again, with its capital. A line whose tonnage comes from another source (sugar: USDA) has no such note: `pair` is there the sentence on its value (caveats.value_text), which is the customs file's."""
     for e in caveats.values():
         said = CV.row_text(e, iso) if e["kind"] == "counted-twice" and iso in e["pairs"] else None
         if not said:
@@ -492,9 +494,12 @@ def pair_notes(p, iso, caveats, places):
         k, exports, imports = places[e["group"]]
         side, table = ("imports", imports) if e["o"] else ("exports", exports)
         for line in p[side]:
+            if line["k"] == k and line["t"] == table and line["s"] != "baci" and line.get("usdY") == e["y"] and (value := CV.value_text(e, iso)):
+                line["pair"] = value
             note = line.get("n", "")
             # alone, before the other notes of the row or after them
-            rest = "" if note == said else note[len(said) + 2:] if note.startswith(said + "; ") else note.replace("; " + CV.clause(said), "", 1)
+            after = note[len(said) + 2:] if note.startswith(said + "; ") else ""
+            rest = after[:1].upper() + after[1:] if after or note == said else note.replace("; " + CV.clause(said), "", 1)
             if line["k"] == k and line["t"] == table and rest != note:
                 line["pair"] = said
                 del line["n"]
@@ -1066,7 +1071,9 @@ def main():
     places = {g: (k, ek, ik) for k, ek, ik, g, _ in products() if g}
     for iso in sorted({cv["o"] or cv["d"] for cv in caveats.values() if cv["kind"] == "counted-twice"}):
         p = prof(iso)
-        p["twice"] = CV.country_note(caveats, iso)
+        # the cargoes whose line has the tonnage of another source
+        elsewhere = {g for g, (k, *tables) in places.items() for side, t in zip(("exports", "imports"), tables) for x in p[side] if (x["k"], x["t"]) == (k, t) and x["s"] != "baci"}
+        p["twice"] = CV.country_note(caveats, iso, elsewhere)
         for r in p["twice"]["rows"]:
             r["k"] = places[r["g"]][0]  # the page of the cargo
         counted_once(p, iso, caveats, places)

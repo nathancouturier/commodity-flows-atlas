@@ -866,10 +866,10 @@ def known_findings(findings, ran):
     return K.merge([r for r in K.load() if r.get("check") == "K15"], findings, ran)
 
 
-def flow_notes(r, kind, pc, f2, pipelines=(), twice=None):
+def flow_notes(r, kind, pc, f2, pipelines=(), twice=None, before=None):
     """Notes of the latest-year flow of a pair (lane `flow.n`, and the pairs file's `notes` for a pair without a lane):
     the Atlas estimate, the all-modes note of a mixed pair, the sentence on a pair counted twice (``twice``, caveats.twice_marks), the K8 and
-    K2 findings. r: the cleaned row or None."""
+    K2 findings. r: the cleaned row or None; ``before``: what the figure of the year before probably is, for a pair that was too high in it."""
     out = []
     if r is not None and (r.imputed or r.flag == "added"):
         out.append(r.enote)
@@ -883,6 +883,8 @@ def flow_notes(r, kind, pc, f2, pipelines=(), twice=None):
         out.append(twice)
     if pc and pc["check"] == "K8":
         out.append(pc["text"])
+        if before and not twice:  # the change is counted from a figure that is probably too high: a fall may be the end of a second count
+            out.append(f"The figure of {int(pc['year']) - 1} is probably {before}")
     if f2:
         out.append(f2["text"])
     return ". ".join(n[:1].upper() + n[1:].rstrip(".") for n in out) if out else None
@@ -1101,7 +1103,7 @@ def main():
             elif eu and r_latest is not None and r_latest.split == "sea":
                 flow["s"] = "atlas"  # the customs tonnage times the share by sea of Eurostat's port statistics: the note gives both
             fn = flow_notes(r_latest, kind, pair_check.get((group, o, d)), k2.get((group, o, d, latest)),
-                            pipelines_on(o, d, group) if kind == "mixed" else (), twice.get((group, o, d, latest), (None,))[0])
+                            pipelines_on(o, d, group) if kind == "mixed" else (), twice.get((group, o, d, latest), (None,))[0], twice.get((group, o, d, latest - 1), (None,) * 3)[2])
             if group in EST_GROUP:
                 flow["s"] = "atlas"
                 fn = EST_GROUP[group] + (". " + fn if fn else "")
@@ -1338,7 +1340,7 @@ def main():
             if f & (F_EST | F_CHECK | F_ADDED) and not f & F_LANE:
                 # the note the lane would carry, for the pairs that have none (Route finder)
                 fn = flow_notes(r, r.mode, pair_check.get((group, r.o, r.d)), k2.get((group, r.o, r.d, latest)),
-                                pipelines_on(r.o, r.d, group) if r.mode == "mixed" else (), twice.get((group, r.o, r.d, latest), (None,))[0])
+                                pipelines_on(r.o, r.d, group) if r.mode == "mixed" else (), twice.get((group, r.o, r.d, latest), (None,))[0], twice.get((group, r.o, r.d, latest - 1), (None,) * 3)[2])
                 if fn:
                     pnotes[f"{r.o}-{r.d}"] = fn
             m = M_CODE[r.mode]

@@ -385,16 +385,21 @@ function PassageFigure(props: { m: Alert['measures'][number]; full?: boolean; ch
   );
 }
 
-/** What the Atlas estimates say about one commodity and one passage: "At least 27%, up to 32% of seaborne crude oil crossed the Strait of Hormuz in 2024." */
-function ExposureLine(props: { k: string; m: Alert['measures'][number]; e: NonNullable<Chokepoint['estimates']>[number] }) {
+/**
+ * What the Atlas estimates say about one commodity and one passage: "At least 27%, up to 32% of seaborne crude oil crossed the Strait of Hormuz in 2024." Where customs data
+ * probably count a cargo of that trade twice (`once`), the same floor with that cargo counted once: "At least 26% ... in 2024 (at least 17% if a cargo that is probably counted twice
+ * is counted once)."
+ */
+export function ExposureLine(props: { k: string; m: Alert['measures'][number]; e: NonNullable<Chokepoint['estimates']>[number] }) {
   const { k, m, e } = props;
+  const once = e.once && fmtEst(e.once.v, true) !== fmtEst(e.f.v, true) ? fmtEst(e.once.v, true) : null;
   return (
     <div class="alert-expo" data-src={e.f.s} data-y={String(e.f.y)}>
       {exposureText(k, e)} crossed{' '}
       <button class="alert-pass-link" onClick={() => select({ kind: 'chokepoint', id: m.chokepoint })}>
         {inSentence(m.name)}
       </button>{' '}
-      in {e.f.y}. <EstMark />
+      in {e.f.y}{once && ` (at least ${once}% if a cargo that is probably counted twice is counted once)`}. <EstMark />
     </div>
   );
 }

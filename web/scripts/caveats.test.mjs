@@ -169,6 +169,17 @@ function rowText(e, c) {
   const own = (c) => `${names[c]}'${names[c].endsWith('s') ? '' : 's'}`; // without "the": `bare`
   return `${p.n.split(' (CEPII BACI). ')[0]}${too} (CEPII BACI). Counted once, ${p.said ? 'they are' : 'it is'} ${once} in ${own(e.o ?? e.d)} declaration to UN Comtrade${theirs ? `${/ and /.test(once) ? ',' : ''} and ${theirs} in ${own(c)}` : ''}`;
 }
+/** The sentence on the value of a pair alone (`value_text` in pipeline/trade/caveats.py), for the line of a partner whose tonnage is another source's (sugar: USDA); '' where the value is not too high. */
+function valueText(e, c) {
+  const p = e.pairs[c];
+  if (!p.usdSaid) return '';
+  const own = (x) => `${names[x]}'${names[x].endsWith('s') ? '' : 's'}`;
+  return `Its value holds ${fmt(p.usd)} bn USD ${e.o ? 'from' : 'to'} ${names[e.o ?? e.d]} in ${e.y}, probably ${p.usdSaid} (CEPII BACI); counted once, ${fmt(p.usdOnce)} bn USD in ${own(e.o ?? e.d)} declaration to UN Comtrade${p.usdTheirs ? ` and ${fmt(p.usdTheirs)} in ${own(c)}` : ''}`;
+}
+/** The cargoes whose tonnage on a country page is not the customs file's: their lines there are concerned by the value alone. */
+const VALUE_ALONE = ['sugar'];
+/** The sentence on a pair for the line of the partner's page. */
+const lineText = (e, c) => (VALUE_ALONE.includes(e.group) ? valueText(e, c) : rowText(e, c));
 /** The sentence that opens with these words in the notes of a row, where it may follow another note after a semicolon, or stand before one; '' where there is none. */
 function rowSaid(note, opening) {
   const at = (note ?? '').toLowerCase().indexOf(opening.toLowerCase());
@@ -197,7 +208,10 @@ for (const [id, e] of TWICE) {
     assert.ok(said, first);
     assert.deepEqual([...said].slice(1), [mt(e.sum.v), mt(e.sum.once), e.o ? mt(e.sum.declared) : undefined], 'the figures that the page prints');
     assert.doesNotMatch(first.split('; ')[0], HELD, 'what comes before the semicolon is whole without the sources that a file or a static page leaves out');
-    assert.ok(partners.startsWith(`On the ${e.sum.n} pairs that both sides declare, the ${who} declare ${mt(e.sum.theirs)} and ${names[iso]} ${mt(e.sum.own)}`), partners);
+    // the part of the partners' tonnage that UN Comtrade worked out from their values is said from a tenth on
+    assert.ok(e.sum.est === undefined || (e.sum.est >= 0.1 && e.sum.est < 1), `${e.sum.est}`);
+    const est = e.sum.est === undefined ? '' : ` (${Math.round(100 * e.sum.est)}% of it weights estimated by UN Comtrade)`;
+    assert.ok(partners.startsWith(`On the ${e.sum.n} pairs that both sides declare, the ${who} declare ${mt(e.sum.theirs)}${est} and ${names[iso]} ${mt(e.sum.own)}`), partners);
     assert.match(partners, /\(source: UN Comtrade, read on \d{1,2} [A-Z][a-z]+ \d{4}\)$/);
     // why it is said: on these pairs the partners declare well under what the country does
     assert.ok(e.sum.own > 1.6 * e.sum.theirs, `${e.sum.own} against ${e.sum.theirs}`);
@@ -251,7 +265,8 @@ for (const [id, e] of TWICE) {
         assert.equal(lane.caveat, id, lane.id);
         assert.equal(has(lane.flow.n, p.n), again, `${lane.id}: note`);
         assert.equal(lane.histFlags?.[e.y] === 'check', again, `${lane.id}: the mark on the bar of ${e.y}`);
-        if (again) assert.ok(lane.histNotes[e.y].startsWith(`Probably ${p.said}: ${mt(p.once)} counted once (`), `${lane.id}: ${lane.histNotes[e.y]}`);
+        // two clauses: a file keeps the first, which names no source of the second
+        if (again) assert.ok(lane.histNotes[e.y].startsWith(`Probably ${p.said}; counted once, ${mt(p.once)} (`), `${lane.id}: ${lane.histNotes[e.y]}`);
         if (fmt(lane.flow.v) !== printed) assert.equal(lane.flow.v, Number((doc.rows.find((r) => r[io] === o && r[ix] === d)[ik] / 1e3).toFixed(3)), `${lane.id}: the tile of the lane has another figure`);
       }
       // the tonnage and the value are judged apart. Twice: at least one and a half times the larger of the two single counts; too high: from 1.1 times
@@ -276,20 +291,22 @@ for (const [id, e] of TWICE) {
     const p = profile(iso);
     const row = p.twice.rows.find((r) => r.g === e.group && r.side === side);
     assert.deepEqual([row.declared, row.once, row.theirs, row.own, row.k], [e.sum.declared, e.sum.once, e.sum.theirs, e.sum.own, page.id]);
-    const at = p[side].filter((x) => x.k === page.id && x.once && (e.group === 'sugar' ? x.once.usd === e.sum.usdOnce : x.once.v === e.sum.once));
+    const alone = VALUE_ALONE.includes(e.group);
+    const at = p[side].filter((x) => x.k === page.id && x.once && (alone ? x.once.usd === e.sum.usdOnce : x.once.v === e.sum.once));
     assert.equal(at.length, 1, `${at.length} lines of ${side}`);
-    assert.deepEqual(at[0].once, { ...(e.group === 'sugar' ? {} : { v: e.sum.once }), usd: e.sum.usdOnce, ...(how ? { part: true } : {}) });
-    if (e.group === 'sugar') assert.equal(at[0].s, 'usda-psd', "the tonnage of the line is USDA's: only its value is of the customs file");
+    // a value that is within 5% of the single count is not said to be too high (superphosphates), as in the note at the top of the page
+    const dear = e.sum.usd > 1.05 * e.sum.usdOnce;
+    assert.deepEqual(at[0].once, { ...(alone ? {} : { v: e.sum.once }), ...(dear ? { usd: e.sum.usdOnce } : {}), ...(how ? { part: true } : {}) });
+    assert.equal(at[0].s, alone ? 'usda-psd' : 'baci', "the tonnage of the line is the customs file's, or only its value is");
     // the texts of the commodity pages are on no line of a country
     for (const c of [iso, ...Object.keys(e.pairs)])
       for (const x of [...(profile(c).exports ?? []), ...(profile(c).imports ?? [])]) for (const t of [x.n, x.warn]) assert.ok(!has(t, e.text) && !has(t, e.partners), `${c}: ${x.k}`);
-    if (e.group === 'sugar') return;
     // the sentence on the pair stands on the line of the partner in a field of its own: it is about one year, and the line can be shown in another
     let told = 0;
     for (const c of Object.keys(e.pairs)) {
       const lines = profile(c)[other] ?? [];
       for (const l of lines) assert.doesNotMatch(l.n ?? '', / (?:to|from) Morocco in \d{4} are probably/i, `${c}: ${l.k}`);
-      const at = lines.filter((l) => l.k === page.id && l.pair && bare(l.pair) === bare(rowText(e, c))).length;
+      const at = lines.filter((l) => l.k === page.id && l.pair && bare(l.pair) === bare(lineText(e, c)) && (l.s === 'baci') === !alone).length;
       assert.ok(at <= 1, `${c}: ${at} lines with one sentence`);
       told += at;
     }
@@ -298,7 +315,7 @@ for (const [id, e] of TWICE) {
 }
 
 test('the sentence on a pair stands on the page of that partner alone, on the side of the cargo', () => {
-  const known = new Set(TWICE.flatMap(([, e]) => Object.keys(e.pairs).map((c) => `${c} ${sidesOf(e).other} ${bare(rowText(e, c))}`)));
+  const known = new Set(TWICE.flatMap(([, e]) => Object.keys(e.pairs).map((c) => `${c} ${sidesOf(e).other} ${bare(lineText(e, c))}`)));
   let read = 0;
   for (const c of readdirSync(new URL('../../data/countries/profiles/', import.meta.url)).map((f) => f.slice(0, -5))) {
     const p = profile(c);
@@ -320,13 +337,16 @@ test('the page of a country has one note for all its cargoes counted twice: the 
     assert.deepEqual([t.y, t.read], [mine[0][1].y, mine[0][1].sum.read]);
     assert.doesNotMatch(t.text, HELD);
     assert.doesNotMatch(t.text, /\d Mt/, 'its lines and its table have the figures');
-    for (const r of t.rows) assert.equal(t.text.toLowerCase().split(new RegExp(`\\b${r.label.toLowerCase()}\\b`)).length, r.g === 'superphosphates' ? 3 : 2, `${r.label}: ${t.text}`);
+    // once in the list, and once more where only a part of what is said of the others holds: the value of superphosphates, the tonnage of sugar
+    for (const r of t.rows) assert.equal(t.text.toLowerCase().split(new RegExp(`\\b${r.label.toLowerCase()}\\b`)).length, ['superphosphates', ...VALUE_ALONE].includes(r.g) ? 3 : 2, `${r.label}: ${t.text}`);
+    assert.match(t.text, /Counted once, the shares of their customers and suppliers would differ too\./);
+    assert.match(t.text, /For sugar the value alone is concerned: its tonnage, share and rank here come from another source\.$/);
     // each of its sentences stands once on the page: none of them is on a line, and no two are alike
     const all = [t.text, ...t.notes].flatMap(sentences);
     assert.equal(new Set(all).size, all.length);
     for (const x of [...profile(iso).exports, ...profile(iso).imports]) for (const s of all) assert.ok(!has(x.n, s) && !has(x.warn, s), `${x.k}: ${s}`);
     // the notes give what the two Moroccan publications count, each named
-    assert.match(t.notes.join(' '), /The Office des Changes, Morocco's exchange office, counts them once: /);
+    assert.match(t.notes.join(' '), /The Office des Changes, Morocco's exchange office, counts them once in 2024: /);
     assert.match(t.notes.join(' '), /OCP S\.A\., the phosphate company, in 2024: sold /);
     // the line above the two lists of all goods, whose totals hold other goods in the same way: it is of the year of those totals, and its first sentence names no such source
     assert.equal(profile(iso).basket.y, t.y);

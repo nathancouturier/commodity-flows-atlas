@@ -46,7 +46,7 @@ function methodOf(data: Ranked): string {
 /**
  * Sources that a page quotes in a sentence beside its own figures and of which no file is offered: registry entries `comtrade-mirror`, `office-des-changes` and
  * `ocp-reference-document` (what is known of a cargo counted twice), and the estimates that EIA bases on Vortexa tanker tracking data (Iran's crude oil exports, registry entry
- * `eia-cab`). A file leaves out the sentences that name one of them. The first sentence of a text on a cargo counted twice says what is wrong with the figure and names none
+ * `eia-cab`). A file leaves out the sentences that name one of them. The first clause of a text on a cargo counted twice says what is wrong with the figure and names none
  * (pipeline/trade/caveats.py).
  */
 const RESERVED = /Vortexa|tanker tracking/i;

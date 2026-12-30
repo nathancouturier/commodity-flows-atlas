@@ -3153,7 +3153,10 @@ def _note_group(baci, g, label):
     top = sorted(ex.items(), key=lambda kv: -kv[1])[:3]
     world = sum(ex.values())
     unit_n = "Mt"
-    names = ", ".join(f"{cname(baci.iso(c))} {v:.2f} Mt" for c, v in top)
+    # a cargo that the customs file probably holds twice (caveat kind "counted-twice") is in the figure of its country and in the world's
+    again = {e["o"]: " in part" if e["sum"].get("part") else "" for e in baci.caveats.values() if e["kind"] == "counted-twice" and e["group"] == g and e["o"]}
+    names = ", ".join(f"{cname(baci.iso(c))} {v:.2f} Mt" + (f" (probably counted twice{again[baci.iso(c)]}, here and in the world figure)" if baci.iso(c) in again else "")
+                      for c, v in top)
     grp = baci.group(g)
     added = grp[grp["flag"] == "added"]  # flows the atlas takes from the importer's declaration (rule 11 of clean.py)
     src = "CEPII BACI" + "".join(f", with {cname(baci.iso(r.o))} to {cname(baci.iso(r.d))} from UN Comtrade" for r in added.itertuples())
@@ -3383,8 +3386,10 @@ COMTRADE_USE = "China's declared imports of tin ores and concentrates by origin 
 MIRROR_LICENCE = ("Not settled in writing. The atlas relies on UN Comtrade's page on the re-dissemination of data (https://uncomtrade.org/docs/re-dissemination-of-data/, read on 1 December 2026): "
                   "permission is not required for the \"Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform\"; attribution: "
                   "\"Source: UN Comtrade.\" UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication by themselves; the full statement, "
-                  "with the words of each page, is in the entry comtrade-monthly. The pages print a few figures of eight cargoes of one country and its total of all goods, in sentences and in one small table. The repository keeps the atlas's sums, one row "
-                  "for each cargo that the check compares, in a small cache; the records as received stay in a folder that git ignores. No file and no download of these figures is offered (terms to be confirmed)")
+                  "with the words of each page, is in the entry comtrade-monthly. The pages print, in sentences, what the two sides declare for about 150 pairs of eight cargoes of one country, with "
+                  "the totals of these cargoes and of all its goods, and one small table. The repository keeps the atlas's sums in two small caches: one row for each cargo that the check compares, "
+                  "the partners of the eight cargoes and the total of all goods; the records as received stay in a folder that git ignores. No file and no download of these figures is offered "
+                  "(terms to be confirmed)")
 MIRROR_ACCESS = ("UN Comtrade API (data/v1/get/C/A/HS) with the key of a free account, which is kept outside the repository; no script, file or command holds the key; one request at a time, at least ten "
                  "seconds apart, at most forty in a sitting, by hand (pipeline/trade/fetch_comtrade_mirror.py)")
 MIRROR_USE = ("What importers and exporters each declare for a year, and by customs procedure: check K15 of the atlas (a cargo that a country "
@@ -4631,18 +4636,28 @@ def counted_twice_notes(docs, baci):
     page says it where it draws on them. The short sentence on each pair whose tonnage or value is too high goes to the row of the partner, which its own page prints, and the
     short sentence on the cargo to the figure of world exports. The tables are those of the page whose main group it is (sulphur) or the extra tables of a page that holds the
     group beside its own (ammonia, DAP). No figure changes. A table of another year or from another source (sugar: USDA) keeps its figures and gets nothing: the reading at UN
-    Comtrade is about one year of the customs file (docs/UPDATING.md)."""
+    Comtrade is about one year of the customs file (docs/UPDATING.md). The series by year of these tables has each year read that holds such a cargo (`_twice`, history.py): its
+    finding stays in trade_checks.json when a later year is loaded."""
+    def tables_of(group):
+        """[(page, whether they are its main tables, {"exports": table, "imports": table})] of a group: the customs tables alone."""
+        places = [(cid, "{}", True) for cid, (g, _, _) in TRADE.items() if g == group]
+        places += [(cid, stem + "-{}", False) for cid, xs in EXTRA_GROUPS.items() for g, stem, *_ in xs if g == group]
+        places += [(cid, HAND_STEMS[g] + "-{}", False) for cid, xs in HAND_GROUPS.items() for g, _ in xs if g == group]
+        for cid, key, main in places:
+            d = docs.get(cid) or {}
+            of = d.get if main else {x["key"]: x["table"] for x in d.get("extra") or []}.get
+            yield d, main, {sec: t for sec in ("exports", "imports") if (t := of(key.format(sec))) and t["s"] == "baci"}
+
+    for _, _, g, y in CV.counted_twice(baci.df, K.load()):
+        for _, _, tables in tables_of(g):
+            for t in tables.values():
+                t.setdefault("_twice", set()).add(y)
     for e in baci.caveats.values():
         if e["kind"] != "counted-twice":
             continue
         side = "exports" if e["o"] else "imports"
-        places = [(cid, "{}", True) for cid, (g, _, _) in TRADE.items() if g == e["group"]]
-        places += [(cid, stem + "-{}", False) for cid, xs in EXTRA_GROUPS.items() for g, stem, *_ in xs if g == e["group"]]
-        places += [(cid, HAND_STEMS[g] + "-{}", False) for cid, xs in HAND_GROUPS.items() for g, _ in xs if g == e["group"]]
-        for cid, key, main in places:
-            d = docs.get(cid) or {}
-            of = d.get if main else {x["key"]: x["table"] for x in d.get("extra") or []}.get
-            tables = {sec: t for sec in ("exports", "imports") if (t := of(key.format(sec))) and t["y"] == e["y"] and t["s"] == "baci"}
+        for d, main, tables in tables_of(e["group"]):
+            tables = {sec: t for sec, t in tables.items() if t["y"] == e["y"]}
             for sec, t in tables.items():
                 add_caveat(t, e["text"] if sec == side else e["partners"])
                 t["caveatYears"], t["twice"] = [e["y"]], e["y"]
@@ -4727,11 +4742,14 @@ def transit_port_notes(docs, baci):
         own_text = (f"{cname(land)}'s own recorded imports of this product are {own:.2f} Mt in {BACI_YEAR}" if own >= 0.005 else
                     f"no import of this product by {cname(land)} is recorded in {BACI_YEAR}" + (f", against {prev:.2f} Mt in {BACI_YEAR - 1}" if prev >= 0.005 else ""))
         what = next((w for gg, _, _, w in EXTRA_GROUPS.get(cid, []) if gg == g), g)
-        text = (f"Customs data record {row['v']:.2f} Mt of {what} imported by {cname(iso)} in {BACI_YEAR} (rank {i + 1}, {row['v'] / t['world']:.1%} of the world imports), "
+        # the seller whose cargo the customs file probably holds twice
+        again = next((cname(e["o"]) for e in baci.caveats.values() if e["kind"] == "counted-twice" and e["group"] == g and e["o"] and "v" in e["pairs"].get(iso, {})), None)
+        twice = f"; its cargo from {again} is probably counted twice" if again else ""
+        text = (f"Customs data record {row['v']:.2f} Mt of {what} imported by {cname(iso)} in {BACI_YEAR} (rank {i + 1}, {row['v'] / t['world']:.1%} of the world imports{twice}), "
                 f"against {v0:.2f} Mt in {y0}. {cname(iso)} is the port that the atlas's transit tables give {cname(land)}, which has no coast ({tr[3]}: {'Wikipedia' if tr[1] == 'wikipedia' else tr[1]}, {tr[2]}), "
                 f"and {own_text}: some of these tonnes may be cargo for {cname(land)} declared at the port, "
                 "a possible reading, not established here")
-        row["n"] = joinn(row.get("n"), text)
+        row["n"] = add_sentence(row.get("n"), text)
         d.setdefault("notes", [])
         if text not in d["notes"]:
             d["notes"].append(text + ".")

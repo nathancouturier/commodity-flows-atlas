@@ -52,8 +52,8 @@ releases: the About window's "What changed" lists them. What is open is in
   crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 77.8 million tonnes of dry bulk the Panama Canal, where it said 84.1.
 - Lanes with several ports (since 30 December 2026): the page and the Route finder name the passages of the voyage that the map draws, then those of the voyages to the other ports.
 - Country pages (since 30 December 2026): the passages of a cargo have their "up to", counted as on the page of the passage. Where that page caps its own at IMF PortWatch's count of all ships,
-  the country page gives none and says why. A passage that part of a cargo may cross is named even so: the crude oil of the United Arab Emirates can load on either side of the Strait of Hormuz, and
-  its line now names the strait.
+  the country page gives none and says why. A passage that part of such a cargo may cross is named even so, with no share: the crude oil of the United Arab Emirates can load on either side of the
+  Strait of Hormuz, and its line now names the strait.
 - Country pages, key figures (since 30 December 2026): they scroll with the text, as on the other pages. On a phone, with the panel at half height, the text of the United States has three
   times the height it had. The page no longer jumps while it loads, and the next country opens on its key figures, not where the text of the last one was left.
 - Guatemala (since 30 December 2026): its port statistics now choose the ports of most of its lanes. The corn, wheat, rice, soybean meal and oil, steel and fertilisers that it buys land at Puerto Quetzal, on the
@@ -78,9 +78,9 @@ releases: the About window's "What changed" lists them. What is open is in
 - Morocco's trade in fertilisers and sugar (since 30 December 2026): the pages now say that the tonnage of 2024 is probably counted twice, whole or in part, for two cargoes that Morocco imports and
   six that it exports. Its partners declare about half of what it does, or less. Counted once, in million tonnes, its declaration to UN Comtrade gives 8.29 of sulphur where the atlas has 12.8, 1.85 of
   ammonia (3.56), 3.94 of DAP (6.25), 3.76 of MAP (4.89), 2.6 of superphosphates (3.54), 2.21 of phosphoric acid (3.11), 1.12 of two-nutrient fertilisers (2.02) and 0.66 of sugar (1.13). The value of
-  most of them is too high as well. The whole warning, with the figures of the partners and of two Moroccan publications, stands on the pages of these cargoes, of Morocco and of its lanes; the pages
-  of its partners, of the passages and of the routes and the Route finder have a short one, and the CSV files of the lanes and of the passages a column `note`. The customs figures themselves are not
-  changed.
+  most of them is too high as well. The whole warning, with the figures of the partners and of two Moroccan publications, stands on the pages of these cargoes (sugar apart, whose tables are
+  USDA's), of Morocco and of its lanes; the pages of sugar, of its partners, of the passages and of the routes and the Route finder have a short one, the passages and the routes with their share
+  counted once, and the CSV files of the lanes and of the passages a column `note`. The customs figures themselves are not changed.
 - Routes C10_14 and C14 (since 30 December 2026): their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
   reports a new one, 24 December 2027.
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,

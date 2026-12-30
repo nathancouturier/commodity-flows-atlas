@@ -14,7 +14,7 @@ File (no pretty-printing; values rounded as the tables are):
   {"id", "t": {<table key>: {"u", "s", "years", "labels"?, "world", "worldEst"?, "pub"?, "other"?, "yl"?, "n"?,
                              "c": {iso: [value or null per year]}, "est"?: {iso: [year index]}, "srcEst"?: {iso: [year index]}, "conv"?: {iso: [year index]},
                              "out"?: {iso: [year index]}, "worldOut"?: [year index], "cl"?: {iso: [label or null per year]},
-                             "brk"?: {iso: [year index]}}}}
+                             "brk"?: {iso: [year index]}, "twice"?: [year index]}}}
   - `est`: the row is mostly an Atlas estimate that year (tonnage computed from the declared value), as `est` of a table row;
   - `srcEst`: the value is the source's own estimate (USGS "Estimated."); `otherEst`: the same for the "Other countries" line;
   - `conv`: the value is the atlas's conversion of the source's figure that year (a row's `conv`: the United States in the EIA LPG table),
@@ -27,6 +27,7 @@ File (no pretty-printing; values rounded as the tables are):
     drawn that year; `worldOut`: the years whose world total holds such a value;
   - `cl`: the name of a row in the years where the source's entity is not the one of the latest year (USDA PSD's European
     Union row); `brk`: the years at which the series of a row breaks (its entity changes): no change is computed across them;
+  - `twice`: the years in which the table probably holds one cargo of a country twice (check K15), as `twice` of the table for the latest year;
   - `n`: notes on the series as a whole (a first year set by a rule, a change of membership or coverage, a country that
     split), in plain words, with the years read from the files.
 A table key is a section of the commodity file (production, exports...) or the `key` of one of its `extra` tables.
@@ -310,6 +311,8 @@ def write_all(docs, out_dir, name=None):
             bad = check(t, h)
             if bad:
                 mism.append(f"{cid}/{key}: {', '.join(bad[:6])}")
+            if twice := [i for i, y in enumerate(h["years"]) if y in t.get("_twice", ())]:
+                h["twice"] = twice
             tabs[key] = h
         path = os.path.join(out_dir, f"{cid}.json")
         if not tabs:

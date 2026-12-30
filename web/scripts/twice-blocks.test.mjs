@@ -31,9 +31,10 @@ await build({
     contents: `
       export { EntryList, PartnerTable } from './components/views/CountryView.tsx';
       export { BasketBlock, GapNotes, TwiceNote } from './components/views/CountryBlocks.tsx';
-      export { LargestChanges } from './components/views/CommodityView.tsx';
+      export { LargestChanges, seaborneAt } from './components/views/CommodityView.tsx';
       export { ConcentrationBlock } from './components/views/MetalFigures.tsx';
       export { flowsCsv } from './components/views/ChokepointView.tsx';
+      export { ExposureLine } from './components/ui.tsx';
       export { commodity, year } from './lib/store.ts';
       export { commodities, countries, sources } from './lib/data.ts';
       export { LANE_GROUPS, decodePairs } from './lib/freight.ts';`,
@@ -99,6 +100,8 @@ const own = [...new Set(TWICE.map((e) => e.o ?? e.d))];
 const partners = all.filter((c) => { const p = profile(c); return [...(p.exports ?? []), ...(p.imports ?? [])].some((x) => x.pair); });
 const SAYS = /probably counted|probably too high|counted once/i;
 const lists = (p) => ['exports', 'imports'].flatMap((k) => draw(m.EntryList, { rows: p[k] ?? [], p, showUsd: true, all: true }));
+/** What the lists say of it but for a note that names its own year, which is right whatever year the lines show: that on the transit port of Ethiopia ("in 2024 (rank 2, ...; its cargo from Morocco is probably counted twice)"). */
+const said = (p) => lists(p).filter((x) => SAYS.test(x.replace(new RegExp(` in ${LATEST} \\(rank \\d+, [^()]*\\)`, 'g'), '')));
 
 test('the premise: the atlas has such cargoes, their country and their partners', () => {
   assert.ok(years && Object.keys(years).length > 0, 'the years of the lines are read');
@@ -130,9 +133,37 @@ test('the line of a partner has the sentence on its pair in the latest year alon
       read++;
       assert.equal(now.filter((t) => t.includes(x.pair)).length, 1, `${c}: ${x.pair}`);
     }
-    assert.deepEqual(inYear(LATEST - 1, () => lists(p).filter((x) => SAYS.test(x))), [], `${c} in ${LATEST - 1}`);
+    assert.deepEqual(inYear(LATEST - 1, () => said(p)), [], `${c} in ${LATEST - 1}`);
   }
   assert.ok(!TWICE.length || read > 90, `${read} lines`);
+});
+
+test('a line whose tonnage is another source\'s says it of its value alone, and names the pair once', () => {
+  let read = 0;
+  for (const c of partners) {
+    const p = profile(c);
+    for (const x of [...(p.exports ?? []), ...(p.imports ?? [])].filter((l) => l.pair && l.s !== 'baci')) {
+      read++;
+      assert.match(x.pair, /^Its value holds [\d.]+ bn USD (?:from|to) .+ in \d{4}, probably (?:counted twice|counted more than once|too high) \(CEPII BACI\); counted once, [\d.]+ bn USD in .+ declaration to UN Comtrade/, c);
+      assert.doesNotMatch(x.pair, /\d Mt/, `${c}: a tonnage`);
+      const [now] = lists(p).filter((t) => t.includes(x.pair));
+      assert.equal(now.split(/from Morocco/).length, 2, now);
+    }
+  }
+  assert.ok(!TWICE.some((e) => e.group === 'sugar') || read >= 5, `${read} lines`);
+});
+
+test('the names of the cargoes in the table of the country open their page, and promise no text that the page does not have', () => {
+  const titles = (node) => {
+    if (node == null || typeof node !== 'object') return [];
+    if (Array.isArray(node)) return node.flatMap(titles);
+    if (typeof node.type === 'function') return titles(node.type({ ...node.props }));
+    return [...(node.type === 'button' && node.props.title ? [node.props.title] : []), ...titles(node.props?.children)];
+  };
+  for (const c of own) {
+    const p = profile(c);
+    assert.deepEqual(titles(m.TwiceNote({ p })), p.twice.rows.map((r) => `Open ${m.commodities.value.find((k) => k.id === r.k).name}`));
+  }
 });
 
 test('no sentence on such a cargo stands twice on a country page, whatever commodity is chosen: the note, the suppliers and customers, the lines, the notes under them, all goods', () => {
@@ -175,6 +206,7 @@ test('the totals of all goods of the country have one line above them, for the y
 
 test('the largest changes say that part of the rises is a second count on the page whose two tables hold one, for that year alone, and nothing on any other page', () => {
   const rises = /^Part of the rises of (\d{4}) is probably the same cargo counted twice: see the warnings under the tables above\.$/;
+  const falls = /^The tables of \d{4} probably hold a cargo counted twice: part of the falls of \d{4} may be the end of that second count\.$/;
   let pages = 0;
   for (const { id } of m.commodities.value) {
     const file = path.join(DATA, `commodities/history/${id}.json`);
@@ -187,10 +219,21 @@ test('the largest changes say that part of the rises is a second count on the pa
     const marked = ['exports', 'imports'].filter((k) => data[k]?.twice);
     const said = drawn.filter((x) => rises.test(x));
     assert.equal(said.length, marked.length ? 1 : 0, id);
-    assert.ok(!drawn.some((x) => /warning under the tables/.test(x)), `${id}: a warning of another kind says nothing of the changes`);
+    assert.ok(!drawn.some((x) => /warning under the tables/.test(x) || falls.test(x)), `${id}: a warning of another kind says nothing of the changes, nor of a fall`);
     if (!marked.length) continue;
     assert.equal(rises.exec(said[0])[1], String(LATEST));
-    assert.deepEqual(inYear(LATEST - 1, () => draw(m.LargestChanges, props)).filter((x) => rises.test(x)), [], 'another year');
+    assert.deepEqual(inYear(LATEST - 1, () => draw(m.LargestChanges, props)).filter((x) => rises.test(x) || falls.test(x)), [], 'another year');
+    // the year after: made here, with the same figures, on a file whose next year is counted once. The falls may be the end of the second count, and the rises say nothing
+    const next = structuredClone(props.hist);
+    for (const k of marked) {
+      const h = next.t[k];
+      h.years.push(h.years.at(-1) + 1);
+      h.world.push(h.world.at(-1) / 2);
+      for (const x of Object.values(h.c)) x.push(x.at(-1) == null ? null : x.at(-1) / 2);
+    }
+    const then = draw(m.LargestChanges, { hist: next, data });
+    assert.deepEqual(then.filter((x) => rises.test(x)), [], `${id}: the year after`);
+    assert.deepEqual(then.filter((x) => falls.test(x)), [`The tables of ${LATEST} probably hold a cargo counted twice: part of the falls of ${LATEST + 1} may be the end of that second count.`], `${id}: the year after`);
     // the premise, on the figures: the partners whose pair is too high are among the rises, and so is the country
     const e = TWICE.find((x) => m.LANE_GROUPS[id].includes(x.group));
     const names = [e.o ?? e.d, ...Object.entries(e.pairs).filter(([, x]) => x.said).map(([c]) => c)].map((c) => m.countries.value[c].name);
@@ -211,11 +254,50 @@ test('the concentration marks each table that holds a cargo twice, with one sent
     const stars = drawn.filter((x) => / \*/.test(x) && !x.startsWith('*'));
     assert.equal(stars.length, keys.length, `${id}: ${stars.join(' | ')}`);
     const note = drawn.filter((x) => x.startsWith('* '));
-    assert.deepEqual(note, keys.length ? [`* The table of ${LATEST} probably holds one cargo twice: counted once, the shares and the index would differ, and the first country could be another.`] : [], id);
+    assert.deepEqual(note, keys.length ? [`* The table of ${LATEST} probably holds one cargo twice: counted once, the shares and the index would differ.`] : [], id);
     marked += keys.length;
   }
   // the tables of the seven cargoes that are of the customs file (sugar: USDA)
   assert.equal(marked, TWICE.filter((e) => e.group !== 'sugar').length * 2);
+});
+
+test('the line of a banner gives the share of a passage with such a cargo counted once, where that changes the figure, and no other line does', () => {
+  const COUNTED = / \(at least ([\d.]+)% if a cargo that is probably counted twice is counted once\)\. /;
+  let told = 0;
+  for (const c of json('freight/chokepoints.json'))
+    for (const e of c.estimates ?? []) {
+      const line = draw(m.ExposureLine, { k: e.k, m: { chokepoint: c.id, name: c.name }, e }).join(' ');
+      assert.match(line, /^(?:At least|Up to) .+ of seaborne .+ crossed .+ in \d{4}/, `${c.id} ${e.p}`);
+      const said = COUNTED.exec(line);
+      const same = !e.once || Number(e.once.v.toPrecision(2)) === Number(e.f.v.toPrecision(2));
+      assert.equal(!!said, !same, `${c.id} ${e.p}: ${line}`);
+      if (!said) continue;
+      told++;
+      assert.ok(Math.abs(Number(said[1]) - e.once.v) <= 0.05 * e.once.v, `${c.id} ${e.p}: ${said[1]} for ${e.once.v}`);
+    }
+  assert.ok(!TWICE.length || told > 20, `${told} lines`);
+});
+
+test('the seaborne total of a past year does not hold the second count of the latest one, and that of the latest year does', () => {
+  const holds = /the total holds [^;]+, probably counted twice/i;
+  let read = 0;
+  for (const { id } of m.commodities.value) {
+    const f = json(`commodities/${id}.json`).summary?.seaborne;
+    const g = m.LANE_GROUPS[id]?.[0];
+    if (!f || !holds.test(f.n ?? '')) continue;
+    read++;
+    const file = json(`freight/lanes/${g}.json`);
+    assert.equal(m.seaborneAt(f, file, null), f, `${id}: no year chosen`);
+    assert.equal(m.seaborneAt(f, file, LATEST), f, `${id}: the latest year chosen`);
+    for (const y of file.years.filter((x) => x !== LATEST)) {
+      const past = m.seaborneAt(f, file, y);
+      assert.equal(String(past.y), String(y), `${id} in ${y}`);
+      assert.doesNotMatch(past.n ?? '', /counted twice|counted once|UN Comtrade/, `${id} in ${y}`);
+      // the rest of the note stands
+      assert.equal((past.n ?? '').split('; ')[0], f.n.split('; ')[0], `${id} in ${y}`);
+    }
+  }
+  assert.ok(!TWICE.length || read >= 2, `${read} pages`);
 });
 
 test('the CSV file of a passage has the first sentence on such a pair in a column of its own, and no figure of UN Comtrade', () => {

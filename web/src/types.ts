@@ -328,6 +328,8 @@ export interface HistTable {
   cl?: Record<Iso3, (string | null)[]>;
   /** years (indexes) at which the series of a row breaks (its entity changes): no line and no change across them */
   brk?: Record<Iso3, number[]>;
+  /** the years whose total, and the figures of a country and of its partners in it, probably hold one cargo twice (check K15; year indexes) */
+  twice?: number[];
   /** notes on the series as a whole (first year of a rule, change of membership or coverage, a country that split) */
   n?: string[];
   /** years (indexes) in which the row is mostly an Atlas estimate */
@@ -1190,8 +1192,12 @@ export interface Chokepoint {
   detour?: { nm: number; days: number; lanes: number; y: number | string; s: string; n?: string };
   /** published commodity flows through the chokepoint; k may be a commodity id or "petroleum-liquids" */
   shares?: { k: string; f: Fig }[];
-  /** Atlas estimates: share of the seaborne trade of a lane group whose route has to cross it (`f`, "at least") and may cross it (`hi`, "up to"); `mt` = [at least, up to] in Mt */
-  estimates?: { k: string; p?: string; f: Fig; hi?: Fig; mt?: [number, number] }[];
+  /**
+   * Atlas estimates: share of the seaborne trade of a lane group whose route has to cross it (`f`, "at least") and may cross it (`hi`, "up to"); `mt` = [at least, up to] in Mt.
+   * `once`: the "at least" share with each cargo of the trade that customs data probably count twice counted once (`v`, %), and the countries whose cargo among what crosses here
+   * is one (`of`; none where the seaborne total alone holds it)
+   */
+  estimates?: { k: string; p?: string; f: Fig; hi?: Fig; mt?: [number, number]; once?: { v: number; of?: Iso3[] } }[];
   /**
    * What the atlas's own tonnage of a ship type says against IMF PortWatch's volume of the same ships, once for the passage and not
    * in each estimate. Present for the types whose "at least" tonnage is above that volume or within 85% of it. `line` is the line the

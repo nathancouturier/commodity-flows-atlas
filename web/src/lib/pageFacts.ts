@@ -673,7 +673,7 @@ function caveatCountry(t: Ranked, countries: Catalog['countries']): string | und
 export const withoutPointer = (t: string): string =>
   t
     .replace(/\s*\((?:see the notes(?: of the page| of the lanes| on the commodity page)?|method in the About window)\)/gi, '')
-    .replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '')
+    .replace(/[,;]? see the notes (?:of the page|of the lanes|on the commodity page)(?=[).;,]|$)/gi, '')
     .replace(/, which each row's note gives(?=[ ).;,]|$)/g, '');
 
 /**
@@ -988,12 +988,12 @@ function shareName(k: string, g: string | undefined, cat: Catalog): string {
 }
 
 /**
- * What a corridor share is made from, read in its note: the note without the clause on the tonnage that a second count adds ("the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and
- * UN Comtrade; see the notes of the lanes)"). That excess is a calculation beside the share, which is of CEPII BACI's tonnes alone: its clause stays off the page, and the share does not.
+ * What a corridor share is made from, read in its note: the note without the clause on the share counted once ("counted once, the share would be about 17%: 5.9 Mt of 37.6 Mt (Atlas calculation
+ * from CEPII BACI and UN Comtrade)"). That is a calculation beside the share, which is of CEPII BACI's tonnes alone: its clause stays off the page, and the share does not.
  */
 const shareBasis = (note: string | undefined): string =>
   clausesOf(note ?? '')
-    .filter((c) => !/^the excess is about /.test(c.text))
+    .filter((c) => !/^counted once, the share would be /.test(c.text))
     .map((c) => c.text)
     .join('; ');
 

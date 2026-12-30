@@ -377,7 +377,7 @@ export function ConcentrationBlock({ d }: { d: CommodityData }) {
         );
       })}
       {marked.length > 0 && (
-        <div class="mf-note">* The table of {marked.join(' and ')} probably holds one cargo twice: counted once, the shares and the index would differ, and the first country could be another.</div>
+        <div class="mf-note">* The table of {marked.join(' and ')} probably holds one cargo twice: counted once, the shares and the index would differ.</div>
       )}
       <FoldNote
         class="mf-note"

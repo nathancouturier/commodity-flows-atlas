@@ -62,6 +62,13 @@ export function mainLanes(rows: CargoRow[], first: number, second: number): { su
   ].filter((x) => x.rows.length > 0);
 }
 
+/** What the sums by country hold where a cargo that crosses the passage is probably counted twice: `names`, the countries whose cargo it is. Null where there is none. */
+export function twiceSums(names: string[], year: number | string): string | null {
+  if (!names.length) return null;
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return `The sums of ${who} and of some of ${names.length > 1 ? 'their' : 'its'} partners hold cargo of ${year} that is probably counted twice: see the Atlas estimates below, by commodity.`;
+}
+
 // ---------------------------------------------------------------- the notes of the estimates, said once
 
 const AMOUNT = '[\\d.,]+ (?:Mt|kt)';

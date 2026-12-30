@@ -421,7 +421,7 @@ export function monthNotes(series: NoteSeries[], lead: number, span: number): (s
  */
 export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string, said?: string, as = ', as the note on the customs data says'): string {
   const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
-  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); ${said ? `that yearly figure is probably ${said}${as}` : 'the atlas does not establish why'}.`;
+  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); ${said ? `the CEPII BACI figure is probably ${said}${as}` : 'the atlas does not establish why'}.`;
 }
 
 /**

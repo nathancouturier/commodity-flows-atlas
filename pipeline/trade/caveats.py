@@ -548,6 +548,7 @@ OWN = 0.05     # it is the partner's own declaration when it is within this shar
 HELD = 0.2     # a cargo is on the pages while the customs file holds at least this share of its second count: a file with a corrected declaration holds none, or little
 NAMED = 4      # partners that a text names, the largest first
 NAMED_MT = 0.1  # the tonnage that an importer declares from a seller named with its two declarations
+EST_SAID = 0.1  # the share of what the partners declare from which a text says that UN Comtrade estimated the weights
 NAMED_EXCESS = 0.01  # the excess, in Mt, of a partner that the text on the other side names; and that, in bn USD, from which a value is said to be too high
 
 # side -> (the column of the country and that of its partners in the customs file, what the partners are, the side of their own table,
@@ -743,7 +744,7 @@ def _partners_table(c2):
     for p, x in c2["others"].items():
         s += f" {_cap(possessive(name(p)))} {does} {toward} {_and([name(q) for q in x['pairs']])} are probably too high here too"
         left = x["v"] - (high[p]["v"] - high[p]["once"] if p in high else 0.0)
-        if left >= CM.ABOVE * x["declared"]:
+        if x["declared"] and left >= CM.ABOVE * x["declared"]:
             s += f"; without the excess {toward} {c} its {other} would still be about {about(left)}, against {smt(x['declared'])} in its own declaration to UN Comtrade"
         s += "."
     return s
@@ -812,6 +813,16 @@ def row_text(e, p):
             + (f"{',' if len(once) > 1 else ''} and {_and(theirs)} in {possessive(name(p))}" if theirs else ""))
 
 
+def value_text(e, p):
+    """The sentence on the value of a pair alone, for a line of a partner's page whose tonnage comes from another source and whose value is the customs file's (sugar: USDA).
+    None where that value is not said to be too high."""
+    x, c, side = e["pairs"][p], name(e["o"] or e["d"]), "exports" if e["o"] else "imports"
+    if "usd" not in x:
+        return None
+    return (f"Its value holds {fig(x['usd'])} bn USD {SIDE[side][4]} {c} in {e['y']}, probably {x['usdSaid']} (CEPII BACI); counted once, {fig(x['usdOnce'])} bn USD in "
+            f"{possessive(c)} declaration to UN Comtrade" + (f" and {fig(x['usdTheirs'])} in {possessive(name(p))}" if x.get("usdTheirs") else ""))
+
+
 def pair_of(e, o, d):
     """What an entry on a cargo counted twice has of one pair, or None: its pairs are named by the partner."""
     return e.get("pairs", {}).get(d if e["o"] else o)
@@ -820,7 +831,7 @@ def pair_of(e, o, d):
 def twice_marks(df, findings):
     """{(group, origin, destination, year): (the sentence on the pair, the words of its year under a history chart, those of SAID)} of the pairs that are too high in the
     customs file."""
-    return {(g, *ends(side, c, p), y): (_pair_text(c2, p), f"Probably {SAID[x['kind']]}: {smt(x['once'])} counted once ({possessive(name(c))} declaration, UN Comtrade)", SAID[x["kind"]])
+    return {(g, *ends(side, c, p), y): (_pair_text(c2, p), f"Probably {SAID[x['kind']]}; counted once, {smt(x['once'])} ({possessive(name(c))} declaration, UN Comtrade)", SAID[x["kind"]])
             for (side, c, g, y), c2 in counted_twice(df, findings).items() for p, x in too_high(c2).items()}
 
 
@@ -832,7 +843,7 @@ def _national(side, c, g, y):
         office, company = f"the {oc['publisher']}, {oc['who']},", f"{ocp['publisher']}, {ocp['who']},"
         if side == "exports":
             a, b = oc["exports"].get(g), ocp["sales"].get(g)
-            return ([f"{office} gives {smt(a['v'] / 1e3)} (annual report {oc['report']})"] if a else []) + (
+            return ([f"{office} gives {smt(a['v'] / 1e3)} in {y} (annual report {oc['report']})"] if a else []) + (
                 [f"{company} sold {smt(b['v'] / 1e3)}{' of ' + b['product'] if b.get('product') else ''} in {y}, its sales in Morocco included (reference document for {ocp['report']})"]
                 if b else [])
         a, b = oc[g], ocp[g]
@@ -854,13 +865,14 @@ def _publications(c, y):
 def _pair(c2, p):
     """What an entry has of one partner: its own sentence (`n`); where the tonnage of the customs file is too high, Mt: that tonnage (`v`), what the country declares once
     (`once`) and what the partner declares (`theirs`, when it does), and what it probably is (`said`, of SAID); the same for its value where that is too high, bn USD (`usd`,
-    `usdOnce`, `usdTheirs`, `usdSaid`)."""
+    `usdOnce`, `usdTheirs`, `usdSaid`). The value that a partner declares under a wider code, or with a weight that UN Comtrade estimated, stays out: the sentence of the
+    pair says what it is, the figure alone would pass for the same cargo counted once."""
     x, s = c2["pairs"][p], c2["r"]["partners"][p]
     out = {"n": _pair_text(c2, p)}
     if x["kind"] != "own":
         out |= {"v": _kept(x["v"]), "once": _kept(x["once"]), **({"theirs": _kept(s["theirs"])} if s["theirs"] and not s.get("est") else {}), "said": SAID[x["kind"]]}
     if "dear" in x:
-        out |= {"usd": _kept(x["usd"]), "usdOnce": _kept(x["usdOnce"]), **({"usdTheirs": _kept(s["theirsUsd"])} if s["theirsUsd"] else {}), "usdSaid": SAID[x["dear"]]}
+        out |= {"usd": _kept(x["usd"]), "usdOnce": _kept(x["usdOnce"]), **({"usdTheirs": _kept(s["theirsUsd"])} if s["theirsUsd"] and not s.get("heading") and not s.get("est") else {}), "usdSaid": SAID[x["dear"]]}
     return out
 
 
@@ -870,7 +882,8 @@ def _counted_twice(side, c, g, national=None):
     hold the same tonnes; what ``national`` gives. Active only while the check fires for the latest year. The entry has, beside the text: `short` (one sentence for a total
     that holds the cargo), `partners` (the warning of the table on the other side), the year `y`, `sum` (Mt and bn USD of the customs file and counted once; the `rank` of the
     country in that file, and with the single count in its place, the figures of the others unchanged; at UN Comtrade the total `declared` and, on the `n` pairs that both
-    sides declare, what the country and its partners declare) and `pairs`, by partner (_pair). The figures of the flows are not changed."""
+    sides declare, what the country and its partners declare, `est` the share of the latter that UN Comtrade estimated, from EST_SAID on) and `pairs`, by partner (_pair).
+    The figures of the flows are not changed."""
     def entry(ctx):
         c2 = counted_twice(ctx.df, ctx.findings).get((side, c, g, ctx.y))
         if not c2:
@@ -889,9 +902,12 @@ def _counted_twice(side, c, g, national=None):
         whole = sum(x["procedures"].get(b, 0.0) for x in r["partners"].values())
         alike = "nearly the same tonnes" + (f" {to} the same {who}" if whole and same >= (1 - CM.SAME) * whole else "")
         whom = _for_whom(c2)
+        # the part of the partners' sum whose weight UN Comtrade worked out: said from a tenth on (EST_SAID)
+        est = sum(x["theirs"] for x in r["partners"].values() if x["theirs"] and x.get("est")) / r["reference"]
         said = [f"{counted([c2])}{whom}: {_printed(c2['v'])}{'' if whom else ' here'}{f', against {_printed(before)} in {y - 1}' if rose else ''} (CEPII BACI); counted once, "
                 f"{smt(c2['once'])} in its declaration to UN Comtrade" + (f", which holds {smt(r['declared'])}" if side == "exports" else "")]
-        pairs = f"On the {r['pairs']} pairs that both sides declare, the {who} declare {smt(r['reference'])} and {name(c)} {smt(r['own'])}"
+        guessed = f" ({est:.0%} of it weights estimated by UN Comtrade)" if est >= EST_SAID else ""
+        pairs = f"On the {r['pairs']} pairs that both sides declare, the {who} declare {smt(r['reference'])}{guessed} and {name(c)} {smt(r['own'])}"
         read = f"(source: UN Comtrade, read on {_day(r['read'])})"
         if side == "exports":
             # word for word the same for every cargo of the country: a page that has several says it once (web/src/lib/commodityNotes.ts)
@@ -909,17 +925,18 @@ def _counted_twice(side, c, g, national=None):
         s = ". ".join(said) + "."
         money = {"usd": round(c2["usd"], 3), "usdOnce": round(c2["usdOnce"], 3)} if c2["usd"] and c2["usdOnce"] else {}
         return {"text": s, "y": y, "short": _short(c2), "partners": _partners_table(c2),
-                "sum": {"v": round(c2["v"], 3), "once": round(c2["once"], 3), **({"part": True} if _in_part(c2) else {}), **money, "rank": rank, "declared": round(r["declared"], 3),
+                "sum": {"v": round(c2["v"], 3), "once": round(c2["once"], 3), **({"part": True} if _in_part(c2) else {}), **({"est": round(est, 3)} if est >= EST_SAID else {}), **money, "rank": rank, "declared": round(r["declared"], 3),
                         "own": round(r["own"], 3), "theirs": round(r["reference"], 3), "n": r["pairs"], "read": r["read"]},
                 "pairs": {p: _pair(c2, p) for p in c2["pairs"]}}
     return entry
 
 
-def country_note(active, c):
+def country_note(active, c, elsewhere=()):
     """The one warning of a country's page on its cargoes counted twice, or None: {"y", "read", "text": which cargoes, and that they are too high; "rows": what UN Comtrade
     holds, in Mt, [{"side", "g", "label", "declared", "once", "theirs", "own"}], exports first; "notes": why the total holds the tonnes twice, and what the national
     publications give; "goods": the line above the two lists of all goods, whose totals hold the second count too}. No figure of the customs file stands in the rows: a
-    table holds one source. The texts of the entries stand under the tables of the commodity pages: here eight cargoes would be eight notes."""
+    table holds one source. The texts of the entries stand under the tables of the commodity pages: here eight cargoes would be eight notes. ``elsewhere``: the groups whose
+    tonnage on the page comes from another source (sugar: USDA), where the value alone is concerned."""
     mine = [(side, e) for side in ("exports", "imports") for e in active.values() if e["kind"] == "counted-twice" and e[SIDE[side][0]] == c]
     if not mine:
         return None
@@ -938,10 +955,14 @@ def country_note(active, c):
         too = f"{', '.join(too)} and, {_and([K.label(e['group']) for e in fair])} apart, {its} value"
     else:
         too = _and(too + ([f"{its} value"] if dear else []))
-    text += f" So {'are' if len(mine) > 1 or lower or dear else 'is'} {too}."
+    text += f" So {'are' if len(mine) > 1 or lower or dear else 'is'} {too}. Counted once, the shares of {its} customers and suppliers would differ too."
+    apart = [K.label(e["group"]) for _, e in mine if e["group"] in elsewhere and "usd" in e["sum"]]
+    if apart:
+        text += f" For {_and(apart)} the value alone is concerned: {'their' if len(apart) > 1 else 'its'} tonnage, share and rank here come from another source."
     words = [f"{side}, {_and([PROCEDURE_WORDS[side][k] for k in sorted(PROCEDURE_WORDS[side])])} ({INWARD[side]})" for side, es in listed.items() if es]
     notes = [f"{_cap(possessive(name(c)))} total in UN Comtrade adds two customs procedures that hold nearly the same tonnes with the same partners: for {'; for '.join(words)}. "
-             "The last two columns hold only the pairs that both sides declare."]
+             "The last two columns hold only the pairs that both sides declare."
+             + "".join(f" {e['sum']['est']:.0%} of what the {SIDE[s][2]} declare of {K.label(e['group'])} are weights estimated by UN Comtrade." for s, e in mine if "est" in e["sum"])]
     notes += _national_notes(c, y, [(s, e["group"]) for s, e in mine])
     rows = [{"side": s, "g": e["group"], "label": K.cap_label(e["group"]), **{k: e["sum"][k] for k in ("declared", "once", "theirs", "own")}} for s, e in mine]
     goods = _goods(c, y, [side for side, es in listed.items() if es])
@@ -969,16 +990,18 @@ def _national_notes(c, y, shown):
     give every figure."""
     try:
         oc, ocp = _publications(c, y)
-        made = {g: x for g, x in oc["exports"].items() if g == "fertilisers" or ("exports", g) in shown}
-        goods = [f"{smt(x['v'] / 1e3)} of {x['product']}" for x in made.values()]
+        # its fertilisers are one figure for all of them (chapter 31 of the nomenclature): it stands beside any fertiliser of the warning
+        dressed = any(s == "exports" and any(code.startswith("31") for code in CM.CODES[g]) for s, g in shown)
+        made = {g: x for g, x in oc["exports"].items() if ("exports", g) in shown or (g == "fertilisers" and dressed)}
+        goods = [f"{smt(x['v'] / 1e3)} of {x['product']}{' of every kind' if g == 'fertilisers' else ''}" for g, x in made.items()]
         inward = ", nearly all of it after inward processing" if made and all(x["inward"] >= (1 - CM.SAME) * x["value"] for x in made.values()) else ""
         bought = [f"{K.label(g)} for {oc[g]['v']:,} {oc[g]['u']}" for s, g in shown if s == "imports"]
         parts = ([f"exports of {_and(goods)}{inward}"] if goods else []) + ([f"imports of {_and(bought)}"] if bought else [])
-        out = [f"The {oc['publisher']}, {oc['who']}, counts them once: {'; '.join(parts)} (annual report {oc['report']})."]
+        out = [f"The {oc['publisher']}, {oc['who']}, counts them once in {y}: {'; '.join(parts)} (annual report {oc['report']})."] if parts else []
         sold = [f"{smt(x['v'] / 1e3)} of {x.get('product') or K.label(g)}" for g, x in ocp["sales"].items() if ("exports", g) in shown]
         used = [f"{ocp[g]['what']} {_figure(ocp[g])} {ocp[g]['u']} of {K.label(g)}" for s, g in shown if s == "imports"]
         parts = ([f"sold {_and(sold)}, its sales in Morocco included"] if sold else []) + used
-        return out + [f"{ocp['publisher']}, {ocp['who']}, in {y}: {'; '.join(parts)} (reference document for {ocp['report']})."]
+        return out + ([f"{ocp['publisher']}, {ocp['who']}, in {y}: {'; '.join(parts)} (reference document for {ocp['report']})."] if parts else [])
     except (KeyError, TypeError, ValueError):
         return []
 

@@ -89,6 +89,19 @@ test('a key figure: what its table and the lanes do not say, under the name of t
   assert.match(run(TRADE, { figures, lanes: false }).figures[2].text, /^108 Mt that move both by sea and overland \(split not known\) are not in it; 1\.8% of this tonnage/);
 });
 
+test('the sentence on a cargo that the total of the latest year probably holds twice is with the lanes, and with the key figure while the lanes show a past year, whose total does not hold it', () => {
+  const said = "the total holds Niger's coal exports, probably counted twice: 2 Mt (CEPII BACI); counted once, 1 Mt (UN Comtrade)";
+  const figures = [
+    { key: 'exports', label: 'World exports', note: `${WORLD}; ${said}` },
+    { key: 'seaborne', label: 'Seaborne trade', note: '108 Mt that move both by sea and overland (split not known) are not in it' },
+  ];
+  assert.deepEqual(run(TRADE, { figures, lanes: true }).figures, [{ label: 'World exports', text: 'counted as in the table of exporters' }]);
+  assert.deepEqual(run(TRADE, { figures, lanes: true, lanesPast: true }).figures, [{ label: 'World exports', text: said }], 'the lanes say what is not in their figure in every year');
+  assert.match(run(TRADE, { figures, lanes: false }).figures[0].text, /total holds Niger's coal exports, probably counted twice/);
+  // the page tells the two cases apart by the year that its lanes show
+  assert.match(src('components/views/CommodityView.tsx'), /lanesPast: !!seaFile && yr != null && yr !== seaFile\.y && seaFile\.years\.includes\(yr\),/);
+});
+
 test('the key figures that the tables count alike stand on one line; one of another source points to the note under its table', () => {
   const figures = [
     { key: 'production', label: 'World production', s: 'eia-intl', note: 'EIA, crude oil and lease condensate' },

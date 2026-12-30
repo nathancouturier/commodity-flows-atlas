@@ -45,11 +45,11 @@ It does not cover data. Data files kept in the repository follow the terms of th
   (for each year read, China's declared total and the figures of Myanmar and of the five largest origins as UN Comtrade gives them; "Source: UN Comtrade",
   no answer of the service is published as a file) and `aus_req_lng.json` and `aus_req_coal.json` two readings of one table of the Australian Department of
   Industry, Science and Resources' Resources and Energy Quarterly (CC BY 4.0), all three credited below; `comtrade_mirror.json` holds sums of the atlas made from the yearly declarations of
-  UN Comtrade (what a country and its partners declare for a cargo, no answer of the service) and `morocco_statements.json` the figures that the pages quote from two Moroccan publications, the
+  UN Comtrade (what a country and its partners declare for a cargo, no answer of the service) and `morocco_statements.json` the figures that the pages quote from two Moroccan publications, and Morocco's total of imports, the
   annual report of the Office des Changes and the reference document of OCP S.A. (terms to be confirmed), both credited below; `wna_uranium.json` is World Nuclear Association data,
   with that of the OECD Nuclear Energy Agency and the IAEA that its chart names (terms to be confirmed, credited below); `adjacency.json` is derived from Natural Earth ("in the public domain", as its terms of use say); `geom_cache.json` and
   `route_cache.json` hold computed routes (see the next section); `trade_checks.json` holds the findings of the atlas's
-  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each. `source_editions.json` records the version, the date of last update and the header text that CEPII's page and the FAO's two bulk files give, with where and when each
+  checks, which quote CEPII BACI, USDA PSD, EIA, USGS and IMF PortWatch figures under the terms of each and, for check K15, sums of UN Comtrade's yearly declarations (credited below). `source_editions.json` records the version, the date of last update and the header text that CEPII's page and the FAO's two bulk files give, with where and when each
   was read: dates the publishers state, noted by the atlas for the citations their terms ask for.
 - the files that the tests read, under `pipeline/tests/fixtures/`. No page shows them and no build copies them into the
   site: they are public as files of this repository only, kept so that a test can compare what the atlas says, or how
@@ -581,15 +581,15 @@ Each dataset keeps the licence of its source. The credits the sources ask for:
   atlas relies on the policy page named here, and the full statement is in the registry entry `comtrade-monthly` and in the entry below.
 - **UN Comtrade, yearly declarations of importers and exporters** (the warnings on eight cargoes of Morocco in 2024, imports of sulphur and ammonia, exports of DAP, MAP, superphosphates, phosphoric
   acid, two-nutrient fertilisers and sugar: the pages of sulphur, of urea and nitrogen, of phosphate, of NPK fertilisers and of sugar, of Morocco, of its partners, of the lanes between them, and the
-  Route finder; and, on the pages of passages and routes, the tonnage that the second count adds, a calculation of the atlas): read by hand on 30 December 2026 with the key of a free account. Credit:
-  "Source: UN Comtrade.". The atlas relies on the policy page named in the entry above. It prints a few figures of these cargoes of one country and its total of all goods, in sentences and in one
-  small table on its page, and offers no download of them; the static pages and the CSV files leave them out. The repository keeps the atlas's sums, one row for each cargo that check K15 compares, the
-  partners of the eight cargoes and the total of all goods (`pipeline/cache/comtrade_mirror.json`), and no answer of the service.
-- **Office des Changes and OCP S.A.** (the same warnings, on the pages of these cargoes, of Morocco and of its lanes): figures of the annual report "Commerce extérieur du Maroc 2025" of the Office des Changes, Morocco's exchange office
+  Route finder; and, on the pages of passages and routes and in the alert banners, a share with these cargoes counted once, a calculation of the atlas): read by hand on 30 December 2026 with the key of a free account. Credit:
+  "Source: UN Comtrade.". The atlas relies on the policy page named in the entry above. It prints, in sentences, what the two sides declare for about 150 pairs of these eight cargoes of one
+  country, with the totals of these cargoes and of all its goods, and one small table on the page of that country, and offers no download of them; the static pages and the CSV files leave them out. The repository keeps the atlas's sums, one row for each cargo that check K15 compares, the
+  partners of the eight cargoes and the total of all goods (`pipeline/cache/comtrade_mirror.json`), with the findings of the check in `pipeline/cache/trade_checks.json`, and no answer of the service.
+- **Office des Changes and OCP S.A.** (the same warnings, on the pages of these cargoes, sugar apart, of Morocco and of its lanes): figures of the annual report "Commerce extérieur du Maroc 2025" of the Office des Changes, Morocco's exchange office
   (https://www.oc.gov.ma/sites/default/files/2026-10/Rapport%20Annuel%20Commerce%20Ext%C3%A9rieur%202025_0.pdf), and of the "Document de référence relatif à l'exercice 2025" of OCP S.A.
   (https://www.ammc.ma/sites/default/files/DR_OCP_007_2026_1.pdf), both read on 30 December 2026. No terms of reuse were found in either (terms to be confirmed). The atlas quotes a few figures in
   sentences that name each publication, with its link in the list of sources; it copies no table and no text of either on a page, and the static pages and the CSV files leave these sentences out. The
-  repository keeps the figures quoted, each with its page, its table and its cell, and the sentence of OCP S.A. that gives the sulphur (`pipeline/cache/morocco_statements.json`).
+  repository keeps the figures quoted, and Morocco's total of imports, each with its page, its table and its cell, and the sentence of OCP S.A. that gives the sulphur (`pipeline/cache/morocco_statements.json`).
 - **US Census Bureau, port file of the imports** (the lane pages of the trade into the United States, its country page and the Route finder): the imports by port of unlading and
   six-digit commodity code (PORTHS6MM, December 2024, https://www.census.gov/foreign-trade/data/PORTHS6MM.html, read 30 December 2026), with the Bureau's list of
   customs districts and ports (Schedule D). The atlas sums the vessel shipping weight by cargo, country of origin and customs port into a small tracked

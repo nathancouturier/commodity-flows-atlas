@@ -241,7 +241,8 @@ def others(side, c, g, year, table, by_partner, frame):
         a, b = weight((table.get((theirs, p, g)) or {}).get(q)), weight((table.get((mine, q, g)) or {}).get(p))
         if a and b and CM.above(t, a / 1e6, b / 1e6):
             out.setdefault(p, []).append([q, kt(a), kt(b)])
-    return {p: {"declared": kt(total_of(table[(theirs, p, g)])), "pairs": sorted(rows, key=lambda x: (-x[1], x[0]))} for p, rows in sorted(out.items())}
+    whole = {p: total_of(table[(theirs, p, g)]) for p in out}  # None where too much of what the partner declares has no weight
+    return {p: {"declared": kt(whole[p]) if whole[p] else None, "pairs": sorted(rows, key=lambda x: (-x[1], x[0]))} for p, rows in sorted(out.items())}
 
 
 def goods(rows, year):

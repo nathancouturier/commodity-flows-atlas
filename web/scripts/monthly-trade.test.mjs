@@ -511,15 +511,15 @@ test('the line names the CEPII BACI figure of the pair (xk) in one sentence; a s
 test('the line of a lane whose own warning says that the yearly figure is probably counted twice, or too high, says the same, and no other lane\'s does', () => {
   assert.equal(
     xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice'),
-    "The 2024 figure declared by United States is 0.48 times the 0.76 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); that yearly figure is probably counted twice, as the note on the customs data says.",
+    "The 2024 figure declared by United States is 0.48 times the 0.76 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); the CEPII BACI figure is probably counted twice, as the note on the customs data says.",
   );
-  assert.match(xLine(2024, 'United States', 0.7, false, '0.58 Mt', 'too high'), /; that yearly figure is probably too high, as the note on the customs data says\.$/);
+  assert.match(xLine(2024, 'United States', 0.7, false, '0.58 Mt', 'too high'), /; the CEPII BACI figure is probably too high, as the note on the customs data says\.$/);
   assert.equal(xLine(2024, 'France', 4.32, false, '728 kt', undefined), xLine(2024, 'France', 4.32, false, '728 kt'));
   // the mark goes from the lane page to the strip, by the block of one reporter and by the row of each reporter of a lane of two
   assert.equal([...component.matchAll(/ said=\{props\.said\} \/>/g)].length, 3, 'the block of one reporter, the rows of two, the strip of a row');
   assert.equal([...component.matchAll(/ said=\{said\} \/>/g)].length, 2, 'the two blocks that the lane page may hold');
   // a row of the table of the commodity page says the same, without the pointer: that page has no note under this name, and its footnote names the partner
-  assert.match(xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice', ''), /\(the atlas's extract, all modes\); that yearly figure is probably counted twice\.$/);
+  assert.match(xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice', ''), /\(the atlas's extract, all modes\); the CEPII BACI figure is probably counted twice\.$/);
   assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\([^;]*unit\}`, said\(r\), ''\) : '';/);
   // of the pair of the row, in its direction, and only when the warning is about the year of the comparison
   assert.match(component, /const \[o, d\] = rep\.f === 'M' \? \[r\.p, rep\.r\] : \[rep\.r, r\.p\];\s+const entry = caveatFor\(caveats, m\.group, o, d\)\?\.entry;\s+return entry\?\.y === m\.base \? pairSaid\(entry, o, d\) : undefined;/);

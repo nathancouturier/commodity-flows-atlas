@@ -1604,26 +1604,30 @@ test('a route page on made data: the places, the shares of the route, the first 
   assert.match(routeFacts({ ...route, vclass: 'container' }, { sources: reg, cat: catalog }).description, /^Container ship route/);
 });
 
-test('a corridor share that holds a tonnage counted twice stays on the page of the route: it says that it is probably too high, and leaves out the excess, which the atlas works out from UN Comtrade', () => {
+test('a corridor share whose tonnages hold a cargo counted twice stays on the page of the route: it says whose cargo that is, and leaves out the share counted once, which the atlas works out from UN Comtrade', () => {
+  const AGAIN = /^[^.;]+ of \d{4} are probably counted twice(?: in part)?(, here and)?,? in the seaborne total \(CEPII BACI\); counted once, the share would be about [\d.]+%: /;
   let n = 0;
   for (const { r, f } of routePages) {
-    const second = (r.shares?.map((x) => x.f) ?? [r.shareCommodity]).filter((x) => x?.n?.startsWith('Probably too high: '));
+    const held = (r.shares?.map((x) => x.f) ?? [r.shareCommodity]).filter((x) => /probably counted twice/.test(x?.n ?? ''));
+    for (const x of held) assert.match(x.n, AGAIN, r.id);
+    // the corridor itself holds a second count, or the total alone does: the volume of the year is too high in the first case only
+    const second = held.filter((x) => AGAIN.exec(x.n)[1]);
     const last = f?.blocks.flatMap((b) => b.rows).find((x) => x.fact === `route:${r.id}:history.${(r.history?.length ?? 0) - 1}`);
     // the chart's last year points to the share, which is on the page
     assert.equal(/Probably too high in \d{4} \(see the corridor share\)/.test(last?.note ?? ''), second.length > 0 && !!last, r.id);
-    if (!second.length) continue;
+    if (!held.length) continue;
     n++;
     const rows = f.blocks.find((b) => b.heading === 'Corridor shares')?.rows ?? [];
-    assert.equal(rows.length, second.length, `${r.id}: every share is on the page`);
+    assert.equal(rows.length, held.length, `${r.id}: every share is on the page`);
     for (const x of rows) {
-      assert.match(x.note, /^Probably too high: Morocco's .+ of \d{4} are probably counted twice(?: in part)? \(CEPII BACI\)\. Country-pair corridor/, r.id);
-      assert.ok(x.note.endsWith(CLAUSE_TAKEN) && !/excess|UN Comtrade/.test(x.note), `${r.id}: ${x.note}`);
+      assert.match(x.note, /^Morocco's .+ of \d{4} are probably counted twice(?: in part)?(?:, here and)?,? in the seaborne total \(CEPII BACI\)\. Country-pair corridor/, r.id);
+      assert.ok(x.note.endsWith(CLAUSE_TAKEN) && !/counted once|UN Comtrade/.test(x.note), `${r.id}: ${x.note}`);
       assert.ok(f.left.some((l) => l.what === `${x.fact}:note`), `${r.id}: the clause taken out is recorded`);
     }
   }
-  if (Object.values(J('freight/caveats.json')).some((e) => e.kind === 'counted-twice')) assert.ok(n >= 6, `${n} routes`);
-  // a share that is itself made from a source the rule leaves out is not printed, with the clause on the excess or without
-  const r = routes.find((x) => x.shareCommodity?.n?.startsWith('Probably too high: '));
+  if (Object.values(J('freight/caveats.json')).some((e) => e.kind === 'counted-twice')) assert.ok(n >= 12, `${n} routes`);
+  // a share that is itself made from a source the rule leaves out is not printed, with the clause on the share counted once or without
+  const r = routes.find((x) => AGAIN.test(x.shareCommodity?.n ?? ''));
   if (!r) return;
   const made = (note) => routeFacts({ ...r, shares: undefined, shareCommodity: { ...r.shareCommodity, n: note } }, ctx).blocks.some((b) => b.heading === 'Corridor shares');
   assert.equal(made(r.shareCommodity.n), true);
@@ -2410,7 +2414,8 @@ test('the words of the application that point to a place a page does not have ar
     ['A cause (a plausible one, see the notes on the commodity page)', 'A cause (a plausible one)'],
     ['A warning, see the notes of the page.', 'A warning.'],
     ['never above the customs gross weight, which each row\'s note gives (world: 9,468 t gross weight)', 'never above the customs gross weight (world: 9,468 t gross weight)'],
-    ['Probably too high: a cargo is counted twice, which adds about 4.7 Mt (see the notes of the lanes). By sea', 'Probably too high: a cargo is counted twice, which adds about 4.7 Mt. By sea'],
+    ['the share would be about 17%: 5.9 Mt of 37 Mt (Atlas calculation; see the notes of the lanes). By sea', 'the share would be about 17%: 5.9 Mt of 37 Mt (Atlas calculation). By sea'],
+    ['A tonnage that holds a second count (see the notes of the lanes). By sea', 'A tonnage that holds a second count. By sea'],
     ['a clause without a pointer (see the discrepancies of 1.5 Mt)', 'a clause without a pointer (see the discrepancies of 1.5 Mt)'],
   ];
   for (const [from, to] of forms) assert.equal(withoutPointer(from), to, from);

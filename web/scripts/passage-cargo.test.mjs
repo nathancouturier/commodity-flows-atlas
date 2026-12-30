@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, typeTexts, wholeOf } from '../src/lib/passageCargo.ts';
+import { countrySums, estimateFacts, estimateNote, flowNotes, hasToCross, mainLanes, mostlyMay, twiceSums, typeTexts, wholeOf } from '../src/lib/passageCargo.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
@@ -75,6 +75,21 @@ test('the main lanes are the largest pairs of each part, never mixed, and a part
   assert.deepEqual(may.rows.map((r) => r[3]), [40]);
   assert.equal(mainLanes(ROWS.filter((r) => r[4]), 7, 3).length, 1);
   assert.deepEqual(mainLanes([], 7, 3), []);
+});
+
+test('the sums by country say when a cargo that crosses the passage is probably counted twice, once for the passage, with the countries whose cargo it is', () => {
+  assert.equal(twiceSums([], 2024), null);
+  assert.equal(twiceSums(['Morocco'], 2024), 'The sums of Morocco and of some of its partners hold cargo of 2024 that is probably counted twice: see the Atlas estimates below, by commodity.');
+  assert.equal(twiceSums(['Morocco', 'Chad', 'Peru'], 2024), 'The sums of Morocco, Chad and Peru and of some of their partners hold cargo of 2024 that is probably counted twice: see the Atlas estimates below, by commodity.');
+  // above the list of the exporters, from the countries that the estimates of the passage name (`once.of`)
+  const view = src('components/views/ChokepointView.tsx');
+  assert.match(view, /const twice = twiceSums\(\[\.\.\.new Set\(\(cp\.estimates \?\? \[\]\)\.flatMap\(\(e\) => e\.once\?\.of \?\? \[\]\)\)\]\.map\(countryName\), cargoYear\);/);
+  assert.equal(view.split('{twice && <div class="table-caveat">{twice}</div>}').length, 2);
+  const cps = data('freight/chokepoints.json');
+  const held = cps.filter((c) => c.estimates?.some((e) => e.once?.of));
+  if (!Object.values(data('freight/caveats.json')).some((e) => e.kind === 'counted-twice')) return assert.equal(held.length, 0);
+  assert.ok(held.length >= 6 && held.length < cps.length, `${held.length} passages`);
+  assert.ok(!held.some((c) => c.id === 'panama'), 'no such cargo crosses Panama');
 });
 
 test('every passage of the data: the sums by exporter and by importer are the sum of the rows, and no ceiling is under its floor', () => {

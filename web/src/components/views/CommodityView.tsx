@@ -130,8 +130,9 @@ export function LargestChanges({ hist, data, color }: { hist: CommodityHistory; 
   const from = yearLabel(h, at - 1);
   const to = yearLabel(h, at);
   const anyEst = sides.some((s) => [...s.ch.up, ...s.ch.down].some((c) => c.est));
-  // a table that probably holds a cargo twice in the later year: a part of what rose is that second count. The other warnings of a table say nothing of its changes
-  const twice = sides.some(({ k, h: s, at: i }) => data[k]?.twice === Number(s.years[i]));
+  // a table that probably holds a cargo twice in one of the two years alone (0: the later one, 1: the earlier one): a part of what rose is that second count, or a part of
+  // what fell is its end. The other warnings of a table say nothing of its changes
+  const twiceIn = (before: 0 | 1) => sides.some(({ h: s, at: i }) => !!s.twice?.includes(i - before) && !s.twice.includes(i - 1 + before));
   const note = yr != null && !h.years.includes(yr) ? <span class="year-tag">no series for {yr}</span> : null;
   // no percentage where one year has no figure or a very small one: the words say why
   const pctText = (c: Change) =>
@@ -179,7 +180,8 @@ export function LargestChanges({ hist, data, color }: { hist: CommodityHistory; 
           })}
         </div>
       ))}
-      {twice && <div class="muted small my-cap">Part of the rises of {to} is probably the same cargo counted twice: see the warnings under the tables above.</div>}
+      {twiceIn(0) && <div class="muted small my-cap">Part of the rises of {to} is probably the same cargo counted twice: see the warnings under the tables above.</div>}
+      {twiceIn(1) && <div class="muted small my-cap">The tables of {from} probably hold a cargo counted twice: part of the falls of {to} may be the end of that second count.</div>}
       <SourceLine
         s={h.s}
         y={`${from} and ${to}`}
@@ -295,20 +297,21 @@ function kpiLabel(label: string, f: Fig): string {
  * Seaborne trade of the History year. The summary figure is the latest value of the yearly series of the
  * commodity's first lane group; the year replaces it only when that link holds (same source, unit and value).
  */
-function seaborneAt(f: Fig | undefined, file: LaneFile | null | undefined, yr: number | null): Fig | undefined {
+export function seaborneAt(f: Fig | undefined, file: LaneFile | null | undefined, yr: number | null): Fig | undefined {
   if (!f || !file || yr == null || String(f.y) === String(yr)) return f;
   const i = file.years.indexOf(yr);
   const latest = file.seaborne[file.years.indexOf(Number(f.y))];
   if (i < 0 || file.seaborne[i] == null || latest == null) return f;
   if (file.s !== f.s || file.unit !== f.u || Math.abs(latest - f.v) > 0.005 * Math.abs(f.v)) return f;
   // the clauses of the note that are figures of the latest year (the tonnage whose split between sea and land is not known, the share estimated from
-  // value) are said again for the year shown, from the same lane file
+  // value) are said again for the year shown, from the same lane file; a cargo counted twice in the latest year is not in the total of another
   const mixed = file.mixed?.[i] ?? 0;
   const est = estimatedShare(file, yr);
   const bare = (f.n ?? '')
     .replace(/; [\d.,]+ \S+ whose split between sea and land is not known are not in it/, '')
     .replace(/; [\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate: [^;]*)/, '')
-    .replace(/; \d{4} includes [^;]*\(split by mode known for \d{4} only[^)]*\)/, '');
+    .replace(/; \d{4} includes [^;]*\(split by mode known for \d{4} only[^)]*\)/, '')
+    .replace(/; the total holds [^;]+, probably counted twice[^;]*; counted once, [^;]+/, '');
   // each clause is added for the year shown, whether or not the note of the latest year had one
   const add = (base: string, clause: string) => (!clause ? base : base ? base.replace(/(\.?)$/, `; ${clause}$1`) : clause);
   const withMixed = add(bare, mixedShown(mixed, file.unit) ? `${fmt(mixed)} ${file.unit} whose split between sea and land is not known are not in it` : '');
@@ -470,13 +473,14 @@ export default function CommodityView({ id }: { id: string }) {
         ],
         figures: tiles.map(({ key, f, label, note }) => ({ key, label, s: f.s, y: f.y, note: f.n, alt: note === f.n ? undefined : f.alt?.n })),
         lanes: hasLanes,
+        lanesPast: !!seaFile && yr != null && yr !== seaFile.y && seaFile.years.includes(yr),
         gaps: d?.gaps?.map((g) => g.text) ?? [],
         flows: flows.map((f) => ({ caveat: f.caveat && caveats?.[f.caveat] ? caveatText(caveats[f.caveat], f.o, f.d) : undefined, est: f.est ? f.n : undefined })),
         flowsShown: flowsAll ? flows.length : firstFlows,
         notes: d?.notes ?? [],
         discrepancies: d?.discrepancies ?? [],
       }),
-    [ready, d, tables, shown, caveats, flowsAll, seaborne],
+    [ready, d, tables, shown, caveats, flowsAll, seaborne, seaFile, yr],
   );
   const head = (
     <div class="detail-head" style={{ '--kicker': color ? inkOf(color) : undefined }}>

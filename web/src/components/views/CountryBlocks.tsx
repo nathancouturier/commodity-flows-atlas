@@ -154,7 +154,7 @@ export function GapNotes({ p, above = [] }: { p: CountryProfile; above?: { text:
 /**
  * The cargoes of the country that the customs file probably holds twice: one warning for all of them, above the lists, and folded under it what the country and its partners
  * declare. The table holds the declarations to UN Comtrade alone: the figures of the atlas stand on the lines of the page, each with what is counted once (`onceText`). The
- * text on each cargo is on the page of its commodity.
+ * text on each cargo is on the page of its commodity, but for one whose tables there come from another source (sugar: USDA), which has it on its lanes alone.
  */
 export function TwiceNote({ p }: { p: CountryProfile }) {
   const [open, setOpen] = useState(false);
@@ -193,7 +193,7 @@ export function TwiceNote({ p }: { p: CountryProfile }) {
                     {rows.map((r) => (
                       <tr key={r.g}>
                         <th scope="row">
-                          <button class="link-btn link-inline" onClick={() => openCommodity(r.k)} title={`Open ${commodityMeta(r.k)?.name ?? r.k}: the text on this cargo`}>{r.label}</button>
+                          <button class="link-btn link-inline" onClick={() => openCommodity(r.k)} title={`Open ${commodityMeta(r.k)?.name ?? r.k}`}>{r.label}</button>
                         </th>
                         {[r.declared, r.once, r.theirs, r.own].map((v, i) => <td class="num" key={i}>{fmt(v)}</td>)}
                       </tr>

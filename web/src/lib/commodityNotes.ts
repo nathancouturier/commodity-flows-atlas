@@ -30,6 +30,8 @@ export interface NotesInput {
   figures: { key: string; label: string; s?: string; y?: number | string; note?: string; alt?: string }[];
   /** the page has the block of the lanes, which prints in its own words what is not in the seaborne figure and the share estimated from value */
   lanes: boolean;
+  /** that block shows a past year: what it says of the latest one (a cargo that its total holds twice) is not on the page then */
+  lanesPast?: boolean;
   gaps: string[];
   /** the rows of Main flows, largest first: the warning on the row and the method of its estimate */
   flows: { caveat?: string; est?: string }[];
@@ -158,11 +160,13 @@ function commonEnd(list: Piece[][]): number {
   return list[0].slice(list[0].length - n).some((p) => isSentence(p.text)) ? n : 0;
 }
 
+/** The sentences of the key figures that the block of the lanes prints, two of them in its own words (LaneSummary, LaneTable). */
+const LANES_SAY = /that move both by sea and overland \(split not known\) are not in it\.?$|^[\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate)|^\d{4} includes .+, read as sea \(split by mode known for \d{4} only\b/;
 /**
- * The sentences of the key figures that the block of the lanes prints, two of them in its own words (LaneSummary, LaneTable). A cargo that customs data probably count twice is in the
- * total of the year there ("the total holds Morocco's sulphur imports, probably counted twice: 12.8 Mt (CEPII BACI); counted once, 8.29 Mt (UN Comtrade)").
+ * What it says in its latest year alone: the cargo that customs data probably count twice in the total of that year ("the total holds Morocco's sulphur imports, probably counted twice:
+ * 12.8 Mt (CEPII BACI); counted once, 8.29 Mt (UN Comtrade)"). While the block shows a past year, a key figure that stays the latest one keeps this sentence.
  */
-const LANES_SAY = /that move both by sea and overland \(split not known\) are not in it\.?$|^[\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate)|^\d{4} includes .+, read as sea \(split by mode known for \d{4} only\b|^[Tt]he total holds .+, probably counted twice\b|^counted once, [\d.]+ Mt \(UN Comtrade\)\.?$/;
+const LANES_SAY_LATEST = /^[Tt]he total holds .+, probably counted twice\b|^counted once, [\d.]+ Mt \(UN Comtrade\)\.?$/;
 
 /**
  * What the note of a key figure says in other words than the note of its table, with the words of the table: it is left out where the table has these words, and
@@ -371,7 +375,7 @@ export function commodityNotes(p: NotesInput): PageNotes {
   const inNotes = (x: string) => isSentence(x) && p.notes.some((t) => t.includes(x));
   const besides = p.figures.map((f, i) => {
     const table = tableOf[i] ? `${ownNote(tableOf[i].data)} · ${tableOf[i].data.caveat ?? ''}` : '';
-    return without(f.note ?? '', (x) => (p.lanes && LANES_SAY.test(x)) || (firstUsda >= 0 && MARKETING_YEARS.test(x)) || inTable(x, table) !== null);
+    return without(f.note ?? '', (x) => (p.lanes && (LANES_SAY.test(x) || (!p.lanesPast && LANES_SAY_LATEST.test(x)))) || (firstUsda >= 0 && MARKETING_YEARS.test(x)) || inTable(x, table) !== null);
   });
   // the note of the figure in brackets says so, but for a conversion, which names itself
   const brackets = p.figures.map((f) => without(f.alt ?? '', inNotes).replace(/^(?!Atlas conversion|$)/, 'in brackets: '));

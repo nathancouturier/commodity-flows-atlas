@@ -25,7 +25,7 @@ import { forFile } from '../../lib/rankedCsv';
 import { CsvAction } from '../CsvAction';
 // `mt3` is the one rule for the atlas's own tonnages on this page (estimates, cargo rows, the yearly volumes by ship type): three significant digits
 import { calendarYearLines, mt3 } from '../../lib/calendarYears';
-import { estimateFacts, estimateNote, flowNotes, hasToCross, typeTexts, wholeOf } from '../../lib/passageCargo';
+import { estimateFacts, estimateNote, flowNotes, hasToCross, twiceSums, typeTexts, wholeOf } from '../../lib/passageCargo';
 import '../../styles/lane-table.css';
 
 /** A tonnage (Mt) of a group: in kt with one decimal for a group under 1 Mt a year, as its lane file and commodity page print it. */
@@ -474,6 +474,7 @@ export default function ChokepointView({ id }: { id: string }) {
   const mayCross = laneRows ? laneRows.some((r) => !hasToCross(r)) : !!cp.estimates?.some((e) => e.hi);
   const fromPairs = !laneRows || laneRows.some((r) => r.length > 4);
   const facts = factsOf(cp);
+  const twice = twiceSums([...new Set((cp.estimates ?? []).flatMap((e) => e.once?.of ?? []))].map(countryName), cargoYear);
   // what the two figures of a country are, once for the page
   const cargoNote = [
     `Atlas estimate, ${cargoYear}, every commodity of the atlas together.`,
@@ -534,6 +535,7 @@ export default function ChokepointView({ id }: { id: string }) {
                   <FoldNote class="muted small" text={cargoNote} />
                 </div>
                 {facts.missing && <div class="table-caveat">{facts.missing}</div>}
+                {twice && <div class="table-caveat">{twice}</div>}
               </CargoCountries>
               <CargoCountries title="Top importers" end="to" rows={laneRows} two={mayCross} y={cargoYear} />
               <MainLanes doc={lanes ?? undefined} rows={laneRows} y={cargoYear} />
