@@ -801,7 +801,7 @@ def index_membership(defs):
             x["members"] = [{"r": y["r"], **({"w": y["w"]} if "w" in y else {}), "in": y["r"] in have} for y in ms]
             if weight(m) is not None:
                 x["covered"] = round(sum(weight(y) for y in ms if y["r"] in have), 2)
-            x.update({k: ix[k] for k in ("since", "note", "url", "doc") if ix.get(k)})
+            x.update({k: ix[k] for k in ("since", "note", "noteSrc", "url", "doc") if ix.get(k)})
             out[m["r"]].append(x)
     return out
 

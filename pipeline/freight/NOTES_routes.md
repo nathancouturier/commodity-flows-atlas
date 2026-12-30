@@ -10,7 +10,8 @@ Pages read in full, one request at a time, for the 90 benchmarks of `routes_def.
   `tankers-services.html`, `gas-services.html`): the routes listed now (status "active"), the Capesize, Panamax, Supramax
   and Handysize averages and the tanker indices and baskets with their weights.
 - Baltic Exchange circulars: 19/25 (180,000 dwt Capesize routes ceased on 24 December 2025; 182,000 dwt standard from
-  2 January 2026; the derived 180,000 dwt average ends its public publication on 24 December 2026), 32/24 (BCI182 routes on public trial from 21 October 2024), 40/25 and 41/25 (C5TC(182) weights and BDI),
+  2 January 2026; the derived 180,000 dwt average was to end its public publication on 24 December 2026; a page of AquaBridge Shipping, read on 30 December 2026,
+  says that Circular 27/26 of April 2026 moved this to 24 December 2027: that circular does not open to a program and was not read), 32/24 (BCI182 routes on public trial from 21 October 2024), 40/25 and 41/25 (C5TC(182) weights and BDI),
   15/24 (TD2 ceased 1 August 2024), 35/25 (TD17, TD24, TC9 ceased from 24 December 2025), 22/25 (TD28, TD29 live
   4 August 2025), 02/26 and 08/26 (TD33 trial 12 January, live 10 February 2026), 30/26 (TD34 live 5 May 2026),
   03/26 (TC25, TC26, TD30 and TD31, the Baltic Intermediate Tanker routes, live 14 January 2026; read in the copy the

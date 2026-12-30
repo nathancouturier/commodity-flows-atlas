@@ -50,6 +50,8 @@ releases: the About window's "What changed" lists them. What is open is in
   figures of every source.
 
 ### Corrected
+- Routes C10_14 and C14: their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
+  reports a new one, 24 December 2027.
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia: the lane starts at Narvik, in Norway, the port of the mining company on the ocean, and no
   longer at Lulea, which serves the Baltic Sea. Sulphur of the United Arab Emirates leaves from Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.

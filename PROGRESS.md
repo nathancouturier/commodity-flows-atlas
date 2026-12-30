@@ -44,11 +44,11 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - BRS Group: the city of its head office. BRS, Gibson, MB Shipbrokers and Affinity: that they are private companies.
 - Lavera (France): whether refined products are loaded or landed at its berths.
 - Rice from the United States for Saudi Arabia: Freeport led its customs district in 2024 by a small margin only.
+- Routes C10_14 and C14: the end of the old Capesize average on 24 December 2027 rests on one publisher's page; the Baltic Exchange's circular does not open to a program.
 
 **Left to do:**
 
 - Ports: no page names one for 1.2% of the tonnes at the lanes' ends.
-- Routes C10_14 and C14: whether the old Capesize average ended on 24 December 2026, as their pages say.
 - Commodities without a page: cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils.
 - The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.
 - Freight rates in dollars a tonne: no source read is known to let them be republished.

@@ -449,7 +449,7 @@ export function validateFreight(root, errors) {
     const off = doc.rows.filter((r) => Array.isArray(r) && !!(Number(r[ix.f]) & 4) !== mains.has(`${r[ix.o]}-${r[ix.d]}`)).map((r) => `${r[ix.o]}-${r[ix.d]}`);
     if (off.length) bad(file, `${off.length} row(s) where bit 2 of f disagrees with the main lanes of lanes/${group}.json: ${off.slice(0, 5).join(', ')}`);
   }
-  validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad);
+  validateRoutes(read('freight/routes.json'), pairDocs, chokepoints, bad, read('sources.json'));
   validateVesselClasses(read('freight/vessel-classes.json'), read('sources.json'), bad);
   validateRoutingEdition(read('sources.json'), bad);
   validateLanesMonthly(root, errors);
@@ -1030,8 +1030,9 @@ function validateStatements(c, at, sourceIds, bad) {
 /** Routes (see the header). Checked only when the file exists; the comparison with the pairs table only for a group that has a pairs file. */
 /** A benchmark's definition: a code, a status from the list with its page (an ended one with its date, and the route that
  * replaced it when the atlas has it), the page of the definition and the month it was read; in each index, members once,
- * weights that add up to 100% (or none), and `covered`, the weight of the members the atlas has. */
-function checkDefinition(at, r, routes, bad) {
+ * weights that add up to 100% (or none), and `covered`, the weight of the members the atlas has. A note that rests on a page of its own
+ * (`noteSrc`) names it, and that page has a source id, an address and the month it was read. */
+function checkDefinition(at, r, routes, bad, sourceIds) {
   const d = r.definition;
   const has = (id) => routes.some((x) => x.id === id);
   if (!r.benchmark) bad('routes.json', `${at}: a route that is not a benchmark has a definition`);
@@ -1047,6 +1048,12 @@ function checkDefinition(at, r, routes, bad) {
   // a cargo the definition does not name is said so, and the atlas's reading of it is given in cargoNote, never in the definition
   if (/cargo not named/.test(d.cargo ?? '') && !/atlas's reading/.test(r.cargoNote ?? '')) bad('routes.json', `${at}: the definition names no cargo, but cargoNote does not give the atlas's reading`);
   for (const x of d.index ?? []) {
+    const src = x.noteSrc;
+    if (src !== undefined) {
+      if (!x.note || !src?.name || !x.note.includes(src.name)) bad('routes.json', `${at}: index ${x.id} has a page for a note that does not name it (noteSrc)`);
+      if (typeof src?.s !== 'string' || !src.s || (sourceIds && !sourceIds.has(src.s))) bad('routes.json', `${at}: index ${x.id}: noteSrc.s "${src?.s}" is not a source id of sources.json`);
+      if (!/^https:\/\/\S+$/.test(src?.url ?? '') || !/^\d{4}-(0[1-9]|1[0-2])$/.test(src?.read ?? '')) bad('routes.json', `${at}: index ${x.id}: noteSrc needs the address of its page and the month it was read (YYYY-MM)`);
+    }
     const rs = x.members.map((m) => m.r);
     if (new Set(rs).size !== rs.length) bad('routes.json', `${at}: index ${x.id} lists a member twice`);
     if (!rs.includes(at)) bad('routes.json', `${at}: index ${x.id} does not list the route among its members`);
@@ -1061,7 +1068,8 @@ function checkDefinition(at, r, routes, bad) {
   }
 }
 
-function validateRoutes(routes, pairDocs, chokepoints, bad) {
+function validateRoutes(routes, pairDocs, chokepoints, bad, sources) {
+  const sourceIds = Array.isArray(sources) ? new Set(sources.map((x) => x?.id)) : null;
   if (routes == null) return;
   if (!Array.isArray(routes)) return bad('routes.json', 'is not a list');
   const ids = new Set();
@@ -1076,7 +1084,7 @@ function validateRoutes(routes, pairDocs, chokepoints, bad) {
     for (const x of r.rivers ?? []) if (riverProblem(x) || !x.port) bad('routes.json', `${at}: rivers entry ${riverProblem(x) ?? 'has no port'}`);
     // an entry without `g` lists the customs groups of its commodity (`gs`): the site matches a lane to a route by group, never by commodity alone
     for (const c of r.corridor ?? []) if (!c.g && !(Array.isArray(c.gs) && c.gs.length)) bad('routes.json', `${at}: a corridor entry has neither a customs group (g) nor a list of them (gs)`);
-    if (r.definition) checkDefinition(at, r, routes, bad);
+    if (r.definition) checkDefinition(at, r, routes, bad, sourceIds);
     else if (r.benchmark) bad('routes.json', `${at}: a benchmark has no definition`);
     if (r.date !== undefined) bad('routes.json', `${at}: has a field "date"; the date of the page its source names is "pageDate"`);
     if (r.pageDate !== undefined && !isCalendarDay(r.pageDate)) bad('routes.json', `${at}: pageDate "${r.pageDate}" is not an ISO date (YYYY-MM-DD)`);

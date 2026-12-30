@@ -1023,6 +1023,8 @@ export interface BenchmarkIndex {
   covered?: number;
   since?: string;
   note?: string;
+  /** the page that the note names, when it is another one than `url` (source id, name, address, month read) */
+  noteSrc?: { s: string; name: string; url: string; read: string };
   url: string;
   doc: string;
 }

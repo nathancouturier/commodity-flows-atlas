@@ -616,6 +616,22 @@ test('a benchmark whose unnamed cargo is read in cargoNote passes', () => {
 });
 rejects('a benchmark whose unnamed cargo has no reading in cargoNote', withRoutes((d) => d.routes.push(bench())), 'cargoNote does not give');
 rejects('a definition without the year of its document', withRoutes((d) => d.routes.push(bench({ y: undefined }, { cargoNote: "atlas's reading" }))), 'no year of its document');
+// an index whose note rests on a page of its own (`noteSrc`): the note names it, and the page has a source id, an address and the month it was read
+const noted = (mutate) => withRoutes((d) => {
+  d.sources = [{ id: 'baltic' }, { id: 'trade-press' }];
+  const x = { id: 'AVG', name: 'An average', w: 100, members: [{ r: 'TD1X', w: 100, in: true }], covered: 100, url: 'https://x.org/c', doc: 'Circular', note: 'According to A Broker, it ends in 2027.', noteSrc: { s: 'trade-press', name: 'A Broker', url: 'https://x.org/d', read: '2026-12' } };
+  mutate?.(x);
+  d.routes.push(bench({ cargo: '70,000 t of coal', index: [x] }));
+});
+test('an index whose note names the page it rests on passes', () => {
+  const { errors } = run(noted());
+  assert.deepEqual(errors, []);
+});
+rejects('a page of the note that the note does not name', noted((x) => (x.note = 'It ends in 2027.')), 'a page for a note that does not name it');
+rejects('a page of the note with no note', noted((x) => delete x.note), 'a page for a note that does not name it');
+rejects('a page of the note whose source is not in sources.json', noted((x) => (x.noteSrc.s = 'nobody')), 'noteSrc.s "nobody"');
+rejects('a page of the note with no address', noted((x) => delete x.noteSrc.url), 'noteSrc needs the address of its page');
+rejects('a page of the note with no month read', noted((x) => (x.noteSrc.read = '2026')), 'noteSrc needs the address of its page');
 // ---- the standard vessels of the classes (the voyage calculator reads them)
 const STD = () => ({ speed: { laden: 14, ballast: 14 }, cons: { laden: 52, ballast: 44 }, n: 'x', s: 'baltic', y: 2026 });
 const SIZE = () => ({ s: 'baltic', y: 2026, typicalS: 'baltic', typicalY: 2026 });
