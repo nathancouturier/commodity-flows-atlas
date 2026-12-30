@@ -47,7 +47,7 @@ releases: the About window's "What changed" lists them. What is open is in
   the countries stand over the lines and the icons while nothing is chosen.
 - Map (since 30 December 2026): a click on empty sea also clears the commodity chosen, as it closes the page of a country or of a route. When such a page is open over the map of the
   commodity, the first click closes the page and the next one clears the commodity. The sea beside the legend takes the click too: the empty part of the box around the legend no longer
-  stops it.
+  stops it. A click that closes the list of the Search or a menu of the prices takes nothing else away.
 - Ports of loading and discharge: pages read in December 2026 now name the port at 91% of the tonnes at the two ends of the lanes; it was 67%.
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.

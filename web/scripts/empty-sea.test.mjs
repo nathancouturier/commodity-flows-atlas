@@ -101,7 +101,7 @@ test('the map asks for it only where nothing is under the pointer, and not at th
   const c = src('map/controller.ts');
   const from = c.indexOf('function wireCountryInteraction(');
   const handler = c.slice(c.indexOf("m.on('click', (e) => {", from), c.indexOf('selectionHighlight(m);', from));
-  const order = ["closest?.('.cp, .share-label, .maplibregl-marker')) return;", 'if (hits.length) return;', "if (id && id !== '-99') select({ kind: 'country', id });", 'else if (e.originalEvent.detail < 2) clickEmptySea();'];
+  const order = ["closest?.('.cp, .share-label, .maplibregl-marker')) return;", 'if (hits.length) return;', "if (id && id !== '-99') select({ kind: 'country', id });", 'else if (e.originalEvent.detail < 2 && !closesAList) clickEmptySea();'];
   let at = 0;
   for (const step of order) {
     const next = handler.indexOf(step, at);
@@ -109,6 +109,18 @@ test('the map asks for it only where nothing is under the pointer, and not at th
     at = next + step.length;
   }
   assert.equal(c.split('clickEmptySea()').length, 2, 'one place asks for it');
+});
+
+test('a click that closes the list of the Search or a menu of the prices takes nothing else away', () => {
+  const c = src('map/controller.ts');
+  assert.match(c, /const OPEN_LISTS = '\.sr-pop\.on, \.pd-pop';/);
+  // read at the press and in its capture phase: the Search closes at the loss of the focus, and the menus at the same press, on the document
+  assert.match(c, /m\.getCanvasContainer\(\)\.addEventListener\('pointerdown', \(\) => \{ closesAList = !!document\.querySelector\(OPEN_LISTS\); \}, true\);/);
+  // the names are those that the components draw, and an open list alone has them
+  assert.ok(src('components/Search.tsx').includes("class={`sr-pop${open ? ' on' : ''}`}"));
+  assert.match(src('components/PriceDrawer.tsx'), /\{open && \(\s*<div class="pd-pop" role="dialog"/);
+  assert.match(src('components/PricePop.tsx'), /class=\{`pd-pop pdo-pop /);
+  for (const file of ['components/PriceDrawer.tsx', 'components/PricePop.tsx']) assert.ok(src(file).includes("document.addEventListener('pointerdown', down);"), `${file}: closes at a press outside it`);
 });
 
 test('the empty part of the box around the legend lets the click through to the map, at every width', () => {

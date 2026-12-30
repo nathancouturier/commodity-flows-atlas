@@ -182,7 +182,13 @@ async function loadCountries(m: MLMap) {
 let hoverId: string | null = null;
 let selectedCountry: string | null = null;
 
+/** What floats over the map and closes at a press outside it: the list of the Search, the menus of the price drawer. */
+const OPEN_LISTS = '.sr-pop.on, .pd-pop';
+
 function wireCountryInteraction(m: MLMap) {
+  // a press that closes such a list takes nothing else away; it is read at the press, because the list is gone by the click
+  let closesAList = false;
+  m.getCanvasContainer().addEventListener('pointerdown', () => { closesAList = !!document.querySelector(OPEN_LISTS); }, true);
   m.on('mousemove', 'land', (e) => {
     const f = e.features?.[0];
     const id = (f?.properties?.c as string) ?? null;
@@ -211,7 +217,7 @@ function wireCountryInteraction(m: MLMap) {
     if (id && id !== '-99') select({ kind: 'country', id });
     // a click on empty sea closes the open page (and the map zooms back out), or clears the commodity; the second click of a double-click,
     // which zooms the map, takes nothing more away
-    else if (e.originalEvent.detail < 2) clickEmptySea();
+    else if (e.originalEvent.detail < 2 && !closesAList) clickEmptySea();
   });
 
   // reflect selected country on the map
