@@ -50,6 +50,8 @@ releases: the About window's "What changed" lists them. What is open is in
   figures of every source.
 
 ### Corrected
+- Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia: the lane starts at Narvik, in Norway, the port of the mining company on the ocean, and no
+  longer at Lulea, which serves the Baltic Sea. Sulphur of the United Arab Emirates leaves from Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.
 - Iron ore from Brazil to Uruguay comes down the river on barges: its sea lane is gone.
 - Country pages: the goods heading HS 8525 reads "Phones and transmission equipment", where it said "Transmission apparatus; television cameras".

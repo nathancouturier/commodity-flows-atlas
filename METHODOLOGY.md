@@ -891,7 +891,8 @@ type for meals, vegetable oils, sugar, fertilisers, alumina, the metals other th
   two neighbours.
 - **Swedish iron ore** also leaves through Narvik, in Norway (LKAB,
   https://lkab.com/en/what-we-do/from-mine-to-port/, read on 29 December 2026): what Norway's ports loaded for a country of the
-  European Union beyond Norway's own exports of the type is added to Sweden's figure.
+  European Union beyond Norway's own exports of the type is added to Sweden's figure. The lanes of the buyers that Narvik serves start there
+  ("Sea via a transit port", below).
 
 In 2024 these pairs traded 346.5 Mt in the groups of the lanes: 110.9 Mt by sea, 187.8 Mt overland and 47.8 Mt not known (sugar 4.5 Mt,
 ammonium nitrate with limestone 4.5 Mt and soybean meal 4.3 Mt first). Italy → Germany steel (2.08 Mt) is overland: neither country's ports
@@ -933,7 +934,7 @@ Since the sixth release 1.6 Mt of Mozambique's coke is out of the 2024 frame.)
 
 **Sea via a transit port.** The foreign port of a landlocked country is gateway data
 (`TRANSIT` in `pipeline/freight/gateways/energy.py`), one sourced row per country and cargo (a customs
-group or a cargo family) or a default row. 26 countries have one. 23 of them were in the first list: Austria and Czechia (crude: Trieste, Transalpine
+group or a cargo family) or a default row. 27 countries have one; three of them have a coast (Bosnia and Herzegovina, DR Congo and, for its iron ore only, Sweden). 23 were in the first list: Austria and Czechia (crude: Trieste, Transalpine
 Pipeline), Hungary and Serbia (crude: Omišalj, Adria pipeline), Kazakhstan (crude: CPC terminal,
 Novorossiysk, a port in Russia), Azerbaijan (crude: Ceyhan, BTC pipeline), Chad (crude: Kribi),
 South Sudan (crude: Port Sudan), Czechia (other cargo: Hamburg), Switzerland (Rotterdam), Uganda and
@@ -941,7 +942,11 @@ Rwanda (Mombasa), Zambia, Malawi, Burundi and DR Congo (Dar es Salaam), Zimbabwe
 (Djibouti), Burkina Faso and Mali (Abidjan), Niger (Cotonou), Nepal and Bhutan (Kolkata), and
 Bosnia and Herzegovina, whose short coast has no port of its own (Ploče). Each of these rows cites a
 Wikipedia article, except those of DR Congo's refined copper, cobalt and copper concentrate, which cite trade press pages
-read in December 2026. Pages read on 23 November 2026 gave rows to three more countries,
+read in December 2026. Sweden's row sends its iron ore to Narvik, in Norway, the port of the mining company LKAB on the ocean, except for the buyers that load at Lulea: the
+countries of the Baltic Sea other than Germany, Greece and the United States. LKAB's page names the two ports and not the buyers. Its letters to the Swedish government of
+3 October 2017 and 29 December 2025 say that Lulea serves the steel company SSAB and the customers of the Baltic Sea, and Eurostat's port statistics of 2024 settle the
+others (dry bulk loaded at Narvik and at Lulea: 3.0 and 0.3 Mt for Germany, 3.5 and 0.3 for the Netherlands, 1.7 and none for Saudi Arabia, none and 2.6 for Finland).
+Pages read on 23 November 2026 gave rows to three more countries,
 Belarus, Paraguay and Botswana, and new cargo rows to four that had one, Austria, Hungary, Serbia and
 Kazakhstan: Belarus (fertilisers: St Petersburg, for the Bronka and St Petersburg terminals, from an
 OSW commentary of November 2024 and a Reform.news report of Kommersant's 2025 figures), Kazakhstan
@@ -1225,7 +1230,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   the straight line between Bremen and the node of Bremerhaven, the one the router already used for Bremen (56.5 km), so it cannot be the
   length by river between these two points. The leg is that straight line, 56.5 km, 30 nm: an Atlas measure, the segment the map draws,
   and shorter than the river (the row says `"measure": "straight"`; a test recomputes it from the two points and requires every leg to
-  be at least as long as the straight line between its ends). The twenty-third release added seven ports with such a straight leg, whose pages give no length by water either: Sunndalsora (65 km, from Kristiansund), Porto Trombetas (643 km, from Macapa), Port-Alfred (109 km, from the Saint Lawrence), Puerto Ordaz and Palua (238 km, from the Boca Grande), Convent and Gramercy (79 and 63 km, from New Orleans). Stockton, a port of arrival of the United States, has one too (66 km, from Suisun Bay on the San Joaquin). The caches of routes (`route_cache.json`, `geom_cache.json`) are keyed by the table. A test
+  be at least as long as the straight line between its ends). The twenty-third release added seven ports with such a straight leg, whose pages give no length by water either: Sunndalsora (65 km, from Kristiansund), Porto Trombetas (643 km, from Macapa), Port-Alfred (109 km, from the Saint Lawrence), Puerto Ordaz and Palua (238 km, from the Boca Grande), Convent and Gramercy (79 and 63 km, from New Orleans). Stockton, a port of arrival of the United States, has one too (66 km, from Suisun Bay on the San Joaquin), and so has Narvik (204 km, down the Ofotfjord and the Vestfjord to the sea off Bodo): the node nearest to it is on the straits north of Harstad, and from there the router went round the Lofoten islands by the north, 128 nm more to Rotterdam. The caches of routes (`route_cache.json`, `geom_cache.json`) are keyed by the table. A test
   (`test_ports.py`) requires a leg for every port of a flow's gateway that is more than 50 km from the coast and the
   network, the terminals at sea that are typed by hand apart;
   the other ports of the tables at 20 to 50 km from the network (estuary and river ports, and islands) are listed in
@@ -4069,9 +4074,9 @@ asset covers (Newark for New York-New Jersey, Europoort for Rotterdam), and it h
 (`k`) of a new port are those of the customs groups that name it in the lanes, at most three, through a table of the review file with a sentence per group
 that follows `LANE_GROUPS` of the commodity pages. The note of a new port says where its position comes from. A port added this way follows the lanes: its commodities are
 rewritten when its lanes change, and it leaves the atlas when no lane and no pair names it any more. The first run, on 9 December 2026, added 83 ports and 6 aliases. The run of 29 December 2026, after the
-ports of the lanes were read again on their own pages (section 3), added 23, all by the rule (21 by R1, 2 by R2), took out 5 (Helsinki, Pointe Noire, Samsun, Southampton and Thevenard) and gave 39 other commodities. The run of 30 December 2026, after the imports of the United States were given the ports of the customs record, added Marcus Hook (by R1) and gave Long Beach to the page of Los Angeles / Long Beach. 6 ports are held back,
+ports of the lanes were read again on their own pages (section 3), added 23, all by the rule (21 by R1, 2 by R2), took out 5 (Helsinki, Pointe Noire, Samsun, Southampton and Thevenard) and gave 39 other commodities. The run of 30 December 2026, after the imports of the United States were given the ports of the customs record, added Marcus Hook (by R1) and gave Long Beach to the page of Los Angeles / Long Beach; when the Emirates' sulphur was given its own port the same day, it left the page of Jebel Ali for that of Ruwais, written by hand. 6 ports are held back,
 and 19 are left undecided: 18 have no PortWatch row within 15 km that answers their code or their name (anchorages, offshore terminals, berths of one company), and the country of Gibraltar is not in `data/countries/index.json`.
-On the pairs files of 2024, the pair-end tonnage that has a page is 91.51% of 16,797,757 kt, against 70.11% without these ports, and 83 of the 146 countries that have a lane have a port asset, against 55. What a
+On the pairs files of 2024, the pair-end tonnage that has a page is 91.51% of 16,797,757 kt, against 70.17% without these ports, and 83 of the 146 countries that have a lane have a port asset, against 55. What a
 port added this way does not have, said once: no PortWatch id (the weekly job reads every port that has one, and these have none on purpose, so there is
 no series and no block "Weekly port traffic"), no limits, no output, no capacity and no status other than "not stated". 67 of the 102 have
 a World Port Index entry, and the 24 of December 2026 wait for the file, as said above.

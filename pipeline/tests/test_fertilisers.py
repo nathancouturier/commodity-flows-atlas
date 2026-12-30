@@ -185,6 +185,22 @@ class EngineTests(unittest.TestCase):
                             n += 1
         self.assertGreater(n, 30)  # Point Lisas, Jorf Lasfar, Ras Al-Khair and the others read in December 2026
 
+    def test_emirati_sulphur_loads_at_ruwais(self):
+        """The sulphur of the gas plants of Habshan and Shah goes by rail to the two export terminals of Ruwais; Jebel Ali was the general port of the country."""
+        url = "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description"
+        for role in ("load", "discharge"):
+            self.assertEqual(ports.candidates("ARE", "sulphur", role), [("AERUW", "meg", ports.BASIS_PAGE)], role)
+            self.assertEqual(ports.source_of("ARE", "sulphur", role, "AERUW")[1], url, role)
+        for g in ("steel", "sugar"):
+            self.assertEqual(ports.candidates("ARE", g, "discharge")[0][0], "AEJEA", g)
+        with open(os.path.join(ROOT, "data", "freight", "lanes", "sulphur.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        lanes = [ln for ln in doc["lanes"] if ln["o"] == "ARE"]
+        self.assertGreater(len(lanes), 5)
+        self.assertEqual({p for ln in lanes for p in ln["load"]}, {"AERUW"})
+        self.assertEqual((doc["ports"]["AERUW"]["url"], doc["ports"]["AERUW"]["basis"]), (url, "page names the cargo"))
+        self.assertNotIn("AEJEA", doc["ports"])
+
     def test_ammonia_is_not_dry_bulk(self):
         for o, d in (("TTO", "USA"), ("SAU", "IND"), ("RUS", "TUR")):
             for t, nm in ((0.2e6, 300), (1.5e6, 9000)):

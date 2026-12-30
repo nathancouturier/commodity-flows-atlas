@@ -81,6 +81,24 @@ RIVER_LEGS = {
                     "(The page gives the length of the inner fjord, not the way from Sunndalsora to the sea at Kristiansund: the leg is the straight line "
                     "between the port and the mouth, 65.0 km.)",
     },
+    # Narvik, at the head of the Ofotfjord, which opens on the Vestfjord (English Wikipedia, CC BY-SA 4.0, read 30 December 2026). The nearest node of the network, 54 km away,
+    # is on the straits north of Harstad ("near" says so): from it the router went round the Lofoten islands by the north, 1,294 nm to Rotterdam. Ore ships go down the two
+    # fjords. The mouth is the node of the network at the end of the Vestfjord. The page gives the length of the Ofotfjord only: the leg is the straight line.
+    "NONVK": {
+        "river": "Ofotfjord and the Vestfjord",
+        "mouth_name": "the sea off Bodo",
+        "mouth": [13.524866, 67.275137],
+        "km": 203.87,  # ports._km between the port's point and the mouth (a test recomputes it)
+        "measure": "straight",
+        "by": "water",
+        "near": "the nearest node of the network is on another water",
+        "s": "wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Ofotfjord",
+        "page": "Ofotfjord, English Wikipedia",
+        "sentence": "Lødingen Municipality (and beyond that all of Lofoten) and the large Vestfjord are located west-south-west of the Ofotfjord. "
+                    "(The page gives the length of the Ofotfjord, not the way from Narvik by the Ofotfjord and the Vestfjord to the sea off Bodo: the leg is the straight line "
+                    "between the port and the mouth.)",
+    },
     # The next four rows (Wikipedia, CC BY-SA 4.0, pages read on 29 December 2026): the page places the port on its river and gives no length by river to the node of the
     # network at the mouth, so the leg is the straight line, as for Bremen. Bauxite leaves Brazil from Porto Trombetas and reaches Canada at Port-Alfred; iron ore and
     # direct-reduced iron leave Venezuela from the Orinoco.

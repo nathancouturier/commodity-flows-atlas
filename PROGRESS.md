@@ -47,8 +47,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 
 **Left to do:**
 
-- Ports: no page names one for 1.2% of the tonnes at the lanes' ends. Swedish iron ore (drawn from Lulea) and Emirati sulphur (from
-  Jebel Ali) probably load elsewhere.
+- Ports: no page names one for 1.2% of the tonnes at the lanes' ends.
 - Routes C10_14 and C14: whether the old Capesize average ended on 24 December 2026, as their pages say.
 - Commodities without a page: cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils.
 - The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.

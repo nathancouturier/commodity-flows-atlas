@@ -213,6 +213,9 @@ G = {
         ("AEJEA", "meg", ("refined-products",), "discharge", "trade-press",
          "https://www.hellenicshippingnews.com/mideast-gulf-clean-product-export-recovery-and-path-forward/",
          "Hellenic Shipping News, after Vortexa, 2026: 're-export activity from key ports such as Jebel Ali. In February, before the war, the UAE imported around 300kbd of gasoline and blending components, largely for blending and re-export'", READ),
+        ("AERUW", "meg", ("sulphur",), "both", "port-authorities",
+         "https://ppa.adnoc.ae/en/ports/jebel-dhanna-ruwais/part-iii--7-a-port-description",
+         "Petroleum Ports Authority of Abu Dhabi, 2026, on the second of the two sulphur terminals: 'This facility is used for the export of bulk granulated Sulphur. The bulk Granulated Sulphur is transported by Etihad train from Habshan/Shah gas areas'; on the first: 'Sulphur vessels up to 9,000 DWT discharge liquid Sulphur'", READ),
     ],
     "ARG": [
         ("ARBUE", "ecsa", ("refined-products",), "discharge", "public-agencies",
@@ -2042,6 +2045,9 @@ G = {
          "Luka Koper d.d. (Annual and sustainability report 2025), 2025: 'iron and steel products [...] lower handling of petroleum products [...] lower volumes of iron ore, while fertilisers, phos- phates and industrial salts' (the page names the cargo at this port and gives no direction)", READ),
     ],
     "SWE": [
+        ("SELLA", "baltic", ("iron-ore",), "load", "port-authorities",
+         "https://portlulea.com/om-lulea-hamn/",
+         "Port of Lulea, 2026: 'Sandskär Malmhamn är LKAB:s utlastningskaj för järnmalm. Här lastas årligen runt 5 miljoner ton malm ombord på fartyg och pråmar' (the buyers that load at Narvik, in Norway: TRANSIT of energy.py)", READ),
         ("SEKAN", "baltic", ("lpg",), "both", "port-authorities",
          "https://karlshamnshamn.se/en/pages/energy-port",
          "Port of Karlshamn: 'Our terminals manage a wide variety of products, including petroleum products, chemicals, LPG (liquefied petroleum gas), and vegetable oils' (the page names the cargo at this port and gives no direction)", READ),

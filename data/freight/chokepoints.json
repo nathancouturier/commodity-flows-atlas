@@ -11668,21 +11668,6 @@
 }
 },
 {
-"k": "iron-ore",
-"p": "iron-ore",
-"f": {
-"v": 1.0,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 16.5 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-16.5,
-16.5
-]
-},
-{
 "k": "urea",
 "p": "urea",
 "f": {
@@ -11747,6 +11732,21 @@
 "s": "atlas",
 "n": "up to 0.087 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0839 Mt)"
 }
+},
+{
+"k": "iron-ore",
+"p": "iron-ore",
+"f": {
+"v": 0.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 1.18 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+1.175,
+1.175
+]
 }
 ],
 "traffic": {
@@ -13924,21 +13924,6 @@
 ]
 },
 {
-"k": "iron-ore",
-"p": "iron-ore",
-"f": {
-"v": 3.4,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 56.3 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-56.3,
-56.3
-]
-},
-{
 "k": "phosphate",
 "p": "dap",
 "f": {
@@ -14003,6 +13988,21 @@
 "mt": [
 0.228,
 0.228
+]
+},
+{
+"k": "iron-ore",
+"p": "iron-ore",
+"f": {
+"v": 2.9,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 48.1 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+48.1,
+48.1
 ]
 },
 {

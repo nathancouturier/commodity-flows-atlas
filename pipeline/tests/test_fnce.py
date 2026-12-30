@@ -122,6 +122,17 @@ class E1RiverLegTable(unittest.TestCase):
         offshore = {"AUITH": 238, "THNYO": 93, "MYEOP": 78, "GYLIZ": 68, "MZCSL": 58, "SNSGM": 55, "GHJUB": 47, "VNSTD": 45, "GQCBA": 29, "CDMOT": 24}
         self.assertEqual(manual, {**offshore, "QAHAL": 36, "PHHMH": 27, "PHSMR": 22, "NOMQN": 46})
 
+    def test_narvik_leaves_by_its_fjord_and_not_round_the_lofoten_islands(self):
+        """The nearest node of the network is on the straits north of Harstad: the ore of Kiruna went up to 70 degrees north before it turned south."""
+        leg = RL.RIVER_LEGS["NONVK"]
+        self.assertEqual((RL.nm_of(leg), leg["measure"], leg["by"]), (110, "straight", "water"))
+        r = RT.route(at("NONVK"), at("NLRTM"))
+        self.assertEqual(r.nm, RT.route(leg["mouth"], at("NLRTM")).nm + 110)
+        self.assertLess(max(y for _, y in r.coords), 68.5)
+        self.assertTrue(1130 <= r.nm <= 1190, r.nm)  # by the straits of Harstad: 1,294
+        self.assertEqual(RL.note(leg, "Narvik"), "Narvik is up the Ofotfjord and the Vestfjord from the sea off Bodo: the distance includes 110 nm, the straight line drawn "
+                                                 "between the two (204 km, an Atlas measure: no page read gives the length by water).")
+
     def test_bremen_has_a_leg_of_the_weser_and_the_distance_of_its_options_includes_it(self):
         """FNCH H2 (GV7B.1), corrected after review GV9A.1: Bremen is 55 km from the network. No page read gives the length of the Weser between
         Bremen and Bremerhaven (the river's page gives 50 km to the north, less than the straight line), so the leg is the straight line between

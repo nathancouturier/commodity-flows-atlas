@@ -334,8 +334,8 @@ def _known(code):
 def transit_for(iso3, family, group=None, other=None):
     """The TRANSIT row of a country for a cargo, or None: the row of the group itself first ("soymeal"), then of its
     family ("fert"), then the "default" row. A row (code, source id, url, note[, extra]) may carry in `extra` the
-    partners it holds for ("to": the page names those buyers only; another partner gets no row), other ports that
-    are an open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
+    partners it holds for ("to": the page names those buyers only; another partner gets no row), the partners that load at the country's own port
+    ("not": they get no row), other ports that are an open choice for some partners ("alt": {code: partners}) and the month its page was read when it is not PORTS_READ ("read"). The key the row was found under is added at the end
     of the returned tuple: (code, source id, url, note, extra, key)."""
     rows = TRANSIT.get(iso3) or {}
     key = group if group in rows else family if family in rows else "default" if "default" in rows else None
@@ -345,7 +345,7 @@ def transit_for(iso3, family, group=None, other=None):
     if row is None:  # the country loads this cargo off its own coast: its own gateway rows answer
         return None
     extra = row[4] if len(row) > 4 else {}
-    if other is not None and extra.get("to") is not None and other not in extra["to"]:
+    if other is not None and (extra.get("to") is not None and other not in extra["to"] or other in extra.get("not", ())):
         return None
     return tuple(row[:4]) + (extra, key)
 

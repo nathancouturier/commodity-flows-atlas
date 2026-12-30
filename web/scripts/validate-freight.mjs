@@ -92,6 +92,9 @@ const BASES = ['single', 'rule', 'measured', 'open'];
 /** The mainland countries of the European Union that have a coast (pipeline/trade/eu_sea.py, MAINLAND; the Python test of that module compares the two lists). */
 export const EU_MAINLAND = ['BEL', 'BGR', 'DEU', 'DNK', 'ESP', 'EST', 'FIN', 'FRA', 'GRC', 'HRV', 'ITA', 'LTU', 'LVA', 'NLD', 'POL', 'PRT', 'ROU', 'SVN', 'SWE'];
 const euPair = (o, d) => o !== d && EU_MAINLAND.includes(o) && EU_MAINLAND.includes(d);
+/** The third country whose ports the statistics of such a pair also count (pipeline/trade/eu_sea.py, THROUGH; the Python test compares them): Swedish ore is loaded at Narvik, in Norway.
+ * A lane between two of these countries goes through a port of a third country in this case only. */
+export const EU_SEA_THROUGH = { 'iron-ore:SWE': 'NOR' };
 /** Why a port is used (pipeline/freight/ports.py, PUBLIC_BASES): the values of a pairs file's `bases` and of a lane file's port `basis`. */
 const PORT_BASES = ['page names the cargo', 'page names the cargo in the other direction', 'page names the plant, not the cargo', 'general port of the country', 'port not known'];
 /** An end that no page names a port for (ports.py, public_code): its code is this mark and the code of a point of the coast, its name says that the port is not known. */
@@ -435,7 +438,8 @@ export function validateFreight(root, errors) {
       }
       // two mainland countries of the EU: the flow and the history of the lane are the part by sea of Eurostat's port statistics
       if (euPair(lane.o, lane.d) !== (lane.seaSrc !== undefined)) bad(file, `${at}: seaSrc goes with a lane between two mainland countries of the EU, and with no other`);
-      if (lane.seaSrc !== undefined && ((registryIds && !registryIds.has(lane.seaSrc)) || lane.histAll || lane.mode !== undefined || lane.transit)) bad(file, `${at}: seaSrc "${lane.seaSrc}" is a source of sources.json, on a sea lane whose history is by sea`);
+      if (lane.seaSrc !== undefined && ((registryIds && !registryIds.has(lane.seaSrc)) || lane.histAll || lane.mode !== undefined)) bad(file, `${at}: seaSrc "${lane.seaSrc}" is a source of sources.json, on a sea lane whose history is by sea`);
+      if (lane.seaSrc !== undefined && lane.transit && EU_SEA_THROUGH[`${group}:${lane.o}`] !== lane.transit.c) bad(file, `${at}: goes through a port of ${lane.transit.c}, which the port statistics of its part by sea (seaSrc) do not count`);
       if (lane.flow?.est && lane.flow.s !== 'atlas') bad(file, `${at}: an estimated flow must carry the source id "atlas", not "${lane.flow.s}"`);
     }
   }

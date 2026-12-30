@@ -3792,14 +3792,14 @@
 "year": 2024,
 "chokepoint": "danish-straits",
 "type": "dry",
-"value": 67.4,
-"high": 101.5,
+"value": 52.1,
+"high": 86.2,
 "reference": 8.8,
 "best": 10.7,
 "bestYear": 2025,
-"ratio": 6.29,
+"ratio": 4.86,
 "level": "qa",
-"text": "Danish Straits, dry bulk: at least 67.4 Mt and up to 102 Mt of the atlas's seaborne groups in 2024, against 8.8 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 10.7 Mt in 2025); the PortWatch counter is the Oresund (PortWatch); Great Belt not covered: no comparison is valid"
+"text": "Danish Straits, dry bulk: at least 52.1 Mt and up to 86.2 Mt of the atlas's seaborne groups in 2024, against 8.8 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 10.7 Mt in 2025); the PortWatch counter is the Oresund (PortWatch); Great Belt not covered: no comparison is valid"
 },
 {
 "check": "K9",
@@ -3840,14 +3840,14 @@
 "year": 2024,
 "chokepoint": "dover",
 "type": "dry",
-"value": 196.9,
-"high": 228.0,
+"value": 188.6,
+"high": 219.8,
 "reference": 337.1,
 "best": 366.9,
 "bestYear": 2022,
-"ratio": 0.54,
+"ratio": 0.51,
 "level": "qa",
-"text": "Dover Strait, dry bulk: at least 197 Mt and up to 228 Mt of the atlas's seaborne groups in 2024, against 337 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 367 Mt in 2022)"
+"text": "Dover Strait, dry bulk: at least 189 Mt and up to 220 Mt of the atlas's seaborne groups in 2024, against 337 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 367 Mt in 2022)"
 },
 {
 "check": "K9",
@@ -5913,10 +5913,10 @@
 "o": "SWE",
 "d": "ARE",
 "value": 0.586,
-"reference": 2765,
-"ratio": 2.79,
+"reference": 2965,
+"ratio": 2.5,
 "level": "qa",
-"text": "Iron ore from Sweden to the United Arab Emirates (SELLA to AEAMF): main route 7,725 nm, 2.8 times the great-circle distance; check the gateways"
+"text": "Iron ore from Sweden to the United Arab Emirates (NONVK to AEAMF): main route 7,424 nm, 2.5 times the great-circle distance; check the gateways"
 },
 {
 "check": "K12",
@@ -5925,10 +5925,10 @@
 "o": "SWE",
 "d": "CHN",
 "value": 0.971,
-"reference": 3649,
-"ratio": 3.35,
+"reference": 3680,
+"ratio": 3.24,
 "level": "qa",
-"text": "Iron ore from Sweden to China (SELLA to CNTAO): main route 12,209 nm, 3.3 times the great-circle distance; check the gateways"
+"text": "Iron ore from Sweden to China (NONVK to CNTAO): main route 11,908 nm, 3.2 times the great-circle distance; check the gateways"
 },
 {
 "check": "K12",
@@ -5937,10 +5937,10 @@
 "o": "SWE",
 "d": "QAT",
 "value": 1.07,
-"reference": 2682,
-"ratio": 2.91,
+"reference": 2884,
+"ratio": 2.6,
 "level": "qa",
-"text": "Iron ore from Sweden to Qatar (SELLA to QAMES): main route 7,813 nm, 2.9 times the great-circle distance; check the gateways"
+"text": "Iron ore from Sweden to Qatar (NONVK to QAMES): main route 7,511 nm, 2.6 times the great-circle distance; check the gateways"
 },
 {
 "check": "K12",
@@ -5949,10 +5949,10 @@
 "o": "SWE",
 "d": "SAU",
 "value": 1.726,
-"reference": 2534,
-"ratio": 3.12,
+"reference": 2736,
+"ratio": 2.78,
 "level": "qa",
-"text": "Iron ore from Sweden to Saudi Arabia (SELLA to SAJUB): main route 7,899 nm, 3.1 times the great-circle distance; check the gateways"
+"text": "Iron ore from Sweden to Saudi Arabia (NONVK to SAJUB): main route 7,598 nm, 2.8 times the great-circle distance; check the gateways"
 },
 {
 "check": "K12",
@@ -5961,10 +5961,10 @@
 "o": "SWE",
 "d": "TUR",
 "value": 1.01,
-"reference": 1492,
-"ratio": 3.17,
+"reference": 1689,
+"ratio": 2.62,
 "level": "qa",
-"text": "Iron ore from Sweden to Turkey (SELLA to TRERE): main route 4,730 nm, 3.2 times the great-circle distance; check the gateways"
+"text": "Iron ore from Sweden to Turkey (NONVK to TRERE): main route 4,428 nm, 2.6 times the great-circle distance; check the gateways"
 },
 {
 "check": "K12",

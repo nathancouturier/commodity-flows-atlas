@@ -4004,7 +4004,8 @@
     "k": [
      "urea",
      "refined-products",
-     "lpg"
+     "lpg",
+     "sulphur"
     ],
     "c": "ARE",
     "locode": "AERUW",
@@ -6640,9 +6641,9 @@
     "name": "Jebel Ali",
     "type": "port",
     "k": [
-     "sulphur",
      "steel",
-     "sugar"
+     "sugar",
+     "bauxite"
     ],
     "c": "ARE",
     "locode": "AEJEA",

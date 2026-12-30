@@ -52,6 +52,16 @@ class TheCountries(unittest.TestCase):
         m = re.search(r"export const EU_MAINLAND = \[([^\]]*)\]", text_of("web", "scripts", "validate-freight.mjs"))
         self.assertEqual(re.findall(r"'([A-Z]{3})'", m.group(1)), sorted(eu_sea.MAINLAND))
 
+    def test_the_validator_of_the_site_knows_the_ports_of_a_third_country_that_the_statistics_count(self):
+        m = re.search(r"export const EU_SEA_THROUGH = \{([^}]*)\}", text_of("web", "scripts", "validate-freight.mjs"))
+        here = {tuple(k.split(":")): c for k, c in re.findall(r"'([a-z-]+:[A-Z]{3})': '([A-Z]{3})'", m.group(1))}
+        self.assertEqual({(o, eu_sea.TYPE_OF[g]): c for (g, o), c in here.items()}, {k: v[0] for k, v in eu_sea.THROUGH.items()})
+        # and those are the lanes that go through it: the ore of Sweden, by the port of the same page
+        import ports
+        for (g, o), c in here.items():
+            t = ports.transit_for(o, None, g, "DEU")
+            self.assertEqual((t[0][:2], t[2]), ("NO", eu_sea.THROUGH[(o, eu_sea.TYPE_OF[g])][1]), (g, o, c))
+
     def test_the_rule_is_for_two_of_them_only(self):
         self.assertTrue(eu_sea.applies("ITA", "DEU"))
         for o, d in (("ITA", "ITA"), ("ITA", "AUT"), ("IRL", "FRA"), ("DEU", "GBR"), ("NOR", "SWE"), ("FRA", "CHE")):

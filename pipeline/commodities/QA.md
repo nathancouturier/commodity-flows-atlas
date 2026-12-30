@@ -607,13 +607,13 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 - qa: Ferrous scrap from Lithuania to Turkey (LTKLJ to TRISK): main route 4,302 nm, 3.3 times the great-circle distance; check the gateways
 - qa: Ferrous scrap from Denmark to Turkey (DKODE to TRISK): main route 3,983 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Ferrous scrap from Poland to Turkey (PLGDN to TRISK): main route 4,263 nm, 3.3 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to Saudi Arabia (SELLA to SAJUB): main route 7,899 nm, 3.1 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to Qatar (SELLA to QAMES): main route 7,813 nm, 2.9 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Saudi Arabia (NONVK to SAJUB): main route 7,598 nm, 2.8 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Qatar (NONVK to QAMES): main route 7,511 nm, 2.6 times the great-circle distance; check the gateways
 - qa: Iron ore from Bahrain to Egypt (BHAHD to EGEDK): main route 3,348 nm, 3.0 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to Turkey (SELLA to TRERE): main route 4,730 nm, 3.2 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to China (SELLA to CNTAO): main route 12,209 nm, 3.3 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to Turkey (NONVK to TRERE): main route 4,428 nm, 2.6 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to China (NONVK to CNTAO): main route 11,908 nm, 3.2 times the great-circle distance; check the gateways
 - qa: Iron ore from Ukraine to Germany (UAPIV to DEHAM): main route 3,780 nm, 4.2 times the great-circle distance; check the gateways
-- qa: Iron ore from Sweden to the United Arab Emirates (SELLA to AEAMF): main route 7,725 nm, 2.8 times the great-circle distance; check the gateways
+- qa: Iron ore from Sweden to the United Arab Emirates (NONVK to AEAMF): main route 7,424 nm, 2.5 times the great-circle distance; check the gateways
 - qa: LNG from Norway to Finland (NOHFT to FIINK): main route 1,807 nm, 2.8 times the great-circle distance; check the gateways
 - qa: LPG from the United States to Guatemala (USHOU to GTPRQ): main route 2,488 nm, 2.5 times the great-circle distance; check the gateways
 - qa: NPK from Russia to India (RUULU to INMUN): main route 7,540 nm, 2.7 times the great-circle distance; check the gateways
@@ -671,10 +671,10 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 | cape-good-hope | dry | 786.5 | 788.8 | 1,054 | 1,183 (2025) | 0.67 | qa |
 | cape-good-hope | tanker | 320.2 | 322.4 | 418.1 | 418.1 (2024) | 0.77 | qa |
 | danish-straits | cargo | 5.90 | 5.90 | 16.7 | 22.3 (2020) | 0.26 | qa |
-| danish-straits | dry | 67.4 | 101.5 | 8.80 | 10.7 (2025) | 6.29 | qa |
+| danish-straits | dry | 52.1 | 86.2 | 8.80 | 10.7 (2025) | 4.86 | qa |
 | danish-straits | tanker | 94.7 | 186.8 | 9.00 | 12.1 (2025) | 7.81 | qa |
 | dover | cargo | 26.4 | 26.8 | 390.0 | 406.9 (2025) | 0.06 | qa |
-| dover | dry | 196.9 | 228.0 | 337.1 | 366.9 (2022) | 0.54 | qa |
+| dover | dry | 188.6 | 219.8 | 337.1 | 366.9 (2022) | 0.51 | qa |
 | dover | tanker | 296.5 | 440.7 | 562.8 | 576.7 (2023) | 0.51 | qa |
 | gibraltar | cargo | 39.7 | 40.0 | 407.5 | 419.7 (2021) | 0.09 | qa |
 | gibraltar | dry | 362.7 | 402.7 | 383.9 | 514.0 (2023) | 0.71 | qa |

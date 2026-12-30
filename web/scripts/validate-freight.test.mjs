@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
+import { EU_SEA_THROUGH, FOREIGN_SHARE, validateFreight } from './validate-freight.mjs';
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-freight.mjs');
 
@@ -168,6 +168,18 @@ const eu = (over = {}) => (d) => {
 };
 const euErrors = (mutate) => run(mutate).errors.filter((e) => /mainland countries|seaSrc|rest entry/.test(e));
 test('a lane by sea between two mainland countries of the EU passes with the source of its split', () => assert.deepEqual(euErrors(eu()), []));
+test('a lane between two mainland countries of the EU goes through a port of a third one only where the port statistics count it', () => {
+  const through = (o, c) => (d) => { eu({ transit: { port: 'AAAAT', c, s: 'wikipedia', url: 'https://example.org', basis: 'page names the cargo', landlocked: false } })(d); d.lane.lanes.at(-1).o = o; };
+  const said = (mutate) => run(mutate).errors.filter((e) => /do not count/.test(e));
+  assert.equal(said(through('SWE', 'NOR')).length, 1, 'coal of Sweden: the statistics count the ore only');
+  assert.deepEqual(EU_SEA_THROUGH, { 'iron-ore:SWE': 'NOR' });
+  EU_SEA_THROUGH['coal:SWE'] = 'NOR'; // the made files are of coal
+  try {
+    assert.deepEqual(said(through('SWE', 'NOR')), []);
+    assert.equal(said(through('SWE', 'GBR')).length, 1, 'another third country');
+    assert.equal(said(through('FIN', 'NOR')).length, 1, 'another exporter');
+  } finally { delete EU_SEA_THROUGH['coal:SWE']; }
+});
 test('two mainland countries of the EU: every other way is refused', () => {
   for (const [mutate, text] of [
     [eu({ seaSrc: undefined }), 'seaSrc goes with a lane between two mainland countries of the EU'],

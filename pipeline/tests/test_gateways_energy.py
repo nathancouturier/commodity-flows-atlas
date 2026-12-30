@@ -332,6 +332,36 @@ class M08Transit(unittest.TestCase):
         self.assertEqual(ports.transit_for("COD", "metals", "copper-refined", "CHN")[0], "TZDAR")
         self.assertEqual(ports.transit_for("COD", "products", "refined-products", None)[0], "TZDAR")
 
+    def test_swedish_ore_leaves_by_narvik_but_for_the_baltic(self):
+        """LKAB ships its ore from Lulea and from Narvik, in Norway. The buyers of the Baltic keep Lulea, and so do the two others that only Lulea served in the port
+        statistics of 2024 (Greece, the United States for the most part); every other buyer loads at Narvik."""
+        import build_lanes as BL
+        import ports
+        for d in ("DEU", "NLD", "SAU", "BEL", "EGY", "SGP", "QAT", "TUR", "CHN", "ARE", "GBR", "DZA"):
+            t = BL.transit_row("SWE", "iron-ore", d)
+            self.assertEqual((t["port"], t["ports"], t["c"], t["basis"], t["read"]), ("NONVK", ["NONVK"], "NOR", ports.BASIS_PAGE, "2026-12"), d)
+        for d in ("FIN", "DNK", "POL", "EST", "LVA", "LTU", "RUS", "GRC", "USA"):
+            self.assertIsNone(BL.transit_row("SWE", "iron-ore", d), d)
+            self.assertEqual(ports.assign("SWE", d, "iron-ore").main.load, "SELLA", d)
+        # the other cargoes of Sweden leave by its own ports
+        for g in ("steel", "zinc-ore", "copper-ore", "lead-ore", "refined-products"):
+            self.assertIsNone(BL.transit_row("SWE", g, "DEU"), g)
+
+    def test_the_swedish_lanes_start_at_a_port_that_a_page_names_for_the_ore(self):
+        import build_lanes as BL
+        with open(os.path.join(ROOT, "data", "freight", "lanes", "iron-ore.json"), encoding="utf-8") as f:
+            doc = json.load(f)
+        lanes = {ln["d"]: ln for ln in doc["lanes"] if ln["o"] == "SWE"}
+        self.assertTrue({"DEU", "NLD", "FIN"} <= set(lanes))
+        for d, ln in lanes.items():
+            through = BL.transit_row("SWE", "iron-ore", d)
+            self.assertEqual(ln["load"], ["NONVK" if through else "SELLA"], d)
+            self.assertEqual((ln.get("transit") or {}).get("port"), "NONVK" if through else None, d)
+            self.assertNotIn("danish-straits", ln["via"] if through else [], d)
+        for code, url in (("NONVK", "https://lkab.com/en/what-we-do/from-mine-to-port/"), ("SELLA", "https://portlulea.com/om-lulea-hamn/")):
+            p = doc["ports"][code]
+            self.assertEqual((p["basis"], p["url"], p["read"]), ("page names the cargo", url, "2026-12"), code)
+
     def test_the_cases_of_the_plan(self):
         # crude KAZ-ITA and coffee UGA-ITA have a transit port; potash UZB-BRA and copper concentrate SRB-CHN have
         # none (the Poti page names neither Uzbekistan nor Poti as its outlet, review GE3 finding 12; no page read for
