@@ -5,15 +5,43 @@
  * registry entry are tested the same way, each with failing and passing samples made from real files.
  *
  *     node web/scripts/validate-data.test.mjs
+ *
+ * Every step runs the validator on the whole data folder, some of them many times, so the steps are shared out between four processes:
+ * this file starts itself again with STEPS_PART=0/4 to 3/4, each on a copy of its own. STEPS_PART=0/1 runs all the steps in one process.
  */
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const self = fileURLToPath(import.meta.url);
+const here = path.dirname(self);
+if (!process.env.STEPS_PART) {
+  const count = 4;
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT; // set by `node --test` for the file it starts: a part is a plain program
+  const parts = await Promise.all(
+    Array.from({ length: count }, (_, i) => new Promise((done) => {
+      let output = '';
+      const part = spawn(process.execPath, [self], { env: { ...env, STEPS_PART: `${i}/${count}` }, stdio: ['ignore', 'pipe', 'pipe'] });
+      for (const s of [part.stdout, part.stderr]) s.setEncoding('utf8').on('data', (d) => (output += d));
+      part.on('close', (code) => done({ code, output, steps: /^steps: (\d+) of (\d+)$/m.exec(output)?.slice(1).map(Number) }));
+    })),
+  );
+  for (const { output } of parts) console.log(output.trimEnd());
+  const failed = parts.flatMap(({ code, steps }, i) => (code === 0 && steps ? [] : [`${i}/${count}`]));
+  assert.deepEqual(failed, [], 'a part failed: its output is above, and STEPS_PART=<part> runs it alone');
+  // each part counts all the steps and runs its own: together they ran every step once
+  const all = parts[0].steps[1];
+  assert.deepEqual(parts.map(({ steps }) => steps[1]), Array(count).fill(all), 'the parts do not count the same steps');
+  assert.equal(parts.reduce((n, { steps }) => n + steps[0], 0), all, 'the parts together did not run every step once');
+  console.log(`validate-data: ${all} checks passed`);
+  process.exit(0);
+}
+const [PART, OF] = process.env.STEPS_PART.split('/').map(Number);
+assert.ok(PART >= 0 && PART < OF, `STEPS_PART=${process.env.STEPS_PART}: 0/4 to 3/4 expected, or 0/1`);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-data-'));
 // the validator reads ../../data from its own folder: copy the scripts and the data side by side
 fs.mkdirSync(path.join(tmp, 'web', 'scripts'), { recursive: true });
@@ -33,7 +61,9 @@ const edit = (rel, fn) => {
   return () => fs.writeFileSync(p, before);
 };
 let n = 0;
+let seen = 0;
 const ok = (name, fn) => {
+  if (seen++ % OF !== PART) return;
   fn();
   n++;
   console.log(`ok   ${name}`);
@@ -1042,4 +1072,4 @@ try {
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-console.log(`validate-data: ${n} checks passed`);
+console.log(`steps: ${n} of ${seen}`);
