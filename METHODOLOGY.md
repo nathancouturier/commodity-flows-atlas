@@ -610,7 +610,8 @@ India (its imports, from UN Comtrade).
   The comparison file `pipeline/cache/monthly_trade_checks.json` holds the figures; none is typed here.
 - **Revisions of the Census files.** The Bureau posts a file again after its annual revision, and the `Last-Modified` of a file says when it was last posted. Each
   reading asks a HEAD of every file of the window and of the file of December, and reads a file again when its `Last-Modified` is not the one the cache records: at
-  most four files of each flow a run, the newest month first, so that the latest months are right first. The files posted again that a run does not read are listed `stale` in the
+  most four files of each flow a run, the newest month first, so that the latest months are right first. A file that the site reports as not found, although its page names it or an
+  earlier reading read it, is asked for once more in the same reading; when it still fails, its month keeps the figures that were read before and the reading goes on with the other files. The files posted again that a run does not read are listed `stale` in the
   meta, their months keep the figures of the file that was read before, and the source line of the lane block says "figures of the file read on" the date of that
   reading for such a month (with a title on the cell of the last twelve months that contains it). After the annual revision the window is read again over several
   runs. The base year is the one the file of December gave when it was read: it is the revised one only if that file was posted again after the revision, which its
