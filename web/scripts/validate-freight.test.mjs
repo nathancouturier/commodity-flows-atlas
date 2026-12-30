@@ -449,7 +449,11 @@ rejects('a voyage drawn through a passage that does not exist', drawnLane((l) =>
 rejects('a voyage drawn through a passage that no part of the trade crosses', drawnLane((l) => (l.drawn.via = ['panama', 'suez'])), 'drawn crosses suez, which no part of the trade crosses');
 rejects('a voyage drawn that leaves out what every port crosses', drawnLane((l) => { l.via = ['panama']; l.viaAlt = []; l.drawn = { via: [], viaAlt: [] }; }), 'every port of the lane crosses panama, and the voyage drawn does not');
 rejects('a voyage drawn that says what the lane says', drawnLane((l) => (l.drawn = { via: [], viaAlt: [['panama']] })), 'drawn repeats the passages of the lane');
-const drawnThrough = (via, mutate) => (d) => { d.lane.lanes[0].drawn = { via, viaAlt: [] }; d.lane.lanes[0].opts[0].via = ['malacca']; mutate?.(d.lane.lanes[0]); };
+const drawnThrough = (via, mutate) => (d) => { d.lane.lanes[0].drawn = { via, viaAlt: [] }; Object.assign(d.lane.lanes[0].opts[0], { via: ['malacca'], viaAlt: [['panama']] }); mutate?.(d.lane.lanes[0]); };
+rejects('a passage of the lane that no voyage of its page crosses', drawnThrough(['malacca', 'suez'], (l) => delete l.opts[0].viaAlt), 'neither the voyage drawn nor one to another port (opts) crosses panama, which the lane says it may');
+rejects('the voyage to another port through a passage that does not exist', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].viaAlt = [['panama', 'nowhere']])), 'opts[].viaAlt names "nowhere", which is not a chokepoint');
+rejects('the passages of the voyage to another port as one list', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].viaAlt = ['panama'])), 'opts[].viaAlt is not lists of passages');
+rejects('the lists of another port on a lane with no voyage of its own', (d) => { d.lane.lanes[0].opts[0].viaAlt = [['panama']]; }, 'opts[].viaAlt goes with a lane that has drawn');
 test('a lane with no coasts whose voyage drawn crosses a passage that another of its ports avoids passes', () => {
   assert.deepEqual(run(drawnThrough(['malacca', 'suez'])).errors, []);
 });

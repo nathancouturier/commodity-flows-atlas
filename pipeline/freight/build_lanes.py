@@ -620,7 +620,8 @@ def lane_coasts(rec, kind="sea", recorded=True):
 def drawn_voyage(rec, coasts=True):
     """`drawn` of a lane: {"via", "viaAlt"} of the voyage between its main ports, the one that the page names and the map draws, where another port of the lane changes them (its own
     `via` and `viaAlt` are those of every option). With `coasts`, a table under the voyage gives the shares of the trade: written as soon as the two differ. Any other lane has it where
-    the voyage drawn has to cross a passage that another port avoids: the line goes through it, and the page says what the other ports cross (`via` of `opts`). None elsewhere."""
+    the voyage drawn has to cross a passage that another port avoids: the line goes through it, and the page says what the voyages to the other ports cross (`via` and `viaAlt` of
+    `opts`). None elsewhere."""
     via, via_alt = combine(rec["plans"][:1])
     same = (via, via_alt) == (rec["via"], rec["viaAlt"]) if coasts else via == rec["via"]
     return None if same else {"via": via, "viaAlt": via_alt}
@@ -1079,7 +1080,8 @@ def main():
                 lane["portRule"] = True  # the principal port of an open lane comes from a coast rule: the page says so
             if rec["basis"] in ("open", "measured") and len(rec["opts"]) > 1:
                 lane["opts"] = [{"load": x[0], "discharge": x[1], "nm": ps["nm"], "days": round(ps["nm"] / (speed * 24), 1),
-                                 "via": ps["via"], "w": None if w is None else round(w, 4)} for x, ps, w in zip(ends[1:], rec["plans"][1:], rec["w"][1:])]
+                                 "via": ps["via"], **({"viaAlt": combine([ps])[1]} if drawn and ps["viaAlt"] else {}), "w": None if w is None else round(w, 4)}
+                                for x, ps, w in zip(ends[1:], rec["plans"][1:], rec["w"][1:])]
             lane.update({
                 "vclass": rec["classes"],
                 "distanceNm": rec["nm"],

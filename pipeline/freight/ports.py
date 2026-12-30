@@ -748,7 +748,10 @@ _PACIFIC_A2 = {"PE", "CL", "EC", "SV"}
 def ocean_of(code):
     """"pacific" for the Indo-Pacific side (east of 20 E except the Mediterranean, Black Sea and Baltic, plus the
     Pacific coast of the Americas) or "atlantic" for the rest. Zone first, geometry second; same test as
-    routing.indo_pacific for the east."""
+    routing.indo_pacific for the east. A port that is not known (UNKNOWN_MARK) is on the ocean of the point that
+    stands for it: build_freight.py plans a generated route from the ports of its pair as the files name them."""
+    if is_unknown(code):
+        return ocean_of(code[1:])
     z = zone_of(code)
     if z in ZONE_OCEAN:
         return ZONE_OCEAN[z]

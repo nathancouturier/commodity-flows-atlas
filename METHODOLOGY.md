@@ -1318,8 +1318,10 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   that may, then the share of each coast (`coasts` of the lane file, the parts of the pairs file with the name of their coast; `web/src/lib/coasts.ts`). Where another port of the lane changes the
   passages, `via` and `viaAlt` are those of every port, as in the pairs file, and `drawn` has those of that voyage (322 lanes of 2024): steel from Japan for the United States is drawn to New Orleans
   through the Panama Canal, and the 36% of it that landed on the Pacific side does not cross it. A lane with no `coasts` has `drawn` where the voyage drawn has to cross a passage that another of its
-  ports avoids (277 of them), and its page says under the voyage what those to the other ports have to cross: Colombian coal for Guatemala is drawn to Puerto Quetzal through the canal, and to Santo
-  Tomas de Castilla it has to cross none. On the page of that passage the trade counts as "may cross". The Route finder and the map read the same fields.
+  ports avoids (277 of them), and its page says under the voyage what those to the other ports cross (`via` and `viaAlt` of each row of `opts`): Colombian coal for Guatemala is drawn to Puerto
+  Quetzal through the canal, and to Santo Tomas de Castilla it has to cross none; crude oil of the United Arab Emirates for South Korea is drawn from Fujairah, and from Das Island it has to cross
+  the Strait of Hormuz. So the page names every passage that the lane may cross. On the page of a passage that only some of these voyages cross, the trade counts as "may cross", unless it moves
+  both by sea and overland or has no tonnes in the year of the file. The Route finder and the map read the same fields.
 - **A cargo that crosses land between two ships.** For a Suezmax, the first class of the lane, the network goes round Cape Horn from Guyana to California. No page read shows that crude oil going
   that way: a large part of it crosses Panama by pipeline, between two ships, from Chiriqui Grande on the Caribbean coast to Charco Azul on the Pacific coast. The lane is drawn as these two
   voyages; its distance and its days are their sum, the Panama Canal is a passage that the cargo may cross, and the page says so in one sentence with three dated pages (`RELAYS` and

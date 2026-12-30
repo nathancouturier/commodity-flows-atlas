@@ -1331,6 +1331,8 @@ export interface LaneOption {
   nm: number;
   days: number;
   via: string[];
+  /** lists of passages of which this voyage crosses one, or may cross the only one; on a lane with `drawn`, whose own `viaAlt` puts those of every port together */
+  viaAlt?: string[][];
   /** share of the trade, when a measured split exists */
   w: number | null;
 }

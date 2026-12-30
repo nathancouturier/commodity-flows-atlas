@@ -452,7 +452,19 @@ export function validateFreight(root, errors) {
         }
       }
       for (const a of lane.alts ?? []) passages(file, `${at}: alts[].via`, a.via ?? []);
-      for (const o of lane.opts ?? []) passages(file, `${at}: opts[].via`, o.via ?? []);
+      for (const o of lane.opts ?? []) {
+        passages(file, `${at}: opts[].via`, o.via ?? []);
+        if (o.viaAlt === undefined) continue;
+        if (!lane.drawn) bad(file, `${at}: opts[].viaAlt goes with a lane that has drawn: its own viaAlt has the passages of every port`);
+        else if (!Array.isArray(o.viaAlt) || !o.viaAlt.length || !o.viaAlt.every((l) => Array.isArray(l) && l.length)) bad(file, `${at}: opts[].viaAlt is not lists of passages`);
+        else passages(file, `${at}: opts[].viaAlt`, o.viaAlt.flat());
+      }
+      // the page names the passages of the voyage drawn, then those of the voyages to the other ports: together they are all those of the lane (a table has them where the lane has coasts)
+      if (lane.drawn && !lane.coasts) {
+        const said = new Set([lane.drawn, ...(lane.opts ?? [])].flatMap((x) => [...(x.via ?? []), ...(Array.isArray(x.viaAlt) ? x.viaAlt.flat() : [])]));
+        const lost = [...(lane.via ?? []), ...(lane.viaAlt ?? []).flat()].filter((id) => !said.has(id));
+        if (lost.length) bad(file, `${at}: neither the voyage drawn nor one to another port (opts) crosses ${lost.join(', ')}, which the lane says it may`);
+      }
       const portIds = [...(lane.load ?? []), ...(lane.discharge ?? []), ...(lane.opts ?? []).flatMap((o) => [o.load, o.discharge]), ...(lane.transit ? [lane.transit.port] : []), ...(lane.transit2 ? [lane.transit2.port] : [])];
       for (const p of new Set(portIds)) {
         if (!ports[p]) bad(file, `${at}: port ${p} is not in the file's ports table`);

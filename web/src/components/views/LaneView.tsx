@@ -5,7 +5,7 @@ import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { drawnVoyage, otherPortsLine } from '../../lib/coasts';
-import { LANE_GROUPS, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
+import { LANE_GROUPS, altOptions, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
 import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
@@ -269,7 +269,7 @@ export default function LaneView({ id }: { id: string }) {
           {...drawnVoyage(lane)}
           way={lane.way}
           lane={lane}
-          others={otherPortsLine(lane, (p, end) => placeNames([p], end === 'load' ? lane.o : lane.d)[0], chokepointName)}
+          others={otherPortsLine(lane, (p, end) => placeNames([p], end === 'load' ? lane.o : lane.d)[0], { passage: chokepointName, options: altOptions })}
         />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (
