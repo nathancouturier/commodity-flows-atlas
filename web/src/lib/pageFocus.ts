@@ -8,7 +8,9 @@
  * can arrive long after the key (the first opening of a view loads its code, and a slow machine is busy first), so Enter or
  * Space holds good for as long as the Search's wish does (WISH_MS), and for that long only while nothing has ended it: a press
  * of the pointer, a move in the history and an edited address end it, and so does a focus that has moved elsewhere since the
- * key (the view that arrives is then not the one the key asked for). There is one clock, here, for the pages and the drawers.
+ * key (the view that arrives is then not the one the key asked for). A row leaves the document with its page when a page of another
+ * kind opens, and the focus is then on nothing: it has not moved elsewhere, and the key still counts while nothing else has taken it.
+ * There is one clock, here, for the pages and the drawers.
  *
  * What the Search's wish is for: the page of a result, and the price explorer for a price series. The view that opens takes the wish
  * (`takePageFocus`), and gives the focus only while it is free (`focusIdle(true)`): nothing holds it, or the Search does, the field having
@@ -19,7 +21,10 @@ const WISH_MS = 20000;
 let until = 0;
 
 let lastActivation = -Infinity;
-/** Where the focus was when Enter or Space was pressed: the key stands for a view only while the focus is still there. */
+/**
+ * Where the focus was when Enter or Space was pressed: the key stands for a view only while the focus is still there, or while nothing
+ * holds it because this element has left the document.
+ */
 let heldBy: Element | null = null;
 if (typeof addEventListener === 'function') {
   addEventListener(
@@ -35,10 +40,23 @@ if (typeof addEventListener === 'function') {
   for (const type of ['pointerdown', 'popstate', 'hashchange']) addEventListener(type, () => (lastActivation = -Infinity), true);
 }
 
-/** True when Enter or Space was pressed within the last `ms`, nothing has ended it since, and the focus is where it was. */
+/**
+ * True when Enter or Space was pressed within the last `ms`, nothing has ended it since, and the focus has not moved elsewhere: it is
+ * where it was, or the element that held it has left the document (a row, with the page that another one replaces) and nothing else has it.
+ */
 export function keyboardActivated(ms = WISH_MS): boolean {
   if (performance.now() - lastActivation >= ms) return false;
-  return typeof document === 'undefined' || !heldBy || document.activeElement === heldBy;
+  if (typeof document === 'undefined' || !heldBy || document.activeElement === heldBy) return true;
+  return !heldBy.isConnected && focusIdle();
+}
+
+/**
+ * Ends the key. The store calls it before it applies the address of a move in the history, or an edited one: its listener can be called
+ * before the one above (Chromium calls the listeners of the window in the order in which they were added, captured or not), and the page
+ * of that address would pass for the one that the key opened.
+ */
+export function endKey(): void {
+  lastActivation = -Infinity;
 }
 
 /**

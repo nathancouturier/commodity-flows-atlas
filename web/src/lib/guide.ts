@@ -468,7 +468,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'key:page-focus',
         term: 'Focus on a new page',
-        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page, and a price series chosen the same way takes the focus to the price explorer, whether the explorer was closed or already open. A page opened with Enter or Space on a chokepoint marker, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late. None of them takes it if the focus has moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
+        text: 'A page opened with Enter on a Search result takes the focus to its heading once it has loaded, even when it loads late, so that the next Tab reads the page, and a price series chosen the same way takes the focus to the price explorer, whether the explorer was closed or already open. A page opened with Enter or Space on a chokepoint marker or on a row of another page, and the price explorer and the History timeline opened with Enter or Space on their buttons, take the focus when they arrive, even when they arrive late. None of them takes it if the focus has moved elsewhere in the meantime. A page, the price explorer or the timeline opened by a click does not move the focus.',
         covers: 'key:page-focus',
         keys: ['Enter', 'Space'],
       },

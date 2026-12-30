@@ -1,13 +1,16 @@
 /**
  * The clock that tells a key from a click (src/lib/pageFocus.ts): `node web/scripts/page-focus.test.mjs`.
  * A page or a drawer opened by Enter or Space takes the focus; one opened by a click does not. The module is read with no window
- * (a listener is only added where there is one), then again with a window that keeps the listener it is given.
+ * (a listener is only added where there is one), then again with a window that keeps the listener it is given, and once in one bundle
+ * with the store, which hears the same moves in the history.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { build } from 'esbuild';
+import { fakePage } from './fake-page.mjs';
 
 /**
  * A made clock: `performance.now()` reads a counter that the test advances by hand, so that no result depends on how long the machine
@@ -165,6 +168,113 @@ test('a view that arrives after the focus has moved elsewhere is not given the f
   } finally {
     restore();
     restoreWindow();
+  }
+});
+
+test('a row that has left the document with its page has not moved the focus: the key still counts while nothing else holds it', async () => {
+  const [listeners, doc, restoreWindow] = fakeWindow();
+  const [advance, restore] = madeClock();
+  doc.body = { isConnected: true };
+  const hold = (el) => (doc.activeElement = el);
+  /** Enter or Space on a row that holds the focus. */
+  const press = (key) => {
+    const row = hold({ isConnected: true });
+    listeners.keydown[0].fn({ key });
+    return row;
+  };
+  /** A page of another kind replaces the one that the row is on: the row leaves the document, and the focus falls to the body. */
+  const leave = (row) => {
+    row.isConnected = false;
+    hold(doc.body);
+  };
+  try {
+    const m = await import('../src/lib/pageFocus.ts?removed');
+    for (const key of ['Enter', ' ']) {
+      const row = press(key);
+      assert.equal(m.keyboardActivated(), true, 'the row holds the focus');
+      hold(doc.body);
+      assert.equal(m.keyboardActivated(), false, 'the row has lost the focus and is still on its page: the focus has moved');
+      leave(row);
+      assert.equal(m.keyboardActivated(), true, 'the row has left with its page, and nothing else holds the focus');
+      hold(null);
+      assert.equal(m.keyboardActivated(), true, 'nor does the body');
+      hold({ isConnected: true });
+      assert.equal(m.keyboardActivated(), false, 'the visitor has gone elsewhere meanwhile');
+    }
+    // the bound is the one of every key: the code of the page can arrive late
+    leave(press('Enter'));
+    advance(19999);
+    assert.equal(m.keyboardActivated(), true, 'one millisecond inside the bound');
+    advance(1);
+    assert.equal(m.keyboardActivated(), false, 'at the bound');
+    // and what ends a key ends it for a row that has left: a click never gives the focus
+    for (const type of ['pointerdown', 'popstate', 'hashchange']) {
+      leave(press('Enter'));
+      assert.equal(m.keyboardActivated(), true);
+      listeners[type][0].fn({});
+      assert.equal(m.keyboardActivated(), false, `after a ${type}`);
+    }
+  } finally {
+    restore();
+    restoreWindow();
+  }
+});
+
+/**
+ * The store of the site and the clock of the keys in one bundle, on a page of stand-ins. Its window calls the listeners in the order in
+ * which they were added, captured or not: so does Chromium for the events of the window itself, `popstate` and `hashchange` among them.
+ */
+async function storeAndClock(page, location) {
+  const { outputFiles } = await build({
+    stdin: {
+      contents: "export * as store from './lib/store'; export * as focus from './lib/pageFocus'; export { effect } from '@preact/signals';",
+      resolveDir: path.join(path.dirname(fileURLToPath(import.meta.url)), '../src'),
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: 'mod',
+    logLevel: 'error',
+  });
+  const globals = { ...page.globals, addEventListener: page.window.addEventListener, location, history: { state: null, pushState() {}, replaceState() {} } };
+  return new Function(...Object.keys(globals), `${outputFiles[0].text}\nreturn mod;`)(...Object.values(globals));
+}
+
+test('Back, Forward and an edited address end the key before the page that they bring is shown, whichever listener is called first', async () => {
+  for (const type of ['popstate', 'hashchange']) {
+    for (const reversed of [false, true]) {
+      const page = fakePage();
+      const { document, window } = page;
+      document.body = { isConnected: true };
+      const location = { hash: '#sel=country:FRA', pathname: '/', search: '' };
+      const { store, focus, effect } = await storeAndClock(page, location);
+      assert.equal(window.heard.filter((h) => h.type === type).length, 2, `the store and the clock both hear ${type}`);
+      if (reversed) window.heard.reverse();
+
+      const row = { isConnected: true };
+      document.activeElement = row;
+      // the panel, at each change of page: the one on screen leaves the document, its row with it, and the one that comes asks whether a key opened it
+      const asked = [];
+      let drawn = false;
+      const stop = effect(() => {
+        const { id } = store.selection.value;
+        if (drawn) {
+          row.isConnected = false;
+          document.activeElement = document.body;
+          asked.push([id, focus.keyboardActivated()]);
+        }
+        drawn = true;
+      });
+
+      window.fire('keydown', { key: 'Enter' });
+      store.select({ kind: 'commodity', id: 'steel' });
+      page.pass(3000);
+      // Back: the browser changes the address, then calls the listeners
+      location.hash = '#sel=country:FRA';
+      window.fire(type);
+      assert.deepEqual(asked, [['steel', true], ['FRA', false]], `${type}, the listeners ${reversed ? 'in the other order' : 'in the order in which they were added'}`);
+      stop();
+    }
   }
 });
 

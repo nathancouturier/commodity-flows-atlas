@@ -8,6 +8,7 @@ import { signal, computed, batch, effect } from '@preact/signals';
 import type { Family, InfraType } from '../types';
 import { noteAct } from './announce';
 import { LAYER_IDS, choiceOf, drawnLayers, layerRule, type LayerChoice, type LayerId, type LayerState } from './layerRules';
+import { endKey } from './pageFocus';
 import { parsePriceParams, writePriceParams, type PriceDrawerState, type PriceView } from './priceHash';
 
 export type { PriceDrawerState, PriceView } from './priceHash';
@@ -326,7 +327,9 @@ export function writeHash() {
  */
 function onNavigate() {
   if (location.hash === currentHash()) return;
-  // a move in the history is an act of the visitor: the status line must know of it before it judges the change that this causes
+  // a move in the history ends an Enter or a Space pressed before it: the page that it brings does not take the focus
+  endKey();
+  // it is an act of the visitor: the status line must know of it before it judges the change that this causes
   noteAct(performance.now());
   const st = parseHash(location.hash);
   entrySel = selKey(st.selection);

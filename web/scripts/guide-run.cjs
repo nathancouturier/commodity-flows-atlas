@@ -1470,7 +1470,7 @@ GROUPS.push([
     const space = { hash: await hashOf(p), scrollY: await p.evaluate(() => scrollY) };
     say('key:chokepoint', 'focused the Hormuz marker; pressed Enter; Escape; focused it again; pressed Space', { enter, space, scrollYBefore: sy0 }, /sel=chokepoint:hormuz/.test(enter) && /sel=chokepoint:hormuz/.test(space.hash) && space.scrollY === sy0);
 
-    // the page focus: Enter on a result and Space on a marker take the focus to the heading; a click does not
+    // the page focus: Enter on a result or on a row of a page and Space on a marker take the focus to the heading; a click does not
     const headingFocused = () => p.evaluate(() => document.activeElement?.matches('h2.detail-title, .detail-title') ?? false);
     await go(s, '', 5000);
     await p.keyboard.press('Escape');
@@ -1491,6 +1491,16 @@ GROUPS.push([
       await p.waitForTimeout(700);
       viaSpace = await headingFocused();
     }
+    // the row leaves the document with its page: the page that opens is of another kind
+    await go(s, '#sel=country:USA', 5000);
+    await p.locator('.detail-panel button.bar-row', { hasText: 'Crude oil' }).first().focus();
+    await p.keyboard.press('Enter');
+    let viaRow = false;
+    for (let i = 0; i < 40 && !viaRow; i++) {
+      await p.waitForTimeout(700);
+      viaRow = await headingFocused();
+    }
+    const rowHash = await hashOf(p);
     await go(s, '', 5000);
     await p.click('.search input');
     await p.keyboard.type('hormuz');
@@ -1498,7 +1508,7 @@ GROUPS.push([
     await p.click('.sr-opt >> nth=0');
     await p.waitForTimeout(5000);
     const viaClick = { headingFocused: await headingFocused(), focus: await focusOf(p), hash: await hashOf(p) };
-    say('key:page-focus', 'opened a page with Enter on a Search result, with Space on a marker, and with a click on a Search result; asked whether the heading holds the focus', { enterOnAResult: viaEnter, spaceOnAMarker: viaSpace, clickOnAResult: viaClick }, viaEnter && viaSpace && !viaClick.headingFocused && /sel=/.test(viaClick.hash));
+    say('key:page-focus', 'opened a page with Enter on a Search result, with Space on a marker, with Enter on the crude oil of the page of the United States, and with a click on a Search result; asked whether the heading holds the focus', { enterOnAResult: viaEnter, spaceOnAMarker: viaSpace, enterOnARow: viaRow, rowHash, clickOnAResult: viaClick }, viaEnter && viaSpace && viaRow && /sel=commodity:crude-oil/.test(rowHash) && !viaClick.headingFocused && /sel=/.test(viaClick.hash));
 
     // the Year slider (the browser's keys) and Escape from it
     await go(s, '#c=copper&m=production', 7000);

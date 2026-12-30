@@ -65,6 +65,6 @@ test('nothing is put above something on screen: the first part waits for the nam
 test('the next country opens on its key figures, and the title still takes the focus of a page opened from the keyboard', () => {
   assert.match(page, /useLayoutEffect\(\(\) => \{\s+if \(text\.current\) text\.current\.scrollTop = 0;\s+\}, \[id\]\);/);
   assert.equal(page.match(/<div class="panel-scroll" ref=\{text\}>/g).length, page.match(/class="panel-scroll"/g).length, 'the text is the same element while the page loads and once it is drawn');
-  // not by a key on the view: that takes the pressed link (a member state, the European Union) off the page before the panel has seen that it holds the focus (keyboardActivated)
+  // not by a key on the view: the title stays the same element from one country to the next, so that a title that holds the focus keeps it when Back brings the country before
   assert.match(src('components/DetailPanel.tsx'), /<CountryView id=\{s\.id\} \/>/);
 });
