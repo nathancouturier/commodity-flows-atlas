@@ -262,7 +262,7 @@ test('a link that names a company opens on its row, on a first visit and on a se
 });
 
 test('a page opened with Enter from a link to a page of its kind takes the focus to its title and opens at its top; with a click the focus stays off the title', async () => {
-  // a key on a view would take the pressed link off the page before the panel has read where the focus is, and the title would not get it
+  // no key on a view: the title stays the same element from one page to the next of its kind, and keeps the focus it holds when Back brings the page before
   const counted = json('freight/routes.json').find((r) => r.shareOn);
   assert.ok(counted, 'a route whose flow is counted on another route');
   for (const [from, link, to] of [

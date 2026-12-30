@@ -1004,40 +1004,47 @@ class MethodologySaysWhatTheBlocksPrint(unittest.TestCase):
         self.assertIn("export function monthNotes", MODULE)
 
 
-class FocusLimitOfASection17(unittest.TestCase):
-    """Section 17 says that the heading of a page that a key opened does not take the focus when the button that held it goes with the page it was in.
-    The sentence follows the rule of web/src/lib/pageFocus.ts and of DetailPanel.tsx: when that rule changes, this fails and the sentence is written again."""
+class FocusOfARowOfSection17(unittest.TestCase):
+    """Section 17 says that the heading of a page that a key opened takes the focus from a button that stays, and from a row that leaves the document with the page it was in.
+    The paragraph follows the rule of web/src/lib/pageFocus.ts, of web/src/lib/store.ts and of DetailPanel.tsx: when that rule changes, this fails and the paragraph is written again."""
 
     @classmethod
     def setUpClass(cls):
         text = flat(read("METHODOLOGY.md"))
         s17 = text[text.index("## 17. What assistive technology gets"):text.index("## 18. ")]
-        at = s17.index("**A limit of the heading's focus.**")
-        # the paragraph of the limit: from its lead to the end of the sentence that names the file
-        cls.para = s17[at:s17.index("it does not tell the two cases apart.", at) + len("it does not tell the two cases apart.")]
+        at = s17.index("**A row that leaves with its page.**")
+        # the paragraph of the row: from its lead to the end of the sentence that names the file
+        end = "`web/src/lib/pageFocus.ts` holds the one rule that every page follows."
+        cls.para = s17[at:s17.index(end, at) + len(end)]
 
-    def test_the_sentence_says_the_limit_in_the_present_tense(self):
+    def test_the_paragraph_says_the_rule_in_the_present_tense(self):
         for words in (
-            "only while the button that held the focus is still the focused element when the page arrives",
+            "A button that stays",
             "a row of \"Top exporters\" of a commodity page",
             "the name of a reporter or of a partner in a \"Latest months\" block",
-            "the focus is then on the body",
-            "`keyboardActivated`",
-            "the next Tab starts from the top of the document",
-            "A button that stays",
+            "leaves the document with that page, and the focus is then on the body",
+            "`keyboardActivated` still counts the key when the element that held the focus has left the document and nothing else has taken the focus, and the heading takes it",
+            "The store ends the key itself (`endKey`) before it applies the address of a move in the history, or an edited one",
         ):
             self.assertIn(words, self.para)
         self.assertNotRegex(self.para, r"\b(will|should|fixed|not yet|no longer|was|were)\b")
 
     def test_it_is_the_rule_of_the_code(self):
         page_focus = read("web", "src", "lib", "pageFocus.ts")
-        # a focus that moved is read as a visitor who went elsewhere: the key stands only while the focus is where it was
-        self.assertIn("document.activeElement === heldBy", page_focus)
+        # the key stands while the focus is where it was, or while nothing holds it because the element that held it has left the document;
+        # a focus that moved anywhere else is read as a visitor who went elsewhere
         self.assertIn("heldBy = typeof document === 'undefined' ? null : document.activeElement;", page_focus)
+        rule = page_focus[page_focus.index("export function keyboardActivated("):page_focus.index("export function endKey()")]
+        self.assertIn("document.activeElement === heldBy) return true;", rule)
+        self.assertIn("return !heldBy.isConnected && focusIdle();", rule)
+        self.assertEqual(rule.count("return "), 3, "the bound, the focus where it was, the element that has left: no other answer")
+        store = read("web", "src", "lib", "store.ts")
+        navigate = store[store.index("function onNavigate() {"):store.index("export const routeFinderOpen")]
+        self.assertLess(navigate.index("endKey();"), navigate.index("applyHash(st);"))
         detail = read("web", "src", "components", "DetailPanel.tsx")
         self.assertIn("document.activeElement === keyHeld.current", detail)
         self.assertIn("keyHeld.current = document.activeElement;", detail)
-        # the two kinds of button the sentence names are the ones that select a page from inside a page
+        # the two kinds of row the paragraph names are the ones that select a page from inside a page
         self.assertIn("select({ kind: 'country', id: rep.r })", LANE_SOURCE)
         self.assertIn("select({ kind: 'country', id: r.p })", LANE_SOURCE)
 

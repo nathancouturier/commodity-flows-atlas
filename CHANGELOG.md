@@ -74,6 +74,8 @@ releases: the About window's "What changed" lists them. What is open is in
   of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
 - Pages of commodities, lanes, passages, vessel classes, assets and events (since 30 December 2026): each opens at its top. When the page before it was of the same kind, it could open
   where the text of that page had been left, with its key figures out of sight.
+- Pages opened from the keyboard (since 30 December 2026): after Enter or Space on a row of a page, an export of a country or an exporter of a commodity for example, the focus goes to
+  the title of the page that opens, as it does after a result of the Search. It was lost when that page was of another kind.
 - Steel from Italy to Germany is no longer drawn as a voyage of 2,513 nm around Europe: it goes overland.
 - Iron ore from Brazil to Uruguay comes down the river on barges: its sea lane is gone.
 - Country pages: the goods heading HS 8525 reads "Phones and transmission equipment", where it said "Transmission apparatus; television cameras".

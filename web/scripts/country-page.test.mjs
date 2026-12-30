@@ -63,6 +63,6 @@ test('nothing is put above something on screen: the first part waits for the nam
 });
 
 test('the title takes the focus of a page opened from the keyboard', () => {
-  // no key on the view: that takes the pressed link (a member state, the European Union) off the page before the panel has seen that it holds the focus (keyboardActivated)
+  // not by a key on the view: the title stays the same element from one country to the next, so that a title that holds the focus keeps it when Back brings the country before
   assert.match(src('components/DetailPanel.tsx'), /<CountryView id=\{s\.id\} \/>/);
 });

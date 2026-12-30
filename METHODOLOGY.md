@@ -4813,7 +4813,15 @@ file; `web/scripts/announce.test.mjs` tests the status sentences on made inputs 
   focus back to the control that opened the page, the price explorer or the timeline: the element that held the focus when the panel
   opened, unless nothing held it, the body did, or it was part of the map and not a chokepoint marker (`useFocusReturn` of `web/src/App.tsx`,
   with the rule in `web/src/lib/focusOpeners.ts`). A panel opened from such a place has no opener: it does not inherit the one that an
-  earlier page left, and a panel that has closed keeps none. **A limit of the heading's focus.** The heading of a page that Enter or Space opened takes the focus only while the button that held the focus is still the focused element when the page arrives. A button that is part of the page that the new page replaces (a row of "Top exporters" of a commodity page, the name of a reporter or of a partner in a "Latest months" block) is removed with that page: the focus is then on the body, `keyboardActivated` reads it as a focus that has moved elsewhere, and the heading of the new page does not take it, so the next Tab starts from the top of the document. A button that stays (the share label of a country on the map) hands the focus to the heading. `web/src/lib/pageFocus.ts` holds the one rule that every page follows; it does not tell the two cases apart. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
+  earlier page left, and a panel that has closed keeps none. **A row that leaves with its page.** A button that stays
+  (the share label of a country on the map, a chokepoint marker, an event of the timeline) still holds the focus when the page that it
+  opened arrives, and hands it to the heading. A row of the page that the new one replaces (a row of "Top exporters" of a commodity page,
+  the name of a reporter or of a partner in a "Latest months" block) leaves the document with that page, and the focus is then on the
+  body. That is not a focus that has moved elsewhere: `keyboardActivated` still counts the key when the element that held the focus has
+  left the document and nothing else has taken the focus, and the heading takes it. The store ends the key itself (`endKey`) before it
+  applies the address of a move in the history, or an edited one, because a browser can call the store's listener before the clock's own:
+  the page of that address would otherwise pass for the one that the key opened. `web/src/lib/pageFocus.ts` holds the one rule that every
+  page follows. One Escape closes one layer: a Controls dropdown that holds the focus, then the series picker
   or the Options or notes window of the price explorer (one at a time), the price board, the explorer, the page and the History timeline; the picker and these windows leave the
   press to a Controls dropdown, the Search or the About window when the focus is in one of them (`holdsOwnEscape` of `web/src/lib/focusOpeners.ts`). The explorer takes its own press when it closes
   (it hears the key before the page's handler when it was open at load), so that an address with a page and an explorer closes one of them for each press; the Options and notes windows close with the

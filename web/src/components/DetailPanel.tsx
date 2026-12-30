@@ -135,8 +135,8 @@ export function DetailPanel() {
     fromSearch.current = asked;
     given.current = null;
     // every page opens at its top. A page that follows one of its kind is drawn in the same element, which stays where the last page was left. Not by a `key` on
-    // the views: that takes the pressed link off the page before the focus is read above. The row of a company that the address names (`co=`) is brought into
-    // view after this, once it is drawn (useShowCompany in Companies.tsx)
+    // the views: the title stays the same element from one page to the next of its kind, so that a title that holds the focus keeps it when Back brings the page
+    // before. The row of a company that the address names (`co=`) is brought into view after this, once it is drawn (useShowCompany in Companies.tsx)
     const text = ref.current?.querySelector('.panel-scroll');
     if (text) text.scrollTop = 0;
   }, [selKey]);
