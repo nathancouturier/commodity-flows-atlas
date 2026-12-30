@@ -3704,6 +3704,9 @@ the country beside the title), the latest months, production, consumption, reser
 - **The files are not changed.** The notes are whole in `data/` and in the title of a tile, and a CSV file keeps the notes of its rows, the method of an estimate and the warning of its table.
 - **A place is kept while the page loads.** The first part of the page is drawn once, when the names, the figures, the prices and the alerts (and, for a year chosen in History, the series by
   year) have been read or cannot be; a block whose file arrives later keeps the place of its title, and the lanes a place of about their height.
+- **A country page draws its first part once too** (`web/src/components/views/CountryView.tsx`): the key figures, the alerts, and the suppliers and customers of the commodity chosen come
+  together, when the names, the profile, the alerts and the pairs have been read or cannot be. The key figures stand in the text that scrolls, as on the other pages, and only the region and the
+  name of the country stay above it: on a phone, with the panel at half height, the three key figures of the United States left the text a quarter of the panel.
 
 ### Proved reserves of oil and gas
 

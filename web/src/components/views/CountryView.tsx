@@ -1,17 +1,18 @@
 /**
  * Country profile: every line of the commodity tables (exports, imports, production, consumption, reserves) with its trend
  * and the History year, trade balance and partners, freight, the basket of all goods, infrastructure, companies, lanes.
+ * The key figures open the text and scroll with it. The first part is drawn in one go, once what stands in it has arrived.
  */
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry } from '../../types';
-import { loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
+import { catalogueSettled, loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { GROUP_LABEL, LANE_GROUPS, caveatFor, decodePairs, laneEst, laneMt, loadCaveats, loadLaneFile, loadPairs, vesselName, type Pair } from '../../lib/freight';
 import { flyToCountry } from '../../map/controller';
 import { loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { commodity, select, year } from '../../lib/store';
-import { Section, Placeholder, Skeleton, SourcesLine, SourceLine, Kpi, RowBtn, AlertBanners, EstMark, ModeBadge, TrendLine, shortSource, CONV_TITLE } from '../ui';
+import { Section, Placeholder, Skeleton, SourcesLine, SourceLine, Kpi, RowBtn, AlertBanners, EstMark, ModeBadge, TrendLine, shortSource, useAlerts, CONV_TITLE } from '../ui';
 import { CompanyRows, companiesOf, linkedCompany, loadAllCompanies } from '../Companies';
 import { passagesText } from '../LaneTable';
 import { EventList } from '../EventList';
@@ -261,27 +262,37 @@ function PartnerTable(props: { title: string; side: 'o' | 'd'; id: string; rows:
   );
 }
 
-/** "Suppliers" and "Customers" of the selected commodity (A-001), above the country's other sections. */
-function PartnerTables({ id }: { id: string }) {
+/** The recorded pairs of the selected commodity, from the tables of its customs groups. */
+interface Partners {
+  rows: Pair[];
+  caveats: CaveatsFile | null;
+  twoGroups: boolean;
+  src: { s: string; y: number };
+}
+
+/** The pairs behind "Suppliers" and "Customers": undefined while they load, null without a selected commodity or without a pairs table. */
+function usePartners(): Partners | null | undefined {
   useFreightCatalogue();
   const k = commodity.value;
   const groups = k ? (LANE_GROUPS[k] ?? []) : [];
-  const data = useLoaded<{ rows: Pair[]; caveats: CaveatsFile | null; src: { s: string; y: number } }>(
+  return useLoaded<Partners>(
     () =>
       groups.length
         ? Promise.all([Promise.all(groups.map((g) => loadPairs(g).catch(() => null))), loadCaveats().catch(() => null)]).then(([files, caveats]) => {
             const ok = files.filter((f): f is NonNullable<typeof f> => !!f);
-            return ok.length ? { rows: ok.flatMap(decodePairs), caveats, src: { s: ok[0].s, y: ok[0].y } } : null;
+            return ok.length ? { rows: ok.flatMap(decodePairs), caveats, twoGroups: groups.length > 1, src: { s: ok[0].s, y: ok[0].y } } : null;
           })
         : Promise.resolve(null),
     [k],
   );
-  if (!data) return null;
-  const common = { id, rows: data.rows, caveats: data.caveats, twoGroups: groups.length > 1, src: data.src };
+}
+
+/** "Suppliers" and "Customers" of the selected commodity (A-001), above the country's other sections. */
+function PartnerTables(props: { id: string } & Partners) {
   return (
     <>
-      <PartnerTable title="Suppliers" side="d" {...common} />
-      <PartnerTable title="Customers" side="o" {...common} />
+      <PartnerTable title="Suppliers" side="d" {...props} />
+      <PartnerTable title="Customers" side="o" {...props} />
     </>
   );
 }
@@ -327,12 +338,27 @@ function CompaniesBlock({ iso, profile }: { iso: string; profile: Company[] }) {
 
 export default function CountryView({ id }: { id: string }) {
   const p = useLoaded<CountryProfile>(() => loadProfile(id), [id]);
+  const alerts = useAlerts();
+  const partners = usePartners();
   useEffect(() => {
     flyToCountry(id);
   }, [id]);
   const meta = countries.value[id];
+  // the first part is drawn once, when what stands in it has arrived (or cannot be read): the names, the key figures, the banners, and the partners of the
+  // selected commodity. Nothing is then put above something that is on screen. It stays drawn until the next country: a commodity selected meanwhile
+  // changes its partners only
+  const drawn = useRef(false);
+  if (catalogueSettled.value && p !== undefined && alerts && partners !== undefined) drawn.current = true;
+  useEffect(() => {
+    drawn.current = false;
+  }, [id]);
+  // the next country opens on its key figures, not where the text of the last one was left
+  const text = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (text.current) text.current.scrollTop = 0;
+  }, [id]);
 
-  // KPIs
+  // the key figures; a country with none has no row of tiles
   let kpis: preact.ComponentChildren = null;
   if (p && !p.none) {
     const all = [...p.exports, ...p.imports, ...p.production];
@@ -347,9 +373,10 @@ export default function CountryView({ id }: { id: string }) {
     const allGoods = p.basket?.exports?.rows[0];
     const missing = unrecorded(p);
     const missNote = missing.length ? `Leaves out ${missing.join(' and ')} exports that customs data miss (see Exports)` : undefined;
-    kpis = (
+    const ranked = top10 > 0 && pubs.length > 0;
+    kpis = (ranked || topExp || allGoods) && (
       <div class="kpis">
-        {top10 > 0 && pubs.length > 0 && (
+        {ranked && (
           <Kpi
             label="World top-10 in"
             value={`${top10} commodit${top10 === 1 ? 'y' : 'ies'}`}
@@ -375,7 +402,7 @@ export default function CountryView({ id }: { id: string }) {
             sub={`HS ${allGoods.hs4} ${allGoods.label} · ${pct(allGoods.share, allGoods.usd > 0)} of all exports · ${shortSource(p.basket!.s)} ${p.basket!.y}`}
             title={`The largest four-digit HS heading of the country's merchandise exports, every chapter (${sourceLabel(p.basket!.s)} · ${p.basket!.y})`}
             note={missNote}
-            span={top10 > 0 && pubs.length > 0 && !!topExp}
+            span={ranked && !!topExp}
             s={p.basket!.s}
             y={p.basket!.y}
           />
@@ -392,20 +419,28 @@ export default function CountryView({ id }: { id: string }) {
   useEffect(() => setExpAll(false), [id]);
   // the notes printed under the export lines shown, with the number of their line
   const expNotes = p && !p.none ? (expAll ? exports : exports.slice(0, FIRST_ROWS)).map((e, i) => ({ text: rowNote(entryAt(e, p, yr), e), n: i + 1 })) : [];
+  const head = (
+    <div class="detail-head">
+      {/* the region is named as such: "Australia and New Zealand" above "Australia" read as a wrong title */}
+      <div class="detail-kicker">Country profile{meta ? ` · Region: ${meta.region}` : ''}</div>
+      <h2 class="detail-title">{countryName(id)}</h2>
+    </div>
+  );
+  if (p === undefined || !drawn.current)
+    return (
+      <>
+        {head}
+        <div class="panel-scroll" ref={text}>{catalogueSettled.value && <Skeleton page lines={6} />}</div>
+      </>
+    );
   return (
     <>
-      <div class="detail-head">
-        {/* the region is named as such: "Australia and New Zealand" above "Australia" read as a wrong title */}
-        <div class="detail-kicker">Country profile{meta ? ` · Region: ${meta.region}` : ''}</div>
-        <h2 class="detail-title">{countryName(id)}</h2>
+      {head}
+      <div class="panel-scroll" ref={text}>
         {kpis}
-      </div>
-      <div class="panel-scroll">
         <AlertBanners country={id} />
-        <PartnerTables key={id} id={id} />
-        {p === undefined ? (
-          <Skeleton page lines={6} />
-        ) : p === null ? (
+        {partners && <PartnerTables key={id} id={id} {...partners} />}
+        {p === null ? (
           <Placeholder>The atlas has no data for this code.</Placeholder>
         ) : p.none ? (
           <Placeholder>{p.none}</Placeholder>

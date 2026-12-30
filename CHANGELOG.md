@@ -45,6 +45,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Lanes with several ports (since 30 December 2026): the page and the Route finder name the passages of the voyage that the map draws, then those of the voyages to the other ports.
 - Country pages (since 30 December 2026): the passages of a cargo have their "up to", counted as on the page of the passage. Where that page caps its own at IMF PortWatch's count of all ships,
   the country page gives none and says why.
+- Country pages, key figures (since 30 December 2026): they scroll with the text, as on the other pages. On a phone, with the panel at half height, the text of the United States has three
+  times the height it had. The page no longer jumps while it loads, and the next country opens on its key figures, not where the text of the last one was left.
 - Guatemala (since 30 December 2026): the fuel and the coal it buys on the Atlantic side can also land on its Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel),
   as its port statistics show.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
