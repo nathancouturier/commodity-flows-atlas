@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { caveatText } from '../src/lib/caveats.ts';
 import { TABLE_SAYS, balanceTable, commodityNotes, companyNotes, cutNote, inTable, mergeAlike, ownNote } from '../src/lib/commodityNotes.ts';
 import { allTables, furtherTitle, pageTables } from '../src/lib/commodityTables.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
@@ -310,7 +311,7 @@ const PAGES = data('commodities/index.json').flatMap(({ id }) => {
   if (!d) return [];
   const hist = optional(`commodities/history/${id}.json`)?.t ?? {};
   const tables = [...allTables(pageTables(d, id)).map((t) => ({ t, data: t.data, series: hist[t.key]?.n, estimate: t.data.s === 'atlas' })), ...(d.balance ? [balanceTable(d.balance)] : [])];
-  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat ? caveats[f.caveat]?.text : undefined, est: f.est ? f.n : undefined }));
+  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat && caveats[f.caveat] ? caveatText(caveats[f.caveat], f.o) : undefined, est: f.est ? f.n : undefined }));
   const lanes = !!LANE_GROUPS[id]?.length;
   const input = {
     tables, lanes, flows, flowsShown: flows.length, gaps: (d.gaps ?? []).map((g) => g.text), notes: d.notes ?? [], discrepancies: d.discrepancies ?? [],

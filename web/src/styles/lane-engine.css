@@ -170,6 +170,11 @@
 .le-caveat {
   margin-bottom: 8px;
 }
+/* the text on the importer's whole cargo, folded under the sentence on the lane: the ink of the box */
+.le-caveat .kpi-note {
+  margin-top: 6px;
+  color: var(--ink-1);
+}
 
 /* map legend: the dashed sea-and-overland lane, and the lanes that have no figure for the chosen year */
 .legend-dash.legend-mixed {

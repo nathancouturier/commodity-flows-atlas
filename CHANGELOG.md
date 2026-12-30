@@ -60,6 +60,9 @@ releases: the About window's "What changed" lists them. What is open is in
   figures of every source.
 
 ### Corrected
+- Morocco's sulphur and ammonia (since 30 December 2026): the pages now say that the tonnage of 2024, 12.8 million tonnes of sulphur and 3.56 of ammonia, is probably counted twice. The sellers
+  declare about half of what Morocco does. Counted once, Morocco's declaration to UN Comtrade gives 8.29 and 1.85 million tonnes. The warning, with the figures of the sellers and of two Moroccan
+  publications, stands on the pages of sulphur, of urea and nitrogen, of Morocco and of its sellers, on the lanes, the passages and the routes, and in the Route finder. The customs figures themselves are not changed.
 - Routes C10_14 and C14 (since 30 December 2026): their pages gave 24 December 2026 as the end of the old Capesize average. They now give both dates, with the page of the publisher that
   reports a new one, 24 December 2027.
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,

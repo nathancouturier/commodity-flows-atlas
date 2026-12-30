@@ -231,6 +231,20 @@ rejects('a lane port missing from the ports table', (d) => (d.lane.lanes[0].load
 rejects('a lane port without "s"', (d) => delete d.lane.ports.AAAAA.s, 'has no "s"');
 rejects('a transit port without a source', (d) => (d.lane.lanes[0].transit = { port: 'AAAAA', c: 'AUS' }), 'transit port has no source');
 rejects('a caveat that does not exist', (d) => (d.lane.lanes[0].caveat = 'nope'), 'caveat "nope"');
+// ---- a caveat about the cargo of one importer, counted twice: no origin, its sellers in `pairs`
+const twice = (more = {}, bits = 6) => (d) => {
+  d.caveats['double-coal-chn'] = { kind: 'counted-twice', text: 'x', group: 'coal', o: null, d: 'CHN', y: 2024, pairs: { AUS: { n: 'y', v: 1.2, once: 0.6 } }, ...more };
+  d.pairs.rows[0][10] = bits;
+};
+test('a caveat about an importer and its sellers passes', () => assert.deepEqual(run(twice()).errors, []));
+test('a seller whose figure is its own declaration has its sentence and no figure', () => assert.deepEqual(run(twice({ pairs: { AUS: { n: 'y' } } })).errors, []));
+rejects('a caveat without a text', twice({ text: '' }), 'has no text');
+rejects('a caveat with no origin and no seller', twice({ pairs: {} }), 'has no origin');
+rejects('a caveat with no origin and no year', twice({ y: undefined }), 'has no origin');
+rejects('a seller without a sentence', twice({ pairs: { AUS: { v: 1.2, once: 0.6 } } }), 'no sentence for AUS');
+rejects('a seller with one figure of the two', twice({ pairs: { AUS: { n: 'y', v: 1.2 } } }), 'both v and once');
+rejects('a figure counted once that is above the one counted twice', twice({ pairs: { AUS: { n: 'y', v: 0.6, once: 1.2 } } }), 'both v and once');
+rejects('a seller whose row has no caveat bit', twice({}, 4), 'the row AUS-CHN has no caveat bit');
 // ---- a voyage in two ships, with a pipeline between them: a sentence with the pages it rests on
 const twoShips = (page, way = {}) => (d) => {
   d.sources = [{ id: 'atlas' }, { id: 'baci' }, { id: 'wikipedia' }, { id: 'trade-press' }];

@@ -837,5 +837,36 @@
   "update": "monthly (the December file holds the calendar year)",
   "access": "PORTHS6MM2412.ZIP and the list of customs districts and ports (Schedule D, dist3.txt) downloaded by hand on 30 December 2026; read by pipeline/trade/us_port_imports.py into a tracked cache of sums by cargo, country of origin and customs port (no row of the file is kept), never by a scheduled job",
   "use": "The vessel shipping weight of the general imports of the United States by customs port of unlading and country of origin, 2024: the shares of the customs districts in what arrives from each seller and from all of them, and the port where each main lane into the United States ends (computed by the atlas), on the lane pages and the United States country page"
+ },
+ {
+  "id": "comtrade-mirror",
+  "name": "UN Comtrade, yearly merchandise trade as importers and exporters each declare it (HS, 2024)",
+  "publisher": "United Nations Statistics Division, UN Comtrade",
+  "url": "https://uncomtrade.org/docs/re-dissemination-of-data/",
+  "licence": "Not settled in writing. The atlas relies on UN Comtrade's page on the re-dissemination of data (https://uncomtrade.org/docs/re-dissemination-of-data/, read on 1 December 2026): permission is not required for the \"Publication of limited amounts of UN Comtrade data in a few tables, graphs, visualization in printed or digital platform\"; attribution: \"Source: UN Comtrade.\" UN Comtrade's licence agreement and the United Nations' general terms of use, read on 3 December 2026, permit no publication by themselves; the full statement, with the words of each page, is in the entry comtrade-monthly. The pages print a few figures of two cargoes of one country, in sentences. The repository keeps the atlas's sums, one row for each cargo that the check compares, in a small cache; the records as received stay in a folder that git ignores. No file and no download of these figures is offered (terms to be confirmed)",
+  "update": "by hand, one reading for each new year of CEPII BACI; nothing is scheduled (year read: 2024, on 30 December 2026)",
+  "access": "UN Comtrade API (data/v1/get/C/A/HS) with the key of a free account, which is kept outside the repository; no script, file or command holds the key; one request at a time, at least ten seconds apart, at most forty in a sitting, by hand (pipeline/trade/fetch_comtrade_mirror.py)",
+  "use": "What importers and exporters each declare for a year, and by customs procedure: check K15 of the atlas (a cargo that a country probably declares twice) and the warning on Morocco's imports of sulphur and ammonia of 2024, which gives the declarations of the sellers beside the customs figures. No figure of the atlas is replaced",
+  "key": "A free UN Comtrade account is needed for a reading by hand; the key is kept outside the repository and written in no file"
+ },
+ {
+  "id": "office-des-changes",
+  "name": "Office des Changes: Commerce extérieur du Maroc 2025, rapport annuel",
+  "publisher": "Office des Changes (Morocco's exchange office)",
+  "url": "https://www.oc.gov.ma/sites/default/files/2026-10/Rapport%20Annuel%20Commerce%20Ext%C3%A9rieur%202025_0.pdf",
+  "licence": "No terms of reuse found in the report or on the pages of oc.gov.ma read on 30 December 2026; a few figures cited with a link (terms to be confirmed)",
+  "update": "annual (the report on 2025 was published in October 2026)",
+  "access": "PDF read by hand; pipeline/cache/morocco_statements.json gives the page, the table, the row and the cell of each figure",
+  "use": "Morocco's imports of raw sulphur and ammonia in 2024 in value, the part of them in inward processing and the average price of the sulphur, beside the customs tonnage"
+ },
+ {
+  "id": "ocp-reference-document",
+  "name": "OCP S.A.: Document de référence relatif à l'exercice 2025 (registered by the AMMC on 4 June 2026, EN/EM/007/2026)",
+  "publisher": "OCP S.A.",
+  "url": "https://www.ammc.ma/sites/default/files/DR_OCP_007_2026_1.pdf",
+  "licence": "No terms of reuse found in the document; two figures cited with a link (terms to be confirmed)",
+  "update": "annual (the document on 2025 is dated June 2026)",
+  "access": "PDF on the site of the Moroccan capital market authority (AMMC), read by hand; pipeline/cache/morocco_statements.json gives the page and the words or the cell of each figure",
+  "use": "Sulphur that OCP imported and ammonia that it used in 2024, beside the customs tonnage of Morocco's imports"
  }
 ]

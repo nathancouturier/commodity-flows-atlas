@@ -226,7 +226,7 @@ MIN_NM = 50  # a route shorter than this is not drawn (same port area)
 M_CODE = {"sea": 0, "transit": 1, "mixed": 2, "land": 3, "unknown": 4}
 F_EST, F_CAVEAT, F_LANE, F_CHECK, F_ADDED, F_VOLUME = 1, 2, 4, 8, 16, 32
 # F_ADDED: the row is added from the importer's own declaration (clean.py rule 11); F_VOLUME: with F_EST, the tonnage is made from a volume (rule 10), not from the declared value
-PAIR_CHECKS = ("K2", "K8")  # checks whose finding on a pair of the latest year sets bit 3
+PAIR_CHECKS = ("K2", "K8")  # checks whose finding on a pair of the latest year sets bit 3 (and K15 for a pair counted twice: caveats.twice_marks)
 
 
 def kt(t):
@@ -757,9 +757,10 @@ def _mt(v):
     return K._mt(v)
 
 
-def hist_note(flags, years, volume=()):
+def hist_note(flags, years, volume=(), twice=()):
     """Compatibility text of the chart note (the site shows `histNote` until it reads `histFlags`). volume: the years whose tonnage is
-    estimated from a volume (rule 10 of clean.py), not from the declared value."""
+    estimated from a volume (rule 10 of clean.py), not from the declared value; twice: the years marked "check" whose tonnage is probably
+    counted twice (check K15), the others being compared with USDA PSD (check K2)."""
     by = defaultdict(list)
     for y, f in sorted(flags.items()):
         by[f].append(y)
@@ -773,8 +774,10 @@ def hist_note(flags, years, volume=()):
         parts.append("no customs record for " + ", ".join(by["nodata"]))
     if by.get("suspect"):
         parts.append("not shown for " + ", ".join(by["suspect"]) + " (unit value at odds with the neighbouring years)")
-    if by.get("check"):
-        parts.append("checked against USDA PSD for " + ", ".join(by["check"]) + " (see the notes)")
+    if [y for y in by.get("check", []) if y not in twice]:
+        parts.append("checked against USDA PSD for " + ", ".join(y for y in by["check"] if y not in twice) + " (see the notes)")
+    if [y for y in by.get("check", []) if y in twice]:
+        parts.append("probably counted twice in " + ", ".join(y for y in by["check"] if y in twice) + " (see the notes)")
     if not parts:
         return None
     s = "; ".join(parts)
@@ -826,9 +829,10 @@ def keep_caveats(active, previous, ran):
     return {cid: out[cid] for cid in sorted(out, key=lambda c: (order.index(c) if c in order else len(order), c))}
 
 
-def flow_notes(r, kind, pc, f2, pipelines=()):
+def flow_notes(r, kind, pc, f2, pipelines=(), twice=None):
     """Notes of the latest-year flow of a pair (lane `flow.n`, and the pairs file's `notes` for a pair without a lane):
-    the Atlas estimate, the all-modes note of a mixed pair, the K8 and K2 findings. r: the cleaned row or None."""
+    the Atlas estimate, the all-modes note of a mixed pair, the sentence on a pair counted twice (``twice``, caveats.twice_marks), the K8 and
+    K2 findings. r: the cleaned row or None."""
     out = []
     if r is not None and (r.imputed or r.flag == "added"):
         out.append(r.enote)
@@ -838,6 +842,8 @@ def flow_notes(r, kind, pc, f2, pipelines=()):
     if kind == "mixed":
         out.append("Customs total for all modes: this trade moves both by sea and overland and the split is not known"
                    + (". Pipelines on this border in the atlas: " + "; ".join(pipelines) if pipelines else ""))
+    if twice:
+        out.append(twice)
     if pc and pc["check"] == "K8":
         out.append(pc["text"])
     if f2:
@@ -897,7 +903,10 @@ def main():
     k2 = {(r["group"], r["o"], r["d"], r["year"]): r for r in findings if r["check"] == "K2"}
     pair_check = {(r["group"], r["o"], r["d"]): r for r in findings
                   if r["check"] in PAIR_CHECKS and r.get("year") == latest and r.get("o")}
+    twice = CV.twice_marks(whole, findings)  # the pairs that the customs file holds twice, in every year read (check K15)
     year_notes = defaultdict(lambda: defaultdict(list))
+    for (g, y), texts in CV.twice_totals(whole, findings).items():
+        year_notes[g][y] += texts
     for r in findings:
         if r["check"] in ("K6", "K7") and r.get("level") == "flag" and r["group"] in GROUPS:
             year_notes[r["group"]][r["year"]].append(r["text"])
@@ -1037,6 +1046,11 @@ def main():
                     if str(y) not in flags or flags[str(y)] == "kept":
                         flags[str(y)] = "check"
                     notes[str(y)] = (notes[str(y)] + ". " if str(y) in notes else "") + f["text"]
+            again = {str(y): twice[(group, o, d, y)][1] for y in years if (group, o, d, y) in twice}
+            for y, words in again.items():
+                if y not in flags or flags[y] == "kept":
+                    flags[y] = "check"
+                notes[y] = (notes[y] + ". " if y in notes else "") + words
             flow = {"v": round(vlat / div, nd), "u": unit, "y": latest, "s": "baci"}
             est = bool(r_latest is not None and r_latest.imputed)
             if est:
@@ -1044,7 +1058,7 @@ def main():
             elif eu and r_latest is not None and r_latest.split == "sea":
                 flow["s"] = "atlas"  # the customs tonnage times the share by sea of Eurostat's port statistics: the note gives both
             fn = flow_notes(r_latest, kind, pair_check.get((group, o, d)), k2.get((group, o, d, latest)),
-                            pipelines_on(o, d, group) if kind == "mixed" else ())
+                            pipelines_on(o, d, group) if kind == "mixed" else (), twice.get((group, o, d, latest), (None,))[0])
             if group in EST_GROUP:
                 flow["s"] = "atlas"
                 fn = EST_GROUP[group] + (". " + fn if fn else "")
@@ -1110,7 +1124,7 @@ def main():
             elif r_latest is not None and r_latest.split == "sea":
                 lane["histAll"] = True  # the history is the pair in all modes: the lane's own tonnage is its share by sea
             hn = hist_note({k: v for k, v in flags.items() if v != "kept" and not (first and int(k) < first[0])}, years,
-                           {str(y) for y, x in zip(years, series) if x is not None and x.flag == "est-volume"})
+                           {str(y) for y, x in zip(years, series) if x is not None and x.flag == "est-volume"}, again)
             if first:
                 hn = first[1] + (". " + hn if hn else "")
             if hn:
@@ -1269,14 +1283,15 @@ def main():
                 continue
             rec = routed.get((r.o, r.d)) if r.mode not in ("land", "unknown") else None
             f = (F_EST if r.imputed else 0) | (F_VOLUME if r.imputed and r.flag == "est-volume" else 0) | (F_CAVEAT if CV.lookup(active, group, r.o, r.d) else 0)
-            f |= (F_LANE if (r.o, r.d) in lane_pairs else 0) | (F_CHECK if (group, r.o, r.d) in pair_check else 0)
+            f |= (F_LANE if (r.o, r.d) in lane_pairs else 0)
+            f |= (F_CHECK if (group, r.o, r.d) in pair_check or (group, r.o, r.d, latest) in twice else 0)
             if r.flag == "added":
                 f |= F_ADDED
                 added[f"{r.o}-{r.d}"] = comtrade_tin.SOURCE_ID
             if f & (F_EST | F_CHECK | F_ADDED) and not f & F_LANE:
                 # the note the lane would carry, for the pairs that have none (Route finder)
                 fn = flow_notes(r, r.mode, pair_check.get((group, r.o, r.d)), k2.get((group, r.o, r.d, latest)),
-                                pipelines_on(r.o, r.d, group) if r.mode == "mixed" else ())
+                                pipelines_on(r.o, r.d, group) if r.mode == "mixed" else (), twice.get((group, r.o, r.d, latest), (None,))[0])
                 if fn:
                     pnotes[f"{r.o}-{r.d}"] = fn
             m = M_CODE[r.mode]

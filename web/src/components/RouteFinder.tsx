@@ -14,7 +14,9 @@ import {
   LANE_GROUPS,
   altLabel,
   altOptions,
+  beyondWarning,
   caveatFor,
+  caveatText,
   chokepointName,
   corridorHas,
   decodePairs,
@@ -756,11 +758,14 @@ function Notes({ pair, pf, lane, caveats, est }: { pair: Pair; pf: PairsFile; la
   const cav = lane?.caveat && caveats?.[lane.caveat] ? caveats[lane.caveat] : pair.caveat ? caveatFor(caveats, pair.group, pair.o, pair.d)?.entry : undefined;
   // the lane's note, or the pairs file's for a pair that has no lane
   const note = lane?.flow.n ?? pf.notes?.[`${pair.o}-${pair.d}`];
+  // a warning on the importer's whole cargo: here the sentence on this pair, with which its note opens
+  const warning = cav && caveatText(cav, pair.o);
+  const more = beyondWarning(note, warning);
   return (
     <>
       {cav && (
         <div class="rf-status" role="note">
-          <span>{cav.text}</span>
+          <span>{warning}</span>
         </div>
       )}
       {pair.added && note && <p class="rf-small">{note}</p>}
@@ -771,10 +776,10 @@ function Notes({ pair, pf, lane, caveats, est }: { pair: Pair; pf: PairsFile; la
             : 'Atlas estimate: the atlas computed this tonnage from the declared value (CEPII BACI) and a reference unit value; the inputs for this pair are not published yet. The method is in the methodology.'}
         </p>
       )}
-      {pair.flagged && (
+      {pair.flagged && (more || !note) && (
         <p class="rf-small">
-          {note && !est
-            ? note
+          {more && !est
+            ? more
             : 'An atlas data check flags this figure: it changed sharply against the previous year, or differs from another source. Treat it with care.'}
         </p>
       )}

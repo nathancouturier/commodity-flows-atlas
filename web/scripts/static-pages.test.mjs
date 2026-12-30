@@ -257,10 +257,11 @@ function factExists(fact) {
     if (!d) return false;
     let m = /^summary\.(\w+)$/.exec(rest);
     if (m) return !!d.summary?.[m[1]];
-    m = /^(.+)\.rows\.(\d+)$/.exec(rest);
+    m = /^(.+)\.(?:rows\.(\d+)|caveat)$/.exec(rest);
     if (!m) return false;
     const table = m[1] === 'refinery' ? d.refinery : (d[m[1]] ?? d.extra?.find((x) => x.key === m[1])?.table);
-    return !!table?.rows?.[Number(m[2])];
+    // `caveat` is the warning of a table about one country, printed under the rows when none of them is the country's
+    return m[2] === undefined ? !!table?.caveat : !!table?.rows?.[Number(m[2])];
   }
   if (kind === 'chokepoint') {
     const cp = site.chokepoints.find((c) => c.id === id);

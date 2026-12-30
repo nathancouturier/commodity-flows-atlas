@@ -83,7 +83,7 @@ export function sourceReason(id: string, sources: Registry): Reason | null {
  * and lists an entry the pattern does not name. "Baltic" names the Baltic Exchange; the sea of that name ("Baltic Sea") and the region of a
  * generated corridor ("Baltic (loading)", "from Baltic already holds") are not it.
  */
-const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|ICSG|ILZSG|International Copper Study Group|International Lead and Zinc Study Group|SeaRoute|Shanghai Shipping|World Port Index|Alberta Energy Regulator|Panama Canal Authority|Suez Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS)\b/i;
+const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|ICSG|ILZSG|International Copper Study Group|International Lead and Zinc Study Group|SeaRoute|Shanghai Shipping|World Port Index|Alberta Energy Regulator|Panama Canal Authority|Suez Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS|Office des Changes|OCP S\.A)\b/i;
 
 /** True when the text names a source that the rule leaves out. */
 export function namesHeldSource(text: string): boolean {
@@ -648,13 +648,26 @@ function methodNote(row: { n?: string }, table: Ranked, mark: string): string {
 }
 
 /**
+ * The country that the warning of a table is about, by the rule of the lines of the country pages (`caveat_concerns` in pipeline/commodities/build_profiles.py): the one
+ * whose name it opens with ("Morocco's sulphur imports of 2024 are probably counted twice"), when the table has no short form of the warning. Undefined for a warning
+ * about the whole table.
+ */
+function caveatCountry(t: Ranked, countries: Catalog['countries']): string | undefined {
+  if (!t.caveat || t.caveatShort) return undefined;
+  const bare = (x: string) => x.replace(/^The /, '');
+  const text = bare(t.caveat);
+  const named = (countries ?? []).filter(({ name }) => text.startsWith(bare(name)) && !/^[\p{L}\p{N}]/u.test(text.slice(bare(name).length)));
+  return named.sort((a, b) => b.name.length - a.name.length)[0]?.c; // the longest: a text on Guinea-Bissau opens with the name of Guinea too
+}
+
+/**
  * The words of the application that point to a place a static page does not have are dropped and the rest of the sentence stands: its Notes section ("see the notes of the page",
- * "(see the notes on the commodity page)"), its About window ("(method in the About window)") and the note of a table row, which the application shows as a tooltip and the page does not print
+ * "(see the notes on the commodity page)"), its lanes ("(see the notes of the lanes)"), its About window ("(method in the About window)") and the note of a table row, which the application shows as a tooltip and the page does not print
  * ("which each row's note gives").
  */
 export const withoutPointer = (t: string): string =>
   t
-    .replace(/\s*\((?:see the notes(?: of the page| on the commodity page)?|method in the About window)\)/gi, '')
+    .replace(/\s*\((?:see the notes(?: of the page| of the lanes| on the commodity page)?|method in the About window)\)/gi, '')
     .replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '')
     .replace(/, which each row's note gives(?=[ ).;,]|$)/g, '');
 
@@ -671,7 +684,8 @@ const printedTables = (ts: Table[], k: string, sources: Registry): Table[] =>
 
 /**
  * The facts of a commodity page: the tiles of its summary with the app's labels, and the five largest rows of its production, exports
- * and imports tables (printedTables), each with publisher and year; the passages and vessel classes that carry it, as links. Null when the commodity
+ * and imports tables (printedTables), each with publisher and year; a warning about one country (`caveatCountry`) stands on the row of that country, or under the
+ * rows when none of them is the country's; the passages and vessel classes that carry it, as links. Null when the commodity
  * has no description or its name is too long for a description.
  */
 export function commodityFacts(index: CommodityMeta, file: CommodityData | null | undefined, sources: Registry, cat: Catalog = {}): PageFacts | null {
@@ -706,7 +720,9 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
     const tables = pageTables(d, id);
     for (const t of TABLES.flatMap((k) => printedTables(tables.kinds[k], k, sources))) {
       const kind = atlasKind(t.data);
-      t.data.rows.slice(0, TOP_ROWS).forEach((r, i) => {
+      const about = caveatCountry(t.data, cat.countries);
+      const top = t.data.rows.slice(0, TOP_ROWS);
+      top.forEach((r, i) => {
         const s = r.s ?? t.data.s;
         const fact = `commodity:${id}:${t.key}.rows.${i}`;
         const f: Fig = { v: r.v, u: t.data.u, y: t.data.y, s, ...(kind === 'est' || r.est ? { est: true } : {}) };
@@ -720,9 +736,17 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
           return;
         }
         const before = p.refs.length;
-        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource({ ...f, s: lineS }, sources), note: mark && methodNote(r, t.data, mark), fact, kind: 'row' }, f, s, t.data.n);
+        const note = [mark && methodNote(r, t.data, mark), r.c === about ? t.data.caveat : undefined].filter(Boolean).join(' · ') || undefined;
+        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource({ ...f, s: lineS }, sources), note, fact, kind: 'row' }, f, s, t.data.n);
         if (lineS !== s && p.refs.length > before) p.refs.push({ s: lineS, y: t.data.y });
       });
+      if (about && !top.some((r) => r.c === about) && p.blocks.some((b) => b.heading === t.title)) {
+        const fact = `commodity:${id}:${t.key}.caveat`;
+        const said = reprint(withoutPointer(t.data.caveat!));
+        const at = { s: t.data.s, y: t.data.y };
+        if (said.text) p.add(t.title, { label: '', value: said.text, source: factSource(at, sources), fact, kind: 'text', refs: [at] });
+        if (said.taken) p.skip(fact, 'names a source the rule leaves out', t.data.s, 0);
+      }
     }
   }
   const links: FactLink[] = [];

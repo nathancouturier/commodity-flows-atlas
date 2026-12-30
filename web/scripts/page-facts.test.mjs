@@ -158,8 +158,10 @@ function resolve(fact) {
     const d = commodityFile(id);
     const m = /^summary\.(\w+)$/.exec(rest);
     if (m) return { fig: d.summary[m[1]] };
-    const r = /^(.+)\.rows\.(\d+)$/.exec(rest);
+    const r = /^(.+)\.(?:rows\.(\d+)|caveat)$/.exec(rest);
     const table = r[1] === 'refinery' ? d.refinery : (d[r[1]] ?? d.extra.find((x) => x.key === r[1]).table);
+    // the warning of a table about a country that is not among the rows printed: its clauses that name no source the rule leaves out
+    if (r[2] === undefined) return { text: reprint(withoutPointer(table.caveat)).text };
     return { row: table.rows[Number(r[2])], table };
   }
   if (kind === 'chokepoint') {
@@ -287,7 +289,7 @@ test('a figure or a block the rule leaves out is counted: the figures printed an
       const [first, ...others] = t.kinds[k];
       return a + five(first) + (first && sourceReason(first.data.s, registry) ? five(others.find((x) => x.key === k)) : 0);
     }, 0);
-    const printed = f.blocks.reduce((a, b) => a + b.rows.length, 0);
+    const printed = f.blocks.reduce((a, b) => a + b.rows.filter((r) => !r.fact.endsWith('.caveat')).length, 0);
     const left = f.left.reduce((a, l) => a + l.n, 0);
     assert.equal(printed + left, tiles + rows, c.id);
   }
@@ -577,6 +579,56 @@ test('a commodity page on a made file: the tiles and rows that pass are printed,
   const noted = commodityFacts(madeMeta, { id: 'xite', summary: { production: { v: 1, u: 'Mt', y: 2024, s: 'baci', n: 'Customs data; ICCO gives 2 Mt' } } }, madeReg(), {});
   assert.equal(noted.blocks[0].rows[0].note, `Customs data. ${CLAUSE_TAKEN}`);
   assert.ok(noted.left.some((l) => l.what.endsWith(':note') && l.n === 0));
+});
+
+test('the warning of a table that is about one country stands on the row of that country, or under the rows when none of them is its; a warning on the whole table is not printed', () => {
+  const countries = [{ c: 'GIN', name: 'Guinea' }, { c: 'GNB', name: 'Guinea-Bissau' }, { c: 'NER', name: 'Niger' }, { c: 'NGA', name: 'Nigeria' }, { c: 'USA', name: 'United States' }];
+  const rows = [{ c: 'NGA', v: 9 }, { c: 'GNB', v: 5 }, { c: 'USA', v: 4, est: true }];
+  const facts = (t) => commodityFacts(madeMeta, { id: 'xite', imports: { y: 2024, s: 'baci', u: 'Mt', rows, ...t } }, madeReg(), { countries });
+  const lines = (t) => facts(t).blocks.find((b) => b.heading === 'Top importers')?.rows.map((r) => [r.label, r.value, r.note]);
+  const plain = [['Nigeria', '9 Mt', undefined], ['Guinea-Bissau', '5 Mt', undefined], ['United States', '4 Mt', 'Atlas estimate']];
+  assert.deepEqual(lines({}), plain, 'no warning');
+  // on its row, without the clause that names a source the rule leaves out; after the method of a row that the atlas estimated
+  const text = (who) => `${who} xite imports of 2024 are probably counted twice (CEPII BACI). In UN Comtrade they are 2 Mt. The atlas keeps the figure (see the notes of the page).`;
+  const said = (who) => `${who} xite imports of 2024 are probably counted twice (CEPII BACI). The atlas keeps the figure. ${CLAUSE_TAKEN}`;
+  assert.deepEqual(lines({ caveat: text("Nigeria's") }), [['Nigeria', '9 Mt', said("Nigeria's")], plain[1], plain[2]]);
+  assert.deepEqual(lines({ caveat: text("Guinea-Bissau's") }), [plain[0], ['Guinea-Bissau', '5 Mt', said("Guinea-Bissau's")], plain[2]], 'the longest name');
+  assert.deepEqual(lines({ caveat: text("The United States'") }), [plain[0], plain[1], ['United States', '4 Mt', `Atlas estimate · ${said("The United States'")}`]]);
+  // under the rows when none is the country's: a line without a value of its own, and what was taken out is recorded
+  const under = facts({ caveat: text("Niger's") });
+  const last = under.blocks.find((b) => b.heading === 'Top importers').rows.at(-1);
+  assert.deepEqual([last.label, last.value, last.source, last.kind, last.fact], ['', said("Niger's"), 'CEPII · 2024', 'text', 'commodity:xite:imports.caveat']);
+  assert.ok(under.left.some((l) => l.what === 'commodity:xite:imports.caveat' && l.n === 0));
+  assert.deepEqual(under.sources, ['baci']);
+  // a warning on the whole table, one with a short form, and one on a table of which no row is printed: nothing
+  assert.deepEqual(lines({ caveat: 'Customs data count goods as declared.' }), plain);
+  assert.deepEqual(lines({ caveat: text("Nigeria's"), caveatShort: 'Some origins are recorded badly.' }), plain);
+  assert.equal(lines({ caveat: text("Niger's"), s: 'wna' }), undefined);
+});
+
+test('the static pages of a commodity and of its importer say that a cargo is probably counted twice, for every such entry of the registry that they print', () => {
+  const entries = Object.values(J('freight/caveats.json')).filter((e) => e.kind === 'counted-twice');
+  for (const e of entries) {
+    const first = clausesOf(e.text)[0].text;
+    assert.equal(namesHeldSource(first), false, `${e.group}: the first sentence is whole without the sources that a page leaves out`);
+    const country = countryPages.find((p) => p.c.c === e.d)?.f?.blocks.flatMap((b) => b.rows) ?? [];
+    const line = J(`countries/profiles/${e.d}.json`).imports.findIndex((x) => x.warn === e.text);
+    assert.ok(line >= 0, `${e.d}: a line of its imports has the text`);
+    const row = country.find((r) => r.fact === `country:${e.d}:imports.${line}`);
+    // the page of a country prints the first five lines of a list
+    if (line < 5) assert.ok(row?.note.includes(first), `${row?.fact}: ${row?.note}`);
+  }
+  if (!entries.some((e) => e.group === 'sulphur')) return;
+  const e = entries.find((x) => x.group === 'sulphur');
+  const page = commodityPages.find((p) => p.c.id === 'sulphur').f;
+  const rows = page.blocks.flatMap((b) => b.rows);
+  const importer = rows.find((r) => /^commodity:sulphur:imports\.rows\.\d+$/.test(r.fact) && r.note);
+  assert.equal(importer.fact, `commodity:sulphur:imports.rows.${commodityFile('sulphur').imports.rows.findIndex((r) => r.c === e.d)}`);
+  assert.ok(importer.note.startsWith(clausesOf(e.text)[0].text) && importer.note.endsWith(CLAUSE_TAKEN), importer.note);
+  const sellers = rows.find((r) => r.fact === 'commodity:sulphur:exports.caveat');
+  assert.ok(sellers.value.startsWith(clausesOf(e.exporters)[0].text), sellers.value);
+  // no line of the two pages names the publications that give no permission
+  for (const r of rows) assert.equal(namesHeldSource(`${r.value} ${r.note ?? ''}`.replaceAll(CLAUSE_TAKEN, '')), false, r.fact);
 });
 
 test('a passage page on made data: an alert is quoted only from a host the atlas quotes, flows only from a source that passes, limits only when every page passes', () => {
@@ -2270,11 +2322,12 @@ test('the words of the application that point to a place a page does not have ar
     ['A cause (a plausible one, see the notes on the commodity page)', 'A cause (a plausible one)'],
     ['A warning, see the notes of the page.', 'A warning.'],
     ['never above the customs gross weight, which each row\'s note gives (world: 9,468 t gross weight)', 'never above the customs gross weight (world: 9,468 t gross weight)'],
+    ['Probably too high: a cargo is counted twice, which adds about 4.7 Mt (see the notes of the lanes). By sea', 'Probably too high: a cargo is counted twice, which adds about 4.7 Mt. By sea'],
     ['a clause without a pointer (see the discrepancies of 1.5 Mt)', 'a clause without a pointer (see the discrepancies of 1.5 Mt)'],
   ];
   for (const [from, to] of forms) assert.equal(withoutPointer(from), to, from);
   // the notes of the data: no pointer to the Notes section, the About window or a row's note is left in what a page prints
-  const FORMS = /\(method in the About window\)|see the notes(?: of the page| on the commodity page)?[).;,]|see the notes$|which each row's note gives/;
+  const FORMS = /\(method in the About window\)|see the notes(?: of the page| of the lanes| on the commodity page)?[).;,]|see the notes$|which each row's note gives/;
   let found = 0;
   for (const n of everyNote()) if (FORMS.test(n)) found++;
   dataCheck(found > 0, 'static pages: the data hold none of the forms the table of pointers lists');

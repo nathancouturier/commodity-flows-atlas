@@ -1,0 +1,69 @@
+{
+ "read": "2026-12-30",
+ "oc": {
+  "publisher": "Office des Changes",
+  "who": "Morocco's exchange office",
+  "page": "Office des Changes, Commerce extérieur du Maroc 2025, rapport annuel",
+  "url": "https://www.oc.gov.ma/sites/default/files/2026-10/Rapport%20Annuel%20Commerce%20Ext%C3%A9rieur%202025_0.pdf",
+  "published": "2026-10",
+  "report": 2025,
+  "y": 2024,
+  "imports": {
+   "v": 761272,
+   "inward": [46069, 166547],
+   "u": "million dirhams",
+   "cells": [
+    {"p": 46, "table": "T3-2 Les importations en ATPA par groupe de produits", "column": "2024, Importations", "row": "Total", "cell": "761.272"},
+    {"p": 46, "table": "T3-2 Les importations en ATPA par groupe de produits", "column": "2024, dont: importations en ATPA, Sans Paiement, Valeur", "row": "Total", "cell": "46.069"},
+    {"p": 46, "table": "T3-2 Les importations en ATPA par groupe de produits", "column": "2024, dont: importations en ATPA, Avec Paiement, Valeur", "row": "Total", "cell": "166.547"}
+   ]
+  },
+  "sulphur": {
+   "v": 9108,
+   "inward": 9102,
+   "u": "million dirhams",
+   "price": 1099,
+   "priceUnit": "dirhams per tonne",
+   "cells": [
+    {"p": 26, "table": "T1-10 Importations de produits bruts d'origine minérale", "column": "2024, MDH", "row": "Soufres bruts et non raffinés", "cell": "9.108"},
+    {"p": 27, "table": "G1-5 Evolution du prix moyen du soufre brut", "column": "2024, DH/T", "row": "Soufres bruts et non raffinés", "cell": "1.099"},
+    {"p": 47, "table": "T3-4 Importations en ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Soufres bruts et non raffinés", "cell": "9.102"}
+   ]
+  },
+  "ammonia": {
+   "v": 8815,
+   "inward": 8812,
+   "u": "million dirhams",
+   "cells": [
+    {"p": 27, "table": "T1-12 Importations de demi-produits", "column": "2024, MDH", "row": "Ammoniac", "cell": "8.815"},
+    {"p": 47, "table": "T3-4 Importations en ATPA avec paiement par principaux produits", "column": "2024, MDH", "row": "Ammoniac", "cell": "8.812"}
+   ]
+  }
+ },
+ "ocp": {
+  "publisher": "OCP S.A.",
+  "who": "the phosphate company",
+  "page": "OCP S.A., Document de référence relatif à l'exercice 2025",
+  "url": "https://www.ammc.ma/sites/default/files/DR_OCP_007_2026_1.pdf",
+  "date": "2026-06-04",
+  "registered": "AMMC, reference EN/EM/007/2026",
+  "report": 2025,
+  "y": 2024,
+  "sulphur": {
+   "v": 7.89,
+   "approx": "about",
+   "u": "Mt",
+   "what": "imported",
+   "p": 142,
+   "quote": "Les importations se sont élevées à environ 7,07 millions de tonnes à 277 dollars par tonne CFR en 2025 (contre 324 dollars par tonne CFR équivalent : FOB Moyen-Orient + fret), contre environ 7,89 millions de tonnes à 112 dollars par tonne CFR en 2024."
+  },
+  "ammonia": {
+   "v": 1.8,
+   "u": "Mt",
+   "what": "used",
+   "cells": [
+    {"p": 142, "table": "Données (en millions de tonnes)", "column": "Pour l’exercice clos le 31 décembre 2024", "row": "Ammoniac consommé", "cell": "1,8"}
+   ]
+  }
+ }
+}

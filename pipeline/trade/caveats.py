@@ -3,7 +3,7 @@ Registry of caveats for origins that customs data understate, relabel or route t
 (trade-engine plan, section 2.8; METHODOLOGY.md §1). Replaces KNOWN_GAPS of build_lanes.py.
 
     import caveats
-    active = caveats.build(clean(df), checks.run(...), 2024)   # {id: {kind, text, group, o, d, check}}
+    active = caveats.build(clean(df), checks.run(...), 2024)   # {id: {kind, text, group, o, d, check}} (and `short`, `y`, `pairs` for a cargo counted twice)
     caveats.lookup(active, "crude-oil", "MYS", "CHN")          # -> "crude-mys"
 
 Rules of writing (binding for every entry):
@@ -12,7 +12,9 @@ Rules of writing (binding for every entry):
   * a cause is worded as a hypothesis ("is a plausible cause; it is not established here") unless a cited
     source states it;
   * an entry tied to a check is active only while that check fires;
-  * an external figure is shown beside the atlas's own, with its source and year, never mixed into a table.
+  * an external figure is shown beside the atlas's own, with its source and year, never mixed into a table;
+  * a figure of a source that states no permission to reuse its data stands in a clause that names the source: the static pages leave that clause out
+    (web/src/lib/pageFacts.ts, `reprint`), and the first sentence of the text must be whole without it.
 
 build_lanes.py writes the active entries to data/freight/caveats.json and tags lanes and pairs;
 build_commodities.py feeds them to its caveats() / annotate() mechanism.
@@ -26,12 +28,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from common import constants as CN  # noqa: E402
 import checks as K  # noqa: E402
+import comtrade_mirror as CM  # noqa: E402  (the cargoes read seller by seller, for the entries of check K15)
 from clean import S19_UNSPECIFIED, XAS  # noqa: E402
 
 HYPOTHESIS = "is a plausible cause; it is not established here."
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 # the sentences and figures of two EIA pages that the crude oil texts quote, with their provenance (pipeline/cache/eia_crude_statements.json)
 STATEMENTS_FILE = os.path.join(ROOT, "pipeline", "cache", "eia_crude_statements.json")
+# the figures of two Moroccan publications that the texts on a cargo counted twice quote, each with its page, table and cell (pipeline/cache/morocco_statements.json)
+MOROCCO_FILE = os.path.join(ROOT, "pipeline", "cache", "morocco_statements.json")
 _STATEMENTS = {}
 TROY_OZ_G = CN.GRAMS_PER_TROY_OZ  # grams in a troy ounce, exact by definition (pipeline/common/constants.py)
 
@@ -468,16 +473,22 @@ def _no_production(r):
             "Neither is established here.")
 
 
-def _statements():
-    """The statements file of the crude oil texts, read once ({} while it is missing or cannot be parsed: the texts say what they said before)."""
-    if "s" not in _STATEMENTS:
+def _statements(path=None):
+    """The statements file of the crude oil texts, or the one at ``path``, read once ({} while it is missing or cannot be parsed: the texts say what they said before)."""
+    key = path or "s"
+    if key not in _STATEMENTS:
         try:
-            with open(STATEMENTS_FILE, encoding="utf-8") as f:
+            with open(path or STATEMENTS_FILE, encoding="utf-8") as f:
                 s = json.load(f)
         except (OSError, ValueError):
             s = {}
-        _STATEMENTS["s"] = s if isinstance(s, dict) else {}
-    return _STATEMENTS["s"]
+        _STATEMENTS[key] = s if isinstance(s, dict) else {}
+    return _STATEMENTS[key]
+
+
+def morocco():
+    """What two Moroccan publications give for the country's imports of sulphur and ammonia: the file, read once ({} while it cannot be read)."""
+    return _statements(MOROCCO_FILE)
 
 
 def _day(iso):
@@ -528,6 +539,177 @@ def _with_statement(base, statement):
     return text
 
 
+# ---- a cargo that its importer declares twice (check K15)
+TWICE = 1.5    # a pair of the customs file is counted twice when it holds at least this many times what the importer declares once
+OWN = 0.05     # and it is the seller's own declaration when it is within this share of it
+NAMED = 4      # sellers whose two declarations the text gives, the largest first
+NAMED_MT = 0.1  # and the tonnage that the importer declares from a seller named
+
+
+def _num(v):
+    return mt(v).rsplit(" ", 1)[0]
+
+
+def _cap(s):
+    return s[:1].upper() + s[1:]
+
+
+def _printed(v):
+    """A tonnage of the customs file as the page above the text prints it: rounded as the data files keep it, then to three digits, so that both say the same figure."""
+    return mt(round(v, 3 if v >= 1 else 4))
+
+
+def about(v):
+    """A tonnage that the atlas works out from two others, to two digits: "2.5 Mt"."""
+    return mt(float(f"{v:.2g}"))
+
+
+def possessive(n):
+    """"Morocco" -> "Morocco's", "the United States" -> "the United States'"."""
+    return n + ("'" if n.endswith("s") else "'s")
+
+
+def _and(parts):
+    return ", ".join(parts[:-1]) + (" and " if len(parts) > 1 else "") + parts[-1]
+
+
+def counted_twice(df, findings):
+    """The importers' cargoes that check K15 finds declared under two customs procedures, whose sellers were read one by one (comtrade_mirror.REVIEWED), in each year read:
+    {(group, importer, year): {"r": the finding, "v": Mt of the customs file, "once": Mt that the importer declares, one of the two procedures left out, "pairs": {seller:
+    {"v": Mt of the customs file, "once", "twice" | "own": True, or neither}}}}. A seller is in `pairs` when the importer declares its cargo under both procedures and the
+    customs file has the pair. A cargo of which the customs file holds no pair twice is not in it: a later version of that file may hold a corrected declaration, and the
+    reading of the first one says nothing of it."""
+    out = {}
+    for r in findings:
+        if r["check"] != "K15" or r["level"] != "flag" or r["side"] != "imports" or not r.get("sellers"):
+            continue
+        g, d, y = r["group"], r["country"], r["year"]
+        again = list(r["procedures"])[1]  # the smaller of the two: the one that the total adds to a figure that already holds it
+        x = df[(df["group"] == g) & (df["d"] == d) & (df["year"] == y)].groupby("o")["t"].sum() / 1e6
+        pairs = {}
+        for o, s in r["sellers"].items():
+            v, once = float(x.get(o, 0.0)), s["declared"] - s["procedures"].get(again, 0.0)
+            if v <= 0 or again not in s["procedures"] or once <= 0:
+                continue
+            own = s["seller"] is not None and not s.get("est") and abs(v - s["seller"]) <= OWN * s["seller"]
+            pairs[o] = {"v": v, "once": once, **({"own": True} if own else {"twice": True} if v >= TWICE * once else {})}
+        if not any(p.get("twice") for p in pairs.values()):
+            continue
+        out[(g, d, y)] = {"r": r, "v": float(x.sum()), "once": r["declared"] - r["procedures"][again], "pairs": pairs}
+    return out
+
+
+def _cargo(c2):
+    """"Morocco's sulphur imports of 2024"."""
+    r = c2["r"]
+    return f"{_cap(possessive(name(r['country'])))} {K.label(r['group'])} imports of {r['year']}"
+
+
+def _short(c2):
+    """What the note of a total that holds a cargo counted twice says of it (a year of the lanes, a passage, a world total)."""
+    return (f"{_cargo(c2)} are probably counted twice: {_printed(c2['v'])} here (CEPII BACI). Counted once, they are {mt(c2['once'])} "
+            f"in {possessive(name(c2['r']['country']))} declaration to UN Comtrade")
+
+
+def _exporters(c2):
+    """The warning of the table of exporters, where the same tonnes raise the figures of the sellers: by how much, the largest parts first. The sellers' own declarations are in the
+    text of the importer."""
+    again = sorted(((p["v"] - p["once"], o) for o, p in c2["pairs"].items() if p.get("twice")), key=lambda x: (-x[0], x[1]))
+    own = sorted(name(o) for o, p in c2["pairs"].items() if p.get("own"))
+    s = f"{_cargo(c2)} are probably counted twice, so the exports of {'most of ' if own else ''}its sellers are too high here (CEPII BACI). "
+    s += (f"Against {possessive(name(c2['r']['country']))} declaration to UN Comtrade counted once, the excess is about "
+          + _and([f"{about(v)} for {name(o)}" for v, o in again[:NAMED]]) + (f", and less for {len(again) - NAMED} others" if len(again) > NAMED + 1 else "")
+          + " (the warning of the table of importers has the sellers' own declarations).")
+    return s + (f" The figures of {_and(own)} match their own declarations." if own else "")
+
+
+def twice_totals(df, findings):
+    """{(group, year): [the sentence on each importer's cargo that the total of the group holds twice]}, for every year read."""
+    out = {}
+    for (g, _, y), c2 in sorted(counted_twice(df, findings).items()):
+        out.setdefault((g, y), []).append(_short(c2))
+    return out
+
+
+def _pair_text(c2, o):
+    """What a page says of one pair of a cargo counted twice: the figure of the customs file first, in a sentence of its own, then the two declarations at UN Comtrade."""
+    r, p = c2["r"], c2["pairs"][o]
+    s, d, y = r["sellers"][o], name(r["country"]), r["year"]
+    parts = " and ".join(f"{mt(s['procedures'][k])} {PROCEDURE_WORDS[k]}" for k in r["procedures"])
+    if p.get("own"):
+        head, tail = f"The {_printed(p['v'])} to {d} in {y} match {possessive(name(o))} own declaration (CEPII BACI)", ", probably the same cargo twice,"
+    else:
+        # a figure above the importer's own doubled one: the customs file holds the cargo under another code too
+        times = "more than once" if p["v"] > 1.1 * s["declared"] else "twice"
+        head, tail = f"The {_printed(p['v'])} to {d} in {y} are probably counted {times} (CEPII BACI)", ","
+    seller = (f"there is no declaration by {name(o)}" if s["seller"] is None else
+              f"{name(o)} declares {mt(s['seller'])}" + (" (a weight estimated by UN Comtrade)" if s.get("est") else ""))
+    return f"{head}. In UN Comtrade {d} declares {mt(s['declared'])} from {name(o)}, {parts}{tail} and {seller}"
+
+
+# the words of a text for the customs procedures of UN Comtrade (comtrade_mirror.PROCEDURE has the list's own)
+PROCEDURE_WORDS = {"C01": "cleared for home use", "C06": "in inward processing"}
+
+
+def twice_marks(df, findings):
+    """{(group, seller, importer, year): (the sentence on the pair, the words of its year under a history chart)} of the pairs that the customs file holds twice."""
+    return {(g, o, d, y): (_pair_text(c2, o), f"Probably counted twice: {mt(p['once'])} counted once ({possessive(name(d))} declaration, UN Comtrade)")
+            for (g, d, y), c2 in counted_twice(df, findings).items() for o, p in c2["pairs"].items() if p.get("twice")}
+
+
+def _national(g, y):
+    """What two Moroccan publications give for a cargo of year ``y``: (the sentence on how the exchange office counts it, the parts of the sentence on the tonnage counted once).
+    Every figure is read from the statements file; (None, []) while it cannot give them, or for another year."""
+    try:
+        doc = morocco()
+        oc, ocp = doc["oc"], doc["ocp"]
+        a, b = oc[g], ocp[g]
+        if oc["y"] != y or ocp["y"] != y:
+            return None, []
+        counts = (f"The {oc['publisher']}, {oc['who']}, counts them once: {a['v']:,} {a['u']}, of which {a['inward']:,} in inward processing (annual report {oc['report']}).")
+        parts = [f"{mt(a['v'] / a['price'])} at the average price of the {oc['publisher']} (Atlas calculation)"] if a.get("price") else []
+        said = f"{b['approx']} " if b.get("approx") else ""
+        return counts, parts + [f"{ocp['publisher']}, {ocp['who']}, gives {said}{b['v']:g} {b['u']} {b['what']} in {y} (reference document for {ocp['report']})"]
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return None, []
+
+
+def _counted_twice(g, d, national=None):
+    """The imports of one cargo by one country that UN Comtrade's total for that country holds twice (check K15, level "flag"): the customs figure and that of the year before,
+    what the sellers declare, the two customs procedures that hold the same tonnes, and the tonnage counted once, beside what ``national`` gives. Active only while the check
+    fires for the latest year. The entry has, beside the text, `short` (two sentences for a total that holds the cargo), `exporters` (the warning of the table of exporters), the
+    year `y` and `pairs`: the sellers whose cargo it is about, each with its own sentence (`n`), and `v` and `once`, Mt, where the customs file holds it twice. The figures of the
+    flows are not changed."""
+    def entry(c):
+        c2 = counted_twice(c.df, c.findings).get((g, d, c.y))
+        if not c2:
+            return None
+        r, who, y = c2["r"], name(d), c.y
+        a, b = list(r["procedures"])
+        s = (f"{_cargo(c2)} are probably counted twice: {_printed(c2['v'])} here, against {_printed(c.imports(g, d, y - 1))} in {y - 1} (CEPII BACI). "
+             f"On the {r['pairs']} pairs that both sides declare, the sellers declare {mt(r['reference'])} and {who} {mt(r['own'])}")
+        named = sorted(((o, x) for o, x in r["sellers"].items() if x["seller"] is not None and not x.get("est") and x["declared"] >= NAMED_MT),
+                       key=lambda t: (-t[1]["declared"], t[0]))[:NAMED]
+        if named:
+            s += ": " + ", ".join(f"{name(o)} {_num(x['seller'])} against {mt(x['declared'])}" for o, x in named)
+        s += (f" (source: UN Comtrade, read on {_day(r['read'])}). {_cap(possessive(who))} total in UN Comtrade, {mt(r['declared'])}, is the sum of "
+              f"{mt(r['procedures'][a])} {PROCEDURE_WORDS[a]} and {mt(r['procedures'][b])} {PROCEDURE_WORDS[b]} (goods to be processed and exported again): "
+              "nearly the same tonnes")
+        # seller by seller: the tonnes of the second procedure that the first one has too, from the same seller
+        same = sum(min(x["procedures"].get(a, 0.0), x["procedures"].get(b, 0.0)) for x in r["sellers"].values())
+        s += (" from the same sellers." if same >= (1 - CM.SAME) * r["procedures"][b] else ".")
+        counts, others = national(g, y) if national else (None, [])
+        if counts:
+            s += f" {counts}"
+        s += f" Counted once, the imports are {mt(c2['once'])} in UN Comtrade" + "".join(f"; {x}" for x in others) + "."
+        own = sorted(name(o) for o, p in c2["pairs"].items() if p.get("own"))
+        s += " The atlas keeps the customs figures" + (f"; those of {_and(own)} match the sellers' own declarations and are not doubled." if own else ".")
+        return {"text": s, "y": y, "short": _short(c2), "exporters": _exporters(c2),
+                "pairs": {o: {"n": _pair_text(c2, o), **({"v": round(p["v"], 3), "once": round(p["once"], 3)} if p.get("twice") else {})}
+                          for o, p in c2["pairs"].items() if p.get("twice") or p.get("own")}}
+    return entry
+
+
 REF_YEAR = min(S19_UNSPECIFIED.values()) - 1  # the last year before Iran's crude was recorded under "Other Asia"
 
 # id, kind, group, origin, destination (None = any), check it depends on, text
@@ -565,13 +747,15 @@ REGISTRY = [
     ("copper-refined-zmb-che", "landlocked-centre", "copper-refined", "ZMB", "CHE", None, _centre("copper-refined", "ZMB", "CHE", "d")),
     ("iron-ore-mys-che", "landlocked-centre", "iron-ore", "MYS", "CHE", None, _centre("iron-ore", "MYS", "CHE", "d")),
     ("iron-ore-che-mys", "landlocked-centre", "iron-ore", "CHE", "MYS", None, _centre("iron-ore", "CHE", "MYS", "o")),
+    # an importer whose declared total holds a cargo twice (check K15): the entry has no origin and applies to the pairs it names (`pairs`); it does not widen the passages
+    *[(f"double-{g}-{d.lower()}", "counted-twice", g, None, d, "K15", _counted_twice(g, d, _national)) for d, gs in CM.REVIEWED.items() for g in gs],
     # metals (audit C-035): groups without lanes, built by build_commodities.py from the same registry
     ("pgm-are-ind", "declaration", "pgm", "ARE", "IND", None, _price_gap("pgm", "platinum-group metals", "ARE", "IND", "platinum-m", "platinum")),
 ]
 
 
 def build(df, findings, year, psd="load"):
-    """Active entries for the latest year: {id: {kind, text, group, o, d, check}}. df is the frame of clean();
+    """Active entries for the latest year: {id: {kind, text, group, o, d, check, ...}}. df is the frame of clean();
     findings the output of checks.run(); psd the table of checks.psd_table() (loaded when not given; None to skip)."""
     if psd == "load":
         try:
@@ -582,9 +766,10 @@ def build(df, findings, year, psd="load"):
     c = Ctx(df, findings, year, psd)
     out = {}
     for cid, kind, g, o, d, check, fn in REGISTRY:
-        text = fn(c)
-        if text:
-            out[cid] = {"kind": kind, "text": text, "group": g, "o": o, "d": d, **({"check": check} if check else {})}
+        made = fn(c)  # a text, or a dict of the text and of what the entry has beside it
+        if made:
+            more = dict(made) if isinstance(made, dict) else {"text": made}
+            out[cid] = {"kind": kind, "text": more.pop("text"), "group": g, "o": o, "d": d, **({"check": check} if check else {}), **more}
     out.update(unit_value_entries(c.df, year))
     out.update(no_production_entries(c.df, year))
     return out
@@ -603,11 +788,16 @@ def no_production_entries(df, year):
 
 
 def lookup(active, group, o, d):
-    """Id of the caveat that applies to a pair, or None. An entry for the pair wins over one for the origin."""
-    best = None
+    """Id of the caveat that applies to a pair, or None. An entry for the pair wins over one for the importer's cargo (no origin, the pair among its `pairs`), which
+    wins over one for the origin. The site has the same rule (web/src/lib/caveats.ts, `caveatFor`)."""
+    best = cargo = None
     for cid, e in active.items():
-        if e["group"] == group and e["o"] == o and e["d"] in (None, d):
-            if e["d"] == d:
+        if e["group"] != group or e.get("d") not in (None, d):
+            continue
+        if e["o"] is None:
+            cargo = cargo or (cid if e.get("d") == d and o in e.get("pairs", {}) else None)
+        elif e["o"] == o:
+            if e.get("d") == d:
                 return cid
             best = best or cid
-    return best
+    return cargo or best

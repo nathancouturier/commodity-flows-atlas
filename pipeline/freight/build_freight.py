@@ -94,6 +94,8 @@ def vessel_type(g):
 # Origins whose exports customs data miss (caveats): the passages of the routes to every buyer with at least this
 # share of the origin's exports in the reference year are named in the notes.
 UNRECORDED_BUYER_SHARE = 0.10
+# A cargo that the customs file probably holds twice (check K15): the note of a passage or of a corridor says how much of its tonnage is the second count, from this tonnage on
+SECOND_COUNT_MIN = 0.05  # Mt, as the other parts of a total that the notes name
 EST_MIN_SHARE, EST_MIN_MT = 0.02, 1.0
 # said in the note of every estimate, so in few words: that a pair of the United States counts by the share of each coast is in the definition that the page gives once
 # (ESTIMATE_DEFINITION of web/src/lib/freight.ts) and in METHODOLOGY.md
@@ -284,6 +286,22 @@ def unrecorded_through(df, active, latest):
     return out
 
 
+def second_counts(df, findings):
+    """The pairs that the customs file probably holds twice (check K15, caveats.counted_twice), in every year read: {(group, origin, destination, year): the part of
+    the pair's tonnage that is the second count}. ``findings``: the records of trade_checks.json, which build_lanes.py wrote."""
+    return {(g, o, d, y): 1 - p["once"] / p["v"] for (g, d, y), c2 in CV.counted_twice(df, findings).items() for o, p in c2["pairs"].items() if p.get("twice")}
+
+
+def second_count(again, rows, year):
+    """(Mt, the words on whose cargo it is) of the second count that the tonnage of ``rows`` holds, rows of (group, origin, destination, Mt); None under SECOND_COUNT_MIN."""
+    by = defaultdict(float)
+    for g, o, d, t in rows:
+        by[(g, d)] += t * again.get((g, o, d, year), 0.0)
+    if sum(by.values()) < SECOND_COUNT_MIN:
+        return None
+    return sum(by.values()), " and ".join(f"{CV.possessive(K._name(d))} {label_of(g)} imports of {year}" for (g, d), v in sorted(by.items()) if v > 0) + " are probably counted twice"
+
+
 def _wiki_name(url):
     if url and "wikipedia.org/wiki/" in url:
         return "Wikipedia, " + unquote(url.rsplit("/", 1)[-1]).replace("_", " ")
@@ -349,8 +367,8 @@ def passage_type_note(typ, kind, low, ref, best, best_y, year, reason, regime, c
             "bestY": best_y, "cmp": "near" if kind == "near" else "above", "regime": regime, "capped": capped, "groups": groups, "line": s, "n": n}
 
 
-def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
-    """`estimates` of every chokepoint and the K9 records of the passages with a PortWatch counter."""
+def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None, again=None):
+    """`estimates` of every chokepoint and the K9 records of the passages with a PortWatch counter. again: second_counts()."""
     k9, rows_of = [], {g: by_coast(p["rows"]) for g, p in pairs.items()}
     for c in chk:
         cid, est = c["id"], []
@@ -455,6 +473,9 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
                      f"cross this passage (CEPII BACI {latest}, Atlas routing)"]
             else:
                 n = [f"at least {tf(low_s)} of {tn(sea)} of seaborne {label}: {DEFINITION} (CEPII BACI {latest}, Atlas routing)"]
+            second = second_count(again or {}, [(g, r["o"], r["d"], r["t"]) for r in seaborne_rows if cid in r["via"]], latest)
+            if second:
+                n.append(f"{second[1]}, which adds about {tn(float(f'{second[0]:.2g}'))} to this tonnage (see the notes of the lanes)")
             unr = sum(r["t"] for r in seaborne_rows if r["load"] == -1)
             if unr >= 0.05:
                 n.append(f"{tn(unr)} of seaborne {label} could not be routed (no gateway, no sourced transit port, or one port at both ends)")
@@ -872,6 +893,7 @@ def main():
     latest = max(p["y"] for p in pairs.values())
     years = list(range(BL.LATEST_MIN_YEAR, latest + 1))
     df = frame()
+    again = second_counts(df, K.load())
     sea = df[df["mode"].isin(["sea", "transit"])]
     mixed = df[df["mode"] == "mixed"]
     sea_tot = {g: p["seaborne"] for g, p in pairs.items()}  # Mt: the denominator of every share
@@ -1026,7 +1048,7 @@ def main():
         # corridor volumes from customs data (cleaned seaborne pairs; a mixed pair only where the corridor has no
         # seaborne flow, as a customs total for all modes). A customs group is counted once per country pair and
         # route: thermal and metallurgical coal are the same group "coal".
-        shares, hist_t, hist_v, cor_tm, tiny, mixed_na = [], defaultdict(float), defaultdict(float), 0.0, [], []
+        shares, hist_t, hist_v, cor_tm, tiny, mixed_na, hist_2 = [], defaultdict(float), defaultdict(float), 0.0, [], [], set()
         counted, late = set(), []  # late: (first year, note) of a group whose reading starts after LATEST_MIN_YEAR
         # the entries of a generated corridor (one per exporter) are one corridor of one customs group: one share, one history
         units = []
@@ -1068,6 +1090,9 @@ def main():
                 n = (f"{lead}: {v:.1f} Mt of " if v >= 1 else f"{lead}: {v:.2f} Mt of ") + (f"{tot:,.0f}" if tot >= 10 else f"{tot:.1f}") + f" Mt seaborne {word} trade, CEPII BACI customs data"
                 if vm >= 0.05:
                     n += f"; a further {vm:.1f} Mt move both by sea and overland (split not known) and are not counted"
+                second = second_count(again, [(x.group, x.o, x.d, x.t / 1e6) for x in sub[sub["year"] == latest].itertuples()], latest)
+                if second:
+                    n = f"Probably too high: {second[1]}, which adds about {mtn(float(f'{second[0]:.2g}'))} (see the notes of the lanes). {n}"
             n += ". Routes that share a country pair show the same tonnes; the figures of such routes are not additive"
             share = round(100 * v / tot, 1) if v > 0 and tot > 0 else 0.0
             if share > 0:
@@ -1081,6 +1106,8 @@ def main():
                 if y in per_year.index and not (y0 and y < y0):
                     hist_t[y] += per_year.at[y, "t"] / 1e6
                     hist_v[y] += per_year.at[y, "usd"]
+                    if any(k[3] == y for k in again) and second_count(again, [(x.group, x.o, x.d, x.t / 1e6) for x in sub[sub["year"] == y].itertuples()], y):
+                        hist_2.add(y)
             cor_tm += sum(pair_tm.get(p, 0.0) for p in fresh)
         if shares:
             out["shares"] = shares
@@ -1115,7 +1142,8 @@ def main():
             series, marks = history_flags([round(hist_t[y], 2) for y in years], [hist_v[y] for y in years])
             y0 = max((f[0] for f in late), default=0)
             out["history"] = [{"y": y, "v": v} for y, v in zip(years, series) if v is not None and y >= y0]
-            hn = BL.hist_note({str(years[i]): m for i, m in marks.items() if m != "kept"}, years)
+            flags, twice = {str(years[i]): m for i, m in marks.items() if m != "kept"}, [str(y) for y in years if y in hist_2]
+            hn = BL.hist_note({**{y: "check" for y in twice}, **flags}, years, twice=twice)
             if mixed_na:
                 hn = "All modes: the volume includes trade that moves both by sea and overland (split not known)" + (f". {hn}" if hn else "")
             if late:
@@ -1185,7 +1213,7 @@ def main():
         print("PortWatch daily table not found (pipeline/cache/portwatch, raw/portwatch): the weekly series of "
               "data/freight/portwatch are not rebuilt")
     pw = pw_volumes(chk)
-    k9 = chokepoint_shares(chk, pairs, pw, active, unrecorded_through(df, active, latest), latest, alerts)
+    k9 = chokepoint_shares(chk, pairs, pw, active, unrecorded_through(df, active, latest), latest, alerts, again)
     for c in chk:
         # typical detour when this chokepoint is avoided (main seaborne lanes with an alternative that avoids it)
         det = []

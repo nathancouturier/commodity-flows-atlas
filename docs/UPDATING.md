@@ -359,6 +359,10 @@ arrival" below give the order of the two readings and of the builders. Run `.ven
 and takes out sellers, and its last line says whether the lanes have to be built again. Until the Census files of the new year are read, the lanes keep the districts of the year before, and the
 passages cut the new tonnes by those shares.
 
+**What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country declares twice, as Morocco does with its sulphur and
+ammonia of 2024. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of 2024 stop, and the marks of 2024 stay under the charts of
+the lanes. The subsection "What importers and exporters declare for a year" below has the steps.
+
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
 when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
@@ -1680,10 +1684,36 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
 - **After.** `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py` writes the lanes' monthly files and the comparison file from the cache (it reads no `raw/`);
   `--check` confirms the tracked files are what a rebuild gives. The site's source line says "read by hand on" and the date of the reading.
 - **The next sitting.** The groups of the scope that are not read yet are listed in `monthly_trade_checks.json` under `comtrade`, with the reason ("not read yet"); a later sitting
-  reads them with `--groups`. The atlas reads India alone: it holds no availability list for any other importer. UN Comtrade releases the months of a reporter in no fixed order:
+  reads them with `--groups`. The atlas reads the months of India alone: it holds no monthly availability list for any other importer. UN Comtrade releases the months of a reporter in no fixed order:
   the list read on 3 December 2026 gives 18 September 2026 for July 2026 and 30 October 2026 for August 2026, and 10 February 2026 for the months of July and August 2025
   (`released` in `pipeline/cache/monthly_comtrade_meta.json` keeps the dates of the list that the last sitting saved), so a sitting is worth making when the saved list
   gives a month that the cache lacks.
+
+### What importers and exporters declare for a year: UN Comtrade (by hand, after a new CEPII BACI)
+
+`pipeline/trade/fetch_comtrade_mirror.py` reads what each country declares for one year at UN Comtrade, by partner, for the cargoes of the lanes, into `pipeline/cache/comtrade_mirror.json` (the
+atlas's sums, in thousand tonnes). Check K15 (`pipeline/trade/checks.py`) and the warnings on a cargo counted twice (`pipeline/trade/caveats.py`) read that file. Nothing is scheduled. The rules of a
+sitting are those of the subsection above, and the script holds them: one request at a time, at least ten seconds apart, at most `MAX_REQUESTS` in a sitting, no key in any file, a refusal ends it.
+
+- **When.** Once CEPII BACI has a new latest year and the first command of "CEPII BACI" has rebuilt the lanes. The cargoes to compare are the ones that rise in the customs file, so the new
+  customs file must be there first.
+- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 20 for 2024, one for the list of the datasets, 16 for
+  the declarations, two for the customs procedures, and one for each country of `REVIEWED` in `pipeline/trade/comtrade_mirror.py`.
+- **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 360 MB for 2024, not in git). An answer on disk is not asked again,
+  so a sitting that was cut short goes on with the next one. The year is added to the cache and the other years stay: the marks of 2024 under the charts come from there. `--from-file DIR` writes
+  the cache again from the answers, with no request.
+- **The findings.** Run `build_lanes.py` and `build_commodities.py`, then read "K15" in `pipeline/commodities/QA.md`. "flag" is a cargo whose total holds the same tonnes under two customs procedures;
+  "watch" is a gap between two declarations and proves no double count. Show the list to the owner before a new case goes on the pages.
+- **A case for the pages.** Add the importer and its cargoes to `REVIEWED` and run the reading again (one request for each country that is new). `caveats.py` then makes the warning of each cargo of
+  `REVIEWED` that the check finds "flag" among the imports; it has no text for exports. The figures of a national publication beside it are in `pipeline/cache/morocco_statements.json`, with the
+  page, the table and the cell of each, and are printed for the year of that file only: for a new year, read the next annual report of the Office des Changes and the next reference document of
+  OCP S.A. (the addresses are in the file) and replace the figures, or leave the file and the text goes without them.
+- **After.** Run the builders in the order that `bash pipeline/bootstrap.sh --dry-run` prints, from `build_lanes.py` on. Change the year and the day of the reading in the registry entry `comtrade-mirror` (its
+  `name` and its `update`, in `update_sources()` of `pipeline/commodities/build_commodities.py`), run `pipeline/common/sources_table.py`, and correct the paragraph "A cargo counted twice" of section 1 of
+  METHODOLOGY.
+- **If the declaration is corrected.** Morocco may correct its data of 2024 at UN Comtrade, and a later version of CEPII BACI may hold the correction. The warnings and the marks of 2024 then go
+  by themselves, because no pair of the customs file is at least 1.5 times what Morocco declares once. The finding stays in `QA.md` until 2024 is read again (`--year 2024`, with the answers of 2024
+  moved out of `raw/comtrade-mirror/`).
 
 ### LNG terminals of Global Energy Monitor (by hand, when a newer release is downloaded)
 

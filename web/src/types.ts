@@ -1499,7 +1499,10 @@ export interface PairsFile {
   coasts?: Record<string, [number, number, number][]>;
 }
 
-/** data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin. */
+/**
+ * data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin; `o` null = the cargo of the importer `d` from the
+ * sellers of `pairs` (kind "counted-twice": the customs file probably holds the importer's cargo of the year `y` twice).
+ */
 export interface CaveatEntry {
   kind: string;
   text: string;
@@ -1507,6 +1510,14 @@ export interface CaveatEntry {
   o: Iso3 | null;
   d: Iso3 | null;
   check?: string;
+  /** the year the text is about */
+  y?: number;
+  /** what the note of a total that holds the cargo says */
+  short?: string;
+  /** a cargo counted twice: the warning of the table of exporters, by how much the figures of the sellers are too high */
+  exporters?: string;
+  /** by seller: its own sentence and, where its tonnage is counted twice, Mt in the customs file (`v`) and Mt that the importer declares once (`once`) */
+  pairs?: Record<Iso3, { n: string; v?: number; once?: number }>;
 }
 export type CaveatsFile = Record<string, CaveatEntry>;
 

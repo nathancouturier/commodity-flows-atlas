@@ -163,8 +163,8 @@ function Foreign(props: { m: LanesMonthlyFile; rep: MonthlyReporter; label: stri
  * The strip of a reporter's sums (the last twelve months, the base year of the same source, the change), then the line of the weights that UN Comtrade
  * estimated where the series has them and the line of the ratio to the yearly flow where the series has one. A sum is of the months that have a figure.
  */
-function Sums(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReporter; file: LaneFile }) {
-  const { m, s, rep, file } = props;
+function Sums(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReporter; file: LaneFile; twice?: boolean }) {
+  const { m, s, rep, file, twice } = props;
   const unit = m.unit;
   const name = countryName(rep.r);
   const est = !!rep.est;
@@ -191,13 +191,13 @@ function Sums(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReport
         )}
       </div>
       {weights && <div class="mt-weights muted small">{weights}</div>}
-      {same && s.x != null && s.xk != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est, `${fmtFlow(inUnit(s.xk, unit), unit)} ${unit}`)}</div>}
+      {same && s.x != null && s.xk != null && <div class="mt-x muted small">{xLine(m.base, name, s.x, est, `${fmtFlow(inUnit(s.xk, unit), unit)} ${unit}`, twice)}</div>}
     </>
   );
 }
 
 /** The reporter and what it declared, its chart, the strip of sums, the note, the source line and the disclaimer. */
-function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReporter; lane: Lane; file: LaneFile; color?: string }) {
+function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: MonthlyReporter; lane: Lane; file: LaneFile; color?: string; twice?: boolean }) {
   const { m, s, rep, lane, file } = props;
   const unit = m.unit;
   const name = countryName(rep.r);
@@ -249,7 +249,7 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
         notes={notes}
       />
       {without && <div class="mt-gaps muted small">{without}</div>}
-      <Sums m={m} s={s} rep={rep} file={file} />
+      <Sums m={m} s={s} rep={rep} file={file} twice={props.twice} />
       {!est && (
         <div class="mt-note muted small">
           Customs statistics of one country, in net mass and all modes of transport. Not reconciled with the other side's declaration and not added to the CEPII BACI figure of {lane.flow.y}.
@@ -270,7 +270,7 @@ function MonthlyOne(props: { m: LanesMonthlyFile; s: MonthlySeries; rep: Monthly
 type Reading = { s: MonthlySeries; rep: MonthlyReporter };
 
 /** One reporter of a lane that two countries declare: what it declared, its strip of sums, the line of its base year if the pair lies outside the band, its gaps. */
-function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) {
+function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile; twice?: boolean }) {
   const { m, r, file } = props;
   const { s, rep } = r;
   const name = countryName(rep.r);
@@ -293,7 +293,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
         {who}
         {` ${s.f === 'M' ? 'from' : 'to'} ${partner}, as ${name} declares them`}
       </div>
-      <Sums m={m} s={s} rep={rep} file={file} />
+      <Sums m={m} s={s} rep={rep} file={file} twice={props.twice} />
       {without && <div class="mt-gaps muted small">{without}</div>}
     </div>
   );
@@ -303,7 +303,7 @@ function ReadingRow(props: { m: LanesMonthlyFile; r: Reading; file: LaneFile }) 
  * A lane that two countries declare (the importer and the exporter): one chart with a line for each, the first solid and the second dashed so that they
  * are told apart without colour, one readout, a row of sums for each reporter, one note, and a source line for each. Never averaged or added.
  */
-function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; file: LaneFile; color?: string }) {
+function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; file: LaneFile; color?: string; twice?: boolean }) {
   const { m, rows, lane, file } = props;
   const unit = m.unit;
   const { lead, span } = chartSpan(m, rows.map((r) => r.rep));
@@ -329,7 +329,7 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
     <div class="mt-one mt-two">
       <TimeChart x={x} series={series} unit={unit} xFormat="month" height={110} zoom={false} foot={false} summaryEach table notes={notes} readoutFormat={(v) => fmtFlow(v, unit)} ariaLabel={`Monthly ${rows.some((r) => r.rep.est) ? 'figures' : 'net mass'} declared by ${names.join(' and by ')}, ${unit}`} />
       {rows.map((r) => (
-        <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} />
+        <ReadingRow key={`${r.s.r}${r.s.f}`} m={m} r={r} file={file} twice={props.twice} />
       ))}
       <div class="mt-note muted small">{twoNote(lane.flow.y, rows.some((r) => r.rep.est))}</div>
       {rows.filter((r) => r.rep.est).map((r) => (
@@ -348,8 +348,11 @@ function MonthlyTwo(props: { m: LanesMonthlyFile; rows: Reading[]; lane: Lane; f
   );
 }
 
-/** The block of a lane page; nothing at all (no placeholder) when the group has no monthly file or the lane has no series worth drawing. */
-export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane; color?: string }) {
+/**
+ * The block of a lane page; nothing at all (no placeholder) when the group has no monthly file or the lane has no series worth drawing. `twice`: the lane's own
+ * warning says that its yearly figure is probably counted twice.
+ */
+export function LaneMonthly({ file, lane, color, twice }: { file: LaneFile; lane: Lane; color?: string; twice?: boolean }) {
   const group = file.group;
   const m = useLoaded<LanesMonthlyFile | 'failed'>(
     () => loadOptional<LanesMonthlyIndex>(`${FOLDER}/index.json`).then((ix) => (Array.isArray(ix?.groups) && ix.groups.includes(group) ? loadGroup(group).then((f) => f ?? 'failed') : null)),
@@ -366,9 +369,9 @@ export function LaneMonthly({ file, lane, color }: { file: LaneFile; lane: Lane;
   return (
     <Section title="Latest months" latest>
       {rows.length === 2 && rows[0].s.f !== rows[1].s.f ? (
-        <MonthlyTwo m={m} rows={rows} lane={lane} file={file} color={color} />
+        <MonthlyTwo m={m} rows={rows} lane={lane} file={file} color={color} twice={twice} />
       ) : (
-        rows.map(({ s, rep }) => <MonthlyOne key={`${s.r}${s.f}${s.p}`} m={m} s={s} rep={rep} lane={lane} file={file} color={color} />)
+        rows.map(({ s, rep }) => <MonthlyOne key={`${s.r}${s.f}${s.p}`} m={m} s={s} rep={rep} lane={lane} file={file} color={color} twice={twice} />)
       )}
     </Section>
   );

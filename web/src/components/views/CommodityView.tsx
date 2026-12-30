@@ -11,7 +11,7 @@ import { catalogueSettled, loadOptional, loadHistory, commodityMeta, countryName
 import { SMALL_BASE, largestChanges, rowName, tableAt, yearLabel, type Change } from '../../lib/tableYears';
 import { FAMILY_COLOR, FAMILY_LABEL, atlasKind, fmt, fmtEst, fmtFlow, pct } from '../../lib/format';
 import { inkOf } from '../../lib/palette';
-import { GROUP_LABEL, LANE_GROUPS, loadCaveats, loadLaneFile, loadPairs } from '../../lib/freight';
+import { GROUP_LABEL, LANE_GROUPS, caveatText, loadCaveats, loadLaneFile, loadPairs } from '../../lib/freight';
 import { layers, select, toggleLayer, year } from '../../lib/store';
 import { infraMatches, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { Section, Placeholder, Skeleton, Kpi, RankedBars, SourceLine, SourcesLine, RowBtn, ModeBadge, EstMark, FoldNote, FoldWait, AlertBanners, shortSource, useAlerts } from '../ui';
@@ -130,6 +130,8 @@ function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: C
   const from = yearLabel(h, at - 1);
   const to = yearLabel(h, at);
   const anyEst = sides.some((s) => [...s.ch.up, ...s.ch.down].some((c) => c.est));
+  // a table whose warning is about the later year (a cargo counted twice, an exporter without a record) prints it under its rows
+  const warned = sides.some(({ k, h: s, at: i }) => !!data[k]?.caveat && data[k]!.caveatYears?.includes(Number(s.years[i])));
   const note = yr != null && !h.years.includes(yr) ? <span class="year-tag">no series for {yr}</span> : null;
   // no percentage where one year has no figure or a very small one: the words say why
   const pctText = (c: Change) =>
@@ -177,6 +179,7 @@ function LargestChanges({ hist, data, color }: { hist: CommodityHistory; data: C
           })}
         </div>
       ))}
+      {warned && <div class="muted small my-cap">The warning under the tables above is about {to}.</div>}
       <SourceLine
         s={h.s}
         y={`${from} and ${to}`}
@@ -468,7 +471,7 @@ export default function CommodityView({ id }: { id: string }) {
         figures: tiles.map(({ key, f, label, note }) => ({ key, label, s: f.s, y: f.y, note: f.n, alt: note === f.n ? undefined : f.alt?.n })),
         lanes: hasLanes,
         gaps: d?.gaps?.map((g) => g.text) ?? [],
-        flows: flows.map((f) => ({ caveat: f.caveat ? caveats?.[f.caveat]?.text : undefined, est: f.est ? f.n : undefined })),
+        flows: flows.map((f) => ({ caveat: f.caveat && caveats?.[f.caveat] ? caveatText(caveats[f.caveat], f.o) : undefined, est: f.est ? f.n : undefined })),
         flowsShown: flowsAll ? flows.length : firstFlows,
         notes: d?.notes ?? [],
         discrepancies: d?.discrepancies ?? [],

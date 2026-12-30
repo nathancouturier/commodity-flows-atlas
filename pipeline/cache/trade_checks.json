@@ -6394,6 +6394,557 @@
 "coalExportKt": 0.0,
 "level": "flag",
 "text": "Coke and semi-coke exports of Zimbabwe in 2024: 0.893 Mt in customs data (CEPII BACI), 2.7% of the world total; the EIA table of production of the product for 2025 gives it none (EIA International Energy Data)"
+},
+{
+"check": "K15",
+"group": "ammonia",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 3.565,
+"before": 1.577,
+"declared": 3.6973,
+"own": 3.0937,
+"reference": 1.5005,
+"pairs": 7,
+"ratio": 2.06,
+"cover": 0.84,
+"procedures": {
+"C01": 1.8487,
+"C06": 1.8486
+},
+"level": "flag",
+"text": "Ammonia imports of Morocco: 3.56 Mt in 2024 against 1.58 Mt in 2023 (CEPII BACI). On the 7 pairs that both sides declare to UN Comtrade, Morocco declares 3.09 Mt, 2.06 times the 1.5 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (1.85 Mt) and inward processing (1.85 Mt), so the cargo is probably counted twice",
+"sellers": {
+"SAU": {
+"declared": 0.9516,
+"procedures": {
+"C01": 0.4758,
+"C06": 0.4758
+},
+"seller": 0.4514
+},
+"TTO": {
+"declared": 0.9081,
+"procedures": {
+"C01": 0.4541,
+"C06": 0.4541
+},
+"seller": 0.5141
+},
+"USA": {
+"declared": 0.7803,
+"procedures": {
+"C01": 0.3902,
+"C06": 0.3902
+},
+"seller": 0.3596
+},
+"QAT": {
+"declared": 0.2838,
+"procedures": {
+"C01": 0.1419,
+"C06": 0.1419
+},
+"seller": null
+},
+"LBY": {
+"declared": 0.2682,
+"procedures": {
+"C01": 0.1341,
+"C06": 0.1341
+},
+"seller": null
+},
+"OMN": {
+"declared": 0.2543,
+"procedures": {
+"C01": 0.1271,
+"C06": 0.1271
+},
+"seller": 0.1299
+},
+"IDN": {
+"declared": 0.1052,
+"procedures": {
+"C01": 0.0526,
+"C06": 0.0526
+},
+"seller": 0.0266
+},
+"EGY": {
+"declared": 0.065,
+"procedures": {
+"C01": 0.0325,
+"C06": 0.0325
+},
+"seller": 0.0043,
+"est": true
+},
+"ARG": {
+"declared": 0.0316,
+"procedures": {
+"C01": 0.0158,
+"C06": 0.0158
+},
+"seller": null
+},
+"TUR": {
+"declared": 0.0292,
+"procedures": {
+"C01": 0.0146,
+"C06": 0.0146
+},
+"seller": 0.0146
+},
+"ARE": {
+"declared": 0.02,
+"procedures": {
+"C01": 0.01,
+"C06": 0.01
+},
+"seller": null
+}
+}
+},
+{
+"check": "K15",
+"group": "ammonium-sulphate",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "NLD",
+"value": 0.258,
+"before": 0.142,
+"declared": 0.3329,
+"own": 0.3321,
+"reference": 0.1991,
+"pairs": 5,
+"ratio": 1.67,
+"cover": 1.0,
+"level": "watch",
+"text": "Ammonium sulphate imports of the Netherlands: 0.258 Mt in 2024 against 0.142 Mt in 2023 (CEPII BACI). On the 5 pairs that both sides declare to UN Comtrade, the Netherlands declares 0.332 Mt, 1.67 times the 0.199 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "bauxite",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "IND",
+"value": 0.362,
+"before": 0.108,
+"declared": 0.3477,
+"own": 0.2735,
+"reference": 0.1612,
+"pairs": 9,
+"ratio": 1.7,
+"cover": 0.79,
+"level": "watch",
+"text": "Bauxite exports of India: 0.362 Mt in 2024 against 0.108 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare to UN Comtrade, India declares 0.274 Mt, 1.70 times the 0.161 Mt of its buyers"
+},
+{
+"check": "K15",
+"group": "corn",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "ZAF",
+"value": 0.38,
+"before": 0.001,
+"declared": 0.5268,
+"own": 0.5261,
+"reference": 0.3259,
+"pairs": 23,
+"ratio": 1.61,
+"cover": 1.0,
+"level": "watch",
+"text": "Corn imports of South Africa: 0.38 Mt in 2024 against 0.001 Mt in 2023 (CEPII BACI). On the 23 pairs that both sides declare to UN Comtrade, South Africa declares 0.526 Mt, 1.61 times the 0.326 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "dap",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 6.25,
+"before": 3.855,
+"declared": 7.8306,
+"own": 5.8755,
+"reference": 3.2295,
+"pairs": 46,
+"ratio": 1.82,
+"cover": 0.75,
+"procedures": {
+"C03": 3.9373,
+"C06": 3.8933
+},
+"level": "flag",
+"text": "DAP exports of Morocco: 6.25 Mt in 2024 against 3.85 Mt in 2023 (CEPII BACI). On the 46 pairs that both sides declare to UN Comtrade, Morocco declares 5.88 Mt, 1.82 times the 3.23 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.94 Mt) and inward processing (3.89 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
+"group": "lng",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "BRA",
+"value": 3.268,
+"before": 0.603,
+"declared": 3.2585,
+"own": 2.5437,
+"reference": 1.1845,
+"pairs": 3,
+"ratio": 2.15,
+"cover": 0.78,
+"level": "watch",
+"text": "LNG imports of Brazil: 3.27 Mt in 2024 against 0.603 Mt in 2023 (CEPII BACI). On the 3 pairs that both sides declare to UN Comtrade, Brazil declares 2.54 Mt, 2.15 times the 1.18 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "lng",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "COL",
+"value": 1.615,
+"before": 0.621,
+"declared": 1.6253,
+"own": 1.383,
+"reference": 0.6808,
+"pairs": 1,
+"ratio": 2.03,
+"cover": 0.85,
+"level": "watch",
+"text": "LNG imports of Colombia: 1.61 Mt in 2024 against 0.621 Mt in 2023 (CEPII BACI). On the one pair that both sides declare to UN Comtrade, Colombia declares 1.38 Mt, 2.03 times the 0.681 Mt of its seller"
+},
+{
+"check": "K15",
+"group": "monoammonium-phosphate",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 4.891,
+"before": 3.481,
+"declared": 7.5237,
+"own": 7.0223,
+"reference": 3.4317,
+"pairs": 37,
+"ratio": 2.05,
+"cover": 0.93,
+"procedures": {
+"C03": 3.7639,
+"C06": 3.7599
+},
+"level": "flag",
+"text": "MAP exports of Morocco: 4.89 Mt in 2024 against 3.48 Mt in 2023 (CEPII BACI). On the 37 pairs that both sides declare to UN Comtrade, Morocco declares 7.02 Mt, 2.05 times the 3.43 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.76 Mt) and inward processing (3.76 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
+"group": "npk",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 1.141,
+"before": 0.701,
+"declared": 1.4894,
+"own": 1.1996,
+"reference": 0.6124,
+"pairs": 28,
+"ratio": 1.96,
+"cover": 0.81,
+"level": "watch",
+"text": "NPK exports of Morocco: 1.14 Mt in 2024 against 0.701 Mt in 2023 (CEPII BACI). On the 28 pairs that both sides declare to UN Comtrade, Morocco declares 1.2 Mt, 1.96 times the 0.612 Mt of its buyers"
+},
+{
+"check": "K15",
+"group": "npk-two-nutrient",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 2.025,
+"before": 2.051,
+"declared": 2.2464,
+"own": 0.5646,
+"reference": 0.2168,
+"pairs": 11,
+"ratio": 2.6,
+"cover": 0.25,
+"procedures": {
+"C03": 1.1232,
+"C06": 1.1231
+},
+"level": "flag",
+"text": "Two-nutrient compound fertilisers exports of Morocco: 2.02 Mt in 2024 against 2.05 Mt in 2023 (CEPII BACI). On the 11 pairs that both sides declare to UN Comtrade, Morocco declares 0.565 Mt, 2.60 times the 0.217 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (1.12 Mt) and inward processing (1.12 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "CHN",
+"value": 1.995,
+"before": 1.315,
+"declared": 2.0687,
+"own": 1.9088,
+"reference": 1.1546,
+"pairs": 10,
+"ratio": 1.65,
+"cover": 0.92,
+"level": "watch",
+"text": "Phosphate rock imports of China: 2 Mt in 2024 against 1.31 Mt in 2023 (CEPII BACI). On the 10 pairs that both sides declare to UN Comtrade, China declares 1.91 Mt, 1.65 times the 1.15 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "LBN",
+"value": 0.506,
+"before": 0.293,
+"declared": 0.34,
+"own": 0.3396,
+"reference": 0.2012,
+"pairs": 3,
+"ratio": 1.69,
+"cover": 1.0,
+"level": "watch",
+"text": "Phosphate rock imports of Lebanon: 0.506 Mt in 2024 against 0.293 Mt in 2023 (CEPII BACI). On the 3 pairs that both sides declare to UN Comtrade, Lebanon declares 0.34 Mt, 1.69 times the 0.201 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "phosphoric-acid",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 3.108,
+"before": 2.005,
+"declared": 4.3615,
+"own": 4.3117,
+"reference": 2.3171,
+"pairs": 26,
+"ratio": 1.86,
+"cover": 0.99,
+"procedures": {
+"C03": 2.2088,
+"C06": 2.1527
+},
+"level": "flag",
+"text": "Phosphoric acid exports of Morocco: 3.11 Mt in 2024 against 2 Mt in 2023 (CEPII BACI). On the 26 pairs that both sides declare to UN Comtrade, Morocco declares 4.31 Mt, 1.86 times the 2.32 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.21 Mt) and inward processing (2.15 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
+"group": "potash",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 0.582,
+"before": 0.226,
+"declared": 0.6203,
+"own": 0.5214,
+"reference": 0.3066,
+"pairs": 4,
+"ratio": 1.7,
+"cover": 0.84,
+"level": "watch",
+"text": "Potash imports of Morocco: 0.582 Mt in 2024 against 0.226 Mt in 2023 (CEPII BACI). On the 4 pairs that both sides declare to UN Comtrade, Morocco declares 0.521 Mt, 1.70 times the 0.307 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "soyoil",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "CAN",
+"value": 0.465,
+"before": 0.215,
+"declared": 0.8944,
+"own": 0.8943,
+"reference": 0.4655,
+"pairs": 10,
+"ratio": 1.92,
+"cover": 1.0,
+"level": "watch",
+"text": "Soybean oil imports of Canada: 0.465 Mt in 2024 against 0.215 Mt in 2023 (CEPII BACI). On the 10 pairs that both sides declare to UN Comtrade, Canada declares 0.894 Mt, 1.92 times the 0.466 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "sugar",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 1.134,
+"before": 0.507,
+"declared": 1.3139,
+"own": 0.4924,
+"reference": 0.1218,
+"pairs": 31,
+"ratio": 4.04,
+"cover": 0.37,
+"procedures": {
+"C03": 0.6571,
+"C06": 0.6568
+},
+"level": "flag",
+"text": "Sugar exports of Morocco: 1.13 Mt in 2024 against 0.507 Mt in 2023 (CEPII BACI). On the 31 pairs that both sides declare to UN Comtrade, Morocco declares 0.492 Mt, 4.04 times the 0.122 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (0.657 Mt) and inward processing (0.657 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 12.798,
+"before": 6.444,
+"declared": 16.5738,
+"own": 10.7771,
+"reference": 4.7995,
+"pairs": 9,
+"ratio": 2.25,
+"cover": 0.65,
+"procedures": {
+"C01": 8.29,
+"C06": 8.2838
+},
+"level": "flag",
+"text": "Sulphur imports of Morocco: 12.8 Mt in 2024 against 6.44 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare to UN Comtrade, Morocco declares 10.8 Mt, 2.25 times the 4.8 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (8.29 Mt) and inward processing (8.28 Mt), so the cargo is probably counted twice",
+"sellers": {
+"KAZ": {
+"declared": 8.1148,
+"procedures": {
+"C01": 4.0574,
+"C06": 4.0574
+},
+"seller": 3.6066
+},
+"ARE": {
+"declared": 5.0817,
+"procedures": {
+"C01": 2.5409,
+"C06": 2.5409
+},
+"seller": null
+},
+"SAU": {
+"declared": 1.8303,
+"procedures": {
+"C01": 0.9153,
+"C06": 0.915
+},
+"seller": 0.8267
+},
+"KWT": {
+"declared": 0.462,
+"procedures": {
+"C01": 0.231,
+"C06": 0.231
+},
+"seller": null
+},
+"QAT": {
+"declared": 0.4154,
+"procedures": {
+"C01": 0.2077,
+"C06": 0.2077
+},
+"seller": 0.2086
+},
+"ESP": {
+"declared": 0.2905,
+"procedures": {
+"C01": 0.1475,
+"C06": 0.143
+},
+"seller": 0.0568
+},
+"POL": {
+"declared": 0.2004,
+"procedures": {
+"C01": 0.1002,
+"C06": 0.1002
+},
+"seller": null
+},
+"USA": {
+"declared": 0.0753,
+"procedures": {
+"C01": 0.0376,
+"C06": 0.0376
+},
+"seller": 0.0743
+},
+"LBY": {
+"declared": 0.0515,
+"procedures": {
+"C01": 0.0257,
+"C06": 0.0257
+},
+"seller": null
+},
+"ROU": {
+"declared": 0.0353,
+"procedures": {
+"C01": 0.0177,
+"C06": 0.0177
+},
+"seller": 0.018
+},
+"ITA": {
+"declared": 0.0152,
+"procedures": {
+"C01": 0.0076,
+"C06": 0.0076
+},
+"seller": 0.0077
+},
+"RUS": {
+"declared": 0.0011,
+"procedures": {
+"C01": 0.0011
+},
+"seller": null
+},
+"TUR": {
+"declared": 0.0003,
+"procedures": {
+"C01": 0.0003
+},
+"seller": 0.0008
+}
+}
+},
+{
+"check": "K15",
+"group": "superphosphates",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 3.545,
+"before": 1.669,
+"declared": 5.1391,
+"own": 4.1026,
+"reference": 2.156,
+"pairs": 34,
+"ratio": 1.9,
+"cover": 0.8,
+"procedures": {
+"C03": 2.6026,
+"C06": 2.5365
+},
+"level": "flag",
+"text": "Superphosphates exports of Morocco: 3.54 Mt in 2024 against 1.67 Mt in 2023 (CEPII BACI). On the 34 pairs that both sides declare to UN Comtrade, Morocco declares 4.1 Mt, 1.90 times the 2.16 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.6 Mt) and inward processing (2.54 Mt), so the cargo is probably counted twice"
 }
 ]
 }

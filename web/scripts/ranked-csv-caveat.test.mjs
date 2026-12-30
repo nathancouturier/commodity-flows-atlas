@@ -3,6 +3,9 @@
  * estimates that EIA bases on Vortexa tanker tracking data, which the registry (entry `eia-cab`), NOTICE.md and METHODOLOGY.md say are quoted singly in a
  * warning of the page and offered in no table or file. The CSV of that table carries the short form of the warning, and every other table keeps its own.
  *
+ * The warnings and the row notes on a cargo that its importer declares twice (Morocco's sulphur and ammonia of 2024) quote what the two sides declare to UN Comtrade and what
+ * two Moroccan publications say: a file leaves those sentences out (`forFile`) and keeps the others.
+ *
  * The test types no figure and no sentence of the warning: it reads them from data/commodities/*.json and from data/sources.json.
  *
  * Also here, the world total of a table that takes it from a source (`worldSrc`, the apparent-consumption tables of the metals): the World row of
@@ -39,7 +42,7 @@ const noHooks = {
 await build({
   stdin: {
     contents:
-      "export { rankedCsv, csvCaveat } from './lib/rankedCsv.ts'; export { worldWords } from './lib/worldTotal.ts'; export { sources } from './lib/data.ts'; export { RankedBars, SourceLine } from './components/ui.tsx';",
+      "export { rankedCsv, csvCaveat, forFile } from './lib/rankedCsv.ts'; export { pieces } from './lib/notesOnce.ts'; export { worldWords } from './lib/worldTotal.ts'; export { sources } from './lib/data.ts'; export { RankedBars, SourceLine } from './components/ui.tsx';",
     resolveDir: path.join(web, 'src'),
     loader: 'ts',
   },
@@ -59,7 +62,7 @@ await build({
     js: 'globalThis.window ??= globalThis; globalThis.document ??= { documentElement: { dataset: {} }, addEventListener() {}, querySelector() { return null; } }; globalThis.location ??= { hash: "", search: "" }; globalThis.localStorage ??= { getItem() { return null; }, setItem() {} }; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, addListener() {} }); globalThis.addEventListener ??= () => {};',
   },
 });
-const { rankedCsv, csvCaveat, worldWords, sources, RankedBars, SourceLine } = await import(out);
+const { rankedCsv, csvCaveat, forFile, pieces, worldWords, sources, RankedBars, SourceLine } = await import(out);
 
 const json = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
 const registry = json('data/sources.json');
@@ -68,6 +71,9 @@ sources.value = Object.fromEntries(registry.map((s) => [s.id, s]));
 // what the registry reserves, in the words of the entry that reserves it
 const RESERVED = /Vortexa|tanker tracking/i;
 const crude = json('data/commodities/crude-oil.json');
+// the publications that a text on a cargo counted twice quotes in sentences of their own, with their registry entries: "no file and no download of these figures is offered"
+const QUOTED = /UN Comtrade|Office des Changes|OCP S\.A\./;
+const QUOTED_IDS = ['comtrade-mirror', 'office-des-changes', 'ocp-reference-document'];
 
 test('the page warning of the crude oil exporters table holds the reserved estimates, and the table has a short form that does not', () => {
   const t = crude.exports;
@@ -95,10 +101,43 @@ test('on every commodity page, the CSV of a table never carries a warning that c
       const { text } = rankedCsv(t, 'a table');
       const warning = t.caveat && !RESERVED.test(t.caveat) ? t.caveat : t.caveatShort;
       if (t.caveat && RESERVED.test(t.caveat)) assert.ok(!text.includes(t.caveat), f);
-      if (warning) assert.ok(text.includes(warning), `${f}: the warning that holds no reserved text is kept`);
+      if (warning && !QUOTED.test(warning)) assert.ok(text.includes(warning), `${f}: the warning that holds no reserved text is kept`);
+      // a table of UN Comtrade's own figures (the tin ore that China declares) names its source in its own columns
+      if (t.s !== 'comtrade') assert.doesNotMatch(text, QUOTED, f);
     }
   }
   assert.ok(tables > 20, `${tables} tables read`);
+});
+
+test('the CSV of the tables of a cargo counted twice says so on the total row and on the rows of its sellers, without the sentences that quote other publications', () => {
+  for (const id of QUOTED_IDS) assert.ok(registry.find((s) => s.id === id).licence.includes('(terms to be confirmed)'), `${id}: the registry has no permission for these figures`);
+  assert.match(registry.find((s) => s.id === 'comtrade-mirror').licence, /No file and no download of these figures is offered/);
+  const entries = Object.values(json('data/freight/caveats.json')).filter((e) => e.kind === 'counted-twice');
+  const page = { sulphur: json('data/commodities/sulphur.json'), ammonia: json('data/commodities/urea.json') };
+  let sellers = 0;
+  for (const e of entries) {
+    const table = (sec) => page[e.group].extra?.find((x) => x.key === `${e.group}-${sec}`)?.table ?? page[e.group][sec];
+    const [exporters, importers] = ['exports', 'imports'].map(table);
+    for (const t of [exporters, importers]) {
+      const { text } = rankedCsv(t, 'a table');
+      const kept = pieces(t.caveat).filter((p) => !QUOTED.test(p.text));
+      assert.ok(kept.length < pieces(t.caveat).length, 'the premise: the warning quotes one of them');
+      assert.match(kept[0].text, /are probably counted twice/);
+      for (const p of kept) assert.ok(text.includes(p.text.replace(/\.$/, '')), `${e.group}: "${p.text}"`);
+    }
+    const lines = rankedCsv(exporters, 'a table').text.split('\r\n');
+    for (const r of exporters.rows.filter((x) => e.pairs[x.c]?.v !== undefined)) {
+      assert.ok(lines.find((l) => l.split(',').includes(r.c)).includes(pieces(e.pairs[r.c].n)[0].text), `${e.group}: the row of ${r.c}`);
+      sellers++;
+    }
+  }
+  assert.ok(!entries.length || sellers >= 6, `${sellers} rows of sellers read`);
+});
+
+test('forFile takes out the sentences that quote one of these publications and nothing else', () => {
+  assert.equal(forFile('Counted twice (CEPII BACI). In UN Comtrade, 2 Mt; OCP S.A. gives 1 Mt. The atlas keeps its figures; those of one seller match'), 'Counted twice (CEPII BACI). The atlas keeps its figures; those of one seller match');
+  assert.equal(forFile('The Office des Changes counts them once'), '');
+  for (const t of ['A plain note. With two sentences; and a clause.', '']) assert.equal(forFile(t), t);
 });
 
 test('a table whose warning holds no reserved text keeps its warning whole, even when it has a short form (the LNG tables)', () => {
@@ -113,6 +152,7 @@ test('csvCaveat: the short form, or nothing where the table has none or its shor
   assert.equal(csvCaveat({ caveat: cited }), undefined);
   assert.equal(csvCaveat({ caveat: cited, caveatShort: 'on tanker tracking data' }), undefined);
   assert.equal(csvCaveat({ caveat: 'plain', caveatShort: 'short' }), 'plain');
+  assert.equal(csvCaveat({ caveat: 'Counted twice. In UN Comtrade, 2 Mt' }), 'Counted twice');
   assert.equal(csvCaveat({}), undefined);
 });
 

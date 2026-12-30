@@ -513,7 +513,8 @@ class F5ReleasedRoutes(unittest.TestCase):
 
     def test_the_pairs_are_those_that_were_recorded(self):
         """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States
-        took the ports of arrival of its customs file): a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
+        took the ports of arrival of its customs file, and the pairs of sulphur and ammonia into Morocco their marks): a later change of a port rule that moves a pair is
+        made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         now = record_pairs()
         self.assertGreater(len(fixture), 70)
@@ -609,10 +610,10 @@ class F6LandlockedTradingCentre(unittest.TestCase):
             return next(r for r in t["rows"] if r["c"] == iso)
         cv = load(DATA, "freight", "caveats.json")
         sul, ore, cu = (load(DATA, "commodities", f"{p}.json") for p in ("sulphur", "iron-ore", "copper"))
-        self.assertIn(cv["sulphur-qat-che"]["text"], row(sul, "exports", "QAT")["n"])
         self.assertIn(cv["sulphur-qat-che"]["text"], row(sul, "imports", "CHE")["n"])
         self.assertIn(cv["sulphur-qat-che"]["text"], sul["notes"])
-        # joined to a note that the row has already, the full stop that ends the caveat goes (build_commodities.joinn)
+        # joined to another note of the row, the full stop that ends the caveat goes (build_commodities.joinn); Qatar's row has the sentence on its sulphur for Morocco too
+        self.assertIn(cv["sulphur-qat-che"]["text"].rstrip("."), row(sul, "exports", "QAT")["n"])
         self.assertIn(cv["iron-ore-mys-che"]["text"].rstrip("."), row(ore, "exports", "MYS")["n"])
         self.assertIn(cv["iron-ore-che-mys"]["text"].rstrip("."), row(ore, "imports", "MYS")["n"])
         self.assertIn(cv["iron-ore-che-mys"]["text"], ore["notes"])

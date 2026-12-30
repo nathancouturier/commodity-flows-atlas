@@ -415,11 +415,12 @@ export function monthNotes(series: NoteSeries[], lead: number, span: number): (s
 
 /**
  * The sentence of a series whose base-year sum lies outside the band of the comparison with the yearly flows (`x`: the declared sum over the raw CEPII
- * BACI sum of the pair, printed with two decimals; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause.
+ * BACI sum of the pair, printed with two decimals; `xk`: that CEPII BACI sum, in thousand tonnes, `ref` as printed with its unit). The file carries both or neither. It claims no cause:
+ * `twice` is for a lane whose own warning says that its yearly figure is probably counted twice, and the line then says the same instead of "does not establish why".
  */
-export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string): string {
+export function xLine(base: number, reporter: string, x: number, estimate: boolean, ref: string, twice = false): string {
   const who = estimate ? 'that the atlas estimates from the volume declared by' : 'declared by';
-  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); the atlas does not establish why.`;
+  return `The ${base} figure ${who} ${reporter} is ${x.toFixed(2)} times the ${ref} that CEPII BACI has for the pair (the atlas's extract, all modes); ${twice ? 'that yearly figure is probably counted twice (see the note on the customs data)' : 'the atlas does not establish why'}.`;
 }
 
 /**

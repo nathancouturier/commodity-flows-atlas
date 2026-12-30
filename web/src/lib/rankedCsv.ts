@@ -5,6 +5,7 @@ import { atlasKind, sig2 } from './format';
 import { ATLAS_LICENCE, downloadCsv, licenceColumn, licenceOf, licenceTexts, publisherOf, slug, sourceColumn, sourceName, toCsv } from './csv';
 import { licenceShort } from './licence';
 import { gapLabel, gapNote } from './gapRow';
+import { joined, pieces } from './notesOnce';
 import { worldNote } from './worldTotal';
 import { selection } from './store';
 
@@ -43,13 +44,21 @@ function methodOf(data: Ranked): string {
 }
 
 /**
+ * Sources that a page quotes in a sentence beside its own figures and of which no file is offered (registry entries `comtrade-mirror`, `office-des-changes` and
+ * `ocp-reference-document`: what the sellers of a cargo counted twice declare). A file leaves out the sentences that name one of them; the first sentence of such a text says
+ * what is wrong with the figure and names none (pipeline/trade/caveats.py).
+ */
+const QUOTED = /\bUN Comtrade\b|\bOffice des Changes\b|\bOCP S\.A\b/;
+export const forFile = (text: string): string => (QUOTED.test(text) ? joined(pieces(text).filter((p) => !QUOTED.test(p.text))) : text);
+
+/**
  * The warning that goes into the CSV, in the note of the total row. The estimates that EIA bases on Vortexa tanker tracking data (Iran's crude oil exports) are quoted
  * singly in a warning of the page, and no table or file of them is offered (registry entry `eia-cab`): a caveat that holds them gives way to its short form, or to
  * nothing where the table has none.
  */
 const RESERVED = /Vortexa|tanker tracking/i;
 export function csvCaveat(data: Pick<Ranked, 'caveat' | 'caveatShort'>): string | undefined {
-  if (!data.caveat || !RESERVED.test(data.caveat)) return data.caveat;
+  if (!data.caveat || !RESERVED.test(data.caveat)) return data.caveat && forFile(data.caveat);
   return data.caveatShort && !RESERVED.test(data.caveatShort) ? data.caveatShort : undefined;
 }
 
@@ -95,7 +104,7 @@ export function rankedCsv(data: Ranked, title: string): { file: string; text: st
       lic(full, short),
     ]);
   };
-  data.rows.forEach((r, i) => line(i + 1, r.c, r.name ?? countryName(r.c), r.v, !!r.est, r.n ?? '', !!r.conv, r.s));
+  data.rows.forEach((r, i) => line(i + 1, r.c, r.name ?? countryName(r.c), r.v, !!r.est, forFile(r.n ?? ''), !!r.conv, r.s));
   const other = data.other && data.other > 0 ? data.other : 0;
   if (other) line('', '', 'Other countries (as published)', other, false, "the source's own line");
   // what the world total holds beyond the rows and that line, when it is 0.05% of the world or more (as the table prints it)

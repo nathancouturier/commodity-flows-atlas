@@ -5,13 +5,13 @@ import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
 import { drawnVoyage, otherPortsLine } from '../../lib/coasts';
-import { LANE_GROUPS, altOptions, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
+import { LANE_GROUPS, altOptions, beyondWarning, caveatText, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
 import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
-import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack, shortSource } from '../ui';
+import { Section, SourceLine, SourcesLine, FoldNote, Kpi, Skeleton, Placeholder, AlertBanners, WayBack, shortSource } from '../ui';
 import { LaneMonthly } from '../MonthlyTrade';
 import LanePortSplit from './LanePortSplit';
 import { AltBox, CommodityChips, DistancesNote, DistrictShare, HistoryChart, PortSource, PortsRead, RiverNotes, UnknownPorts, ViaSection, VesselChip, endPort, openCommodity, publisher, useFreightCatalogue, useLoaded } from './shared';
@@ -42,7 +42,7 @@ function HistFlagNotes({ lane }: { lane: Lane }) {
   const none = nodata.filter((y) => !notes[y]);
   if (why.length) lines.push(['No figure', `${why.length > 1 ? `${why[0]} to ${why[why.length - 1]}` : why[0]}: ${lane.histNote ?? notes[why[0]].replace(/^\d{4}: /, '')}`]);
   if (none.length) lines.push(['No customs record', none.join(', ')]);
-  for (const y of flagYears(flags, 'check')) lines.push([`${y}, checked`, notes[y] ?? 'checked against a national statistic']);
+  for (const y of flagYears(flags, 'check')) lines.push([`${y}, checked`, notes[y] ?? 'checked against another source']);
   if (kept.length) lines.push(['Kept as reported', `the declared value moved with the tonnage: ${kept.join(', ')}`]);
   if (!lines.length) return null;
   return (
@@ -104,8 +104,11 @@ export default function LaneView({ id }: { id: string }) {
   const yr = year.value;
   const yi = yr != null ? file.years.indexOf(yr) : -1;
   const past = yi >= 0 && yr !== lane.flow.y;
-  // the note on the flow describes the latest year, not the one the timeline shows (a past year has its own, if any)
-  const n = past ? lane.histNotes?.[String(yr)] : lane.flow.n;
+  const caveat = lane.caveat ? caveats?.[lane.caveat] : undefined;
+  // a warning on the importer's whole cargo opens with the sentence on this lane, and its text is folded under it
+  const warning = caveat && caveatText(caveat, lane.o);
+  // the note on the flow describes the latest year, not the one the timeline shows (a past year has its own, if any); the warning above it is not said again
+  const n = past ? lane.histNotes?.[String(yr)] : beyondWarning(lane.flow.n, warning);
   const flowV = past ? lane.hist[yi] : lane.flow.v;
   const flowY = past ? yr! : lane.flow.y;
   // an estimated tonnage is an Atlas estimate: labelled as one and printed with two significant digits
@@ -118,7 +121,6 @@ export default function LaneView({ id }: { id: string }) {
   const flowLabel = `Flow${mixed || (lane.histAll && past) ? ', all modes' : lane.histAll || lane.seaSrc ? ', by sea' : ''} · ${flowY}`;
   // two mainland countries of the EU: the tonnage is the part by sea of the port statistics, whatever the year
   const flowPub = lane.seaSrc ? `${pub} and ${shortSource(lane.seaSrc)}` : pub;
-  const caveat = lane.caveat ? caveats?.[lane.caveat] : undefined;
   // sea through a foreign port: one transit port, or two when both ends are landlocked (loading end first)
   const transits: { t: LaneTransit; end: string | null }[] = [];
   if (lane.transit) transits.push({ t: lane.transit, end: lane.transit2 ? lane.o : lane.load.includes(lane.transit.port) ? lane.o : lane.discharge.includes(lane.transit.port) ? lane.d : null });
@@ -179,7 +181,8 @@ export default function LaneView({ id }: { id: string }) {
         {caveat && (
           <div class="alert alert-medium le-caveat" role="note">
             <div class="alert-head"><b>Note on the customs data</b></div>
-            <p>{caveat.text}</p>
+            <p>{warning}</p>
+            {warning !== caveat.text && <FoldNote text={caveat.text} />}
           </div>
         )}
         <div class="kpis">
@@ -214,7 +217,7 @@ export default function LaneView({ id }: { id: string }) {
             }
           />
         </div>
-        <LaneMonthly file={file} lane={lane} color={color} />
+        <LaneMonthly file={file} lane={lane} color={color} twice={caveat?.pairs?.[lane.o]?.v !== undefined} />
         {lane.vclass.length > 0 && (
           <Section title="Typical vessels">
             <div class="chips">{lane.vclass.map((v) => <VesselChip key={v} id={v} />)}</div>

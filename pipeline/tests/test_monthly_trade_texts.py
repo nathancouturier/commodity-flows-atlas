@@ -777,7 +777,8 @@ class TheFixturesAndTheTestsNameNoWorkingFolder(unittest.TestCase):
 
 
 class NoFixtureHoldsARowOfAnAnswerOfUnComtrade(unittest.TestCase):
-    """The atlas commits no row of an answer of UN Comtrade, whatever its size: the one fixture with the shape of the answers is made of values written for the test."""
+    """The atlas commits no row of an answer of UN Comtrade, whatever its size: the one fixture with the shape of the answers is made of values written for the test, and so are
+    the rows that test_counted_twice.py makes for the second reader (the yearly declarations of both sides), whose tracked cache holds sums only."""
 
     def test_a_fixture_with_comtrade_in_its_name_says_its_rows_are_made_up_and_names_no_sitting(self):
         names = [n for n in os.listdir(FIXTURES) if "comtrade" in n.lower()]
@@ -797,6 +798,7 @@ class NoFixtureHoldsARowOfAnAnswerOfUnComtrade(unittest.TestCase):
         import subprocess
         out = subprocess.run(["git", "grep", "-l", "-e", "isNetWgtEstimated", "-e", "refPeriodId", "-e", "partner2Code"], cwd=ROOT, capture_output=True, text=True).stdout.split()
         allowed = {"pipeline/trade/fetch_comtrade.py", "pipeline/trade/comtrade_tin.py", "pipeline/cache/monthly_comtrade_meta.json",
+                   "pipeline/trade/fetch_comtrade_mirror.py", "pipeline/tests/test_counted_twice.py",
                    "pipeline/tests/test_comtrade_monthly.py", "pipeline/tests/test_comtrade_builder.py", "pipeline/tests/test_monthly_trade_texts.py",
                    "pipeline/tests/fixtures/comtrade_answer_shape.json", "pipeline/trade/monthly_codes.py", "docs/UPDATING.md", "METHODOLOGY.md", "NOTICE.md"}
         self.assertEqual([f for f in out if f not in allowed and not f.startswith("pipeline/tests/__pycache__")], [])
