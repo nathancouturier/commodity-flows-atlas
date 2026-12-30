@@ -20,6 +20,13 @@ own client name, no account, no key (every request goes through pipeline/common/
      (status `volume`) or before the reader kept domestic exports only (status `domestic`), oldest first. The ZIP goes to a temporary folder, its members are read by streaming and the ZIP is deleted as soon as it was read
      (whatever came of the reading); a file is not asked for when the free disk is under MIN_FREE_BYTES.
 
+A file that answers HTTP 404 may be there all the same: on 30 December 2026 the host answered 404 and 200 in turn for the same file, and eleven files of
+one run got a 404. A HEAD that gets a 404 for a file that the listing page names or that the cache has read before, and a download that gets one after a HEAD
+that answered 200, are therefore made once more at the end of the same pass over the flow (its HEADs, then its downloads), with the same pause: the newest months
+first, at most MAX_SECOND_REQUESTS in each pass. None of these 404s counts among the three failures in a row that stop the host (below), nor does one end such
+a row: a run in which the host answers so for many files goes on to its end. A file that still fails is recorded and keeps the rows it had. A 404 for a file that is
+neither named nor read before counts as any other failure.
+
 What is kept: for each ten-digit Schedule B code of a group (monthly_codes.CODES["census"], read from the tracked table of the codes) whose unit
 is KG or T, the quantity of the month (net mass: kilograms, or tonnes times 1,000), summed over districts, of the domestic exports only,
 by group and by the Bureau's own country code: whole kilograms, nothing else. No value in dollars is read. A code whose unit is another one
@@ -42,8 +49,8 @@ period the file is for, with the count of records it rests on); none of these va
 The layout is read from the `.STR` inside the ZIP at run time and checked against the positions this module reads (check_layout): a layout that
 differs, a file that is not a ZIP, one without EXP_DETL.txt, whose rows do not hold the month of its name, whose unit table for the codes of the
 crosswalk is not the previous file's, or whose rows are under half those of the previous month is refused: that file keeps the rows it had, the
-others are read. Three files in a row that were refused or failed stop the host for the run (HostStopped), as does an answer of HTTP 403 or 429:
-nothing is asked again in the run, and nothing is worked around.
+others are read. Three files in a row that were refused or failed stop the host for the run (HostStopped), as does an answer of HTTP 403 or 429 to any
+request, a first or a second one: nothing is asked again in the run, and nothing is worked around.
 
 The imports are another file with another layout (IMP_DETL.txt, 688 characters a record, not the 323 of the exports), read from its own `.STR`:
   - the commodity is a ten-digit code of the Harmonized Tariff Schedule (the table of codes and units is pipeline/cache/census_hts.csv, from the import
@@ -98,9 +105,11 @@ MIN_INTERVAL = 3.0             # seconds between two requests to the host (the h
 ATTEMPTS = 2                   # attempts of one request (the helper's default is 4)
 STOP_AFTER = 3                 # files in a row that were refused or failed: the host is stopped for the run
 MAX_DOWNLOADS = 4              # files downloaded by one run unless --max-downloads says more (the first load asks for them all)
+MAX_SECOND_REQUESTS = 10       # files asked for once more at the end of one pass over a flow (its HEADs, or its downloads) after an HTTP 404
 FLOW = "X"                     # the cache's flow column: X is an export, M an import (the imports' files are IMDB<yy><mm>.ZIP)
 FIELDS = ["m", "f", "group", "cty", "kg", "vol", "unit", "code"]   # a row of a mass-unit group has kg and no vol, unit or code; a row of a volume group has vol (in the file's unit), unit and code and no kg
 REFUSED_STATUS = ("HTTP 403", "HTTP 429")  # the site refuses the client: the host is stopped for the run at once
+NOT_FOUND = "HTTP 404"         # what the host was seen to answer in turn with a 200 for a file it has: asked for once more, at the end of the pass
 
 # Atlas assumptions (not the Bureau's): the free disk under which no file is asked for, and the share of the previous month's rows under which
 # a file is taken for a partial one.
@@ -130,6 +139,10 @@ class FileRefused(Exception):
 
 class DiskLow(FileRefused):
     """The free disk is under MIN_FREE_BYTES: the file is not asked for."""
+
+
+class DownloadNotFound(FileRefused):
+    """The download got an HTTP 404, after a HEAD that answered 200."""
 
 
 # ------------------------------------------------------------------------------------------------------------------ months and addresses
@@ -770,6 +783,15 @@ def plan_months(latest, bases=(), first=WINDOW_FROM):
     return sorted(months)
 
 
+def pass_over(months, lost):
+    """The requests of one pass over a flow (its HEADs, or its downloads), as (month, again): each of ``months`` once, then once more those that the caller
+    has put in ``lost`` meanwhile (an HTTP 404 for a file that the host has), the newest first and at most MAX_SECOND_REQUESTS."""
+    for m in months:
+        yield m, False
+    for m in sorted(lost, reverse=True)[:MAX_SECOND_REQUESTS]:
+        yield m, True
+
+
 def compact_density(density):
     """{(group, code): [vessel kg, quantity, rows]} -> {group: {code: {"kg", "qty", "rows"}}}, sorted: what the meta of a file keeps of the vessel rows
     that a density rests on (the density itself is the division, made by the builder, which applies a density to the period it was read for only)."""
@@ -816,15 +838,16 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
              free=free_bytes, clock=time.monotonic, window_from=WINDOW_FROM, table=None, bases=(), groups=None, on_read=None, stop_at=None,
              flows=(FLOW,), imports=None, volume=None, reread_volume=True):
     """The robots file, the listing, then for each flow in ``flows`` a HEAD of each file of the window (and of the December of each base year) and
-    the downloads (one at a time, the ZIP deleted after it was read). ``table``, ``bases`` and ``groups`` are the exports' (flow X); ``imports`` is
+    the downloads (one at a time, the ZIP deleted after it was read). A file that the host has and that it answers with an HTTP 404 is asked for once
+    more after the other HEADs, or after the other downloads (see the head of this module). ``table``, ``bases`` and ``groups`` are the exports' (flow X); ``imports`` is
     the same as a dict {"table", "bases", "groups"} for the imports (flow M). ``groups`` restricts the reading to those groups; ``on_read(cache)`` is
     called after each file that was read (the load writes the cache there, so that it can be stopped and started again). ``stop_at`` is a time of
     ``clock`` after which nothing more is asked. ``limit`` is the number of downloads of each flow. ``volume`` ({group: {"unit", "factor", "codes"}}) is read from every file that is read; ``reread_volume``
     (the hand reading: True) also puts the files that were read before the volume groups were asked for (status "volume") or before the foreign exports were
     left out of the sums (status "domestic") among the downloads, the monthly step of the job does not (False): it asks for no file it would not ask for without them. The robots file and the listing are asked for
     once, whatever the number of flows. Returns {"outcomes": [...], "latest": month, "requests": [...], "statuses": {...}} (the first flow's
-    latest month and statuses; ``latest_by`` and ``statuses_by`` hold each flow's); raises HostStopped (its ``outcomes`` and ``requests`` say what
-    was done)."""
+    latest month and statuses; ``latest_by`` and ``statuses_by`` hold each flow's); a request of "requests" has ``again`` true when it is a second one.
+    Raises HostStopped (its ``outcomes`` and ``requests`` say what was done)."""
     get_text = get_text or fetch.get_text
     head = head or fetch.head
     download = download or fetch.download
@@ -832,13 +855,13 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
     cfg = {"X": {"table": table, "bases": sorted({int(y) for y in bases}), "groups": groups, "volume": volume or None}}
     imp = imports or {}
     cfg["M"] = {"table": imp.get("table"), "bases": sorted({int(y) for y in imp.get("bases", ())}), "groups": imp.get("groups")}
-    requests, outcomes = [], []
+    requests, outcomes = [], {}   # the outcomes by the address of the file: one for each file, the answer to its second request in the place of the first
 
     def log(what, url, status, **kw):
         requests.append(dict(what=what, url=url, status=status, **kw))
 
     def stop(why):
-        e = HostStopped(why, outcomes)
+        e = HostStopped(why, outcomes.values())
         e.requests = requests
         return e
 
@@ -872,7 +895,9 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
             latest = listed[flow][-1]
             latest_by[flow] = latest
             heads = {}
-            for m in plan_months(latest, c["bases"], window_from):
+            known = set(listed[flow]) | {month_of_name(n) for n in cache.files_of(flow)}   # the months whose file the page names or was read before
+            lost = []
+            for m, again in pass_over(plan_months(latest, c["bases"], window_from), lost):
                 url = file_url(m, flow)
                 if late():
                     raise stop("the time given to the reading is up: nothing more is asked in this run")
@@ -882,21 +907,28 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     h = head(url, attempts=ATTEMPTS, min_interval=MIN_INTERVAL)
                 except fetch.FetchError as e:
                     if str(e).startswith(REFUSED_STATUS):
-                        log("HEAD", url, str(e)[:12], flow=flow)
+                        log("HEAD", url, str(e)[:12], flow=flow, again=again)
                         raise stop(f"the site refused the client ({e}): the host is stopped for the run")
-                    failures += 1
-                    log("HEAD", url, "failed", flow=flow)
-                    outcomes.append({"month": m, "flow": flow, "status": "head failed", "why": str(e)})
-                    if failures >= STOP_AFTER:
-                        raise stop(f"{STOP_AFTER} requests in a row failed: the host is stopped for the run")
+                    not_found = str(e).startswith(NOT_FOUND)
+                    log("HEAD", url, NOT_FOUND if not_found else "failed", flow=flow, again=again)
+                    outcomes[url] = {"month": m, "flow": flow, "status": "head failed", "why": str(e)}
+                    if not_found and m in known:
+                        lost.append(m)
+                    else:
+                        failures += 1
+                        if failures >= STOP_AFTER:
+                            raise stop(f"{STOP_AFTER} requests in a row failed: the host is stopped for the run")
                     continue
                 failures = 0
+                outcomes.pop(url, None)
                 size = h.get("Content-Length")
                 heads[m] = {"last_modified": h.get("Last-Modified"), "bytes": int(size) if size and size.isdigit() else None}
-                log("HEAD", url, 200, flow=flow, **heads[m])
+                log("HEAD", url, 200, flow=flow, again=again, **heads[m])
             statuses = {m: status_of(m, h, cache, flow, c.get("volume") if reread_volume else None, domestic=reread_volume) for m, h in heads.items()}
             statuses_by[flow] = statuses
-            for m in order_downloads(statuses, only, limit):
+            lost = []
+            for m, again in pass_over(order_downloads(statuses, only, limit), lost):
+                url = file_url(m, flow)
                 dest = os.path.join(work, file_name(m, flow))
                 out = {"month": m, "flow": flow, "file": file_name(m, flow), "status": statuses[m]}
                 is_base = m[5:7] == "12" and int(m[:4]) in c["bases"]
@@ -906,15 +938,17 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     out["disk_free_before"] = check_disk(work, free=free)
                     started = clock()
                     try:
-                        out["bytes"] = download(file_url(m, flow), dest, kind="zip", resume=True, min_interval=MIN_INTERVAL, attempts=ATTEMPTS)
+                        out["bytes"] = download(url, dest, kind="zip", resume=True, min_interval=MIN_INTERVAL, attempts=ATTEMPTS)
                     except fetch.FetchError as e:
                         if str(e).startswith(REFUSED_STATUS):
-                            log("GET download", file_url(m, flow), str(e)[:12], flow=flow)
-                            outcomes.append(dict(out, status="refused", why=str(e)))
+                            log("GET download", url, str(e)[:12], flow=flow, again=again)
+                            outcomes[url] = dict(out, status="refused", why=str(e))
                             raise stop(f"the site refused the client ({e}): the host is stopped for the run")
-                        raise FileRefused(f"the download failed ({e})")
+                        not_found = str(e).startswith(NOT_FOUND)
+                        log("GET download", url, NOT_FOUND if not_found else "failed", flow=flow, again=again)
+                        raise (DownloadNotFound if not_found else FileRefused)(f"the download failed ({e})")
                     out["seconds"] = round(clock() - started, 1)
-                    log("GET download", file_url(m, flow), 200, flow=flow, bytes=out["bytes"], seconds=out["seconds"])
+                    log("GET download", url, 200, flow=flow, again=again, bytes=out["bytes"], seconds=out["seconds"])
                     prev, comp = cache.previous(m, flow), cache.comparable(m, flow)
                     res = read_zip(dest, m, table=c["table"], expected_sha=prev["units_sha"] if prev else None, groups=c["groups"], both=is_base, flow=flow,
                                    volume=c.get("volume"))
@@ -945,17 +979,20 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                         on_read(cache)
                 except FileRefused as e:
                     out.update(status="refused", why=str(e))
-                    failures += 1
+                    if isinstance(e, DownloadNotFound):
+                        lost.append(m)
+                    else:
+                        failures += 1
                 finally:
                     for p in (dest, dest + ".part"):
                         if os.path.exists(p):
                             os.remove(p)
-                outcomes.append(out)
+                outcomes[url] = out
                 if failures >= STOP_AFTER:
                     raise stop(f"{STOP_AFTER} files in a row were refused or failed: the host is stopped for the run")
             # the files the Bureau posted again that this run did not read are `stale`: their months keep the figures of the file read before. A month
             # whose HEAD failed keeps the mark it had.
-            read_months = {o["month"] for o in outcomes if o["status"] == "read" and o.get("flow", FLOW) == flow}
+            read_months = {o["month"] for o in outcomes.values() if o["status"] == "read" and o.get("flow", FLOW) == flow}
             stale = {m for m, st in statuses.items() if st == "changed" and m not in read_months}
             stale |= {month_of_name(n) for n in cache.meta.get("stale", []) if flow_of_name(n) == flow and month_of_name(n) not in heads}
             cache.meta["stale"] = sorted([n for n in cache.meta.get("stale", []) if flow_of_name(n) != flow] + [file_name(m, flow) for m in stale])
@@ -963,8 +1000,18 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
         if own:
             shutil.rmtree(work, ignore_errors=True)
     first = flows[0]
-    return {"outcomes": outcomes, "latest": latest_by[first], "requests": requests, "statuses": statuses_by[first],
+    return {"outcomes": list(outcomes.values()), "latest": latest_by[first], "requests": requests, "statuses": statuses_by[first],
             "latest_by": latest_by, "statuses_by": statuses_by}
+
+
+def second_requests(heads, downloads):
+    """The most second requests of a flow in a run that asks for ``heads`` HEADs and ``downloads`` downloads (pass_over)."""
+    return min(heads, MAX_SECOND_REQUESTS) + min(downloads, MAX_SECOND_REQUESTS)
+
+
+def asked_twice(requests):
+    """The number of files among the ``requests`` of a run (run_live) that were asked for a second time, by a HEAD or by a download."""
+    return len({r["url"] for r in requests if r.get("again")})
 
 
 def plan_text(latest=None, only=None, limit=MAX_DOWNLOADS, bases=(), imports_bases=None, exports=True, imports_latest=None):
@@ -980,22 +1027,25 @@ def plan_text(latest=None, only=None, limit=MAX_DOWNLOADS, bases=(), imports_bas
             what = "" if len(flows) == 1 and flow == "X" else (" of exports" if flow == "X" else " of imports")
             lines.append(f"{len(w)} HEAD{what}, one for each month from {w[0]} to {w[-1]} ({file_url(w[0], flow)} ... {file_url(w[-1], flow)})")
             lines.append(f"at most {1 if only else limit} download{'' if only or limit == 1 else 's'}{what} (the files the cache lacks, then those that changed)")
-            n += len(w) + (1 if only else limit)
+            lines.append(f"at most {second_requests(len(w), 1 if only else limit)} second requests{what}, for files that the host has and that got an {NOT_FOUND}")
+            n += len(w) + (1 if only else limit) + second_requests(len(w), 1 if only else limit)
         lines.append(f"at most {n} requests, at least {MIN_INTERVAL:g} s apart: {n * MIN_INTERVAL:.0f} s at the least")
     else:
         lines.append(f"one HEAD for each month from {WINDOW_FROM} to the latest month the listing names, and for the December of each base year (not known before "
                      f"the listing is read; give --latest YYYY-MM)")
-        lines.append(f"at most {1 if only else limit} download(s) for each flow; at least {MIN_INTERVAL:g} s between two requests")
+        lines.append(f"at most {1 if only else limit} download(s) for each flow, and at most {MAX_SECOND_REQUESTS} second requests after its HEADs and as many after its downloads "
+                     f"(files that got an {NOT_FOUND}); at least {MIN_INTERVAL:g} s between two requests")
     lines.append(f"{ATTEMPTS} attempts each, one at a time, the helper's own client name, no account, no key; nothing is asked by --dry-run")
     return lines
 
 
 def plan_request_count(latest, bases, imports_bases=None, limit=MAX_DOWNLOADS, only=None, imports_latest=None):
-    """The most requests a run makes: the robots file, the listing, then for each flow a HEAD of each file of its window and at most ``limit``
-    downloads."""
+    """The most requests a run makes: the robots file, the listing, then for each flow a HEAD of each file of its window, at most ``limit``
+    downloads and the second requests of both."""
     n = 2
     for last, b in [(latest, bases)] + ([(imports_latest or latest, imports_bases)] if imports_bases is not None else []):
-        n += len(plan_months(last, b)) + (1 if only else limit)
+        heads, downloads = len(plan_months(last, b)), 1 if only else limit
+        n += heads + downloads + second_requests(heads, downloads)
     return n
 
 
@@ -1013,10 +1063,10 @@ def report(result, out=sys.stdout):
 
 
 def request_table(requests, outcomes=(), out=sys.stdout):
-    """What was asked: every request with its status, its size and the seconds a download took."""
+    """What was asked: every request (a second one says "again") with its status, its size and the seconds a download took."""
     print("what, status, bytes, seconds, address", file=out)
     for r in requests:
-        print(f"{r['what']}, {r['status']}, {r.get('bytes') if r.get('bytes') is not None else ''}, {r.get('seconds', '')}, {r['url']}", file=out)
+        print(f"{r['what']}{' again' if r.get('again') else ''}, {r['status']}, {r.get('bytes') if r.get('bytes') is not None else ''}, {r.get('seconds', '')}, {r['url']}", file=out)
     if outcomes:
         print("disk free before each download (bytes): " + ", ".join(f"{o['month']}{'M' if o.get('flow') == 'M' else ''} {o['disk_free_before']}" for o in outcomes if o.get("disk_free_before")), file=out)
 

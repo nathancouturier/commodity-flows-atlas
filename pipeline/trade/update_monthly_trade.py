@@ -26,7 +26,9 @@ In this order
      first), the ZIP deleted after it was read.
      The files not read again are `stale` in the meta and the next run reads them. It shares the time of the step: nothing more is asked
      once READ_MINUTES have passed since the step began. A file that fails a check keeps the rows it had; the host is stopped for the run
-     by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused.
+     by an answer of 403 or 429, by a robots file that disallows the path, or by three files in a row that were refused. A 404 for a file that the
+     host has is not one of the three: the file is asked for once more at the end of the pass over the flow (at most MAX_SECOND_REQUESTS files a pass),
+     and one that still fails keeps the rows it had and is recorded. The failure, or the state of the success, says how many files were asked for twice.
   4. ``build-customs-monthly`` begins. The builder runs only when a cache changed or when its last run failed: the files of
      data/freight/lanes-monthly and pipeline/cache/monthly_trade_checks.json are copied aside (in memory), then build_lanes_monthly.py runs, then
      web/scripts/validate-freight.mjs, then web/scripts/guard-data.mjs on data/freight/lanes-monthly, the before-and-after guard of the finish action
@@ -322,8 +324,14 @@ def census_facts(paths):
     return len(cache.rows) + len(cache.imports) + len(cache.vol), census_to(cache)
 
 
-def census_failure_message(refused, stopped):
-    """One short sentence for the status file: why the host or the clock stopped the run, and the first files refused with their reasons."""
+def twice_text(twice):
+    """"5 files asked for twice" (a 404 for a file that the host has: fetch_census_monthly.py)."""
+    return f"{twice} file{'' if twice == 1 else 's'} asked for twice"
+
+
+def census_failure_message(refused, stopped, twice=0):
+    """One short sentence for the status file: why the host or the clock stopped the run, the first files refused with their reasons, and how many
+    files were asked for ``twice``."""
     parts = []
     if stopped is not None:
         parts.append(short(stopped, 80))
@@ -331,6 +339,8 @@ def census_failure_message(refused, stopped):
         parts.append(f"{o['month']} {o['status']}: {short(o.get('why', ''), 70)}")
     if len(refused) > MESSAGE_CODES:
         parts.append(f"{len(refused) - MESSAGE_CODES} more")
+    if twice:
+        parts.append(twice_text(twice))
     return "; ".join(parts) or "no file was read"
 
 
@@ -338,8 +348,8 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
     """The reading of the US Census Bureau's files. ``census`` carries the downloader of a test (get_text, head, download, workdir, free). ``defer``
     (a list): the record of a success is appended to it as a function, to be called after the build, instead of being made here. ``partial`` (a
     list): the failure of a reading that got only a part is appended to it (record_partial), to be recorded after the build, instead of being made
-    here. Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "stale"}; never raises."""
-    res = {"outcomes": [], "refused": [], "stopped": None, "changed": False, "message": None, "requests": [], "stale": [], "error": None}
+    here. Returns {"outcomes", "refused", "stopped", "changed", "message", "requests", "twice", "stale"}; never raises."""
+    res = {"outcomes": [], "refused": [], "stopped": None, "changed": False, "message": None, "requests": [], "twice": 0, "stale": [], "error": None}
     st.begin(CENSUS)
     try:
         groups, bases = FM.groups_and_bases(paths.root)
@@ -357,13 +367,14 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
         except FM.HostStopped as e:
             res["stopped"], res["outcomes"], res["requests"] = str(e), e.outcomes, getattr(e, "requests", [])
         res["refused"] = [o for o in res["outcomes"] if o["status"] in ("refused", "head failed")]
+        res["twice"] = FM.asked_twice(res["requests"])
         res["stale"] = list(cache.meta.get("stale", []))
         res["changed"] = write_census_if_changed(cache, paths)
         FM.report({"outcomes": res["outcomes"]})
         if res["stopped"]:
             print(f"{CENSUS}: stopped: {res['stopped']}")
         if res["refused"] or res["stopped"]:
-            res["message"] = census_failure_message(res["refused"], res["stopped"])
+            res["message"] = census_failure_message(res["refused"], res["stopped"], res["twice"])
             print(f"{CENSUS}: {res['message']}")
             if partial is None:
                 record_partial(st, paths, [(CENSUS, res["message"], census_facts)])
@@ -374,15 +385,15 @@ def run_census(paths, st, *, record=True, read=None, clock=time.monotonic, stop_
             n = sum(1 for o in res["outcomes"] if o["status"] == "read")
             flow_rows, volume_rows = len(cache.rows) + len(cache.imports), len(cache.vol)
             records = flow_rows + volume_rows  # the figure the status entry holds and the line prints: one count, in two places
-            success = dict(records=records, data_to=to, note="updated" if res["changed"] else "unchanged",
+            success = dict(records=records, data_to=to, note=("updated" if res["changed"] else "unchanged") + (f"; {twice_text(res['twice'])}" if res["twice"] else ""),
                            state={"files": len(cache.meta["files"]), "read": n, "stale": len(res["stale"]), "requests": len(res["requests"]),
-                                  "read_on": read or FM.today_utc(), **cleared(CENSUS)})
+                                  "asked_twice": res["twice"], "read_on": read or FM.today_utc(), **cleared(CENSUS)})
             if defer is None:
                 st.record_success(CENSUS, **success)
             else:
                 defer.append((CENSUS, res["changed"], lambda: st.record_success(CENSUS, **success)))
             print(f"{CENSUS}: {n} files read, {records} records ({flow_rows} export and import rows, {volume_rows} volume rows), latest month {to}, " + ("cache written" if res["changed"] else "cache unchanged")
-                  + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else ""))
+                  + (f", {len(res['stale'])} files posted again and not read again yet" if res["stale"] else "") + (f", {twice_text(res['twice'])}" if res["twice"] else ""))
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         res["error"] = f"{e.__class__.__name__}: {e}"
