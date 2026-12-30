@@ -8511,6 +8511,28 @@
 },
 {
 "check": "K15",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 0.124,
+"before": 0.072,
+"declared": 0.1275,
+"own": 0.1147,
+"reference": 0.0623,
+"pairs": 28,
+"ratio": 1.84,
+"cover": 0.9,
+"procedures": {
+"C03": 0.0641,
+"C06": 0.0634
+},
+"level": "flag",
+"text": "Steel exports of Morocco: 0.124 Mt in 2024 against 0.072 Mt in 2023 (CEPII BACI). On the 28 pairs that both sides declare to UN Comtrade, Morocco declares 0.115 Mt, 1.84 times the 0.0623 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (0.0641 Mt) and inward processing (0.0634 Mt), so the cargo is probably counted twice"
+},
+{
+"check": "K15",
 "group": "sugar",
 "year": 2024,
 "read": "2026-12-30",
@@ -10000,6 +10022,3047 @@
 "theirsUsd": null
 }
 }
+},
+{
+"check": "K16",
+"group": "aluminium",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NLD",
+"d": "BGR",
+"value": 0.0096,
+"seller": 0.0021,
+"buyer": 0.0078,
+"reference": 0.0078,
+"ratio": 1.24,
+"excess": 0.0019,
+"sum": true,
+"sellerCodes": {
+"7601": 0.0021
+},
+"buyerCodes": {
+"7601": 0.0078
+},
+"level": "flag",
+"text": "Aluminium from the Netherlands to Bulgaria: 9.65 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the Netherlands declares 2.05 kt (HS 7601) and Bulgaria 7.77 kt (HS 7601); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "IND",
+"value": 58.243,
+"seller": 41.8119,
+"buyer": 41.3087,
+"reference": 41.8119,
+"ratio": 1.39,
+"excess": 16.4311,
+"sum": false,
+"sellerCodes": {
+"270112": 41.8119
+},
+"buyerCodes": {
+"270119": 41.1723
+},
+"level": "flag",
+"text": "Coal from Australia to India: 58.2 Mt in 2024 (CEPII BACI), 16.4 Mt above the larger of the two declarations to UN Comtrade: Australia declares 41.8 Mt (HS 270112) and India 41.3 Mt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "MYS",
+"value": 12.5751,
+"seller": 7.3943,
+"buyer": 6.0294,
+"reference": 7.3943,
+"ratio": 1.7,
+"excess": 5.1808,
+"sum": false,
+"sellerCodes": {
+"270112": 7.3942
+},
+"buyerCodes": {
+"270119": 5.1808
+},
+"level": "flag",
+"text": "Coal from Australia to Malaysia: 12.6 Mt in 2024 (CEPII BACI), 5.18 Mt above the larger of the two declarations to UN Comtrade: Australia declares 7.39 Mt (HS 270112) and Malaysia 6.03 Mt (HS 270119, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "ZAF",
+"value": 0.9851,
+"seller": 0.4623,
+"buyer": 0.5228,
+"reference": 0.5228,
+"ratio": 1.88,
+"excess": 0.4623,
+"sum": true,
+"sellerCodes": {
+"270112": 0.4623
+},
+"buyerCodes": {
+"270119": 0.5228
+},
+"level": "flag",
+"text": "Coal from Australia to South Africa: 985 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Australia declares 462 kt (HS 270112) and South Africa 523 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BGR",
+"d": "ESP",
+"value": 0.019,
+"seller": 0.007,
+"buyer": 0.012,
+"reference": 0.012,
+"ratio": 1.58,
+"excess": 0.007,
+"sum": true,
+"sellerCodes": {
+"270111": 0.007
+},
+"buyerCodes": {
+"270119": 0.012
+},
+"level": "flag",
+"text": "Coal from Bulgaria to Spain: 19 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Bulgaria declares 6.96 kt (HS 270111) and Spain 12 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "COL",
+"d": "MAR",
+"value": 0.5223,
+"seller": 0.3018,
+"buyer": 0.2205,
+"reference": 0.3018,
+"ratio": 1.73,
+"excess": 0.2205,
+"sum": true,
+"sellerCodes": {
+"270112": 0.3018
+},
+"buyerCodes": {
+"270119": 0.2205
+},
+"level": "flag",
+"text": "Coal from Colombia to Morocco: 522 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Colombia declares 302 kt (HS 270112) and Morocco 221 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "COL",
+"d": "USA",
+"value": 1.9671,
+"seller": 1.25,
+"buyer": 0.8944,
+"reference": 1.25,
+"ratio": 1.57,
+"excess": 0.7171,
+"sum": false,
+"sellerCodes": {
+"270112": 1.25
+},
+"buyerCodes": {
+"270119": 0.8544,
+"270112": 0.0399
+},
+"level": "flag",
+"text": "Coal from Colombia to the United States: 1.97 Mt in 2024 (CEPII BACI), 0.717 Mt above the larger of the two declarations to UN Comtrade: Colombia declares 1.25 Mt (HS 270112) and the United States 0.894 Mt (HS 270119 and 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ESP",
+"d": "EGY",
+"value": 0.0863,
+"seller": 0.0565,
+"buyer": 0.0298,
+"reference": 0.0565,
+"ratio": 1.53,
+"excess": 0.0298,
+"sum": true,
+"sellerCodes": {
+"270119": 0.0565
+},
+"buyerCodes": {
+"270112": 0.0298
+},
+"level": "flag",
+"text": "Coal from Spain to Egypt: 86.3 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Spain declares 56.5 kt (HS 270119) and Egypt 29.8 kt (HS 270112, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "GBR",
+"d": "AUS",
+"value": 0.0462,
+"seller": 0.0231,
+"buyer": 0.0231,
+"reference": 0.0231,
+"ratio": 2.0,
+"excess": 0.0231,
+"sum": true,
+"sellerCodes": {
+"270112": 0.0231
+},
+"buyerCodes": {
+"270119": 0.0231
+},
+"level": "flag",
+"text": "Coal from the United Kingdom to Australia: 46.2 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United Kingdom declares 23.1 kt (HS 270112) and Australia 23.1 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "BRN",
+"value": 2.0768,
+"seller": 1.0904,
+"buyer": 0.9864,
+"reference": 1.0904,
+"ratio": 1.9,
+"excess": 0.9864,
+"sum": true,
+"sellerCodes": {
+"270112": 1.0904
+},
+"buyerCodes": {
+"270119": 0.9864
+},
+"level": "flag",
+"text": "Coal from Indonesia to Brunei: 2.08 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 1.09 Mt (HS 270112) and Brunei 0.986 Mt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "HKG",
+"value": 5.4412,
+"seller": 3.9647,
+"buyer": 3.8079,
+"reference": 3.9647,
+"ratio": 1.37,
+"excess": 1.4765,
+"sum": false,
+"sellerCodes": {
+"270119": 2.7245,
+"270112": 1.2402
+},
+"buyerCodes": {
+"270112": 3.8079
+},
+"level": "flag",
+"text": "Coal from Indonesia to Hong Kong: 5.44 Mt in 2024 (CEPII BACI), 1.48 Mt above the larger of the two declarations to UN Comtrade: Indonesia declares 3.96 Mt (HS 270119 and 270112) and Hong Kong 3.81 Mt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "KAZ",
+"d": "IND",
+"value": 0.9836,
+"seller": 0.8195,
+"buyer": 0.1641,
+"reference": 0.8195,
+"ratio": 1.2,
+"excess": 0.1641,
+"sum": true,
+"sellerCodes": {
+"270112": 0.8195
+},
+"buyerCodes": {
+"270119": 0.1641
+},
+"level": "flag",
+"text": "Coal from Kazakhstan to India: 984 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Kazakhstan declares 820 kt (HS 270112) and India 164 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "KAZ",
+"d": "ITA",
+"value": 0.4847,
+"seller": 0.3053,
+"buyer": 0.3296,
+"reference": 0.3296,
+"ratio": 1.47,
+"excess": 0.1551,
+"sum": false,
+"sellerCodes": {
+"270119": 0.2322,
+"270112": 0.073
+},
+"buyerCodes": {
+"270112": 0.3296
+},
+"level": "flag",
+"text": "Coal from Kazakhstan to Italy: 485 kt in 2024 (CEPII BACI), 155 kt above the larger of the two declarations to UN Comtrade: Kazakhstan declares 305 kt (HS 270119 and 270112) and Italy 330 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "KAZ",
+"d": "MAR",
+"value": 1.6432,
+"seller": 0.7872,
+"buyer": 0.856,
+"reference": 0.856,
+"ratio": 1.92,
+"excess": 0.7872,
+"sum": true,
+"sellerCodes": {
+"270112": 0.7872
+},
+"buyerCodes": {
+"270119": 0.856
+},
+"level": "flag",
+"text": "Coal from Kazakhstan to Morocco: 1.64 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Kazakhstan declares 0.787 Mt (HS 270112) and Morocco 0.856 Mt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "BGR",
+"value": 0.1746,
+"seller": 0.047,
+"buyer": 0.1276,
+"reference": 0.1276,
+"ratio": 1.37,
+"excess": 0.047,
+"sum": true,
+"sellerCodes": {
+"270119": 0.047
+},
+"buyerCodes": {
+"270112": 0.1276
+},
+"level": "flag",
+"text": "Coal from Mozambique to Bulgaria: 175 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 47 kt (HS 270119) and Bulgaria 128 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "CHN",
+"value": 2.0723,
+"seller": 1.1031,
+"buyer": 0.9691,
+"reference": 1.1031,
+"ratio": 1.88,
+"excess": 0.9691,
+"sum": true,
+"sellerCodes": {
+"270119": 1.1031
+},
+"buyerCodes": {
+"270112": 0.9691
+},
+"level": "flag",
+"text": "Coal from Mozambique to China: 2.07 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 1.1 Mt (HS 270119) and China 0.969 Mt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "JPN",
+"value": 0.1584,
+"seller": 0.0792,
+"buyer": 0.0792,
+"reference": 0.0792,
+"ratio": 2.0,
+"excess": 0.0792,
+"sum": true,
+"sellerCodes": {
+"270119": 0.0792
+},
+"buyerCodes": {
+"270112": 0.0792
+},
+"level": "flag",
+"text": "Coal from Mozambique to Japan: 158 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 79.2 kt (HS 270119) and Japan 79.2 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "KOR",
+"value": 3.2915,
+"seller": 1.3978,
+"buyer": 1.8936,
+"reference": 1.8936,
+"ratio": 1.74,
+"excess": 1.3978,
+"sum": true,
+"sellerCodes": {
+"270119": 1.3978
+},
+"buyerCodes": {
+"270112": 1.8936
+},
+"level": "flag",
+"text": "Coal from Mozambique to South Korea: 3.29 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 1.4 Mt (HS 270119) and South Korea 1.89 Mt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "MYS",
+"value": 0.3411,
+"seller": 0.1705,
+"buyer": 0.1706,
+"reference": 0.1706,
+"ratio": 2.0,
+"excess": 0.1705,
+"sum": true,
+"sellerCodes": {
+"270119": 0.1705
+},
+"buyerCodes": {
+"270112": 0.1706
+},
+"level": "flag",
+"text": "Coal from Mozambique to Malaysia: 341 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 170 kt (HS 270119) and Malaysia 171 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MOZ",
+"d": "POL",
+"value": 0.7558,
+"seller": 0.4233,
+"buyer": 0.3324,
+"reference": 0.4233,
+"ratio": 1.79,
+"excess": 0.3324,
+"sum": true,
+"sellerCodes": {
+"270119": 0.4233
+},
+"buyerCodes": {
+"270112": 0.3324
+},
+"level": "flag",
+"text": "Coal from Mozambique to Poland: 756 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Mozambique declares 423 kt (HS 270119) and Poland 332 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NZL",
+"d": "CHN",
+"value": 0.4013,
+"seller": 0.11,
+"buyer": 0.2913,
+"reference": 0.2913,
+"ratio": 1.38,
+"excess": 0.11,
+"sum": true,
+"sellerCodes": {
+"270119": 0.11
+},
+"buyerCodes": {
+"270112": 0.2913
+},
+"level": "flag",
+"text": "Coal from New Zealand to China: 401 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: New Zealand declares 110 kt (HS 270119) and China 291 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NZL",
+"d": "IDN",
+"value": 0.1089,
+"seller": 0.0545,
+"buyer": 0.0544,
+"reference": 0.0545,
+"ratio": 2.0,
+"excess": 0.0544,
+"sum": true,
+"sellerCodes": {
+"270119": 0.0545
+},
+"buyerCodes": {
+"270112": 0.0544
+},
+"level": "flag",
+"text": "Coal from New Zealand to Indonesia: 109 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: New Zealand declares 54.5 kt (HS 270119) and Indonesia 54.4 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "PHL",
+"d": "CHN",
+"value": 15.8867,
+"seller": 8.1711,
+"buyer": 7.7156,
+"reference": 8.1711,
+"ratio": 1.94,
+"excess": 7.7156,
+"sum": true,
+"sellerCodes": {
+"270119": 8.1711
+},
+"buyerCodes": {
+"270210": 7.7156
+},
+"level": "flag",
+"text": "Coal from the Philippines to China: 15.9 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the Philippines declares 8.17 Mt (HS 270119) and China 7.72 Mt (HS 270210); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "PHL",
+"d": "KOR",
+"value": 1.281,
+"seller": 0.6096,
+"buyer": 0.6714,
+"reference": 0.6714,
+"ratio": 1.91,
+"excess": 0.6096,
+"sum": true,
+"sellerCodes": {
+"270119": 0.6096
+},
+"buyerCodes": {
+"270112": 0.6714
+},
+"level": "flag",
+"text": "Coal from the Philippines to South Korea: 1.28 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the Philippines declares 0.61 Mt (HS 270119) and South Korea 0.671 Mt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "POL",
+"d": "SWE",
+"value": 0.0349,
+"seller": 0.0146,
+"buyer": 0.0203,
+"reference": 0.0203,
+"ratio": 1.72,
+"excess": 0.0146,
+"sum": true,
+"sellerCodes": {
+"270119": 0.0146
+},
+"buyerCodes": {
+"270112": 0.0203
+},
+"level": "flag",
+"text": "Coal from Poland to Sweden: 34.9 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Poland declares 14.6 kt (HS 270119) and Sweden 20.3 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "TZA",
+"d": "CHN",
+"value": 0.1704,
+"seller": 0.0592,
+"buyer": 0.1112,
+"reference": 0.1112,
+"ratio": 1.53,
+"excess": 0.0592,
+"sum": true,
+"sellerCodes": {
+"270119": 0.0592
+},
+"buyerCodes": {
+"270112": 0.1112
+},
+"level": "flag",
+"text": "Coal from Tanzania to China: 170 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Tanzania declares 59.2 kt (HS 270119) and China 111 kt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "TZA",
+"d": "PAK",
+"value": 1.5304,
+"seller": 0.9162,
+"buyer": 0.6142,
+"reference": 0.9162,
+"ratio": 1.67,
+"excess": 0.6142,
+"sum": true,
+"sellerCodes": {
+"270119": 0.9162
+},
+"buyerCodes": {
+"270112": 0.6142
+},
+"level": "flag",
+"text": "Coal from Tanzania to Pakistan: 1.53 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Tanzania declares 0.916 Mt (HS 270119) and Pakistan 0.614 Mt (HS 270112); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "UKR",
+"d": "IND",
+"value": 0.2303,
+"seller": 0.151,
+"buyer": 0.0793,
+"reference": 0.151,
+"ratio": 1.52,
+"excess": 0.0793,
+"sum": true,
+"sellerCodes": {
+"270112": 0.151
+},
+"buyerCodes": {
+"270119": 0.0793
+},
+"level": "flag",
+"text": "Coal from Ukraine to India: 230 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Ukraine declares 151 kt (HS 270112) and India 79.3 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "GTM",
+"value": 0.3434,
+"seller": 0.1477,
+"buyer": 0.1958,
+"reference": 0.1958,
+"ratio": 1.75,
+"excess": 0.1476,
+"sum": true,
+"sellerCodes": {
+"270112": 0.1476
+},
+"buyerCodes": {
+"270119": 0.1957
+},
+"level": "flag",
+"text": "Coal from the United States to Guatemala: 343 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 148 kt (HS 270112) and Guatemala 196 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "MAR",
+"value": 11.5269,
+"seller": 4.3095,
+"buyer": 7.2175,
+"reference": 7.2175,
+"ratio": 1.6,
+"excess": 4.3095,
+"sum": true,
+"sellerCodes": {
+"270112": 4.3095
+},
+"buyerCodes": {
+"270119": 7.2175
+},
+"level": "flag",
+"text": "Coal from the United States to Morocco: 11.5 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 4.31 Mt (HS 270112, a weight that UN Comtrade estimates) and Morocco 7.22 Mt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "TGO",
+"value": 0.1131,
+"seller": 0.0785,
+"buyer": 0.0346,
+"reference": 0.0785,
+"ratio": 1.44,
+"excess": 0.0346,
+"sum": true,
+"sellerCodes": {
+"270112": 0.0785
+},
+"buyerCodes": {
+"270119": 0.0346
+},
+"level": "flag",
+"text": "Coal from the United States to Togo: 113 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 78.5 kt (HS 270112) and Togo 34.6 kt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZAF",
+"d": "KWT",
+"value": 0.2067,
+"seller": 0.1038,
+"buyer": 0.0765,
+"reference": 0.1038,
+"ratio": 1.99,
+"excess": 0.1029,
+"sum": false,
+"sellerCodes": {
+"270112": 0.1038
+},
+"buyerCodes": {
+"270119": 0.0765
+},
+"level": "flag",
+"text": "Coal from South Africa to Kuwait: 207 kt in 2024 (CEPII BACI), 103 kt above the larger of the two declarations to UN Comtrade: South Africa declares 104 kt (HS 270112) and Kuwait 76.5 kt (HS 270119, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZAF",
+"d": "MAR",
+"value": 1.4789,
+"seller": 0.5886,
+"buyer": 0.8902,
+"reference": 0.8902,
+"ratio": 1.66,
+"excess": 0.5886,
+"sum": true,
+"sellerCodes": {
+"270112": 0.5886
+},
+"buyerCodes": {
+"270119": 0.8752,
+"270111": 0.015
+},
+"level": "flag",
+"text": "Coal from South Africa to Morocco: 1.48 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: South Africa declares 0.589 Mt (HS 270112) and Morocco 0.89 Mt (HS 270119 and 270111); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "coal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZAF",
+"d": "MUS",
+"value": 1.493,
+"seller": 0.7884,
+"buyer": 0.7725,
+"reference": 0.7884,
+"ratio": 1.89,
+"excess": 0.7046,
+"sum": false,
+"sellerCodes": {
+"270112": 0.7871
+},
+"buyerCodes": {
+"270119": 0.7725
+},
+"level": "flag",
+"text": "Coal from South Africa to Mauritius: 1.49 Mt in 2024 (CEPII BACI), 0.705 Mt above the larger of the two declarations to UN Comtrade: South Africa declares 0.788 Mt (HS 270112) and Mauritius 0.773 Mt (HS 270119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "copper-refined",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "BEL",
+"value": 0.0029,
+"seller": 0.0016,
+"buyer": 0.0013,
+"reference": 0.0016,
+"ratio": 1.81,
+"excess": 0.0013,
+"sum": true,
+"sellerCodes": {
+"7403": 0.0016
+},
+"buyerCodes": {
+"7402": 0.0013
+},
+"level": "flag",
+"text": "Copper refined from Morocco to Belgium: 2.9 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 1.6 kt (HS 7403) and Belgium 1.3 kt (HS 7402); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "copper-refined",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NAM",
+"d": "BEL",
+"value": 0.0531,
+"seller": 0.027,
+"buyer": 0.0261,
+"reference": 0.027,
+"ratio": 1.97,
+"excess": 0.0261,
+"sum": true,
+"sellerCodes": {
+"7403": 0.027
+},
+"buyerCodes": {
+"7402": 0.0261
+},
+"level": "flag",
+"text": "Copper refined from Namibia to Belgium: 53.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Namibia declares 27 kt (HS 7403) and Belgium 26.1 kt (HS 7402); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "copper-refined",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZMB",
+"d": "USA",
+"value": 0.0041,
+"seller": 0.0014,
+"buyer": 0.0028,
+"reference": 0.0028,
+"ratio": 1.5,
+"excess": 0.0014,
+"sum": true,
+"sellerCodes": {
+"7402": 0.0014
+},
+"buyerCodes": {
+"7403": 0.0028
+},
+"level": "flag",
+"text": "Copper refined from Zambia to the United States: 4.14 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Zambia declares 1.38 kt (HS 7402) and the United States 2.76 kt (HS 7403); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "dri",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "AUT",
+"value": 0.5628,
+"seller": 0.2199,
+"buyer": 0.3429,
+"reference": 0.3429,
+"ratio": 1.64,
+"excess": 0.2199,
+"sum": true,
+"sellerCodes": {
+"720390": 0.2199
+},
+"buyerCodes": {
+"720310": 0.3429
+},
+"level": "flag",
+"text": "Direct-reduced iron from the United States to Austria: 563 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 220 kt (HS 720390) and Austria 343 kt (HS 720310); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "dri",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "BRA",
+"value": 0.0502,
+"seller": 0.0251,
+"buyer": 0.0251,
+"reference": 0.0251,
+"ratio": 2.0,
+"excess": 0.0251,
+"sum": true,
+"sellerCodes": {
+"720390": 0.0251
+},
+"buyerCodes": {
+"720310": 0.0251
+},
+"level": "flag",
+"text": "Direct-reduced iron from the United States to Brazil: 50.2 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 25.1 kt (HS 720390) and Brazil 25.1 kt (HS 720310, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BLZ",
+"d": "GTM",
+"value": 0.006,
+"seller": 0.003,
+"buyer": 0.003,
+"reference": 0.003,
+"ratio": 1.98,
+"excess": 0.003,
+"sum": true,
+"sellerCodes": {
+"720410": 0.003
+},
+"buyerCodes": {
+"720449": 0.003
+},
+"level": "flag",
+"text": "Ferrous scrap from Belize to Guatemala: 6.01 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Belize declares 3.04 kt (HS 720410) and Guatemala 2.97 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BOL",
+"d": "BRA",
+"value": 0.0129,
+"seller": 0.0064,
+"buyer": 0.0065,
+"reference": 0.0065,
+"ratio": 2.0,
+"excess": 0.0064,
+"sum": true,
+"sellerCodes": {
+"720430": 0.0064
+},
+"buyerCodes": {
+"720449": 0.0065
+},
+"level": "flag",
+"text": "Ferrous scrap from Bolivia to Brazil: 12.9 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Bolivia declares 6.44 kt (HS 720430) and Brazil 6.47 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CAN",
+"d": "TUR",
+"value": 0.5417,
+"seller": 0.2965,
+"buyer": 0.2452,
+"reference": 0.2965,
+"ratio": 1.83,
+"excess": 0.2452,
+"sum": true,
+"sellerCodes": {
+"720429": 0.2965
+},
+"buyerCodes": {
+"720449": 0.2452
+},
+"level": "flag",
+"text": "Ferrous scrap from Canada to Turkey: 542 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Canada declares 296 kt (HS 720429) and Turkey 245 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "GBR",
+"d": "SAU",
+"value": 0.2305,
+"seller": 0.1169,
+"buyer": 0.1135,
+"reference": 0.1169,
+"ratio": 1.97,
+"excess": 0.1135,
+"sum": true,
+"sellerCodes": {
+"720449": 0.1169
+},
+"buyerCodes": {
+"720429": 0.1135
+},
+"level": "flag",
+"text": "Ferrous scrap from the United Kingdom to Saudi Arabia: 230 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United Kingdom declares 117 kt (HS 720449) and Saudi Arabia 114 kt (HS 720429); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "GUY",
+"d": "SUR",
+"value": 0.0023,
+"seller": 0.0013,
+"buyer": 0.001,
+"reference": 0.0013,
+"ratio": 1.78,
+"excess": 0.001,
+"sum": true,
+"sellerCodes": {
+"720430": 0.0013
+},
+"buyerCodes": {
+"720410": 0.001
+},
+"level": "flag",
+"text": "Ferrous scrap from Guyana to Suriname: 2.3 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Guyana declares 1.29 kt (HS 720430) and Suriname 1.01 kt (HS 720410); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IRL",
+"d": "MAR",
+"value": 0.0175,
+"seller": 0.0087,
+"buyer": 0.0088,
+"reference": 0.0088,
+"ratio": 2.0,
+"excess": 0.0087,
+"sum": true,
+"sellerCodes": {
+"720441": 0.0087
+},
+"buyerCodes": {
+"720449": 0.0088
+},
+"level": "flag",
+"text": "Ferrous scrap from Ireland to Morocco: 17.5 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Ireland declares 8.73 kt (HS 720441) and Morocco 8.77 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LBN",
+"d": "EGY",
+"value": 0.4582,
+"seller": 0.2421,
+"buyer": 0.2561,
+"reference": 0.2561,
+"ratio": 1.79,
+"excess": 0.2021,
+"sum": false,
+"sellerCodes": {
+"720410": 0.2421
+},
+"buyerCodes": {
+"720449": 0.2023,
+"720429": 0.0508,
+"720410": 0.003
+},
+"level": "flag",
+"text": "Ferrous scrap from Lebanon to Egypt: 458 kt in 2024 (CEPII BACI), 202 kt above the larger of the two declarations to UN Comtrade: Lebanon declares 242 kt (HS 720410, a weight that UN Comtrade estimates) and Egypt 256 kt (HS 720449, 720429 and 720410, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAC",
+"d": "TWN",
+"value": 0.0098,
+"seller": 0.005,
+"buyer": 0.0048,
+"reference": 0.005,
+"ratio": 1.96,
+"excess": 0.0048,
+"sum": true,
+"sellerCodes": {
+"720410": 0.005
+},
+"buyerCodes": {
+"720449": 0.0048
+},
+"level": "flag",
+"text": "Ferrous scrap from Macao to Taiwan: 9.78 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Macao declares 5 kt (HS 720410) and Taiwan 4.78 kt (HS 720449, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MLT",
+"d": "TUR",
+"value": 0.0844,
+"seller": 0.039,
+"buyer": 0.0454,
+"reference": 0.0454,
+"ratio": 1.86,
+"excess": 0.039,
+"sum": true,
+"sellerCodes": {
+"720430": 0.022,
+"720410": 0.017
+},
+"buyerCodes": {
+"720449": 0.0454
+},
+"level": "flag",
+"text": "Ferrous scrap from Malta to Turkey: 84.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Malta declares 39 kt (HS 720430 and 720410) and Turkey 45.4 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NOR",
+"d": "MAR",
+"value": 0.0077,
+"seller": 0.0038,
+"buyer": 0.0038,
+"reference": 0.0038,
+"ratio": 2.0,
+"excess": 0.0038,
+"sum": true,
+"sellerCodes": {
+"720429": 0.0038
+},
+"buyerCodes": {
+"720449": 0.0038
+},
+"level": "flag",
+"text": "Ferrous scrap from Norway to Morocco: 7.67 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Norway declares 3.84 kt (HS 720429) and Morocco 3.84 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "POL",
+"d": "MAR",
+"value": 0.3348,
+"seller": 0.1637,
+"buyer": 0.1712,
+"reference": 0.1712,
+"ratio": 1.96,
+"excess": 0.1637,
+"sum": true,
+"sellerCodes": {
+"720429": 0.1637
+},
+"buyerCodes": {
+"720449": 0.1712
+},
+"level": "flag",
+"text": "Ferrous scrap from Poland to Morocco: 335 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Poland declares 164 kt (HS 720429) and Morocco 171 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "POL",
+"d": "USA",
+"value": 0.0609,
+"seller": 0.0304,
+"buyer": 0.0304,
+"reference": 0.0304,
+"ratio": 2.0,
+"excess": 0.0304,
+"sum": true,
+"sellerCodes": {
+"720449": 0.0304
+},
+"buyerCodes": {
+"720441": 0.0304
+},
+"level": "flag",
+"text": "Ferrous scrap from Poland to the United States: 60.9 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Poland declares 30.4 kt (HS 720449) and the United States 30.4 kt (HS 720441); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "ferrous-scrap",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SWE",
+"d": "TUR",
+"value": 0.4933,
+"seller": 0.3488,
+"buyer": 0.3026,
+"reference": 0.3488,
+"ratio": 1.41,
+"excess": 0.1445,
+"sum": false,
+"sellerCodes": {
+"720441": 0.2109,
+"720449": 0.1379
+},
+"buyerCodes": {
+"720449": 0.3026
+},
+"level": "flag",
+"text": "Ferrous scrap from Sweden to Turkey: 493 kt in 2024 (CEPII BACI), 145 kt above the larger of the two declarations to UN Comtrade: Sweden declares 349 kt (HS 720441 and 720449) and Turkey 303 kt (HS 720449); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "iron-ore",
+"year": 2024,
+"read": "2026-12-30",
+"o": "KHM",
+"d": "CHN",
+"value": 0.0865,
+"seller": 0.0195,
+"buyer": 0.067,
+"reference": 0.067,
+"ratio": 1.29,
+"excess": 0.0195,
+"sum": true,
+"sellerCodes": {
+"2601": 0.0195
+},
+"buyerCodes": {
+"2601": 0.067
+},
+"level": "flag",
+"text": "Iron ore from Cambodia to China: 86.5 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Cambodia declares 19.5 kt (HS 2601) and China 67 kt (HS 2601); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "lead-metal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CHL",
+"d": "IND",
+"value": 0.0058,
+"seller": 0.0029,
+"buyer": 0.0029,
+"reference": 0.0029,
+"ratio": 1.98,
+"excess": 0.0029,
+"sum": true,
+"sellerCodes": {
+"7801": 0.0029
+},
+"buyerCodes": {
+"7801": 0.0029
+},
+"level": "flag",
+"text": "Lead metal from Chile to India: 5.83 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Chile declares 2.89 kt (HS 7801) and India 2.94 kt (HS 7801); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "lead-metal",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ESP",
+"d": "GRC",
+"value": 0.0026,
+"seller": 0.0013,
+"buyer": 0.0013,
+"reference": 0.0013,
+"ratio": 1.97,
+"excess": 0.0013,
+"sum": true,
+"sellerCodes": {
+"7801": 0.0013
+},
+"buyerCodes": {
+"7801": 0.0013
+},
+"level": "flag",
+"text": "Lead metal from Spain to Greece: 2.58 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Spain declares 1.27 kt (HS 7801) and Greece 1.31 kt (HS 7801); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "npk-two-nutrient",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "BGR",
+"value": 0.07,
+"seller": 0.045,
+"buyer": 0.025,
+"reference": 0.045,
+"ratio": 1.56,
+"excess": 0.025,
+"sum": true,
+"sellerCodes": {
+"310559": 0.045
+},
+"buyerCodes": {
+"310551": 0.025
+},
+"level": "flag",
+"text": "Two-nutrient compound fertilisers from Saudi Arabia to Bulgaria: 70 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 45 kt (HS 310559) and Bulgaria 25 kt (HS 310551); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "npk-two-nutrient",
+"year": 2024,
+"read": "2026-12-30",
+"o": "TUN",
+"d": "BGR",
+"value": 0.0093,
+"seller": 0.0036,
+"buyer": 0.0057,
+"reference": 0.0057,
+"ratio": 1.63,
+"excess": 0.0036,
+"sum": true,
+"sellerCodes": {
+"310559": 0.0036
+},
+"buyerCodes": {
+"310551": 0.0057
+},
+"level": "flag",
+"text": "Two-nutrient compound fertilisers from Tunisia to Bulgaria: 9.28 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Tunisia declares 3.58 kt (HS 310559, a weight that UN Comtrade estimates) and Bulgaria 5.7 kt (HS 310551); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "npk-two-nutrient",
+"year": 2024,
+"read": "2026-12-30",
+"o": "TUR",
+"d": "ROU",
+"value": 0.02,
+"seller": 0.01,
+"buyer": 0.01,
+"reference": 0.01,
+"ratio": 2.0,
+"excess": 0.01,
+"sum": true,
+"sellerCodes": {
+"310559": 0.01
+},
+"buyerCodes": {
+"310551": 0.01
+},
+"level": "flag",
+"text": "Two-nutrient compound fertilisers from Turkey to Romania: 20 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Turkey declares 10 kt (HS 310559) and Romania 10 kt (HS 310551); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "palm-oil",
+"year": 2024,
+"read": "2026-12-30",
+"o": "GTM",
+"d": "DOM",
+"value": 0.0088,
+"seller": 0.0025,
+"buyer": 0.0063,
+"reference": 0.0063,
+"ratio": 1.39,
+"excess": 0.0025,
+"sum": true,
+"sellerCodes": {
+"151110": 0.0025
+},
+"buyerCodes": {
+"151190": 0.0063
+},
+"level": "flag",
+"text": "Palm oil from Guatemala to the Dominican Rep.: 8.81 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Guatemala declares 2.47 kt (HS 151110) and the Dominican Rep. 6.34 kt (HS 151190); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "palm-oil",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "MOZ",
+"value": 0.0271,
+"seller": 0.0188,
+"buyer": 0.0083,
+"reference": 0.0188,
+"ratio": 1.44,
+"excess": 0.0083,
+"sum": true,
+"sellerCodes": {
+"151190": 0.0188
+},
+"buyerCodes": {
+"151110": 0.0083
+},
+"level": "flag",
+"text": "Palm oil from Indonesia to Mozambique: 27.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 18.8 kt (HS 151190) and Mozambique 8.32 kt (HS 151110); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "palm-oil",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "SAU",
+"value": 0.7122,
+"seller": 0.476,
+"buyer": 0.4961,
+"reference": 0.4961,
+"ratio": 1.44,
+"excess": 0.2161,
+"sum": false,
+"sellerCodes": {
+"151190": 0.476
+},
+"buyerCodes": {
+"151110": 0.3743,
+"151190": 0.1218
+},
+"level": "flag",
+"text": "Palm oil from Indonesia to Saudi Arabia: 712 kt in 2024 (CEPII BACI), 216 kt above the larger of the two declarations to UN Comtrade: Indonesia declares 476 kt (HS 151190) and Saudi Arabia 496 kt (HS 151110 and 151190); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "palm-oil",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MYS",
+"d": "CIV",
+"value": 0.0456,
+"seller": 0.0376,
+"buyer": 0.008,
+"reference": 0.0376,
+"ratio": 1.21,
+"excess": 0.008,
+"sum": true,
+"sellerCodes": {
+"151190": 0.0376
+},
+"buyerCodes": {
+"151110": 0.008
+},
+"level": "flag",
+"text": "Palm oil from Malaysia to Côte d'Ivoire: 45.6 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Malaysia declares 37.6 kt (HS 151190) and Côte d'Ivoire 8 kt (HS 151110); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CHN",
+"d": "JPN",
+"value": 0.0364,
+"seller": 0.0213,
+"buyer": 0.0151,
+"reference": 0.0213,
+"ratio": 1.71,
+"excess": 0.0151,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0213
+},
+"buyerCodes": {
+"251020": 0.0151
+},
+"level": "flag",
+"text": "Phosphate rock from China to Japan: 36.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: China declares 21.3 kt (HS 251010) and Japan 15.1 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "EGY",
+"d": "BGR",
+"value": 0.1949,
+"seller": 0.0432,
+"buyer": 0.1552,
+"reference": 0.1552,
+"ratio": 1.26,
+"excess": 0.0397,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0405,
+"251020": 0.0027
+},
+"buyerCodes": {
+"251020": 0.1552
+},
+"level": "flag",
+"text": "Phosphate rock from Egypt to Bulgaria: 195 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Egypt declares 43.2 kt (HS 251010 and 251020, a weight that UN Comtrade estimates) and Bulgaria 155 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "BGR",
+"value": 0.5026,
+"seller": 0.2688,
+"buyer": 0.2338,
+"reference": 0.2688,
+"ratio": 1.87,
+"excess": 0.2338,
+"sum": true,
+"sellerCodes": {
+"251010": 0.2688
+},
+"buyerCodes": {
+"251020": 0.2338
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Bulgaria: 503 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 269 kt (HS 251010) and Bulgaria 234 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "CIV",
+"value": 0.0067,
+"seller": 0.0044,
+"buyer": 0.0023,
+"reference": 0.0044,
+"ratio": 1.52,
+"excess": 0.0023,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0044
+},
+"buyerCodes": {
+"251020": 0.0023
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Côte d'Ivoire: 6.68 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 4.4 kt (HS 251010) and Côte d'Ivoire 2.28 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "COL",
+"value": 0.0703,
+"seller": 0.042,
+"buyer": 0.0283,
+"reference": 0.042,
+"ratio": 1.67,
+"excess": 0.0283,
+"sum": true,
+"sellerCodes": {
+"251010": 0.042
+},
+"buyerCodes": {
+"251020": 0.0283
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Colombia: 70.3 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 42 kt (HS 251010) and Colombia 28.3 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "FRA",
+"value": 0.055,
+"seller": 0.0303,
+"buyer": 0.0247,
+"reference": 0.0303,
+"ratio": 1.82,
+"excess": 0.0247,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0303
+},
+"buyerCodes": {
+"251020": 0.0247
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to France: 55 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 30.3 kt (HS 251010) and France 24.7 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "IND",
+"value": 2.8516,
+"seller": 1.8266,
+"buyer": 1.7387,
+"reference": 1.8266,
+"ratio": 1.56,
+"excess": 1.025,
+"sum": false,
+"sellerCodes": {
+"251010": 1.8266
+},
+"buyerCodes": {
+"251020": 1.5305,
+"251010": 0.2083
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to India: 2.85 Mt in 2024 (CEPII BACI), 1.03 Mt above the larger of the two declarations to UN Comtrade: Morocco declares 1.83 Mt (HS 251010) and India 1.74 Mt (HS 251020 and 251010); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "JPN",
+"value": 0.0687,
+"seller": 0.0358,
+"buyer": 0.0329,
+"reference": 0.0358,
+"ratio": 1.92,
+"excess": 0.0329,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0358
+},
+"buyerCodes": {
+"251020": 0.0329
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Japan: 68.7 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 35.8 kt (HS 251010) and Japan 32.9 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "LBN",
+"value": 0.3336,
+"seller": 0.1669,
+"buyer": 0.1667,
+"reference": 0.1669,
+"ratio": 2.0,
+"excess": 0.1667,
+"sum": true,
+"sellerCodes": {
+"251010": 0.1669
+},
+"buyerCodes": {
+"251020": 0.1667
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Lebanon: 334 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 167 kt (HS 251010) and Lebanon 167 kt (HS 251020, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "LTU",
+"value": 0.1074,
+"seller": 0.0725,
+"buyer": 0.0349,
+"reference": 0.0725,
+"ratio": 1.48,
+"excess": 0.0349,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0725
+},
+"buyerCodes": {
+"251020": 0.0349
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Lithuania: 107 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 72.5 kt (HS 251010) and Lithuania 34.9 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "PHL",
+"value": 0.3611,
+"seller": 0.2059,
+"buyer": 0.1552,
+"reference": 0.2059,
+"ratio": 1.75,
+"excess": 0.1552,
+"sum": true,
+"sellerCodes": {
+"251010": 0.2059
+},
+"buyerCodes": {
+"251020": 0.1552
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to the Philippines: 361 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 206 kt (HS 251010) and the Philippines 155 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "PRT",
+"value": 0.0301,
+"seller": 0.0147,
+"buyer": 0.0154,
+"reference": 0.0154,
+"ratio": 1.96,
+"excess": 0.0147,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0147
+},
+"buyerCodes": {
+"251020": 0.0154
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Portugal: 30.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 14.7 kt (HS 251010) and Portugal 15.4 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "SLV",
+"value": 0.004,
+"seller": 0.002,
+"buyer": 0.002,
+"reference": 0.002,
+"ratio": 2.0,
+"excess": 0.002,
+"sum": true,
+"sellerCodes": {
+"251010": 0.002
+},
+"buyerCodes": {
+"251020": 0.002
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to El Salvador: 4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 2 kt (HS 251010) and El Salvador 2 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MAR",
+"d": "TUR",
+"value": 1.326,
+"seller": 0.8369,
+"buyer": 0.489,
+"reference": 0.8369,
+"ratio": 1.58,
+"excess": 0.489,
+"sum": true,
+"sellerCodes": {
+"251010": 0.8369
+},
+"buyerCodes": {
+"251020": 0.489
+},
+"level": "flag",
+"text": "Phosphate rock from Morocco to Turkey: 1.33 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Morocco declares 0.837 Mt (HS 251010) and Turkey 0.489 Mt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "PER",
+"d": "MYS",
+"value": 0.067,
+"seller": 0.0418,
+"buyer": 0.0251,
+"reference": 0.0418,
+"ratio": 1.6,
+"excess": 0.0252,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0418
+},
+"buyerCodes": {
+"251020": 0.0251
+},
+"level": "flag",
+"text": "Phosphate rock from Peru to Malaysia: 67 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Peru declares 41.8 kt (HS 251010) and Malaysia 25.1 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SEN",
+"d": "ESP",
+"value": 0.0441,
+"seller": 0.0221,
+"buyer": 0.0221,
+"reference": 0.0221,
+"ratio": 2.0,
+"excess": 0.0221,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0221
+},
+"buyerCodes": {
+"251020": 0.0221
+},
+"level": "flag",
+"text": "Phosphate rock from Senegal to Spain: 44.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Senegal declares 22.1 kt (HS 251010) and Spain 22.1 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SEN",
+"d": "PHL",
+"value": 0.0651,
+"seller": 0.035,
+"buyer": 0.03,
+"reference": 0.035,
+"ratio": 1.86,
+"excess": 0.03,
+"sum": true,
+"sellerCodes": {
+"251010": 0.035
+},
+"buyerCodes": {
+"251020": 0.03
+},
+"level": "flag",
+"text": "Phosphate rock from Senegal to the Philippines: 65.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Senegal declares 35 kt (HS 251010) and the Philippines 30 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZAF",
+"d": "LTU",
+"value": 0.1417,
+"seller": 0.0301,
+"buyer": 0.1116,
+"reference": 0.1116,
+"ratio": 1.27,
+"excess": 0.0301,
+"sum": true,
+"sellerCodes": {
+"251010": 0.0301
+},
+"buyerCodes": {
+"251020": 0.1116
+},
+"level": "flag",
+"text": "Phosphate rock from South Africa to Lithuania: 142 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: South Africa declares 30.1 kt (HS 251010) and Lithuania 112 kt (HS 251020); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "pulses",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BRA",
+"d": "DOM",
+"value": 0.0115,
+"seller": 0.0066,
+"buyer": 0.005,
+"reference": 0.0066,
+"ratio": 1.75,
+"excess": 0.0049,
+"sum": true,
+"sellerCodes": {
+"0713": 0.0066
+},
+"buyerCodes": {
+"0713": 0.005
+},
+"level": "flag",
+"text": "Dried pulses from Brazil to the Dominican Rep.: 11.5 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Brazil declares 6.58 kt (HS 0713) and the Dominican Rep. 5.01 kt (HS 0713); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "pulses",
+"year": 2024,
+"read": "2026-12-30",
+"o": "EST",
+"d": "FRA",
+"value": 0.0078,
+"seller": 0.0044,
+"buyer": 0.0034,
+"reference": 0.0044,
+"ratio": 1.77,
+"excess": 0.0034,
+"sum": true,
+"sellerCodes": {
+"0713": 0.0044
+},
+"buyerCodes": {
+"0713": 0.0034
+},
+"level": "flag",
+"text": "Dried pulses from Estonia to France: 7.77 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Estonia declares 4.4 kt (HS 0713) and France 3.37 kt (HS 0713); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "refined-products",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BGR",
+"d": "SGP",
+"value": 0.3118,
+"seller": 0.0,
+"buyer": 0.0903,
+"reference": 0.0903,
+"ratio": 3.45,
+"excess": 0.2215,
+"sum": false,
+"sellerCodes": {
+"2710": 0.0
+},
+"buyerCodes": {
+"2710": 0.0903
+},
+"level": "watch",
+"text": "Refined products from Bulgaria to Singapore: 312 kt in 2024 (an Atlas estimate from the declared value), 222 kt above the larger of the two declarations to UN Comtrade: Bulgaria declares 3 t (HS 2710) and Singapore 90.3 kt (HS 2710); both use the same code, and neither supports the estimate"
+},
+{
+"check": "K16",
+"group": "refined-products",
+"year": 2024,
+"read": "2026-12-30",
+"o": "DEU",
+"d": "CHN",
+"value": 0.1528,
+"seller": 0.0405,
+"buyer": 0.0309,
+"reference": 0.0405,
+"ratio": 3.77,
+"excess": 0.1123,
+"sum": false,
+"sellerCodes": {
+"2710": 0.0405
+},
+"buyerCodes": {
+"2710": 0.0309
+},
+"level": "watch",
+"text": "Refined products from Germany to China: 153 kt in 2024 (an Atlas estimate from the declared value), 112 kt above the larger of the two declarations to UN Comtrade: Germany declares 40.5 kt (HS 2710, a weight that UN Comtrade estimates) and China 30.9 kt (HS 2710); both use the same code, and neither supports the estimate"
+},
+{
+"check": "K16",
+"group": "refined-products",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "GUY",
+"value": 0.6838,
+"seller": 0.1117,
+"buyer": 0.2005,
+"reference": 0.2005,
+"ratio": 3.41,
+"excess": 0.4833,
+"sum": false,
+"sellerCodes": {
+"2710": 0.1117
+},
+"buyerCodes": {
+"2710": 0.2005
+},
+"level": "watch",
+"text": "Refined products from the United States to Guyana: 684 kt in 2024 (CEPII BACI), 483 kt above the larger of the two declarations to UN Comtrade: the United States declares 112 kt (HS 2710) and Guyana 200 kt (HS 2710); both use the same code, and the cause is not established"
+},
+{
+"check": "K16",
+"group": "rice",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MMR",
+"d": "TGO",
+"value": 0.0137,
+"seller": 0.0059,
+"buyer": 0.0078,
+"reference": 0.0078,
+"ratio": 1.76,
+"excess": 0.0059,
+"sum": true,
+"sellerCodes": {
+"1006": 0.0059
+},
+"buyerCodes": {
+"1006": 0.0078
+},
+"level": "flag",
+"text": "Rice from Myanmar to Togo: 13.7 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Myanmar declares 5.9 kt (HS 1006) and Togo 7.8 kt (HS 1006); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "rice",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "MRT",
+"value": 0.0021,
+"seller": 0.0011,
+"buyer": 0.0011,
+"reference": 0.0011,
+"ratio": 2.0,
+"excess": 0.0011,
+"sum": true,
+"sellerCodes": {
+"1006": 0.0011
+},
+"buyerCodes": {
+"1006": 0.0011
+},
+"level": "flag",
+"text": "Rice from the United States to Mauritania: 2.12 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 1.06 kt (HS 1006) and Mauritania 1.06 kt (HS 1006); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "GUY",
+"value": 0.0026,
+"seller": 0.0015,
+"buyer": 0.0011,
+"reference": 0.0015,
+"ratio": 1.74,
+"excess": 0.0011,
+"sum": true,
+"sellerCodes": {
+"7210": 0.0015
+},
+"buyerCodes": {
+"7210": 0.0011
+},
+"level": "flag",
+"text": "Steel from Australia to Guyana: 2.6 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Australia declares 1.49 kt (HS 7210) and Guyana 1.11 kt (HS 7210); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "TTO",
+"value": 0.0098,
+"seller": 0.0053,
+"buyer": 0.0044,
+"reference": 0.0053,
+"ratio": 1.83,
+"excess": 0.0044,
+"sum": true,
+"sellerCodes": {
+"7210": 0.0053
+},
+"buyerCodes": {
+"7210": 0.0037,
+"7225": 0.0008
+},
+"level": "flag",
+"text": "Steel from Australia to Trinidad and Tobago: 9.77 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Australia declares 5.33 kt (HS 7210) and Trinidad and Tobago 4.43 kt (HS 7210 and 7225); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BGR",
+"d": "CYP",
+"value": 0.0375,
+"seller": 0.0188,
+"buyer": 0.0186,
+"reference": 0.0188,
+"ratio": 2.0,
+"excess": 0.0187,
+"sum": true,
+"sellerCodes": {
+"7214": 0.0185,
+"7208": 0.0002
+},
+"buyerCodes": {
+"7214": 0.0185
+},
+"level": "flag",
+"text": "Steel from Bulgaria to Cyprus: 37.5 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Bulgaria declares 18.8 kt (HS 7214 and 7208) and Cyprus 18.6 kt (HS 7214); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BHR",
+"d": "TWN",
+"value": 0.0201,
+"seller": 0.011,
+"buyer": 0.0091,
+"reference": 0.011,
+"ratio": 1.82,
+"excess": 0.0091,
+"sum": true,
+"sellerCodes": {
+"7216": 0.011
+},
+"buyerCodes": {
+"7216": 0.0091
+},
+"level": "flag",
+"text": "Steel from Bahrain to Taiwan: 20.1 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Bahrain declares 11 kt (HS 7216) and Taiwan 9.06 kt (HS 7216, a weight that UN Comtrade estimates); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "BRA",
+"d": "MYS",
+"value": 0.0134,
+"seller": 0.0064,
+"buyer": 0.007,
+"reference": 0.007,
+"ratio": 1.92,
+"excess": 0.0064,
+"sum": true,
+"sellerCodes": {
+"7227": 0.0064
+},
+"buyerCodes": {
+"7227": 0.007
+},
+"level": "flag",
+"text": "Steel from Brazil to Malaysia: 13.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Brazil declares 6.45 kt (HS 7227) and Malaysia 6.97 kt (HS 7227); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "EGY",
+"d": "SVN",
+"value": 0.0037,
+"seller": 0.0011,
+"buyer": 0.0026,
+"reference": 0.0026,
+"ratio": 1.4,
+"excess": 0.0011,
+"sum": true,
+"sellerCodes": {
+"7211": 0.001,
+"7212": 0.0001
+},
+"buyerCodes": {
+"7211": 0.0026
+},
+"level": "flag",
+"text": "Steel from Egypt to Slovenia: 3.66 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Egypt declares 1.05 kt (HS 7211 and 7212, a weight that UN Comtrade estimates) and Slovenia 2.61 kt (HS 7211); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "HND",
+"value": 0.0394,
+"seller": 0.0197,
+"buyer": 0.0197,
+"reference": 0.0197,
+"ratio": 2.0,
+"excess": 0.0197,
+"sum": true,
+"sellerCodes": {
+"7207": 0.0197
+},
+"buyerCodes": {
+"7207": 0.0197
+},
+"level": "flag",
+"text": "Steel from Indonesia to Honduras: 39.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 19.7 kt (HS 7207) and Honduras 19.7 kt (HS 7207); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "MUS",
+"value": 0.0094,
+"seller": 0.0046,
+"buyer": 0.0047,
+"reference": 0.0047,
+"ratio": 1.99,
+"excess": 0.0046,
+"sum": true,
+"sellerCodes": {
+"7210": 0.0046
+},
+"buyerCodes": {
+"7210": 0.0047
+},
+"level": "flag",
+"text": "Steel from Indonesia to Mauritius: 9.37 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 4.65 kt (HS 7210) and Mauritius 4.72 kt (HS 7210); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "SLV",
+"value": 0.0974,
+"seller": 0.0309,
+"buyer": 0.0675,
+"reference": 0.0675,
+"ratio": 1.44,
+"excess": 0.03,
+"sum": true,
+"sellerCodes": {
+"7207": 0.0303,
+"7213": 0.0006
+},
+"buyerCodes": {
+"7206": 0.06,
+"7213": 0.0075
+},
+"level": "flag",
+"text": "Steel from Indonesia to El Salvador: 97.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 30.9 kt (HS 7207 and 7213) and El Salvador 67.5 kt (HS 7206 and 7213); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "IDN",
+"d": "WSM",
+"value": 0.0034,
+"seller": 0.0018,
+"buyer": 0.0016,
+"reference": 0.0018,
+"ratio": 1.88,
+"excess": 0.0016,
+"sum": true,
+"sellerCodes": {
+"7214": 0.0018
+},
+"buyerCodes": {
+"7228": 0.0014,
+"7222": 0.0001,
+"7215": 0.0
+},
+"level": "flag",
+"text": "Steel from Indonesia to Samoa: 3.42 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Indonesia declares 1.82 kt (HS 7214) and Samoa 1.6 kt (HS 7228, 7222 and 7215); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "MYS",
+"d": "HKG",
+"value": 2.0065,
+"seller": 1.326,
+"buyer": 0.6806,
+"reference": 1.326,
+"ratio": 1.51,
+"excess": 0.6805,
+"sum": true,
+"sellerCodes": {
+"7214": 1.3255
+},
+"buyerCodes": {
+"7214": 0.6806
+},
+"level": "flag",
+"text": "Steel from Malaysia to Hong Kong: 2.01 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Malaysia declares 1.33 Mt (HS 7214) and Hong Kong 0.681 Mt (HS 7214); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NZL",
+"d": "PYF",
+"value": 0.0053,
+"seller": 0.0027,
+"buyer": 0.0025,
+"reference": 0.0027,
+"ratio": 1.92,
+"excess": 0.0025,
+"sum": true,
+"sellerCodes": {
+"7210": 0.0027,
+"7212": 0.0001
+},
+"buyerCodes": {
+"7210": 0.0024,
+"7212": 0.0001
+},
+"level": "flag",
+"text": "Steel from New Zealand to Fr. Polynesia: 5.29 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: New Zealand declares 2.75 kt (HS 7210 and 7212) and Fr. Polynesia 2.54 kt (HS 7210 and 7212); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NZL",
+"d": "SGP",
+"value": 0.0297,
+"seller": 0.0124,
+"buyer": 0.0174,
+"reference": 0.0174,
+"ratio": 1.71,
+"excess": 0.0124,
+"sum": true,
+"sellerCodes": {
+"7212": 0.0075,
+"7210": 0.0049
+},
+"buyerCodes": {
+"7210": 0.0146,
+"7208": 0.0027
+},
+"level": "flag",
+"text": "Steel from New Zealand to Singapore: 29.7 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: New Zealand declares 12.4 kt (HS 7212 and 7210) and Singapore 17.4 kt (HS 7210 and 7208); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ROU",
+"d": "USA",
+"value": 0.5231,
+"seller": 0.3847,
+"buyer": 0.382,
+"reference": 0.3847,
+"ratio": 1.36,
+"excess": 0.1384,
+"sum": false,
+"sellerCodes": {
+"7207": 0.3099,
+"7224": 0.068
+},
+"buyerCodes": {
+"7224": 0.3752
+},
+"level": "flag",
+"text": "Steel from Romania to the United States: 523 kt in 2024 (CEPII BACI), 138 kt above the larger of the two declarations to UN Comtrade: Romania declares 385 kt (HS 7207 and 7224) and the United States 382 kt (HS 7224); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "HKG",
+"value": 0.1001,
+"seller": 0.0501,
+"buyer": 0.0501,
+"reference": 0.0501,
+"ratio": 2.0,
+"excess": 0.0501,
+"sum": true,
+"sellerCodes": {
+"7214": 0.0501
+},
+"buyerCodes": {
+"7214": 0.0501
+},
+"level": "flag",
+"text": "Steel from Saudi Arabia to Hong Kong: 100 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 50.1 kt (HS 7214) and Hong Kong 50.1 kt (HS 7214); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "PRT",
+"value": 0.096,
+"seller": 0.051,
+"buyer": 0.0451,
+"reference": 0.051,
+"ratio": 1.88,
+"excess": 0.0451,
+"sum": true,
+"sellerCodes": {
+"7208": 0.051
+},
+"buyerCodes": {
+"7208": 0.0451
+},
+"level": "flag",
+"text": "Steel from Saudi Arabia to Portugal: 96 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 51 kt (HS 7208) and Portugal 45.1 kt (HS 7208); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "TUR",
+"d": "ISL",
+"value": 0.004,
+"seller": 0.0015,
+"buyer": 0.0025,
+"reference": 0.0025,
+"ratio": 1.6,
+"excess": 0.0015,
+"sum": true,
+"sellerCodes": {
+"7214": 0.0015
+},
+"buyerCodes": {
+"7213": 0.0025
+},
+"level": "flag",
+"text": "Steel from Turkey to Iceland: 3.99 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Turkey declares 1.49 kt (HS 7214) and Iceland 2.5 kt (HS 7213); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZAF",
+"d": "LKA",
+"value": 0.1093,
+"seller": 0.0554,
+"buyer": 0.0539,
+"reference": 0.0554,
+"ratio": 1.97,
+"excess": 0.0539,
+"sum": true,
+"sellerCodes": {
+"7207": 0.0554
+},
+"buyerCodes": {
+"7207": 0.0539
+},
+"level": "flag",
+"text": "Steel from South Africa to Sri Lanka: 109 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: South Africa declares 55.4 kt (HS 7207) and Sri Lanka 53.9 kt (HS 7207); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "steel",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ZMB",
+"d": "TZA",
+"value": 0.0095,
+"seller": 0.0045,
+"buyer": 0.005,
+"reference": 0.005,
+"ratio": 1.9,
+"excess": 0.0045,
+"sum": true,
+"sellerCodes": {
+"7207": 0.0035,
+"7206": 0.001
+},
+"buyerCodes": {
+"7207": 0.005
+},
+"level": "flag",
+"text": "Steel from Zambia to Tanzania: 9.52 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Zambia declares 4.54 kt (HS 7207 and 7206) and Tanzania 5 kt (HS 7207); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sugar",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUT",
+"d": "ISR",
+"value": 0.0277,
+"seller": 0.0211,
+"buyer": 0.0066,
+"reference": 0.0211,
+"ratio": 1.31,
+"excess": 0.0066,
+"sum": true,
+"sellerCodes": {
+"1701": 0.0211
+},
+"buyerCodes": {
+"1701": 0.0066
+},
+"level": "flag",
+"text": "Sugar from Austria to Israel: 27.7 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Austria declares 21.1 kt (HS 1701) and Israel 6.59 kt (HS 1701, a weight that UN Comtrade estimates); the sum comes from two six-digit codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NOR",
+"d": "ESP",
+"value": 0.0093,
+"seller": 0.005,
+"buyer": 0.0043,
+"reference": 0.005,
+"ratio": 1.85,
+"excess": 0.0043,
+"sum": true,
+"sellerCodes": {
+"2802": 0.005
+},
+"buyerCodes": {
+"2503": 0.0043
+},
+"level": "flag",
+"text": "Sulphur from Norway to Spain: 9.32 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Norway declares 5.03 kt (HS 2802) and Spain 4.29 kt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "NOR",
+"d": "FRA",
+"value": 0.0037,
+"seller": 0.0023,
+"buyer": 0.0014,
+"reference": 0.0023,
+"ratio": 1.63,
+"excess": 0.0014,
+"sum": true,
+"sellerCodes": {
+"2802": 0.0023
+},
+"buyerCodes": {
+"2503": 0.0014
+},
+"level": "flag",
+"text": "Sulphur from Norway to France: 3.68 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Norway declares 2.26 kt (HS 2802) and France 1.42 kt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "BRA",
+"value": 0.8628,
+"seller": 0.4179,
+"buyer": 0.4619,
+"reference": 0.4619,
+"ratio": 1.87,
+"excess": 0.401,
+"sum": true,
+"sellerCodes": {
+"2802": 0.4057,
+"2503": 0.0122
+},
+"buyerCodes": {
+"2503": 0.4619
+},
+"level": "flag",
+"text": "Sulphur from Saudi Arabia to Brazil: 863 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 418 kt (HS 2802 and 2503) and Brazil 462 kt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "CHN",
+"value": 1.9522,
+"seller": 1.0536,
+"buyer": 1.1296,
+"reference": 1.1296,
+"ratio": 1.73,
+"excess": 0.8225,
+"sum": false,
+"sellerCodes": {
+"2802": 0.987,
+"2503": 0.0665
+},
+"buyerCodes": {
+"2503": 1.1296
+},
+"level": "flag",
+"text": "Sulphur from Saudi Arabia to China: 1.95 Mt in 2024 (CEPII BACI), 0.823 Mt above the larger of the two declarations to UN Comtrade: Saudi Arabia declares 1.05 Mt (HS 2802 and 2503) and China 1.13 Mt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "IDN",
+"value": 2.0781,
+"seller": 1.1443,
+"buyer": 1.0084,
+"reference": 1.1443,
+"ratio": 1.82,
+"excess": 0.9337,
+"sum": false,
+"sellerCodes": {
+"2802": 1.1075,
+"2503": 0.0368
+},
+"buyerCodes": {
+"2503": 1.0084
+},
+"level": "flag",
+"text": "Sulphur from Saudi Arabia to Indonesia: 2.08 Mt in 2024 (CEPII BACI), 0.934 Mt above the larger of the two declarations to UN Comtrade: Saudi Arabia declares 1.14 Mt (HS 2802 and 2503) and Indonesia 1.01 Mt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "MAR",
+"value": 2.6227,
+"seller": 0.8267,
+"buyer": 1.8303,
+"reference": 1.8303,
+"ratio": 1.43,
+"excess": 0.7924,
+"sum": true,
+"sellerCodes": {
+"2802": 0.8264
+},
+"buyerCodes": {
+"2503": 1.8303
+},
+"level": "flag",
+"text": "Sulphur from Saudi Arabia to Morocco: 2.62 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 0.827 Mt (HS 2802) and Morocco 1.83 Mt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"o": "SAU",
+"d": "USA",
+"value": 0.1537,
+"seller": 0.1,
+"buyer": 0.0537,
+"reference": 0.1,
+"ratio": 1.54,
+"excess": 0.0537,
+"sum": true,
+"sellerCodes": {
+"2802": 0.1
+},
+"buyerCodes": {
+"2503": 0.0537
+},
+"level": "flag",
+"text": "Sulphur from Saudi Arabia to the United States: 154 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Saudi Arabia declares 100 kt (HS 2802) and the United States 53.7 kt (HS 2503); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "HKG",
+"value": 0.0033,
+"seller": 0.0016,
+"buyer": 0.0018,
+"reference": 0.0018,
+"ratio": 1.89,
+"excess": 0.0016,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0015,
+"100191": 0.0
+},
+"buyerCodes": {
+"100119": 0.0018
+},
+"level": "flag",
+"text": "Wheat from Australia to Hong Kong: 3.31 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Australia declares 1.55 kt (HS 100199 and 100191) and Hong Kong 1.75 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "AUS",
+"d": "ZMB",
+"value": 0.1224,
+"seller": 0.0692,
+"buyer": 0.0532,
+"reference": 0.0692,
+"ratio": 1.77,
+"excess": 0.0532,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0692
+},
+"buyerCodes": {
+"100119": 0.0532
+},
+"level": "flag",
+"text": "Wheat from Australia to Zambia: 122 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Australia declares 69.2 kt (HS 100199) and Zambia 53.2 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CAN",
+"d": "DOM",
+"value": 0.5078,
+"seller": 0.2762,
+"buyer": 0.2315,
+"reference": 0.2762,
+"ratio": 1.84,
+"excess": 0.2315,
+"sum": true,
+"sellerCodes": {
+"100199": 0.2762
+},
+"buyerCodes": {
+"100119": 0.2315
+},
+"level": "flag",
+"text": "Wheat from Canada to the Dominican Rep.: 508 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Canada declares 276 kt (HS 100199) and the Dominican Rep. 232 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CAN",
+"d": "NIC",
+"value": 0.0992,
+"seller": 0.066,
+"buyer": 0.0332,
+"reference": 0.066,
+"ratio": 1.5,
+"excess": 0.0332,
+"sum": true,
+"sellerCodes": {
+"100199": 0.066
+},
+"buyerCodes": {
+"100119": 0.0332
+},
+"level": "flag",
+"text": "Wheat from Canada to Nicaragua: 99.2 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Canada declares 66 kt (HS 100199) and Nicaragua 33.2 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "CAN",
+"d": "ZWE",
+"value": 0.0128,
+"seller": 0.0098,
+"buyer": 0.003,
+"reference": 0.0098,
+"ratio": 1.31,
+"excess": 0.003,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0098
+},
+"buyerCodes": {
+"100119": 0.003
+},
+"level": "flag",
+"text": "Wheat from Canada to Zimbabwe: 12.8 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Canada declares 9.78 kt (HS 100199) and Zimbabwe 3 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "DEU",
+"d": "MWI",
+"value": 0.0108,
+"seller": 0.0055,
+"buyer": 0.0053,
+"reference": 0.0055,
+"ratio": 1.96,
+"excess": 0.0053,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0055
+},
+"buyerCodes": {
+"100119": 0.0053
+},
+"level": "flag",
+"text": "Wheat from Germany to Malawi: 10.8 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Germany declares 5.5 kt (HS 100199) and Malawi 5.26 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "DEU",
+"d": "SUR",
+"value": 0.0462,
+"seller": 0.0242,
+"buyer": 0.022,
+"reference": 0.0242,
+"ratio": 1.91,
+"excess": 0.022,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0242
+},
+"buyerCodes": {
+"100110": 0.022
+},
+"level": "flag",
+"text": "Wheat from Germany to Suriname: 46.2 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Germany declares 24.2 kt (HS 100199) and Suriname 22 kt (HS 100110); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "DEU",
+"d": "ZWE",
+"value": 0.0345,
+"seller": 0.0225,
+"buyer": 0.012,
+"reference": 0.0225,
+"ratio": 1.53,
+"excess": 0.012,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0225
+},
+"buyerCodes": {
+"100119": 0.012
+},
+"level": "flag",
+"text": "Wheat from Germany to Zimbabwe: 34.5 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Germany declares 22.5 kt (HS 100199) and Zimbabwe 12 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "FRA",
+"d": "GMB",
+"value": 0.0494,
+"seller": 0.0231,
+"buyer": 0.0263,
+"reference": 0.0263,
+"ratio": 1.88,
+"excess": 0.0231,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0231
+},
+"buyerCodes": {
+"100111": 0.0263
+},
+"level": "flag",
+"text": "Wheat from France to Gambia: 49.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: France declares 23.1 kt (HS 100199) and Gambia 26.3 kt (HS 100111); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LTU",
+"d": "CPV",
+"value": 0.0144,
+"seller": 0.0047,
+"buyer": 0.0097,
+"reference": 0.0097,
+"ratio": 1.49,
+"excess": 0.0047,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0047
+},
+"buyerCodes": {
+"100119": 0.0097
+},
+"level": "flag",
+"text": "Wheat from Lithuania to Cabo Verde: 14.4 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Lithuania declares 4.7 kt (HS 100199) and Cabo Verde 9.69 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LTU",
+"d": "GMB",
+"value": 0.0428,
+"seller": 0.0296,
+"buyer": 0.0132,
+"reference": 0.0296,
+"ratio": 1.45,
+"excess": 0.0132,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0296
+},
+"buyerCodes": {
+"100111": 0.0132
+},
+"level": "flag",
+"text": "Wheat from Lithuania to Gambia: 42.8 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Lithuania declares 29.6 kt (HS 100199) and Gambia 13.2 kt (HS 100111); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LTU",
+"d": "ZMB",
+"value": 0.0326,
+"seller": 0.0068,
+"buyer": 0.0258,
+"reference": 0.0258,
+"ratio": 1.26,
+"excess": 0.0068,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0068
+},
+"buyerCodes": {
+"100119": 0.0258
+},
+"level": "flag",
+"text": "Wheat from Lithuania to Zambia: 32.6 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Lithuania declares 6.81 kt (HS 100199) and Zambia 25.8 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LTU",
+"d": "ZWE",
+"value": 0.0303,
+"seller": 0.0192,
+"buyer": 0.0111,
+"reference": 0.0192,
+"ratio": 1.58,
+"excess": 0.0111,
+"sum": true,
+"sellerCodes": {
+"100199": 0.0192
+},
+"buyerCodes": {
+"100119": 0.0111
+},
+"level": "flag",
+"text": "Wheat from Lithuania to Zimbabwe: 30.3 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Lithuania declares 19.2 kt (HS 100199) and Zimbabwe 11.1 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "LVA",
+"d": "CPV",
+"value": 0.01,
+"seller": 0.005,
+"buyer": 0.005,
+"reference": 0.005,
+"ratio": 2.0,
+"excess": 0.005,
+"sum": true,
+"sellerCodes": {
+"100199": 0.005
+},
+"buyerCodes": {
+"100119": 0.005
+},
+"level": "flag",
+"text": "Wheat from Latvia to Cabo Verde: 10 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Latvia declares 5 kt (HS 100199) and Cabo Verde 5 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "ROU",
+"d": "SAU",
+"value": 2.4026,
+"seller": 1.2869,
+"buyer": 1.1157,
+"reference": 1.2869,
+"ratio": 1.87,
+"excess": 1.1157,
+"sum": true,
+"sellerCodes": {
+"100199": 1.2869
+},
+"buyerCodes": {
+"100119": 1.1157
+},
+"level": "flag",
+"text": "Wheat from Romania to Saudi Arabia: 2.4 Mt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Romania declares 1.29 Mt (HS 100199) and Saudi Arabia 1.12 Mt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "UKR",
+"d": "LBN",
+"value": 0.7448,
+"seller": 0.5003,
+"buyer": 0.2445,
+"reference": 0.5003,
+"ratio": 1.49,
+"excess": 0.2445,
+"sum": true,
+"sellerCodes": {
+"100199": 0.5003
+},
+"buyerCodes": {
+"100119": 0.2445
+},
+"level": "flag",
+"text": "Wheat from Ukraine to Lebanon: 745 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: Ukraine declares 500 kt (HS 100199) and Lebanon 244 kt (HS 100119, a weight that UN Comtrade estimates); the two sides use different codes, so one cargo probably stands under both"
+},
+{
+"check": "K16",
+"group": "wheat",
+"year": 2024,
+"read": "2026-12-30",
+"o": "USA",
+"d": "BLZ",
+"value": 0.0332,
+"seller": 0.013,
+"buyer": 0.0202,
+"reference": 0.0202,
+"ratio": 1.64,
+"excess": 0.013,
+"sum": true,
+"sellerCodes": {
+"100199": 0.013
+},
+"buyerCodes": {
+"100119": 0.0202
+},
+"level": "flag",
+"text": "Wheat from the United States to Belize: 33.2 kt in 2024 (CEPII BACI), the sum of the two declarations to UN Comtrade: the United States declares 13 kt (HS 100199) and Belize 20.2 kt (HS 100119); the two sides use different codes, so one cargo probably stands under both"
 }
 ]
 }

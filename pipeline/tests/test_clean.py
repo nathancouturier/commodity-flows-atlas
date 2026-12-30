@@ -443,9 +443,9 @@ class CheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as empty:
             ran = set()
             out = checks.run(frame(), 2024, raw=empty, ran=ran)
-        # K13 (unit values far below the others of a product) reads the frame only, like K6 to K8: it needs no raw file; K15 reads the frame and a tracked cache
-        self.assertTrue({r["check"] for r in out} <= {"K6", "K7", "K8", "K11", "K13", "K15"})
-        self.assertTrue({"K6", "K7", "K8", "K15"} <= ran)
+        # K13 (unit values far below the others of a product) reads the frame only, like K6 to K8: it needs no raw file; K15 and K16 read the frame and a tracked cache
+        self.assertTrue({r["check"] for r in out} <= {"K6", "K7", "K8", "K11", "K13", "K15", "K16"})
+        self.assertTrue({"K6", "K7", "K8", "K15", "K16"} <= ran)
         self.assertFalse({"K1", "K2", "K3", "K4", "K10"} & ran)
         # previous records of the checks that did not run are kept by merge()
         prev = [{"check": "K1", "text": "old"}, {"check": "K8", "text": "old"}]

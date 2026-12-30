@@ -1,5 +1,5 @@
 """
-The reading of UN Comtrade behind check K15 (comtrade_mirror.py, METHODOLOGY.md §1): what importers and exporters each declare for one year, for the cargoes of the lanes.
+The reading of UN Comtrade behind checks K15 and K16 (comtrade_mirror.py, METHODOLOGY.md §1): what importers and exporters each declare for one year, for the cargoes of the lanes.
 
     .venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run [--year 2024]                      # the plan: the requests, the answers already on disk (asks for nothing)
     .venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --by-hand [--year 2024] [--max-requests N]   # a reading, by hand, on a machine whose network adds the key
@@ -11,6 +11,7 @@ whenever GITHUB_ACTIONS is set, a refusal (HTTP 401, 403 or 429) ends the sittin
 pipeline/common/fetch.py. An answer already on disk under its name is not asked again, so that a sitting cut short is taken up by the next one.
     availability_<year>.json     the annual datasets of the year: which countries have declared, which with a breakdown by procedure, and since when
     mirror_<year>_<nn>.json      the imports and the exports that every country declares, by partner, for the codes of BATCHES (partner2Code 0, motCode 0, customsCode C00)
+    codes_<year>.json            the same under the six-digit codes of SIX_DIGITS: the cargoes that the mirrors read by heading and that two countries often declare under two codes
     procedures_<year>_<M|X>.json the same codes by customs procedure, all partners together, for the countries with a breakdown
     detail_<year>_<ISO3>_<M|X>.json the reviewed cargoes of a country (comtrade_mirror.REVIEWED) by partner and by procedure, its imports (M) or its exports (X)
     headings_<year>_<ISO3>.json  what every country declares with that country under the headings of the reviewed six-digit codes (HEADINGS): some declare a heading alone
@@ -32,6 +33,7 @@ from common import fetch  # noqa: E402
 import comtrade_mirror as CM  # noqa: E402  (the codes, the pattern and the cache)
 import fetch_comtrade as FC  # noqa: E402  (the limits of a sitting, the refusals and the stops are the ones of the monthly reading)
 import monthly_codes as MC  # noqa: E402
+from hs_map import HS  # noqa: E402  (the codes of 1992 of each cargo group)
 
 ROOT = CM.ROOT
 RAW_DIR = os.path.join(ROOT, "raw", "comtrade-mirror")
@@ -65,7 +67,16 @@ GROUP_OF = {c: g for g, cs in CM.CODES.items() for c in cs}
 # the headings of the six-digit codes of the reviewed cargoes, with every six-digit code under them: what a partner declares under a heading and none of its codes
 HEADINGS = {"2814": ["281410", "281420"], "3105": ["310510", "310520", "310530", "310540", "310551", "310559", "310560", "310590"]}
 
+# the six-digit codes of the cargoes that BATCHES reads by heading and that make nearly all of what check K16 finds: with them a finding names the code that each side declares
+# (270120, coal briquettes, is under the heading and not in the atlas's group). The other cargoes of the check keep the headings or the codes of BATCHES
+SIX_DIGITS = {"coal": ["270111", "270112", "270119", "270120", "270210", "270220"], "wheat": ["100111", "100119", "100191", "100199", "100110", "100190"],
+              "phosphate-rock": ["251010", "251020"], "ferrous-scrap": ["720410", "720421", "720429", "720430", "720441", "720449", "720450"],
+              "dri": ["720310", "720390"], "palm-oil": ["151110", "151190"]}
+GROUP_OF_SIX = {c: g for g, cs in SIX_DIGITS.items() for c in cs}
+MINOR_CODE = 0.01             # a code that holds less than this share of what one side of a pair declares is not kept
+
 COLUMNS = ["side", "country", "group", "declared", "own", "partners", "pairs", "procedures"]
+PAIR_COLUMNS = ["group", "o", "d", "customs", "seller", "seller_codes", "seller_estimated", "buyer", "buyer_codes", "buyer_estimated"]
 DETAIL_COLUMNS = ["partner", "declared", "procedures", "usd", "theirs", "theirs_estimated", "theirs_usd", "theirs_heading"]
 
 
@@ -120,8 +131,9 @@ def weight(entry):
     return entry[0] if entry and entry[0] > 0 and entry[2] <= NO_WEIGHT * (entry[1] + entry[2]) else None
 
 
-def declarations(rows, iso, table):
-    """Add the rows of a mirror answer to {(flow, reporter, group): {partner or WORLD: entry}}. A country is not its own partner (goods that come back)."""
+def declarations(rows, iso, table, codes=None, group_of=GROUP_OF):
+    """Add the rows of a mirror answer to {(flow, reporter, group): {partner or WORLD: entry}} and, given ``codes``, to the same table by code: {(flow, reporter, group):
+    {partner or WORLD: {code: entry}}}. A country is not its own partner (goods that come back)."""
     seen = set()
     for r in rows:
         if r["customsCode"] != "C00":
@@ -132,7 +144,11 @@ def declarations(rows, iso, table):
         seen.add(key)
         rep, par = iso.get(r["reporterCode"]), WORLD if r["partnerCode"] == 0 else iso.get(r["partnerCode"])
         if rep and par and rep != par:
-            add(table.setdefault((r["flowCode"], rep, GROUP_OF[str(r["cmdCode"])]), {}).setdefault(par, [0.0, 0.0, 0.0, False]), r)
+            code = str(r["cmdCode"])
+            of = (r["flowCode"], rep, group_of[code])
+            add(table.setdefault(of, {}).setdefault(par, [0.0, 0.0, 0.0, False]), r)
+            if codes is not None:
+                add(codes.setdefault(of, {}).setdefault(par, {}).setdefault(code, [0.0, 0.0, 0.0, False]), r)
 
 
 def by_procedure(rows, iso, table):
@@ -245,6 +261,45 @@ def others(side, c, g, year, table, by_partner, frame):
     return {p: {"declared": kt(whole[p]) if whole[p] else None, "pairs": sorted(rows, key=lambda x: (-x[1], x[0]))} for p, rows in sorted(out.items())}
 
 
+def side_of(entry, codes):
+    """What one side of a pair declares, for the cache: [kt, {code: kt} the largest first, whether UN Comtrade estimated the weight]. ``codes``: {code: entry}. A heading is
+    marked as estimated as soon as one of its codes has no weight: where the codes hold nearly all of its tonnes, it is their own marks that count."""
+    kg = {c: e[0] for c, e in codes.items() if e[0] > 0}
+    whole = sum(kg.values())
+    est = sum(e[0] for e in codes.values() if e[3]) > NO_WEIGHT * whole if whole >= (1 - NO_WEIGHT) * entry[0] else entry[3]
+    return [round(entry[0] / 1e6, 3), {c: round(v / 1e6, 3) for c, v in sorted(kg.items(), key=lambda x: (-x[1], x[0])) if v >= MINOR_CODE * whole}, bool(est)]
+
+
+def several_codes(g):
+    """Whether a cargo group of the atlas holds several codes of the edition of 1992, the one of CEPII BACI: only there can one cargo stand under two of them."""
+    return len(HS[g]) > 1 or any(c.endswith("*") for c in HS[g])
+
+
+def pairs(year, table, codes, six, frame):
+    """(rows, control). The rows: the pairs that both sides declare and that the customs file holds well above both declarations, or as their sum (comtrade_mirror.too_high), by
+    cargo, origin and destination: PAIR_COLUMNS, in kt to the tonne, for the smallest pairs are of a thousand tonnes, and compared so, for the check has no other figure.
+    ``codes`` and ``six`` are the declarations by code, as BATCHES and as SIX_DIGITS read them. The control: of all the pairs that both sides declare in tonnes, how many the
+    customs file holds as the sum of the two, for the cargoes with one code of 1992 and for those with several: [pairs, sums] each."""
+    f = frame[frame["group"].isin(CM.CODES) & (frame["year"] == year)]
+    out, control = [], {"oneCode": [0, 0], "severalCodes": [0, 0]}
+    for (g, o, d), t in sorted((f.groupby(["group", "o", "d"])["t"].sum() / 1e3).items()):
+        x, y, t = (table.get(("X", o, g)) or {}).get(d), (table.get(("M", d, g)) or {}).get(o), round(t, 3)
+        if not weight(x) or not weight(y):
+            continue
+        declared = round(x[0] / 1e6, 3), round(y[0] / 1e6, 3)
+        of = control["severalCodes" if several_codes(g) else "oneCode"]
+        of[0] += 1
+        of[1] += CM.is_sum(t, *declared)
+        if not CM.too_high(t, *declared):
+            continue
+        row = [g, o, d, t]
+        for entry, flow, me, other in ((x, "X", o, d), (y, "M", d, o)):
+            finer = (six.get((flow, me, g)) or {}).get(other)
+            row += side_of(entry, finer or codes[(flow, me, g)][other])
+        out.append(row)
+    return out, control
+
+
 def goods(rows, year):
     """The declared value of all goods by procedure, million USD: {"imports": {"C00": ..., the largest first}, "exports": {...}}."""
     out = {}
@@ -257,10 +312,11 @@ def goods(rows, year):
 def reduce_year(year, answers, frame, read_date):
     """The block of one year of the cache, from its answers ({name: JSON object}, taken one at a time) and the customs file."""
     iso = names()
-    table, procedures, by_partner = {}, {}, {}
+    table, by_code, six, procedures, by_partner = {}, {}, {}, {}, {}
     avail = answers(f"availability_{year}")["data"]
     for i, codes in enumerate(BATCHES, 1):
-        declarations(rows_of(answers(f"mirror_{year}_{i:02d}"), year, ("M", "X"), set(codes)), iso, table)
+        declarations(rows_of(answers(f"mirror_{year}_{i:02d}"), year, ("M", "X"), set(codes)), iso, table, by_code)
+    declarations(rows_of(answers(f"codes_{year}"), year, ("M", "X"), set(GROUP_OF_SIX)), iso, {}, six, GROUP_OF_SIX)
     split = reporters_with_procedures(avail)
     for flow in ("M", "X"):
         by_procedure(rows_of(answers(f"procedures_{year}_{flow}"), year, (flow,), set(GROUP_OF), set(split)), iso, procedures)
@@ -277,10 +333,14 @@ def reduce_year(year, answers, frame, read_date):
     keys |= {("imports" if flow == "M" else "exports", c, g) for (flow, c, g), of in procedures.items() if CM.same_tonnes(parts_of(of.get(WORLD)))}
     order = {"imports": 0, "exports": 1}
     dates = {r["reporterCode"]: str(r.get("firstReleased") or "")[:10] for r in avail}
+    high, control = pairs(year, table, by_code, six, frame)
     return {"read": read_date, "reporters": sum(1 for r in avail if r["reporterCode"] in MC.partner_numeric()), "withProcedures": len(split),
             "firstReleased": {c: dates.get(code[c]) for c in CM.REVIEWED},
             "rising": {s: sum(1 for k in up if k[0] == s) for s in FLOWS},
             "columns": COLUMNS, "cases": [case(*k, table, procedures) for k in sorted(keys, key=lambda k: (order[k[0]], k[2], k[1]))],
+            # the tonnes (kt) of the customs file that the pairs were taken from: the check tells by it that the file has changed since
+            "customs": round(float(frame[frame["group"].isin(CM.CODES) & (frame["year"] == year)]["t"].sum()) / 1e3, 1),
+            "control": control, "pairColumns": PAIR_COLUMNS, "pairs": high,
             "detailColumns": DETAIL_COLUMNS,
             "values": {c: {side: {g: values(side, c, g, procedures) for g in groups} for side, groups in sides.items()} for c, sides in CM.REVIEWED.items()},
             "goods": {c: goods(rows_of(answers(f"total_{year}_{c}"), year, ("M", "X"), {"TOTAL"}, {code[c]}), year) for c in CM.REVIEWED},
@@ -303,6 +363,7 @@ def plan(year, avail=None):
     out = [(f"availability_{year}", AVAILABILITY_URL, [("period", year)])]
     for i, codes in enumerate(BATCHES, 1):
         out.append((f"mirror_{year}_{i:02d}", DATA_URL, [("period", year), ("cmdCode", ",".join(codes)), ("flowCode", "M,X")] + whole))
+    out.append((f"codes_{year}", DATA_URL, [("period", year), ("cmdCode", ",".join(GROUP_OF_SIX)), ("flowCode", "M,X")] + whole))
     who = ",".join(map(str, reporters_with_procedures(avail))) if avail else "<the countries with a breakdown>"
     every = ",".join(c for codes in BATCHES for c in codes)
     for flow in ("M", "X"):
@@ -475,7 +536,7 @@ def main(argv=None):
     block = reduce_year(args.year, lambda name: read_answer(directory, name), customs_file(), date)
     write(args.year, block, args.cache)
     print(f"wrote {os.path.relpath(args.cache, ROOT)}: {args.year}, {len(block['cases'])} cargoes ({block['rising']['imports']} imports and {block['rising']['exports']} exports rise), "
-          f"{block['reporters']} datasets, {block['withProcedures']} with a breakdown by procedure")
+          f"{len(block['pairs'])} pairs above both declarations or their sum, {block['reporters']} datasets, {block['withProcedures']} with a breakdown by procedure")
     return 0
 
 

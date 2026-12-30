@@ -3766,7 +3766,21 @@ CHECK_TITLES = {
     "K12": "main route against the great-circle distance of its ports (QA only)",
     "K13": "pairs declared far below the usual unit value of their product", "K14": "exporters with no production in the EIA table",
     "K15": "a cargo that a country probably declares twice (it rises by half or more in a year and is about twice what the partners declare, or two customs procedures hold the same tonnes)",
+    "K16": "a pair that the customs file holds well above both of its declarations, or as their sum (the seller and the buyer declare one cargo under two customs codes)",
 }
+
+
+def two_codes_table(rs):
+    """What the pairs of check K16 hold too much, by cargo: the figure of the atlas less the larger of the two declarations (UN Comtrade)."""
+    by = defaultdict(list)
+    for r in rs:
+        by[(-r["year"], r["group"])].append(r)
+    out = ["Too much: the figure of the atlas less the larger of the two declarations. A flag has two customs codes for its cause; a watch does not.", "",
+           "| year | cargo | flags | watch | the atlas (Mt) | the larger declaration (Mt) | too much (Mt) |", "|---|---|---|---|---|---|---|"]
+    for (y, g), xs in sorted(by.items(), key=lambda kv: (kv[0][0], -sum(r["excess"] for r in kv[1]), kv[0][1])):
+        n = sum(r["level"] == "flag" for r in xs)
+        out.append(f"| {-y} | {_label(g)} | {n} | {len(xs) - n} | " + " | ".join(f"{sum(r[k] for r in xs):,.2f}" for k in ("value", "reference", "excess")) + " |")
+    return out + [""]
 
 
 def qa_checks():
@@ -3790,6 +3804,8 @@ def qa_checks():
             continue
         rs = sorted(by[cid], key=lambda r: (-(r.get("year") or 0), r.get("group") or "", -(r.get("value") or 0)))
         out += [f"### {cid}: {CHECK_TITLES.get(cid, '')} ({len(rs)})", ""]
+        if cid == "K16":
+            out += two_codes_table(rs)
         out += [f"- {r.get('level')}: {r['text']}" for r in rs] + [""]
     k9 = by.get("K9", [])
     out += ["## Passages against IMF PortWatch (K9)", "",

@@ -40,6 +40,8 @@ Checks
   K15 a cargo that a country probably declares twice: its tonnage jumps in a year and is about twice what its partners declare, or two
       customs procedures of its declaration hold the same tonnes; against the two declarations at UN Comtrade (a reading by hand in a
       tracked cache: comtrade_mirror.py, fetch_comtrade_mirror.py)
+  K16 a pair that the customs file holds well above both of its declarations, or as their sum: the seller and the buyer declare one
+      cargo under two customs codes (the same reading)
 """
 import json
 import os
@@ -53,7 +55,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
 from common import constants as CN  # noqa: E402  (physical and conventional constants, with the page that gives each)
-import comtrade_mirror as CM  # noqa: E402  (what importers and exporters each declare, for K15)
+import comtrade_mirror as CM  # noqa: E402  (what importers and exporters each declare, for K15 and K16)
 RAW = os.path.join(ROOT, "raw")
 DATA = os.path.join(ROOT, "data")
 TRADE_CHECKS = os.path.join(ROOT, "pipeline", "cache", "trade_checks.json")
@@ -589,6 +591,59 @@ def k15(df, year, mirror=None):
     return out
 
 
+def _mass(kt, small):
+    """The tonnage of a sentence of K16, in kt when its pair is under a million tonnes (``small``): one unit for the whole sentence."""
+    return _mt(kt / 1e3) if not small else f"{kt:,.0f} kt" if kt >= 100 else f"{kt:.3g} kt" if kt >= 0.1 else f"{kt * 1e3:,.0f} t"
+
+
+def _codes(codes):
+    """"HS 251020 and 251010": the codes that one side of a pair declares, the largest first."""
+    names = list(codes)
+    return "HS " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0])
+
+
+def k16(df, year, mirror=None):
+    """K16. One cargo that stands under two customs codes. CEPII BACI reconciles the two declarations of a flow code by code (six digits, the edition of 1992): where the
+    seller and the buyer use two codes that are one group of the atlas, it finds one declaration under each, keeps both, and the group holds their sum. The tracked reading
+    of UN Comtrade (comtrade_mirror.py) keeps the pairs that the customs file held well above both declarations, or as their sum, when it was made; a pair is found while the
+    customs file still does (CM.too_high). Level "flag" when that cause is seen: the figure is the sum, or the two sides share at most CM.SHARED of their tonnes under the
+    same codes; "watch" when both use the same code, for the cause is then another one (in 2024 three pairs of refined products, two of them with a tonnage that the atlas
+    estimated from the value: rule 4 of clean.py). A sum under one heading is two six-digit codes of it: no pair of the cargoes that hold a single code of 1992 is one (2024).
+    `year` is the year of the reading, which can be before the latest one. Nothing is changed. A year with no reading, or a customs file that is no longer the one of the
+    reading, is printed: only a new reduction (fetch_comtrade_mirror.py --from-file) or reading finds its new pairs."""
+    out = []
+    mirror = CM.load() if mirror is None else mirror
+    if "pairs" not in (mirror["years"].get(str(year)) or {}):
+        print(f"checks: K16 has no reading of UN Comtrade for {year}: pipeline/trade/fetch_comtrade_mirror.py --by-hand --year {year}")
+    for ys, block in mirror["years"].items():
+        y, found = int(ys), CM.pairs_of(block)
+        f = df[df["group"].isin(CM.CODES) & (df["year"] == y)]
+        if found and abs(f["t"].sum() / 1e3 - block["customs"]) > CM.PAIR_KT:
+            print(f"checks: K16: the customs file of {y} is not the one that was compared with UN Comtrade: a pair that it now holds twice is not found until the cache is "
+                  f"made again (pipeline/trade/fetch_comtrade_mirror.py --from-file, or a new reading)")
+        held = f.groupby(["group", "o", "d"])["t"].sum() / 1e3
+        estimated = set(f[f["imputed"].astype(bool)][["group", "o", "d"]].itertuples(index=False, name=None)) if "imputed" in f else set()
+        for (g, o, d), r in found.items():
+            now, a, b = round(float(held.get((g, o, d), 0.0)), 3), r["seller"], r["buyer"]  # to the tonne, as the reading compared them
+            if not CM.too_high(now, a, b):
+                continue
+            whole, common = CM.is_sum(now, a, b), CM.shared(r["seller_codes"], r["buyer_codes"])
+            apart = common is not None and common <= CM.SHARED
+            small, own = now < 1000, (g, o, d) in estimated  # own: the atlas estimated the tonnage, it is not the figure of CEPII BACI
+            seller, buyer = (f"{_mass(r[k], small)} ({_codes(r[k + '_codes'])}{', a weight that UN Comtrade estimates' if r[k + '_estimated'] else ''})" for k in ("seller", "buyer"))
+            text = (f"{cap_label(g)} from {_name(o)} to {_name(d)}: {_mass(now, small)} in {y} ({'an Atlas estimate from the declared value' if own else 'CEPII BACI'}), "
+                    + ("the sum of the two declarations" if whole else f"{_mass(now - max(a, b), small)} above the larger of the two declarations")
+                    + f" to UN Comtrade: {_name(o)} declares {seller} and {_name(d)} {buyer}; "
+                    + ("the two sides use different codes, so one cargo probably stands under both" if apart else
+                       "the sum comes from two six-digit codes, so one cargo probably stands under both" if whole else
+                       "both use the same code" + (", and neither supports the estimate" if own else ", and the cause is not established")))
+            out.append({"check": "K16", "group": g, "year": y, "read": block["read"], "o": o, "d": d, "value": round(now / 1e3, 4), "seller": round(a / 1e3, 4),
+                        "buyer": round(b / 1e3, 4), "reference": round(max(a, b) / 1e3, 4), "ratio": round(now / max(a, b), 2), "excess": round((now - max(a, b)) / 1e3, 4),
+                        "sum": whole, "sellerCodes": {c: round(v / 1e3, 4) for c, v in r["seller_codes"].items()},
+                        "buyerCodes": {c: round(v / 1e3, 4) for c, v in r["buyer_codes"].items()}, "level": "flag" if apart or whole else "watch", "text": text})
+    return out
+
+
 def detour(pairs, year, min_t=0.5e6, ratio=2.5):
     """K12. pairs: iterable of dicts with group, o, d, t (tonnes), nm (main route) and gc_nm (great-circle distance of the
     two ports), and optionally load and dis. Called by the lane builder after routing."""
@@ -655,6 +710,7 @@ def run(df, year, raw=None, ran=None):
     mirror = read("UN Comtrade (both declarations)", CM.load)
     if mirror and mirror.get("years"):
         do("K15", k15, df, year, mirror)
+        do("K16", k16, df, year, mirror)
     return out
 
 

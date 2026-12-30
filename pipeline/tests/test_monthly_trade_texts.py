@@ -798,7 +798,7 @@ class NoFixtureHoldsARowOfAnAnswerOfUnComtrade(unittest.TestCase):
         import subprocess
         out = subprocess.run(["git", "grep", "-l", "-e", "isNetWgtEstimated", "-e", "refPeriodId", "-e", "partner2Code"], cwd=ROOT, capture_output=True, text=True).stdout.split()
         allowed = {"pipeline/trade/fetch_comtrade.py", "pipeline/trade/comtrade_tin.py", "pipeline/cache/monthly_comtrade_meta.json",
-                   "pipeline/trade/fetch_comtrade_mirror.py", "pipeline/tests/test_counted_twice.py",
+                   "pipeline/trade/fetch_comtrade_mirror.py", "pipeline/tests/test_counted_twice.py", "pipeline/tests/test_two_codes.py",
                    "pipeline/tests/test_comtrade_monthly.py", "pipeline/tests/test_comtrade_builder.py", "pipeline/tests/test_monthly_trade_texts.py",
                    "pipeline/tests/fixtures/comtrade_answer_shape.json", "pipeline/trade/monthly_codes.py", "docs/UPDATING.md", "METHODOLOGY.md", "NOTICE.md"}
         self.assertEqual([f for f in out if f not in allowed and not f.startswith("pipeline/tests/__pycache__")], [])

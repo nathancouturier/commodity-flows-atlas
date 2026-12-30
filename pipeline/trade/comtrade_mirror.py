@@ -1,6 +1,6 @@
 """
-What importers and exporters each declare to UN Comtrade for one year, cargo by cargo: the cache behind check K15 (checks.py, METHODOLOGY.md §1) and behind the warnings of
-caveats.py that rest on it. This module reads the cache and holds the pattern; it asks for nothing. The reading is made by hand, by fetch_comtrade_mirror.py.
+What importers and exporters each declare to UN Comtrade for one year, cargo by cargo: the cache behind checks K15 and K16 (checks.py, METHODOLOGY.md §1) and behind the warnings
+of caveats.py that rest on it. This module reads the cache and holds the two patterns; it asks for nothing. The reading is made by hand, by fetch_comtrade_mirror.py.
 
     import comtrade_mirror; comtrade_mirror.load()       # pipeline/cache/comtrade_mirror.json
 
@@ -10,7 +10,7 @@ is Morocco's dataset of 2024, the first of the country with a breakdown by proce
 tonnes with the same partners, for imports the clearances for home use (C01) and inward processing (C06: sulphur, ammonia), for exports outright exportation (C03) and
 inward processing again (C06: what is made from goods imported under it, phosphate fertilisers, phosphoric acid, sugar).
 
-The pattern (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with the thresholds below):
+The pattern of K15 (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with the thresholds below):
   1. the tonnage of one cargo of one country in the customs file is at least RISE times that of the year before, and FLOOR_KT kt above it;
   2. on the pairs that both sides declare, the country declares RATIO_MIN to RATIO_MAX times what its partners declare, and those pairs hold at least COVER of its
      declared total;
@@ -18,9 +18,17 @@ The pattern (`rises`, `ratio_of`, `same_tonnes`; the check applies them, with th
      left out of the comparison: UN Comtrade's breakdowns of members of the European Union have the trade with other members there, which is another trade and not the same one
      again (Hungary's exports of refined products of 2024: 1,034 kt under C03, its sales outside the Union, and 995 kt under C20, its sales to other members).
 
+The pattern of K16 (`too_high`, `shared`): the seller and the buyer declare one cargo under two customs codes of one group of the atlas. CEPII BACI works code by code (six
+digits, the edition of 1992): it finds one declaration under each code, keeps both, and the group holds their sum. A pair that both sides declare is kept when the customs file
+  1. has at least ABOVE times the larger declaration and FLOOR_KT kt more than it (`above`), or
+  2. has the sum of the two, within SUM, the smaller being at least SUM_PART of the larger (`is_sum`).
+In 2024 the second sign appears on 203 of the 13,429 pairs of the cargoes that hold several codes of 1992, and on none of the 10,341 pairs of the cargoes that hold one
+(`control` in the cache): the two codes are the cause.
+
 The cache holds sums only, in thousand tonnes (net weight) and in million US dollars: for each year read, a row for each cargo that rises in the customs file, or that
 stands twice under two procedures (`cases`); for the cargoes whose warning is on the pages, their partners (`partners_of`), their value by procedure (`values_of`) and the
-other pairs of these partners that the customs file holds well above both declarations (`others_of`); and the total of all goods of the country by procedure (`goods_of`).
+other pairs of these partners that the customs file holds well above both declarations (`others_of`); the total of all goods of the country by procedure (`goods_of`); and
+the pairs that the customs file holds above both declarations or as their sum, with the codes that each side declares (`pairs_of`), and the counts of the control.
 Each side is read under the same codes, those of the edition of the Harmonized System in which the country declares: a heading a little wider than the atlas's group (1005
 holds seed corn, 0901 roasted coffee) is as wide for the seller as for the buyer, and only their ratio is used. UN Comtrade's page on re-dissemination asks no permission
 for the publication of limited amounts of its data, with the credit "Source: UN Comtrade.".
@@ -40,7 +48,12 @@ RATIO_MIN, RATIO_MAX = 1.6, 2.6   # the country's declaration over its partners'
 COVER = 1 / 3                 # the share of its declared total that those pairs hold: under it the partners' declarations say too little
 SAME = 0.05                   # two customs procedures hold the same tonnes when they differ by no more than this share of the larger
 NO_PROCEDURE = "C20"          # "CPC N.E.S.": no procedure is named
-ABOVE = 1.3                   # another pair of a partner is above both declarations when the customs file holds this many times the larger, and FLOOR_KT kt more
+ABOVE = 1.3                   # a pair is above both of its declarations when the customs file holds this many times the larger, and FLOOR_KT kt more
+# ---- the pattern of K16
+SUM = 0.02                    # the customs file holds the sum of two declarations when it is within this share of it
+SUM_PART = 0.2                # and the smaller one is at least this share of the larger: a smaller one is not told from the usual gap between two declarations
+PAIR_KT = 1.0                 # the thousand tonnes that a pair must hold above its larger declaration to be kept: the customs file itself starts at 1,000 tonnes a pair
+SHARED = 0.5                  # the two sides use different codes when what both declare under the same ones is at most this share of the smaller declaration
 
 PROCEDURE = {"C01": "clearance for home use", "C02": "re-importation", "C03": "outright exportation", "C04": "customs warehouses", "C05": "free zone",
              "C06": "inward processing", "C07": "outward processing"}   # the words of UN Comtrade's list of customs procedures
@@ -102,6 +115,33 @@ def above(held, a, b):
     return held >= ABOVE * max(a, b) and held - max(a, b) >= FLOOR_KT
 
 
+def is_sum(held, a, b):
+    """Whether the customs file holds the sum of the two declarations of a pair, all three in kt."""
+    return min(a, b) >= SUM_PART * max(a, b) and abs(held - a - b) <= SUM * (a + b)
+
+
+def too_high(held, a, b):
+    """Whether check K16 keeps a pair: the customs file holds it well above both declarations, or holds their sum, with PAIR_KT kt or more above the larger one."""
+    return held - max(a, b) >= PAIR_KT and (above(held, a, b) or is_sum(held, a, b))
+
+
+# codes of later editions that are one code of the 1992 edition, the one of CEPII BACI: two sides that use them do not stand apart there
+ONE_IN_1992 = {"100111": "100110", "100119": "100110", "100191": "100190", "100199": "100190"}
+
+
+def shared(seller, buyer):
+    """What both sides of a pair declare under the same codes, as a share of the smaller declaration: 0 when each has its own codes, 1 when they use the same ones. ``seller``
+    and ``buyer`` are {code: kt}; None when one of them has no code."""
+    sides = []
+    for codes in (seller, buyer):
+        of = {}
+        for c, v in (codes or {}).items():
+            of[ONE_IN_1992.get(c, c)] = of.get(ONE_IN_1992.get(c, c), 0.0) + v
+        sides.append(of)
+    least = min(sum(of.values()) for of in sides)
+    return sum(min(v, sides[1].get(c, 0.0)) for c, v in sides[0].items()) / least if least else None
+
+
 def same_tonnes(procedures):
     """The two procedures of a declaration that hold the same tonnes, the larger first ("C01", "C06"), or None."""
     top = sorted(((c, v) for c, v in (procedures or {}).items() if c != NO_PROCEDURE), key=lambda x: (-x[1], x[0]))[:2]
@@ -147,6 +187,13 @@ def others_of(block, side, c, g):
     """The partners of a reviewed cargo whose other pairs the customs file held well above both declarations when the reading was made: {partner: {"declared": the kt that it
     declares with all countries, "pairs": [[the other country, kt that the partner declares, kt that the other country declares]]}}."""
     return _reviewed(block, "others", side, c, g)
+
+
+def pairs_of(block):
+    """The pairs of a year of the cache that check K16 looks at, in its order: {(group, origin, destination): {column: value}}. `customs` is the tonnage of the customs file when
+    the reading was made, `seller` and `buyer` what the two countries declare (kt), each with its codes ({code: kt}, the headings where the cargo was read by heading) and with
+    whether UN Comtrade estimated its weight. {} for a year read without them."""
+    return {tuple(r[:3]): dict(zip(block["pairColumns"], r)) for r in block.get("pairs") or []}
 
 
 def goods_of(block, c):

@@ -51,7 +51,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 
 - Ports: no page names one for 1.2% of the tonnes at the lanes' ends.
 - Main sites: 130 of 240 country pages have none.
-- Cargoes that stand under two customs codes (46 pairs of 2024): no check yet.
+- Cargoes under two customs codes (check K16, 131 trades of 2024): a warning or a correction, the owner's choice.
 - Commodities without a page: cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils.
 - The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.
 - Freight rates in dollars a tonne: no source read is known to let them be republished.
@@ -65,6 +65,6 @@ questions of the full record.
 
 1. Nothing is half done: start from `main`.
 2. A rebuild of the lanes needs `raw/usda`, `raw/eia` and `raw/usgs`: `python pipeline/annual/restore_raw.py` takes them from the last
-   monthly job. Without them, the notes that compare a lane with the USDA's totals are lost.
+   monthly job (set `GITHUB_REPOSITORY` first). Without them, the notes that compare a lane with the USDA's totals are lost.
 3. The next yearly file of CEPII is due in January 2027: "CEPII BACI (once a year, usually January)" in [`docs/UPDATING.md`](docs/UPDATING.md).
 4. To publish a release: "Releasing" in the same file.

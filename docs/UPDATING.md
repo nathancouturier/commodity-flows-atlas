@@ -370,7 +370,8 @@ and takes out sellers, and its last line says whether the lanes have to be built
 passages cut the new tonnes by those shares.
 
 **What importers and exporters declare for the new year** is read again by hand at UN Comtrade: check K15 looks there for a cargo that a country probably declares twice, as Morocco probably does with
-eight cargoes of 2024, two that it imports (sulphur and ammonia) and six that it exports. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", the warnings on the tables and the flows of
+eight cargoes of 2024, two that it imports (sulphur and ammonia) and six that it exports, and check K16 for a cargo that the seller and the buyer declare under two customs codes, which the customs file
+then holds twice. Until it is read, the build prints "K15 has no reading of UN Comtrade for <year>", and the same for K16, the warnings on the tables and the flows of
 2024 and the one on Morocco's page stop, and the marks of 2024 stay under the charts of the lanes. The subsection "What importers and exporters declare for a year" below has the steps.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
@@ -1723,19 +1724,21 @@ and no script, log or command prints it; a job on GitHub has none. A reading is 
 ### What importers and exporters declare for a year: UN Comtrade (by hand, after a new CEPII BACI)
 
 `pipeline/trade/fetch_comtrade_mirror.py` reads what each country declares for one year at UN Comtrade, by partner, for the cargoes of the lanes, into `pipeline/cache/comtrade_mirror.json` (the
-atlas's sums, in thousand tonnes). Check K15 (`pipeline/trade/checks.py`) and the warnings on a cargo counted twice (`pipeline/trade/caveats.py`) read that file. Nothing is scheduled. The rules of a
+atlas's sums, in thousand tonnes). Checks K15 and K16 (`pipeline/trade/checks.py`) and the warnings on a cargo counted twice (`pipeline/trade/caveats.py`) read that file. Nothing is scheduled. The rules of a
 sitting are those of the subsection above, and the script holds them: one request at a time, at least ten seconds apart, at most `MAX_REQUESTS` in a sitting, no key in any file, a refusal ends it.
 
 - **When.** Once CEPII BACI has a new latest year and the first command of "CEPII BACI" has rebuilt the lanes. The cargoes to compare are the ones that rise in the customs file, so the new
   customs file must be there first.
-- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 23 for 2024. They are one for the list of the
-  datasets, 16 for the declarations, two for the customs procedures and, for each country of `REVIEWED` in `pipeline/trade/comtrade_mirror.py`, one for each side (what Morocco imports, what
+- **The plan.** `.venv/bin/python -I pipeline/trade/fetch_comtrade_mirror.py --dry-run --year 2025` prints the requests and asks for nothing: 24 for 2024. They are one for the list of the
+  datasets, 16 for the declarations, one for the six-digit codes of the cargoes that those read by heading and that check K16 looks at (`SIX_DIGITS`), two for the customs procedures and, for each country of `REVIEWED` in `pipeline/trade/comtrade_mirror.py`, one for each side (what Morocco imports, what
   it exports), one for what its partners declare under the headings of the cargoes (some give no finer code) and one for its total of all goods.
 - **The reading.** The same command with `--by-hand` in place of `--dry-run`. The answers stay in `raw/comtrade-mirror/` (about 330 MB for 2024, not in git). An answer on disk is not asked
   again, so a sitting that was cut short goes on with the next one; an answer that cannot be used (an error, a list that was cut) ends the sitting and is not kept. The year is added to the
   cache and the other years stay: the marks of 2024 under the charts come from there. `--from-file DIR` writes the cache again from the answers, with no request.
 - **The findings.** Run `build_lanes.py` and `build_commodities.py`, then read "K15" in `pipeline/commodities/QA.md`. "flag" is a cargo whose total holds the same tonnes under two customs procedures;
-  "watch" is a gap between two declarations and proves no double count. Show the list to the owner before a new case goes on the pages.
+  "watch" is a gap between two declarations and proves no double count. "K16" beside it lists the pairs that the customs file holds well above both of their declarations, or as their sum, with the
+  code that each side uses; "flag" there means that the two codes are the cause. Show both lists to the owner before a new case goes on the pages. The pairs of K16 are compared with the customs file of
+  the day: after a new CEPII BACI the build says that the file is another one, and `--from-file` finds the new pairs in the answers on disk, with no request.
 - **A case for the pages.** Add the country, the side (`imports` or `exports`) and the cargoes to `REVIEWED` and run the reading again: one request for each side that is new and, for a new
   country, the two others of the plan. For a cargo added to a side already read, first move `detail_<year>_<country>_<M or X>.json` (and `headings_<year>_<country>.json` when its heading is new) out
   of `raw/comtrade-mirror/`: an answer on disk is not asked again, and a cargo without its partners gets no warning. A cargo read under a six-digit code needs its heading in `HEADINGS` of the reading
