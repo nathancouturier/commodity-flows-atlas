@@ -6,7 +6,7 @@ import { lazy, Suspense } from 'preact/compat';
 import type { ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import '../styles/views.css';
-import { selection, select, type SheetSnap } from '../lib/store';
+import { selection, select, selKey as keyOf, type SheetSnap } from '../lib/store';
 import { detailTitle, unknownKind } from '../lib/view';
 import { focusIdle, keyboardActivated, takePageFocus } from '../lib/pageFocus';
 import { titleIsId } from '../lib/announce';
@@ -113,7 +113,7 @@ export function DetailPanel() {
   const ref = useRef<HTMLElement>(null);
   // bottom sheet height (tablet / phone): every new page opens at half height
   const [snap, setSnap] = useState<SheetSnap>('half');
-  const selKey = s ? `${s.kind}:${s.id}` : '';
+  const selKey = keyOf(s);
   useEffect(() => setSnap('half'), [selKey]);
   // the heading of a page opened from the keyboard, once the view has written it
   const focusHeading = useRef(false);
@@ -134,6 +134,11 @@ export function DetailPanel() {
     keyHeld.current = document.activeElement;
     fromSearch.current = asked;
     given.current = null;
+    // every page opens at its top. A page that follows one of its kind is drawn in the same element, which stays where the last page was left. Not by a `key` on
+    // the views: that takes the pressed link off the page before the focus is read above. The row of a company that the address names (`co=`) is brought into
+    // view after this, once it is drawn (useShowCompany in Companies.tsx)
+    const text = ref.current?.querySelector('.panel-scroll');
+    if (text) text.scrollTop = 0;
   }, [selKey]);
   // the views load their own data and write their own heading: follow it as it appears
   useEffect(() => {

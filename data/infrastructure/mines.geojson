@@ -4529,28 +4529,34 @@
      "cobalt"
     ],
     "c": "CUB",
-    "operator": "Moa Nickel S.A. (Government 50%, Sherritt International Corp. 50%)",
+    "operator": "Moa Nickel S.A. (Government of Cuba 50%, Sherritt International Corp. 50%)",
     "owner": {
-     "y": 2023
+     "y": 2026,
+     "read": "2026-12",
+     "s": "operator-reports",
+     "url": "https://sherritt.com/wp-content/uploads/2026/03/2025-AIF-Final-SEDAR-Version-2026-03-24.pdf"
     },
     "capacity": {
      "v": 35,
      "u": "kt/y",
-     "y": 2023,
-     "n": "nickel, estimated annual capacity of the mine and processing plant, basis not stated"
+     "y": 2024,
+     "n": "nickel, estimated annual capacity of the mine and processing plant, basis not stated",
+     "orig": "35,000 metric tons"
     },
-    "status": "not-stated",
-    "note": "Mine and processing plant at Moa, Holguín Province; the source also lists 4 t/y of cobalt. The point is a nearby town, locality or area (OpenStreetMap), not the site itself.",
-    "coord": "approx",
+    "status": "suspended",
+    "statusAsOf": "2026-06",
+    "statusNote": "Mining and processing stopped at the end of June 2026 for lack of fuel and supplies, after the US order of 1 May 2026 (Sherritt, 13 November 2026); a restart needs further US licences and new capital (Sherritt, 18 December 2026)",
+    "note": "Laterite mine and processing plant at Moa, Holguín Province; the source also lists 4,000 t/y of cobalt. In 2025 it made mixed sulphides with 25,300 t of nickel and cobalt (Sherritt, March 2026). They were refined in Canada, at Fort Saskatchewan, where refining stopped on 22 June 2026. The point is the plant (OpenStreetMap).",
+    "coord": "site",
     "s": "usgs-myb",
-    "url": "https://pubs.usgs.gov/myb/vol3/2023/myb3-2023-cuba.pdf",
-    "read": "2026-11"
+    "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cuba.pdf",
+    "read": "2026-12"
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -74.943,
-     20.656
+     -74.93185,
+     20.63428
     ]
    }
   },
@@ -6509,6 +6515,85 @@
     "coordinates": [
      35.01721,
      68.00588
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "punta-gorda-nickel",
+    "name": "Punta Gorda",
+    "type": "mine",
+    "k": [
+     "nickel",
+     "cobalt"
+    ],
+    "c": "CUB",
+    "operator": "Empresa de Níquel Comandante Ernesto Che Guevara (Government of Cuba 100%)",
+    "owner": {
+     "y": 2024
+    },
+    "status": "not-stated",
+    "statusNote": "The plant that it feeds was paused on 24 February 2026 and serviced, with a gradual restart announced on 22 April (Prensa Latina); in December the economy minister said that nickel and cobalt production in Cuba had been interrupted, without naming a plant (AFP, 18 December 2026)",
+    "note": "Laterite mine at Moa, Holguín Province, that feeds the Punta Gorda plant, listed separately; the source gives no capacity for the mine. The point is approximate, in the middle of the worked ground beside the plant.",
+    "coord": "approx",
+    "s": "usgs-myb",
+    "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cuba.pdf",
+    "read": "2026-12"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.891,
+     20.626
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "castellanos",
+    "name": "Castellanos",
+    "type": "mine",
+    "k": [
+     "zinc",
+     "lead"
+    ],
+    "c": "CUB",
+    "operator": "Empresa Minera del Caribe, Emincar (Geominera S.A. 51%, Trafigura Group 49%)",
+    "owner": {
+     "y": 2024
+    },
+    "capacity": {
+     "v": 55,
+     "u": "kt/y",
+     "y": 2024,
+     "n": "zinc in ore, estimated annual capacity of the mine and processing plant, basis not stated",
+     "orig": "55,000 metric tons"
+    },
+    "output": {
+     "v": 50,
+     "u": "kt/y",
+     "y": 2024,
+     "what": "production",
+     "n": "zinc in ore, estimate for all Cuba, where the source lists no other zinc mine",
+     "orig": "50,000 metric tons"
+    },
+    "opened": 2017,
+    "status": "suspended",
+    "statusAsOf": "2026-10",
+    "statusNote": "Closed until 30 January 2027 by a ministerial resolution that cites logistics, exports and the energy shortage (14ymedio, 27 October 2026)",
+    "note": "Open-pit zinc and lead mine and processing plant at Santa Lucía, Pinar del Río Province; the source also lists 35,000 t/y of lead. The point is from OpenStreetMap.",
+    "coord": "site",
+    "s": "usgs-myb",
+    "url": "https://pubs.usgs.gov/myb/vol3/2024/myb3-2024-cuba.pdf",
+    "read": "2026-12"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.97735,
+     22.64689
     ]
    }
   }

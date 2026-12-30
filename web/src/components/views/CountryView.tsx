@@ -3,7 +3,7 @@
  * and the History year, trade balance and partners, freight, the basket of all goods, infrastructure, companies, lanes.
  * The key figures open the text and scroll with it. The first part is drawn in one go, once what stands in it has arrived.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { CaveatsFile, Company, CountryProfile, Lane, LaneFile, ProfileEntry } from '../../types';
 import { catalogueSettled, loadProfile, countryName, commodityMeta, countries, isCountry, sourceLabel } from '../../lib/data';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
@@ -357,11 +357,6 @@ export default function CountryView({ id }: { id: string }) {
   useEffect(() => {
     drawn.current = false;
   }, [id]);
-  // the next country opens on its key figures, not where the text of the last one was left
-  const text = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (text.current) text.current.scrollTop = 0;
-  }, [id]);
 
   // the key figures; a country with none has no row of tiles
   let kpis: preact.ComponentChildren = null;
@@ -435,13 +430,13 @@ export default function CountryView({ id }: { id: string }) {
     return (
       <>
         {head}
-        <div class="panel-scroll" ref={text}>{catalogueSettled.value && <Skeleton page lines={6} />}</div>
+        <div class="panel-scroll">{catalogueSettled.value && <Skeleton page lines={6} />}</div>
       </>
     );
   return (
     <>
       {head}
-      <div class="panel-scroll" ref={text}>
+      <div class="panel-scroll">
         {kpis}
         <AlertBanners country={id} />
         {p && <TwiceNote key={`twice-${id}`} p={p} />}

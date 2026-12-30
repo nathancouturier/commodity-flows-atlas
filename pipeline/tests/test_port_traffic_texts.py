@@ -233,8 +233,10 @@ class Requests(unittest.TestCase):
         today = date(2026, 11, 25)
         bounds = [P.weekly_request_bounds(n, today + timedelta(weeks=w), S.MAX_REQUESTS) for w in range(4)]
         least, most = min(b[0] for b in bounds), max(b[1] for b in bounds)
-        self.assertEqual(least, most, "the paragraph says one figure for a normal week: change the text with the code")
-        self.assertIn(f"A normal weekly run asks for {least} requests and never more than {S.MAX_REQUESTS}", m)
+        # one figure, or two that follow each other when the ports do not divide by four (the quarter read in depth is then not of one size)
+        self.assertLessEqual(most - least, 1, "the paragraph says one figure for a normal week, or two in a row: change the text with the code")
+        said = f"{least}" if least == most else f"{least} or {most}"
+        self.assertIn(f"A normal weekly run asks for {said} requests and never more than {S.MAX_REQUESTS}", m)
         self.assertIn("not counting a request repeated after an error", m)
         self.assertIn("also waits one such pause before its first request, because the chokepoint step before it asks the same host", m)
         lo, hi = FP.PAUSE_S

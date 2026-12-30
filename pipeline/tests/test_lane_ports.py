@@ -550,16 +550,18 @@ class RealLayer(unittest.TestCase):
         self.assertGreater(n, 0)
 
     def test_the_portwatch_ids_are_the_ones_the_weekly_job_reads_and_no_more(self):
-        """Fails if `portwatch_pairs.py --apply` or a hand edit gave an id to a feature: the set of ids is the set of the files of port-traffic."""
+        """Fails if `portwatch_pairs.py --apply` or a hand edit gave an id to a feature: each id has its file in port-traffic, or an entry in the index of
+        that folder (`none` or `pending`, which the weekly job writes for a port that PortWatch does not have or has not given yet), as the validator asks."""
         folder = os.path.join(LP.ROOT, "data", "freight", "port-traffic")
         ids = [f["properties"]["portwatch"] for f in self.feats if f["properties"].get("portwatch")]
         self.assertEqual(len(ids), len(set(ids)), "a portwatch id is held twice")
         self.assertEqual(len(ids), sum(1 for f in self.feats if "portwatch" in f["properties"]))
         files = {n[:-5] for n in os.listdir(folder) if n.endswith(".json") and n != "index.json"}
-        self.assertEqual(sorted(set(ids) - files), [], "ports that have an id and no file in data/freight/port-traffic")
         index = LP.load_json(os.path.join(folder, "index.json"))
         listed = set(index.get("none", [])) | set(index.get("pending", []))
-        self.assertEqual(sorted(files - set(ids)), [], "files of port-traffic that no feature names")
+        self.assertEqual(sorted(set(ids) - files - listed), [], "ports that have an id, no file in data/freight/port-traffic and no entry in its index.json")
+        self.assertEqual(sorted(listed & files), [], "ports that have a file and an entry in index.json")
+        self.assertEqual(sorted((files | listed) - set(ids)), [], "files of port-traffic, or entries of its index.json, that no feature names")
         for f in self.feats:
             p = f["properties"]
             if LP.is_rule_added(p):

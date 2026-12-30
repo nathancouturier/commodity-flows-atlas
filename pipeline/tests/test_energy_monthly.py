@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import types
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -561,10 +562,11 @@ class MonthlyStepDoesNotStopTheBuild(unittest.TestCase):
             if mode["run"]:
                 raise RuntimeError(mode["run"])
 
-        saved = (UA.run, UA.pending, UA.status.record_failure, UA.status.record_success)
+        saved = (UA.run, UA.pending, UA.status.record_failure, UA.status.record_success, UA.sources_table)
         try:
             UA.run = run
             UA.pending = lambda name: mode["pending"]
+            UA.sources_table = types.SimpleNamespace(write=lambda: None)  # or a stale DATA_SOURCES.md would be put right here, before the tests that must refuse it
             UA.status.record_failure = lambda source, error, previous=None: calls.append(("fail", source, error))
             UA.status.record_success = lambda source, **kw: calls.append(("ok", source))
             mode["run"] = "exit 3: !! MONTHLY SERIES NOT REBUILT (KeyError: ('57-1', 'TBPD'))"
@@ -577,7 +579,7 @@ class MonthlyStepDoesNotStopTheBuild(unittest.TestCase):
             with self.assertRaises(RuntimeError):  # any other failure is the commodity step's own
                 UA.build_commodities("build_commodities.py")
         finally:
-            UA.run, UA.pending, UA.status.record_failure, UA.status.record_success = saved
+            UA.run, UA.pending, UA.status.record_failure, UA.status.record_success, UA.sources_table = saved
         self.assertEqual(calls, [("fail", "build-monthly", "!! MONTHLY SERIES NOT REBUILT (KeyError: ('57-1', 'TBPD'))"), ("ok", "build-monthly")])
 
     def test_main_keeps_writing_the_commodity_files_and_returns_the_status(self):

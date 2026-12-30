@@ -30,7 +30,8 @@ Where another document says "listed in PROGRESS.md", the list is there.
 | 8 | Sea or land inside the European Union, from Eurostat's port statistics | 23 |
 | 9 | Shorter pages, search by tonnage and in French, brokers and charterers, this page | 23 |
 
-- Asked by the owner on 29 December 2026: every layer drawn at the opening, a new logo (the dividers), six short animations.
+- Asked by the owner on 29 December 2026: every layer drawn at the opening, a new logo (the dividers), six short
+  animations; on the 30th: Cuba's main sites.
 
 ## Open
 
@@ -49,6 +50,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 **Left to do:**
 
 - Ports: no page names one for 1.2% of the tonnes at the lanes' ends.
+- Main sites: 131 of 240 country pages have none.
 - Commodities without a page: cement, petroleum coke, salt, wood, methanol, palm kernel and coconut oils.
 - The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.
 - Freight rates in dollars a tonne: no source read is known to let them be republished.

@@ -901,6 +901,7 @@ class TheCensusStep(unittest.TestCase):
         class Host(Hosted):
             def head(inner, url, **kw):
                 inner.calls.append(("head", url, kw))
+                inner._fail("head", url)
                 name = CM.file_name(CM.month_of_name(url), CM.flow_of_name(url))
                 if name in posted:
                     return {"Last-Modified": posted[name], "Content-Length": "1000"}
@@ -1075,6 +1076,69 @@ class TheCensusStep(unittest.TestCase):
         self.assertEqual(self.snap(), before)
         self.assertEqual(STATUS.get("customs-census")["consecutive_failures"], 1)
 
+    # ----- a file that is not found (the host answers 404 and 200 in turn for a file it has)
+    def read_census(self, host):
+        with mock.patch.object(CM, "read_zip", side_effect=lambda path, month, **kw: self.fake_read(month, kw.get("flow", "X"))):
+            return U.run_census(self.paths, U.Status(True), read="2027-01-15",
+                                census=dict(get_text=host.get_text, head=host.head, download=host.download, workdir=self.work, free=lambda p: 50 * 1024 ** 3))
+
+    def not_found(self, month, flow="X"):
+        """The error of the request helper for the file of a month: an HTTP 404 with the address of the file."""
+        return CM.fetch.FetchError("HTTP 404 for " + CM.file_url(month, flow).split("//")[1])
+
+    def last_note(self):
+        with open(STATUS.LOG, encoding="utf-8") as f:
+            return [json.loads(l)["note"] for l in f if json.loads(l)["source"] == "customs-census"][-1]
+
+    def test_the_files_that_answer_404_then_200_are_read_and_the_success_says_how_many_were_asked_for_twice(self):
+        """What the run of 30 December 2026 met (HEADs of both flows and the downloads of two files that had answered a HEAD), with a host that answers the second time."""
+        w = CM.window(self.latest)
+        posted = {CM.file_name(m, "M"): "Thu, 03 Dec 2026 06:00:00 GMT" for m in w[-2:]}   # two files of imports posted again
+        heads = [(m, "X") for m in w[:3] + w[-2:]] + [(w[0], "M")]
+        host = self.current_heads(posted)
+        host.fail = {("head", CM.file_url(m, f)): [self.not_found(m, f), None] for m, f in heads}
+        host.fail.update({("download", CM.file_url(m, "M")): [self.not_found(m, "M"), None] for m in w[-2:]})
+        res = self.read_census(host)
+        self.assertEqual((res["refused"], res["stopped"], res["stale"], res["message"]), ([], None, [], None))
+        entry = STATUS.get("customs-census")
+        self.assertEqual((entry["consecutive_failures"], entry["last_error"], entry["data_to"]), (0, None, self.latest))
+        self.assertEqual((entry["state"]["read"], entry["state"]["asked_twice"], entry["state"]["requests"]), (2, 8, len(host.calls)))
+        self.assertEqual(self.last_note(), "updated; 8 files asked for twice")
+        host = self.current_heads(posted)   # the next run asks for each file once
+        self.read_census(host)
+        self.assertEqual(STATUS.get("customs-census")["state"]["asked_twice"], 0, "the count of a run, not of the one before")
+        self.assertEqual(self.last_note(), "unchanged")
+
+    def test_a_file_that_answers_404_twice_keeps_its_figures_and_the_message_says_how_many_were_asked_for_twice(self):
+        w = CM.window(self.latest)
+        before = self.snap()
+        host = self.current_heads()
+        host.fail = {("head", CM.file_url(w[1])): self.not_found(w[1]), ("head", CM.file_url(w[2], "M")): self.not_found(w[2], "M"),
+                     ("head", CM.file_url(w[3])): [self.not_found(w[3]), None]}
+        res = self.read_census(host)
+        self.assertIsNone(res["stopped"], "the run goes on to its end")
+        self.assertEqual([(o["month"], o["flow"], o["status"]) for o in res["refused"]], [(w[1], "X", "head failed"), (w[2], "M", "head failed")])
+        self.assertEqual(self.snap(), before, "the figures read before, byte for byte")
+        entry = STATUS.get("customs-census")
+        self.assertEqual(entry["consecutive_failures"], 1)
+        self.assertRegex(entry["last_error"], rf"^{w[1]} head failed: HTTP 404 for www\.census\.gov/\S+; 1 more; 3 files asked for twice$")
+
+    def test_a_refusal_after_a_404_stops_the_run_and_the_message_names_both(self):
+        w = CM.window(self.latest)
+        host = self.current_heads()
+        host.fail = {("head", CM.file_url(w[0])): [self.not_found(w[0]), CM.fetch.FetchError("HTTP 403 for the file")]}
+        res = self.read_census(host)
+        self.assertEqual([c[1] for c in host.calls][-1], CM.file_url(w[0]), "no request after the refusal")
+        self.assertRegex(res["message"], rf"^the site refused the client \(HTTP 403 for the file\).*; {w[0]} head failed: HTTP 404 .*; 1 file asked for twice$")
+
+    def test_the_message_of_a_failure_counts_the_files_asked_for_twice_only_when_there_is_one(self):
+        refused = [{"month": "2026-01", "status": "head failed", "why": "HTTP 500 after 2 attempts"}]
+        self.assertEqual(U.census_failure_message(refused, None), "2026-01 head failed: HTTP 500 after 2 attempts")
+        self.assertEqual(U.census_failure_message(refused, None, 1), "2026-01 head failed: HTTP 500 after 2 attempts; 1 file asked for twice")
+        longest = U.census_failure_message([dict(refused[0], why="w" * 200)] * 60, "s" * 200, 2 * CM.MAX_SECOND_REQUESTS)
+        self.assertTrue(longest.endswith(f"; 59 more; {2 * CM.MAX_SECOND_REQUESTS} files asked for twice"))
+        self.assertLessEqual(len(longest), STATUS.ERROR_CHARS, "the status file keeps it whole")
+
     def test_the_time_of_the_step_is_shared_the_census_asks_nothing_once_it_is_up(self):
         host = self.current_heads()
         res = U.run_census(self.paths, U.Status(True), read="2027-01-15", clock=lambda: 10.0, stop_at=5.0,
@@ -1192,10 +1256,22 @@ class TheDocumentsOfTheFirstLoad(unittest.TestCase):
     def test_every_number_the_updating_text_states_for_the_census_is_a_constant_of_the_reader(self):
         a = self.upd.index("The first load is a sitting by hand")   # the paragraphs of the Census reading; `customs-census` is named before it, in the table of failures
         part = re.sub(r"\s+", " ", self.upd[a:self.upd.index("\n#", a)])   # they end at the next heading, however long they grow
-        words = {3: "three", 4: "four"}
-        self.assertEqual((CM.MAX_DOWNLOADS, CM.MIN_INTERVAL), (4, 3.0), "the words below state these constants")
+        words = {3: "three", 4: "four", 10: "ten"}
+        self.assertEqual((CM.MAX_DOWNLOADS, CM.MIN_INTERVAL, CM.MAX_SECOND_REQUESTS), (4, 3.0, 10), "the words below state these constants")
         self.assertIn(f"at most {words[CM.MAX_DOWNLOADS]} downloads", part)
         self.assertIn(f"{words[int(CM.MIN_INTERVAL)]} seconds apart", part)
+        self.assertIn(f"at most {words[CM.MAX_SECOND_REQUESTS]} in each pass (`MAX_SECOND_REQUESTS`)", part)
+
+    def test_the_documents_say_what_becomes_of_a_file_that_gets_a_404(self):
+        guide = re.sub(r"\s+", " ", self.upd)
+        lead = guide[guide.index("- **A file that gets a 404.**"):guide.index("- **A file.**")]
+        for phrase in ("asked for once more in the same run, with the same pause", "is not one of the three failures in a row", "keeps the figures read before",
+                       "recorded as a failure of `customs-census` whose message says how many files were asked for twice"):
+            self.assertIn(phrase, lead)
+        row = next(l for l in self.upd.splitlines() if l.startswith("| the monthly Census step:"))
+        self.assertIn('(see "A file that gets a 404" below)', row)
+        self.assertIn("asked for twice, `asked_twice`", guide)
+        self.assertIn("is asked for once more in the same reading; when it still fails, its month keeps the figures that were read before", re.sub(r"\s+", " ", self.sub()))
 
     def test_the_notice_says_what_the_cache_holds(self):
         text = re.sub(r"\s+", " ", self.notice)

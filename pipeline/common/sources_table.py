@@ -4,6 +4,9 @@ Regenerates the sources table of DATA_SOURCES.md from data/sources.json, so the 
     python pipeline/common/sources_table.py            # rewrite the table in DATA_SOURCES.md
     python pipeline/common/sources_table.py --check    # exit 1 if DATA_SOURCES.md is out of date
 
+The monthly job (pipeline/annual/update_annual.py) calls write() after each step that rewrites the registry: a new reading moves the
+date of a citation, which the table repeats, and the tests refuse a table that is not the registry's.
+
 The table sits between the markers <!-- sources:start --> and <!-- sources:end -->; the rest of the file is
 written by hand. Fields read from each registry entry: id, name, publisher, url, licence, update, access
 (how it is fetched), use (what it feeds), cite (the citation the publisher's terms ask for, built by the registry's writer from recorded facts: it ends the licence cell) and, when an account or key is needed, key. An entry whose use says "no value is stored or shown"
@@ -66,24 +69,38 @@ def render(sources):
     return "\n".join(lines)
 
 
-def main():
+def read():
+    """DATA_SOURCES.md as it stands, the same file with the table that the registry gives now, and the number of sources."""
     with open(SOURCES, encoding="utf-8") as fh:
         sources = json.load(fh)
     with open(DOC, encoding="utf-8") as fh:
         doc = fh.read()
     i, j = doc.find(START), doc.find(END)
     if i < 0 or j < i:
-        sys.exit(f"markers {START} / {END} not found in DATA_SOURCES.md")
-    new = doc[:i] + render(sources) + doc[j + len(END):]
-    if "--check" in sys.argv:
-        if new != doc:
-            sys.exit("DATA_SOURCES.md is out of date: run python pipeline/common/sources_table.py")
-        print("DATA_SOURCES.md is up to date")
-        return
+        raise ValueError(f"markers {START} / {END} not found in DATA_SOURCES.md")
+    return doc, doc[:i] + render(sources) + doc[j + len(END):], len(sources)
+
+
+def write():
+    """Write the table again when the registry gives another one. Returns the number of sources."""
+    doc, new, n = read()
     if new != doc:
         with open(DOC, "w", encoding="utf-8") as fh:
             fh.write(new)
-    print(f"DATA_SOURCES.md: {len(sources)} sources")
+    return n
+
+
+def main():
+    try:
+        if "--check" in sys.argv:
+            doc, new, _ = read()
+            if new != doc:
+                sys.exit("DATA_SOURCES.md is out of date: run python pipeline/common/sources_table.py")
+            print("DATA_SOURCES.md is up to date")
+            return
+        print(f"DATA_SOURCES.md: {write()} sources")
+    except ValueError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

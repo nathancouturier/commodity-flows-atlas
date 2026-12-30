@@ -472,6 +472,32 @@ class TheRunWithTheTwoFlows(Base):
         self.assertEqual(self.downloads(host, "M"), [])
         self.assertTrue(cache.rows and not cache.imports, "what was read of the exports is in the cache; no import row")
 
+    def test_each_flow_has_its_own_second_requests(self):
+        """The host answers 404 and 200 in turn for a file it has: the limit of the second requests is that of the HEADs of each flow."""
+        _, cache = self.run_live(self.host())
+        w = CM.plan_months(self.latest_x, [2024])
+        lost = w[::2]
+        self.assertGreater(len(lost), CM.MAX_SECOND_REQUESTS)
+        host = self.host(fail={("head", CM.file_url(m, f)): [CM.fetch.FetchError("HTTP 404 for the file"), None] for m in lost for f in ("X", "M")})
+        out, _ = self.run_live(host, cache=cache)
+        for flow in ("X", "M"):
+            heads = [CM.month_of_name(c[1]) for c in host.calls if c[0] == "head" and CM.flow_of_name(c[1]) == flow]
+            self.assertEqual(heads, w + lost[::-1][:CM.MAX_SECOND_REQUESTS], flow)
+        self.assertEqual([(o["month"], o["flow"], o["status"]) for o in out["outcomes"]], [(m, f, "head failed") for f in ("X", "M") for m in lost[:-CM.MAX_SECOND_REQUESTS]])
+        self.assertEqual(CM.asked_twice(out["requests"]), 2 * CM.MAX_SECOND_REQUESTS)
+        self.assertLessEqual(len(host.calls), CM.plan_request_count(self.latest_x, [2024], [2024], 100))
+
+    def test_a_file_of_imports_is_known_by_its_own_name_and_not_by_the_file_of_exports_of_its_month(self):
+        _, cache = self.run_live(self.host())
+        m = CM.window(self.latest_x)[2]
+        del cache.meta["files"][CM.file_name(m, "M")]
+        host = self.host(fail={("head", CM.file_url(m, f)): [CM.fetch.FetchError("HTTP 404 for the file"), None] for f in ("X", "M")})
+        host.listing = host.listing.replace(CM.file_name(m, "X"), "gone").replace(CM.file_name(m, "M"), "gone")   # the page names neither file of the month
+        out, _ = self.run_live(host, cache=cache, limit=0)
+        asked = [CM.flow_of_name(c[1]) for c in host.calls if c[0] == "head" and CM.month_of_name(c[1]) == m]
+        self.assertEqual(asked, ["X", "X", "M"], "the cache has read the file of exports and not the one of imports")
+        self.assertEqual([(o["month"], o["flow"], o["status"]) for o in out["outcomes"]], [(m, "M", "head failed")])
+
     def test_the_plan_counts_the_requests_of_the_two_flows_and_a_run_makes_no_more_than_the_plan_says(self):
         host = self.host()
         out, _ = self.run_live(host, limit=3)

@@ -8779,6 +8779,194 @@
      39.8167
     ]
    }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "mariel",
+    "name": "Mariel",
+    "type": "port",
+    "k": [
+     "zinc",
+     "lead",
+     "rice"
+    ],
+    "c": "CUB",
+    "locode": "CUMAR",
+    "portwatch": "port704",
+    "operator": "Container terminal run by Terminales Portuarias Coral (Coral Marítima, Cuban state)",
+    "owner": {
+     "y": 2026,
+     "read": "2026-12",
+     "since": "2026-07",
+     "s": "trade-press",
+     "url": "https://www.worldcargonews.com/news/2026/12/cuba-strikes-port-of-mariel-remains-open-crowley-maintains-services/"
+    },
+    "status": "operating",
+    "statusAsOf": "2026-12",
+    "statusNote": "Open after the US strike on Havana of 28 December 2026 (WorldCargo News); congestion and disruptions reported on 22 December (Crowley)",
+    "note": "Cuba's main container port: its terminal opened in January 2014 and can handle 800,000 TEU a year. The zinc and lead concentrates of the Castellanos mine came here by sea from Santa Lucía in 2018 (OnCuba News, 14 March 2018); that mine is closed until 30 January 2027 (Directorio Cubano, 3 October 2026). Large cargoes of rice arrived here (USDA, June 2015). Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/850ef406def04dae8da9086e689fe626",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.7553,
+     23.0054
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "havana",
+    "name": "Havana",
+    "type": "port",
+    "k": [
+     "wheat",
+     "refined-products",
+     "rice"
+    ],
+    "c": "CUB",
+    "locode": "CUHAV",
+    "portwatch": "port86",
+    "status": "not-stated",
+    "statusNote": "A US strike on 28 December 2026 hit a naval shipyard in the harbour; no damage to a commercial ship was reported that day (SeaNews)",
+    "note": "Wheat is unloaded at two wharves and oil products at the Ñico López terminal (national transport plan, JICA, March 2023); 15,000 t of rice came from China in May 2026 (The Maritime Executive, 25 May 2026). Position from the IMF PortWatch ports database (its port: La Habana); code of the trade engine.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/7d98184571214966a6d9bb128de73d64",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.3337,
+     23.1277
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "matanzas",
+    "name": "Matanzas",
+    "type": "port",
+    "k": [
+     "crude-oil",
+     "refined-products",
+     "sugar"
+    ],
+    "c": "CUB",
+    "locode": "CUQMA",
+    "portwatch": "port718",
+    "status": "operating",
+    "statusAsOf": "2026-08",
+    "statusNote": "The oil terminal has worked with half of its storage since a fire destroyed four of its eight tanks in August 2022, and by August 2026 Cuba had lost all its oil supplies from abroad (14ymedio, 5 August 2026)",
+    "note": "Cuba's largest port for imports of crude oil and fuel (Al Jazeera, 9 August 2022), with a pier for raw sugar exports (national transport plan, JICA, March 2023). The weekly port traffic also counts tankers between two Cuban ports. Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/14eba3623d1d4dd8be8e432913de406e",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.5426,
+     23.0629
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "cienfuegos",
+    "name": "Cienfuegos",
+    "type": "port",
+    "k": [
+     "crude-oil",
+     "sugar",
+     "wheat"
+    ],
+    "c": "CUB",
+    "locode": "CUCFG",
+    "portwatch": "port244",
+    "status": "not-stated",
+    "note": "Crude oil for the refinery, raw sugar for export and imported grain (national transport plan, JICA, March 2023); wheat was unloaded here in May 2026 (Directorio Cubano, 26 May 2026). No sugar export is planned from the next harvest (Banchero Costa, in Hellenic Shipping News, 30 December 2026). The weekly port traffic also counts tankers between two Cuban ports. Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/564aa0137d9c457b8f1ec5aee04ca3ca",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.4996,
+     22.1763
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "santiago-de-cuba",
+    "name": "Santiago de Cuba",
+    "type": "port",
+    "k": [
+     "refined-products",
+     "rice"
+    ],
+    "c": "CUB",
+    "locode": "CUSCU",
+    "portwatch": "port1156",
+    "status": "not-stated",
+    "note": "Oil products at the refinery pier and bulk grain at the terminal opened in 2019 (national transport plan, JICA, March 2023); 15,000 t of rice came from China in June 2026 (Directorio Cubano, 29 June 2026). Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/b5cd558842954b52a546be71e95ebe5a",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.8564,
+     20.0138
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "moa",
+    "name": "Moa",
+    "type": "port",
+    "k": [
+     "nickel",
+     "cobalt",
+     "sulphur",
+     "refined-products"
+    ],
+    "c": "CUB",
+    "locode": "CUMOA",
+    "portwatch": "port223",
+    "status": "not-stated",
+    "statusNote": "The works of Moa Nickel have been stopped since the end of June 2026 (Sherritt, 13 November 2026); Cuba's last tracked sulphur cargo arrived on 5 February 2026 (Banchero Costa, in Hellenic Shipping News, 30 December 2026)",
+    "note": "The port of the nickel plants: the sulphides of Moa Nickel leave for Canada; sulphur, fuel oil and coal come in (technical report for Sherritt, 31 March 2023). Position and UN/LOCODE from the IMF PortWatch ports database.",
+    "coord": "approx",
+    "s": "portwatch-ports",
+    "url": "https://portwatch.imf.org/pages/75b49f922b7c4918802358bcfef5031d",
+    "read": "2026-11"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.9089,
+     20.6525
+    ]
+   }
   }
  ]
 }

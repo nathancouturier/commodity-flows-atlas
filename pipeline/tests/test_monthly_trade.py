@@ -3778,7 +3778,9 @@ class TheCensusReader(unittest.TestCase):
 
 
 class Hosted:
-    """The three calls of a run, recorded: the robots file and the listing (get_text), a HEAD of each file, a download (writes a ZIP built from the fixture)."""
+    """The three calls of a run, recorded: the robots file and the listing (get_text), a HEAD of each file, a download (writes a ZIP built from the fixture).
+    ``fail`` is {(call, address, or None for any address): the error raised, or a list of what the calls get in turn, an error or None for the answer (the
+    last of the list is what every later call gets)}."""
 
     def __init__(self, tmp, robots=None, listing=None, last_modified="Tue, 30 Jun 2026 18:55:11 GMT", build=None, fail=None, build_imports=None):
         self.calls, self.tmp = [], tmp
@@ -3792,6 +3794,8 @@ class Hosted:
 
     def _fail(self, what, url):
         e = self.fail.get((what, url)) or self.fail.get((what, None))
+        if isinstance(e, list):
+            e = e.pop(0) if len(e) > 1 else e[0]
         if e is not None:
             raise e
 
@@ -4088,6 +4092,239 @@ class TheCensusRun(unittest.TestCase):
             self.run_live(host)
         self.assertEqual(len([c for c in host.calls if c[0] == "head"]), CM.STOP_AFTER)
 
+    # ----- a file that is not found (the host answers 404 and 200 in turn for a file it has)
+    NOT_FOUND = fetch.FetchError("HTTP 404 for www.census.gov/trade/downloads/file")
+    BROKEN = fetch.FetchError("HTTP 500 after 2 attempts (www.census.gov)")
+
+    def held(self, lacking=0):
+        """(cache, the months of the window): the cache holds the file of each month but the first ``lacking``, in the posting that the mock host serves, with a
+        row of its own."""
+        w = CM.window(self.listing_months[-1])
+        cache = CM.Cache()
+        for k, m in enumerate(w):
+            if k >= lacking:
+                cache.rows[(m, "corn", "9991")] = 1000 + k
+                cache.meta["files"][CM.file_name(m)] = {"last_modified": "Tue, 30 Jun 2026 18:55:11 GMT", "rows": 1, "units_sha": CM.table_sha(self.table), "domestic": True}
+        return cache, w
+
+    def failing(self, answers, what="head"):
+        """The ``fail`` of a host: {month: the error, or what the requests for its file get in turn}."""
+        return {(what, CM.file_url(m)): e for m, e in answers.items()}
+
+    def asked(self, host, what="head"):
+        return [CM.month_of_name(c[1]) for c in host.calls if c[0] == what]
+
+    def ends(self, outcomes):
+        return [(o["month"], o["status"]) for o in outcomes]
+
+    def test_a_file_whose_head_answers_404_then_200_is_read_in_the_same_run(self):
+        cache, w = self.held()
+        new = w[-1]   # the file of the new month: the listing page names it, the cache does not hold it
+        del cache.rows[(new, "corn", "9991")], cache.meta["files"][CM.file_name(new)]
+        host = Hosted(self.tmp, fail=self.failing({w[1]: [self.NOT_FOUND, None], new: [self.NOT_FOUND, None]}))
+        out = self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w + [new, w[1]], "once more after the HEADs of all the files, the newest month first")
+        self.assertEqual(host.kinds()[-3:], ["head", "head", "download"], "and before the downloads")
+        self.assertEqual(self.ends(out["outcomes"]), [(new, "read")], "the new file is read, the other one is the file that the cache holds")
+        self.assertEqual({(g, c): kg for (m, g, c), kg in cache.rows.items() if m == new}, hand_sums())
+        self.assertEqual(sorted(out["statuses"]), w, "every file has its status")
+        self.assertEqual(CM.asked_twice(out["requests"]), 2)
+        self.assertEqual([(r["what"], r["status"]) for r in out["requests"] if r.get("again")], [("HEAD", 200)] * 2)
+
+    def test_a_download_that_answers_404_then_200_is_read_after_the_other_downloads(self):
+        cache, w = self.held(lacking=4)
+        host = Hosted(self.tmp, fail=self.failing({w[0]: [self.NOT_FOUND, None]}, "download"))
+        out = self.run_live(host, cache=cache, limit=3)
+        self.assertEqual(self.asked(host, "download"), w[:3] + w[:1], "the second request is not a fourth file")
+        self.assertEqual(sorted(self.ends(out["outcomes"])), [(m, "read") for m in w[:3]], "one outcome for each file")
+        self.assertEqual({(g, c): kg for (m, g, c), kg in cache.rows.items() if m == w[0]}, hand_sums())
+        self.assertEqual(os.listdir(self.work), [])
+        self.assertEqual(CM.asked_twice(out["requests"]), 1)
+        self.assertEqual(len(out["requests"]), len(host.calls), "the request that failed is in the list too")
+
+    def test_a_file_whose_head_answers_404_twice_is_recorded_and_keeps_its_figures(self):
+        cache, w = self.held()
+        cache.meta["stale"] = [CM.file_name(w[2])]
+        before = CM.cache_bytes(cache)
+        host = Hosted(self.tmp, fail=self.failing({w[2]: self.NOT_FOUND}))
+        out = self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w + [w[2]], "asked for twice, and no more")
+        self.assertEqual(self.ends(out["outcomes"]), [(w[2], "head failed")])
+        self.assertIn("HTTP 404", out["outcomes"][0]["why"])
+        self.assertEqual(CM.cache_bytes(cache), before, "its figures, its posting and its mark `stale` are the ones there were")
+
+    def test_a_download_that_answers_404_twice_is_recorded_and_keeps_its_figures(self):
+        cache, w = self.held()
+        old = "Mon, 01 Jan 2026 00:00:00 GMT"
+        for m in w[:2]:   # two files that the Bureau has posted again
+            cache.meta["files"][CM.file_name(m)]["last_modified"] = old
+        host = Hosted(self.tmp, fail=self.failing({w[1]: self.NOT_FOUND}, "download"))
+        out = self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host, "download"), [w[1], w[0], w[1]])
+        self.assertEqual(self.ends(out["outcomes"]), [(w[1], "refused"), (w[0], "read")])
+        self.assertIn("HTTP 404", out["outcomes"][0]["why"])
+        self.assertEqual({k: v for k, v in cache.rows.items() if k[0] == w[1]}, {(w[1], "corn", "9991"): 1001})
+        self.assertEqual(cache.meta["files"][CM.file_name(w[1])]["last_modified"], old)
+        self.assertEqual(cache.meta["stale"], [CM.file_name(w[1])], "the next run asks for it")
+
+    def test_a_404_in_a_row_does_not_end_the_run_however_many_there_are(self):
+        n = CM.STOP_AFTER + 3
+        for second, left in ((None, 0), (self.NOT_FOUND, n)):   # the second requests answer, or they get a 404 as the first ones did
+            cache, w = self.held()
+            host = Hosted(self.tmp, fail=self.failing({m: [self.NOT_FOUND, second] for m in w[:n]}))
+            out = self.run_live(host, cache=cache)
+            self.assertEqual(self.asked(host), w + w[:n][::-1])
+            self.assertEqual(self.ends(out["outcomes"]), [(m, "head failed") for m in w[:left]])
+        cache, w = self.held(lacking=n)
+        host = Hosted(self.tmp, fail=self.failing({m: self.NOT_FOUND for m in w[:n - 1]}, "download"))
+        out = self.run_live(host, cache=cache, limit=n)
+        self.assertEqual(self.asked(host, "download"), w[:n] + w[:n - 1][::-1])
+        self.assertEqual(self.ends(out["outcomes"]), [(m, "refused") for m in w[:n - 1]] + [(w[n - 1], "read")])
+
+    def test_a_host_that_answers_404_for_every_file_is_asked_no_more_than_the_plan_says(self):
+        cache, w = self.held()
+        before = CM.cache_bytes(cache)
+        host = Hosted(self.tmp, fail={("head", None): self.NOT_FOUND})
+        out = self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w + w[::-1][:CM.MAX_SECOND_REQUESTS])
+        self.assertEqual(self.asked(host, "download"), [], "no file is downloaded without a HEAD that answered")
+        self.assertEqual(self.ends(out["outcomes"]), [(m, "head failed") for m in w], "every file is recorded")
+        self.assertEqual({k: v for k, v in cache.meta.items() if k != "stale"}, {k: v for k, v in json.loads(before[1]).items() if k != "stale"})
+        self.assertEqual(CM.cache_bytes(cache)[0], before[0], "and keeps its figures")
+        self.assertLessEqual(len(host.calls), CM.plan_request_count(w[-1], [], limit=2))
+
+    def test_the_second_requests_of_a_pass_are_limited_and_the_newest_months_come_first(self):
+        cache, w = self.held()
+        lost = w[::2]
+        self.assertGreater(len(lost), CM.MAX_SECOND_REQUESTS)
+        host = Hosted(self.tmp, fail=self.failing({m: [self.NOT_FOUND, None] for m in lost}))
+        out = self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w + lost[::-1][:CM.MAX_SECOND_REQUESTS])
+        over = lost[:-CM.MAX_SECOND_REQUESTS]
+        self.assertEqual(self.ends(out["outcomes"]), [(m, "head failed") for m in over], "a file over the limit is recorded after its one request")
+        self.assertEqual(CM.asked_twice(out["requests"]), CM.MAX_SECOND_REQUESTS)
+        # the downloads have their own: the HEADs that failed do not use them up
+        with mock.patch.object(CM, "MAX_SECOND_REQUESTS", 1):
+            cache, w = self.held(lacking=3)
+            host = Hosted(self.tmp, fail={**self.failing({m: [self.NOT_FOUND, None] for m in w[4:6]}), **self.failing({m: [self.NOT_FOUND, None] for m in w[:2]}, "download")})
+            out = self.run_live(host, cache=cache, limit=3)
+        self.assertEqual((self.asked(host), self.asked(host, "download")), (w + [w[5]], w[:3] + [w[1]]))
+        self.assertEqual(sorted(self.ends(out["outcomes"])), [(w[0], "refused"), (w[1], "read"), (w[2], "read"), (w[4], "head failed")])
+
+    def test_three_other_failures_in_a_row_still_stop_the_host_with_or_without_a_404_between_them(self):
+        cache, w = self.held()
+        host = Hosted(self.tmp, fail={("head", None): [self.BROKEN, self.NOT_FOUND, self.BROKEN, self.NOT_FOUND, self.BROKEN, None]})
+        with self.assertRaises(CM.HostStopped) as cm:
+            self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w[:5], "the third failure stops the host: a 404 does not count and does not start the count again")
+        self.assertEqual([o["month"] for o in cm.exception.outcomes], w[:5], "the files that waited for their second request are recorded")
+        # a second request that fails in another way counts as every such failure does
+        cache, w = self.held()
+        host = Hosted(self.tmp, fail=self.failing({m: [self.NOT_FOUND, self.BROKEN] for m in w[:5]}))
+        with self.assertRaises(CM.HostStopped) as cm:
+            self.run_live(host, cache=cache)
+        self.assertEqual(self.asked(host), w + [w[4], w[3], w[2]])
+        self.assertEqual([(o["month"], o["why"][:8]) for o in cm.exception.outcomes], [(m, "HTTP 404") for m in w[:2]] + [(m, "HTTP 500") for m in w[2:5]])
+
+    def test_an_answer_of_403_or_429_stops_the_host_on_a_second_request_too_and_is_never_asked_again(self):
+        for status in ("HTTP 403 for www.census.gov/trade", "HTTP 429 after 2 attempts (www.census.gov)"):
+            refused = fetch.FetchError(status)
+            cache, w = self.held()
+            host = Hosted(self.tmp, fail=self.failing({w[0]: self.NOT_FOUND, w[1]: [refused, None]}))
+            with self.assertRaises(CM.HostStopped) as cm:
+                self.run_live(host, cache=cache)
+            self.assertEqual(self.asked(host), w[:2], "nothing after the refusal, not even the file that waits for its second request")
+            self.assertEqual(self.ends(cm.exception.outcomes), [(w[0], "head failed")])
+            cache, w = self.held()
+            host = Hosted(self.tmp, fail=self.failing({w[0]: self.NOT_FOUND, w[1]: [self.NOT_FOUND, refused, None]}))
+            with self.assertRaises(CM.HostStopped) as cm:
+                self.run_live(host, cache=cache)
+            self.assertIn("refused the client", str(cm.exception))
+            self.assertEqual(self.asked(host), w + [w[1]], status)
+            self.assertEqual(self.ends(cm.exception.outcomes), [(w[0], "head failed"), (w[1], "head failed")])
+            cache, w = self.held(lacking=3)
+            host = Hosted(self.tmp, fail=self.failing({w[0]: self.NOT_FOUND, w[1]: [self.NOT_FOUND, refused, None]}, "download"))
+            with self.assertRaises(CM.HostStopped) as cm:
+                self.run_live(host, cache=cache, limit=3)
+            self.assertEqual(self.asked(host, "download"), w[:3] + [w[1]], status)
+            self.assertEqual(self.ends(cm.exception.outcomes), [(w[0], "refused"), (w[1], "refused"), (w[2], "read")])
+
+    def test_a_429_that_names_a_delay_stops_the_host_like_any_other(self):
+        """fetch.download words such a refusal by the wait that it names, not by its status: the words are taken from the helper itself."""
+        def refusal(delay, seen):
+            with self.assertRaises(fetch.FetchError) as cm:
+                fetch._quota_floor(delay, seen, "download")
+            self.assertFalse(str(cm.exception).startswith("HTTP"), str(cm.exception))
+            return cm.exception
+        for refused in (refusal(3600.0, False), refusal(60.0, True)):
+            host = Hosted(self.tmp, fail={("download", CM.file_url("2025-01")): refused})
+            with self.assertRaises(CM.HostStopped) as cm:
+                self.run_live(host, limit=4)
+            self.assertIn("refused the client", str(cm.exception))
+            self.assertEqual(len([c for c in host.calls if c[0] == "download"]), 1, str(refused))
+            cache, w = self.held(lacking=3)
+            host = Hosted(self.tmp, fail=self.failing({w[0]: self.NOT_FOUND, w[1]: [self.NOT_FOUND, refused, None]}, "download"))
+            with self.assertRaises(CM.HostStopped):
+                self.run_live(host, cache=cache, limit=3)
+            self.assertEqual(self.asked(host, "download"), w[:3] + [w[1]], "a second request that is refused in this way ends the run too")
+
+    def test_a_failure_that_follows_a_429_waited_out_does_not_stop_the_host(self):
+        """fetch.head waits the delay that a 429 names and asks once more; the error keeps the delay when the second answer is another failure. The errors are made
+        by the helper itself."""
+        def last(*answers):
+            session = mock.Mock()
+            session.request.side_effect = [a if isinstance(a, Exception) else mock.Mock(status_code=a[0], headers=a[1], text="") for a in answers]
+            with mock.patch.object(fetch, "_sess", return_value=session), mock.patch.object(fetch, "_pause"), mock.patch.object(fetch, "_sleep_backoff"):
+                with self.assertRaises(fetch.FetchError) as cm:
+                    fetch.head(CM.file_url("2025-01"), attempts=len(answers), min_interval=CM.MIN_INTERVAL)
+            return cm.exception
+        w, wait = CM.window(self.listing_months[-1]), (429, {"Retry-After": "60"})
+        for second in ((503, {}), fetch.requests.ReadTimeout("late")):
+            e = last(wait, second)
+            self.assertEqual(e.retry_after, 60.0)
+            self.assertFalse(CM.is_refusal(e), str(e))
+            host = Hosted(self.tmp, fail={("head", CM.file_url(w[1])): e})
+            out = self.run_live(host, limit=0)
+            self.assertEqual(self.asked(host), w, str(e))
+            self.assertEqual(self.ends(out["outcomes"]), [(w[1], "head failed")])
+        for refused in (last(wait, wait), last(wait, (403, {})), last((429, {"Retry-After": "3600"}))):
+            self.assertTrue(CM.is_refusal(refused), str(refused))
+
+    def test_a_404_for_a_file_that_is_neither_named_nor_read_before_counts_as_any_other_failure(self):
+        w, named = CM.window(self.listing_months[-1]), self.listing_months
+        self.assertFalse(set(w[:CM.STOP_AFTER]) & set(named), "the page of the fixture names the files of the last year only")
+        host = Hosted(self.tmp, fail={("head", None): self.NOT_FOUND})
+        with self.assertRaises(CM.HostStopped):
+            self.run_live(host)   # an empty cache
+        self.assertEqual(self.asked(host), w[:CM.STOP_AFTER])
+        host = Hosted(self.tmp, fail=self.failing({w[0]: [self.NOT_FOUND, None], named[0]: [self.NOT_FOUND, None]}))
+        out = self.run_live(host, limit=0)
+        self.assertEqual(self.asked(host), w + named[:1], "the file that the page names is asked for once more, the other one is not")
+        self.assertEqual(self.ends(out["outcomes"]), [(w[0], "head failed")])
+
+    def test_a_second_request_has_the_pause_the_attempts_and_the_robots_check_of_a_first_one(self):
+        cache, w = self.held(lacking=2)
+        host = Hosted(self.tmp, fail={**self.failing({w[4]: self.NOT_FOUND}), **self.failing({w[0]: self.NOT_FOUND}, "download")})
+        checked = []
+        with mock.patch.object(CM, "allowed", side_effect=lambda rules, url: checked.append(url) or True):
+            self.run_live(host, cache=cache)
+        for what, m in (("head", w[4]), ("download", w[0])):
+            first, second = [kw for kind, u, kw in host.calls if (kind, u) == (what, CM.file_url(m))]
+            self.assertEqual(first, second, what)
+            self.assertGreaterEqual(second["min_interval"], 3.0)
+            self.assertEqual(second["attempts"], 2)
+        self.assertEqual(checked.count(CM.file_url(w[4])), 2, "the rules of the robots file are looked at before each request")
+        self.assertEqual(host.max_active, 1)
+
+    def test_a_file_that_waits_for_its_second_request_when_the_time_is_up_is_recorded(self):
+        cache, w = self.held()
+        host = Hosted(self.tmp, fail=self.failing({w[1]: self.NOT_FOUND}))
+        with self.assertRaises(CM.HostStopped) as cm:
+            self.run_live(host, cache=cache, clock=lambda: len(host.calls), stop_at=2 + len(w))   # time for the first requests, none for the second one
+        self.assertIn("the time given to the reading is up", str(cm.exception))
+        self.assertEqual(self.asked(host), w)
+        self.assertEqual(self.ends(cm.exception.outcomes), [(w[1], "head failed")])
+
     def test_a_listing_with_no_file_stops_the_host(self):
         host = Hosted(self.tmp, listing="<html>no file here</html>")
         with self.assertRaises(CM.HostStopped):
@@ -4107,7 +4344,8 @@ class TheCensusRun(unittest.TestCase):
         self.assertIn(CM.ROBOTS, text)
         self.assertIn(CM.LISTING, text)
         self.assertIn(f"{n} HEAD", text)
-        self.assertIn(f"at most {2 + n + CM.MAX_DOWNLOADS} requests", text)
+        self.assertIn(f"at most {CM.MAX_SECOND_REQUESTS + CM.MAX_DOWNLOADS} second requests", text, "each download can be made twice, and so can as many HEADs as the limit says")
+        self.assertIn(f"at most {2 + n + CM.MAX_DOWNLOADS + CM.MAX_SECOND_REQUESTS + CM.MAX_DOWNLOADS} requests", text)
         self.assertIn(f"{CM.MIN_INTERVAL:g} s", text)
 
     def test_the_plan_names_the_files_of_the_window(self):

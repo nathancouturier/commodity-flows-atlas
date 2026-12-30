@@ -61,6 +61,8 @@ own try block with a backup of its outputs that is restored on failure:
   commodities/build_commodities.py (if present) ;
   commodities/build_coverage.py (after any step above ran, or when its last run failed) ;
   build_profiles.py (if present) ; prices/build_prices.py (after a new USGS edition: its annual prices)
+build_freight.py and build_commodities.py rewrite the registry (data/sources.json), whose citations have the day of a reading: the step
+of each writes DATA_SOURCES.md again too (common/sources_table.py), and the job commits the two together.
 The coverage matrix (data/coverage.json) follows the pages and rests on two hand-typed tables: a typed reason never stops
 the update, and the floor can refuse one, through the guard. A typed reason that the data now contradict is a warning of
 the run (the data win), a failed step keeps the previous file, and the file is kept only when it has its shape
@@ -93,7 +95,7 @@ from datetime import datetime, timezone
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
 
-from common import cite, fetch, inputs, status  # noqa: E402
+from common import cite, fetch, inputs, sources_table, status  # noqa: E402
 
 RAW = os.path.join(ROOT, "raw")
 CACHE = os.path.join(ROOT, "pipeline", "cache")
@@ -256,8 +258,8 @@ class Snapshot:
 # Every path that the builders of the job write: the `paths` of its finish action without the status folder and the feed, which other
 # steps write too. A turn that is not kept puts them all back, in this order: data/ comes last, so that a put-back that breaks off
 # half-way (a full disk) leaves data that the final check refuses.
-OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "data/commodities", "data/coverage.json",
-         "data/countries", "data/freight", "data/prices", "data/sources.json")
+OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "DATA_SOURCES.md", "data/commodities",
+         "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json")
 # The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat and wna write in
 # pipeline/cache. eia-intl is not here because nothing is downloaded for it (src_eia), and its last file could not be downloaded again:
 # no turn may touch it. The reader that follows adds its folder.
@@ -663,18 +665,21 @@ MONTHLY_FAILED = 3
 
 
 def build_commodities(script):
-    """Run build_commodities.py; the failure of its monthly step (exit status MONTHLY_FAILED, after every commodity file was written) is
-    recorded as "build-monthly" and does not fail "build-commodities". A success is recorded only to end a series of failures."""
+    """Run build_commodities.py, then write DATA_SOURCES.md again from the registry that it rewrote; the failure of its monthly step (exit
+    status MONTHLY_FAILED, after every commodity file was written) is recorded as "build-monthly" and does not fail "build-commodities". A
+    success is recorded only to end a series of failures."""
+    failure = None
     try:
         run([PY, script], STEP_MIN["commodities"] * 60)
     except RuntimeError as e:
         if not str(e).startswith(f"exit {MONTHLY_FAILED}:"):
             raise
-        tail = str(e).split(": ", 1)[1]
-        build_failed("build-monthly", tail)
-        print("[build-monthly] FAILED, the previous monthly files are kept:", tail)
-        return
-    if pending("build-monthly"):
+        failure = str(e).split(": ", 1)[1]
+    sources_table.write()
+    if failure is not None:
+        build_failed("build-monthly", failure)
+        print("[build-monthly] FAILED, the previous monthly files are kept:", failure)
+    elif pending("build-monthly"):
         status.record_success("build-monthly", note="rebuilt")
 
 
@@ -715,7 +720,9 @@ def process(changed, again=True, left=None):
     that remain; when the limits of these builders and of the data checks do not fit in them, nothing is run and TimeShort is raised.
     Returns {step run: True when it succeeded}, in the order of the chain."""
     data = os.path.join(ROOT, "data")
-    sources_json = os.path.join(data, "sources.json")
+    # the registry of the sources, which build_freight.py and build_commodities.py rewrite (a citation has the day of the reading), and the
+    # list made from it: DATA_SOURCES.md is written again by the same step, because the tests of the next publication compare the two
+    sources_json, sources_md = os.path.join(data, "sources.json"), os.path.join(ROOT, "DATA_SOURCES.md")
     chain = []
     if "usgs-mcs" in changed or again and pending("build-prices"):
         # the annual USGS prices (data/prices/usgs-*-a.json) are rebuilt from the new edition; the monthly and daily
@@ -730,8 +737,9 @@ def process(changed, again=True, left=None):
             run([PY, os.path.join(ROOT, "pipeline", "geo", "adjacency.py")], STEP_MIN["adjacency"] * 60)
             run([PY, os.path.join(ROOT, "pipeline", "freight", "build_lanes.py")], STEP_MIN["lanes"] * 60)
             run([PY, os.path.join(ROOT, "pipeline", "freight", "build_freight.py")], STEP_MIN["freight"] * 60)
+            sources_table.write()
         # data/freight holds the lanes, pairs, caveats and zones files; the caches are those the two builders write
-        chain.append(("build-freight", freight, [os.path.join(data, "freight"), sources_json,
+        chain.append(("build-freight", freight, [os.path.join(data, "freight"), sources_json, sources_md,
                                                 os.path.join(data, "countries", "places.json"),
                                                 os.path.join(CACHE, "adjacency.json"),
                                                 os.path.join(CACHE, "seaborne_totals.json"), os.path.join(CACHE, "geom_cache.json"),
@@ -751,7 +759,7 @@ def process(changed, again=True, left=None):
     if os.path.exists(commodities) and (changed or again and (pending("build-commodities") or pending("build-monthly"))):
         # build_commodities.py also rewrites pipeline/commodities/QA.md, which the workflow commits
         chain.append(("build-commodities", lambda: build_commodities(commodities),
-                      [os.path.join(data, "commodities"), sources_json, os.path.join(ROOT, "pipeline", "commodities", "QA.md")]))
+                      [os.path.join(data, "commodities"), sources_json, sources_md, os.path.join(ROOT, "pipeline", "commodities", "QA.md")]))
     coverage = os.path.join(ROOT, "pipeline", "commodities", "build_coverage.py")
     if os.path.exists(coverage) and (chain or again and pending("build-coverage")):
         # the matrix reads the pages, lanes, routes, prices, assets and companies: it is rebuilt when any of them was
