@@ -111,6 +111,18 @@ test('the map asks for it only where nothing is under the pointer, and not at th
   assert.equal(c.split('clickEmptySea()').length, 2, 'one place asks for it');
 });
 
+test('the empty part of the box around the legend lets the click through to the map, at every width', () => {
+  const css = src('styles/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const at = css.search(/\.legend-dock \{\s*pointer-events: none;\s*\}\s*\.legend-dock > \* \{\s*pointer-events: auto;\s*\}/);
+  assert.ok(at > 0, 'the box lets the pointer through, and the button and the legend keep theirs');
+  assert.equal(css.slice(0, at).split('{').length, css.slice(0, at).split('}').length, 'outside any @media rule');
+  for (const file of fs.readdirSync(path.join(here, '../src/styles')).filter((f) => f.endsWith('.css'))) {
+    for (const [, selectors, body] of src(`styles/${file}`).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (/\.legend-dock\s*(,|$)/.test(selectors.trim())) assert.ok(!/pointer-events: auto/.test(body), `${file}: ${selectors.trim()}`);
+    }
+  }
+});
+
 test('the Guide says it', async () => {
   const { GUIDE } = await import('../src/lib/guide.ts');
   const { text } = GUIDE.flatMap((s) => s.entries).find((e) => e.id === 'map:click');

@@ -598,6 +598,16 @@ button {
 
 /* ---------------------------------------------------------------- tooltip & legend */
 
+/* the dock is the box around the Legend button and the legend, larger than the two: its empty part shows the map, so the pointer goes through
+   to the map there, as it does between the boxes of the top bar */
+.legend-dock {
+  pointer-events: none;
+}
+
+.legend-dock > * {
+  pointer-events: auto;
+}
+
 .tooltip {
   position: absolute;
   z-index: 20;
