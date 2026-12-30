@@ -231,7 +231,8 @@ function parseHash(hash: string): HashState {
   };
 }
 
-const selKey = (s: Selection | null) => (s ? (s.kind === 'infra' ? `${s.kind}:${s.id}:${s.layer}` : `${s.kind}:${s.id}`) : '');
+/** What tells one page from another, as the address writes it. An asset has its layer in it: the port and the refinery of Ras Tanura share an id. */
+export const selKey = (s: Selection | null) => (s ? (s.kind === 'infra' ? `${s.kind}:${s.id}:${s.layer}` : `${s.kind}:${s.id}`) : '');
 
 /**
  * Set each time an address is applied to the open atlas. `own` is true for Back or Forward to a view the
