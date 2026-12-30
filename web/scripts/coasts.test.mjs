@@ -5,12 +5,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { coastsLine, drawnVoyage, oneVoyage, otherPortsLine, partnerCoastLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
+import { coastsLine, drawnVoyage, oneVoyage, optionLine, otherPortsLine, partnerCoastLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
 const part = (c, w, via = [], alt = []) => ({ c, w, via, alt });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+// altOptions() of lib/freight.ts, which imports the data: Malacca with Singapore, Lombok with Makassar, any other passage by itself
+const pairOf = { malacca: 'singapore', lombok: 'makassar' };
+const options = (list) => list.filter((id) => !Object.entries(pairOf).some(([a, b]) => b === id && list.includes(a))).map((id) => (list.includes(pairOf[id]) ? [id, pairOf[id]] : [id]));
 
 test('a passage that one coast has to cross has the share of that coast, and so has one that a coast may cross', () => {
   const [panama, ...rest] = passageShares({ via: ['panama'], coasts: [part('atlantic', 0.6, ['panama']), part('pacific', 0.4)] });
@@ -53,11 +56,12 @@ test('a part that only may cross because the partner has ports on that ocean too
   assert.equal(partnerCoastLine([part('atlantic', 0.75), part('pacific', 0.25, [], ['panama'])], 'discharge', 'Peru'), null);
 });
 
-test('the other ports of a lane that avoid a passage of the voyage drawn: a sentence says what the voyage to each has to cross', () => {
-  const say = (lane) => otherPortsLine(lane, (id) => `port ${id}`, (id) => id.toUpperCase());
-  const opt = (load, discharge, via) => ({ load, discharge, via, nm: 1, days: 1, w: null });
-  const tail = ' A passage that another port of the lane avoids counts as "may cross" on its own page.';
-  const coal = { d: 'GTM', load: ['BO'], discharge: ['Q'], via: [], viaAlt: [['panama']], drawn: { via: ['panama'], viaAlt: [] }, opts: [opt('BO', 'S', [])] };
+test('the other ports of a lane that do not cross what the voyage drawn crosses: a sentence says what the voyage to each crosses', () => {
+  const words = { passage: (id) => id.toUpperCase(), options };
+  const say = (lane) => otherPortsLine(lane, (id) => `port ${id}`, words);
+  const opt = (load, discharge, via, viaAlt) => ({ load, discharge, via, ...(viaAlt && { viaAlt }), nm: 1, days: 1, w: null });
+  const tail = ' A passage that only some of these voyages cross counts as "may cross" on its own page.';
+  const coal = { d: 'GTM', flow: { v: 1 }, load: ['BO'], discharge: ['Q'], via: [], viaAlt: [['panama']], drawn: { via: ['panama'], viaAlt: [] }, opts: [opt('BO', 'S', [])] };
   assert.equal(say(coal), `To port S, the voyage has to cross no chokepoint.${tail}`);
   // the ports that cross the same passages are one sentence, one that crosses those of the voyage drawn is not said, and both ends are named where both change
   const many = { ...coal, drawn: { via: ['bosphorus', 'gibraltar'], viaAlt: [] }, opts: [opt('BO', 'S', []), opt('BO', 'T', []), opt('BO', 'U', ['bosphorus', 'gibraltar']), opt('CO', 'S', ['gibraltar'])] };
@@ -69,6 +73,26 @@ test('the other ports of a lane that avoid a passage of the voyage drawn: a sent
   // nothing to say: no other port, or one that crosses the same passages
   assert.equal(say({ ...coal, opts: undefined }), null);
   assert.equal(say({ ...coal, drawn: undefined, via: ['panama'], viaAlt: [], opts: [opt('BO', 'S', ['panama'])] }), null);
+  // a port whose voyage crosses more than the one drawn is said too: crude oil of the Emirates leaves Fujairah, outside the Gulf, or Das Island, inside it
+  const crude = { ...coal, drawn: { via: ['malacca', 'korea-strait'], viaAlt: [] }, opts: [opt('DAS', 'Q', ['hormuz', 'malacca', 'korea-strait']), opt('BO', 'Y', ['malacca'])] };
+  assert.equal(say(crude), `From port DAS, the voyage has to cross: HORMUZ, MALACCA, KOREA-STRAIT. To port Y, the voyage has to cross: MALACCA.${tail}`);
+  // straits of which the voyage takes one, or which it may cross: "no chokepoint" is for a voyage that crosses none
+  const fuel2 = { ...coal, drawn: { via: ['torres'], viaAlt: [['luzon']] } };
+  const to = (via, viaAlt) => say({ ...fuel2, opts: [opt('BO', 'M', via, viaAlt)] }).replace(tail, '');
+  assert.equal(to([], [['sunda', 'lombok', 'singapore']]), 'To port M, the voyage has to cross one of: SUNDA, LOMBOK, SINGAPORE.');
+  assert.equal(to(['cape'], [['sunda', 'lombok', 'makassar'], ['taiwan', 'luzon']]), 'To port M, the voyage has to cross: CAPE; one of: SUNDA, LOMBOK with MAKASSAR; one of: TAIWAN, LUZON.');
+  assert.equal(to([], [['korea-strait']]), 'To port M, the voyage has to cross no chokepoint; it may cross: KOREA-STRAIT.');
+  assert.equal(to(['torres'], [['panama']]), 'To port M, the voyage has to cross: TORRES; it may cross: PANAMA.', 'the same passages, and one that the voyage drawn does not name');
+  assert.equal(say({ ...fuel2, opts: [opt('BO', 'M', ['torres'], [['luzon']])] }), null, 'the same passages');
+  const either = { ...coal, drawn: { via: ['lombok'], viaAlt: [['taiwan', 'luzon']] } };
+  assert.equal(say({ ...either, opts: [opt('BO', 'M', ['lombok'], [['luzon', 'taiwan']])] }), null, 'the same choice, the shorter way first on each');
+  assert.equal(say({ ...either, opts: [opt('BO', 'M', ['lombok'])] }).replace(tail, ''), 'To port M, the voyage has to cross: LOMBOK.', 'a port short of the two straits of which the voyage drawn takes one');
+  // the pages of the passages do not count a trade by sea and overland, nor one with no tonnage in the year: the last words are not said
+  assert.equal(say({ ...coal, mode: 'mixed' }), 'To port S, the voyage has to cross no chokepoint.');
+  assert.equal(say({ ...coal, flow: { v: 0 } }), 'To port S, the voyage has to cross no chokepoint.');
+  // the line of the Route finder has the same words
+  assert.deepEqual([opt('BO', 'M', ['cape'], [['sunda', 'lombok'], ['panama']]), opt('BO', 'M', [], [['sunda', 'lombok']]), opt('BO', 'M', ['suez']), opt('BO', 'M', [])].map((o) => optionLine(o, words)),
+    ['via CAPE; one of: SUNDA, LOMBOK; may cross: PANAMA', 'one of: SUNDA, LOMBOK', 'via SUEZ', 'no chokepoint']);
   assert.deepEqual([coal, { via: [], coasts: fuel.coasts }, { via: [], viaAlt: [['panama']] }].map(oneVoyage), [true, true, false]);
 });
 
@@ -126,32 +150,54 @@ test('on the data: the voyage and the table under it never contradict each other
   assert.ok(drawn > 20, `${drawn} lanes whose ports do not cross the same passages`);
 });
 
-test('on the data: a lane with other ports speaks of the voyage drawn, and says what those ports avoid', () => {
+test('on the data: a lane with other ports speaks of the voyage drawn, and names every passage that the voyages to those ports cross', () => {
+  const pages = data('freight/chokepoint-lanes.json').chokepoints;
+  const counted = Object.fromEntries(Object.entries(pages).map(([id, rows]) => [id, new Map(rows.map(([g, o, d, , must]) => [`${g}:${o}-${d}`, must]))]));
+  const words = { passage: (id) => `<${id}>`, options };
+  const naked = { passage: (id) => id, options };
   let n = 0;
+  let open_ = 0;
   for (const f of readdirSync(new URL('../../data/freight/lanes/', import.meta.url)).filter((x) => x.endsWith('.json')))
     for (const lane of data(`freight/lanes/${f}`).lanes.filter((l) => !l.coasts)) {
-      const line = otherPortsLine(lane, (id) => id, (id) => id);
+      const line = otherPortsLine(lane, (id) => id, words);
       assert.equal(line !== null, !!lane.drawn, `${lane.id}: ${line}`);
-      if (!lane.drawn) continue;
+      if (!lane.drawn) {
+        assert.ok((lane.opts ?? []).every((o) => !('viaAlt' in o)), lane.id);
+        continue;
+      }
       n++;
       const open = new Set((lane.viaAlt ?? []).flat());
+      const named = new Set([...lane.drawn.via, ...lane.drawn.viaAlt.flat(), ...[...line.matchAll(/<([^>]+)>/g)].map((m) => m[1])]);
+      for (const id of [...lane.via, ...open]) assert.ok(named.has(id), `${lane.id}: the page does not name ${id}`);
+      // the last words hold for the trades that the pages of the passages count, and only for them
+      const last = line.endsWith('A passage that only some of these voyages cross counts as "may cross" on its own page.');
+      for (const id of open) assert.equal(counted[id].get(lane.id), last ? 0 : undefined, `${lane.id}: ${id}`);
+      if (!last) open_++;
       // the page of a passage that the voyage drawn crosses, and another port avoids, counts the trade as "may cross"
       for (const id of lane.drawn.via) assert.ok(lane.via.includes(id) || open.has(id), `${lane.id}: ${id}`);
       if (lane.altNote) assert.match(lane.altNote, /^No practical sea alternative between the main ports: /, lane.id);
     }
-  assert.ok(n > 20, `${n} lanes`);
+  assert.ok(n > 20 && open_ > 0 && open_ < n / 2, `${n} lanes, ${open_} that the pages of the passages do not count`);
   // the coal that Colombia sells to Guatemala is drawn through the canal, and can land on the Caribbean
-  const coal = data('freight/lanes/coal.json').lanes.find((l) => l.id === 'coal:COL-GTM');
-  assert.deepEqual([drawnVoyage(coal).via, otherPortsLine(coal, (id) => id, (id) => id)], [['panama'], 'To GTSTC, the voyage has to cross no chokepoint. A passage that another port of the lane avoids counts as "may cross" on its own page.']);
+  const lane = (g, id) => data(`freight/lanes/${g}.json`).lanes.find((l) => l.id === `${g}:${id}`);
+  const say = (l) => otherPortsLine(l, (id) => id, naked).replace(' A passage that only some of these voyages cross counts as "may cross" on its own page.', '');
+  const coal = lane('coal', 'COL-GTM');
+  assert.deepEqual([drawnVoyage(coal).via, say(coal)], [['panama'], 'To GTSTC, the voyage has to cross no chokepoint.']);
+  // crude oil of the Emirates is drawn from Fujairah, outside the Gulf, and Das Island is inside it
+  const crude = lane('crude-oil', 'ARE-KOR');
+  assert.ok(!drawnVoyage(crude).via.includes('hormuz') && say(crude).startsWith('From AEDAS, the voyage has to cross: hormuz, '), say(crude));
+  // a ship from Singapore to Melbourne takes one of the straits of Indonesia: it is not said to cross none
+  assert.equal(say(lane('refined-products', 'SGP-AUS')), 'To AUMEL, the voyage has to cross one of: sunda, lombok, singapore.');
 });
 
 test('the page of a lane and the Route finder print the block', () => {
   assert.match(src('components/views/LaneView.tsx'), /<ViaSection\s[^/]*\{\.\.\.drawnVoyage\(lane\)\}[^/]*lane=\{lane\}\s+others=\{otherPortsLine\(lane, /);
+  assert.match(src('components/views/LaneView.tsx'), /\{ passage: chokepointName, options: altOptions \}\)\}/);
   // the card lists every other port with its passages: the sentence is not said again there
-  assert.match(src('components/RouteFinder.tsx'), /\{o\.via\.length > 0 \? <> · via \{o\.via\.map\(chokepointName\)\.join\(', '\)\}<\/> : via\.length > 0 && ' · no chokepoint'\}/);
+  assert.match(src('components/RouteFinder.tsx'), /\{\(shown\.drawn \|\| o\.via\.length > 0\) && ` · \$\{optionLine\(o, \{ passage: chokepointName, options: altOptions \}\)\}`\}/);
   assert.equal(src('components/RouteFinder.tsx').includes('otherPortsLine'), false);
   // the card of a trade that the map does not draw has the passages of every port and names the main ones: it says what "may also cross" means
-  assert.match(src('components/RouteFinder.tsx'), /\{!shown && !pair\.lane && alsoVia\.some\(\(l\) => altOptions\(l\)\.length === 1\) && \(\s+<p class="rf-small">"May also cross": avoided from another usual port of this trade, or by a route of similar length\.<\/p>/);
+  assert.match(src('components/RouteFinder.tsx'), /\{!shown && !pair\.lane && alsoVia\.some\(\(l\) => altOptions\(l\)\.length === 1\) && \(\s+<p class="rf-small">"May also cross": it depends on which usual port of this trade is used, or a route of similar length avoids it\.<\/p>/);
   assert.match(src('components/RouteFinder.tsx'), /const \{ via, viaAlt: alsoVia \} = shown \? drawnVoyage\(shown\) : /);
   assert.equal(src('map/modules/lanes.ts').match(/lane\.via|l\.via/g), null, 'the map reads the passages of the line it draws');
   assert.match(src('map/modules/chokepoints.ts'), /const \{ via, viaAlt \} = drawnVoyage\(lane\);\s+apply\(new Set\(via\), null, /);

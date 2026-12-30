@@ -436,6 +436,18 @@ class ThroughPanama(unittest.TestCase):
             self.assertIsNone(build_lanes.relay_of("refined-products", o, "USA", load_, "USLAX"))
         self.assertIsNone(build_lanes.relay_of("crude-oil", "BRA", "USA", "BRSSZ", "USLAX"))
 
+    def test_a_port_that_is_not_known_has_a_voyage_too(self):
+        """build_freight.py plans a generated route from the ports of its largest pair as the pairs file names them, "?SNDKR" where no page names the port of the cargo. No route of 2024
+        loads at such a port, but for the United States, and the file of another year may bring one: the search for a way over land (relay_of) stopped the build on it."""
+        for g, o, d in (("sulphur", "ARE", "SEN"), ("barley", "AUS", "CHN")):
+            lane = next(x for x in load(os.path.join(B.LANES, g + ".json"))["lanes"] if (x["o"], x["d"]) == (o, d))
+            ends = (lane["load"][0], lane["discharge"][0])
+            plain = tuple(c.lstrip(P.UNKNOWN_MARK) for c in ends)
+            marked = tuple(P.UNKNOWN_MARK + c for c in plain)
+            self.assertEqual([P.ocean_of(c) for c in marked], [P.ocean_of(c) for c in plain])
+            self.assertEqual(build_lanes.voyage(g, o, d, marked, lane["vclass"]), build_lanes.voyage(g, o, d, plain, lane["vclass"]))
+            self.assertEqual(round(build_lanes.voyage(g, o, d, marked, lane["vclass"])["nm"]), lane["distanceNm"])
+
     def test_the_two_voyages_make_one(self):
         first, second, canal = build_lanes.PANAMA_PIPELINE
         self.assertEqual((P.ocean_of(first), P.ocean_of(second), canal), ("atlantic", "pacific", "panama"))
@@ -580,6 +592,25 @@ class Coasts(unittest.TestCase):
         # a lane with no coasts has it where the voyage drawn has to cross a passage that another port avoids, and not where only the options differ
         self.assertEqual(build_lanes.drawn_voyage({"plans": [panama, self.plan()], "via": [], "viaAlt": [["panama"]]}, False), {"via": ["panama"], "viaAlt": []})
         self.assertIsNone(build_lanes.drawn_voyage({"plans": [self.plan(), panama], "via": [], "viaAlt": [["panama"]]}, False))
+
+    def test_the_voyages_to_the_other_ports_have_their_own_choice_of_straits(self):
+        """Refined products from Singapore are drawn to Botany Bay through the Torres Strait, and a ship for Melbourne takes one of the straits of Indonesia: with `via` alone its page said "no
+        chokepoint". The lists are written with `drawn`, and with it each passage that the lane may cross is in one of its voyages."""
+        n = 0
+        for path in sorted(glob.glob(os.path.join(B.LANES, "*.json"))):
+            for lane in load(path)["lanes"]:
+                if "drawn" not in lane:
+                    self.assertFalse([o for o in lane.get("opts") or [] if "viaAlt" in o], lane["id"])
+                    continue
+                said = {g for x in (lane["drawn"], *(lane.get("opts") or [])) for lst in (x["via"], *(x.get("viaAlt") or [])) for g in lst}
+                if "coasts" not in lane:
+                    self.assertLessEqual({g for lst in (lane["via"], *lane["viaAlt"]) for g in lst}, said, lane["id"])
+                n += any("viaAlt" in o for o in lane.get("opts") or [])
+        self.assertGreater(n, 50)
+        lane = next(x for x in load(os.path.join(B.LANES, "refined-products.json"))["lanes"] if x["id"] == "refined-products:SGP-AUS")
+        self.assertEqual([(o["discharge"], o["via"], o["viaAlt"]) for o in lane["opts"]], [("AUMEL", [], [["sunda", "lombok", "singapore"]])])
+        ends = (lane["load"][0], "AUMEL")
+        self.assertEqual(build_lanes.combine([build_lanes.voyage("refined-products", "SGP", "AUS", ends, lane["vclass"])]), ([], [["sunda", "lombok", "singapore"]]))
 
     def test_the_note_on_the_alternatives_of_a_voyage_drawn_is_that_of_its_main_ports(self):
         """Fuel for Guatemala: no practical way from Houston to Puerto Quetzal but the canal, and none is needed for Santo Tomas de Castilla."""

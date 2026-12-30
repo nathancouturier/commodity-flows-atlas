@@ -37,30 +37,61 @@ export const drawnVoyage = (lane: LanePassages): { via: string[]; viaAlt: string
 /** True when the page speaks of one voyage, the one it names; false when its passages are those that every port of the lane has to cross. */
 export const oneVoyage = (lane: LanePassages): boolean => !!(lane.drawn || lane.coasts);
 
-/** The ends of a lane and of its other ports, with the passages that each option has to cross. */
-export type LanePorts = LanePassages & Pick<Lane, 'd' | 'load' | 'discharge' | 'opts'>;
+/** The names of a passage, and altOptions() of lib/freight.ts: a list of passages as its choices, with the passages crossed together as one. */
+export interface PassageWords {
+  passage: (id: string) => string;
+  options: (list: string[]) => string[][];
+}
+
+/** What one voyage crosses, in words: the passages it has to cross, each list of which it crosses one ("one of: Sunda Strait, Lombok Strait with Makassar Strait"), and those it may cross. */
+function crossing(o: { via: string[]; viaAlt?: string[][] }, { passage, options }: PassageWords): { via: string; oneOf: string[]; may: string } {
+  const lists = (o.viaAlt ?? []).map(options);
+  return {
+    via: o.via.map(passage).join(', '),
+    oneOf: lists.filter((l) => l.length > 1).map((l) => `one of: ${l.map((x) => x.map(passage).join(' with ')).join(', ')}`),
+    may: lists.filter((l) => l.length === 1).flat(2).map(passage).join(', '),
+  };
+}
+
+/** The same on a line of the Route finder: "via Cape of Good Hope; one of: Sunda Strait, Lombok Strait; may cross: Korea Strait", or "no chokepoint". */
+export function optionLine(o: { via: string[]; viaAlt?: string[][] }, words: PassageWords): string {
+  const { via, oneOf, may } = crossing(o, words);
+  return [via && `via ${via}`, ...oneOf, may && `may cross: ${may}`].filter(Boolean).join('; ') || 'no chokepoint';
+}
+
+/** The ends of a lane and of its other ports, with the passages of each option, and what tells whether the pages of the passages count the trade. */
+export type LanePorts = LanePassages & Pick<Lane, 'd' | 'load' | 'discharge' | 'opts' | 'mode'> & { flow: { v: number | null } };
 
 /**
- * What the voyages to the other ports of a lane have to cross, where they avoid a passage of the voyage drawn: "To Santo Tomas de Castilla, the voyage has to cross no
- * chokepoint." Of a trade on two coasts of the United States only the ports of its partner are named (the table has the shares of the coasts). Null when there is nothing to say.
+ * What the voyages to the other ports of a lane cross, where it is not what the voyage drawn crosses: "To Santo Tomas de Castilla, the voyage has to cross no chokepoint."
+ * With the voyage drawn, every passage that the file gives the lane is named. Of a trade on two coasts of the United States only the ports of its partner are said (the table
+ * has the shares of the coasts). The last words are left out for a trade that the pages of the passages do not count: by sea and overland, or with no tonnage in the year.
+ * Null when there is nothing to say.
  */
-export function otherPortsLine(lane: LanePorts, port: (id: string, end: 'load' | 'discharge') => string, passage: (id: string) => string): string | null {
-  const { via } = drawnVoyage(lane);
+export function otherPortsLine(lane: LanePorts, port: (id: string, end: 'load' | 'discharge') => string, words: PassageWords): string | null {
+  if (!lane.drawn) return null;
+  // the straits of a list are a choice: their order says which way is the shorter, not what the voyage crosses
+  const crosses = (o: { via: string[]; viaAlt?: string[][] }): string => JSON.stringify([o.via, (o.viaAlt ?? []).map((l) => [...l].sort())]);
   const us = !lane.coasts ? null : lane.d === 'USA' ? 'discharge' : 'load';
-  const groups = new Map<string, { via: string[]; at: string[] }>();
+  const groups = new Map<string, { o: { via: string[]; viaAlt?: string[][] }; at: string[] }>();
   for (const o of lane.opts ?? []) {
-    if ((us && !lane[us].includes(o[us])) || via.every((id) => o.via.includes(id))) continue;
+    if (us && !lane[us].includes(o[us])) continue;
+    const key = crosses(o);
+    if (key === crosses(lane.drawn)) continue;
     const at = [!lane.load.includes(o.load) && `from ${port(o.load, 'load')}`, !lane.discharge.includes(o.discharge) && `to ${port(o.discharge, 'discharge')}`].filter(Boolean).join(' ');
-    const g = groups.get(o.via.join()) ?? { via: o.via, at: [] };
+    const g = groups.get(key) ?? { o, at: [] };
     if (!g.at.includes(at)) g.at.push(at);
-    groups.set(o.via.join(), g);
+    groups.set(key, g);
   }
   if (!groups.size) return null;
   const said = [...groups.values()].map((g) => {
     const at = g.at.join(' or ');
-    return `${at[0].toUpperCase()}${at.slice(1)}, the voyage has to cross${g.via.length ? `: ${g.via.map(passage).join(', ')}` : ' no chokepoint'}.`;
+    const c = crossing(g.o, words);
+    const must = c.via ? [`: ${c.via}`, ...c.oneOf].join('; ') : ` ${c.oneOf.join('; ') || 'no chokepoint'}`;
+    return `${at[0].toUpperCase()}${at.slice(1)}, the voyage has to cross${must}${c.may && `; it may cross: ${c.may}`}.`;
   });
-  return `${said.join(' ')}${us ? '' : ' A passage that another port of the lane avoids counts as "may cross" on its own page.'}`;
+  const counted = !us && lane.mode !== 'mixed' && (lane.flow.v ?? 0) > 0;
+  return `${said.join(' ')}${counted ? ' A passage that only some of these voyages cross counts as "may cross" on its own page.' : ''}`;
 }
 
 /**

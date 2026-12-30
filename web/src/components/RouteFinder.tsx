@@ -36,7 +36,7 @@ import {
   type LaneStatus,
   type Pair,
 } from '../lib/freight';
-import { drawnVoyage, oneVoyage } from '../lib/coasts';
+import { drawnVoyage, oneVoyage, optionLine } from '../lib/coasts';
 import { UNKNOWN_MODE } from '../lib/flowMode';
 import { fmt, pct, sig2 } from '../lib/format';
 import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
@@ -621,7 +621,7 @@ function Answer({
               {shown.opts.map((o) => (
                 <p class="rf-line">
                   {portName(o.load)} → {portName(o.discharge)}: <span class="num">{fmt(o.nm)} nm</span>, <span class="num">{fmt(o.days)} days</span>
-                  {o.via.length > 0 ? <> · via {o.via.map(chokepointName).join(', ')}</> : via.length > 0 && ' · no chokepoint'}
+                  {(shown.drawn || o.via.length > 0) && ` · ${optionLine(o, { passage: chokepointName, options: altOptions })}`}
                 </p>
               ))}
               {!measured.length && <p class="rf-small">The ports above are each country's principal gateway; customs data do not say which port the cargo used.</p>}
@@ -689,7 +689,7 @@ function Answer({
           ))}
           {/* a trade that the map does not draw: its row has the passages of every port, and the card names the main ones only */}
           {!shown && !pair.lane && alsoVia.some((l) => altOptions(l).length === 1) && (
-            <p class="rf-small">"May also cross": avoided from another usual port of this trade, or by a route of similar length.</p>
+            <p class="rf-small">"May also cross": it depends on which usual port of this trade is used, or a route of similar length avoids it.</p>
           )}
 
           {shown?.way && <p class="rf-small">{shown.way.n}</p>}
