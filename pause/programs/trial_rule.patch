@@ -1,0 +1,21 @@
+diff --git a/pipeline/trade/clean.py b/pipeline/trade/clean.py
+index 6fd3c65..3f60ee2 100644
+--- a/pipeline/trade/clean.py
++++ b/pipeline/trade/clean.py
+@@ -484,6 +484,16 @@ def clean(df: pd.DataFrame, lpg_dedup=None, bulk_repair=None) -> pd.DataFrame:
+                 df.at[i, "uve"] = df.at[i, "usd"] * 1000 / e["t"]
+                 df.at[i, "imputed"] = True
+                 df.at[i, "flag"] = "est-volume"
++    # TRIAL (scratch clone only): the cargo that the customs file holds a second time under the other side's code is taken out
++    import os
++    if os.environ.get("TRIAL_CUTS"):
++        cuts = pd.read_csv(os.environ["TRIAL_CUTS"]).set_index(["group", "o", "d", "year"])[["out", "vout"]]
++        j = df[["group", "o", "d", "year"]].join(cuts, on=["group", "o", "d", "year"])
++        m = j["out"].notna() & ~df["imputed"].astype(bool)
++        df.loc[m, "t"] = df.loc[m, "t"] - j.loc[m, "out"] * 1e3
++        df.loc[m, "usd"] = df.loc[m, "usd"] - j.loc[m, "vout"]
++        _add_flag(df, m, "two-codes")
++        print("trial: rows corrected", int(m.sum()), "of", len(cuts))
+     # rule 9: after every estimate, so that the group reference of the other rules is the same as before the rule existed
+     low = (df["uvp"].astype(float) < df["group"].map(DROP_LOW_UV).astype(float)) & ~df["imputed"].astype(bool)
+     cut = df[low]
