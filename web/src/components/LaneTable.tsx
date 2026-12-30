@@ -9,6 +9,7 @@ import { fmt, fmtEst, pct, sig2 } from '../lib/format';
 import { GROUP_LABEL, altText, chokepointName, laneEst, laneMt, laneShare, vesselName } from '../lib/freight';
 import { select } from '../lib/store';
 import { ATLAS_LICENCE, csvCell, licenceOf } from '../lib/csv';
+import { forFile } from '../lib/rankedCsv';
 import { distanceSourceCell, editionText } from '../lib/provenance';
 import { estimatedShare, estimatedVolume, estimateParts } from '../lib/estimateShares';
 import { CsvAction } from './CsvAction';
@@ -74,6 +75,8 @@ export interface LaneRow {
   viaAlt: string[][];
   s: string;
   y: number;
+  /** what the lane's page says of the figure (an estimate and how it is made, a tonnage that is probably counted twice) */
+  note?: string;
 }
 
 export interface RestRow {
@@ -163,6 +166,7 @@ export function laneRows(files: LaneFile[], yr: number | null): { rows: LaneRow[
         viaAlt: alts(l),
         s: f.s,
         y: at >= 0 ? (yr as number) : f.y,
+        note: at >= 0 ? l.histNotes?.[String(yr)] : l.flow.n,
       });
     }
     if (at < 0) for (const r of f.rest ?? []) rest.push({ group: f.group, product, o: r.o, v: r.v, u: f.unit, n: r.n, est: r.est ?? 0 });
@@ -255,7 +259,7 @@ const MODE_TEXT = { sea: 'sea', transit: 'sea via a foreign port', mixed: 'sea a
 export function lanesCsv(rows: LaneRow[], rest: RestRow[]): string {
   const head = [
     'product', 'from_iso3', 'from', 'to_iso3', 'to', 'year', 'volume', 'unit', 'share_of_seaborne_pct',
-    'mode', 'transit_port', 'typical_vessel_class', 'distance_nm', 'passages', 'may_use_passages', 'atlas_estimate', 'source', 'licence', 'distance_source',
+    'mode', 'transit_port', 'typical_vessel_class', 'distance_nm', 'passages', 'may_use_passages', 'atlas_estimate', 'note', 'source', 'licence', 'distance_source',
   ];
   const out = [head.join(',')];
   // the distance is the atlas's own, routed on the SeaRoute network: its edition and the registry's licence text for it go with each row that has one
@@ -268,7 +272,7 @@ export function lanesCsv(rows: LaneRow[], rest: RestRow[]): string {
         r.v == null ? '' : r.est ? sig2(r.v) : r.v, r.u,
         r.share == null ? '' : (r.share * 100).toFixed(2),
         MODE_TEXT[r.kind], r.transit.join(' and '), r.cls ? vesselName(r.cls) : '', r.nm || '',
-        names(r.via).join('; '), r.viaAlt.map(altText).join('; '), r.est ? 'yes' : '', r.est ? (r.estSrc ? `Atlas estimate (a volume: ${sourceLabel(r.estSrc)})` : EST_SOURCE) : `${sourceLabel(r.s)}${r.seaSrc ? `; the part by sea: ${sourceLabel(r.seaSrc)}` : ''}`,
+        names(r.via).join('; '), r.viaAlt.map(altText).join('; '), r.est ? 'yes' : '', forFile(r.note ?? ''), r.est ? (r.estSrc ? `Atlas estimate (a volume: ${sourceLabel(r.estSrc)})` : EST_SOURCE) : `${sourceLabel(r.s)}${r.seaSrc ? `; the part by sea: ${sourceLabel(r.seaSrc)}` : ''}`,
         (r.est ? `${ATLAS_LICENCE}; computed from ${r.estSrc ? `${sourceLabel(r.estSrc)} (${licenceOf(r.estSrc)})` : `CEPII BACI data (${licenceOf('baci')})`}` : `${licenceOf(r.s)}${r.seaSrc ? `; the part by sea: ${licenceOf(r.seaSrc)}` : ''}`) + (r.nm ? distanceLicence : ''),
         r.nm ? distanceSource : '',
       ].map(csvCell).join(','),
@@ -279,7 +283,7 @@ export function lanesCsv(rows: LaneRow[], rest: RestRow[]): string {
     out.push(
       [
         r.product ?? r.group, r.o, countryName(r.o), '', `Other destinations (${r.n} countr${r.n === 1 ? 'y' : 'ies'})`, y, restTiny(r) ? '<0.001' : r.v, r.u,
-        '', 'sea', '', '', '', '', '', r.est > 0 ? (r.est >= r.v ? 'yes' : 'partly') : '', r.est > 0 ? `${sourceLabel(rows[0]?.s ?? 'baci')}; ${fmt(sig2(r.est))} ${r.u} of it is an Atlas estimate (declared value)` : sourceLabel(rows[0]?.s ?? 'baci'),
+        '', 'sea', '', '', '', '', '', r.est > 0 ? (r.est >= r.v ? 'yes' : 'partly') : '', '', r.est > 0 ? `${sourceLabel(rows[0]?.s ?? 'baci')}; ${fmt(sig2(r.est))} ${r.u} of it is an Atlas estimate (declared value)` : sourceLabel(rows[0]?.s ?? 'baci'),
         r.est > 0 ? `${licenceOf(rows[0]?.s ?? 'baci')}; the estimate: ${ATLAS_LICENCE}` : licenceOf(rows[0]?.s ?? 'baci'),
         '',
       ].map(csvCell).join(','),

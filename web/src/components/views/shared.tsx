@@ -331,7 +331,7 @@ export function AltBox(props: { alt?: AltRouting; alts?: AltRouting[]; note?: st
 /** What a flagged year of a history chart is called in the chart's hover list. */
 const FLAG_TITLE: Partial<Record<HistFlag, string>> = {
   est: 'Atlas estimate (tonnage from the declared value)',
-  check: 'Checked against a national statistic: see the note',
+  check: 'Checked against another source: see the note',
   nodata: 'No figure for this year',
   suspect: 'Not shown: the declared value does not fit the tonnage',
 };

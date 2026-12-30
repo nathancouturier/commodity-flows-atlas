@@ -652,6 +652,8 @@ function checkCommodityTables() {
       if (t.caveatYears !== undefined && (!Array.isArray(t.caveatYears) || !t.caveatYears.length || t.caveatYears.some((y) => !Number.isInteger(y))))
         errors.push(`${where}: caveatYears must be a list of years`);
       if (t.caveatPast !== undefined && !(typeof t.caveatPast === 'string' && t.caveatPast)) errors.push(`${where}: caveatPast must be a sentence`);
+      // a table that probably holds a cargo twice: the year is its own, and the warning under it is about that year
+      if (t.twice !== undefined && !(t.twice === t.y && t.caveat && t.caveatYears?.includes(t.twice))) errors.push(`${where}: twice must be the year of the table, with a caveat about that year`);
     }
   }
   const hdir = path.join(dir, 'history');
@@ -1170,6 +1172,10 @@ function checkCountryProfiles() {
         if (!(e.v > 0)) errors.push(`${where} ${sec} ${e.k}: value ${e.v}`);
         if (e.share != null && !inUnit(e.share)) errors.push(`${where} ${sec} ${e.k}: share ${e.share}`);
         if (e.rank != null && !(Number.isInteger(e.rank) && e.rank >= 1)) errors.push(`${where} ${sec} ${e.k}: rank ${e.rank}`);
+        // what is counted once stands on a line of a country whose page says why (`twice`), below the figure of the line; the sentence on a pair stands on the line of a partner
+        if (e.once !== undefined && !(p.twice && (e.once?.v ?? e.once?.usd) > 0 && [['v', e.v], ['usd', e.usd]].every(([k, of]) => e.once[k] === undefined || (e.once[k] > 0 && e.once[k] < of))))
+          errors.push(`${where} ${sec} ${e.k}: once must hold a tonnage or a value below that of the line, on the page of a country that has the note (twice)`);
+        if (e.pair !== undefined && !(typeof e.pair === 'string' && e.pair && ['exports', 'imports'].includes(sec))) errors.push(`${where} ${sec} ${e.k}: pair must be a sentence, on a line of the exports or of the imports`);
         if (e.hk) {
           const ys = years[e.hk];
           if (!ys) errors.push(`${where} ${sec} ${e.k}: series ${e.hk} has no years`);
@@ -1196,6 +1202,10 @@ function checkCountryProfiles() {
           if (!(inUnit(v.low) && inUnit(v.high) && v.low <= v.high + 1e-9)) errors.push(`${where} freight ${side} ${x.g ?? 'total'} ${v.id}: at least ${v.low}, up to ${v.high}`);
           if (v.capped && v.high !== v.low) errors.push(`${where} freight ${side} ${x.g ?? 'total'} ${v.id}: no "up to" is printed where the passage page caps it`);
         }
+        // the passages named without a share: known ones, each once, and none that the list above has
+        const may = x.viaMay ?? [];
+        if (x.viaMay && !may.length) errors.push(`${where} freight ${side} ${x.g ?? 'total'}: viaMay is empty`);
+        for (const id of may) if (!chokepointIds.has(id) || may.indexOf(id) !== may.lastIndexOf(id) || (x.via ?? []).some((v) => v.id === id)) errors.push(`${where} freight ${side} ${x.g ?? 'total'}: viaMay ${id}`);
         for (const pt of x.ports ?? []) if (!inUnit(pt.share)) errors.push(`${where} freight ${side} ${x.g}: port ${pt.name} share ${pt.share}`);
       }
       const bk = p.basket?.[side];

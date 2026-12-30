@@ -1190,8 +1190,13 @@
       "v": 0.0001
      }
     ],
-    "n": "CEPII BACI HS92 compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice for 8 of its 13 buyers here: 2.02 Mt (CEPII BACI); counted once, 1.12 Mt in its declaration to UN Comtrade, which holds 2.25 Mt. On the 11 pairs that both sides declare, the buyers declare 0.22 Mt and Morocco 0.56 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. OCP S.A., the phosphate company, sold 1.16 Mt of NPS in 2024, its sales in Morocco included (reference document for 2025).",
+    "basis": "gross weight",
+    "caveat": "Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice for 8 of its 13 buyers here: 2.02 Mt (CEPII BACI); counted once, 1.12 Mt in its declaration to UN Comtrade, which holds 2.25 Mt. On the 11 pairs that both sides declare, the buyers declare 0.22 Mt and Morocco 0.56 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's totals in UN Comtrade add two customs procedures, exports outright and exports after inward processing (made from imported goods), that hold nearly the same tonnes to the same buyers. OCP S.A., the phosphate company, sold 1.16 Mt of NPS in 2024, its sales in Morocco included (reference document for 2025).",
+    "caveatYears": [
+     2024
+    ],
+    "twice": 2024
    }
   },
   {
@@ -1205,12 +1210,13 @@
     "rows": [
      {
       "c": "BRA",
-      "v": 2.796
+      "v": 2.796,
+      "n": "The 0.17 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.14 Mt in Morocco's declaration to UN Comtrade and 0.14 Mt in Brazil's"
      },
      {
       "c": "DJI",
       "v": 1.638,
-      "n": "Customs data record 1.64 Mt of compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560) imported by Djibouti in 2024 (rank 2, 14.8% of the world imports), against 0.04 Mt in 2015. Djibouti is the port that the atlas's transit tables give Ethiopia, which has no coast (Principal maritime outlet for Ethiopia's trade: Wikipedia, https://en.wikipedia.org/wiki/Port_of_Djibouti), and no import of this product by Ethiopia is recorded in 2024, against 0.96 Mt in 2023: some of these tonnes may be cargo for Ethiopia declared at the port, a possible reading, not established here"
+      "n": "The 1.64 Mt from Morocco in 2024 are probably counted twice, and so is their value, 0.82 bn USD (CEPII BACI). Counted once, they are 0.82 Mt and 0.41 bn USD in Morocco's declaration to UN Comtrade; Customs data record 1.64 Mt of compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560) imported by Djibouti in 2024 (rank 2, 14.8% of the world imports), against 0.04 Mt in 2015. Djibouti is the port that the atlas's transit tables give Ethiopia, which has no coast (Principal maritime outlet for Ethiopia's trade: Wikipedia, https://en.wikipedia.org/wiki/Port_of_Djibouti), and no import of this product by Ethiopia is recorded in 2024, against 0.96 Mt in 2023: some of these tonnes may be cargo for Ethiopia declared at the port, a possible reading, not established here"
      },
      {
       "c": "THA",
@@ -1226,11 +1232,13 @@
      },
      {
       "c": "FRA",
-      "v": 0.4289
+      "v": 0.4289,
+      "n": "The 0.016 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.011 Mt in Morocco's declaration to UN Comtrade and 0.011 Mt in France's"
      },
      {
       "c": "ROU",
-      "v": 0.3058
+      "v": 0.3058,
+      "n": "The 0.013 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.011 Mt in Morocco's declaration to UN Comtrade and 0.011 Mt in Romania's"
      },
      {
       "c": "UKR",
@@ -1318,7 +1326,8 @@
      },
      {
       "c": "GRC",
-      "v": 0.0507
+      "v": 0.0507,
+      "n": "The 0.0048 Mt from Morocco in 2024 are probably too high (CEPII BACI). Counted once, they are 0.0039 Mt in Morocco's declaration to UN Comtrade and 0.0040 Mt in Greece's"
      },
      {
       "c": "KAZ",
@@ -1330,7 +1339,8 @@
      },
      {
       "c": "TZA",
-      "v": 0.0416
+      "v": 0.0416,
+      "n": "The 0.042 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.021 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "SWE",
@@ -1346,7 +1356,8 @@
      },
      {
       "c": "ESP",
-      "v": 0.0328
+      "v": 0.0328,
+      "n": "The 0.0074 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0037 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "AUS",
@@ -1406,7 +1417,8 @@
      },
      {
       "c": "URY",
-      "v": 0.0153
+      "v": 0.0153,
+      "n": "The 0.0022 Mt from Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.0011 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "KHM",
@@ -1593,8 +1605,13 @@
       "v": 0.0002
      }
     ],
-    "n": "CEPII BACI HS92 compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 compound fertilisers with two of the three nutrients: nitrates and phosphates (HS 310551), nitrogen and phosphorus other than those (HS 310559), phosphorus and potassium (HS 310560), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice, so the imports of 8 of its 13 buyers here are too high (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.82 Mt for Djibouti, 0.026 Mt for Brazil and 0.021 Mt for Tanzania, and less for 5 others.",
+    "basis": "gross weight",
+    "caveat": "Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice, so the imports of 8 of its 13 buyers here are too high (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.82 Mt for Djibouti, 0.026 Mt for Brazil and 0.021 Mt for Tanzania, and less for 5 others.",
+    "caveatYears": [
+     2024
+    ],
+    "twice": 2024
    }
   }
  ],

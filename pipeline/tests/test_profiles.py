@@ -289,6 +289,47 @@ class Freight(unittest.TestCase):
         v = next(v for v in x["via"] if v["id"] == "panama")
         self.assertTrue(0 < v["low"] < 0.02 < v["high"] < 0.1, v)
 
+    def test_every_passage_that_a_cargo_may_cross_is_named_with_its_share_or_without(self):
+        """A passage stands on the country page when the tonnes of the cargo that may cross it reach 2% of its seaborne tonnes or 1 Mt, printed or not: with its share in the list, or named
+        after the list where the page of the passage caps its own "up to". The crude oil of the United Arab Emirates can load at Fujairah, outside Hormuz, or at Das Island, inside: none of it
+        has to cross the strait and all of it may, and the page said nothing of the strait."""
+        may, small = {}, 1e-3
+        for gate, rows in load("freight/chokepoint-lanes.json")["chokepoints"].items():
+            for r in rows:
+                for side, iso in (("exports", r[1]), ("imports", r[2])):
+                    m = may.setdefault((iso, side, r[0]), {}).setdefault(gate, [0.0, 0])
+                    m[0] += r[3]
+                    m[1] += 1
+        pages = {(c["id"], e["p"]): e for c in load("freight/chokepoints.json") for e in c.get("estimates") or []}
+        listed = unsaid = 0
+        for f in glob.glob(os.path.join(DATA, "countries", "profiles", "*.json")):
+            with open(f, encoding="utf-8") as fh:
+                p = json.load(fh)
+            for side in ("exports", "imports"):
+                for x in (p.get("freight") or {}).get(side, []):
+                    sea, via, named = x.get("seaKt"), [v["id"] for v in x.get("via", [])], x.get("viaMay", [])
+                    if not sea:
+                        self.assertEqual(named, [], (p["c"], side, x["g"]))
+                        continue
+                    self.assertEqual(len(set(via + named)), len(via) + len(named), (p["c"], side, x["g"], via, named))
+                    floor = min(P.PASSAGE_MIN_SHARE * sea, P.PASSAGE_MIN_KT)
+                    crossed = may.get((p["c"], side, x["g"]), {})
+                    for gate, (mt, n) in crossed.items():
+                        slack = small * (n + 1)  # the rows of that file are in Mt with three decimals
+                        if (mt - slack) * 1000 >= floor:
+                            self.assertIn(gate, via + named, (p["c"], side, x["g"], mt))
+                            listed += 1
+                        elif (mt + slack) * 1000 < floor:
+                            self.assertNotIn(gate, via + named, (p["c"], side, x["g"], mt))
+                    for a, b in zip(named, named[1:]):  # the most tonnes first
+                        self.assertGreaterEqual(crossed[a][0], crossed[b][0] - small * (crossed[b][1] + 1), (p["c"], side, x["g"], named))
+                    for gate in named:
+                        self.assertRegex((pages.get((gate, x["g"])) or {}).get("hi", {}).get("n", ""), "(?i)capped", (p["c"], side, x["g"], gate, "no share, and the passage page caps nothing"))
+                        unsaid += 1
+        self.assertTrue(listed > 5000 and unsaid > 100, (listed, unsaid))
+        x = next(x for x in prof("ARE")["freight"]["exports"] if x["g"] == "crude-oil")
+        self.assertEqual(x["viaMay"][0], "hormuz")  # the page prints the first four
+
     def test_all_the_cargoes_of_a_country_together_are_what_the_passage_pages_count(self):
         """The two figures of a passage for all the groups of a country are those of its line among the exporters or the importers on the page of that passage: neither is capped."""
         sums = {}

@@ -107,6 +107,8 @@ export interface Ranked {
   caveatShort?: string;
   /** the years the caveat holds for, when not every year of the table's series (a past-year table: tableAt) */
   caveatYears?: number[];
+  /** the year in which the table holds a cargo that customs data probably count twice (check K15): `caveat` says which, and `rows` the partners whose own figure is too high */
+  twice?: number;
   /** the part of the caveat that holds in the other years */
   caveatPast?: string;
   /** the order of the rows is not a world ranking (a source that understates some countries): country profiles print no rank */
@@ -578,6 +580,11 @@ export interface CountryProfile {
   freight?: ProfileFreight;
   /** caveats of the trade-flow engine for this origin: exports that customs data miss, trade hubs */
   gaps?: { id: string; k: string; g: string; kind: string; text: string }[];
+  /**
+   * the cargoes of the country that the customs file probably holds twice in the year `y`: one text for all of them, what UN Comtrade holds of each (read on the day `read`), and why.
+   * `goods`: the line above the two lists of all goods, whose totals hold other goods in the same way
+   */
+  twice?: { y: number; read: string; text: string; rows: TwiceRow[]; notes: string[]; goods?: string };
   infra?: string[];
   /** headquarters in the country */
   companies?: Company[];
@@ -594,6 +601,18 @@ export interface CountryProfile {
   /** the years of each series the lines point to (`hk`), with the world total of each year: data/countries/years.json, one
    * file for every country, attached by the loader (lib/data.ts loadProfile) */
   years?: Record<string, { y: number[]; l?: string[]; w: (number | null)[] }>;
+}
+
+/** A cargo of `CountryProfile.twice`: its page (`k`), its name and, in Mt, what the country declares to UN Comtrade, the same counted once, and what the partners and the country declare on the pairs that both declare. */
+export interface TwiceRow {
+  side: 'exports' | 'imports';
+  g: string;
+  k: string;
+  label: string;
+  declared: number;
+  once: number;
+  theirs: number;
+  own: number;
 }
 
 /** Largest exports and imports at HS4, every chapter, latest BACI year. */
@@ -680,6 +699,8 @@ export interface FreightProduct {
   ports?: { name: string; c: Iso3; share: number; basis?: string }[];
   /** share of the seaborne tonnes whose assumed route has to cross (`low`) or may cross (`high`) each passage */
   via?: Passage[];
+  /** the passages that enough of these tonnes may cross to be listed, and for which the page has no share to print (the cap of `Passage`): the most tonnes first */
+  viaMay?: string[];
 }
 
 export interface ProfileFreight {
@@ -719,6 +740,10 @@ export interface ProfileEntry {
   basis?: string;
   /** warning carried from the commodity table (trade hubs, gross weight against contained metal) */
   warn?: string;
+  /** the customs figures of the line are probably counted twice (`CountryProfile.twice`): the tonnage and the value counted once, `part` where the line does not hold the whole twice */
+  once?: { v?: number; usd?: number; part?: boolean };
+  /** the line holds the trade with a country that probably declares it twice: the sentence on that pair, about the latest year alone */
+  pair?: string;
   /** a table of part of the world (the EU member states): its name */
   scope?: string;
   /** reserves over production of the same source and unit (years), and the year of that production */
@@ -1504,7 +1529,10 @@ export interface PairsFile {
   customs?: Partial<Record<'load' | 'discharge', { s: string; y: number; read?: string }>>;
 }
 
-/** data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin. */
+/**
+ * data/freight/caveats.json: reporting gaps and relabelled origins, by id. `d` null = every destination of the origin. An entry with `pairs` (kind "counted-twice": the
+ * customs file probably holds the country's cargo of the year `y` twice) is about the exports of `o` or the imports of `d`, the other being null, with the partners of `pairs`.
+ */
 export interface CaveatEntry {
   kind: string;
   text: string;
@@ -1512,7 +1540,25 @@ export interface CaveatEntry {
   o: Iso3 | null;
   d: Iso3 | null;
   check?: string;
+  /** the year the text is about */
+  y?: number;
+  /** what the note of a total that holds the cargo says */
+  short?: string;
+  /** a cargo counted twice: the warning of the table on the other side, by how much the figures of the partners are too high */
+  partners?: string;
+  /**
+   * its figures: Mt and bn USD in the customs file and counted once; the rank of the country in that file and with the single count in its place; at UN Comtrade the declared
+   * total and, on the `n` pairs that both declare, what the country and its partners declare
+   */
+  sum?: { v: number; once: number; part?: boolean; usd?: number; usdOnce?: number; rank: [number, number]; declared: number; own: number; theirs: number; n: number; read: string };
+  /**
+   * by partner: its own sentence and, where the tonnage of the pair is too high, Mt in the customs file (`v`), declared once by the country (`once`) and by the partner
+   * (`theirs`), and what the tonnage probably is (`said`). The value of the pair has the same four fields, in bn USD (`usd`, `usdOnce`, `usdTheirs`, `usdSaid`): it is judged apart
+   */
+  pairs?: Record<Iso3, { n: string; v?: number; once?: number; theirs?: number; said?: TwiceSaid; usd?: number; usdOnce?: number; usdTheirs?: number; usdSaid?: TwiceSaid }>;
 }
+/** What the figure of a pair in the customs file probably is, in the words of pipeline/trade/caveats.py (`SAID`): the same words on the lane, on the lists and in the Route finder. */
+export type TwiceSaid = 'counted twice' | 'counted more than once' | 'too high';
 export type CaveatsFile = Record<string, CaveatEntry>;
 
 // ---------------------------------------------------------------- infra & prices

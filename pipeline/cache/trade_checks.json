@@ -6382,6 +6382,3624 @@
 "coalExportKt": 0.0,
 "level": "flag",
 "text": "Coke and semi-coke exports of Zimbabwe in 2024: 0.893 Mt in customs data (CEPII BACI), 2.7% of the world total; the EIA table of production of the product for 2025 gives it none (EIA International Energy Data)"
+},
+{
+"check": "K15",
+"group": "ammonia",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 3.565,
+"before": 1.577,
+"declared": 3.6973,
+"own": 3.0937,
+"reference": 1.5005,
+"pairs": 7,
+"ratio": 2.06,
+"cover": 0.84,
+"procedures": {
+"C01": 1.8487,
+"C06": 1.8486
+},
+"level": "flag",
+"text": "Ammonia imports of Morocco: 3.56 Mt in 2024 against 1.58 Mt in 2023 (CEPII BACI). On the 7 pairs that both sides declare to UN Comtrade, Morocco declares 3.09 Mt, 2.06 times the 1.5 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (1.85 Mt) and inward processing (1.85 Mt), so the cargo is probably counted twice",
+"values": {
+"C01": 0.8864,
+"C06": 0.8863
+},
+"partners": {
+"SAU": {
+"declared": 0.9516,
+"procedures": {
+"C01": 0.4758,
+"C06": 0.4758
+},
+"usd": {
+"C01": 0.2246,
+"C06": 0.2246
+},
+"theirs": 0.4514,
+"theirsUsd": 0.1711
+},
+"TTO": {
+"declared": 0.9081,
+"procedures": {
+"C01": 0.4541,
+"C06": 0.4541
+},
+"usd": {
+"C01": 0.2189,
+"C06": 0.2189
+},
+"theirs": 0.5141,
+"theirsUsd": 0.1997
+},
+"USA": {
+"declared": 0.7803,
+"procedures": {
+"C01": 0.3902,
+"C06": 0.3902
+},
+"usd": {
+"C01": 0.1971,
+"C06": 0.1971
+},
+"theirs": 0.3596,
+"theirsUsd": 0.0691
+},
+"QAT": {
+"declared": 0.2838,
+"procedures": {
+"C01": 0.1419,
+"C06": 0.1419
+},
+"usd": {
+"C01": 0.0675,
+"C06": 0.0675
+},
+"theirs": null,
+"theirsUsd": 0.0173,
+"heading": "2814"
+},
+"LBY": {
+"declared": 0.2682,
+"procedures": {
+"C01": 0.1341,
+"C06": 0.1341
+},
+"usd": {
+"C01": 0.062,
+"C06": 0.062
+},
+"theirs": null,
+"theirsUsd": null
+},
+"OMN": {
+"declared": 0.2543,
+"procedures": {
+"C01": 0.1271,
+"C06": 0.1271
+},
+"usd": {
+"C01": 0.0571,
+"C06": 0.0571
+},
+"theirs": 0.1299,
+"theirsUsd": 0.0408
+},
+"IDN": {
+"declared": 0.1052,
+"procedures": {
+"C01": 0.0526,
+"C06": 0.0526
+},
+"usd": {
+"C01": 0.0222,
+"C06": 0.0222
+},
+"theirs": 0.0266,
+"theirsUsd": 0.0082
+},
+"EGY": {
+"declared": 0.065,
+"procedures": {
+"C01": 0.0325,
+"C06": 0.0325
+},
+"usd": {
+"C01": 0.0182,
+"C06": 0.0182
+},
+"theirs": 0.0043,
+"theirsUsd": 0.0026,
+"est": true
+},
+"ARG": {
+"declared": 0.0316,
+"procedures": {
+"C01": 0.0158,
+"C06": 0.0158
+},
+"usd": {
+"C01": 0.0064,
+"C06": 0.0064
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"TUR": {
+"declared": 0.0292,
+"procedures": {
+"C01": 0.0146,
+"C06": 0.0146
+},
+"usd": {
+"C01": 0.0066,
+"C06": 0.0066
+},
+"theirs": 0.0146,
+"theirsUsd": 0.006
+},
+"ARE": {
+"declared": 0.02,
+"procedures": {
+"C01": 0.01,
+"C06": 0.01
+},
+"usd": {
+"C01": 0.0056,
+"C06": 0.0056
+},
+"theirs": null,
+"theirsUsd": null
+}
+}
+},
+{
+"check": "K15",
+"group": "ammonium-sulphate",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "NLD",
+"value": 0.258,
+"before": 0.142,
+"declared": 0.3329,
+"own": 0.3321,
+"reference": 0.1991,
+"pairs": 5,
+"ratio": 1.67,
+"cover": 1.0,
+"level": "watch",
+"text": "Ammonium sulphate imports of the Netherlands: 0.258 Mt in 2024 against 0.142 Mt in 2023 (CEPII BACI). On the 5 pairs that both sides declare to UN Comtrade, the Netherlands declares 0.332 Mt, 1.67 times the 0.199 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "bauxite",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "IND",
+"value": 0.362,
+"before": 0.108,
+"declared": 0.3477,
+"own": 0.2735,
+"reference": 0.1612,
+"pairs": 9,
+"ratio": 1.7,
+"cover": 0.79,
+"level": "watch",
+"text": "Bauxite exports of India: 0.362 Mt in 2024 against 0.108 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare to UN Comtrade, India declares 0.274 Mt, 1.70 times the 0.161 Mt of its buyers"
+},
+{
+"check": "K15",
+"group": "corn",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "ZAF",
+"value": 0.38,
+"before": 0.001,
+"declared": 0.5268,
+"own": 0.5261,
+"reference": 0.3259,
+"pairs": 23,
+"ratio": 1.61,
+"cover": 1.0,
+"level": "watch",
+"text": "Corn imports of South Africa: 0.38 Mt in 2024 against 0.001 Mt in 2023 (CEPII BACI). On the 23 pairs that both sides declare to UN Comtrade, South Africa declares 0.526 Mt, 1.61 times the 0.326 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "dap",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 6.25,
+"before": 3.855,
+"declared": 7.8306,
+"own": 5.8755,
+"reference": 3.2295,
+"pairs": 46,
+"ratio": 1.82,
+"cover": 0.75,
+"procedures": {
+"C03": 3.9373,
+"C06": 3.8933
+},
+"level": "flag",
+"text": "DAP exports of Morocco: 6.25 Mt in 2024 against 3.85 Mt in 2023 (CEPII BACI). On the 46 pairs that both sides declare to UN Comtrade, Morocco declares 5.88 Mt, 1.82 times the 3.23 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.94 Mt) and inward processing (3.89 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 2.0735,
+"C06": 2.0483
+},
+"partners": {
+"IND": {
+"declared": 2.2627,
+"procedures": {
+"C03": 1.1362,
+"C06": 1.1265
+},
+"usd": {
+"C03": 0.606,
+"C06": 0.6007
+},
+"theirs": 1.2997,
+"theirsUsd": 0.7853
+},
+"BGD": {
+"declared": 1.0987,
+"procedures": {
+"C03": 0.5493,
+"C06": 0.5493
+},
+"usd": {
+"C03": 0.2889,
+"C06": 0.2889
+},
+"theirs": null,
+"theirsUsd": null
+},
+"TUR": {
+"declared": 0.4633,
+"procedures": {
+"C03": 0.2324,
+"C06": 0.2309
+},
+"usd": {
+"C03": 0.126,
+"C06": 0.1252
+},
+"theirs": 0.2174,
+"theirsUsd": 0.1336
+},
+"ESP": {
+"declared": 0.293,
+"procedures": {
+"C03": 0.148,
+"C06": 0.145
+},
+"usd": {
+"C03": 0.0807,
+"C06": 0.079
+},
+"theirs": 0.1257,
+"theirsUsd": 0.0761
+},
+"NGA": {
+"declared": 0.2772,
+"procedures": {
+"C03": 0.1386,
+"C06": 0.1386
+},
+"usd": {
+"C03": 0.0654,
+"C06": 0.0654
+},
+"theirs": null,
+"theirsUsd": 0.0742
+},
+"FRA": {
+"declared": 0.2532,
+"procedures": {
+"C03": 0.1272,
+"C06": 0.126
+},
+"usd": {
+"C03": 0.0648,
+"C06": 0.0641
+},
+"theirs": 0.1399,
+"theirsUsd": 0.0889,
+"est": true
+},
+"POL": {
+"declared": 0.2301,
+"procedures": {
+"C03": 0.115,
+"C06": 0.115
+},
+"usd": {
+"C03": 0.0619,
+"C06": 0.0619
+},
+"theirs": 0.1343,
+"theirsUsd": 0.0821
+},
+"ARG": {
+"declared": 0.217,
+"procedures": {
+"C03": 0.1085,
+"C06": 0.1085
+},
+"usd": {
+"C03": 0.0561,
+"C06": 0.0561
+},
+"theirs": 0.1403,
+"theirsUsd": 0.0852
+},
+"PAK": {
+"declared": 0.2066,
+"procedures": {
+"C03": 0.1033,
+"C06": 0.1033
+},
+"usd": {
+"C03": 0.056,
+"C06": 0.056
+},
+"theirs": 0.1566,
+"theirsUsd": 0.1004
+},
+"GBR": {
+"declared": 0.1858,
+"procedures": {
+"C03": 0.0957,
+"C06": 0.0902
+},
+"usd": {
+"C03": 0.053,
+"C06": 0.0498
+},
+"theirs": 0.0934,
+"theirsUsd": 0.0602
+},
+"DEU": {
+"declared": 0.1632,
+"procedures": {
+"C03": 0.0816,
+"C06": 0.0816
+},
+"usd": {
+"C03": 0.0417,
+"C06": 0.0417
+},
+"theirs": 0.1003,
+"theirsUsd": 0.0615
+},
+"VNM": {
+"declared": 0.1604,
+"procedures": {
+"C03": 0.0802,
+"C06": 0.0802
+},
+"usd": {
+"C03": 0.0466,
+"C06": 0.0466
+},
+"theirs": null,
+"theirsUsd": null
+},
+"BRA": {
+"declared": 0.1526,
+"procedures": {
+"C03": 0.0763,
+"C06": 0.0763
+},
+"usd": {
+"C03": 0.0376,
+"C06": 0.0376
+},
+"theirs": 0.0765,
+"theirsUsd": 0.0442
+},
+"IRL": {
+"declared": 0.1526,
+"procedures": {
+"C03": 0.0763,
+"C06": 0.0763
+},
+"usd": {
+"C03": 0.0411,
+"C06": 0.0411
+},
+"theirs": 0.0713,
+"theirsUsd": 0.0469
+},
+"ROU": {
+"declared": 0.1357,
+"procedures": {
+"C03": 0.0679,
+"C06": 0.0679
+},
+"usd": {
+"C03": 0.035,
+"C06": 0.035
+},
+"theirs": 0.0653,
+"theirsUsd": 0.0382
+},
+"BEL": {
+"declared": 0.1351,
+"procedures": {
+"C03": 0.0676,
+"C06": 0.0676
+},
+"usd": {
+"C03": 0.0355,
+"C06": 0.0355
+},
+"theirs": 0.0262,
+"theirsUsd": 0.0166
+},
+"ITA": {
+"declared": 0.1267,
+"procedures": {
+"C03": 0.0652,
+"C06": 0.0615
+},
+"usd": {
+"C03": 0.0354,
+"C06": 0.0333
+},
+"theirs": 0.0636,
+"theirsUsd": 0.0397
+},
+"LTU": {
+"declared": 0.0946,
+"procedures": {
+"C03": 0.0483,
+"C06": 0.0463
+},
+"usd": {
+"C03": 0.025,
+"C06": 0.0239
+},
+"theirs": 0.0473,
+"theirsUsd": 0.0291
+},
+"TZA": {
+"declared": 0.0886,
+"procedures": {
+"C03": 0.0443,
+"C06": 0.0443
+},
+"usd": {
+"C03": 0.0196,
+"C06": 0.0196
+},
+"theirs": 0.0341,
+"theirsUsd": 0.0202
+},
+"BGR": {
+"declared": 0.0803,
+"procedures": {
+"C03": 0.0401,
+"C06": 0.0401
+},
+"usd": {
+"C03": 0.0209,
+"C06": 0.0209
+},
+"theirs": 0.0402,
+"theirsUsd": 0.0236
+},
+"JPN": {
+"declared": 0.08,
+"procedures": {
+"C03": 0.04,
+"C06": 0.04
+},
+"usd": {
+"C03": 0.0164,
+"C06": 0.0164
+},
+"theirs": 0.0653,
+"theirsUsd": 0.0458
+},
+"LBY": {
+"declared": 0.0788,
+"procedures": {
+"C03": 0.0412,
+"C06": 0.0377
+},
+"usd": {
+"C03": 0.0207,
+"C06": 0.0187
+},
+"theirs": null,
+"theirsUsd": null
+},
+"CIV": {
+"declared": 0.0757,
+"procedures": {
+"C03": 0.0379,
+"C06": 0.0379
+},
+"usd": {
+"C03": 0.0198,
+"C06": 0.0198
+},
+"theirs": 0.0288,
+"theirsUsd": 0.0192
+},
+"KEN": {
+"declared": 0.0752,
+"procedures": {
+"C03": 0.0376,
+"C06": 0.0376
+},
+"usd": {
+"C03": 0.02,
+"C06": 0.02
+},
+"theirs": 0.0328,
+"theirsUsd": 0.0188
+},
+"MEX": {
+"declared": 0.0626,
+"procedures": {
+"C03": 0.0313,
+"C06": 0.0313
+},
+"usd": {
+"C03": 0.0155,
+"C06": 0.0155
+},
+"theirs": null,
+"theirsUsd": 0.0185,
+"heading": "3105"
+},
+"THA": {
+"declared": 0.0621,
+"procedures": {
+"C03": 0.031,
+"C06": 0.031
+},
+"usd": {
+"C03": 0.018,
+"C06": 0.018
+},
+"theirs": 0.0,
+"theirsUsd": 0.0
+},
+"AUS": {
+"declared": 0.0511,
+"procedures": {
+"C03": 0.0255,
+"C06": 0.0255
+},
+"usd": {
+"C03": 0.0143,
+"C06": 0.0143
+},
+"theirs": 0.0453,
+"theirsUsd": 0.0292
+},
+"PRT": {
+"declared": 0.044,
+"procedures": {
+"C03": 0.022,
+"C06": 0.022
+},
+"usd": {
+"C03": 0.0107,
+"C06": 0.0107
+},
+"theirs": 0.022,
+"theirsUsd": 0.0135
+},
+"CAN": {
+"declared": 0.04,
+"procedures": {
+"C03": 0.02,
+"C06": 0.02
+},
+"usd": {
+"C03": 0.0099,
+"C06": 0.0099
+},
+"theirs": 0.0855,
+"theirsUsd": 0.0526
+},
+"NAM": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"usd": {
+"C03": 0.009,
+"C06": 0.009
+},
+"theirs": 0.0165,
+"theirsUsd": 0.0106
+},
+"NLD": {
+"declared": 0.032,
+"procedures": {
+"C03": 0.016,
+"C06": 0.016
+},
+"usd": {
+"C03": 0.0074,
+"C06": 0.0074
+},
+"theirs": 0.016,
+"theirsUsd": 0.0103
+},
+"SVN": {
+"declared": 0.0298,
+"procedures": {
+"C03": 0.0149,
+"C06": 0.0149
+},
+"usd": {
+"C03": 0.0079,
+"C06": 0.0079
+},
+"theirs": 0.0149,
+"theirsUsd": 0.0092
+},
+"DNK": {
+"declared": 0.0223,
+"procedures": {
+"C03": 0.0111,
+"C06": 0.0111
+},
+"usd": {
+"C03": 0.0056,
+"C06": 0.0056
+},
+"theirs": 0.0079,
+"theirsUsd": 0.0051
+},
+"MOZ": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"usd": {
+"C03": 0.0054,
+"C06": 0.0054
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"MRT": {
+"declared": 0.0175,
+"procedures": {
+"C03": 0.0088,
+"C06": 0.0087
+},
+"usd": {
+"C03": 0.0051,
+"C06": 0.0051
+},
+"theirs": 0.0,
+"theirsUsd": 0.0
+},
+"CHL": {
+"declared": 0.0156,
+"procedures": {
+"C03": 0.0078,
+"C06": 0.0078
+},
+"usd": {
+"C03": 0.0045,
+"C06": 0.0045
+},
+"theirs": 0.0012,
+"theirsUsd": 0.0007
+},
+"URY": {
+"declared": 0.013,
+"procedures": {
+"C03": 0.0065,
+"C06": 0.0065
+},
+"usd": {
+"C03": 0.0032,
+"C06": 0.0032
+},
+"theirs": 0.0025,
+"theirsUsd": 0.0015
+},
+"CMR": {
+"declared": 0.0112,
+"procedures": {
+"C03": 0.0068,
+"C06": 0.0044
+},
+"usd": {
+"C03": 0.0034,
+"C06": 0.0019
+},
+"theirs": null,
+"theirsUsd": null
+},
+"SEN": {
+"declared": 0.011,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"usd": {
+"C03": 0.0023,
+"C06": 0.0023
+},
+"theirs": 0.0106,
+"theirsUsd": 0.0069
+},
+"HRV": {
+"declared": 0.0109,
+"procedures": {
+"C03": 0.0054,
+"C06": 0.0054
+},
+"usd": {
+"C03": 0.0039,
+"C06": 0.0039
+},
+"theirs": 0.0054,
+"theirsUsd": 0.0038
+},
+"GHA": {
+"declared": 0.0057,
+"procedures": {
+"C03": 0.0029,
+"C06": 0.0029
+},
+"usd": {
+"C03": 0.0017,
+"C06": 0.0017
+},
+"theirs": 0.0029,
+"theirsUsd": 0.0019
+},
+"COL": {
+"declared": 0.0042,
+"procedures": {
+"C03": 0.0021,
+"C06": 0.0021
+},
+"usd": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": 0.014,
+"theirsUsd": 0.0093
+},
+"AGO": {
+"declared": 0.0033,
+"procedures": {
+"C03": 0.0033
+},
+"usd": {
+"C03": 0.002
+},
+"theirs": 0.0038,
+"theirsUsd": 0.0028
+},
+"MUS": {
+"declared": 0.0019,
+"procedures": {
+"C03": 0.0019
+},
+"usd": {
+"C03": 0.0012
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"LBN": {
+"declared": 0.0017,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"usd": {
+"C03": 0.0004,
+"C06": 0.0004
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001,
+"est": true
+},
+"UKR": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0014
+},
+"usd": {
+"C03": 0.0008
+},
+"theirs": 0.0056,
+"theirsUsd": 0.0036
+},
+"COG": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.001,
+"C06": 0.0004
+},
+"usd": {
+"C03": 0.0005,
+"C06": 0.0001
+},
+"theirs": 0.0004,
+"theirsUsd": 0.0003
+},
+"SLE": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"usd": {
+"C03": 0.0004,
+"C06": 0.0004
+},
+"theirs": null,
+"theirsUsd": null
+},
+"NZL": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.001
+},
+"usd": {
+"C03": 0.0006
+},
+"theirs": 0.001,
+"theirsUsd": 0.0006
+},
+"COD": {
+"declared": 0.0009,
+"procedures": {
+"C03": 0.0009
+},
+"usd": {
+"C03": 0.0004
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0002
+},
+"MYS": {
+"declared": 0.0008,
+"procedures": {
+"C03": 0.0008
+},
+"usd": {
+"C03": 0.0005
+},
+"theirs": 0.0092,
+"theirsUsd": 0.0044
+},
+"IDN": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"usd": {
+"C03": 0.0003
+},
+"theirs": 0.0005,
+"theirsUsd": 0.0003
+},
+"PER": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"TUN": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002,
+"est": true
+},
+"ECU": {
+"declared": 0.0002,
+"procedures": {
+"C03": 0.0002
+},
+"usd": {
+"C03": 0.0001
+},
+"theirs": 0.0049,
+"theirsUsd": 0.0032
+}
+}
+},
+{
+"check": "K15",
+"group": "lng",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "BRA",
+"value": 3.268,
+"before": 0.603,
+"declared": 3.2585,
+"own": 2.5437,
+"reference": 1.1845,
+"pairs": 3,
+"ratio": 2.15,
+"cover": 0.78,
+"level": "watch",
+"text": "LNG imports of Brazil: 3.27 Mt in 2024 against 0.603 Mt in 2023 (CEPII BACI). On the 3 pairs that both sides declare to UN Comtrade, Brazil declares 2.54 Mt, 2.15 times the 1.18 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "lng",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "COL",
+"value": 1.615,
+"before": 0.621,
+"declared": 1.6253,
+"own": 1.383,
+"reference": 0.6808,
+"pairs": 1,
+"ratio": 2.03,
+"cover": 0.85,
+"level": "watch",
+"text": "LNG imports of Colombia: 1.61 Mt in 2024 against 0.621 Mt in 2023 (CEPII BACI). On the one pair that both sides declare to UN Comtrade, Colombia declares 1.38 Mt, 2.03 times the 0.681 Mt of its seller"
+},
+{
+"check": "K15",
+"group": "monoammonium-phosphate",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 4.891,
+"before": 3.481,
+"declared": 7.5237,
+"own": 7.0223,
+"reference": 3.4317,
+"pairs": 37,
+"ratio": 2.05,
+"cover": 0.93,
+"procedures": {
+"C03": 3.7639,
+"C06": 3.7599
+},
+"level": "flag",
+"text": "MAP exports of Morocco: 4.89 Mt in 2024 against 3.48 Mt in 2023 (CEPII BACI). On the 37 pairs that both sides declare to UN Comtrade, Morocco declares 7.02 Mt, 2.05 times the 3.43 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (3.76 Mt) and inward processing (3.76 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.97,
+"C06": 1.9671
+},
+"partners": {
+"BRA": {
+"declared": 2.0883,
+"procedures": {
+"C03": 1.0441,
+"C06": 1.0441
+},
+"usd": {
+"C03": 0.5359,
+"C06": 0.5359
+},
+"theirs": 1.0324,
+"theirsUsd": 0.6099
+},
+"AUS": {
+"declared": 1.4922,
+"procedures": {
+"C03": 0.7461,
+"C06": 0.7461
+},
+"usd": {
+"C03": 0.393,
+"C06": 0.393
+},
+"theirs": 0.6214,
+"theirsUsd": 0.376
+},
+"USA": {
+"declared": 0.8583,
+"procedures": {
+"C03": 0.4291,
+"C06": 0.4291
+},
+"usd": {
+"C03": 0.2272,
+"C06": 0.2272
+},
+"theirs": 0.2261,
+"theirsUsd": 0.1457
+},
+"ARG": {
+"declared": 0.8539,
+"procedures": {
+"C03": 0.4269,
+"C06": 0.4269
+},
+"usd": {
+"C03": 0.2255,
+"C06": 0.2255
+},
+"theirs": 0.5222,
+"theirsUsd": 0.3267
+},
+"CAN": {
+"declared": 0.6647,
+"procedures": {
+"C03": 0.3323,
+"C06": 0.3323
+},
+"usd": {
+"C03": 0.1745,
+"C06": 0.1745
+},
+"theirs": 0.4968,
+"theirsUsd": 0.3502
+},
+"CHL": {
+"declared": 0.1087,
+"procedures": {
+"C03": 0.0544,
+"C06": 0.0544
+},
+"usd": {
+"C03": 0.0329,
+"C06": 0.0329
+},
+"theirs": 0.044,
+"theirsUsd": 0.0261
+},
+"CIV": {
+"declared": 0.1046,
+"procedures": {
+"C03": 0.0523,
+"C06": 0.0523
+},
+"usd": {
+"C03": 0.0261,
+"C06": 0.0261
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"SVN": {
+"declared": 0.0899,
+"procedures": {
+"C03": 0.045,
+"C06": 0.045
+},
+"usd": {
+"C03": 0.0219,
+"C06": 0.0219
+},
+"theirs": 0.0455,
+"theirsUsd": 0.0273
+},
+"MEX": {
+"declared": 0.0881,
+"procedures": {
+"C03": 0.044,
+"C06": 0.044
+},
+"usd": {
+"C03": 0.0232,
+"C06": 0.0232
+},
+"theirs": 0.0443,
+"theirsUsd": 0.0338
+},
+"LTU": {
+"declared": 0.0857,
+"procedures": {
+"C03": 0.0428,
+"C06": 0.0428
+},
+"usd": {
+"C03": 0.0222,
+"C06": 0.0222
+},
+"theirs": 0.0298,
+"theirsUsd": 0.0184
+},
+"ESP": {
+"declared": 0.0829,
+"procedures": {
+"C03": 0.0414,
+"C06": 0.0414
+},
+"usd": {
+"C03": 0.0234,
+"C06": 0.0234
+},
+"theirs": 0.0335,
+"theirsUsd": 0.0213
+},
+"ITA": {
+"declared": 0.077,
+"procedures": {
+"C03": 0.0386,
+"C06": 0.0383
+},
+"usd": {
+"C03": 0.0201,
+"C06": 0.0199
+},
+"theirs": 0.0418,
+"theirsUsd": 0.0267
+},
+"URY": {
+"declared": 0.0577,
+"procedures": {
+"C03": 0.0289,
+"C06": 0.0289
+},
+"usd": {
+"C03": 0.0166,
+"C06": 0.0166
+},
+"theirs": 0.0456,
+"theirsUsd": 0.0287
+},
+"ZMB": {
+"declared": 0.055,
+"procedures": {
+"C03": 0.0275,
+"C06": 0.0275
+},
+"usd": {
+"C03": 0.0197,
+"C06": 0.0197
+},
+"theirs": 0.0167,
+"theirsUsd": 0.0126
+},
+"BGR": {
+"declared": 0.0517,
+"procedures": {
+"C03": 0.0259,
+"C06": 0.0259
+},
+"usd": {
+"C03": 0.0131,
+"C06": 0.0131
+},
+"theirs": 0.0259,
+"theirsUsd": 0.0158
+},
+"LVA": {
+"declared": 0.049,
+"procedures": {
+"C03": 0.0245,
+"C06": 0.0245
+},
+"usd": {
+"C03": 0.0118,
+"C06": 0.0118
+},
+"theirs": 0.0278,
+"theirsUsd": 0.0165
+},
+"POL": {
+"declared": 0.0485,
+"procedures": {
+"C03": 0.0244,
+"C06": 0.0241
+},
+"usd": {
+"C03": 0.0134,
+"C06": 0.0132
+},
+"theirs": 0.0187,
+"theirsUsd": 0.0121
+},
+"ROU": {
+"declared": 0.0455,
+"procedures": {
+"C03": 0.0228,
+"C06": 0.0228
+},
+"usd": {
+"C03": 0.0118,
+"C06": 0.0118
+},
+"theirs": 0.012,
+"theirsUsd": 0.0069
+},
+"TUR": {
+"declared": 0.0439,
+"procedures": {
+"C03": 0.022,
+"C06": 0.022
+},
+"usd": {
+"C03": 0.0106,
+"C06": 0.0106
+},
+"theirs": 0.0151,
+"theirsUsd": 0.0102
+},
+"FRA": {
+"declared": 0.0351,
+"procedures": {
+"C03": 0.0176,
+"C06": 0.0176
+},
+"usd": {
+"C03": 0.0082,
+"C06": 0.0082
+},
+"theirs": 0.0175,
+"theirsUsd": 0.011
+},
+"MOZ": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"usd": {
+"C03": 0.0081,
+"C06": 0.0081
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"NAM": {
+"declared": 0.033,
+"procedures": {
+"C03": 0.0165,
+"C06": 0.0165
+},
+"usd": {
+"C03": 0.009,
+"C06": 0.009
+},
+"theirs": 0.044,
+"theirsUsd": 0.0283
+},
+"BEL": {
+"declared": 0.0242,
+"procedures": {
+"C03": 0.0121,
+"C06": 0.0121
+},
+"usd": {
+"C03": 0.0059,
+"C06": 0.0059
+},
+"theirs": 0.0103,
+"theirsUsd": 0.0069
+},
+"PRT": {
+"declared": 0.0232,
+"procedures": {
+"C03": 0.0116,
+"C06": 0.0116
+},
+"usd": {
+"C03": 0.0072,
+"C06": 0.0072
+},
+"theirs": 0.0117,
+"theirsUsd": 0.0071
+},
+"JPN": {
+"declared": 0.0164,
+"procedures": {
+"C03": 0.0082,
+"C06": 0.0082
+},
+"usd": {
+"C03": 0.0032,
+"C06": 0.0032
+},
+"theirs": 0.0133,
+"theirsUsd": 0.0093
+},
+"AGO": {
+"declared": 0.0148,
+"procedures": {
+"C03": 0.0089,
+"C06": 0.0059
+},
+"usd": {
+"C03": 0.0043,
+"C06": 0.0024
+},
+"theirs": 0.0074,
+"theirsUsd": 0.0051
+},
+"SWE": {
+"declared": 0.0128,
+"procedures": {
+"C03": 0.0064,
+"C06": 0.0064
+},
+"usd": {
+"C03": 0.0035,
+"C06": 0.0035
+},
+"theirs": 0.0064,
+"theirsUsd": 0.0044
+},
+"HRV": {
+"declared": 0.0109,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"usd": {
+"C03": 0.003,
+"C06": 0.003
+},
+"theirs": 0.0055,
+"theirsUsd": 0.0037
+},
+"UKR": {
+"declared": 0.0045,
+"procedures": {
+"C03": 0.0022,
+"C06": 0.0022
+},
+"usd": {
+"C03": 0.0013,
+"C06": 0.0013
+},
+"theirs": 0.0112,
+"theirsUsd": 0.0077
+},
+"DOM": {
+"declared": 0.0023,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"usd": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": 0.0013,
+"theirsUsd": 0.001
+},
+"JOR": {
+"declared": 0.0018,
+"procedures": {
+"C03": 0.0009,
+"C06": 0.0009
+},
+"usd": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": 0.0007,
+"theirsUsd": 0.0007
+},
+"ARE": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"usd": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null,
+"theirsUsd": null
+},
+"PER": {
+"declared": 0.0009,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"usd": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": 0.0007,
+"theirsUsd": 0.0005
+},
+"IND": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0003
+},
+"VEN": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null,
+"theirsUsd": null
+},
+"LBN": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0009,
+"theirsUsd": 0.0007,
+"est": true
+},
+"MRT": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"usd": {
+"C03": 0.0006
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0001
+},
+"SAU": {
+"declared": 0.0002,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+}
+}
+},
+{
+"check": "K15",
+"group": "npk",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 1.141,
+"before": 0.701,
+"declared": 1.4894,
+"own": 1.1996,
+"reference": 0.6124,
+"pairs": 28,
+"ratio": 1.96,
+"cover": 0.81,
+"level": "watch",
+"text": "NPK exports of Morocco: 1.14 Mt in 2024 against 0.701 Mt in 2023 (CEPII BACI). On the 28 pairs that both sides declare to UN Comtrade, Morocco declares 1.2 Mt, 1.96 times the 0.612 Mt of its buyers"
+},
+{
+"check": "K15",
+"group": "npk-two-nutrient",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 2.025,
+"before": 2.051,
+"declared": 2.2464,
+"own": 0.5646,
+"reference": 0.2168,
+"pairs": 11,
+"ratio": 2.6,
+"cover": 0.25,
+"procedures": {
+"C03": 1.1232,
+"C06": 1.1231
+},
+"level": "flag",
+"text": "Two-nutrient compound fertilisers exports of Morocco: 2.02 Mt in 2024 against 2.05 Mt in 2023 (CEPII BACI). On the 11 pairs that both sides declare to UN Comtrade, Morocco declares 0.565 Mt, 2.60 times the 0.217 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (1.12 Mt) and inward processing (1.12 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 0.5631,
+"C06": 0.563
+},
+"partners": {
+"DJI": {
+"declared": 1.6379,
+"procedures": {
+"C03": 0.8189,
+"C06": 0.8189
+},
+"usd": {
+"C03": 0.41,
+"C06": 0.41
+},
+"theirs": null,
+"theirsUsd": null
+},
+"BRA": {
+"declared": 0.2861,
+"procedures": {
+"C03": 0.1431,
+"C06": 0.1431
+},
+"usd": {
+"C03": 0.0705,
+"C06": 0.0705
+},
+"theirs": 0.1443,
+"theirsUsd": 0.0842
+},
+"KEN": {
+"declared": 0.1857,
+"procedures": {
+"C03": 0.0929,
+"C06": 0.0929
+},
+"usd": {
+"C03": 0.0503,
+"C06": 0.0503
+},
+"theirs": 0.0327,
+"theirsUsd": 0.016
+},
+"TZA": {
+"declared": 0.0416,
+"procedures": {
+"C03": 0.0208,
+"C06": 0.0208
+},
+"usd": {
+"C03": 0.0081,
+"C06": 0.0081
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"ARG": {
+"declared": 0.0324,
+"procedures": {
+"C03": 0.0162,
+"C06": 0.0162
+},
+"usd": {
+"C03": 0.0078,
+"C06": 0.0078
+},
+"theirs": 0.0132,
+"theirsUsd": 0.0081
+},
+"FRA": {
+"declared": 0.0224,
+"procedures": {
+"C03": 0.0112,
+"C06": 0.0112
+},
+"usd": {
+"C03": 0.0051,
+"C06": 0.0051
+},
+"theirs": 0.0113,
+"theirsUsd": 0.0068
+},
+"ROU": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"usd": {
+"C03": 0.0069,
+"C06": 0.0069
+},
+"theirs": 0.011,
+"theirsUsd": 0.0059
+},
+"GRC": {
+"declared": 0.0079,
+"procedures": {
+"C03": 0.004,
+"C06": 0.004
+},
+"usd": {
+"C03": 0.0021,
+"C06": 0.0021
+},
+"theirs": 0.004,
+"theirsUsd": 0.0024
+},
+"ESP": {
+"declared": 0.0074,
+"procedures": {
+"C03": 0.0037,
+"C06": 0.0037
+},
+"usd": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"theirs": 0.0,
+"theirsUsd": 0.0
+},
+"URY": {
+"declared": 0.0022,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"usd": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"PER": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0001
+}
+}
+},
+{
+"check": "K15",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "CHN",
+"value": 1.995,
+"before": 1.315,
+"declared": 2.0687,
+"own": 1.9088,
+"reference": 1.1546,
+"pairs": 10,
+"ratio": 1.65,
+"cover": 0.92,
+"level": "watch",
+"text": "Phosphate rock imports of China: 2 Mt in 2024 against 1.31 Mt in 2023 (CEPII BACI). On the 10 pairs that both sides declare to UN Comtrade, China declares 1.91 Mt, 1.65 times the 1.15 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "phosphate-rock",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "LBN",
+"value": 0.506,
+"before": 0.293,
+"declared": 0.34,
+"own": 0.3396,
+"reference": 0.2012,
+"pairs": 3,
+"ratio": 1.69,
+"cover": 1.0,
+"level": "watch",
+"text": "Phosphate rock imports of Lebanon: 0.506 Mt in 2024 against 0.293 Mt in 2023 (CEPII BACI). On the 3 pairs that both sides declare to UN Comtrade, Lebanon declares 0.34 Mt, 1.69 times the 0.201 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "phosphoric-acid",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 3.108,
+"before": 2.005,
+"declared": 4.3615,
+"own": 4.3117,
+"reference": 2.3171,
+"pairs": 26,
+"ratio": 1.86,
+"cover": 0.99,
+"procedures": {
+"C03": 2.2088,
+"C06": 2.1527
+},
+"level": "flag",
+"text": "Phosphoric acid exports of Morocco: 3.11 Mt in 2024 against 2 Mt in 2023 (CEPII BACI). On the 26 pairs that both sides declare to UN Comtrade, Morocco declares 4.31 Mt, 1.86 times the 2.32 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.21 Mt) and inward processing (2.15 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.4504,
+"C06": 1.4141
+},
+"partners": {
+"PAK": {
+"declared": 1.6011,
+"procedures": {
+"C03": 0.8005,
+"C06": 0.8005
+},
+"usd": {
+"C03": 0.5281,
+"C06": 0.5281
+},
+"theirs": 0.7816,
+"theirsUsd": 0.4044
+},
+"IND": {
+"declared": 1.2015,
+"procedures": {
+"C03": 0.6008,
+"C06": 0.6008
+},
+"usd": {
+"C03": 0.3942,
+"C06": 0.3942
+},
+"theirs": 0.4251,
+"theirsUsd": 0.3958
+},
+"TUR": {
+"declared": 0.3525,
+"procedures": {
+"C03": 0.1768,
+"C06": 0.1757
+},
+"usd": {
+"C03": 0.1163,
+"C06": 0.1155
+},
+"theirs": 0.2835,
+"theirsUsd": 0.1561
+},
+"ESP": {
+"declared": 0.3017,
+"procedures": {
+"C03": 0.1717,
+"C06": 0.1299
+},
+"usd": {
+"C03": 0.1111,
+"C06": 0.0843
+},
+"theirs": 0.2842,
+"theirsUsd": 0.1592
+},
+"BEL": {
+"declared": 0.2941,
+"procedures": {
+"C03": 0.1471,
+"C06": 0.1471
+},
+"usd": {
+"C03": 0.0976,
+"C06": 0.0976
+},
+"theirs": 0.2136,
+"theirsUsd": 0.1471
+},
+"NLD": {
+"declared": 0.1429,
+"procedures": {
+"C03": 0.0715,
+"C06": 0.0715
+},
+"usd": {
+"C03": 0.047,
+"C06": 0.047
+},
+"theirs": 0.005,
+"theirsUsd": 0.0029
+},
+"BRA": {
+"declared": 0.1313,
+"procedures": {
+"C03": 0.0682,
+"C06": 0.0631
+},
+"usd": {
+"C03": 0.0448,
+"C06": 0.0415
+},
+"theirs": 0.1112,
+"theirsUsd": 0.07
+},
+"MEX": {
+"declared": 0.1263,
+"procedures": {
+"C03": 0.0632,
+"C06": 0.0631
+},
+"usd": {
+"C03": 0.0396,
+"C06": 0.0395
+},
+"theirs": 0.0655,
+"theirsUsd": 0.0701
+},
+"FRA": {
+"declared": 0.1036,
+"procedures": {
+"C03": 0.0518,
+"C06": 0.0518
+},
+"usd": {
+"C03": 0.0341,
+"C06": 0.0341
+},
+"theirs": 0.0932,
+"theirsUsd": 0.0537
+},
+"BGD": {
+"declared": 0.038,
+"procedures": {
+"C03": 0.019,
+"C06": 0.019
+},
+"usd": {
+"C03": 0.0129,
+"C06": 0.0129
+},
+"theirs": null,
+"theirsUsd": null
+},
+"USA": {
+"declared": 0.0258,
+"procedures": {
+"C03": 0.0129,
+"C06": 0.0129
+},
+"usd": {
+"C03": 0.0085,
+"C06": 0.0085
+},
+"theirs": 0.0255,
+"theirsUsd": 0.0241
+},
+"ITA": {
+"declared": 0.0127,
+"procedures": {
+"C03": 0.0063,
+"C06": 0.0063
+},
+"usd": {
+"C03": 0.0043,
+"C06": 0.0043
+},
+"theirs": 0.012,
+"theirsUsd": 0.0078
+},
+"PRT": {
+"declared": 0.0073,
+"procedures": {
+"C03": 0.0037,
+"C06": 0.0036
+},
+"usd": {
+"C03": 0.0025,
+"C06": 0.0024
+},
+"theirs": 0.0069,
+"theirsUsd": 0.004
+},
+"POL": {
+"declared": 0.0059,
+"procedures": {
+"C03": 0.0029,
+"C06": 0.0029
+},
+"usd": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"theirs": 0.0055,
+"theirsUsd": 0.0029
+},
+"EGY": {
+"declared": 0.0027,
+"procedures": {
+"C03": 0.0027
+},
+"usd": {
+"C03": 0.0018
+},
+"theirs": 0.0019,
+"theirsUsd": 0.0021,
+"est": true
+},
+"SWZ": {
+"declared": 0.0023,
+"procedures": {
+"C03": 0.0023
+},
+"usd": {
+"C03": 0.0015
+},
+"theirs": null,
+"theirsUsd": null
+},
+"GTM": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.001
+},
+"usd": {
+"C03": 0.0006
+},
+"theirs": 0.0009,
+"theirsUsd": 0.001
+},
+"NIC": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": 0.0005,
+"theirsUsd": 0.0008
+},
+"ARG": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0003
+},
+"COL": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0002
+},
+"ISR": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0003
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"CIV": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+},
+"PAN": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"PER": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0001
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+},
+"PRY": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0001
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+},
+"SLV": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"ZAF": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0001
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+}
+}
+},
+{
+"check": "K15",
+"group": "potash",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 0.582,
+"before": 0.226,
+"declared": 0.6203,
+"own": 0.5214,
+"reference": 0.3066,
+"pairs": 4,
+"ratio": 1.7,
+"cover": 0.84,
+"level": "watch",
+"text": "Potash imports of Morocco: 0.582 Mt in 2024 against 0.226 Mt in 2023 (CEPII BACI). On the 4 pairs that both sides declare to UN Comtrade, Morocco declares 0.521 Mt, 1.70 times the 0.307 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "soyoil",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "CAN",
+"value": 0.465,
+"before": 0.215,
+"declared": 0.8944,
+"own": 0.8943,
+"reference": 0.4655,
+"pairs": 10,
+"ratio": 1.92,
+"cover": 1.0,
+"level": "watch",
+"text": "Soybean oil imports of Canada: 0.465 Mt in 2024 against 0.215 Mt in 2023 (CEPII BACI). On the 10 pairs that both sides declare to UN Comtrade, Canada declares 0.894 Mt, 1.92 times the 0.466 Mt of its sellers"
+},
+{
+"check": "K15",
+"group": "sugar",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 1.134,
+"before": 0.507,
+"declared": 1.3139,
+"own": 0.4924,
+"reference": 0.1218,
+"pairs": 31,
+"ratio": 4.04,
+"cover": 0.37,
+"procedures": {
+"C03": 0.6571,
+"C06": 0.6568
+},
+"level": "flag",
+"text": "Sugar exports of Morocco: 1.13 Mt in 2024 against 0.507 Mt in 2023 (CEPII BACI). On the 31 pairs that both sides declare to UN Comtrade, Morocco declares 0.492 Mt, 4.04 times the 0.122 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (0.657 Mt) and inward processing (0.657 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 0.4405,
+"C06": 0.4399
+},
+"partners": {
+"TUR": {
+"declared": 0.3583,
+"procedures": {
+"C03": 0.1791,
+"C06": 0.1791
+},
+"usd": {
+"C03": 0.1142,
+"C06": 0.1142
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"LBN": {
+"declared": 0.1502,
+"procedures": {
+"C03": 0.0751,
+"C06": 0.0751
+},
+"usd": {
+"C03": 0.0512,
+"C06": 0.0512
+},
+"theirs": 0.0347,
+"theirsUsd": 0.031,
+"est": true
+},
+"LBY": {
+"declared": 0.1,
+"procedures": {
+"C03": 0.05,
+"C06": 0.05
+},
+"usd": {
+"C03": 0.0327,
+"C06": 0.0327
+},
+"theirs": null,
+"theirsUsd": null
+},
+"GHA": {
+"declared": 0.0936,
+"procedures": {
+"C03": 0.0468,
+"C06": 0.0468
+},
+"usd": {
+"C03": 0.0328,
+"C06": 0.0328
+},
+"theirs": 0.023,
+"theirsUsd": 0.0126
+},
+"CIV": {
+"declared": 0.0921,
+"procedures": {
+"C03": 0.0461,
+"C06": 0.0461
+},
+"usd": {
+"C03": 0.0323,
+"C06": 0.0323
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"ESP": {
+"declared": 0.0921,
+"procedures": {
+"C03": 0.046,
+"C06": 0.046
+},
+"usd": {
+"C03": 0.0319,
+"C06": 0.0318
+},
+"theirs": 0.0331,
+"theirsUsd": 0.0232
+},
+"ISR": {
+"declared": 0.0814,
+"procedures": {
+"C03": 0.0407,
+"C06": 0.0407
+},
+"usd": {
+"C03": 0.0282,
+"C06": 0.0282
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"JOR": {
+"declared": 0.0607,
+"procedures": {
+"C03": 0.0304,
+"C06": 0.0304
+},
+"usd": {
+"C03": 0.0197,
+"C06": 0.0197
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"GIN": {
+"declared": 0.0483,
+"procedures": {
+"C03": 0.0241,
+"C06": 0.0241
+},
+"usd": {
+"C03": 0.0159,
+"C06": 0.0159
+},
+"theirs": null,
+"theirsUsd": null
+},
+"MRT": {
+"declared": 0.0322,
+"procedures": {
+"C03": 0.0161,
+"C06": 0.0161
+},
+"usd": {
+"C03": 0.0119,
+"C06": 0.0118
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0001
+},
+"TUN": {
+"declared": 0.0274,
+"procedures": {
+"C03": 0.0137,
+"C06": 0.0137
+},
+"usd": {
+"C03": 0.0091,
+"C06": 0.0091
+},
+"theirs": 0.0042,
+"theirsUsd": 0.0038,
+"est": true
+},
+"SLE": {
+"declared": 0.024,
+"procedures": {
+"C03": 0.012,
+"C06": 0.012
+},
+"usd": {
+"C03": 0.0084,
+"C06": 0.0084
+},
+"theirs": null,
+"theirsUsd": null
+},
+"TGO": {
+"declared": 0.0226,
+"procedures": {
+"C03": 0.0113,
+"C06": 0.0113
+},
+"usd": {
+"C03": 0.007,
+"C06": 0.007
+},
+"theirs": 0.0022,
+"theirsUsd": 0.0003
+},
+"LBR": {
+"declared": 0.014,
+"procedures": {
+"C03": 0.007,
+"C06": 0.007
+},
+"usd": {
+"C03": 0.0047,
+"C06": 0.0047
+},
+"theirs": 0.0042,
+"theirsUsd": 0.0031
+},
+"CMR": {
+"declared": 0.0135,
+"procedures": {
+"C03": 0.0067,
+"C06": 0.0067
+},
+"usd": {
+"C03": 0.0043,
+"C06": 0.0043
+},
+"theirs": null,
+"theirsUsd": null
+},
+"AGO": {
+"declared": 0.0119,
+"procedures": {
+"C03": 0.0059,
+"C06": 0.0059
+},
+"usd": {
+"C03": 0.004,
+"C06": 0.004
+},
+"theirs": 0.0041,
+"theirsUsd": 0.0033
+},
+"SYR": {
+"declared": 0.0081,
+"procedures": {
+"C03": 0.0041,
+"C06": 0.0041
+},
+"usd": {
+"C03": 0.0024,
+"C06": 0.0024
+},
+"theirs": null,
+"theirsUsd": null
+},
+"SEN": {
+"declared": 0.0078,
+"procedures": {
+"C03": 0.0039,
+"C06": 0.0039
+},
+"usd": {
+"C03": 0.0033,
+"C06": 0.0032
+},
+"theirs": 0.0026,
+"theirsUsd": 0.0017
+},
+"IRQ": {
+"declared": 0.0066,
+"procedures": {
+"C03": 0.0033,
+"C06": 0.0033
+},
+"usd": {
+"C03": 0.0024,
+"C06": 0.0024
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"USA": {
+"declared": 0.006,
+"procedures": {
+"C03": 0.003,
+"C06": 0.003
+},
+"usd": {
+"C03": 0.0019,
+"C06": 0.0019
+},
+"theirs": 0.0005,
+"theirsUsd": 0.0004
+},
+"BEN": {
+"declared": 0.005,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"usd": {
+"C03": 0.0019,
+"C06": 0.0019
+},
+"theirs": 0.002,
+"theirsUsd": 0.0008
+},
+"GRC": {
+"declared": 0.005,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"usd": {
+"C03": 0.0017,
+"C06": 0.0017
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"MEX": {
+"declared": 0.0049,
+"procedures": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"usd": {
+"C03": 0.0018,
+"C06": 0.0018
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"MLI": {
+"declared": 0.0042,
+"procedures": {
+"C03": 0.0021,
+"C06": 0.0021
+},
+"usd": {
+"C03": 0.0013,
+"C06": 0.0013
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"BFA": {
+"declared": 0.004,
+"procedures": {
+"C03": 0.002,
+"C06": 0.002
+},
+"usd": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"CHE": {
+"declared": 0.0037,
+"procedures": {
+"C03": 0.0019,
+"C06": 0.0019
+},
+"usd": {
+"C03": 0.0013,
+"C06": 0.0013
+},
+"theirs": 0.0024,
+"theirsUsd": 0.002
+},
+"NLD": {
+"declared": 0.0033,
+"procedures": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"usd": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0
+},
+"FRA": {
+"declared": 0.0032,
+"procedures": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"usd": {
+"C03": 0.0014,
+"C06": 0.0012
+},
+"theirs": 0.0016,
+"theirsUsd": 0.0015,
+"est": true
+},
+"ITA": {
+"declared": 0.003,
+"procedures": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"usd": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"theirs": 0.0007,
+"theirsUsd": 0.0005
+},
+"MNE": {
+"declared": 0.003,
+"procedures": {
+"C03": 0.0015,
+"C06": 0.0015
+},
+"usd": {
+"C03": 0.001,
+"C06": 0.001
+},
+"theirs": 0.0012,
+"theirsUsd": 0.0008
+},
+"CPV": {
+"declared": 0.0028,
+"procedures": {
+"C03": 0.0014,
+"C06": 0.0014
+},
+"usd": {
+"C03": 0.0009,
+"C06": 0.0009
+},
+"theirs": 0.001,
+"theirsUsd": 0.0008
+},
+"GNQ": {
+"declared": 0.0022,
+"procedures": {
+"C03": 0.0011,
+"C06": 0.0011
+},
+"usd": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"theirs": null,
+"theirsUsd": null
+},
+"TCD": {
+"declared": 0.0021,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"usd": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"theirs": null,
+"theirsUsd": null
+},
+"CHL": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"usd": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"theirs": 0.0008,
+"theirsUsd": 0.0004
+},
+"GAB": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.001,
+"C06": 0.001
+},
+"usd": {
+"C03": 0.0006,
+"C06": 0.0006
+},
+"theirs": null,
+"theirsUsd": null
+},
+"MLT": {
+"declared": 0.0017,
+"procedures": {
+"C03": 0.0009,
+"C06": 0.0009
+},
+"usd": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"CYP": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"usd": {
+"C03": 0.0006,
+"C06": 0.0006
+},
+"theirs": 0.0012,
+"theirsUsd": 0.0008
+},
+"ZAF": {
+"declared": 0.0016,
+"procedures": {
+"C03": 0.0008,
+"C06": 0.0008
+},
+"usd": {
+"C03": 0.0006,
+"C06": 0.0006
+},
+"theirs": 0.0008,
+"theirsUsd": 0.0006
+},
+"NER": {
+"declared": 0.0013,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"usd": {
+"C03": 0.0006,
+"C06": 0.0006
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"HTI": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"usd": {
+"C03": 0.0004,
+"C06": 0.0004
+},
+"theirs": null,
+"theirsUsd": null
+},
+"PSE": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"usd": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null,
+"theirsUsd": null
+},
+"DOM": {
+"declared": 0.0007,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"BGR": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0,
+"theirsUsd": 0.0
+},
+"CUB": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null,
+"theirsUsd": null
+},
+"GMB": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"OMN": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"STP": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0003
+},
+"BEL": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0001
+},
+"usd": {
+"C03": 0.0003,
+"C06": 0.0001
+},
+"theirs": 0.0002,
+"theirsUsd": 0.0002
+},
+"CAN": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0001
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0002,
+"est": true
+},
+"COG": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0,
+"theirsUsd": 0.0
+},
+"HRV": {
+"declared": 0.0003,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"GNB": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": null,
+"theirsUsd": null
+}
+}
+},
+{
+"check": "K15",
+"group": "sulphur",
+"year": 2024,
+"read": "2026-12-30",
+"side": "imports",
+"country": "MAR",
+"value": 12.798,
+"before": 6.444,
+"declared": 16.5738,
+"own": 10.7771,
+"reference": 4.7995,
+"pairs": 9,
+"ratio": 2.25,
+"cover": 0.65,
+"procedures": {
+"C01": 8.29,
+"C06": 8.2838
+},
+"level": "flag",
+"text": "Sulphur imports of Morocco: 12.8 Mt in 2024 against 6.44 Mt in 2023 (CEPII BACI). On the 9 pairs that both sides declare to UN Comtrade, Morocco declares 10.8 Mt, 2.25 times the 4.8 Mt of its sellers; its total holds nearly the same tonnes under two customs procedures, clearance for home use (8.29 Mt) and inward processing (8.28 Mt), so the cargo is probably counted twice",
+"values": {
+"C01": 0.9163,
+"C06": 0.9155
+},
+"partners": {
+"KAZ": {
+"declared": 8.1148,
+"procedures": {
+"C01": 4.0574,
+"C06": 4.0574
+},
+"usd": {
+"C01": 0.4397,
+"C06": 0.4397
+},
+"theirs": 3.6066,
+"theirsUsd": 0.2368
+},
+"ARE": {
+"declared": 5.0817,
+"procedures": {
+"C01": 2.5409,
+"C06": 2.5409
+},
+"usd": {
+"C01": 0.2767,
+"C06": 0.2767
+},
+"theirs": null,
+"theirsUsd": null
+},
+"SAU": {
+"declared": 1.8303,
+"procedures": {
+"C01": 0.9153,
+"C06": 0.915
+},
+"usd": {
+"C01": 0.1094,
+"C06": 0.1093
+},
+"theirs": 0.8267,
+"theirsUsd": 0.0648
+},
+"KWT": {
+"declared": 0.462,
+"procedures": {
+"C01": 0.231,
+"C06": 0.231
+},
+"usd": {
+"C01": 0.0264,
+"C06": 0.0264
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"QAT": {
+"declared": 0.4154,
+"procedures": {
+"C01": 0.2077,
+"C06": 0.2077
+},
+"usd": {
+"C01": 0.0265,
+"C06": 0.0265
+},
+"theirs": 0.2086,
+"theirsUsd": 0.024
+},
+"ESP": {
+"declared": 0.2905,
+"procedures": {
+"C01": 0.1475,
+"C06": 0.143
+},
+"usd": {
+"C01": 0.0161,
+"C06": 0.0156
+},
+"theirs": 0.0568,
+"theirsUsd": 0.0057
+},
+"POL": {
+"declared": 0.2004,
+"procedures": {
+"C01": 0.1002,
+"C06": 0.1002
+},
+"usd": {
+"C01": 0.0104,
+"C06": 0.0104
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"USA": {
+"declared": 0.0753,
+"procedures": {
+"C01": 0.0376,
+"C06": 0.0376
+},
+"usd": {
+"C01": 0.0052,
+"C06": 0.0052
+},
+"theirs": 0.0743,
+"theirsUsd": 0.0065
+},
+"LBY": {
+"declared": 0.0515,
+"procedures": {
+"C01": 0.0257,
+"C06": 0.0257
+},
+"usd": {
+"C01": 0.0031,
+"C06": 0.0031
+},
+"theirs": null,
+"theirsUsd": null
+},
+"ROU": {
+"declared": 0.0353,
+"procedures": {
+"C01": 0.0177,
+"C06": 0.0177
+},
+"usd": {
+"C01": 0.0018,
+"C06": 0.0018
+},
+"theirs": 0.018,
+"theirsUsd": 0.0008
+},
+"ITA": {
+"declared": 0.0152,
+"procedures": {
+"C01": 0.0076,
+"C06": 0.0076
+},
+"usd": {
+"C01": 0.0007,
+"C06": 0.0007
+},
+"theirs": 0.0077,
+"theirsUsd": 0.0005
+},
+"RUS": {
+"declared": 0.0011,
+"procedures": {
+"C01": 0.0011
+},
+"usd": {
+"C01": 0.0002
+},
+"theirs": null,
+"theirsUsd": null
+},
+"TUR": {
+"declared": 0.0003,
+"procedures": {
+"C01": 0.0003
+},
+"usd": {
+"C01": 0.0
+},
+"theirs": 0.0008,
+"theirsUsd": 0.0001
+}
+},
+"others": {
+"SAU": {
+"declared": 4.6927,
+"pairs": {
+"IDN": [
+1.1443,
+1.0084
+],
+"CHN": [
+1.0536,
+1.1296
+],
+"BRA": [
+0.4179,
+0.4619
+]
+}
+}
+}
+},
+{
+"check": "K15",
+"group": "superphosphates",
+"year": 2024,
+"read": "2026-12-30",
+"side": "exports",
+"country": "MAR",
+"value": 3.545,
+"before": 1.669,
+"declared": 5.1391,
+"own": 4.1026,
+"reference": 2.156,
+"pairs": 34,
+"ratio": 1.9,
+"cover": 0.8,
+"procedures": {
+"C03": 2.6026,
+"C06": 2.5365
+},
+"level": "flag",
+"text": "Superphosphates exports of Morocco: 3.54 Mt in 2024 against 1.67 Mt in 2023 (CEPII BACI). On the 34 pairs that both sides declare to UN Comtrade, Morocco declares 4.1 Mt, 1.90 times the 2.16 Mt of its buyers; its total holds nearly the same tonnes under two customs procedures, outright exportation (2.6 Mt) and inward processing (2.54 Mt), so the cargo is probably counted twice",
+"values": {
+"C03": 1.341,
+"C06": 1.3141
+},
+"partners": {
+"BRA": {
+"declared": 2.1842,
+"procedures": {
+"C03": 1.0995,
+"C06": 1.0846
+},
+"usd": {
+"C03": 0.5614,
+"C06": 0.5555
+},
+"theirs": 1.0865,
+"theirsUsd": 0.4721
+},
+"BGD": {
+"declared": 0.9038,
+"procedures": {
+"C03": 0.4519,
+"C06": 0.4519
+},
+"usd": {
+"C03": 0.2309,
+"C06": 0.2309
+},
+"theirs": null,
+"theirsUsd": null
+},
+"IND": {
+"declared": 0.8147,
+"procedures": {
+"C03": 0.4073,
+"C06": 0.4073
+},
+"usd": {
+"C03": 0.212,
+"C06": 0.212
+},
+"theirs": 0.3824,
+"theirsUsd": 0.1728
+},
+"CIV": {
+"declared": 0.1726,
+"procedures": {
+"C03": 0.0865,
+"C06": 0.0862
+},
+"usd": {
+"C03": 0.0485,
+"C06": 0.0484
+},
+"theirs": 0.0768,
+"theirsUsd": 0.0388
+},
+"USA": {
+"declared": 0.17,
+"procedures": {
+"C03": 0.085,
+"C06": 0.085
+},
+"usd": {
+"C03": 0.0456,
+"C06": 0.0456
+},
+"theirs": 0.1249,
+"theirsUsd": 0.0492
+},
+"FRA": {
+"declared": 0.1446,
+"procedures": {
+"C03": 0.0727,
+"C06": 0.0719
+},
+"usd": {
+"C03": 0.0363,
+"C06": 0.036
+},
+"theirs": 0.0853,
+"theirsUsd": 0.0396
+},
+"ARG": {
+"declared": 0.1007,
+"procedures": {
+"C03": 0.0504,
+"C06": 0.0504
+},
+"usd": {
+"C03": 0.028,
+"C06": 0.028
+},
+"theirs": 0.0515,
+"theirsUsd": 0.025
+},
+"CHL": {
+"declared": 0.073,
+"procedures": {
+"C03": 0.0365,
+"C06": 0.0365
+},
+"usd": {
+"C03": 0.0184,
+"C06": 0.0184
+},
+"theirs": 0.045,
+"theirsUsd": 0.0202
+},
+"BEL": {
+"declared": 0.0667,
+"procedures": {
+"C03": 0.0336,
+"C06": 0.033
+},
+"usd": {
+"C03": 0.0167,
+"C06": 0.0164
+},
+"theirs": 0.0291,
+"theirsUsd": 0.0138
+},
+"URY": {
+"declared": 0.0615,
+"procedures": {
+"C03": 0.0308,
+"C06": 0.0308
+},
+"usd": {
+"C03": 0.0172,
+"C06": 0.0172
+},
+"theirs": 0.0106,
+"theirsUsd": 0.005
+},
+"TUR": {
+"declared": 0.0551,
+"procedures": {
+"C03": 0.0277,
+"C06": 0.0274
+},
+"usd": {
+"C03": 0.015,
+"C06": 0.0149
+},
+"theirs": 0.0217,
+"theirsUsd": 0.0096
+},
+"POL": {
+"declared": 0.048,
+"procedures": {
+"C03": 0.0255,
+"C06": 0.0225
+},
+"usd": {
+"C03": 0.0126,
+"C06": 0.0114
+},
+"theirs": 0.0155,
+"theirsUsd": 0.0071
+},
+"GBR": {
+"declared": 0.041,
+"procedures": {
+"C03": 0.0219,
+"C06": 0.0191
+},
+"usd": {
+"C03": 0.0118,
+"C06": 0.0106
+},
+"theirs": 0.0179,
+"theirsUsd": 0.0088
+},
+"GHA": {
+"declared": 0.036,
+"procedures": {
+"C03": 0.0181,
+"C06": 0.0179
+},
+"usd": {
+"C03": 0.0106,
+"C06": 0.0105
+},
+"theirs": 0.0181,
+"theirsUsd": 0.0094
+},
+"IDN": {
+"declared": 0.0315,
+"procedures": {
+"C03": 0.0213,
+"C06": 0.0101
+},
+"usd": {
+"C03": 0.0096,
+"C06": 0.0052
+},
+"theirs": 0.0165,
+"theirsUsd": 0.0068
+},
+"TZA": {
+"declared": 0.0312,
+"procedures": {
+"C03": 0.0156,
+"C06": 0.0156
+},
+"usd": {
+"C03": 0.0061,
+"C06": 0.0061
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"VNM": {
+"declared": 0.022,
+"procedures": {
+"C03": 0.011,
+"C06": 0.011
+},
+"usd": {
+"C03": 0.0064,
+"C06": 0.0064
+},
+"theirs": null,
+"theirsUsd": null
+},
+"DJI": {
+"declared": 0.02,
+"procedures": {
+"C03": 0.01,
+"C06": 0.01
+},
+"usd": {
+"C03": 0.0049,
+"C06": 0.0049
+},
+"theirs": null,
+"theirsUsd": null
+},
+"AUS": {
+"declared": 0.0184,
+"procedures": {
+"C03": 0.0099,
+"C06": 0.0084
+},
+"usd": {
+"C03": 0.0055,
+"C06": 0.0049
+},
+"theirs": 0.0015,
+"theirsUsd": 0.0007
+},
+"LTU": {
+"declared": 0.0148,
+"procedures": {
+"C03": 0.0074,
+"C06": 0.0074
+},
+"usd": {
+"C03": 0.0038,
+"C06": 0.0038
+},
+"theirs": 0.0074,
+"theirsUsd": 0.0036
+},
+"MYS": {
+"declared": 0.0114,
+"procedures": {
+"C03": 0.0114
+},
+"usd": {
+"C03": 0.0047
+},
+"theirs": 0.0017,
+"theirsUsd": 0.0007
+},
+"ITA": {
+"declared": 0.011,
+"procedures": {
+"C03": 0.0055,
+"C06": 0.0055
+},
+"usd": {
+"C03": 0.0039,
+"C06": 0.0039
+},
+"theirs": 0.0083,
+"theirsUsd": 0.0041
+},
+"TGO": {
+"declared": 0.01,
+"procedures": {
+"C03": 0.005,
+"C06": 0.005
+},
+"usd": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"ESP": {
+"declared": 0.0094,
+"procedures": {
+"C03": 0.005,
+"C06": 0.0044
+},
+"usd": {
+"C03": 0.0026,
+"C06": 0.0024
+},
+"theirs": 0.0327,
+"theirsUsd": 0.0146
+},
+"NZL": {
+"declared": 0.0086,
+"procedures": {
+"C03": 0.0086
+},
+"usd": {
+"C03": 0.0036
+},
+"theirs": 0.0054,
+"theirsUsd": 0.0025
+},
+"ROU": {
+"declared": 0.008,
+"procedures": {
+"C03": 0.004,
+"C06": 0.004
+},
+"usd": {
+"C03": 0.0025,
+"C06": 0.0025
+},
+"theirs": 0.0983,
+"theirsUsd": 0.0238
+},
+"IRL": {
+"declared": 0.0066,
+"procedures": {
+"C03": 0.0033,
+"C06": 0.0033
+},
+"usd": {
+"C03": 0.0024,
+"C06": 0.0024
+},
+"theirs": 0.0033,
+"theirsUsd": 0.0017
+},
+"PER": {
+"declared": 0.0063,
+"procedures": {
+"C03": 0.0032,
+"C06": 0.0032
+},
+"usd": {
+"C03": 0.0016,
+"C06": 0.0016
+},
+"theirs": 0.0034,
+"theirsUsd": 0.0017
+},
+"GUY": {
+"declared": 0.0029,
+"procedures": {
+"C03": 0.0029
+},
+"usd": {
+"C03": 0.0013
+},
+"theirs": 0.0029,
+"theirsUsd": 0.0015
+},
+"PAK": {
+"declared": 0.002,
+"procedures": {
+"C03": 0.002
+},
+"usd": {
+"C03": 0.0008
+},
+"theirs": 0.0025,
+"theirsUsd": 0.0011
+},
+"COD": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0014
+},
+"usd": {
+"C03": 0.0005
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"JPN": {
+"declared": 0.0014,
+"procedures": {
+"C03": 0.0007,
+"C06": 0.0007
+},
+"usd": {
+"C03": 0.0004,
+"C06": 0.0004
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"CAN": {
+"declared": 0.001,
+"procedures": {
+"C03": 0.0005,
+"C06": 0.0005
+},
+"usd": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"LKA": {
+"declared": 0.0007,
+"procedures": {
+"C03": 0.0007
+},
+"usd": {
+"C03": 0.0003
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"AGO": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"usd": {
+"C03": 0.0003
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"COG": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"KOR": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0003,
+"C06": 0.0003
+},
+"usd": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"MMR": {
+"declared": 0.0006,
+"procedures": {
+"C03": 0.0006
+},
+"usd": {
+"C03": 0.0003
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"MUS": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0005
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": 0.0003,
+"theirsUsd": 0.0002
+},
+"PSE": {
+"declared": 0.0005,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": null,
+"theirsUsd": null
+},
+"DOM": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0004
+},
+"usd": {
+"C03": 0.0002
+},
+"theirs": null,
+"theirsUsd": 0.0
+},
+"OMN": {
+"declared": 0.0004,
+"procedures": {
+"C03": 0.0002,
+"C06": 0.0002
+},
+"usd": {
+"C03": 0.0001,
+"C06": 0.0001
+},
+"theirs": 0.0004,
+"theirsUsd": 0.0002
+},
+"GRC": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": 0.0001,
+"theirsUsd": 0.0
+},
+"SLE": {
+"declared": 0.0001,
+"procedures": {
+"C03": 0.0001
+},
+"usd": {
+"C03": 0.0
+},
+"theirs": null,
+"theirsUsd": null
+}
+}
 }
 ]
 }

@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { caveatText } from '../src/lib/caveats.ts';
 import { TABLE_SAYS, balanceTable, commodityNotes, companyNotes, cutNote, inTable, mergeAlike, ownNote } from '../src/lib/commodityNotes.ts';
 import { allTables, furtherTitle, pageTables } from '../src/lib/commodityTables.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
@@ -310,7 +311,7 @@ const PAGES = data('commodities/index.json').flatMap(({ id }) => {
   if (!d) return [];
   const hist = optional(`commodities/history/${id}.json`)?.t ?? {};
   const tables = [...allTables(pageTables(d, id)).map((t) => ({ t, data: t.data, series: hist[t.key]?.n, estimate: t.data.s === 'atlas' })), ...(d.balance ? [balanceTable(d.balance)] : [])];
-  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat ? caveats[f.caveat]?.text : undefined, est: f.est ? f.n : undefined }));
+  const flows = [...(d.flows ?? [])].sort((a, b) => b.v - a.v).map((f) => ({ caveat: f.caveat && caveats[f.caveat] ? caveatText(caveats[f.caveat], f.o, f.d) : undefined, est: f.est ? f.n : undefined }));
   const lanes = !!LANE_GROUPS[id]?.length;
   const input = {
     tables, lanes, flows, flowsShown: flows.length, gaps: (d.gaps ?? []).map((g) => g.text), notes: d.notes ?? [], discrepancies: d.discrepancies ?? [],
@@ -323,8 +324,11 @@ const PAGES = data('commodities/index.json').flatMap(({ id }) => {
   const printed = [
     ...tables.flatMap(({ t }) => [out.tables[t.key].n, out.tables[t.key].caveat, ...out.tables[t.key].series]), ...out.figures.map((f) => f.text), ...input.gaps, ...out.flows.flatMap((f) => [f.caveat, f.est]), ...out.flowsFoot,
     ...out.notes, ...out.discrepancies,
-    // the table of the lanes prints it (LaneTable.tsx)
-    ...(LANE_GROUPS[id] ?? []).map((g) => optional(`freight/lanes/${g}.json`)?.breakNote),
+    // the block of the lanes prints the first, and the sentence of its latest year on a cargo counted twice (LaneTable.tsx, `yearNote`)
+    ...(LANE_GROUPS[id] ?? []).flatMap((g) => {
+      const l = optional(`freight/lanes/${g}.json`);
+      return [l?.breakNote, /^The total holds .+?, probably counted twice.+? \(UN Comtrade\)/.exec(l?.yearNotes?.[String(l.y)] ?? '')?.[0]];
+    }),
   ].filter(Boolean);
   return [{ id, d, hist, input, out, printed }];
 });
@@ -338,6 +342,18 @@ test('every page: an amount under "What the key figures count" stands with a yea
   const amounts = PAGES.flatMap(({ id, out }) => out.figures.filter((f) => /\d (?:Mt|kt)\b/.test(f.text)).map((f) => ({ id, text: `${f.label}: ${f.text}` })));
   assert.ok(amounts.length >= 3, `${amounts.length} entries with an amount`);
   for (const { id, text } of amounts) assert.match(text, /\b(?:19|20)\d\d\b/, `${id}: ${text}`);
+});
+
+test('every page: the sentence on a cargo that a total probably holds twice is under the lanes of that cargo alone, not under the key figures whose notes hold it too', () => {
+  const SAID = /^the total holds .+?, probably counted twice/i;
+  let held = 0;
+  for (const { id, input, out, printed } of PAGES) {
+    held += input.figures.filter((f) => pieces(f.note ?? '').some((x) => SAID.test(x.text))).length;
+    for (const f of out.figures) assert.doesNotMatch(f.text, /probably counted twice|counted once, [\d.]+ Mt/i, `${id}: ${f.label}`);
+    const twice = Object.values(caveats).filter((e) => e.kind === 'counted-twice' && LANE_GROUPS[id]?.includes(e.group));
+    assert.deepEqual(printed.filter((x) => SAID.test(x)).sort(), twice.map((e) => e.short).sort(), id);
+  }
+  assert.ok(held >= 2 || !Object.values(caveats).some((e) => e.kind === 'counted-twice'), `${held} key figures hold the sentence`);
 });
 
 test('each phrase that a table says in its own words is one of a key figure of the site, and its table has the words', () => {
@@ -539,7 +555,7 @@ const at = (s) => {
 test('the order of a commodity page: the key figures, the exporters, the importers, the lanes or the main flows, then the folded blocks', () => {
   const order = [
     '<div class="kpis">', '<PriceFigure commodity={id} />', '<AlertBanners commodity={id} />', 'title="What the key figures count"', "{kindEl('exports', true)}", "{kindEl('imports', true)}", 'part="gaps"', '{!hasLanes && flowsEl}',
-    '<LaneSummary id={id} color={color} />', '<CommodityMonthly id={id} color={color} />', "{kindEl('production')}", "{kindEl('consumption')}", "{kindEl('reserves')}", '{hasLanes && flowsEl}', '<ProductBalance id={id} />', '<MetalFigures', '<KeyInfra id={id} />',
+    '<LaneSummary id={id} color={color} />', '<CommodityMonthly id={id} color={color} caveats={caveats ?? null} />', "{kindEl('production')}", "{kindEl('consumption')}", "{kindEl('reserves')}", '{hasLanes && flowsEl}', '<ProductBalance id={id} />', '<MetalFigures', '<KeyInfra id={id} />',
     'title="Main companies"', '<EventList commodity={id} fold />', 'title="Notes"', '<PageGaps id={id} />',
   ].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));

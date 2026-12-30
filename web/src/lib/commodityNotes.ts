@@ -158,8 +158,11 @@ function commonEnd(list: Piece[][]): number {
   return list[0].slice(list[0].length - n).some((p) => isSentence(p.text)) ? n : 0;
 }
 
-/** The sentences of the seaborne figure that the block of the lanes prints, two of them in its own words (LaneSummary, LaneTable). */
-const LANES_SAY = /that move both by sea and overland \(split not known\) are not in it\.?$|^[\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate)|^\d{4} includes .+, read as sea \(split by mode known for \d{4} only\b/;
+/**
+ * The sentences of the key figures that the block of the lanes prints, two of them in its own words (LaneSummary, LaneTable). A cargo that customs data probably count twice is in the
+ * total of the year there ("the total holds Morocco's sulphur imports, probably counted twice: 12.8 Mt (CEPII BACI); counted once, 8.29 Mt (UN Comtrade)").
+ */
+const LANES_SAY = /that move both by sea and overland \(split not known\) are not in it\.?$|^[\d.]+% of this tonnage (?:estimated from value|is an Atlas estimate)|^\d{4} includes .+, read as sea \(split by mode known for \d{4} only\b|^[Tt]he total holds .+, probably counted twice\b|^counted once, [\d.]+ Mt \(UN Comtrade\)\.?$/;
 
 /**
  * What the note of a key figure says in other words than the note of its table, with the words of the table: it is left out where the table has these words, and

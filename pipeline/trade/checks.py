@@ -37,6 +37,9 @@ Checks
       lane builder once the pairs are routed
   K13 a pair of one metal product declared at under half the usual unit value of that product
   K14 an exporter of at least 1% of the group's exports that has no production of the product in the EIA table (coke)
+  K15 a cargo that a country probably declares twice: its tonnage jumps in a year and is about twice what its partners declare, or two
+      customs procedures of its declaration hold the same tonnes; against the two declarations at UN Comtrade (a reading by hand in a
+      tracked cache: comtrade_mirror.py, fetch_comtrade_mirror.py)
 """
 import json
 import os
@@ -48,7 +51,9 @@ import pandas as pd
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "trade"))
 from common import constants as CN  # noqa: E402  (physical and conventional constants, with the page that gives each)
+import comtrade_mirror as CM  # noqa: E402  (what importers and exporters each declare, for K15)
 RAW = os.path.join(ROOT, "raw")
 DATA = os.path.join(ROOT, "data")
 TRADE_CHECKS = os.path.join(ROOT, "pipeline", "cache", "trade_checks.json")
@@ -522,6 +527,68 @@ def k14(df, year, raw=None, eia=None):
     return out
 
 
+def _partners(block, side, c, g):
+    """What a finding of K15 has of a cargo that was read partner by partner (CM.REVIEWED), in Mt and in bn USD: `values`, its declared value by customs procedure; `partners`,
+    what the country declares with each, by procedure (`procedures`, and `usd` for the value), and what the partner declares: `theirs` (`est` where UN Comtrade estimated its
+    weight) and `theirsUsd`, as comtrade_mirror.partners_of has them (`heading` where the value stands under the heading alone); `others`, the partners whose other pairs the
+    customs file holds well above both declarations (comtrade_mirror.others_of). {} for another cargo."""
+    k3 = lambda v: None if v is None else round(v / 1e3, 4)  # noqa: E731
+    out = {p: {"declared": k3(r["declared"]), "procedures": {k: k3(v) for k, v in r["procedures"].items()}, "usd": {k: k3(v) for k, v in r["usd"].items()},
+               "theirs": k3(r["theirs"]), "theirsUsd": k3(r["theirs_usd"]), **({"est": True} if r["theirs_estimated"] else {}),
+               **({"heading": r["theirs_heading"]} if r["theirs_heading"] else {})}
+           for p, r in CM.partners_of(block, side, c, g).items()}
+    others = {p: {"declared": k3(x["declared"]), "pairs": {q: [k3(a), k3(b)] for q, a, b in x["pairs"]}} for p, x in CM.others_of(block, side, c, g).items()}
+    return {"values": {k: k3(v) for k, v in CM.values_of(block, side, c, g).items()}, "partners": out, **({"others": others} if others else {})} if out else {}
+
+
+def k15(df, year, mirror=None):
+    """K15. A country that declares one cargo about twice. CEPII BACI reconciles the two declarations of a flow, so a tonnage counted twice in one of them enters
+    the customs file; UN Comtrade has both, and the tracked reading of them (comtrade_mirror.py) gives, for each cargo, what the country declares and what its
+    partners declare on the pairs that both sides declare. A cargo is found when
+      * its tonnage in the customs file is at least CM.RISE times that of the year before, CM.FLOOR_KT kt above it, and the country declares CM.RATIO_MIN to
+        CM.RATIO_MAX times what its partners do, on pairs that hold at least CM.COVER of its declared total; or
+      * two customs procedures of its declaration hold the same tonnes, and it declares at least CM.RATIO_MIN times what its partners do.
+    Level "flag" when two procedures hold the same tonnes (the total then adds one cargo twice), "watch" otherwise: the two declarations are far apart, and the
+    reason is not established. `year` is the year of the reading, which can be before the latest one. For a cargo that was read partner by partner (CM.REVIEWED) the
+    finding has its partners and its value by procedure too. Nothing is changed, and nothing is shown on the site for a finding that caveats.py does not name. A year with
+    no reading, or a cargo that rises and is not in it, is printed: the reading is made by hand."""
+    out = []
+    mirror = CM.load() if mirror is None else mirror
+    if str(year) not in mirror["years"]:
+        print(f"checks: K15 has no reading of UN Comtrade for {year}: pipeline/trade/fetch_comtrade_mirror.py --by-hand --year {year}")
+    for ys, block in mirror["years"].items():
+        y, cases = int(ys), CM.cases(block)
+        up = CM.rises(df[df["group"].isin(CM.CODES)], y)
+        unread = sorted(k for k in up if k not in cases)
+        if unread:
+            print(f"checks: K15: {len(unread)} cargoes rise in {y} and are not in the reading of UN Comtrade ({', '.join(' '.join(k) for k in unread[:5])}): read it again")
+        for (side, c, g), r in cases.items():
+            ratio, twice = CM.ratio_of(r["own"], r["partners"]), CM.same_tonnes(r["procedures"])
+            if ratio is None or not r["declared"]:
+                continue
+            rose = (side, c, g) in up and ratio <= CM.RATIO_MAX and r["own"] >= CM.COVER * r["declared"]
+            if ratio < CM.RATIO_MIN or not (rose or twice):
+                continue
+            x = df[(df["group"] == g) & (df["d" if side == "imports" else "o"] == c)].groupby("year")["t"].sum() / 1e6
+            now, before = round(float(x.get(y, 0.0)), 3), round(float(x.get(y - 1, 0.0)), 3)
+            if now <= 0:
+                continue
+            who = "sellers" if side == "imports" else "buyers"
+            pairs = f"the {r['pairs']} pairs that both sides declare" if r["pairs"] > 1 else "the one pair that both sides declare"
+            text = (f"{cap_label(g)} {side} of {_name(c)}: {_mt(now)} in {y} against {_mt(before)} in {y - 1} (CEPII BACI). On {pairs} to UN Comtrade, {_name(c)} "
+                    f"declares {_mt(r['own'] / 1e3)}, {ratio:.2f} times the {_mt(r['partners'] / 1e3)} of its {who if r['pairs'] > 1 else who[:-1]}")
+            if twice:
+                a, b = (r["procedures"][p] / 1e3 for p in twice)
+                text += (f"; its total holds nearly the same tonnes under two customs procedures, {CM.PROCEDURE[twice[0]]} ({_mt(a)}) and {CM.PROCEDURE[twice[1]]} "
+                         f"({_mt(b)}), so the cargo is probably counted twice")
+            out.append({"check": "K15", "group": g, "year": y, "read": block["read"], "side": side, "country": c, "value": now, "before": before,
+                        "declared": round(r["declared"] / 1e3, 4), "own": round(r["own"] / 1e3, 4), "reference": round(r["partners"] / 1e3, 4), "pairs": r["pairs"],
+                        "ratio": round(ratio, 2), "cover": round(r["own"] / r["declared"], 2),
+                        **({"procedures": {p: round(r["procedures"][p] / 1e3, 4) for p in twice}} if twice else {}),
+                        "level": "flag" if twice else "watch", "text": text, **_partners(block, side, c, g)})
+    return out
+
+
 def detour(pairs, year, min_t=0.5e6, ratio=2.5):
     """K12. pairs: iterable of dicts with group, o, d, t (tonnes), nm (main route) and gc_nm (great-circle distance of the
     two ports), and optionally load and dis. Called by the lane builder after routing."""
@@ -585,6 +652,9 @@ def run(df, year, raw=None, ran=None):
     do("K13", k13, df, year)
     if all(eia.get(k) for k in NO_PRODUCTION["coke"][:1]):
         do("K14", k14, df, year, raw, eia)
+    mirror = read("UN Comtrade (both declarations)", CM.load)
+    if mirror and mirror.get("years"):
+        do("K15", k15, df, year, mirror)
     return out
 
 

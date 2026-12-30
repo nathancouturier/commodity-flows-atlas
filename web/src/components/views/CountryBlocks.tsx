@@ -11,6 +11,7 @@ import { fmt, fmtEst, pct } from '../../lib/format';
 import { BASIS_QUALIFIER, chokepointName, groupTitle } from '../../lib/freight';
 import { loadPortArrivals, loadPortSplit, ownerYear } from '../../lib/infra';
 import { allEntry, basisPhrase, kindLabel, topRows } from '../../lib/portSplit';
+import { fmtDate } from '../../lib/status';
 import { commodity, select } from '../../lib/store';
 import { EstMark, Section, SourceLine, SourcesLine, shortSource } from '../ui';
 import { useFreightCatalogue, useLoaded } from './shared';
@@ -146,6 +147,66 @@ export function GapNotes({ p, above = [] }: { p: CountryProfile; above?: { text:
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * The cargoes of the country that the customs file probably holds twice: one warning for all of them, above the lists, and folded under it what the country and its partners
+ * declare. The table holds the declarations to UN Comtrade alone: the figures of the atlas stand on the lines of the page, each with what is counted once (`onceText`). The
+ * text on each cargo is on the page of its commodity.
+ */
+export function TwiceNote({ p }: { p: CountryProfile }) {
+  const [open, setOpen] = useState(false);
+  const t = p.twice;
+  if (!t) return null;
+  return (
+    <div class="table-caveat cp-twice" role="note">
+      <p>{t.text}</p>
+      <button class="fold-title" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span class="fold-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        What {countryName(p.c)} and its partners declare
+      </button>
+      {open && (
+        <>
+          <table class="cp-twice-tab">
+            <thead>
+              <tr>
+                <th scope="col" rowSpan={2}>Million tonnes, {t.y}</th>
+                <th scope="col" rowSpan={2}>Total</th>
+                <th scope="col" rowSpan={2}>Counted once</th>
+                <th scope="colgroup" colSpan={2}>Pairs both declare</th>
+              </tr>
+              <tr>
+                <th scope="col">Partners</th>
+                <th scope="col">{countryName(p.c)}</th>
+              </tr>
+            </thead>
+            {(['exports', 'imports'] as const).map((side) => {
+              const rows = t.rows.filter((r) => r.side === side);
+              return (
+                rows.length > 0 && (
+                  <tbody key={side}>
+                    <tr class="cp-twice-side">
+                      <th scope="rowgroup" colSpan={5}>{side === 'exports' ? 'Exports' : 'Imports'}</th>
+                    </tr>
+                    {rows.map((r) => (
+                      <tr key={r.g}>
+                        <th scope="row">
+                          <button class="link-btn link-inline" onClick={() => openCommodity(r.k)} title={`Open ${commodityMeta(r.k)?.name ?? r.k}: the text on this cargo`}>{r.label}</button>
+                        </th>
+                        {[r.declared, r.once, r.theirs, r.own].map((v, i) => <td class="num" key={i}>{fmt(v)}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                )
+              );
+            })}
+          </table>
+          <SourceLine s="comtrade-mirror" y={t.y} n={`read on ${fmtDate(t.read)}`} />
+          {t.notes.map((n) => <p key={n}>{n}</p>)}
+        </>
+      )}
     </div>
   );
 }
@@ -307,8 +368,9 @@ function passageText(v: Passage): string {
   return `at least ${low}${up && high !== low ? `, up to ${high}` : ''}${v.capped ? ', no "up to"' : ''}`;
 }
 
-function Passages({ via }: { via: Passage[] }) {
-  if (!via.length) return <span class="muted">no tracked passage reaches 2% of the seaborne tonnes or 1 Mt</span>;
+/** `may`: the passages that part of the cargo may cross and for which no share can be printed (types.ts, `viaMay`). */
+function Passages({ via, may = [] }: { via: Passage[]; may?: string[] }) {
+  if (!via.length && !may.length) return <span class="muted">no tracked passage reaches 2% of the seaborne tonnes or 1 Mt</span>;
   return (
     <>
       {via.map((v, i) => (
@@ -318,6 +380,17 @@ function Passages({ via }: { via: Passage[] }) {
           <span class="num">{passageText(v)}</span>
         </span>
       ))}
+      {may.length > 0 && (
+        <span class="cp-pass">
+          {via.length > 0 && ' · '}part of it may cross, share not given:{' '}
+          {may.map((id, i) => (
+            <span key={id}>
+              {i > 0 && ', '}
+              <button class="link-btn" onClick={() => select({ kind: 'chokepoint', id })}>{chokepointName(id)}</button>
+            </span>
+          ))}
+        </span>
+      )}
       <EstMark />
     </>
   );
@@ -387,7 +460,7 @@ function FreightRow({ x, side, split }: { x: FreightProduct; side: 'exports' | '
       {split && <SplitLine x={x} split={split} />}
       {x.seaKt != null && x.seaKt > 0 && (
         <div class="cp-sub">
-          <span class="cp-k">Passages</span> <Passages via={via} />
+          <span class="cp-k">Passages</span> <Passages via={via} may={x.viaMay?.slice(0, 4)} />
         </div>
       )}
       {x.unrouted != null && <div class="cp-sub muted">{pct(x.unrouted, true)} of the seaborne tonnes could not be routed</div>}
@@ -427,7 +500,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
   const arrivals = useLoaded<PortSplitFile>(() => (usa ? loadPortArrivals() : Promise.resolve(null)), [p.c]);
   if (!p.freight || (!p.freight.exports.length && !p.freight.imports.length)) return null;
   const fr = p.freight;
-  const capped = [...fr.exports, ...fr.imports, fr.exportsTotal, fr.importsTotal].some((x) => x?.via?.some((v) => v.capped));
+  const capped = [...fr.exports, ...fr.imports, fr.exportsTotal, fr.importsTotal].some((x) => x?.via?.some((v) => v.capped)) || [...fr.exports, ...fr.imports].some((x) => x.viaMay);
   // a group whose tonnes are wholly the atlas's own estimate is not the customs source's figure: the source line says so
   const own = [...new Set([...fr.exports, ...fr.imports].filter((x) => x.s === 'atlas').map((x) => groupName(x.g, x.k)))];
   // a group of which part of the tonnes is not in the customs file but in the importer's own declaration: the source line names that source too
@@ -444,7 +517,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or
         1 Mt, four at most for a cargo and six for the total, the largest "at least" first. Mode by cargo family (Atlas rule).
         {capped &&
-          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given. The passages of all the groups together are not capped.'}
+          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given; a passage that part of the cargo may cross is then named without one, four at most. The passages of all the groups together are not capped.'}
       </div>
       <SourceLine
         s={p.freight.s}
@@ -501,11 +574,16 @@ function BasketList({ side, x, note }: { side: string; x: { total: number; rows:
   );
 }
 
+/** The line on the totals of all goods where they hold goods counted twice (`twice.goods`), for the year that the lists show; null elsewhere. */
+export const goodsNote = (p: CountryProfile): string | null => (p.basket && p.twice?.y === p.basket.y && p.twice.goods) || null;
+
 export function BasketBlock({ p }: { p: CountryProfile }) {
   const b = p.basket;
   if (!b || (!b.exports && !b.imports)) return null;
+  const twice = goodsNote(p);
   return (
     <FoldSection title="All goods: largest exports and imports" aside={<span class="muted num">{(b.exports?.rows.length ?? 0) + (b.imports?.rows.length ?? 0)}</span>}>
+      {twice && <div class="cp-gap cp-basket-gap">{twice}</div>}
       {b.exports && <BasketList side="Exports" x={b.exports} note={unrecordedNote(p)} />}
       {b.imports && <BasketList side="Imports" x={b.imports} />}
       <SourceLine

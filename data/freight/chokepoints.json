@@ -186,7 +186,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 25 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 25 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 25.0,
@@ -275,7 +275,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.47 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 3.47 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's ammonia imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.62 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 3.471,
@@ -1373,7 +1373,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.38 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 2.38 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.08 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 2.375,
@@ -2962,7 +2962,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.39 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 2.39 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.08 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 2.394,
@@ -6566,7 +6566,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.6 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 2.6 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's phosphoric acid exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.38 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 2.599,
@@ -6648,7 +6648,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 4.98 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 4.98 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 1.6 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 4.983,
@@ -6663,7 +6663,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 11.1 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 11.1 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
 11.1,
@@ -6685,7 +6685,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.2 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.2 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.84 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 2.203,
@@ -6715,7 +6715,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.85 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.85 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's superphosphate exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.76 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 1.851,
@@ -7034,7 +7034,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.54 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.54 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's MAP exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.22 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 1.54,
@@ -7071,7 +7071,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.97 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.97 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's ammonia imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.79 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 1.973,
@@ -7822,7 +7822,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.18 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 3.18 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's phosphoric acid exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.38 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 3.179,
@@ -7926,7 +7926,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 4.83 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 4.83 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 1.6 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 4.832,
@@ -7941,7 +7941,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 11.1 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 11.1 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
 11.1,
@@ -7963,7 +7963,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.19 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.19 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.84 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 2.187,
@@ -8000,7 +8000,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.85 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.85 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's superphosphate exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.76 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 1.851,
@@ -8296,7 +8296,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.56 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.56 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's MAP exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.22 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 1.556,
@@ -8318,7 +8318,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.92 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.92 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's ammonia imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.79 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 1.924,
@@ -11598,7 +11598,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.304 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.304 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.06 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 0.304,
@@ -11694,7 +11694,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.256 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 0.256 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.1 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
 0.256,
@@ -11782,7 +11782,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.4 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 3.4 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's phosphoric acid exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.38 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 3.403,
@@ -11797,7 +11797,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.51 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 3.51 Mt of 7.35 Mt of seaborne superphosphates: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's superphosphate exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.8 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.112 Mt of seaborne superphosphates could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 3.509,
@@ -11849,7 +11849,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 5.87 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 5.87 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 1.8 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 5.868,
@@ -11901,7 +11901,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 10.9 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 10.9 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 4.8 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
 10.9,
@@ -11923,7 +11923,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.17 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.17 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's two-nutrient compound fertiliser exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.85 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 2.172,
@@ -12041,7 +12041,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.14 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 3.14 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's ammonia imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.97 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 3.136,
@@ -12204,7 +12204,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.86 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.86 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's MAP exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.26 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 1.861,
@@ -12352,7 +12352,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 7.84 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 7.84 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sugar exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.32 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
 7.844,
@@ -13327,7 +13327,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.824 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.824 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's phosphoric acid exports of 2024 are probably counted twice in part (CEPII BACI); the excess is about 0.15 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 0.824,
@@ -13819,7 +13819,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.64 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 1.64 Mt of 42.2 Mt of seaborne sulphur: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's sulphur imports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.1 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes). 5.1 Mt of seaborne sulphur could not be routed (no gateway, no sourced transit port, or one port at both ends). 0.126 Mt of sulphur that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
 1.643,
@@ -13900,7 +13900,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.556 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.556 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). Probably too high: Morocco's DAP exports of 2024 are probably counted twice (CEPII BACI); the excess is about 0.15 Mt (Atlas calculation from CEPII BACI and UN Comtrade; see the notes of the lanes)"
 },
 "mt": [
 0.556,

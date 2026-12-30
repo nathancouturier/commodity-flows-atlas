@@ -16,6 +16,9 @@ export { GROUP_LABEL, LANE_GROUPS };
 import { groupTitle, shareOf } from './laneGroups';
 export { groupTitle, shareOf };
 
+// the lookup of a caveat and its words are in a file of pure functions, so the tests run the same one
+export { beyondWarning, caveatFor, caveatText, closedText, onceText, onceTile, pairLabel, pairSaid } from './caveats';
+
 // the overview's groups are in a file with no import, so the plan of the first view and its test can read them
 export { OVERVIEW } from './laneOverview';
 
@@ -98,7 +101,7 @@ export interface Pair {
   caveat: boolean;
   /** a main lane exists, id `<group>:<o>-<d>` */
   lane: boolean;
-  /** a check flags the pair (a large change against the previous year, or against a national statistic) */
+  /** a check flags the pair (a large change against the previous year, a gap with a national statistic, a tonnage that is probably counted twice) */
   flagged: boolean;
   /** with `est`: the tonnage is made from a volume in the United States' own export statistics, not from the declared value */
   estVolume: boolean;
@@ -178,24 +181,10 @@ export function decodePairs(file: PairsFile): Pair[] {
   });
 }
 
-/**
- * The caveat that applies to a pair, or null: an entry for the exact pair wins over one for the origin
- * (same rule as pipeline/trade/caveats.py `lookup`).
- */
-export function caveatFor(file: CaveatsFile | null, group: string, o: string, d: string): { id: string; entry: CaveatEntry } | null {
-  let best: { id: string; entry: CaveatEntry } | null = null;
-  for (const [id, entry] of Object.entries(file ?? {})) {
-    if (entry.group !== group || entry.o !== o || (entry.d != null && entry.d !== d)) continue;
-    if (entry.d === d) return { id, entry };
-    best ??= { id, entry };
-  }
-  return best;
-}
-
-/** Caveats that name this origin and group but no destination (the origin's own reporting gap), for an origin with nothing recorded. */
+/** Caveats that name this origin and group but no destination (the origin's own reporting gap), for an origin with nothing recorded. One on a cargo counted twice is about its pairs. */
 export function originCaveats(file: CaveatsFile | null, groups: string[], o: string): { id: string; entry: CaveatEntry }[] {
   return Object.entries(file ?? {})
-    .filter(([, e]) => e.o === o && e.d == null && e.group != null && groups.includes(e.group))
+    .filter(([, e]) => e.o === o && e.d == null && !e.pairs && e.group != null && groups.includes(e.group))
     .map(([id, entry]) => ({ id, entry }));
 }
 

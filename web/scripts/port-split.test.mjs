@@ -581,6 +581,18 @@ test('the sentence on a port that is not known is about a part of the trade wher
   assert.match(unknownPortNote(true, true), /names the ports of this trade: its line starts and ends/);
   assert.equal(unknownPortNote(false, false), null);
 });
+test('a country page says of a passage whose share it cannot give that some of the cargo may cross it', () => {
+  const src = fs.readFileSync(path.join(here, '../src/components/views/CountryBlocks.tsx'), 'utf8');
+  assert.match(src, /\{may\.length > 0 && \(\s+<span class="cp-pass">\s+\{via\.length > 0 && ' · '\}part of it may cross, share not given:/);
+  assert.match(src, /const via = \(x\.via \?\? \[\]\)\.slice\(0, 4\);/);
+  assert.match(src, /<Passages via=\{via\} may=\{x\.viaMay\?\.slice\(0, 4\)\} \/>/);
+  // the note under the block says why there is no share, also on a page where every such passage stands in that part
+  assert.match(src, /\|\| \[\.\.\.fr\.exports, \.\.\.fr\.imports\]\.some\(\(x\) => x\.viaMay\);/);
+  assert.match(src, /a passage that part of the cargo may cross is then named without one, four at most\./);
+  // the crude oil of the Emirates can load at Fujairah, outside Hormuz, or at Das Island, inside
+  const are = JSON.parse(fs.readFileSync(path.join(here, '../../data/countries/profiles/ARE.json'), 'utf8')).freight.exports.find((x) => x.g === 'crude-oil');
+  assert.equal(are.viaMay[0], 'hormuz');
+});
 test('the page of a lane kept for its history says whose year its ports are', () => {
   const view = fs.readFileSync(path.join(here, '../src/components/views/LaneView.tsx'), 'utf8');
   assert.match(view, /\{lane\.set === 'history' && \[\.\.\.loads, \.\.\.discharges\]\.some\(\(x\) => file\.ports\[x\.id\] && !file\.ports\[x\.id\]\.unknown\) && \(/, 'only where the page names a port');

@@ -7,12 +7,14 @@
  * What is compared depends on how the app prints that kind of figure (read from the path the page records in `data-fact`):
  *  - a key figure of a commodity, a speed, a fleet, a size band, a block of sentences: its value and its source line, as the page prints them (the app's source
  *    line of a share-alike page has no licence name in brackets, the page adds it: it is taken off before comparing);
+ *  - a text of which the page says that a clause was taken out (it named a publisher the page does not reprint): each clause that the page kept, looked for by itself;
  *  - a row of a ranked table: the country and the value side by side, and the year. The app prints the source of a table once, in the table's heading and in the
  *    registry's short name, not on each row, so the page's line is not looked for;
  *  - a published flow of a passage: its value beside its label, and the app's own order of its source line (period first, then publisher);
  *  - the banner of a disruption: its text. The app credits it with a link, not with a line;
  *  - the notes of a route and the sentences of an event: the text, which the app prints in its Notes and What happened sections (the page adds the line "Text adapted
  *    from Wikipedia", which the app does not print: it is checked to be on a Wikipedia event only, and the source link is checked against the app's own);
+ *  - the note of a country page on the cargoes that customs data probably count twice: the text, without the sentence that the page adds to it (the declarations are in the application);
  *  - the places a route joins: the region and each port, each looked for in the app's text;
  *  - a line of a country's profile (`country:<ISO3>:exports.<i>` and the like): the name beside the value, the share the app prints under it ("of world") and the
  *    year; what the line says of its table (the scope) and of what the tonnage measures, each looked for in the app's text. The app prints the profile's lines in
@@ -59,6 +61,8 @@ const kindOf = (fact) =>
         ? 'line'
         : /^route:[^:]+:(?:notes|cargoNote)$|^event:[^:]+:(?:summary|impact|checked)$/.test(fact)
           ? 'prose'
+          : /^country:[^:]+:twice$/.test(fact)
+          ? 'twice'
           : /^(?:event|chokepoint):[^:]+:credit$/.test(fact)
             ? 'credit'
             : /:summary\./.test(fact) ? 'tile' : /\.rows\.\d+$/.test(fact) ? 'row' : /:shares\.\d+\.f$/.test(fact) ? 'flow' : /^alert:/.test(fact) ? 'banner' : 'line';
@@ -105,6 +109,9 @@ async function settled(page, selector) {
     lists.length = 0;
     for (const rel of only) (kinds[rel.split('/')[0]] ??= []).push(rel);
   }
+  // what to look for of a text: the text, or, when the page says that a clause was taken out, each clause it kept (the app prints the one that stood between them)
+  const { clausesOf, CLAUSE_TAKEN } = await import('../src/lib/pageFacts.ts');
+  const partsOf = (t, taken = t.includes(CLAUSE_TAKEN)) => (taken ? clausesOf(t.replace(CLAUSE_TAKEN, '').trim()).map((c) => norm(c.text).replace(/\.$/, '')) : [norm(t)]);
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const failures = [];
   let figures = 0;
@@ -215,6 +222,10 @@ async function settled(page, selector) {
           }
         } else if (kind === 'prose') {
           if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
+        } else if (kind === 'twice') {
+          // the note above a country's lists; the page adds a sentence that says where the declarations are
+          const said = f.value.replace(/ The declarations that this rests on are in the application\.$/, '');
+          if (said === f.value || !text.includes(norm(said))) missing.push(`${f.fact}: the text "${said.slice(0, 80)}" is not in the app, or the page does not say where its figures are`);
         } else if (kind === 'credit') {
           // an event's source is a link to the article; a passage's summary rests on pages the app names under it ("Wikipedia, Cape Horn")
           const grounded = f.fact.startsWith('chokepoint:') ? text.includes('wikipedia, ') : sourceHrefs.some((h) => /^https:\/\/en\.wikipedia\.org\//.test(h));
@@ -239,7 +250,8 @@ async function settled(page, selector) {
           // the page drops the app's pointers to places it does not have, and says in one sentence that a clause naming another publisher's figure was taken out
           const said = method.filter((m) => !/^One clause of this note cites a figure of another publisher and is not reprinted here\.?$/.test(m));
           const pointers = (t) => t.replace(/\s*\((?:see the notes(?: of the page| on the commodity page)?|method in the About window)\)/gi, '').replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '');
-          if (said.length && !pointers(text).replace(/\.\. /g, '. ').includes(norm(said.join('. ')))) missing.push(`${f.fact}: the words under the line "${said.join('. ').slice(0, 80)}" are not in the app`);
+          const shown = pointers(text).replace(/\.\. /g, '. ');
+          if (said.length && !partsOf(said.join('. '), said.length < method.length).every((t) => shown.includes(t))) missing.push(`${f.fact}: the words under the line "${said.join('. ').slice(0, 80)}" are not in the app`);
           const [share, ...rest] = head.split(' · ');
           if (!near(text, norm(f.label), norm(share), 300)) missing.push(`${f.fact}: "${f.label}" with "${share}" is not in the app`);
           if (!near(text, norm(f.label), year, 400)) missing.push(`${f.fact}: the year ${year} beside "${f.label}" is not in the app`);
@@ -250,7 +262,7 @@ async function settled(page, selector) {
         } else if (kind === 'banner') {
           if (!text.includes(value)) missing.push(`${f.fact}: the text "${f.value.slice(0, 80)}" is not in the app`);
         } else {
-          if (!text.includes(value)) missing.push(`${f.fact}: value "${f.value.slice(0, 80)}" is not in the app`);
+          if (!partsOf(f.value).every((t) => text.includes(t))) missing.push(`${f.fact}: value "${f.value.slice(0, 80)}" is not in the app`);
           if (!text.includes(source)) missing.push(`${f.fact}: source line "${noLicence(f.source).slice(0, 100)}" is not in the app`);
         }
       }

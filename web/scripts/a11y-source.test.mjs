@@ -524,7 +524,7 @@ test('in the two monthly blocks a title is never the only carrier of a figure or
   assert.match(base.inner, /\{compared && \(\s*<span class="mt-mark" title=\{compared\}>\s*<span aria-hidden="true">‡<\/span>\s*<span class="sr-only">\{compared\}<\/span>\s*<\/span>\s*\)\}/);
   assert.match(base.tag, /title=\{baseText\}/, 'the title of the cell holds the base year as declared; the comparison is carried by the mark');
   assert.doesNotMatch(base.tag, /compared|xLine/, 'the comparison is not the title of the cell');
-  assert.match(table, /\{compared && <div class="mt-note mt-note-band muted small">‡ \{BAND_FOOTNOTE\}<\/div>\}/);
+  assert.match(table, /\{compared\.length > 0 && <div class="mt-note mt-note-band muted small">‡ \{bandFootnote\([^}]+\}\)\)\)\}<\/div>\}/);
   assert.match(src('styles/monthly-trade.css'), /@media \(max-width: 480px\)\s*\{[^@]*\.mt-note-band\s*\{\s*display: none;/, 'the footnote goes with the column that holds its mark');
   // the header says the month the window ends in, as text for a screen reader beside its title
   assert.match(table, /<span role="columnheader" title=\{`The 12 months to \$\{toLabel\}`\}>\s*Last 12 months<span class="sr-only"> to \{toLabel\}<\/span>/);

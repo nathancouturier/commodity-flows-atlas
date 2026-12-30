@@ -734,6 +734,27 @@ try {
     fails((doc) => (doc.consumption.worldSum = 'yes'), /steel\.json consumption: worldSum is true or absent/);
     fails((doc) => ((doc.consumption.worldSum = true), delete doc.consumption.worldSrc), /steel\.json consumption: worldSum is true or absent, on a table with worldSrc/);
   });
+  ok('a cargo counted twice: the year of a table is its own and that of its warning; what is counted once is below the line of a country that has the note; the sentence on a pair is a text', () => {
+    const fails = (rel, change, pattern) => {
+      const undo = edit(rel, change);
+      const r = run();
+      undo();
+      assert.equal(r.status, 1, `expected a refusal for ${pattern}`);
+      assert.match(r.stderr, pattern);
+    };
+    const twice = Object.values(JSON.parse(fs.readFileSync(path.join(data, 'freight/caveats.json'), 'utf8'))).find((e) => e.kind === 'counted-twice' && e.group === 'sulphur');
+    if (!twice) return; // a customs file whose latest year was not read at UN Comtrade holds none
+    fails('commodities/sulphur.json', (doc) => (doc.imports.twice -= 1), /sulphur\.json imports: twice must be the year of the table, with a caveat about that year/);
+    fails('commodities/sulphur.json', (doc) => delete doc.exports.caveatYears, /sulphur\.json exports: twice must be the year of the table, with a caveat about that year/);
+    const own = `countries/profiles/${twice.d}.json`;
+    const line = (doc) => doc.imports.find((x) => x.k === 'sulphur' && x.once);
+    const once = /imports sulphur: once must hold a tonnage or a value below that of the line, on the page of a country that has the note \(twice\)/;
+    fails(own, (doc) => (line(doc).once.v = line(doc).v + 1), once);
+    fails(own, (doc) => (line(doc).once = {}), once);
+    fails(own, (doc) => delete doc.twice, once);
+    const seller = Object.keys(twice.pairs).find((c) => twice.pairs[c].said);
+    fails(`countries/profiles/${seller}.json`, (doc) => (doc.exports.find((x) => x.k === 'sulphur').pair = ''), /exports sulphur: pair must be a sentence, on a line of the exports or of the imports/);
+  });
   ok('a products file of a page that has no commodity file is refused', () => {
     const stray = path.join(productsDir, 'no-such-page.json');
     fs.writeFileSync(stray, JSON.stringify({ id: 'no-such-page', grouping: 'Atlas grouping', products: [] }));

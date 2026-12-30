@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { BAND_FOOTNOTE, asMonthlyFile, baseHead, foreignLine, monthNotes, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverRule, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, monthCountShort, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
+import { BAND_FOOTNOTE, asMonthlyFile, bandFootnote, baseHead, foreignLine, monthNotes, EXPORT_DASH, MONTHLY_DEFINITION, MONTHLY_DISCLAIMER, NONE_RECORDED, ROWS_SHOWN, baseLine, baseYear, blocReporters, changePct, changeTitle, comtradeCredit, coverRule, coverText, coverTitle, declaredBase, domesticClause, enough, estimatedWeights, gapRanges, gapText, inUnit, last12, lastLine, laneSeries, arrangeReadings, chartSpan, declaredBy, monthCount, monthCountShort, noneText, nullGaps, orderRows, sumTitle, twoNote, windowChange, windowSum, monthAt, monthLabel, partnerRows, readText, reporterLabel, sharePct, shownGroups, signedPct, totalText, xLine } from '../src/lib/monthlyTrade.ts';
 import { LANE_GROUPS } from '../src/lib/laneGroups.ts';
 import { ESTIMATE, readByHand, sourceNote, volumeLine, volumeNote, volumeTitle } from '../src/lib/monthlyTrade.ts';
 import { fmtFlow, sig2 } from '../src/lib/figureText.ts';
@@ -452,7 +452,7 @@ test('the lane page holds the block once, directly after the tiles, and imports 
   const view = read(web, 'src', 'components', 'views', 'LaneView.tsx');
   assert.equal((view.match(/<LaneMonthly /g) ?? []).length, 1);
   assert.match(view, /import \{ LaneMonthly \} from '\.\.\/MonthlyTrade';/);
-  assert.match(view, /<\/div>\n\s*<LaneMonthly file=\{file\} lane=\{lane\} color=\{color\} \/>\n\s*\{lane\.vclass\.length > 0 && \(/);
+  assert.match(view, /<\/div>\n\s*<LaneMonthly file=\{file\} lane=\{lane\} color=\{color\} said=\{pairSaid\(caveat, lane\.o, lane\.d\)\} \/>\n\s*\{lane\.vclass\.length > 0 && \(/);
   assert.match(read(web, 'src', 'components', 'ui.tsx'), /'eurostat-comext': 'Eurostat',/);
 });
 
@@ -498,14 +498,57 @@ test('the line names the CEPII BACI figure of the pair (xk) in one sentence; a s
   // the module has one sentence: no other wording of the comparison, and no figure of the pair left out of it
   assert.ok(!/raw extract/.test(lib), 'one comparison sentence');
   assert.equal([...lib.matchAll(/the atlas's extract, all modes/g)].length, 1, 'one comparison sentence');
-  assert.match(lib, /export function xLine\(base: number, reporter: string, x: number, estimate: boolean, ref: string\): string/, 'the figure of the pair is not optional');
+  assert.match(lib, /export function xLine\(base: number, reporter: string, x: number, estimate: boolean, ref: string, said\?: string, as = '[^']+'\): string/, 'the figure of the pair is not optional');
   // x or xk alone: the strip prints the line only for a series with both, and the table marks a row only for a series with both
-  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`\)\}<\/div>\}/);
-  assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\(m\.base, who, r\.x, est, `\$\{fmtFlow\(inUnit\(r\.xk, unit\), unit\)\} \$\{unit\}`\) : '';/);
+  assert.match(component, /\{same && s\.x != null && s\.xk != null && <div class="mt-x muted small">\{xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, said\)\}<\/div>\}/);
+  assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\(m\.base, who, r\.x, est, `\$\{fmtFlow\(inUnit\(r\.xk, unit\), unit\)\} \$\{unit\}`, said\(r\), ''\) : '';/);
   assert.equal([...component.matchAll(/\b[rs]\.xk\b/g)].length, 5, 'xk is read in the guard and in the figure, in the strip and in the row, and where the table decides on its footnote, nowhere else');
-  assert.match(component, /const compared = shown\.some\(\(r\) => r\.x != null && r\.xk != null\);/);
+  assert.match(component, /const compared = shown\.filter\(\(r\) => r\.x != null && r\.xk != null\);/);
   // the figure of the pair is printed as a figure of the page's unit, never as an estimate (it is the extract's, not the atlas's)
   assert.ok(!/fmtFlow\(inUnit\([rs]\.xk, unit\), unit, est\)/.test(component));
+});
+
+test('the line of a lane whose own warning says that the yearly figure is probably counted twice, or too high, says the same, and no other lane\'s does', () => {
+  assert.equal(
+    xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice'),
+    "The 2024 figure declared by United States is 0.48 times the 0.76 Mt that CEPII BACI has for the pair (the atlas's extract, all modes); that yearly figure is probably counted twice, as the note on the customs data says.",
+  );
+  assert.match(xLine(2024, 'United States', 0.7, false, '0.58 Mt', 'too high'), /; that yearly figure is probably too high, as the note on the customs data says\.$/);
+  assert.equal(xLine(2024, 'France', 4.32, false, '728 kt', undefined), xLine(2024, 'France', 4.32, false, '728 kt'));
+  // the mark goes from the lane page to the strip, by the block of one reporter and by the row of each reporter of a lane of two
+  assert.equal([...component.matchAll(/ said=\{props\.said\} \/>/g)].length, 3, 'the block of one reporter, the rows of two, the strip of a row');
+  assert.equal([...component.matchAll(/ said=\{said\} \/>/g)].length, 2, 'the two blocks that the lane page may hold');
+  // a row of the table of the commodity page says the same, without the pointer: that page has no note under this name, and its footnote names the partner
+  assert.match(xLine(2024, 'United States', 0.48, false, '0.76 Mt', 'counted twice', ''), /\(the atlas's extract, all modes\); that yearly figure is probably counted twice\.$/);
+  assert.match(component, /const compared = r\.x != null && r\.xk != null \? xLine\([^;]*unit\}`, said\(r\), ''\) : '';/);
+  // of the pair of the row, in its direction, and only when the warning is about the year of the comparison
+  assert.match(component, /const \[o, d\] = rep\.f === 'M' \? \[r\.p, rep\.r\] : \[rep\.r, r\.p\];\s+const entry = caveatFor\(caveats, m\.group, o, d\)\?\.entry;\s+return entry\?\.y === m\.base \? pairSaid\(entry, o, d\) : undefined;/);
+  // the page prints the note that the line points to, under this title
+  const view = read(web, 'src', 'components', 'views', 'LaneView.tsx');
+  assert.match(view, /<b>Note on the customs data<\/b>/);
+  // the real files: the ammonia of the United States into Morocco is such a lane, with a comparison to print
+  const caveats = JSON.parse(read(web, '..', 'data', 'freight', 'caveats.json'));
+  const lanes = JSON.parse(read(web, '..', 'data', 'freight', 'lanes', 'ammonia.json'));
+  const lane = lanes.lanes.find((l) => l.o === 'USA' && l.d === 'MAR');
+  if (lanes.y === 2024) {
+    assert.notEqual(caveats[lane.caveat].pairs.USA.v, undefined);
+    assert.ok(rows.some(({ g, s }) => g === 'ammonia' && s.r === 'USA' && s.p === 'MAR' && s.x < 1));
+  }
+});
+
+test('the footnote of a table names the partners whose yearly figure has a warning of its own, says what it is, and keeps the general sentence for the others', () => {
+  const start = 'The base-year figure lies outside the usual range around the CEPII BACI figure of the pair';
+  const of = (...rows) => bandFootnote(rows.map(([name, said]) => ({ name, said })));
+  assert.equal(of(['Canada'], ['Mexico']), BAND_FOOTNOTE);
+  assert.equal(of(['Morocco', 'counted twice']), `${start}: for Morocco, the CEPII BACI figure is probably counted twice.`);
+  assert.equal(of(['Canada'], ['Morocco', 'counted twice']), `${start}: for Morocco, the CEPII BACI figure is probably counted twice; for the others, the atlas does not establish why.`);
+  assert.equal(of(['Morocco', 'counted twice'], ['Chad', 'too high'], ['Peru', 'counted twice'], ['Togo', 'counted twice']), `${start}: for Morocco, Peru and Togo, the CEPII BACI figure is probably counted twice; for Chad, the CEPII BACI figure is probably too high.`);
+  assert.deepEqual(breaks(of(['Canada'], ['Morocco', 'counted twice']), { digits: false }), []);
+  // the page gives the table the warnings of the yearly flows, whichever of its tables has the mark
+  const view = read(web, 'src', 'components', 'views', 'CommodityView.tsx');
+  assert.match(view, /<CommodityMonthly id=\{id\} color=\{color\} caveats=\{caveats \?\? null\} \/>/);
+  assert.match(view, /const needCaveats = flows\.some\(\(f\) => f\.caveat\) \|\| \(tables \? allTables\(tables\) : \[\]\)\.some\(\(t\) => t\.data\.twice\);/);
+  assert.equal([...component.matchAll(/ caveats=\{caveats\} \/>/g)].length, 2, 'from the page to each group, and from the group to its table');
 });
 
 test('the block prints the line for a series that carries x, after the strip and before the note, and for no other', () => {
@@ -523,11 +566,12 @@ test('a row of the table whose series has x and xk carries a visible double dagg
   assert.deepEqual(breaks(BAND_FOOTNOTE, { digits: false }), []);
   assert.ok(!/\d/.test(BAND_FOOTNOTE), 'the footnote holds none of the row\'s figures');
   assert.ok(!/because|due to|caused|reflects|re-export|transship|mirror/i.test(BAND_FOOTNOTE), 'no cause is claimed');
-  // the footnote is the module's constant, printed once, after the mark it explains and only when a shown row has the mark
-  assert.equal((component.match(/BAND_FOOTNOTE/g) ?? []).length, 2, 'the import and the one place that prints it');
-  assert.match(component, /const compared = shown\.some\(\(r\) => r\.x != null && r\.xk != null\);/);
-  assert.match(component, /\{compared && <div class="mt-note mt-note-band muted small">‡ \{BAND_FOOTNOTE\}<\/div>\}/);
-  assert.ok(component.indexOf('† UN Comtrade estimated part') < component.indexOf('‡ {BAND_FOOTNOTE}'), 'the two footnotes in the order of their marks');
+  // the footnote is made by the module, printed once, after the mark it explains and only when a shown row has the mark
+  assert.equal((component.match(/bandFootnote/g) ?? []).length, 2, 'the import and the one place that prints it');
+  assert.match(component, /const compared = shown\.filter\(\(r\) => r\.x != null && r\.xk != null\);/);
+  assert.match(component, /\{compared\.length > 0 && <div class="mt-note mt-note-band muted small">‡ \{bandFootnote\(compared\.map\(\(r\) => \(\{ name: countryName\(r\.p\), said: said\(r\) \}\)\)\)\}<\/div>\}/);
+  const [dagger, band] = ['† UN Comtrade estimated part', '‡ {bandFootnote('].map((x) => component.indexOf(x));
+  assert.ok(dagger > 0 && dagger < band, 'the two footnotes in the order of their marks');
   // the mark: visible, beside the figure of the base year, with the sentence as its title and as text for a screen reader; the title of the cell does not hold the sentence
   assert.match(component, /<span class="mt-mark" title=\{compared\}>\s*<span aria-hidden="true">‡<\/span>\s*<span class="sr-only">\{compared\}<\/span>/);
   assert.match(component, /<span role="cell" class="mt-fig mt-c-base" title=\{baseText\}>/);
@@ -879,7 +923,7 @@ test('the commodity page holds the block once, right after the seaborne lanes an
   const view = read(web, 'src', 'components', 'views', 'CommodityView.tsx');
   assert.equal((view.match(/<CommodityMonthly /g) ?? []).length, 1);
   assert.match(view, /import \{ CommodityMonthly \} from '\.\.\/MonthlyTrade';/);
-  assert.match(view, /<LaneSummary id=\{id\} color=\{color\} \/>\n\s*<CommodityMonthly id=\{id\} color=\{color\} \/>\n\s*\{\/\* the secondary blocks/);
+  assert.match(view, /<LaneSummary id=\{id\} color=\{color\} \/>\n\s*<CommodityMonthly id=\{id\} color=\{color\} caveats=\{caveats \?\? null\} \/>\n\s*\{\/\* the secondary blocks/);
 });
 
 test('the table is in its own classes, its base-year column goes to the row\'s title on a phone, and nothing in the stylesheet is a colour of its own', () => {
@@ -1848,7 +1892,7 @@ test('the ratio of the comparison sentence has two decimals always, in the sente
   assert.equal(ratio(0.04), '0.04');
   assert.equal(/is (\S+) times the/.exec(xLine(2024, 'United States', 3.2, true, '1 Mt'))[1], '3.20', 'an estimate too');
   // the CEPII BACI figure beside it is printed as every flow is: unchanged
-  assert.match(component, /xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`\)/);
+  assert.match(component, /xLine\(m\.base, name, s\.x, est, `\$\{fmtFlow\(inUnit\(s\.xk, unit\), unit\)\} \$\{unit\}`, said\)/);
   // every x of the real files prints with two decimals
   for (const { s } of rows.filter(({ s }) => s.x !== undefined)) assert.match(/is (\S+) times the/.exec(xLine(2024, 'X', s.x, false, '1 Mt'))[1], /^\d+\.\d\d$/);
 });

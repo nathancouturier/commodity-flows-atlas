@@ -83,7 +83,7 @@ export function sourceReason(id: string, sources: Registry): Reason | null {
  * and lists an entry the pattern does not name. "Baltic" names the Baltic Exchange; the sea of that name ("Baltic Sea") and the region of a
  * generated corridor ("Baltic (loading)", "from Baltic already holds") are not it.
  */
-const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|ICSG|ILZSG|International Copper Study Group|International Lead and Zinc Study Group|SeaRoute|Shanghai Shipping|World Port Index|Alberta Energy Regulator|Panama Canal Authority|Suez Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS)\b/i;
+const NAMES_HELD_SOURCE = /\b(Baltic(?!\s+Sea\b|\s*\((?:loading|discharge)\)|\s+already\s+holds)|Wilhelmsen|PortWatch|USDA|ICCO|GIIGNL|World Nuclear|World Steel|worldsteel|World Gold|International Gas Union|Comtrade|Sodir|Cochilco|ICSG|ILZSG|International Copper Study Group|International Lead and Zinc Study Group|SeaRoute|Shanghai Shipping|World Port Index|Alberta Energy Regulator|Panama Canal Authority|Suez Canal Authority|Natural Resources Canada|NRCan|Refinitiv|Vortexa|IMF|International Monetary Fund|PCPS|Office des Changes|OCP S\.A)\b/i;
 
 /** True when the text names a source that the rule leaves out. */
 export function namesHeldSource(text: string): boolean {
@@ -171,6 +171,8 @@ export function reprint(notes: string | string[]): { text: string; taken: number
     }
     let out = '';
     let gap = '';
+    // the separator that the last clause kept had after it: ' ' when it ends a sentence with a full stop
+    let own = '';
     clauses.forEach((c, i) => {
       if (!keep[i]) {
         // the separator that stood before the next clause is the one this clause had after it
@@ -181,10 +183,13 @@ export function reprint(notes: string | string[]): { text: string; taken: number
         const before = gap || ' ';
         // a sentence that ended before the clause taken out ends here too
         if (before === ' ' && !/[.!?]$/.test(out)) out += '.';
+        // and one that ended with a full stop where a semicolon now follows is joined by the semicolon alone
+        else if (before !== ' ' && own === ' ') out = out.replace(/\.$/, '');
         out += before;
       }
       out += c.text;
       gap = c.sep;
+      own = c.sep;
     });
     out = out.trim().replace(/\s*[;·]$/, '').trim();
     if (out) kept.push(out);
@@ -648,15 +653,34 @@ function methodNote(row: { n?: string }, table: Ranked, mark: string): string {
 }
 
 /**
+ * The country that the warning of a table is about, by the rule of the lines of the country pages (`caveat_concerns` in pipeline/commodities/build_profiles.py): the one
+ * whose name it opens with ("Morocco's sulphur imports of 2024 are probably counted twice"), when the table has no short form of the warning. Undefined for a warning
+ * about the whole table.
+ */
+function caveatCountry(t: Ranked, countries: Catalog['countries']): string | undefined {
+  if (!t.caveat || t.caveatShort) return undefined;
+  const bare = (x: string) => x.replace(/^The /, '');
+  const text = bare(t.caveat);
+  const named = (countries ?? []).filter(({ name }) => text.startsWith(bare(name)) && !/^[\p{L}\p{N}]/u.test(text.slice(bare(name).length)));
+  return named.sort((a, b) => b.name.length - a.name.length)[0]?.c; // the longest: a text on Guinea-Bissau opens with the name of Guinea too
+}
+
+/**
  * The words of the application that point to a place a static page does not have are dropped and the rest of the sentence stands: its Notes section ("see the notes of the page",
- * "(see the notes on the commodity page)"), its About window ("(method in the About window)") and the note of a table row, which the application shows as a tooltip and the page does not print
+ * "(see the notes on the commodity page)"), its lanes ("(see the notes of the lanes)"), its About window ("(method in the About window)") and the note of a table row, which the application shows as a tooltip and the page does not print
  * ("which each row's note gives").
  */
 export const withoutPointer = (t: string): string =>
   t
-    .replace(/\s*\((?:see the notes(?: of the page| on the commodity page)?|method in the About window)\)/gi, '')
+    .replace(/\s*\((?:see the notes(?: of the page| of the lanes| on the commodity page)?|method in the About window)\)/gi, '')
     .replace(/[,;]? see the notes (?:of the page|on the commodity page)(?=[).;,]|$)/gi, '')
     .replace(/, which each row's note gives(?=[ ).;,]|$)/g, '');
+
+/**
+ * What the note of a world figure says of a cargo counted twice that the figure holds ("the total holds Morocco's sulphur imports, probably counted twice: ... (CEPII BACI); counted once,
+ * ... (UN Comtrade)"): the exports and the seaborne trade of a page both hold it, and a page prints it under the first of its key figures alone.
+ */
+const HOLDS_TWICE = /(?:^|; )([Tt]he total holds [^;]+, probably counted twice[^;]*; counted once, [^;]+)/g;
 
 const TILES = ['production', 'exports', 'reserves', 'consumption', 'seaborne'] as const;
 const TABLES = ['production', 'exports', 'imports'] as const;
@@ -671,7 +695,8 @@ const printedTables = (ts: Table[], k: string, sources: Registry): Table[] =>
 
 /**
  * The facts of a commodity page: the tiles of its summary with the app's labels, and the five largest rows of its production, exports
- * and imports tables (printedTables), each with publisher and year; the passages and vessel classes that carry it, as links. Null when the commodity
+ * and imports tables (printedTables), each with publisher and year; a warning about one country (`caveatCountry`) stands on the row of that country, or under the
+ * rows when none of them is the country's; the passages and vessel classes that carry it, as links. Null when the commodity
  * has no description or its name is too long for a description.
  */
 export function commodityFacts(index: CommodityMeta, file: CommodityData | null | undefined, sources: Registry, cat: Catalog = {}): PageFacts | null {
@@ -687,6 +712,8 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
       consumption: d.kpis?.consumption ?? 'World consumption',
       seaborne: d.kpis?.seaborne ?? 'Seaborne trade',
     };
+    // the sentences of HOLDS_TWICE already printed, without their first letter: it is a capital where the note says nothing else
+    const held = new Set<string>();
     for (const k of TILES) {
       const f = d.summary[k];
       if (!f) continue;
@@ -699,14 +726,17 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
           p.skip(`${fact}.alt`, 'derived from a source the rule leaves out', f.alt.s, 0);
         }
       }
-      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note: a.note, fact, kind: 'tile' }, f);
+      const note = a.note?.replace(HOLDS_TWICE, (x: string, said: string) => (held.has(said.slice(1)) ? '' : (held.add(said.slice(1)), x))).replace(/^; /, '') || undefined;
+      p.fig('Key figures', { label: labels[k], value: a.value ?? fmtFig(f), source: a.sub ?? factSource(f, sources), note, fact, kind: 'tile' }, f);
     }
   }
   if (d) {
     const tables = pageTables(d, id);
     for (const t of TABLES.flatMap((k) => printedTables(tables.kinds[k], k, sources))) {
       const kind = atlasKind(t.data);
-      t.data.rows.slice(0, TOP_ROWS).forEach((r, i) => {
+      const about = caveatCountry(t.data, cat.countries);
+      const top = t.data.rows.slice(0, TOP_ROWS);
+      top.forEach((r, i) => {
         const s = r.s ?? t.data.s;
         const fact = `commodity:${id}:${t.key}.rows.${i}`;
         const f: Fig = { v: r.v, u: t.data.u, y: t.data.y, s, ...(kind === 'est' || r.est ? { est: true } : {}) };
@@ -720,9 +750,17 @@ export function commodityFacts(index: CommodityMeta, file: CommodityData | null 
           return;
         }
         const before = p.refs.length;
-        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource({ ...f, s: lineS }, sources), note: mark && methodNote(r, t.data, mark), fact, kind: 'row' }, f, s, t.data.n);
+        const note = [mark && methodNote(r, t.data, mark), r.c === about ? t.data.caveat : undefined].filter(Boolean).join(' · ') || undefined;
+        p.fig(t.title, { label: name, value: fmtFig(f), source: factSource({ ...f, s: lineS }, sources), note, fact, kind: 'row' }, f, s, t.data.n);
         if (lineS !== s && p.refs.length > before) p.refs.push({ s: lineS, y: t.data.y });
       });
+      if (about && !top.some((r) => r.c === about) && p.blocks.some((b) => b.heading === t.title)) {
+        const fact = `commodity:${id}:${t.key}.caveat`;
+        const said = reprint(withoutPointer(t.data.caveat!));
+        const at = { s: t.data.s, y: t.data.y };
+        if (said.text) p.add(t.title, { label: '', value: said.text, source: factSource(at, sources), fact, kind: 'text', refs: [at] });
+        if (said.taken) p.skip(fact, 'names a source the rule leaves out', t.data.s, 0);
+      }
     }
   }
   const links: FactLink[] = [];
@@ -950,6 +988,16 @@ function shareName(k: string, g: string | undefined, cat: Catalog): string {
 }
 
 /**
+ * What a corridor share is made from, read in its note: the note without the clause on the tonnage that a second count adds ("the excess is about 4.7 Mt (Atlas calculation from CEPII BACI and
+ * UN Comtrade; see the notes of the lanes)"). That excess is a calculation beside the share, which is of CEPII BACI's tonnes alone: its clause stays off the page, and the share does not.
+ */
+const shareBasis = (note: string | undefined): string =>
+  clausesOf(note ?? '')
+    .filter((c) => !/^the excess is about /.test(c.text))
+    .map((c) => c.text)
+    .join('; ');
+
+/**
  * The facts of a route page: where it goes (the regions and ports it joins), its vessel class, cargoes and the passages it crosses as links, the
  * corridor shares and the first and last year of its volume history when their source passes, and the route's own notes and cargo note when the
  * route's own source passes the rule (an atlas route: the notes of a route that rests on the Baltic Exchange, on its circulars or on a press item
@@ -979,7 +1027,7 @@ export function routeFacts(r: Route, ctx: PageCtx): PageFacts | null {
     const key = `${k}:${g ?? ''}:${f.v}`;
     if (seen.has(key)) return;
     seen.add(key);
-    p.fig('Corridor shares', { label: `Corridor share of seaborne ${shareName(k, g, cat)}`, value: fmtFig(f), source: factSource(f, sources), note: f.n, fact, kind: 'fig' }, f);
+    p.fig('Corridor shares', { label: `Corridor share of seaborne ${shareName(k, g, cat)}`, value: fmtFig(f), source: factSource(f, sources), note: f.n, fact, kind: 'fig' }, f, f.s, shareBasis(f.n));
   };
   if (r.shareCommodity) {
     const match = r.shares?.find((x) => x.f.v === r.shareCommodity!.v);
@@ -1137,6 +1185,9 @@ export const NOT_REPRINTED = 'Figure not reprinted on this page';
 /** The words of the closing line of a block whose list goes on in the application, with the words that link there. */
 export const IN_APP = 'the application';
 const goesOn = (n: number): string => `The list goes on in ${IN_APP}: it holds ${n} lines there.`;
+/** The heading of the text on the cargoes that customs data probably count twice (the profile's `twice`), before the lists, and the sentence that ends it. */
+const TWICE_HEADING = 'Figures probably counted twice';
+export const TWICE_IN_APP = `The declarations that this rests on are in ${IN_APP}.`;
 /** The words of a country page's list, in the order of its blocks, for the description. */
 const COUNTRY_BLOCK_WORDS: Record<(typeof COUNTRY_LISTS)[number][0], string> = { exports: 'exports', imports: 'imports', production: 'production' };
 
@@ -1158,6 +1209,15 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
   if (!profile || profile.none) return null;
   const { sources, cat = {} } = ctx;
   const p = new Page('country', sources);
+  // the note that the application prints above the lists: its text is about the customs file, the declarations under it are UN Comtrade's and stay out
+  if (profile.twice) {
+    const fact = `country:${entry.c}:twice`;
+    const at = { s: 'baci', y: profile.twice.y };
+    const why = sourceReason(at.s, sources);
+    if (why) p.skip(fact, why, at.s, 0);
+    else p.add(TWICE_HEADING, { label: '', value: `${profile.twice.text} ${TWICE_IN_APP}`, source: factSource(at, sources), fact, kind: 'text', inApp: IN_APP, refs: [at] });
+    p.skip(`${fact}.rows`, sourceReason('comtrade-mirror', sources) ?? 'names a source the rule leaves out', 'comtrade-mirror', 4 * profile.twice.rows.length);
+  }
   for (const [list, heading] of COUNTRY_LISTS) {
     const lines = profile[list] ?? [];
     // the first five lines of the profile's list, in the order the application gives them: a line the rule leaves out keeps its place and is printed by its name
@@ -1174,6 +1234,7 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
           e.share != null ? `${pct(e.share, e.v > 0)} of world` : null,
           e.scope ? `${e.scope} table` : null,
           e.basis ?? null,
+          e.once ? `${e.once.v == null ? 'value ' : ''}probably counted twice${e.once.part ? ' in part' : ''}` : null,
           mark && !saysMethod(e.basis) && !(method && /^Atlas (estimate|conversion)/i.test(method)) ? mark : null,
         ]
           .filter(Boolean)
@@ -1182,10 +1243,10 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
       ]
         .filter(Boolean)
         .join('. ');
-      // What the application prints under the line after those words (its `rowNote`, in the view of a country): the line's own note, which for an estimate is the method
-      // above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
+      // What the application prints under the line after those words (its `rowNote`, in the view of a country): the sentence on a pair that is probably counted twice, the line's
+      // own note, which for an estimate is the method above, then the warning of its table. A tooltip is not printed here: the line's `title` repeats the note, and the marks' titles explain the estimate. A text that
       // names a source the rule leaves out is not printed and is recorded below; the pointer to the notes of the page, a section a page does not have, is dropped.
-      const under = [e.est ? undefined : e.n, e.warn].map((t, j) => ({ t: t ? withoutPointer(t) : '', what: j ? 'warning' : 'note' })).filter((x) => x.t);
+      const under = [{ t: e.pair, what: 'pair' }, { t: e.est ? undefined : e.n, what: 'note' }, { t: e.warn, what: 'warning' }].map(({ t, what }) => ({ t: t ? withoutPointer(t) : '', what })).filter((x) => x.t);
       // by clause: the clauses that name such a source are taken out and the rest is printed, with one sentence that says so (`reprint`)
       const said = reprint(under.map((x) => x.t));
       const heldBack = under.filter((x) => reprint(x.t).taken > 0);
@@ -1212,9 +1273,9 @@ function countryPage(entry: Pick<CountryMeta, 'c' | 'name' | 'region'>, profile:
 }
 
 /**
- * The facts of a country page: for exports, imports and production, the first five lines of the profile's own list in the order the application gives them,
- * each with the commodity's name (a link when its page exists). A line whose source the rule allows has the value as the app prints it, its share of the
- * world, and the publisher and year; a line whose figure the rule leaves out keeps its place and is printed by its name with the statement that its figure is
+ * The facts of a country page: the text on the cargoes that customs data probably count twice, where the profile has one, then for exports, imports and production the
+ * first five lines of the profile's own list in the order the application gives them, each with the commodity's name (a link when its page exists). A line whose source the
+ * rule allows has the value as the app prints it, its share of the world, and the publisher and year; a line whose figure the rule leaves out keeps its place and is printed by its name with the statement that its figure is
  * not reprinted here, no value, share, year or publisher; a list that holds more lines than the page prints ends with a line that says it goes on in the
  * application and how many lines it holds. No company, operator, asset, balance, basket or price. Null when the country has no profile or an empty one,
  * no line of the first five passes the rule (a page of names alone is not written), its name is too long for a description, or its region is missing from

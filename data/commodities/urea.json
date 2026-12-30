@@ -1050,23 +1050,28 @@
     "rows": [
      {
       "c": "TTO",
-      "v": 3.723
+      "v": 3.723,
+      "n": "The 0.82 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.44 bn USD (CEPII BACI). Counted once, they are 0.45 Mt and 0.22 bn USD in Morocco's declaration to UN Comtrade, and 0.51 Mt and 0.20 bn USD in Trinidad and Tobago's"
      },
      {
       "c": "SAU",
-      "v": 2.722
+      "v": 2.722,
+      "n": "The 0.94 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.45 bn USD (CEPII BACI). Counted once, they are 0.48 Mt and 0.22 bn USD in Morocco's declaration to UN Comtrade, and 0.45 Mt and 0.17 bn USD in Saudi Arabia's"
      },
      {
       "c": "IDN",
-      "v": 1.807
+      "v": 1.807,
+      "n": "The 0.096 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.044 bn USD (CEPII BACI). Counted once, they are 0.053 Mt and 0.022 bn USD in Morocco's declaration to UN Comtrade, and 0.027 Mt and 0.0082 bn USD in Indonesia's"
      },
      {
       "c": "OMN",
-      "v": 1.38
+      "v": 1.38,
+      "n": "The 0.25 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.11 bn USD (CEPII BACI). Counted once, they are 0.13 Mt and 0.057 bn USD in Morocco's declaration to UN Comtrade, and 0.13 Mt and 0.041 bn USD in Oman's"
      },
      {
       "c": "USA",
-      "v": 1.342
+      "v": 1.342,
+      "n": "The 0.76 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.39 bn USD (CEPII BACI). Counted once, they are 0.39 Mt and 0.20 bn USD in Morocco's declaration to UN Comtrade, and 0.36 Mt and 0.069 bn USD in the United States'"
      },
      {
       "c": "CAN",
@@ -1082,11 +1087,13 @@
      },
      {
       "c": "QAT",
-      "v": 0.613
+      "v": 0.613,
+      "n": "The 0.28 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.14 bn USD (CEPII BACI). Counted once, they are 0.14 Mt and 0.068 bn USD in Morocco's declaration to UN Comtrade, and 0.017 bn USD in Qatar's"
      },
      {
       "c": "EGY",
-      "v": 0.5561
+      "v": 0.5561,
+      "n": "The 0.064 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.036 bn USD (CEPII BACI). Counted once, they are 0.033 Mt and 0.018 bn USD in Morocco's declaration to UN Comtrade, and 0.0026 bn USD in Egypt's"
      },
      {
       "c": "NLD",
@@ -1102,7 +1109,8 @@
      },
      {
       "c": "LBY",
-      "v": 0.3823
+      "v": 0.3823,
+      "n": "The 0.27 Mt to Morocco in 2024 are probably counted twice, and so is their value, 0.12 bn USD (CEPII BACI). Counted once, they are 0.13 Mt and 0.062 bn USD in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "AUS",
@@ -1110,7 +1118,8 @@
      },
      {
       "c": "TUR",
-      "v": 0.2448
+      "v": 0.2448,
+      "n": "The 0.025 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.015 Mt in Morocco's declaration to UN Comtrade and 0.015 Mt in Turkey's"
      },
      {
       "c": "GBR",
@@ -1138,7 +1147,8 @@
      },
      {
       "c": "ARE",
-      "v": 0.0612
+      "v": 0.0612,
+      "n": "The 0.020 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.010 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "BGR",
@@ -1150,7 +1160,8 @@
      },
      {
       "c": "ARG",
-      "v": 0.0473
+      "v": 0.0473,
+      "n": "The 0.032 Mt to Morocco in 2024 are probably counted twice (CEPII BACI). Counted once, they are 0.016 Mt in Morocco's declaration to UN Comtrade"
      },
      {
       "c": "KOR",
@@ -1221,8 +1232,13 @@
       "v": 0.0017
      }
     ],
-    "n": "CEPII BACI HS92 anhydrous ammonia (HS 281410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 anhydrous ammonia (HS 281410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's ammonia imports of 2024 are probably counted twice, so the exports of its sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.47 Mt for Saudi Arabia, 0.37 Mt for the United States, 0.37 Mt for Trinidad and Tobago and 0.14 Mt for Qatar, and less for 7 others.",
+    "basis": "gross weight",
+    "caveat": "Morocco's ammonia imports of 2024 are probably counted twice, so the exports of its sellers are too high here (CEPII BACI). Against Morocco's declaration to UN Comtrade counted once, the excess is about 0.47 Mt for Saudi Arabia, 0.37 Mt for the United States, 0.37 Mt for Trinidad and Tobago and 0.14 Mt for Qatar, and less for 7 others.",
+    "caveatYears": [
+     2024
+    ],
+    "twice": 2024
    }
   },
   {
@@ -1451,8 +1467,13 @@
       "v": 0.0012
      }
     ],
-    "n": "CEPII BACI HS92 anhydrous ammonia (HS 281410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted)",
-    "basis": "gross weight"
+    "n": "CEPII BACI HS92 anhydrous ammonia (HS 281410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Morocco's ammonia imports of 2024 are probably counted twice: 3.56 Mt here, against 1.58 Mt in 2023 (CEPII BACI); counted once, 1.85 Mt in its declaration to UN Comtrade. On the 7 pairs that both sides declare, the sellers declare 1.5 Mt and Morocco 3.09 Mt: Saudi Arabia 0.45 against 0.95 Mt, Trinidad and Tobago 0.51 against 0.91 Mt, the United States 0.36 against 0.78 Mt, Oman 0.13 against 0.25 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 3.7 Mt, is the sum of 1.85 Mt cleared for home use and 1.85 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once, 8,815 million dirhams in 2024, of which 8,812 in inward processing (annual report 2025); OCP S.A., the phosphate company, gives 1.8 Mt used in 2024 (reference document for 2025). The atlas keeps the customs figures.",
+    "basis": "gross weight",
+    "caveat": "Morocco's ammonia imports of 2024 are probably counted twice: 3.56 Mt here, against 1.58 Mt in 2023 (CEPII BACI); counted once, 1.85 Mt in its declaration to UN Comtrade. On the 7 pairs that both sides declare, the sellers declare 1.5 Mt and Morocco 3.09 Mt: Saudi Arabia 0.45 against 0.95 Mt, Trinidad and Tobago 0.51 against 0.91 Mt, the United States 0.36 against 0.78 Mt, Oman 0.13 against 0.25 Mt (source: UN Comtrade, read on 30 December 2026). Morocco's total in UN Comtrade, 3.7 Mt, is the sum of 1.85 Mt cleared for home use and 1.85 Mt in inward processing (goods to be processed and exported again): nearly the same tonnes from the same sellers. The Office des Changes, Morocco's exchange office, counts them once, 8,815 million dirhams in 2024, of which 8,812 in inward processing (annual report 2025); OCP S.A., the phosphate company, gives 1.8 Mt used in 2024 (reference document for 2025). The atlas keeps the customs figures.",
+    "caveatYears": [
+     2024
+    ],
+    "twice": 2024
    }
   },
   {

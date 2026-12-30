@@ -257,10 +257,11 @@ function factExists(fact) {
     if (!d) return false;
     let m = /^summary\.(\w+)$/.exec(rest);
     if (m) return !!d.summary?.[m[1]];
-    m = /^(.+)\.rows\.(\d+)$/.exec(rest);
+    m = /^(.+)\.(?:rows\.(\d+)|caveat)$/.exec(rest);
     if (!m) return false;
     const table = m[1] === 'refinery' ? d.refinery : (d[m[1]] ?? d.extra?.find((x) => x.key === m[1])?.table);
-    return !!table?.rows?.[Number(m[2])];
+    // `caveat` is the warning of a table about one country, printed under the rows when none of them is the country's
+    return m[2] === undefined ? !!table?.caveat : !!table?.rows?.[Number(m[2])];
   }
   if (kind === 'chokepoint') {
     const cp = site.chokepoints.find((c) => c.id === id);
@@ -289,6 +290,8 @@ function factExists(fact) {
     return rest === 'credit' && (hostOf(e.src) === 'en.wikipedia.org' || (e.also ?? []).some((x) => hostOf(x.url) === 'en.wikipedia.org') || /\bWikipedia\b/.test(`${e.title} ${e.summary} ${e.impact ?? ''}`));
   }
   if (kind === 'country') {
+    // the note on the cargoes that customs data probably count twice
+    if (rest === 'twice') return !!site.profiles[id]?.twice?.text;
     const m = /^(exports|imports|production)\.(\d+|more)$/.exec(rest);
     // `more` is the closing line of a list that goes on past the five lines the page prints
     if (m && m[2] === 'more') return (site.profiles[id]?.[m[1]]?.length ?? 0) > 5;
@@ -846,6 +849,9 @@ test('a country page prints the lines of its profile as the profile gives them, 
     assert.match(html, new RegExp(`<p class="kicker">Country · ${entry.region.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</p>`), `${where}: the kicker`);
     // the blocks: the view's own headings, in its order, none that says anything of size
     const headings = [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => decode(m[1]));
+    // before the lists, the note on the cargoes that customs data probably count twice, for a country that has one
+    const noted = profile.twice ? ['Figures probably counted twice'] : [];
+    assert.deepEqual(headings.splice(0, noted.length), noted, where);
     assert.deepEqual(headings, HEADINGS.filter((h) => headings.includes(h)), `${where}: exports, imports, production, nothing else`);
     assert.ok(headings.length > 0);
     // the rows, read back from the HTML: a block of labelled lines is a list of definitions, one whose closing line has no label a list of items
@@ -862,6 +868,12 @@ test('a country page prints the lines of its profile as the profile gives them, 
     }));
     assert.deepEqual(rows.map((r) => r.fact), p.facts.blocks.flatMap((b) => b.rows.map((r) => r.fact)), `${where}: the rows of the facts, in order`);
     const byList = { exports: [], imports: [], production: [] };
+    if (profile.twice) {
+      const r = rows.shift();
+      assert.equal(r.fact, `country:${p.id}:twice`);
+      assert.equal(r.value, `${profile.twice.text} The declarations that this rests on are in the application.`);
+      assert.deepEqual([r.label, r.source, r.appLink], ['', `${registry.baci.publisher} · ${profile.twice.y}`, `../../${hashFor('country', p.id)}`]);
+    }
     for (const r of rows) {
       const m = /^country:([A-Z]{3}):(exports|imports|production)\.(\d+|more)$/.exec(r.fact);
       assert.ok(m && m[1] === p.id, r.fact);
@@ -884,9 +896,9 @@ test('a country page prints the lines of its profile as the profile gives them, 
         assert.equal(r.value, figText({ v: e.v, u: e.u, y: e.y, s: e.s, ...(e.est ? { est: true } : {}) }), `${r.fact}: value and unit`);
         assert.equal(r.source, `${registry[e.s].publisher} · ${e.y}`, `${r.fact}: publisher and year`);
         assert.ok(r.note.startsWith(`${pct(e.share, e.v > 0)} of world`), `${r.fact}: share`);
-        // under the line the application prints the line's own note (an estimate's is the method) and the warning of its table: the page prints the same words, clause by clause, without
-        // the clauses that name a source the rule leaves out and, when it took one out, with the one sentence that says so
-        const texts = [e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
+        // under the line the application prints the sentence on a pair that is probably counted twice, the line's own note (an estimate's is the method) and the warning of its table: the
+        // page prints the same words, clause by clause, without the clauses that name a source the rule leaves out and, when it took one out, with the one sentence that says so
+        const texts = [e.pair, e.est ? undefined : e.n, e.warn].filter(Boolean).map(withoutPointer);
         const taken = reprint(texts).taken > 0;
         assert.equal(r.note.endsWith(CLAUSE_TAKEN), taken, `${r.fact}: the sentence that says a clause was taken out`);
         assert.equal(r.note.split(CLAUSE_TAKEN).length - 1, taken ? 1 : 0, `${r.fact}: the sentence is there once`);
