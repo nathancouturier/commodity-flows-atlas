@@ -2259,11 +2259,16 @@ class TheListOfSourcesFollowsTheRegistry(unittest.TestCase):
         guide, readme = (" ".join(_text(*p).split()) for p in (("docs", "UPDATING.md"), ("README.md",)))
         self.assertIn("the job writes it again in the same step (`write()` of `pipeline/common/sources_table.py`) and commits it with the registry", guide)
         self.assertIn("so a stale table stops the deploy; the monthly job writes the table again itself", readme)
-        # a new version of BACI is fetched by hand: the command writes the table with the registry, so the commit takes the two
+        # a new version of BACI is fetched by hand: the commit takes each file that the command writes (OWNED), those outside data/ and pipeline/cache/ by name
+        outside = [p for p in self.UA.OWNED if p != "pipeline/cache" and not p.startswith("data/")]
+        self.assertEqual(sorted(outside), ["DATA_SOURCES.md", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md"])
         added = re.findall(r"git add pipeline/cache data[^`\n]*", _text("docs", "UPDATING.md"))
-        self.assertEqual(added, ["git add pipeline/cache data DATA_SOURCES.md"] * 2)
-        self.assertIn("then commit `pipeline/cache`, `data` and `DATA_SOURCES.md`", readme)
-        self.assertIn("then commit data/, pipeline/cache/ and DATA_SOURCES.md", _text("pipeline", "bootstrap.sh"))
+        self.assertEqual(len(added), 2)
+        for a in added:
+            self.assertEqual(sorted(a.split()[2:]), sorted(["pipeline/cache", "data", *outside]))
+        for p in outside:
+            self.assertIn(f"`{p}`", readme.split("then commit `pipeline/cache`")[1].split(")")[0])
+            self.assertIn(p, _text("pipeline", "bootstrap.sh").split("then commit data/")[1])
 
 
 class MonthlyCustomsAreRegistered(unittest.TestCase):

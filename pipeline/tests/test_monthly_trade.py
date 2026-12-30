@@ -4268,6 +4268,28 @@ class TheCensusRun(unittest.TestCase):
                 self.run_live(host, cache=cache, limit=3)
             self.assertEqual(self.asked(host, "download"), w[:3] + [w[1]], "a second request that is refused in this way ends the run too")
 
+    def test_a_failure_that_follows_a_429_waited_out_does_not_stop_the_host(self):
+        """fetch.head waits the delay that a 429 names and asks once more; the error keeps the delay when the second answer is another failure. The errors are made
+        by the helper itself."""
+        def last(*answers):
+            session = mock.Mock()
+            session.request.side_effect = [a if isinstance(a, Exception) else mock.Mock(status_code=a[0], headers=a[1], text="") for a in answers]
+            with mock.patch.object(fetch, "_sess", return_value=session), mock.patch.object(fetch, "_pause"), mock.patch.object(fetch, "_sleep_backoff"):
+                with self.assertRaises(fetch.FetchError) as cm:
+                    fetch.head(CM.file_url("2025-01"), attempts=len(answers), min_interval=CM.MIN_INTERVAL)
+            return cm.exception
+        w, wait = CM.window(self.listing_months[-1]), (429, {"Retry-After": "60"})
+        for second in ((503, {}), fetch.requests.ReadTimeout("late")):
+            e = last(wait, second)
+            self.assertEqual(e.retry_after, 60.0)
+            self.assertFalse(CM.is_refusal(e), str(e))
+            host = Hosted(self.tmp, fail={("head", CM.file_url(w[1])): e})
+            out = self.run_live(host, limit=0)
+            self.assertEqual(self.asked(host), w, str(e))
+            self.assertEqual(self.ends(out["outcomes"]), [(w[1], "head failed")])
+        for refused in (last(wait, wait), last(wait, (403, {})), last((429, {"Retry-After": "3600"}))):
+            self.assertTrue(CM.is_refusal(refused), str(refused))
+
     def test_a_404_for_a_file_that_is_neither_named_nor_read_before_counts_as_any_other_failure(self):
         w, named = CM.window(self.listing_months[-1]), self.listing_months
         self.assertFalse(set(w[:CM.STOP_AFTER]) & set(named), "the page of the fixture names the files of the last year only")

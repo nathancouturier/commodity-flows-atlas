@@ -4017,7 +4017,7 @@ date of the figures (Assumption A6). The terms of use of the file are not settle
 for it were read (`NOTICE.md`): the block gives the publication's name, the entry's name and number and a link, offers no
 download of the figures, and is a choice made without the owner, listed in `PROGRESS.md`.
 
-The match. Each of the 298 ports of the atlas is compared with the rows of the file, and a match is sure in two cases.
+The match. Each of the 298 ports of the atlas is compared with the rows of the file when `extract_wpi.py` reads it (30 wait for that, see below), and a match is sure in two cases.
 By code: exactly one row carries the port's UN/LOCODE, the code's country is the port's, the row lies within 15 km of the
 atlas point, and its name shares a form with the atlas name or it lies within 10 km. By name: no row carries the code and
 exactly one row of the same country has a main or alternate name equal to the atlas name within 15 km. Either way the
@@ -4112,7 +4112,7 @@ that follows `LANE_GROUPS` of the commodity pages. The note of a new port says w
 rewritten when its lanes change, and it leaves the atlas when no lane and no pair names it any more. The first run, on 9 December 2026, added 83 ports and 6 aliases. The run of 29 December 2026, after the
 ports of the lanes were read again on their own pages (section 3), added 23, all by the rule (21 by R1, 2 by R2), took out 5 (Helsinki, Pointe Noire, Samsun, Southampton and Thevenard) and gave 39 other commodities. The run of 30 December 2026, after the imports of the United States were given the ports of the customs record, added Marcus Hook (by R1) and gave Long Beach to the page of Los Angeles / Long Beach; when the Emirates' sulphur was given its own port the same day, it left the page of Jebel Ali for that of Ruwais, written by hand. 6 ports are held back,
 and 19 are left undecided: 18 have no PortWatch row within 15 km that answers their code or their name (anchorages, offshore terminals, berths of one company), and the country of Gibraltar is not in `data/countries/index.json`.
-On the pairs files of 2024, the pair-end tonnage that has a page is 91.51% of 16,798,762 kt, against 70.17% without these ports, and 83 of the 146 countries that have a lane have a port asset, against 55. What a
+On the pairs files of 2024, the pair-end tonnage that has a page is 91.51% of 16,798,762 kt, against 70.17% without these ports, and 84 of the 146 countries that have a lane have a port asset, against 56. What a
 port added this way does not have, said once: no PortWatch id (the weekly job reads every port that has one, and these have none on purpose, so there is
 no series and no block "Weekly port traffic"), no limits, no output, no capacity and no status other than "not stated". 67 of the 102 have
 a World Port Index entry, and the 24 of December 2026 wait for the file, as said above.

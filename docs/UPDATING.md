@@ -323,7 +323,7 @@ and the Python environment of the repository (`.venv`, see below), from the repo
 .venv/bin/python pipeline/annual/update_annual.py --only baci
 node web/scripts/validate-data.mjs
 .venv/bin/python -m unittest discover -s pipeline/tests -p "test_*.py"
-git add pipeline/cache data DATA_SOURCES.md
+git add pipeline/cache data DATA_SOURCES.md pipeline/freight/QA_routes.md pipeline/commodities/QA.md
 git commit -m "data: CEPII BACI <version>"
 git push
 ```
@@ -1149,7 +1149,7 @@ itself (`--dry-run` prints it, a test ties the figures below to `portwatch_ports
   when it passes that), a port that returned no rows only in the week of its quarter;
 - the requests, 18 ports at a time, in pages of 1,000 rows (a page that is full is followed by one more request, so the count is an upper
   bound of the rows; 18 is the most ports whose window of a normal week, at most 55 days, is fewer than 1,000 rows, one page, and no size
-  from 1 to 20 asks for fewer requests in a normal week): **24 or 25 requests** in a normal week (every port has a file, as the run of the week
+  from 1 to 20 asks for fewer requests in the worst normal week, nor on average): **24 or 25 requests** in a normal week (every port has a file, as the run of the week
   before left it, the table ends 0 to 9 days before the run and has gained one complete week since the run before; which of the two follows from
   the quarter: 169 ports do not divide by four), and
   **never more than 42**, not counting a request repeated after an error: the plan keeps to that, whatever state the files are in (a service
@@ -1536,7 +1536,7 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
    annual revision.
 4. Nothing is scheduled for UN Comtrade: the series of India are rebuilt in step 5 from the months of the new year that the cache holds, a month the cache lacks is "no figure",
    and the next sitting by hand reads each group against the new base year (a group is replaced only when each of its codes has a value in that year).
-5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data DATA_SOURCES.md`. The test
+5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data DATA_SOURCES.md pipeline/freight/QA_routes.md pipeline/commodities/QA.md`. The test
    `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
    keep the old `base`.
 

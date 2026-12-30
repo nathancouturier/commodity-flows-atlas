@@ -37,7 +37,7 @@
   "licence": "Public domain, as the USGS states on the page at https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read on 25 November 2026): \"USGS-authored or produced data and information are considered to be in the U.S. Public Domain.\" The same page asks that \"proper credit be given\", and says that some material on the USGS sites is not in the public domain. The atlas uses the USGS's own tables and figures.",
   "update": "annual, one report per country, years differ by country",
   "access": "Area report PDFs (pubs.usgs.gov/myb/vol3), table 'Structure of the mineral industry', read by hand and linked on each asset (url)",
-  "use": "Mines and smelters of the infrastructure layer: estimated annual capacity of a facility, its operator and owners, and the year of the report; a port that a country's report names for a cargo"
+  "use": "Mines, smelters and the oil fields of Cuba in the infrastructure layer: estimated annual capacity of a facility, its operator and owners, and the year of the report; a port that a country's report names for a cargo"
  },
  {
   "id": "baci",

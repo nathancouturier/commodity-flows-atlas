@@ -645,8 +645,8 @@ class Requests(unittest.TestCase):
         self.assertEqual(P.WINDOW_DAYS_MAX, 55)
 
     def test_the_size_of_a_chunk_asks_for_the_fewest_requests_of_a_normal_week(self):
-        """No size of chunk from 1 to 20 ports asks for fewer requests in a normal week, for any day the table can end on and any week of the
-        rotation, than MAX_IDS does, and the sizes above it ask for more in at least one of them (the window is two pages)."""
+        """Over the days the table can end on and the weeks of the rotation, no size of chunk from 1 to 20 ports asks for fewer requests than MAX_IDS does
+        in the worst normal week, nor on average, and the sizes above it ask for more in at least one of them (the window is two pages)."""
         n = len(P.port_ids())
         sums = {}
         saved = P.chunks.__defaults__

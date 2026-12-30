@@ -147,9 +147,11 @@ class DownloadNotFound(FileRefused):
 
 # ------------------------------------------------------------------------------------------------------------------ months and addresses
 def is_refusal(e):
-    """Whether the site refuses the client (HTTP 403 or 429). fetch.download words a 429 that names a delay by its wait ("download: asks for a wait of 3600 sec, not
-    waited for") and keeps the delay in ``retry_after``: it is the same refusal."""
-    return str(e).startswith(REFUSED_STATUS) or getattr(e, "retry_after", None) is not None
+    """Whether the last answer of the site refuses the client (HTTP 403 or 429). fetch.download words a 429 that names a delay by its wait ("download: asks for a wait
+    of 3600 sec, not waited for") and keeps the delay in ``retry_after``: it is the same refusal. fetch.head keeps there the delay of a 429 that it waited out, also
+    when another failure came next ("HTTP 503 after 2 attempts"): that one is no refusal, so the delay counts with the words of a download only."""
+    words = str(e)
+    return words.startswith(REFUSED_STATUS) or (words.startswith("download: ") and getattr(e, "retry_after", None) is not None)
 
 
 def file_name(month, flow=FLOW):
