@@ -5,7 +5,8 @@
  *    every port of a lane is in the file's `ports` table, every `transit` has a source and (once the pairs table
  *    exists) every port has an `s` (a source id, or null for a port of the older tables that no gateway row sources;
  *    those are counted in a warning), every `caveat` exists in caveats.json, a `way` (a voyage in two ships with a pipeline between them) is a sentence with dated pages of the registry,
- *    an estimated flow carries the source id `atlas`; the optional `coasts` (the parts of a trade of the United States by coast) are those of the pairs table;
+ *    an estimated flow carries the source id `atlas`; the optional `coasts` (the parts of a trade of the United States by coast) are those of the pairs table, and the
+ *    optional `drawn` (the passages of the voyage between the main ports, where another port changes them) goes with them;
  *  - pairs (data/freight/pairs/<group>.json): at most 31 gates, all of them chokepoints, every row as long as `cols`,
  *    mode in 0..4 (4: sea or land not known, never routed), port and class indexes in range, passage masks inside the gate list, country codes known to the atlas
  *    (countries/index.json and places.json), bit 2 of `f` set exactly when the group's lane file has a main lane for the pair,
@@ -423,10 +424,12 @@ export function validateFreight(root, errors) {
       const pd = pairDocs.get(group);
       const cut = lane.mode === undefined ? pd?.doc.coasts?.[`${lane.o}-${lane.d}`] : undefined;
       if (lane.coasts !== undefined) {
-        if (!Array.isArray(lane.coasts) || !lane.coasts.every((p) => [null, 'atlantic', 'pacific'].includes(p?.c) && p.w > 0 && p.w <= 1 && Array.isArray(p.via) && Array.isArray(p.alt))) bad(file, `${at}: coasts is not a list of {c: atlantic, pacific or null, w: a share above 0 and up to 1, via, alt}`);
+        if (!Array.isArray(lane.coasts) || lane.coasts.map((p) => p?.c).sort().join() !== 'atlantic,pacific' || !lane.coasts.every((p) => p.w > 0 && p.w < 1 && Array.isArray(p.via) && Array.isArray(p.alt))) bad(file, `${at}: coasts is not one {c: atlantic, w: a share between 0 and 1, via, alt} and one of the pacific`);
         else {
           for (const p of lane.coasts) passages(file, `${at}: coasts`, [...p.via, ...p.alt]);
           if (lane.portBasis !== 'measured') bad(file, `${at}: coasts goes with a lane whose customs districts are known (portBasis "measured")`);
+          // a part that only may cross, because the partner has ports on that ocean too: it has no passage that it has to cross
+          if (!lane.coasts.every((p) => p.partnerCoast === undefined || (p.partnerCoast === true && !p.via.length && p.alt.length))) bad(file, `${at}: partnerCoast is true only on a part that may cross a passage and has to cross none`);
           const mask = (ids) => ids.reduce((n, id) => n + 2 ** (pd?.doc.gates ?? []).indexOf(id), 0);
           const table = (parts) => [...parts.reduce((m, [w, via, alt]) => m.set(`${via} ${alt}`, (m.get(`${via} ${alt}`) ?? 0) + w), new Map())].sort(([a], [b]) => (a < b ? -1 : 1));
           const mine = table(lane.coasts.map((p) => [p.w, mask(p.via), mask(p.alt)]));
@@ -434,6 +437,19 @@ export function validateFreight(root, errors) {
           if (pd && (mine.length !== theirs.length || mine.some(([k, w], i) => k !== theirs[i][0] || Math.abs(w - theirs[i][1]) > 0.0003))) bad(file, `${at}: coasts is not the parts of its pair in the pairs table, which the passages count`);
         }
       } else if (cut) bad(file, `${at}: the pairs table counts it by coast, and the lane has no coasts`);
+      // the voyage drawn, from the main port to the main port, where another port of the trade changes its passages: the page names these two ports, and its table has the shares of the trade
+      if (lane.drawn !== undefined) {
+        if (!Array.isArray(lane.drawn?.via) || !Array.isArray(lane.drawn?.viaAlt) || !lane.drawn.viaAlt.every(Array.isArray)) bad(file, `${at}: drawn is not {via: [passages], viaAlt: [lists of passages]}`);
+        else {
+          const mine = [...lane.drawn.via, ...lane.drawn.viaAlt.flat()];
+          passages(file, `${at}: drawn`, mine);
+          const parts = new Set((lane.coasts ?? []).flatMap((p) => [...p.via, ...p.alt]));
+          if (!lane.coasts) bad(file, `${at}: drawn goes with a lane that has coasts: their table gives the shares of the trade`);
+          else if (mine.some((id) => !parts.has(id))) bad(file, `${at}: drawn crosses ${mine.filter((id) => !parts.has(id)).join(', ')}, which no part of the trade crosses`);
+          if ((lane.via ?? []).some((id) => !lane.drawn.via.includes(id))) bad(file, `${at}: every port of the lane crosses ${lane.via.filter((id) => !lane.drawn.via.includes(id)).join(', ')}, and the voyage drawn does not`);
+          if (JSON.stringify([lane.drawn.via, lane.drawn.viaAlt]) === JSON.stringify([lane.via, lane.viaAlt ?? []])) bad(file, `${at}: drawn repeats the passages of the lane`);
+        }
+      }
       for (const a of lane.alts ?? []) passages(file, `${at}: alts[].via`, a.via ?? []);
       for (const o of lane.opts ?? []) passages(file, `${at}: opts[].via`, o.via ?? []);
       const portIds = [...(lane.load ?? []), ...(lane.discharge ?? []), ...(lane.opts ?? []).flatMap((o) => [o.load, o.discharge]), ...(lane.transit ? [lane.transit.port] : []), ...(lane.transit2 ? [lane.transit2.port] : [])];
@@ -546,6 +562,8 @@ const SPLIT_FILES = [
   { at: 'freight/port-split/usa-discharge.json', side: 'discharge', end: 'd', by: 'from' },
 ];
 
+const PACIFIC_STATES = ['AK', 'CA', 'HI', 'OR', 'WA']; // PACIFIC_STATES of pipeline/freight/build_port_split.py: the state ends the name of a customs district
+
 /** The ports of the United States of a measured lane, each with the share of its district: the lane's own, then those of its options (an option with a port already listed is another port at the other end). */
 function measuredParts(lane) {
   const end = lane.d === 'USA' ? 'discharge' : 'load';
@@ -587,6 +605,9 @@ export function validatePortSplit(root, errors, measured = []) {
     const parts = measuredParts(lane);
     // two districts that end at one port of the atlas give it both shares
     const shares = parts.length === 1 ? [need.reduce((n, [, s]) => n + s, 0)] : need.map(([, s]) => s);
+    const west = lane.coasts?.find((p) => p?.c === 'pacific')?.w;
+    const there = g.pacific?.[partner] / rows.reduce((n, r) => n + r[1], 0);
+    if (west !== undefined && !(Math.abs(west - there) <= 2e-4)) bad(`has the share of the Pacific side in ${at} (${there.toFixed(4)}), not ${west}`);
     if (parts.length !== shares.length || !parts.every(([, w], i) => Math.abs(w - shares[i]) <= 1e-4)) bad(`has the shares of its districts in ${at} (${shares.map((s) => s.toFixed(4)).join(', ')}), not ${parts.map(([, w]) => w).join(', ')}`);
     if (side === 'discharge') need.forEach(([k], i) => {
       const customs = g.port?.[partner]?.[k]?.[0];
@@ -674,10 +695,25 @@ function validateSplitFile(root, errors, { at, side, end, by }) {
         if (!/^[A-Z]{3}$/.test(iso)) bad(`${w}.${by}: the key "${iso}" is not three capital letters`);
         rowsProblem(rows, `${w}.${by}.${iso}`, arrivals);
       }
+      pacificSide(e, table, `${w}.pacific`);
       if (arrivals) customsPorts(e.port, table, `${w}.port`);
     }
   }
   return doc;
+
+  /** What the Pacific side has of each partner: at least its districts that are named there, at most the same with the "*" row. A terminal has no state in its name: the total bounds it. */
+  function pacificSide(e, table, w) {
+    const west = e.pacific;
+    if (!west || typeof west !== 'object' || Array.isArray(west)) return bad(`${w} is not an object`);
+    for (const iso of Object.keys(west)) if (!table[iso]?.length) bad(`${w}.${iso}: no rows for this partner`);
+    for (const [iso, rows] of Object.entries(table)) {
+      if (!Array.isArray(rows) || !rows.length) continue;
+      const sum = (keep) => rows.reduce((n, r) => n + (keep(r?.[0]) ? r[1] : 0), 0);
+      const low = e.kind === 'terminal' ? 0 : sum((k) => PACIFIC_STATES.includes(String(places?.[k]).split(', ').pop()));
+      const high = e.kind === 'terminal' ? sum(() => true) : low + sum((k) => k === '*');
+      if (typeof west[iso] !== 'number' || !(west[iso] >= low - 0.005 && west[iso] <= high + 0.005)) bad(`${w}.${iso}: ${west[iso]}, not between ${low.toFixed(3)} (its districts of the Pacific side) and ${high.toFixed(3)} (those and the "*" row)`);
+    }
+  }
 
   /** The customs port of each district that a lane from the origin needs: a port of that district (the first two figures of its code are the district's). */
   function customsPorts(port, table, w) {

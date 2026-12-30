@@ -482,10 +482,11 @@ class GatewayLanes(unittest.TestCase):
     def test_G09_two_oceans(self):
         bad = []
         import ports
-        ln = lane("refined-products:USA-GTM")
-        # Guatemala has no sourced Caribbean gateway for refined products yet (package E4b report): skip until it has
-        if ln and "panama" in ln["via"] and ports.ocean_of(ports.gateway("GTM", "refined-products", "discharge") or "") == "atlantic":
-            bad.append(ln["id"])
+        # Guatemala lands its fuel and its coal on both oceans (rules gtm-fuel-ports and gtm-coal-ports): a cargo from the Atlantic may cross Panama and does not have to
+        for lid in ("refined-products:USA-GTM", "coal:COL-GTM"):
+            ln = lane(lid)
+            if ln and ("panama" in ln["via"] or ["panama"] not in ln["viaAlt"] or ln["discharge"][0] != "GTPRQ"):
+                bad.append(lid)
         for lid in ("crude-oil:COL-PAN", "crude-oil:GUY-PAN", "crude-oil:NGA-CAN", "crude-oil:AGO-CAN"):
             ln = lane(lid)
             if ln and {"panama", "cape-horn"} & set(ln["via"]):

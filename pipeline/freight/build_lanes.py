@@ -460,6 +460,12 @@ PANAMA_WAY = {
              "label": "Kaieteur News", "published": "2024-06-01"},
             {"s": "operator-reports", "url": "https://www.petroterminal.com/en/home-en/", "label": "Petroterminal de Panama", "read": "2026-12"}],
 }
+# and what it says when only the part of the trade on the other coast goes that way (the crude oil of Colombia, drawn to Texas): the pages that name it
+PANAMA_PART = {
+    "n": "The part of this crude for the Pacific side can cross Panama by pipeline, between two ships: one discharges at Chiriqui Grande, on the Caribbean coast, the other loads at "
+         "Charco Azul, on the Pacific coast. So it may cross the canal, and does not have to.",
+    "src": [PANAMA_WAY["src"][0], PANAMA_WAY["src"][2]],
+}
 
 
 def relay_of(group, o, d, load, dis):
@@ -554,76 +560,66 @@ def _classes_and_plan(group, o, d, t, opt, geometry=False):
 
 # The tonnage by passage of a pair whose customs districts are known. A lane is drawn to a port of the district that has half of the trade, or of the two largest, and the rest of the
 # trade can load or land on the other coast: each coast then counts by its own share and its own passages. Where the lane has no port on a coast, the passages are those of the ways to both
-# of COAST_PORTS, a port in the north and one in the south of that coast. What is left (the districts that the statistic does not name, and a coast with less than COAST_MIN) takes one
-# of these ways; under COAST_MIN it is left out, and the shares of the coasts are taken over the others.
+# of COAST_PORTS, a port in the north and one in the south of that coast. A coast with less than COAST_MIN of the trade is left out, and the other has the whole.
 COAST_PORTS = {"atlantic": ("USNYC", "USHOU"), "pacific": ("USLAX", "USSEA")}
 COAST_MIN = 0.005
 Part = namedtuple("Part", "coast share plans classes sure")
 
 
 def coast_parts(o, d, group, t, kind, opts, plans, classes):
-    """The parts of a measured pair by coast of the United States, the largest first: Part(coast, None for the districts that the file does not name, share of the tonnage, its plans, their
-    ship classes, sure).
+    """The parts of a measured pair by coast of the United States, the largest first: Part(coast, share of the tonnage, its plans, their ship classes, sure).
     A partner with a seaboard on each ocean (ports.two_seaboards()) has the port of the largest part; when the tables have none on the ocean of the smaller part, that port stands in, and
-    `sure` is False: the smaller part may cross the passages of its plans, and no more (Mexico's crude for California is not known to load on the Gulf). A part with no plan (None) takes
-    one of the ways of the others; it is not `sure` when its coast has a name and no route. A part with no tonnage holds the ways to a coast that has no part: the districts that the file
-    does not name can be there too."""
+    `sure` is False: the smaller part may cross the passages of its plans, and no more (Mexico's crude for California is not known to load on the Gulf). A coast that no route reaches has no
+    plan (None), and may cross the passages of the other."""
     end = 1 if d == "USA" else 0
     two = P.two_seaboards(o if d == "USA" else d)
-
-    def ways(coast):
-        rec, _ = route_pair(o, d, group, t, kind, us=COAST_PORTS[coast])
-        return (list(zip(rec["opts"], rec["plans"])), rec["classes"]) if rec else ([], classes)
-
-    def part(coast, share, own, ships):
-        far = bool(parts) and two and P.ocean_of(own[0][0][1 - end]) != coast
-        return Part(coast, share, [s for _, s in own], ships, not far)
-
-    parts, rest, seen = [], 0.0, set()
-    for coast, share in sorted(P.coast_shares(o, d, group).items(), key=lambda x: (-x[1], x[0] or "")):
-        if coast is None or share < COAST_MIN:
-            rest += share
+    parts = []
+    for coast, share in sorted(P.coast_shares(o, d, group).items(), key=lambda x: (-x[1], x[0])):
+        if share < COAST_MIN:
             continue
-        seen.add(coast)
         own, ships = [(x, s) for x, s in zip(opts, plans) if P.ocean_of(x[end]) == coast], classes
         if not own:
-            own, ships = ways(coast)
-        parts.append(part(coast, share, own, ships) if own else Part(coast, share, None, classes, False))
-    if rest >= COAST_MIN:
-        for coast in COAST_PORTS:
-            own, ships = ([], None) if coast in seen else ways(coast)
-            if own:
-                parts.append(part(coast, 0.0, own, ships))
-        parts.append(Part(None, rest, None, classes, True))
+            rec, _ = route_pair(o, d, group, t, kind, us=COAST_PORTS[coast])
+            own, ships = (list(zip(rec["opts"], rec["plans"])), rec["classes"]) if rec else ([], classes)
+        stands_in = bool(parts and own) and two and P.ocean_of(own[0][0][1 - end]) != coast
+        parts.append(Part(coast, share, [s for _, s in own] or None, ships, bool(own) and not stands_in))
     whole = sum(p.share for p in parts)
     return [p._replace(share=p.share / whole) for p in parts]
 
 
 def passages(parts, read=lambda s, classes: s):
     """[(share, passages that this part of the tonnage has to cross, passages it may cross)] of coast_parts(). read: a plan with its `via` and `viaAlt` (reread() gives them under other
-    thresholds). The part whose coast is not known has to cross what the ways to both coasts have to cross (the Strait of Dover from Rotterdam), and may cross every other passage of the
-    parts that have a tonnage."""
+    thresholds)."""
     out = []
     for p in parts:
         via, lists = combine([read(s, p.classes) for s in p.plans]) if p.plans else ([], [])
         alt = {g for lst in lists for g in lst} - set(via)
         out.append((p.share, set(via), alt) if p.sure else (p.share, set(), alt | set(via)))
-    known = [x for x, p in zip(out, parts) if p.plans]
-    every = {g for share, via, alt in known if share for g in via | alt}
-    common = set.intersection(*(via for _, via, _ in known)) if known else set()
-    return [x if p.plans else (p.share, common, every - common) if p.sure else (p.share, set(), every) for x, p in zip(out, parts) if p.share]
+    every = {g for _, via, alt in out for g in via | alt}
+    return [x if p.plans else (p.share, set(), every) for x, p in zip(out, parts)]
 
 
-def lane_coasts(rec):
-    """What the page of a lane says of its trade by coast of the United States, where the passages count it so: [{"c": coast, or None for the districts that the file does not name, "w": share
-    of the tonnage, "via": [passages that this part has to cross], "alt": [passages that it may cross]}], the parts of passages(). None where each part crosses what the route drawn crosses."""
-    drawn = (set(rec["via"]), {g for lst in rec["viaAlt"] for g in lst} - set(rec["via"]))
+def lane_coasts(rec, kind="sea", recorded=True):
+    """What the page of a lane says of its trade by coast of the United States, where the passages count it so: [{"c": coast, "w": share of the tonnage, "via": [passages that this
+    part has to cross], "alt": [passages that it may cross]}], the parts of passages(). `partnerCoast` marks a part whose way has to cross a passage, and which only may because the partner
+    has a seaboard on that ocean too and no port there in the tables (coast_parts()). None where each part crosses what every port of the lane crosses, and for a trade that the passages do
+    not count: by sea and overland with no split (`kind` "mixed"), or with no row in the year of the file (`recorded` False: a lane kept for its history)."""
+    if kind == "mixed" or not recorded:
+        return None
+    whole = (set(rec["via"]), {g for lst in rec["viaAlt"] for g in lst} - set(rec["via"]))
     cut = passages(rec["parts"])
-    if all((must, may) == drawn for _, must, may in cut):
+    if all((must, may) == whole for _, must, may in cut):
         return None
     order = list(RT.GATES).index
-    return [{"c": p.coast, "w": round(share, 4), "via": sorted(must, key=order), "alt": sorted(may, key=order)}
-            for p, (share, must, may) in zip([p for p in rec["parts"] if p.share], cut)]
+    return [{"c": p.coast, "w": round(share, 4), "via": sorted(must, key=order), "alt": sorted(may, key=order), **({"partnerCoast": True} if p.plans and not p.sure and combine(p.plans)[0] else {})}
+            for p, (share, must, may) in zip(rec["parts"], cut)]
+
+
+def drawn_voyage(rec):
+    """`drawn` of a lane that has `coasts`: {"via", "viaAlt"} of the voyage between its main ports, the one that the page names and the map draws, where another port of the lane changes
+    them. None where the lane's own `via` and `viaAlt`, those of every option, say the same."""
+    via, via_alt = combine(rec["plans"][:1])
+    return None if (via, via_alt) == (rec["via"], rec["viaAlt"]) else {"via": via, "viaAlt": via_alt}
 
 
 def transit_row(iso3, group, other=None, role=None):
@@ -1050,6 +1046,8 @@ def main():
             if fn:
                 flow["n"] = fn
             alt_gates = {x for lst in rec["viaAlt"] for x in lst}
+            coasts = lane_coasts(rec, kind, r_latest is not None)
+            drawn = drawn_voyage(rec) if coasts else None
             lane = {
                 "id": f"{group}:{o}-{d}",
                 "k": COMMODITY.get(group, group),
@@ -1084,7 +1082,8 @@ def main():
                 "days": round(rec["nm"] / (speed * 24), 1),
                 "via": rec["via"],
                 "viaAlt": rec["viaAlt"],
-                **({"coasts": coasts} if kind != "mixed" and (coasts := lane_coasts(rec)) else {}),
+                **({"drawn": drawn} if drawn else {}),
+                **({"coasts": coasts} if coasts else {}),
                 "flow": flow,
                 "share": None if kind == "mixed" else round(vlat / tot_latest, 4),
             })
@@ -1126,6 +1125,8 @@ def main():
                 lane["altNote"] = s["altNote"]
             if relay_of(group, o, d, *rec["opts"][0]):
                 lane["way"] = PANAMA_WAY
+            elif coasts and any("legs" in x for p in rec["parts"] for x in p.plans or []):
+                lane["way"] = PANAMA_PART
             st = status_of(rec["via"], alt_gates)
             if st:
                 lane["status"] = st

@@ -3648,14 +3648,14 @@
 "year": 2024,
 "chokepoint": "bab-el-mandeb",
 "type": "dry",
-"value": 291.3,
-"high": 298.7,
+"value": 291.9,
+"high": 298.5,
 "reference": 176.9,
 "best": 381.1,
 "bestYear": 2023,
-"ratio": 0.76,
+"ratio": 0.77,
 "level": "flag",
-"text": "Bab el-Mandeb, dry bulk: at least 291 Mt and up to 299 Mt of the atlas's seaborne groups in 2024, against 177 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 381 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
+"text": "Bab el-Mandeb, dry bulk: at least 292 Mt and up to 298 Mt of the atlas's seaborne groups in 2024, against 177 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 381 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
 },
 {
 "check": "K9",
@@ -3664,14 +3664,14 @@
 "year": 2024,
 "chokepoint": "bab-el-mandeb",
 "type": "cargo",
-"value": 57.0,
+"value": 57.1,
 "high": 58.7,
 "reference": 36.5,
 "best": 390.3,
 "bestYear": 2019,
 "ratio": 0.15,
 "level": "flag",
-"text": "Bab el-Mandeb, container, general cargo and ro-ro: at least 57.0 Mt and up to 58.7 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
+"text": "Bab el-Mandeb, container, general cargo and ro-ro: at least 57.1 Mt and up to 58.7 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
 },
 {
 "check": "K9",
@@ -3680,8 +3680,8 @@
 "year": 2024,
 "chokepoint": "bab-el-mandeb",
 "type": "tanker",
-"value": 305.5,
-"high": 409.1,
+"value": 306.0,
+"high": 409.0,
 "reference": 211.9,
 "best": 473.2,
 "bestYear": 2023,
@@ -3888,14 +3888,14 @@
 "year": 2024,
 "chokepoint": "gibraltar",
 "type": "cargo",
-"value": 39.7,
+"value": 39.8,
 "high": 40.0,
 "reference": 407.5,
 "best": 419.7,
 "bestYear": 2021,
 "ratio": 0.09,
 "level": "qa",
-"text": "Strait of Gibraltar, container, general cargo and ro-ro: at least 39.7 Mt and up to 40.0 Mt of the atlas's seaborne groups in 2024, against 408 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 420 Mt in 2021)"
+"text": "Strait of Gibraltar, container, general cargo and ro-ro: at least 39.8 Mt and up to 40.0 Mt of the atlas's seaborne groups in 2024, against 408 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 420 Mt in 2021)"
 },
 {
 "check": "K9",
@@ -3904,14 +3904,14 @@
 "year": 2024,
 "chokepoint": "gibraltar",
 "type": "dry",
-"value": 363.0,
-"high": 402.7,
+"value": 363.6,
+"high": 402.5,
 "reference": 383.9,
 "best": 514.0,
 "bestYear": 2023,
 "ratio": 0.71,
 "level": "qa",
-"text": "Strait of Gibraltar, dry bulk: at least 363 Mt and up to 403 Mt of the atlas's seaborne groups in 2024, against 384 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 514 Mt in 2023)"
+"text": "Strait of Gibraltar, dry bulk: at least 364 Mt and up to 402 Mt of the atlas's seaborne groups in 2024, against 384 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 514 Mt in 2023)"
 },
 {
 "check": "K9",
@@ -3920,14 +3920,14 @@
 "year": 2024,
 "chokepoint": "gibraltar",
 "type": "tanker",
-"value": 330.4,
-"high": 534.0,
+"value": 331.0,
+"high": 533.9,
 "reference": 503.8,
 "best": 571.0,
 "bestYear": 2023,
 "ratio": 0.58,
 "level": "qa",
-"text": "Strait of Gibraltar, tanker: at least 330 Mt and up to 534 Mt of the atlas's seaborne groups in 2024, against 504 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 571 Mt in 2023)"
+"text": "Strait of Gibraltar, tanker: at least 331 Mt and up to 534 Mt of the atlas's seaborne groups in 2024, against 504 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 571 Mt in 2023)"
 },
 {
 "check": "K9",
@@ -4112,11 +4112,11 @@
 "pct": 0.1,
 "nm": 500,
 "value": 865.0,
-"high": 2166.6,
+"high": 2165.8,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "lombok: at least 865 Mt, up to 2,167 Mt with parallel passages within 10% or 500 nm"
+"text": "lombok: at least 865 Mt, up to 2,166 Mt with parallel passages within 10% or 500 nm"
 },
 {
 "check": "K9",
@@ -4126,13 +4126,13 @@
 "chokepoint": "luzon",
 "type": "dry",
 "value": 0.3,
-"high": 1966.9,
+"high": 1966.2,
 "reference": 1169.2,
 "best": 1169.2,
 "bestYear": 2024,
 "ratio": 0.0,
 "level": "qa",
-"text": "Luzon Strait, dry bulk: at least 0.27 Mt and up to 1,967 Mt of the atlas's seaborne groups in 2024, against 1,169 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,169 Mt in 2024)"
+"text": "Luzon Strait, dry bulk: at least 0.27 Mt and up to 1,966 Mt of the atlas's seaborne groups in 2024, against 1,169 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,169 Mt in 2024)"
 },
 {
 "check": "K9",
@@ -4142,7 +4142,7 @@
 "chokepoint": "luzon",
 "type": "tanker",
 "value": 18.0,
-"high": 982.3,
+"high": 981.7,
 "reference": 661.0,
 "best": 661.0,
 "bestYear": 2024,
@@ -4158,7 +4158,7 @@
 "chokepoint": "luzon",
 "type": "cargo",
 "value": 0.1,
-"high": 134.3,
+"high": 134.2,
 "reference": 81.3,
 "best": 84.2,
 "bestYear": 2025,
@@ -4175,11 +4175,11 @@
 "pct": 0.03,
 "nm": 150,
 "value": 18.3,
-"high": 2679.0,
+"high": 2677.6,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "luzon: at least 18 Mt, up to 2,679 Mt with parallel passages within 3% or 150 nm"
+"text": "luzon: at least 18 Mt, up to 2,678 Mt with parallel passages within 3% or 150 nm"
 },
 {
 "check": "K9",
@@ -4190,11 +4190,11 @@
 "pct": 0.05,
 "nm": 300,
 "value": 18.3,
-"high": 3083.5,
+"high": 3082.1,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "luzon: at least 18 Mt, up to 3,083 Mt with parallel passages within 5% or 300 nm"
+"text": "luzon: at least 18 Mt, up to 3,082 Mt with parallel passages within 5% or 300 nm"
 },
 {
 "check": "K9",
@@ -4205,11 +4205,11 @@
 "pct": 0.1,
 "nm": 500,
 "value": 18.3,
-"high": 3092.6,
+"high": 3091.2,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "luzon: at least 18 Mt, up to 3,093 Mt with parallel passages within 10% or 500 nm"
+"text": "luzon: at least 18 Mt, up to 3,091 Mt with parallel passages within 10% or 500 nm"
 },
 {
 "check": "K9",
@@ -4219,13 +4219,13 @@
 "chokepoint": "makassar",
 "type": "cargo",
 "value": 0.0,
-"high": 22.1,
+"high": 22.0,
 "reference": 9.5,
 "best": 10.3,
 "bestYear": 2023,
 "ratio": 0.0,
 "level": "qa",
-"text": "Makassar Strait, container, general cargo and ro-ro: at least 0.00 Mt and up to 22.1 Mt of the atlas's seaborne groups in 2024, against 9.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 10.3 Mt in 2023)"
+"text": "Makassar Strait, container, general cargo and ro-ro: at least 0.00 Mt and up to 22.0 Mt of the atlas's seaborne groups in 2024, against 9.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 10.3 Mt in 2023)"
 },
 {
 "check": "K9",
@@ -4266,14 +4266,14 @@
 "year": 2024,
 "chokepoint": "malacca",
 "type": "dry",
-"value": 285.2,
-"high": 1253.7,
+"value": 285.4,
+"high": 1253.3,
 "reference": 1189.5,
 "best": 1287.0,
 "bestYear": 2025,
 "ratio": 0.22,
 "level": "qa",
-"text": "Strait of Malacca, dry bulk: at least 285 Mt and up to 1,254 Mt of the atlas's seaborne groups in 2024, against 1,190 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,287 Mt in 2025)"
+"text": "Strait of Malacca, dry bulk: at least 285 Mt and up to 1,253 Mt of the atlas's seaborne groups in 2024, against 1,190 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,287 Mt in 2025)"
 },
 {
 "check": "K9",
@@ -4282,8 +4282,8 @@
 "year": 2024,
 "chokepoint": "malacca",
 "type": "tanker",
-"value": 791.6,
-"high": 1072.0,
+"value": 791.7,
+"high": 1071.5,
 "reference": 1252.9,
 "best": 1294.6,
 "bestYear": 2025,
@@ -4315,12 +4315,12 @@
 "chokepoint": "malacca",
 "pct": 0.03,
 "nm": 150,
-"value": 1240.3,
-"high": 2418.4,
+"value": 1240.8,
+"high": 2417.5,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "malacca: at least 1,240 Mt, up to 2,418 Mt with parallel passages within 3% or 150 nm"
+"text": "malacca: at least 1,241 Mt, up to 2,417 Mt with parallel passages within 3% or 150 nm"
 },
 {
 "check": "K9",
@@ -4330,12 +4330,12 @@
 "chokepoint": "malacca",
 "pct": 0.05,
 "nm": 300,
-"value": 1146.7,
-"high": 2423.9,
+"value": 1147.0,
+"high": 2423.0,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "malacca: at least 1,147 Mt, up to 2,424 Mt with parallel passages within 5% or 300 nm"
+"text": "malacca: at least 1,147 Mt, up to 2,423 Mt with parallel passages within 5% or 300 nm"
 },
 {
 "check": "K9",
@@ -4346,11 +4346,11 @@
 "pct": 0.1,
 "nm": 500,
 "value": 746.0,
-"high": 2423.9,
+"high": 2423.0,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "malacca: at least 746 Mt, up to 2,424 Mt with parallel passages within 10% or 500 nm"
+"text": "malacca: at least 746 Mt, up to 2,423 Mt with parallel passages within 10% or 500 nm"
 },
 {
 "check": "K9",
@@ -4407,14 +4407,14 @@
 "year": 2024,
 "chokepoint": "panama",
 "type": "cargo",
-"value": 10.8,
-"high": 12.2,
+"value": 11.2,
+"high": 11.9,
 "reference": 105.4,
 "best": 114.8,
 "bestYear": 2025,
-"ratio": 0.09,
+"ratio": 0.1,
 "level": "qa",
-"text": "Panama Canal, container, general cargo and ro-ro: at least 10.8 Mt and up to 12.2 Mt of the atlas's seaborne groups in 2024, against 105 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 115 Mt in 2025)"
+"text": "Panama Canal, container, general cargo and ro-ro: at least 11.2 Mt and up to 11.9 Mt of the atlas's seaborne groups in 2024, against 105 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 115 Mt in 2025)"
 },
 {
 "check": "K9",
@@ -4423,14 +4423,14 @@
 "year": 2024,
 "chokepoint": "panama",
 "type": "dry",
-"value": 78.9,
-"high": 89.7,
+"value": 77.3,
+"high": 89.6,
 "reference": 60.1,
 "best": 119.5,
 "bestYear": 2021,
-"ratio": 0.66,
+"ratio": 0.65,
 "level": "flag",
-"text": "Panama Canal, dry bulk: at least 78.9 Mt and up to 89.7 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it"
+"text": "Panama Canal, dry bulk: at least 77.3 Mt and up to 89.6 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it"
 },
 {
 "check": "K9",
@@ -4439,14 +4439,14 @@
 "year": 2024,
 "chokepoint": "panama",
 "type": "tanker",
-"value": 89.5,
-"high": 104.8,
+"value": 86.0,
+"high": 104.7,
 "reference": 107.1,
 "best": 121.7,
 "bestYear": 2022,
-"ratio": 0.73,
+"ratio": 0.71,
 "level": "qa",
-"text": "Panama Canal, tanker: at least 89.5 Mt and up to 105 Mt of the atlas's seaborne groups in 2024, against 107 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 122 Mt in 2022)"
+"text": "Panama Canal, tanker: at least 86.0 Mt and up to 105 Mt of the atlas's seaborne groups in 2024, against 107 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 122 Mt in 2022)"
 },
 {
 "check": "K9",
@@ -4455,8 +4455,8 @@
 "year": 2024,
 "chokepoint": "suez",
 "type": "dry",
-"value": 302.8,
-"high": 309.7,
+"value": 303.4,
+"high": 309.6,
 "reference": 183.9,
 "best": 379.8,
 "bestYear": 2023,
@@ -4471,14 +4471,14 @@
 "year": 2024,
 "chokepoint": "suez",
 "type": "cargo",
-"value": 57.7,
-"high": 58.1,
+"value": 57.8,
+"high": 58.0,
 "reference": 79.9,
 "best": 392.4,
 "bestYear": 2021,
 "ratio": 0.15,
 "level": "qa",
-"text": "Suez Canal, container, general cargo and ro-ro: at least 57.7 Mt and up to 58.1 Mt of the atlas's seaborne groups in 2024, against 79.9 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 392 Mt in 2021)"
+"text": "Suez Canal, container, general cargo and ro-ro: at least 57.8 Mt and up to 58.0 Mt of the atlas's seaborne groups in 2024, against 79.9 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 392 Mt in 2021)"
 },
 {
 "check": "K9",
@@ -4487,14 +4487,14 @@
 "year": 2024,
 "chokepoint": "suez",
 "type": "tanker",
-"value": 343.0,
-"high": 348.2,
+"value": 343.7,
+"high": 348.1,
 "reference": 226.0,
 "best": 452.0,
 "bestYear": 2023,
 "ratio": 0.76,
 "level": "flag",
-"text": "Suez Canal, tanker: at least 343 Mt and up to 348 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
+"text": "Suez Canal, tanker: at least 344 Mt and up to 348 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis)"
 },
 {
 "check": "K9",
@@ -4504,13 +4504,13 @@
 "chokepoint": "sunda",
 "type": "tanker",
 "value": 0.3,
-"high": 281.5,
+"high": 281.1,
 "reference": 104.5,
 "best": 122.7,
 "bestYear": 2025,
 "ratio": 0.0,
 "level": "qa",
-"text": "Sunda Strait, tanker: at least 0.31 Mt and up to 282 Mt of the atlas's seaborne groups in 2024, against 104 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 123 Mt in 2025)"
+"text": "Sunda Strait, tanker: at least 0.31 Mt and up to 281 Mt of the atlas's seaborne groups in 2024, against 104 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 123 Mt in 2025)"
 },
 {
 "check": "K9",
@@ -4520,7 +4520,7 @@
 "chokepoint": "sunda",
 "type": "dry",
 "value": 13.0,
-"high": 1024.1,
+"high": 1023.7,
 "reference": 300.9,
 "best": 307.1,
 "bestYear": 2025,
@@ -4568,11 +4568,11 @@
 "pct": 0.05,
 "nm": 300,
 "value": 13.9,
-"high": 1337.0,
+"high": 1336.1,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "sunda: at least 14 Mt, up to 1,337 Mt with parallel passages within 5% or 300 nm"
+"text": "sunda: at least 14 Mt, up to 1,336 Mt with parallel passages within 5% or 300 nm"
 },
 {
 "check": "K9",
@@ -4583,11 +4583,11 @@
 "pct": 0.1,
 "nm": 500,
 "value": 13.4,
-"high": 1743.0,
+"high": 1742.0,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "sunda: at least 13 Mt, up to 1,743 Mt with parallel passages within 10% or 500 nm"
+"text": "sunda: at least 13 Mt, up to 1,742 Mt with parallel passages within 10% or 500 nm"
 },
 {
 "check": "K9",
@@ -4597,13 +4597,13 @@
 "chokepoint": "taiwan-strait",
 "type": "dry",
 "value": 0.1,
-"high": 1882.9,
+"high": 1882.2,
 "reference": 1061.2,
 "best": 1100.5,
 "bestYear": 2025,
 "ratio": 0.0,
 "level": "qa",
-"text": "Taiwan Strait, dry bulk: at least 0.12 Mt and up to 1,883 Mt of the atlas's seaborne groups in 2024, against 1,061 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,100 Mt in 2025)"
+"text": "Taiwan Strait, dry bulk: at least 0.12 Mt and up to 1,882 Mt of the atlas's seaborne groups in 2024, against 1,061 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 1,100 Mt in 2025)"
 },
 {
 "check": "K9",
@@ -4613,13 +4613,13 @@
 "chokepoint": "taiwan-strait",
 "type": "tanker",
 "value": 1.2,
-"high": 971.9,
+"high": 971.3,
 "reference": 294.6,
 "best": 329.2,
 "bestYear": 2021,
 "ratio": 0.0,
 "level": "qa",
-"text": "Taiwan Strait, tanker: at least 1.2 Mt and up to 972 Mt of the atlas's seaborne groups in 2024, against 295 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 329 Mt in 2021)"
+"text": "Taiwan Strait, tanker: at least 1.2 Mt and up to 971 Mt of the atlas's seaborne groups in 2024, against 295 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 329 Mt in 2021)"
 },
 {
 "check": "K9",
@@ -4629,7 +4629,7 @@
 "chokepoint": "taiwan-strait",
 "type": "cargo",
 "value": 0.0,
-"high": 133.7,
+"high": 133.6,
 "reference": 707.7,
 "best": 740.6,
 "bestYear": 2025,
@@ -4646,11 +4646,11 @@
 "pct": 0.03,
 "nm": 150,
 "value": 378.7,
-"high": 2988.5,
+"high": 2987.1,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "taiwan-strait: at least 379 Mt, up to 2,988 Mt with parallel passages within 3% or 150 nm"
+"text": "taiwan-strait: at least 379 Mt, up to 2,987 Mt with parallel passages within 3% or 150 nm"
 },
 {
 "check": "K9",
@@ -4661,11 +4661,11 @@
 "pct": 0.05,
 "nm": 300,
 "value": 1.4,
-"high": 2988.5,
+"high": 2987.1,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "taiwan-strait: at least 1.4 Mt, up to 2,989 Mt with parallel passages within 5% or 300 nm"
+"text": "taiwan-strait: at least 1.4 Mt, up to 2,987 Mt with parallel passages within 5% or 300 nm"
 },
 {
 "check": "K9",
@@ -4676,11 +4676,11 @@
 "pct": 0.1,
 "nm": 500,
 "value": 0.6,
-"high": 2988.5,
+"high": 2987.1,
 "skipped": 0.0,
 "complete": true,
 "level": "qa",
-"text": "taiwan-strait: at least 0.60 Mt, up to 2,989 Mt with parallel passages within 10% or 500 nm"
+"text": "taiwan-strait: at least 0.60 Mt, up to 2,987 Mt with parallel passages within 10% or 500 nm"
 },
 {
 "check": "K9",
@@ -4815,7 +4815,7 @@
 "year": 2024,
 "chokepoint": "panama",
 "value": 3.415,
-"high": 12.9,
+"high": 12.8,
 "reference": 5.0,
 "ratio": 0.69,
 "level": "qa",

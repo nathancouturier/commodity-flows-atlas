@@ -225,7 +225,7 @@ export function laneVoyage(lane: Lane): VoyageFigures {
  * "at least" counts the pairs whose assumed route has to cross the passage; "up to" adds the pairs that may cross it.
  */
 export const ESTIMATE_DEFINITION =
-  'At least: customs tonnage of every recorded seaborne pair whose assumed route has to cross this passage. Up to: adds the pairs that may cross it, because they can use a parallel passage of similar length or a port on another coast. A pair of the United States counts by the share of each coast, where its customs districts are known. Mixed sea-and-overland pairs and trades that customs data do not record are in neither.';
+  'At least: customs tonnage of every recorded seaborne pair whose assumed route has to cross this passage. Up to: adds the pairs that may cross it, because they can use a parallel passage of similar length or a port on another coast. A pair of the United States counts by the share of each coast in its latest customs district records, where it has them. Mixed sea-and-overland pairs and trades that customs data do not record are in neither.';
 
 /** Passages a ship crosses together on one parallel option (pipeline/freight/routing.py, PARALLEL). */
 const CROSSED_TOGETHER: string[][] = [

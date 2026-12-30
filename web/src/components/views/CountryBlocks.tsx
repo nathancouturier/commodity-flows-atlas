@@ -444,7 +444,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or
         1 Mt. Mode by cargo family (Atlas rule).
         {capped &&
-          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given.'}
+          ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given. The passages of all the groups together are not capped.'}
       </div>
       <SourceLine
         s={p.freight.s}

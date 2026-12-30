@@ -856,9 +856,6 @@ US_SPLIT = {"load": (("data", "freight", "port-split", "usa-load.json"), "to"), 
 US_MIN = 0.5
 
 
-US_PACIFIC_STATES = frozenset({"AK", "CA", "HI", "OR", "WA"})  # the state ends the name of a district: "Los Angeles, CA"
-
-
 def _us_file(side):
     """The file of the customs districts of a side, or an empty one."""
     doc = _caches.get(("us_split", side))
@@ -874,15 +871,13 @@ def _us_split(side, group):
 
 
 def coast_shares(o, d, group):
-    """{coast: share of the recorded tonnage} of a pair of the United States by the coast of its customs districts: "pacific", "atlantic" (with the Gulf, the Great Lakes
-    and the Caribbean) and None, the districts that the file does not name. Empty for a pair that the file does not have."""
+    """{coast: share of the recorded tonnage} of a pair of the United States by the coast of its customs districts: "pacific" and "atlantic" (with the Gulf, the Great Lakes
+    and the Caribbean). Empty for a pair that the file does not have."""
     side, partner = ("load", d) if o == "USA" else ("discharge", o)
-    out, places = {}, _us_file(side)["places"]
-    for k, v in _us_split(side, group).get(US_SPLIT[side][1], {}).get(partner) or ():
-        coast = None if k == "*" else "pacific" if places[k].rsplit(", ", 1)[-1] in US_PACIFIC_STATES else "atlantic"
-        out[coast] = out.get(coast, 0) + v
-    total = sum(out.values())
-    return {c: v / total for c, v in out.items() if v > 0} if total else {}
+    entry = _us_split(side, group)
+    total = sum(v for _, v in entry.get(US_SPLIT[side][1], {}).get(partner) or ())
+    west = entry["pacific"][partner] / total if total else 0
+    return {c: share for c, share in (("atlantic", 1 - west), ("pacific", west)) if total and share > 0}
 
 
 def main_districts(rows):

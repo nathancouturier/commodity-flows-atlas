@@ -460,7 +460,7 @@ def chokepoint_shares(chk, pairs, pw, active, unrec, latest, alerts=None):
                 n.append(f"{tn(unr)} of seaborne {label} could not be routed (no gateway, no sourced transit port, or one port at both ends)")
             mixed = sum(r["t"] for r in rows_of[g] if r["m"] == 2 and cid in r["via"] | r["alt"])
             if mixed >= 0.05:
-                n.append(f"{tn(mixed)} of {label} that moves both by sea and overland (split not known) would cross it by sea and is not counted")
+                n.append(f"{tn(mixed)} of {label} that moves both by sea and overland (split not known) may cross it by sea and is not counted")
             names = [K._name(o) for o in unrec.get((g, cid), [])]
             if names:
                 n.append(f"Exports that customs data do not record for {latest}, or record only in part, are missing: {', '.join(names)} "

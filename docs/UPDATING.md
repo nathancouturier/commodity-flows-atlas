@@ -354,6 +354,11 @@ and `ARCHIVE` constants and the docstring of each of the two readers, the bullet
 The cache holds its own year, file name and reading day, and `build_commodities.py` reads the cache only. `pipeline/freight/build_port_split.py` reads the same cache for the crude oil
 entry of `data/freight/port-split/usa-load.json` (the subsection "United States customs districts" below): run it again after this reader.
 
+The imports of the United States have a file of their own, the December port file (`PORTHS6MM<yy>12.ZIP`): the subsections "United States customs districts" and "United States ports of
+arrival" below give the order of the two readings and of the builders. Run `.venv/bin/python -I pipeline/freight/build_port_arrivals.py` after the first command in any case: a new customs year adds
+and takes out sellers, and its last line says whether the lanes have to be built again. Until the Census files of the new year are read, the lanes keep the districts of the year before, and the
+passages cut the new tonnes by those shares.
+
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
 when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new

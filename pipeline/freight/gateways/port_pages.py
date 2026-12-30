@@ -11,6 +11,14 @@ The family "general" (role "both") is for a page that calls the port the main or
 
 READ = "2026-12"
 
+
+class _Anyone:
+    """Stands for every country in a basin of a rule (the class of the same name in coasts.py: the data modules import nothing)."""
+
+    def __contains__(self, _):
+        return True
+
+
 # Ports that a page names for some partners only. The oil that Chinese customs count from Malaysia and that Malaysia does not produce changes ships at sea, off Johor: the
 # page read names that anchorage, which is no port of Malaysia's own crude.
 COAST_RULES = [
@@ -91,6 +99,31 @@ COAST_RULES = [
         "zones": {"atlantic": ["us-lakes"], "pacific": ["us-west"]},
         "reason": "The pages read name Duluth-Superior, on the Great Lakes, for the exports of iron ore, and Long Beach for the ore of Utah sold in Asia: each buyer takes the "
                   "port on its side",
+        "src": "atlas", "url": None,
+    },
+    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each port and not its origin, so a cargo from the Atlantic may cross Panama and does not have to.
+    {
+        "id": "gtm-fuel-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"refined-products"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC", "GTPBR"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '1 Combustible 1,039,957 21% ▲19%'", READ),
+            ("GTPBR", "cam-caribbean", ("refined-products",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.2.1, imports at Puerto Barrios: '1 Combustible 362,861 12% ▲7%'", READ),
+        ],
+        "reason": "The port statistics of 2025 land 72% of the imported fuel (5,047,271 t) at Puerto Quetzal, on the Pacific, 21% at Santo Tomas de Castilla and 7% at Puerto Barrios, on the "
+                  "Caribbean, and do not say where it comes from: the largest port is drawn for every seller, and the two others are options of those on the Atlantic side",
+        "src": "atlas", "url": None,
+    },
+    {
+        "id": "gtm-coal-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"coal"},
+        "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC"]}, "zones": {},
+        "rows": [
+            ("GTSTC", "cam-caribbean", ("coal",), "discharge", "public-agencies", "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf",
+             "Comision Portuaria Nacional de Guatemala, 2025, table B.4.1.1, imports at Puerto Santo Tomas de Castilla: '4 Carbón mineral 279,065 6% ▲38%'", READ),
+        ],
+        "reason": "The port statistics of 2025 land 90% of the imported coal (2,682,503 t) at Puerto Quetzal, on the Pacific, and 10% at Santo Tomas de Castilla, on the Caribbean, and do not "
+                  "say where it comes from: the largest port is drawn for every seller, and the other is an option of those on the Atlantic side",
         "src": "atlas", "url": None,
     },
 ]

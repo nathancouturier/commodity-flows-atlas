@@ -1,7 +1,7 @@
 /** Helpers shared by the freight detail views. */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AltRouting, CoastPart, HistFlag, Lane, LaneFile, PortRef, PortRiver, PortRole } from '../../types';
-import { commodityMeta, sources } from '../../lib/data';
+import { commodityMeta, countryName, sources } from '../../lib/data';
 import { FAMILY_COLOR, fmt, pct } from '../../lib/format';
 import { NEUTRAL_LINE } from '../../lib/palette';
 import { BASIS_QUALIFIER, altLabel, altOptions, chokepointName, loadFreightCatalogue, openFreightView, openVesselClass, vesselById, vesselClassList, vesselName, segmentOf, SEGMENT_COLOR } from '../../lib/freight';
@@ -9,7 +9,7 @@ import { commodity, select } from '../../lib/store';
 import { PagesLine, Section, SourceLine, WayBack, shortSource } from '../ui';
 import { monthYear } from '../../lib/infra';
 import { arrivalSource } from '../../lib/portSplit';
-import { coastsLine, passageShares, sharePercent } from '../../lib/coasts';
+import { coastsLine, partnerCoastLine, passageShares, sharePercent } from '../../lib/coasts';
 import { distancesNote, portAs, portsReadLine, routingSub, unknownPortNote } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
@@ -192,14 +192,16 @@ export function RiverNotes({ rivers }: { rivers: (PortRiver | undefined | null)[
  * options (parallel straits) read "One of:", the passages one option crosses together staying together; a single
  * passage reads "May also cross:" (another port option, or a route of similar length, avoids it). `way` says that the
  * voyage is made in two ships, with a pipeline between them, and names its pages. `lane`, on the page of a lane, gives
- * the shares of a trade whose coasts do not cross the same passages.
+ * the shares of a trade whose coasts do not cross the same passages; where its passages are those of the main port only
+ * (`drawn`), the words speak of this voyage and not of every option of the lane.
  */
 export function ViaSection(props: { from: string; to: string; via: string[]; viaAlt?: string[][]; way?: Lane['way']; lane?: CoastLane }) {
   const n = props.via.length;
   const alt = props.viaAlt ?? [];
+  const one = !!props.lane?.drawn;
   return (
-    <Section title="Voyage" aside={n > 0 && <span class="muted strip-count">{n} chokepoint{n === 1 ? '' : 's'} crossed{alt.length > 0 && ' on every option'}</span>}>
-      <RouteStrip from={props.from} to={props.to} via={props.via} noneText={alt.length ? 'No chokepoint is crossed on every option.' : undefined} />
+    <Section title="Voyage" aside={n > 0 && <span class="muted strip-count">{n} chokepoint{n === 1 ? '' : 's'} crossed{alt.length > 0 && !one && ' on every option'}</span>}>
+      <RouteStrip from={props.from} to={props.to} via={props.via} noneText={alt.length ? (one ? 'No chokepoint has to be crossed on this voyage.' : 'No chokepoint is crossed on every option.') : undefined} />
       {alt.map((list) => (
         <div class="le-oneof" key={list.join()}>
           <span class="le-oneof-k">{altLabel(list)}</span>
@@ -225,7 +227,7 @@ export function ViaSection(props: { from: string; to: string; via: string[]; via
   );
 }
 
-type CoastLane = Pick<Lane, 'd' | 'via' | 'viaAlt' | 'coasts' | 'wSrc'>;
+type CoastLane = Pick<Lane, 'o' | 'd' | 'via' | 'viaAlt' | 'drawn' | 'coasts' | 'wSrc'>;
 
 /**
  * What share of a trade of the United States crosses each passage, under the route drawn, when its coasts do not cross the same ones: the pages of the passages count these shares.
@@ -235,6 +237,8 @@ export function CoastShares({ lane, source = true }: { lane: CoastLane; source?:
   const rows = passageShares(lane);
   if (!rows.length || !lane.wSrc) return null;
   const parts = lane.coasts as CoastPart[];
+  const end = lane.d === 'USA' ? 'discharge' : 'load';
+  const partnerLine = partnerCoastLine(parts, end, countryName(end === 'load' ? lane.d : lane.o));
   return (
     <div class="le-coasts">
       <table class="le-shares">
@@ -249,12 +253,14 @@ export function CoastShares({ lane, source = true }: { lane: CoastLane; source?:
           {rows.map((r) => (
             <tr key={r.ids.join()}>
               <th scope="row">
-                {r.ids.map((id, i) => (
+                {r.ids.map((id, i, all) => (
                   <>
-                    {i > 0 && ', '}
-                    <button class="link-btn link-inline" key={id} onClick={() => select({ kind: 'chokepoint', id })} title={`Chokepoint: open ${chokepointName(id)}`}>
-                      {chokepointName(id)}
-                    </button>
+                    <span class="le-gate" key={id}>
+                      <button class="link-btn link-inline" onClick={() => select({ kind: 'chokepoint', id })} title={`Chokepoint: open ${chokepointName(id)}`}>
+                        {chokepointName(id)}
+                      </button>
+                      {i < all.length - 1 && ','}
+                    </span>{' '}
                   </>
                 ))}
               </th>
@@ -265,7 +271,7 @@ export function CoastShares({ lane, source = true }: { lane: CoastLane; source?:
         </tbody>
       </table>
       <p class="le-note">
-        The route drawn is that of the main port. {coastsLine(parts, lane.d === 'USA' ? 'discharge' : 'load', lane.wSrc.y)} The pages of the passages count these shares.
+        The route drawn is that of the main port. {coastsLine(parts, end, lane.wSrc.y)}{partnerLine && <> {partnerLine}</>} The pages of the passages count these shares.
       </p>
       {source && <SourceLine s="atlas" y={lane.wSrc.y} n={`${shortSource(lane.wSrc.s)} (original data), customs districts; shares and routes by the atlas`} />}
     </div>

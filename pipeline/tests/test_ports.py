@@ -468,6 +468,17 @@ class G09(unittest.TestCase):
         self.assertEqual(ports.zone_of(ports.assign("CHN", "GTM", "steel").main.discharge), "cam-pacific")
         self.assertEqual(ports.zone_of(ports.assign("ARG", "GTM", "coffee").main.discharge), "cam-caribbean")
 
+    def test_the_fuel_and_the_coal_of_guatemala_land_on_both_oceans(self):
+        """Its port statistics give the tonnage of each port and no origin: the largest port is drawn for every seller, those of the Caribbean are options of the sellers on the
+        Atlantic side."""
+        for g, caribbean in (("refined-products", ["GTSTC", "GTPBR"]), ("coal", ["GTSTC"])):
+            for o, others in (("USA", caribbean), ("COL", caribbean), ("NLD", caribbean), ("KOR", []), ("ECU", [])):
+                a = ports.assign(o, "GTM", g)
+                self.assertEqual(a.main.discharge, "GTPRQ", (g, o))
+                self.assertEqual([x for x in dict.fromkeys(m.discharge for m in a.options) if x != "GTPRQ"], others, (g, o))
+        # all its gas lands at Puerto Quetzal, by the same statistics
+        self.assertEqual({m.discharge for m in ports.assign("USA", "GTM", "lpg").options}, {"GTPRQ"})
+
     def test_houston_to_the_isthmus_does_not_cross_panama(self):
         for d in ("GTM", "PAN", "HND"):
             m = ports.assign("USA", d, "steel").main

@@ -4,6 +4,7 @@ import type { CaveatsFile, HistFlag, LaneFile, Lane, LaneTransit, PortSplitFile,
 import { countryName, commodityMeta, sources } from '../../lib/data';
 import { editionYear, ladenSub, portsReadPlace, routingSub, routingTitle } from '../../lib/provenance';
 import { fmt, fmtEst, fmtFlow, pct, FAMILY_COLOR } from '../../lib/format';
+import { drawnVoyage } from '../../lib/coasts';
 import { LANE_GROUPS, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
@@ -174,7 +175,7 @@ export default function LaneView({ id }: { id: string }) {
         <h2 class="detail-title">{countryName(lane.o)} → {countryName(lane.d)}</h2>
       </div>
       <div class="panel-scroll">
-        <AlertBanners chokepoints={lane.via} status={lane.status} />
+        <AlertBanners chokepoints={drawnVoyage(lane).via} status={lane.status} />
         {caveat && (
           <div class="alert alert-medium le-caveat" role="note">
             <div class="alert-head"><b>Note on the customs data</b></div>
@@ -262,7 +263,7 @@ export default function LaneView({ id }: { id: string }) {
           </Section>
         )}
         {split && splitEntry && <LanePortSplit split={split} entry={splitEntry} groupName={groupName} country={countryName(arrives ? lane.o : lane.d)} note={basisNote} />}
-        <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} via={lane.via} viaAlt={lane.viaAlt} way={lane.way} lane={lane} />
+        <ViaSection from={placeNames(lane.load, lane.o)[0] ?? countryName(lane.o)} to={placeNames(lane.discharge, lane.d)[0] ?? countryName(lane.d)} {...drawnVoyage(lane)} way={lane.way} lane={lane} />
         <AltBox alts={lane.alts} alt={lane.alt} note={lane.altNote} />
         {lane.hist.length > 1 && (
           <Section title={`Volume ${file.years[0]}–${file.years[file.years.length - 1]}${lane.histAll ? ', all modes' : lane.seaSrc ? ', by sea' : ''}`}>

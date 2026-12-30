@@ -36,6 +36,7 @@ import {
   type LaneStatus,
   type Pair,
 } from '../lib/freight';
+import { drawnVoyage } from '../lib/coasts';
 import { UNKNOWN_MODE } from '../lib/flowMode';
 import { fmt, pct, sig2 } from '../lib/format';
 import { editionText, ladenSub, portsReadPlace, routingTitle } from '../lib/provenance';
@@ -491,8 +492,7 @@ function Answer({
   const status = (shown as (Lane & { status?: LaneStatus[] }) | undefined)?.status ?? [];
   const classes = shown ? shown.vclass : pair.cls ? [pair.cls] : [];
   const typical = classes[0];
-  const via = shown ? shown.via : pair.via;
-  const alsoVia = shown ? (shown.viaAlt ?? []) : pair.viaAltLists;
+  const { via, viaAlt: alsoVia } = shown ? drawnVoyage(shown) : { via: pair.via, viaAlt: pair.viaAltLists };
   const alts = shown ? (shown.alts ?? (shown.alt ? [shown.alt] : [])) : [];
   const nm = shown ? shown.distanceNm : pair.nm;
   // from the pairs row, as the chokepoint list does (a lane's stored share is rounded to four decimals)
@@ -666,7 +666,7 @@ function Answer({
                 </button>
               ))
             ) : (
-              <span class="muted">{alsoVia.length ? 'None on every option' : 'None (direct passage)'}</span>
+              <span class="muted">{!alsoVia.length ? 'None (direct passage)' : shown?.drawn ? 'None has to be crossed on this voyage' : 'None on every option'}</span>
             )}
           </div>
           {alsoVia.map((list) => (

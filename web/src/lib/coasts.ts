@@ -11,25 +11,43 @@ export interface PassageShare {
   may: number;
 }
 
-const COAST = { atlantic: 'on the Atlantic and Gulf coasts', pacific: 'on the Pacific coast' };
+const SIDE = { atlantic: 'on the Atlantic side (Gulf, Great Lakes and Caribbean included)', pacific: 'on the Pacific side' };
 
-/** A share as it is printed: whole percent; a positive share that rounds to nothing is "<1". */
-const percent = (share: number): string => (share > 0 && Math.round(share * 100) === 0 ? '<1' : String(Math.round(share * 100)));
+/** A share as it is printed: whole percent; a positive share that rounds to nothing is "<1", and a part that rounds to the whole ">99". */
+const percent = (share: number): string => {
+  const n = Math.round(share * 100);
+  return n === 0 && share > 0 ? '<1' : n === 100 && share < 0.9995 ? '>99' : String(n);
+};
+
+/** The passages of a lane, as the page and the Route finder read them. */
+export interface LanePassages {
+  via: string[];
+  viaAlt?: string[][];
+  drawn?: { via: string[]; viaAlt: string[][] };
+  coasts?: CoastPart[];
+}
 
 /**
- * The passages that the whole trade does not cross as the route drawn does: `via`, what that route has to cross, and `viaAlt`, what it may. A passage that all the parts
- * cross in the way the route says is left out: the page names it already. The passages with the same two shares are one row, the largest shares first.
+ * The passages of the voyage that the page names, from the main port to the main port: what it has to cross (`via`) and what it may (`viaAlt`). They are those of the lane,
+ * or its `drawn` where another port of a trade on two coasts changes them: the table under the voyage has the shares of the trade.
  */
-export function passageShares(lane: { via: string[]; viaAlt?: string[][]; coasts?: CoastPart[] }): PassageShare[] {
+export const drawnVoyage = (lane: LanePassages): { via: string[]; viaAlt: string[][] } => lane.drawn ?? { via: lane.via, viaAlt: lane.viaAlt ?? [] };
+
+/**
+ * The passages that the whole trade does not cross as the voyage drawn does. A passage that all the parts cross in the way that voyage does is left out: the page names it
+ * already. The passages with the same two shares are one row, the largest shares first.
+ */
+export function passageShares(lane: LanePassages): PassageShare[] {
   const parts = lane.coasts ?? [];
-  const option = new Set((lane.viaAlt ?? []).flat());
+  const { via, viaAlt } = drawnVoyage(lane);
+  const option = new Set(viaAlt.flat());
   const sum = (key: 'via' | 'alt', id: string) => parts.reduce((a, p) => a + (p[key].includes(id) ? p.w : 0), 0);
   const whole = (share: number) => share > 0.999;
   const rows = new Map<string, PassageShare>();
   for (const id of new Set(parts.flatMap((p) => [...p.via, ...p.alt]))) {
     const must = sum('via', id);
     const may = sum('alt', id);
-    if (lane.via.includes(id) ? whole(must) : option.has(id) && whole(may)) continue;
+    if (via.includes(id) ? whole(must) : option.has(id) && whole(may)) continue;
     const key = `${percent(must)} ${percent(may)}`;
     const row = rows.get(key) ?? { ids: [], must, may };
     row.ids.push(id);
@@ -41,8 +59,17 @@ export function passageShares(lane: { via: string[]; viaAlt?: string[][]; coasts
 /** "60%", "<1%", "0%": the two figures of a row. */
 export const sharePercent = (share: number): string => `${percent(share)}%`;
 
-/** "In 2024, 60% of this trade loaded on the Atlantic and Gulf coasts, 39% on the Pacific coast and 1% in customs districts that the file does not name." */
+/** "In 2024, 60% of this trade loaded on the Atlantic side (Gulf, Great Lakes and Caribbean included) and 40% on the Pacific side." */
 export function coastsLine(parts: CoastPart[], end: 'load' | 'discharge', y: number | string): string {
-  const said = parts.map((p, i) => `${percent(p.w)}% ${i === 0 ? `of this trade ${end === 'load' ? 'loaded' : 'landed'} ` : ''}${p.c ? COAST[p.c] : 'in customs districts that the file does not name'}`);
-  return `In ${y}, ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said[said.length - 1]}` : said[0]}.`;
+  return `In ${y}, ${parts.map((p, i) => `${percent(p.w)}% ${i === 0 ? `of this trade ${end === 'load' ? 'loaded' : 'landed'} ` : ''}${SIDE[p.c]}`).join(' and ')}.`;
+}
+
+/**
+ * Why a part only may cross the passages of its way: "Honduras also has ports on the Pacific side, and no page read says on which side this part loads: it counts as
+ * 'may cross'." `end`: that of the United States. Null when no part is so.
+ */
+export function partnerCoastLine(parts: CoastPart[], end: 'load' | 'discharge', partner: string): string | null {
+  const part = parts.find((p) => p.partnerCoast);
+  if (!part) return null;
+  return `${partner} also has ports on the ${part.c === 'pacific' ? 'Pacific' : 'Atlantic'} side, and no page read says on which side this part ${end === 'load' ? 'lands' : 'loads'}: it counts as "may cross".`;
 }

@@ -5,18 +5,21 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { coastsLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
+import { coastsLine, drawnVoyage, partnerCoastLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
 const part = (c, w, via = [], alt = []) => ({ c, w, via, alt });
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
-test('a passage that one coast has to cross and the other does not has the share of its coast; a part whose coast is not known may cross it', () => {
-  const [panama, ...rest] = passageShares({ via: ['panama'], coasts: [part('atlantic', 0.6, ['panama']), part('pacific', 0.39), part(null, 0.01, [], ['panama'])] });
+test('a passage that one coast has to cross has the share of that coast, and so has one that a coast may cross', () => {
+  const [panama, ...rest] = passageShares({ via: ['panama'], coasts: [part('atlantic', 0.6, ['panama']), part('pacific', 0.4)] });
   assert.deepEqual([panama.ids, rest], [['panama'], []]);
   near(panama.must, 0.6);
-  near(panama.may, 0.01);
+  near(panama.may, 0);
+  const [open] = passageShares({ via: [], coasts: [part('atlantic', 0.9), part('pacific', 0.1, [], ['panama'])] });
+  near(open.must, 0);
+  near(open.may, 0.1);
 });
 
 test('what every part crosses as the route drawn says is left out: the page names it already', () => {
@@ -30,19 +33,38 @@ test('what every part crosses as the route drawn says is left out: the page name
   assert.deepEqual(passageShares({ via: ['panama'] }), [], 'a lane with no coasts');
 });
 
+test('the voyage is the one between the two ports that the page names, and the table has the shares of the trade', () => {
+  assert.deepEqual(drawnVoyage({ via: ['suez'] }), { via: ['suez'], viaAlt: [] });
+  assert.deepEqual(drawnVoyage({ via: ['suez'], viaAlt: [['malacca', 'sunda']] }), { via: ['suez'], viaAlt: [['malacca', 'sunda']] });
+  // Yokohama to New Orleans crosses Panama and Yokohama to Kalama does not: the lane has the canal among its options, the voyage named has to cross it
+  const steel = { via: [], viaAlt: [['panama']], drawn: { via: ['panama'], viaAlt: [] }, coasts: [part('atlantic', 0.64, ['panama']), part('pacific', 0.36)] };
+  assert.deepEqual(drawnVoyage(steel), { via: ['panama'], viaAlt: [] });
+  assert.deepEqual(passageShares(steel).map((r) => [r.ids, sharePercent(r.must), sharePercent(r.may)]), [[['panama'], '64%', '0%']]);
+  // a passage that the voyage named may cross, and the whole trade too, is in the voyage already
+  const grain = { via: [], viaAlt: [['luzon', 'taiwan-strait'], ['panama']], drawn: { via: ['panama'], viaAlt: [['luzon', 'taiwan-strait']] }, coasts: [part('atlantic', 0.5, ['panama'], ['luzon', 'taiwan-strait']), part('pacific', 0.5, [], ['luzon', 'taiwan-strait'])] };
+  assert.deepEqual(passageShares(grain).map((r) => r.ids), [['panama']]);
+});
+
+test('a part that only may cross because the partner has ports on that ocean too: one sentence says so', () => {
+  const parts = [part('atlantic', 0.75), { ...part('pacific', 0.25, [], ['panama']), partnerCoast: true }];
+  assert.equal(partnerCoastLine(parts, 'discharge', 'Honduras'), 'Honduras also has ports on the Pacific side, and no page read says on which side this part loads: it counts as "may cross".');
+  assert.equal(partnerCoastLine(parts, 'load', 'Colombia'), 'Colombia also has ports on the Pacific side, and no page read says on which side this part lands: it counts as "may cross".');
+  assert.equal(partnerCoastLine([part('pacific', 0.9), { ...part('atlantic', 0.1, [], ['panama']), partnerCoast: true }], 'discharge', 'Mexico'), 'Mexico also has ports on the Atlantic side, and no page read says on which side this part loads: it counts as "may cross".');
+  assert.equal(partnerCoastLine([part('atlantic', 0.75), part('pacific', 0.25, [], ['panama'])], 'discharge', 'Peru'), null);
+});
+
 test('the passages with the same two shares are one row, the largest shares first', () => {
   const rows = passageShares({ via: [], viaAlt: [], coasts: [part('atlantic', 0.58, ['bab-el-mandeb', 'suez', 'gibraltar'], ['malacca', 'sunda']), part('pacific', 0.42, ['luzon'])] });
   assert.deepEqual(rows.map((r) => r.ids), [['bab-el-mandeb', 'suez', 'gibraltar'], ['luzon'], ['malacca', 'sunda']]);
 });
 
 test('the shares as they are printed', () => {
-  assert.deepEqual([0.6071, 0, 0.004, 1].map(sharePercent), ['61%', '0%', '<1%', '100%']);
+  assert.deepEqual([0.6071, 0, 0.004, 0.996, 1].map(sharePercent), ['61%', '0%', '<1%', '>99%', '100%']);
 });
 
-test('the sentence says on which coast the trade loads or lands, and what the file does not name', () => {
-  const parts = [part('atlantic', 0.5986), part('pacific', 0.3942), part(null, 0.0072)];
-  assert.equal(coastsLine(parts, 'load', 2024), 'In 2024, 60% of this trade loaded on the Atlantic and Gulf coasts, 39% on the Pacific coast and 1% in customs districts that the file does not name.');
-  assert.equal(coastsLine([part('pacific', 1)], 'discharge', 2024), 'In 2024, 100% of this trade landed on the Pacific coast.');
+test('the sentence says on which side the trade loads or lands, and what the Atlantic side holds', () => {
+  assert.equal(coastsLine([part('atlantic', 0.6014), part('pacific', 0.3986)], 'load', 2024), 'In 2024, 60% of this trade loaded on the Atlantic side (Gulf, Great Lakes and Caribbean included) and 40% on the Pacific side.');
+  assert.equal(coastsLine([part('pacific', 0.995), part('atlantic', 0.005)], 'discharge', 2024), 'In 2024, >99% of this trade landed on the Pacific side and 1% on the Atlantic side (Gulf, Great Lakes and Caribbean included).');
 });
 
 test('on the data: each lane with coasts has a row to show, and its shares are those that the pages of the passages count', () => {
@@ -69,12 +91,34 @@ test('on the data: each lane with coasts has a row to show, and its shares are t
   assert.ok(n > 100, `${n} lanes`);
 });
 
+test('on the data: the voyage and the table under it never contradict each other', () => {
+  let drawn = 0;
+  for (const f of readdirSync(new URL('../../data/freight/lanes/', import.meta.url)).filter((x) => x.endsWith('.json')))
+    for (const lane of data(`freight/lanes/${f}`).lanes.filter((l) => l.coasts)) {
+      if (lane.drawn) drawn++;
+      const { via, viaAlt } = drawnVoyage(lane);
+      const share = (key, id) => lane.coasts.reduce((a, p) => a + (p[key].includes(id) ? p.w : 0), 0);
+      // "has to cross" of the voyage: a part of the trade crosses it, or may. "One of", "May also cross": a part of the trade may, never "may cross 0%"
+      for (const id of via) assert.ok(share('via', id) + share('alt', id) > 0, `${lane.id}: ${id} is on the voyage and on no part of the trade`);
+      for (const id of viaAlt.flat()) assert.ok(share('alt', id) > 0, `${lane.id}: ${id} may be crossed by the voyage, and the table says that no part of the trade may`);
+      // what the whole trade has to cross is on the voyage
+      for (const id of new Set(lane.coasts.flatMap((p) => p.via))) if (share('via', id) > 0.999) assert.ok(via.includes(id), `${lane.id}: ${id}`);
+    }
+  assert.ok(drawn > 20, `${drawn} lanes whose ports do not cross the same passages`);
+});
+
 test('the page of a lane and the Route finder print the block', () => {
-  assert.match(src('components/views/LaneView.tsx'), /<ViaSection [^>]*lane=\{lane\}/);
+  assert.match(src('components/views/LaneView.tsx'), /<ViaSection [^>]*\{\.\.\.drawnVoyage\(lane\)\}[^>]*lane=\{lane\}/);
+  assert.match(src('components/RouteFinder.tsx'), /const \{ via, viaAlt: alsoVia \} = shown \? drawnVoyage\(shown\) : /);
+  assert.equal(src('map/modules/lanes.ts').match(/lane\.via|l\.via/g), null, 'the map reads the passages of the line it draws');
+  assert.match(src('map/modules/chokepoints.ts'), /const \{ via, viaAlt \} = drawnVoyage\(lane\);\s+apply\(new Set\(via\), null, /);
   assert.match(src('components/RouteFinder.tsx'), /<CoastShares lane=\{shown\} source=\{false\} \/>/);
   const shared = src('components/views/shared.tsx');
   assert.match(shared, /props\.lane && <CoastShares lane=\{props\.lane\} \/>/);
   assert.match(shared, /The pages of the passages count these shares\./);
-  // the count at the head of the voyage is that of the passages that every option crosses, and says so where some options cross others
-  assert.match(shared, /crossed\{alt\.length > 0 && ' on every option'\}/);
+  // the count at the head of the voyage is that of the passages that every option crosses, and says so where some options cross others; where the passages are those of the main port
+  // only, the page lists options that do not cross them, and the words speak of this voyage
+  assert.match(shared, /const one = !!props\.lane\?\.drawn;/);
+  assert.match(shared, /crossed\{alt\.length > 0 && !one && ' on every option'\}/);
+  assert.match(shared, /one \? 'No chokepoint has to be crossed on this voyage\.' : 'No chokepoint is crossed on every option\.'/);
 });

@@ -867,8 +867,9 @@ def main():
 
     # ---- freight: mode split, typical ports and passages, from the pairs tables of the engine
     # The "up to" of a passage and a group, as its chokepoint page prints it (data/freight/chokepoints.json `estimates`,
-    # `mt`): where the engine caps it at IMF PortWatch's count of all ships through the passage (or prints no entry), the
-    # tonnes a country's routes may add are not all there, and its "up to" for that passage and group is not printed.
+    # `mt`): where the engine caps it at IMF PortWatch's count of all ships through the passage, the tonnes a country's
+    # routes may add are not all there, and its "up to" for that passage and group is not printed. A group too small at
+    # the passage to have an entry there is not capped.
     published = {}
     for c in load_json(os.path.join(data, "freight", "chokepoints.json")):
         for est in c.get("estimates") or []:
@@ -882,11 +883,11 @@ def main():
             may = ((am.astype("int64") >> gi) & 1 == 1) & ~must
             high = float(kt[must].sum() + kt[may].sum()) / 1000  # Mt, uncapped, every origin
             pub = published.get((gate, g))
-            upto_ok[(gate, g)] = pub is not None and pub >= high - (0.06 + 0.001 * high)
+            upto_ok[(gate, g)] = pub is None or pub >= high - (0.06 + 0.001 * high)
 
     def passage(gate, low, high, ok, sea):
-        """One passage of a country's seaborne tonnes (kt): "at least" and, where the passage page allows it, "up to";
-        listed under the engine's floor on the printed figure (2% of these tonnes, or 1 Mt)."""
+        """One passage of a country's seaborne tonnes (kt): "at least" and, unless the passage page caps that of the
+        cargo, "up to"; listed under the engine's floor on the printed figure (2% of these tonnes, or 1 Mt)."""
         shown = high if ok else low
         if not (shown / sea >= PASSAGE_MIN_SHARE or shown >= PASSAGE_MIN_KT):
             return None
@@ -955,8 +956,8 @@ def main():
                         may = ((am.astype("int64") >> gi) & 1 == 1) & ~must
                         low, high = float(kt[must].sum()), float(kt[must].sum() + kt[may].sum())
                         if high:
-                            every[gate] = (low, high, upto_ok.get((gate, g), False))
-                            v = passage(gate, low, high, every[gate][2], sea)
+                            every[gate] = (low, high)
+                            v = passage(gate, low, high, upto_ok[(gate, g)], sea)
                             if v:
                                 via.append(v)
                     x["via"] = sorted(via, key=lambda v: (-v["low"], -v["high"]))
@@ -979,15 +980,14 @@ def main():
                    "mixed": round(sum(x["kt"] * x["modes"].get("mixed", 0) for x in rows) / allkt, 4),
                    "unknown": round(sum(x["kt"] * x["modes"].get("unknown", 0) for x in rows) / allkt, 4)}
             if sea:
-                low, high, ok = defaultdict(float), defaultdict(float), defaultdict(lambda: True)
+                low, high = defaultdict(float), defaultdict(float)
                 for x in rows:
-                    for gid, (lo, hi, up) in x.get("_every", {}).items():
+                    for gid, (lo, hi) in x.get("_every", {}).items():
                         low[gid] += lo
                         high[gid] += hi
-                        if hi - lo >= 0.5 and not up:
-                            ok[gid] = False  # one group without its "up to": the sum has none either
                 tot["seaKt"] = round(sea, 1)
-                tot["via"] = sorted(filter(None, (passage(gid, low[gid], high[gid], ok[gid], sea) for gid in high)),
+                # all the groups together are not capped: the page of the passage prints the same two figures for the country, and says so
+                tot["via"] = sorted(filter(None, (passage(gid, low[gid], high[gid], True, sea) for gid in high)),
                                     key=lambda v: (-v["low"], -v["high"]))
             fr[side + "Total"] = tot
         for side in ("exports", "imports"):

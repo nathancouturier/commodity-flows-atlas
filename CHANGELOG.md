@@ -41,7 +41,10 @@ releases: the About window's "What changed" lists them. What is open is in
   Among others: wheat for Japan leaves from Kalama and not from New Orleans (4,329 nm, it was 9,228), Moroccan phosphoric acid from Jorf
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
 - Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
-  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 78.9 million tonnes of dry bulk the Panama Canal, where it said 84.1.
+  crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 77.3 million tonnes of dry bulk the Panama Canal, where it said 84.1.
+- Country pages (since 30 December 2026): the passages of a cargo have their "up to" wherever the page of the passage gives one, and it is the same count.
+- Guatemala (since 30 December 2026): the fuel and the coal it buys on the Atlantic side can also land on its Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel),
+  as its port statistics show.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.
 - Pages of the commodities and of the passages: they open on the key figures, the largest exporters and importers and the main lanes; the rest is folded and opens
   with one click, and each note on method is printed once. The pages of Hormuz and of crude oil open at less than half of their former length.

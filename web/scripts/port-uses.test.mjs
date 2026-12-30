@@ -75,6 +75,10 @@ test('the check of the index refuses a page of several ports with no lanes of it
   const has = (mutate, words) => assert.ok(errorsWith(mutate).some((e) => e.includes(words)), words);
   has((d) => delete d.assets, `assets "${key}": the port page of`);
   has((d) => (d.assets['port:jakarta'] = d.assets[key]), 'assets "port:jakarta" is not the port page of several ports');
-  has((d) => d.assets[key].lanes.reverse(), `assets "${key}": its first lane is the first lane of none of`);
+  // a lane that exists and that is the first lane of neither port, whatever the year of the files puts first
+  has((d) => {
+    const firsts = d.ports.filter((p) => p.asset === key).map((p) => p.lanes?.[0]);
+    d.assets[key].lanes.unshift(d.ports.flatMap((p) => p.lanes ?? []).find((l) => !firsts.includes(l)));
+  }, `assets "${key}": its first lane is the first lane of none of`);
   has((d) => d.assets[key].lanes.push('steel:AAA-BBB'), `assets "${key}": lane "steel:AAA-BBB" does not exist`);
 });

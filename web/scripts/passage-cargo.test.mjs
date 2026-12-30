@@ -108,7 +108,7 @@ const DEFINITION =
 const OIL =
   `at least 509 Mt of 1,874 Mt of seaborne crude oil: ${DEFINITION}. 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). ` +
   'Exports that customs data do not record for 2024, or record only in part, are missing: Iran and Russia (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)';
-const MIXED = '1.42 Mt of steel that moves both by sea and overland (split not known) would cross it by sea and is not counted';
+const MIXED = '1.42 Mt of steel that moves both by sea and overland (split not known) may cross it by sea and is not counted';
 const OIL_UP =
   'up to 751 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United Arab Emirates 184 Mt, Saudi Arabia 57.5 Mt)';
 const CAP =
@@ -144,7 +144,7 @@ test('what the notes share is said once, with the commodities it concerns', () =
   );
   assert.equal(f.notRouted, 'A cargo that could not be routed has no gateway, no sourced transit port, or one port at both ends.');
   assert.equal(f.mixed, null);
-  assert.equal(estimateFacts([{ name: 'steel', n: `at least 60 Mt of 287 Mt of seaborne steel. ${MIXED}` }]).mixed, 'A cargo that moves both by sea and overland (split not known) would cross the passage by sea: it is not counted.');
+  assert.equal(estimateFacts([{ name: 'steel', n: `at least 60 Mt of 287 Mt of seaborne steel. ${MIXED}` }]).mixed, 'A cargo that moves both by sea and overland (split not known) may cross the passage by sea: it is not counted.');
   assert.match(f.cap, /^Capped at PortWatch volume: .+ in 2024 \(data adapted\), less, where a second tonnage stands beside it, the 'at least' tonnage of the atlas's other groups of that type\.$/);
 });
 

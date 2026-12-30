@@ -2,6 +2,7 @@
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_port_index.py"
 """
+import glob
 import json
 import os
 import sys
@@ -96,10 +97,18 @@ class PortIndex(unittest.TestCase):
             if p.get("asset"):
                 by.setdefault(p["asset"], []).append(p)
         self.assertEqual(set(doc["assets"]), {a for a, rows in by.items() if len(rows) > 1})
+        # every group of a port, not its three largest: the largest of the page can be the fourth of each of its ports
+        served = {}
+        for f in glob.glob(os.path.join(ROOT, "data", "freight", "pairs", "*.json")):
+            with open(f, encoding="utf-8") as fh:
+                d = json.load(fh)
+            c = {k: i for i, k in enumerate(d["cols"])}
+            for i in {r[c[col]] for r in d["rows"] for col in ("load", "dis")} - {None, -1}:
+                served.setdefault(d["ports"][i][0], set()).add(d["group"])
         for a, x in doc["assets"].items():
             self.assertLessEqual(set(x["lanes"]), {lane for p in by[a] for lane in p.get("lanes", [])}, a)
             self.assertIn(x["lanes"][0], [p["lanes"][0] for p in by[a] if p.get("lanes")], a)
-            self.assertLessEqual(set(x["g"]), {g for p in by[a] for g in p["g"]}, a)
+            self.assertLessEqual(set(x["g"]), {g for p in by[a] for g in {*p["g"], *served.get(p["id"], ())}}, a)
 
     def test_years_and_note(self):
         a = pairs_file("a", [["XX1", "One", "AAA", "z", 0, None]], [row("AAA", "BBB", 1, 0, None, 4)], y=2023)

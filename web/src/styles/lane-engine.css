@@ -216,3 +216,14 @@
 .le-shares td.num {
   color: var(--ink-0);
 }
+/* a passage and the comma after it stay together; a name wider than its column breaks inside its button, on the left */
+.le-gate {
+  white-space: nowrap;
+}
+.le-gate .link-btn {
+  white-space: normal;
+  text-align: left;
+}
+.rf-card .le-shares thead th {
+  white-space: normal;
+}

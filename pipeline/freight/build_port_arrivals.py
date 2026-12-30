@@ -21,9 +21,11 @@ It reads
 The file (keys sorted, the separators of data/freight/ports.json):
   {"d": "USA", "side": "discharge", "note": ..., "places": {district: name}, "ports": {customs port: name},
    "groups": {lane group id: {"kind": "customs district", "basis": "vessel shipping weight", "y": year, "s": "atlas", "inputs": ["census-port-imports"],
-                              "read": "YYYY-MM", "all": [[district, kt], ...], "from": {ISO3: [[district, kt], ...]}, "port": {ISO3: {district: [customs port, share of the district]}}}}}
+                              "read": "YYYY-MM", "all": [[district, kt], ...], "from": {ISO3: [[district, kt], ...]}, "pacific": {ISO3: kt},
+                              "port": {ISO3: {district: [customs port, share of the district]}}}}}
 `all` is the weight of every seller, those of no lane too. `from` has the seller of every main lane: at most six districts, largest first, then ["*", rest], so that every share can be recomputed (none is stored), or an empty
-list when the Bureau recorded no arrival by ship from that seller. `port` names, for the districts that the lane needs (ports.main_districts), the customs port that
+list when the Bureau recorded no arrival by ship from that seller. `pacific` is, for each of the others, what landed in all the districts of the Pacific side, those of the
+"*" row too: the tonnage by passage counts each coast by its share (ports.coast_shares()). `port` names, for the districts that the lane needs (ports.main_districts), the customs port that
 received the most.
 A lane of the history only (`set` "history") has no entry: the file is of one year, in which that trade had all but stopped, and says nothing of the years
 when it was large.
@@ -51,7 +53,7 @@ for _p in (os.path.join(ROOT, "pipeline"), os.path.join(ROOT, "pipeline", "trade
 import census_countries  # noqa: E402
 import ports as P  # noqa: E402
 import us_port_imports  # noqa: E402
-from build_port_split import RATIO_MAX, RATIO_MIN, cut_rows, read_json, read_names, write  # noqa: E402
+from build_port_split import RATIO_MAX, RATIO_MIN, cut_rows, on_the_pacific, pacific_side, read_json, read_names, write  # noqa: E402
 
 OUT = os.path.join(ROOT, "data", "freight", "port-split", "usa-discharge.json")
 CACHE = os.path.join(ROOT, "pipeline", "cache")
@@ -105,17 +107,18 @@ def district_of(port):
     return port[:2]
 
 
-def seller_entry(by_port):
-    """(rows of the districts, {district: [customs port, share of the district]}) of one seller, from {customs port: tenths of a tonne}."""
+def seller_entry(by_port, names):
+    """(rows of the districts, kt landed on the Pacific side, {district: [customs port, share of the district]}) of one seller, from {customs port: tenths of a tonne} and the names of
+    the districts."""
     by = defaultdict(int)
     for p, t10 in by_port.items():
         by[district_of(p)] += t10
-    rows = cut_rows({k: (t10 + 5) // 10 for k, t10 in by.items()}, 1000)
-    need = {}
+    whole = {k: (t10 + 5) // 10 for k, t10 in by.items()}
+    rows, west, need = cut_rows(whole, 1000), on_the_pacific(whole, lambda k: pacific_side(names[k]), 1000), {}
     for k, _ in P.main_districts(rows):
         top = max((p for p in by_port if district_of(p) == k), key=lambda p: (by_port[p], [-ord(c) for c in p]))
         need[k] = [top, round(by_port[top] / by[k], 4)]
-    return rows, need
+    return rows, west, need
 
 
 def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
@@ -144,7 +147,7 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
         if not RATIO_MIN <= ratio <= RATIO_MAX and group not in RATIO_KNOWN:
             raise SystemExit(f"build_port_arrivals: {group}: the Bureau's weight is {ratio:.2f} times the tonnage of the pairs by sea (allowed {RATIO_MIN} to {RATIO_MAX}); "
                              "read why, then correct the codes or add the reason to RATIO_KNOWN")
-        entry = {**ENTRY, "y": meta["year"], "read": meta["read"][:7], "all": cut_rows({k: (t10 + 5) // 10 for k, t10 in whole[group].items()}, 1000), "from": {}, "port": {}}
+        entry = {**ENTRY, "y": meta["year"], "read": meta["read"][:7], "all": cut_rows({k: (t10 + 5) // 10 for k, t10 in whole[group].items()}, 1000), "from": {}, "pacific": {}, "port": {}}
         doc["places"].update({k: districts[k] for k, _ in entry["all"] if k != "*"})
         for iso, kt in sorted(lane["from"].items()):
             report["lanes"] += 1
@@ -152,7 +155,7 @@ def build(lanes_dir=LANES, pairs_dir=PAIRS, cache=CACHE, table=None):
                 report["none"].append(f"{group}:{iso}-USA ({kt:,.0f} kt)")
                 entry["from"][iso] = []
                 continue
-            entry["from"][iso], entry["port"][iso] = seller_entry(got[iso])
+            entry["from"][iso], entry["pacific"][iso], entry["port"][iso] = seller_entry(got[iso], districts)
             part = sum(got[iso].values()) / 10000 / kt
             if part < LOW:
                 report["low"].append(f"{group}:{iso}-USA ({part:.0%} of {kt:,.0f} kt)")

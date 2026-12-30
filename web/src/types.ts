@@ -652,7 +652,7 @@ export interface ProfileBalance {
 }
 
 /** A passage of a country's seaborne tonnes: "at least" and "up to" shares; `capped`: no "up to" is printed, because the
- * passage's page caps its own at IMF PortWatch (`high` is then `low`). */
+ * passage's page caps its own for this cargo at IMF PortWatch (`high` is then `low`). All the cargoes together are never capped. */
 export interface Passage {
   id: string;
   low: number;
@@ -1276,12 +1276,14 @@ export interface ChokepointLanes {
   chokepoints: Record<string, [string, string, string, number, (0 | 1)?, number?][]>;
 }
 
-/** One part of a trade of the United States: its coast (null: the customs districts that the file does not name), its share, the passages it has to cross and those it may cross. */
+/** One part of a trade of the United States: its coast (the Atlantic one with the Gulf, the Great Lakes and the Caribbean), its share, the passages it has to cross and those it may cross. */
 export interface CoastPart {
-  c: 'atlantic' | 'pacific' | null;
+  c: 'atlantic' | 'pacific';
   w: number;
   via: string[];
   alt: string[];
+  /** the partner has ports on this ocean too, and no page read names one for the cargo: the way of the part starts or ends on the other ocean, and it only may cross what that way has to cross */
+  partnerCoast?: true;
 }
 
 export interface FreightEvent {
@@ -1375,6 +1377,8 @@ export interface Lane {
   via: string[];
   /** lists of passages of which one is used (parallel straits, other coasts) */
   viaAlt?: string[][];
+  /** the passages of the voyage drawn, between the main ports, on a lane with `coasts` whose other ports change them (`via` and `viaAlt` are those of every option): see lib/coasts.ts */
+  drawn?: { via: string[]; viaAlt: string[][] };
   /** the parts of a trade of the United States by coast, the largest first, when they do not all cross what the route drawn crosses: the pages of the passages count them, not the route */
   coasts?: CoastPart[];
   /** latest-year flow; `est` = tonnage estimated from the declared value (source id `atlas`) */
@@ -1407,7 +1411,8 @@ export interface Lane {
   alts?: (AltRouting & { g: [number, number][] })[];
   /** why no alternative is shown */
   altNote?: string;
-  /** a voyage in two ships, with a pipeline between them (Guyana's crude across Panama): one sentence and its pages. The line, the distance and the days are those of both voyages */
+  /** a voyage in two ships, with a pipeline between them (Guyana's crude across Panama), or a part of the trade that can go so (Colombia's): one sentence and its pages. The line, the
+   * distance and the days of the first are those of both voyages */
   way?: { n: string; src: PageRef[] };
   status?: StatusNote[];
 }
@@ -1709,6 +1714,8 @@ export interface PortSplitGroup {
   all?: [string, number][];
   to?: Record<string, [string, number][]>;
   from?: Record<string, [string, number][]>;
+  /** what all the places of the Pacific side have of each partner, those of the "*" row too: the lane builder cuts the trade by coast from it */
+  pacific?: Record<string, number>;
   port?: Record<string, Record<string, [string, number]>>;
 }
 export interface PortSplitFile {

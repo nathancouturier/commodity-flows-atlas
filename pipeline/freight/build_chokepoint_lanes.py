@@ -75,7 +75,7 @@ def build(pairs_dir=PAIRS, out=OUT, lanes_dir=LANES, split_dir=None, catalogue=C
              "passage, the 'at least' figure. Rows marked 0 may use it or a parallel passage of similar length, or "
              "load or discharge on another coast: added, they give the 'up to' figure. A pair of the United States "
              "whose customs districts are known has only the tonnage of the coast whose route crosses the passage, "
-             "and that of the whole pair after it. "
+             "by the shares of its latest district records, and that of the whole pair after it. "
              "Mixed sea-and-land pairs, pairs that could not be routed and trades that customs data do not record are not in it.",
         "groups": groups,
         # per chokepoint: [group, origin, destination, Mt, 1 = has to cross | 0 = may cross, Mt of the whole pair for a row that is a part of it], largest first

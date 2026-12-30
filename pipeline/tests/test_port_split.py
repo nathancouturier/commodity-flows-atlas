@@ -132,11 +132,12 @@ class World:
         with open(os.path.join(self.cache, "us_crude_districts.json"), "w", encoding="utf-8") as f:
             json.dump({"y": y, "read": read, "rows": [{"d": d, "v": v} for d, v in rows]}, f)
 
-    def lng(self, terminals, dest, assets, y=2024, read="2026-10-31"):
+    def lng(self, terminals, dest, assets, y=2024, read="2026-10-31", lon=None):
+        """lon: {terminal: its longitude}; the others stand on the Gulf coast."""
         with open(os.path.join(self.cache, "us_lng_doe.json"), "w", encoding="utf-8") as f:
             json.dump({"read": read, "years": {str(y): {"terminals": terminals, "dest": dest}}}, f)
         with open(self.assets, "w", encoding="utf-8") as f:
-            json.dump({"features": [{"properties": {"id": k, "name": v}} for k, v in assets.items()]}, f)
+            json.dump({"features": [{"properties": {"id": k, "name": v}, "geometry": {"type": "Point", "coordinates": [(lon or {}).get(k, -97.3), 29]}} for k, v in assets.items()]}, f)
 
     def build(self):
         saved = (metcoal.CACHE, dict(metcoal._DOC))
@@ -229,6 +230,40 @@ class Entries(Base):
         self.assertEqual(set(doc["places"]), used)
         for k, v in doc["places"].items():
             self.assertEqual(v, NAMES[k])
+
+
+class PacificSide(Base):
+    """`pacific`: what the places of the Pacific side of the United States have of each partner, those of the "*" row too."""
+
+    def test_the_districts_that_the_rows_do_not_name_count_too(self):
+        west = {"02": "Seattle, WA", "07": "San Diego, CA", "09": "Honolulu, HI"}
+        names = {**{k: f"District {k}, TX" for k in NAMES}, **west}
+        self.w.census([("corn", "0001", f"0{n}", 1_000_000 * (10 - n)) for n in range(1, 10)] + [("corn", "0002", "01", 5_000_000)], names=names)
+        self.w.lane_file("corn", [lane("corn", "USA", "AAA", mt=45.0), lane("corn", "USA", "BBB", mt=5.0), lane("corn", "USA", "DDD", mt=1.0)])
+        e = self.w.build()[0]["groups"]["corn"]
+        self.assertEqual([k for k, _ in e["to"]["AAA"]], ["01", "02", "03", "04", "05", "06", "*"])
+        self.assertEqual(e["pacific"], {"AAA": 8000.0 + 3000.0 + 1000.0, "BBB": 0.0}, "Seattle is a row, San Diego and Honolulu are in the rest; no weight to DDD")
+
+    def test_the_states_of_the_pacific_side(self):
+        for name in ("Seattle, WA", "Columbia-Snake, OR", "Los Angeles, CA", "Anchorage, AK", "Honolulu, HI"):
+            self.assertTrue(BPS.pacific_side(name), name)
+        for name in ("New Orleans, LA", "Duluth, MN", "Cleveland, OH", "San Juan, PR", "U.S. Virgin Islands", "Washington, DC"):
+            self.assertFalse(BPS.pacific_side(name), name)
+
+    def test_crude_oil_has_no_destination_and_so_no_pacific_side(self):
+        self.w.lane_file("crude-oil", [lane("crude-oil", "USA", "AAA", mt=5.0)])
+        self.w.crude([("01", 3_000_000)])
+        self.assertEqual(self.w.build()[0]["groups"]["crude-oil"]["pacific"], {})
+
+    def test_an_lng_terminal_stands_by_its_longitude(self):
+        self.w.lane_file("lng", [lane("lng", "USA", "AAA", mt=5.0), lane("lng", "USA", "BBB", mt=4.0)])
+        self.w.lng({"gulf": 700.0, "alaska": 30.0}, {"gulf": {"AAA": 500.0, "BBB": 200.0}, "alaska": {"AAA": 30.0}}, {"gulf": "Gulf", "alaska": "Alaska"}, lon={"alaska": -151.4})
+        self.assertEqual(self.w.build()[0]["groups"]["lng"]["pacific"], {"AAA": 30.0, "BBB": 0})
+
+    def test_every_lng_terminal_of_the_atlas_is_far_from_the_line_between_the_two_sides(self):
+        lon = {f["properties"]["id"]: f["geometry"]["coordinates"][0] for f in load(BPS.LNG_ASSETS)["features"] if f["properties"]["c"] == "USA"}
+        self.assertGreater(len(lon), 5)
+        self.assertEqual([k for k, x in lon.items() if abs(x - BPS.PACIFIC_LON) < 5], [])
 
 
 class Rows(Base):
@@ -596,7 +631,8 @@ class Tracked(unittest.TestCase):
         self.assertTrue(self.doc["groups"])
         for g, e in self.doc["groups"].items():
             self.assertIn(g, self.groups, g)
-            self.assertEqual(sorted(e), ["all", "basis", "inputs", "kind", "read", "s", "to", "y"], g)
+            self.assertEqual(sorted(e), ["all", "basis", "inputs", "kind", "pacific", "read", "s", "to", "y"], g)
+            self.assertEqual(set(e["pacific"]), set(e["to"]), g)
             self.assertIn(e["kind"], ("customs district", "terminal"))
             self.assertEqual(e["s"], "atlas")
             self.assertRegex(e["read"], r"^\d{4}-\d{2}$")
@@ -638,7 +674,9 @@ class Tracked(unittest.TestCase):
             self.assertEqual(e["all"], own_rows({d: (t + 5) // 10 for d, t in sums(self.rows, g).items()}), g)
             for iso, rows in e["to"].items():
                 codes = set(census_countries.codes_of(iso, table))
-                self.assertEqual(rows, own_rows({d: (t + 5) // 10 for d, t in sums(self.rows, g, codes).items()}), (g, iso))
+                by = {d: (t + 5) // 10 for d, t in sums(self.rows, g, codes).items()}
+                self.assertEqual(rows, own_rows(by), (g, iso))
+                self.assertAlmostEqual(e["pacific"][iso], sum(t for d, t in by.items() if self.names[d][-4:] in (", AK", ", CA", ", HI", ", OR", ", WA")) / 1000, places=3, msg=(g, iso))
             for d in {r[0] for r in e["all"] if r[0] != "*"}:
                 self.assertEqual(self.doc["places"][d], self.names[d])
 
