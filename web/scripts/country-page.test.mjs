@@ -1,6 +1,6 @@
 /**
  * The country pages (src/components/views/CountryView.tsx): the head keeps the region and the name of the country, the key figures open the text that scrolls,
- * the first part is drawn in one go, and the next country opens on its key figures. `node --test web/scripts/country-page.test.mjs`.
+ * and the first part is drawn in one go. That the next country opens on its key figures is the panel's work (page-top.test.mjs). `node --test web/scripts/country-page.test.mjs`.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -23,7 +23,7 @@ test('the order of a country page: the region and the name in the head, then, in
   ].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   // the key figures are the first thing of the text
-  assert.match(page, /\{head\}\s+<div class="panel-scroll" ref=\{text\}>\s+\{kpis\}\s+<AlertBanners country=\{id\} \/>/);
+  assert.match(page, /\{head\}\s+<div class="panel-scroll">\s+\{kpis\}\s+<AlertBanners country=\{id\} \/>/);
 });
 
 test('no page keeps key figures in its head: on a phone at half height, the head of the United States left 135 pixels to the text', () => {
@@ -46,7 +46,7 @@ test('a country without a key figure has no row of tiles, and the three key figu
 
 test('nothing is put above something on screen: the first part waits for the names, the figures, the banners and the partners, then is drawn in one go', () => {
   assert.match(page, /if \(catalogueSettled\.value && p !== undefined && alerts && partners !== undefined\) drawn\.current = true;/);
-  assert.match(page, /if \(p === undefined \|\| !drawn\.current\)\s+return \(\s+<>\s+\{head\}\s+<div class="panel-scroll" ref=\{text\}>\{catalogueSettled\.value && <Skeleton page lines=\{6\} \/>\}<\/div>/);
+  assert.match(page, /if \(p === undefined \|\| !drawn\.current\)\s+return \(\s+<>\s+\{head\}\s+<div class="panel-scroll">\{catalogueSettled\.value && <Skeleton page lines=\{6\} \/>\}<\/div>/);
   // once drawn it stays drawn until the next country: a commodity selected meanwhile does not blank the page
   assert.match(page, /useEffect\(\(\) => \{\s+drawn\.current = false;\s+\}, \[id\]\);/);
   // the page loads the partners itself; their tables, which stand above the exports, load nothing that would come later
@@ -62,9 +62,7 @@ test('nothing is put above something on screen: the first part waits for the nam
   assert.match(src('lib/data.ts'), /finally \{\s*catalogueSettled\.value = true;/);
 });
 
-test('the next country opens on its key figures, and the title still takes the focus of a page opened from the keyboard', () => {
-  assert.match(page, /useLayoutEffect\(\(\) => \{\s+if \(text\.current\) text\.current\.scrollTop = 0;\s+\}, \[id\]\);/);
-  assert.equal(page.match(/<div class="panel-scroll" ref=\{text\}>/g).length, page.match(/class="panel-scroll"/g).length, 'the text is the same element while the page loads and once it is drawn');
-  // not by a key on the view: that takes the pressed link (a member state, the European Union) off the page before the panel has seen that it holds the focus (keyboardActivated)
+test('the title takes the focus of a page opened from the keyboard', () => {
+  // no key on the view: that takes the pressed link (a member state, the European Union) off the page before the panel has seen that it holds the focus (keyboardActivated)
   assert.match(src('components/DetailPanel.tsx'), /<CountryView id=\{s\.id\} \/>/);
 });

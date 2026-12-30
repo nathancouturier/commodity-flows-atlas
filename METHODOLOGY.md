@@ -3711,6 +3711,8 @@ the country beside the title), the latest months, production, consumption, reser
 - **A country page draws its first part once too** (`web/src/components/views/CountryView.tsx`): the key figures, the alerts, and the suppliers and customers of the commodity chosen come
   together, when the names, the profile, the alerts and the pairs have been read or cannot be. The key figures stand in the text that scrolls, as on the other pages, and only the region and the
   name of the country stay above it: on a phone, with the panel at half height, the three key figures of the United States left the text a quarter of the panel.
+- **Every page opens at its top**, whatever page was open before it and wherever its text was left (`web/src/components/DetailPanel.tsx`). Two pages of one kind are drawn in the same place:
+  the panel puts the text back to its start when the page changes. A link that names a company (`co=`) then opens on the row of that company.
 
 ### Proved reserves of oil and gas
 
