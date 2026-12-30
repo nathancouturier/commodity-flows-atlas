@@ -1163,9 +1163,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   Three main lanes keep the port used before, because the Bureau recorded no arrival by ship from the seller in 2024 (aluminium of Malaysia, phosphoric acid of the Netherlands, pig
   iron of Indonesia): only the seller declared the trade, and the page says so. A smaller trade under the floor keeps the usual port of its cargo as well, and so do the trades of the fifteen cargo
   groups that have no lane into the United States, for which the file was not read (110 pairs, 2.0 Mt: ferrous scrap, soybeans, wheat and corn among them): the Route finder says of each pair
-  with no lane which of the two its port is. A lane that is drawn only for the years of its history keeps the usual port too: the file is of 2024, when that trade had all but stopped, and says
-  nothing of the years when it was large; what the seller still shipped in 2024 is a pair like any other. The other end of a
-  lane whose ports are measured lists the ports of its options too, each with its source: the coffee of Colombia for New York loads at Buenaventura, with Cartagena as the option.
+  with no lane which of the two its port is. A lane that is drawn only for the years of its history keeps the usual port too: the file is of 2024, when such a trade had stopped or nearly so (43 of the 46
+  were at about a twentieth of their best year or less), and says nothing of the years when it was large; what the seller still shipped in 2024 is a pair like any other. The other end of a
+  lane whose ports are measured lists the ports of its options too, each with its source: the coffee of Colombia loads at Buenaventura, with Cartagena as the option.
 - **Coast rules** (`COAST_RULES`, Atlas assumptions with their reason) choose a gateway from the
   other end of the pair: Russia by destination basin (Far East for East Asia, Black Sea for the
   Mediterranean, Baltic otherwise; crude for India may load on the Baltic or the Black Sea); Saudi
@@ -1209,8 +1209,8 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   - *Colombia*. Its sugar loads at Buenaventura, on the Pacific, for every buyer: the statistics of the port companies name it among the main cargoes of that port alone, and a press page gives it 93% of the
     country's sugar from January to November 2025. Its coffee loads there too (72% by the same page), with Cartagena, on the Caribbean, as the option. Of the corn, the soybeans and the soybean meal
     that it buys, about 30% land at Buenaventura, by the president of the poultry growers' association, who does not say from whom: an option of the sellers on the Atlantic side, which are drawn to the Caribbean.
-  - *Mexican crude oil* loads at Dos Bocas, on the Gulf, and at Salina Cruz, on the Pacific, for the west coast of the Americas, where press pages name it for California and Washington. For Asia the pages
-    name both coasts: 68,700 barrels a day left Salina Cruz for the Far East in February 2024, a rate that would give about a quarter of what China, Japan, South Korea and Taiwan bought in the year. So their
+  - *Mexican crude oil* loads at Dos Bocas, on the Gulf, and at Salina Cruz, on the Pacific, for the west coast of the Americas: a press page of 2014 names it for a cargo to Washington, and one of 2008
+    ties the sales to the west coast of the United States to its tanks. No page that opens names the port of a cargo for California. For Asia the pages name both coasts: 68,700 barrels a day left Salina Cruz for the Far East in February 2024, a rate that would give about a quarter of what China, Japan, South Korea and Taiwan bought in the year. So their
     lanes stay drawn from the Gulf, and Salina Cruz is the option.
   - *Russian fertilisers and sulphur* load at Ust-Luga, on the Baltic, and at Taman and Novorossiysk, on the Black Sea, and no page gives the split. For the buyers on the Black Sea, and for Turkey, the voyage
     is drawn from Taman, on the same sea; the others keep Ust-Luga, the principal port, and every port stays an option. Ammonia keeps Ust-Luga for every buyer, because no page read says that the
@@ -1923,7 +1923,7 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     the largest origins);
   - both are shares of the group's seaborne tonnes, the figure of the commodity page, not of the
     routed tonnes. Where the two agree, one figure is shown. An entry is written when the "up to" figure
-    that the page prints (after the PortWatch cap below) is at least 2% of the group or 1 Mt: 961
+    that the page prints (after the PortWatch cap below) is at least 2% of the group or 1 Mt: 964
     entries over 20 passages in 2024 (Hormuz: 36 groups).
   - **What is missing**, stated in each note: the seaborne tonnage of the group that could not be
     routed, the mixed pairs that may cross the passage by sea (not counted), and the origins
@@ -1946,13 +1946,14 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     added in 2026 took the dry-bulk 'at least' tonnage at the Bosphorus from 88% of PortWatch's
     volume (179 against 203 Mt) to 102% (207 against 203 Mt) and at Gibraltar from 85% to 103% (394 against 384 Mt), which had emptied the 'up to' figure of every dry
     group there and removed three estimates of the fifth release). The ports read again for the twenty-third release moved these sums. In 2024 Gibraltar is at 94%. The Bosphorus (84%) and Hormuz's tankers (83%)
-    are back under the subtraction (Hormuz crude oil: up to 663.1 Mt, 751 Mt without the cap). Panama's dry bulk went up, from 84% to 128%: the
-    customs records of the United States load most of the soybeans, the sorghum and the wheat for China on the Gulf coast, and the canal is the shortest way from there. The rule is then one of two:
+    are back under the subtraction (Hormuz crude oil: up to 663.1 Mt, 751 Mt without the cap). Panama's dry bulk went up, from 84% to 130%: the
+    customs records of the United States load most of the soybeans, the sorghum and the wheat for China on the Gulf coast, and the canal is the shortest way from there; the grain and the soybean meal
+    of Guatemala land on the Pacific. The rule is then one of two:
     - **Whole volume** (`cap_regime` "whole" in `build_freight.py`): the 'up to' figure of a group is
       capped at PortWatch's whole volume of the type in the year, never below the group's own 'at
       least', without subtracting the other groups. A group cannot exceed the whole volume of its
-      ship type. In 2024 this is the rule for dry bulk at Gibraltar (94%), Lombok (90%), Makassar (93%) and Panama (128%); for tankers at the Torres Strait (99%),
-      the percentage being the share of PortWatch's volume that the 'at least' tonnage makes, rounded down. It binds on four groups of 114 estimates:
+      ship type. In 2024 this is the rule for dry bulk at Gibraltar (94%), Lombok (90%), Makassar (93%) and Panama (130%); for tankers at the Torres Strait (99%),
+      the percentage being the share of PortWatch's volume that the 'at least' tonnage makes, rounded down. It binds on four groups of 116 estimates:
       iron ore at Lombok (up to 950.3 Mt), iron ore at Makassar (up to 1,084.7 Mt) and LNG and refined products at the Torres Strait (up to 13.5 Mt). The note of such a
       figure says "capped at IMF PortWatch's estimate of the cargo of all ... ships ..., which this
       cargo cannot exceed" and does not speak of the other groups; the note of the ship type, on the passage, says the rule (a group's

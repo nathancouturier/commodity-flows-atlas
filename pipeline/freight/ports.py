@@ -972,7 +972,7 @@ def measured_source(group, side="load"):
 def assign(o, d, group, us=None, arrivals=True):
     """Load and discharge gateways of an exporter-importer pair for a group. `us`: the ports of the United States that a measured pair takes in place of those of its
     districts, with no share (build_lanes.coast_parts(), for the part of its tonnage on the coast where it has no port of its own). `arrivals` False: the usual port of the cargo,
-    whatever the districts of arrival say (a lane kept for its history: the statistic is of one year, in which that trade had all but stopped).
+    whatever the districts of arrival say (a lane kept for its history: the statistic is of one year, in which most of these trades had all but stopped).
 
     Returns Assignment(main, options, basis, rule):
       basis "measured" the United States' end of the pair comes from its customs districts (measured_loads for an export, measured_arrivals for an import):

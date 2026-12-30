@@ -31,8 +31,8 @@ first, then ["*", rest], so that every share can be recomputed (none is stored),
 The floor of a smaller trade (an Atlas assumption, METHODOLOGY section 3): the Bureau recorded at least FLOOR_T tonnes of it by ship, the smallest figure that the pairs file prints, and at
 least FLOOR_PART of its tonnage by sea in that file. Under it the districts are those of a few parcels, not of the trade (of the 39 kt of refined products of Estonia the Bureau has 0.1 kt),
 and the trade keeps the usual port of its cargo.
-A lane of the history only (`set` "history") keeps the usual port too, on its page and on the map: the file is of one year, in which that trade had all but stopped, and says nothing of the
-years when it was large. What the seller still shipped in that year is a pair like any other.
+A lane of the history only (`set` "history") keeps the usual port too, on its page and on the map: the file is of one year, in which such a trade had stopped or nearly so, and says nothing of
+the years when it was large. What the seller still shipped in that year is a pair like any other.
 
 Two measures of one trade. A lane's tonnage is CEPII BACI's, which reconciles what the seller and the buyer declared; the weight here is what the United States
 recorded at its ports. The shares are always the Bureau's. Where it recorded less than half of a lane's tonnage, the page of the lane says so; where it recorded no

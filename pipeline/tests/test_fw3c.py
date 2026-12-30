@@ -142,18 +142,34 @@ class CensusRegistry(unittest.TestCase):
         """The statement covers an estimate made from the data, not a row of the file: the registry id appears only as the input of an estimate."""
         own = []
 
+        def named(v):
+            """The name of a statistic (its source, its year, the month it was read) and no figure of it."""
+            return isinstance(v, dict) and set(v) <= {"s", "y", "read"}
+
+        def input_only(k, v):
+            """The statistic behind the shares of the ports of a lane (`wSrc`), and behind the port of a trade with no lane (the `customs` of a pairs table, by side of the United States),
+            which the page cites and no file offered for download holds."""
+            return (k == "wSrc" and named(v)) or (k == "customs" and isinstance(v, dict) and set(v) <= {"load", "discharge"} and all(named(x) for x in v.values()))
+
         def walk(v, where):
             if isinstance(v, dict):
                 for k, x in v.items():
                     if k == "s" and x == "census-exports":
                         own.append(where)
-                    elif k == "wSrc":
-                        continue  # the statistic behind the shares of the ports of a lane, which the page cites and no file offered for download holds
+                    elif input_only(k, x):
+                        continue
                     else:
                         walk(x, f"{where}.{k}")
             elif isinstance(v, list):
                 for i, x in enumerate(v):
                     walk(x, f"{where}[{i}]")
+        source = {"s": "census-exports", "y": 2024}
+        for doc, found in (({"customs": {"load": source}}, []), ({"wSrc": source}, []), ({"customs": {"load": {**source, "kt": 3}}}, ["f.customs.load"]), ({"wSrc": {**source, "v": 3}}, ["f.wSrc"]),
+                           ({"customs": {"rows": source}}, ["f.customs.rows"]), ({"rows": [source]}, ["f.rows[0]"])):
+            own.clear()
+            walk(doc, "f")
+            self.assertEqual(own, found, doc)
+        own.clear()
         for f in glob.glob(os.path.join(DATA, "**", "*.json"), recursive=True):
             if f.endswith(os.sep + "sources.json"):
                 continue

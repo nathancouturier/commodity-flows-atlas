@@ -72,9 +72,9 @@ releases: the About window's "What changed" lists them. What is open is in
 - Iron ore of Sweden for Germany, the Netherlands and Saudi Arabia (since 30 December 2026): the lane starts at Narvik, in Norway, the port of the mining company on the ocean,
   and no longer at Lulea, which serves the Baltic Sea. By sea to Germany: 3.1 million tonnes in 2024, where the page said 2.6. Sulphur of the United Arab Emirates leaves from
   Ruwais, where the trains of the gas fields bring it, and no longer from Jebel Ali; so do its urea and its ammonia, from the fertiliser terminal there.
-- Fertilisers and sulphur from Russia for Romania and Turkey (since 30 December 2026): the lanes start at Taman, on the Black Sea, and no longer on the Baltic, round Europe. To Constanta: 344 nm,
-  where the page said 4,560.
-- Red Sea (since 30 December 2026): the note "Drawn on the normal routing" is gone from the lanes that the map draws round the Cape of Good Hope, Saudi crude oil for the United States and
+- Fertilisers and sulphur from Russia for Romania and Turkey (since 30 December 2026): the lanes start at Taman, on the Black Sea, and no longer on the Baltic, at the other end of Europe. To Constanta:
+  344 nm, where the page said 4,560.
+- Red Sea (since 30 December 2026): the note "Drawn on the normal routing" is gone from the lanes that the map draws by the Cape of Good Hope, Saudi crude oil for the United States and
   the Netherlands among them. Where another port of the lane is reached through the Red Sea, the page says so.
 - Coal (since 30 December 2026): the ports of the country pages, the pages of the passages and the routes of the map say "Coal (all types)" where they said "Thermal coal", since their tonnage is of
   all coal. The lane of United States coal for South Korea says that Roberts Bank, where it loads, is in Canada.

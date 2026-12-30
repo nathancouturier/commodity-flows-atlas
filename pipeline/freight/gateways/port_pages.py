@@ -19,7 +19,8 @@ class _Anyone:
         return True
 
 
-# Two pages that several rows and rules cite.
+# Two pages that several rows and rules cite. The day of the reading is 30 December 2026 for both, and for the pages of the rows and rules added with them: the sugar, the coffee and the grain
+# of Colombia, the urea and the ammonia of the Emirates (AERUW), the crude oil of Mexico (MXSCX) and of Guatemala (GTSTC).
 GTM_PORTS = "https://cpn.gob.gt/wp-content/uploads/2026/06/1.-Informe-Estadistico-Portuario-2025.pdf"  # Comision Portuaria Nacional de Guatemala, port statistics of 2025
 COL_PORTS = "https://www.supertransporte.gov.co/documentos/2026/Febrero/Puertos_25/BOLETIN_TRAFICO_ANUAL_Rev_DELEG_250226_ok.pdf"  # Superintendencia de Transporte, port traffic of 2025
 
@@ -1704,12 +1705,14 @@ G = {
          "State Trading Organization: 'Diesel and Petrol required for utility infrastructure, resorts, and private customers are supplied from Funadhoo terminal' (the page names the cargo at this port and gives no direction)", READ),
     ],
     "MEX": [
-        # the Pacific port of the crude oil: the buyers of the west coast of the Americas take it (mex-ocean), and it is an option of those in Asia (mex-asia-crude)
-        ("MXSCX", "mexico-pacific", ("crude-oil",), "load", "trade-press",
+        # the Pacific port of the crude oil: the buyers of the west coast of the Americas take it (mex-ocean), and it is an option of those in Asia (mex-asia-crude). The row has the
+        # family of the row of Dos Bocas (energy.py, "crude") and so comes after it: a row that names the group itself would make Salina Cruz the principal port
+        ("MXSCX", "mexico-pacific", ("crude",), "load", "trade-press",
          "https://www.bloomberglinea.com/latinoamerica/mexico/pemex-incrementa-exportaciones-de-nuevo-petroleo-zapoteco-al-lejano-oriente/",
-         "Bloomberg Linea, 15 April 2024: 'Los cargamentos de crudo Zapoteco se exportan actualmente desde la terminal marítima de Salina Cruz'; for California and Washington, MarineLink "
-         "(Reuters), 19 May 2014: 'about 340,000 barrels of the crude to Valero Energy Corp at Benicia, California' and '150,000 barrels to Shell Trading at Anacortes, Washington, in May "
-         "from the Salina Cruz terminal'", READ),
+         "Bloomberg Linea, 15 April 2024: 'Los cargamentos de crudo Zapoteco se exportan actualmente desde la terminal marítima de Salina Cruz'; for the west coast of the United States, "
+         "MarineLink (Reuters), 19 May 2014: '150,000 barrels to Shell Trading at Anacortes, Washington, in May from the Salina Cruz terminal' (it names no port of loading for the cargoes of the "
+         "same months to California), and FreightWaves (American Shipper), 10 January 2008, on the end of the shipments 'to the U.S. West Coast': 'a shortage of storage facilities at its Salina "
+         "Cruz refinery/terminal on the Pacific Coast as a major reason for the shift'", READ),
         ("MXLZC", "mexico-pacific", ("coke",), "discharge", "public-agencies",
          "https://www.gob.mx/cms/uploads/attachment/file/903625/PAMILA00-1.pdf",
          "Secretaria de Marina, Anuario Estadistico de los Puertos de Mexico 2022, 2022: 'COQUES Y SEMICOQUES 639,857 FERTILIZANTES 438,077 AZUFRE 314,028 PRODUCTOS PRINCIPALES POR ENTIDAD DE DESTINO (TONELADAS) IMPORTACION LAZARO CARDENAS, MICH'", READ),

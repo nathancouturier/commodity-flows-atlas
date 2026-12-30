@@ -35,8 +35,8 @@ export function entryFor(file: PortSplitFile | null | undefined, group: string, 
 
 /**
  * The entry of a group for the seller `from` (an ISO3 code) in the file of the imports, or null. A seller of a main lane that the Bureau recorded no arrival
- * by ship from has an entry with no row: the page says so. A seller with no entry has none. The page of a lane kept for its history does not ask: the file is of one year, in which that
- * trade had all but stopped, and the lane ends at the usual port of its cargo.
+ * by ship from has an entry with no row: the page says so. A seller with no entry has none. The page of a lane kept for its history does not ask: the file is of one year, in which most
+ * of these trades had all but stopped, and the lane ends at the usual port of its cargo.
  */
 export function arrivalEntry(file: PortSplitFile | null | undefined, group: string, from: string): SplitEntry | null {
   const sellers = file?.groups?.[group]?.from;

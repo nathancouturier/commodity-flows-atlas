@@ -830,7 +830,7 @@ reads the file when it builds the lanes again. From the repository root:
    the Atlas); its report prints the groups, the smaller trades with one district and with two, and those left out under each floor. When the customs archive changed too, the
    lanes come first, and again after this file: the last line of its report names the sellers that were added or taken out (twenty at most, then their number), and says whether the lanes have to be built again
    (`validate-freight.mjs` refuses a lane whose ports or shares are not those of the file, and a smaller trade that is marked in the pairs file and not in this one, or the reverse). It stops on a
-   customs port that a trade needs and `ARRIVAL_PORTS` of `pipeline/freight/gateways/us_arrivals.py` lacks, with the group, the seller and the tonnage: add the port with the place that a pilot
+   customs port that a trade needs and `ARRIVAL_PORTS` of `pipeline/freight/gateways/us_arrivals.py` lacks, with the group and the seller: add the port with the place that a pilot
    book, a dock record or a chart gives, and the words of that page at the head of the file. It stops too on a group whose weight is not between 0.5 and 2.0 times
    the atlas's: find out why, and say it in `RATIO_KNOWN`. Then `build_freight.py` and the steps of "Ports of the lanes" below.
 5. **What a person still writes**: `CENSUS_PORTS_USE`, `CENSUS_PORTS_ACCESS` and the name of the entry `census-port-imports` in `pipeline/commodities/build_commodities.py` (then the registry and
@@ -860,6 +860,8 @@ reviewed table `pipeline/infrastructure/lane_ports_review.json` are in METHODOLO
 5. `.venv/bin/python -I pipeline/freight/build_freight.py` (about a minute), so that `data/freight/routes.json` gives each route port that is now an asset its `assets` (the route page
    opens the same links without it, because the port index is its fallback, but the file then differs from what the annual job writes). Run it only if the lane files are
    current; otherwise leave it to the annual job, which writes that difference in its commit at the next customs release, and the file stays as it is until then (`data/freight` is one of the paths the job commits).
+   When the lanes changed, `.venv/bin/python -I pipeline/freight/build_alerts.py --strict` follows: the banners take their commodities and countries from the lanes that cross their passages, and
+   `test_alerts_events.py` compares the two (the annual job does it in its step `build-alerts`). Without `--strict` the program also records a run of the weekly job in `data/_status`.
 6. `.venv/bin/python -I pipeline/commodities/build_coverage.py`, so that `data/coverage.json` matches the files: a new port page can turn a cell of the assets block of a
    commodity page from missing to present, and `test_governance.py` compares the file with the builder's bytes. Then, when a cell turned to present,
    `.venv/bin/python -I pipeline/commodities/build_coverage.py --raise-floor`: it adds the blocks present now to the hand-kept `pipeline/commodities/coverage_floor.json` and never

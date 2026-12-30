@@ -838,6 +838,9 @@ class Coasts(unittest.TestCase):
         self.assertIn(f"for which the file was not read ({len(unread)} pairs, {sum(unread.values()) / 1000:.1f} Mt:", text)
         self.assertEqual(len({g for g, _ in unread}), 15, "the method says fifteen cargo groups")
         self.assertIn(f"stands for each of the {len(UA.ARRIVAL_PORTS)} customs ports.", text)
+        past = [lane["hist"] for path in glob.glob(os.path.join(B.LANES, "*.json")) for lane in load(path)["lanes"] if lane["d"] == "USA" and lane["set"] == "history"]
+        left = [(h[-1] or 0) / max(v or 0 for v in h) for h in past]
+        self.assertIn(f"({sum(x < 0.055 for x in left)} of the {len(left)} were at about a twentieth of their best year or less)", text)
 
 
 class Reach(unittest.TestCase):
