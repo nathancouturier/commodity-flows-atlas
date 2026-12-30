@@ -239,27 +239,32 @@ COAST_RULES = [
                   "option; the buyers reached by Suez or round the Cape of Good Hope, India among them, take Dos Bocas alone",
         "src": "atlas", "url": "https://www.marinelink.com/news/shipments-boosts-crude409524",
     },
-    # Russia: the fertilisers load on the Baltic and on the Black Sea; a buyer on the Black Sea, and Turkey, is not reached round Europe.
+    # Russia: the fertilisers load on the Baltic and on the Black Sea; a buyer on the Black Sea, and Turkey, is not reached round Europe. Taman is no port of the dry fertilisers in these data,
+    # which end in 2024: its terminal waited for its first lot in August 2025 (Kommersant, 12 August 2025: "20 августа ожидается отгрузка в адрес терминала первой партии минеральных удобрений
+    # объемом 50 тыс. тонн"), and the weekly report of Argus of 9 December 2024 has Tuapse and Novorossiysk, and not Taman, among the ports of shipment of each of them.
     {
         "id": "rus-black-sea-fert", "kind": "basin", "country": "RUS", "role": "load", "groups": FERTILISERS,
-        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM", "RUNVS", "RUULU"]}, "zones": {},
-        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman and Novorossiysk, on the Black Sea, for Russian fertilisers, and none gives the split. For a buyer on the Black Sea, "
-                  "and for Turkey, the voyage drawn starts at Taman, on the same sea; the two other ports are options",
-        "src": "atlas", "url": None,
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTUA", "RUNVS", "RUULU"]}, "zones": {},
+        "reason": "The pages read name Ust-Luga, on the Baltic, and Tuapse and Novorossiysk, on the Black Sea, for Russian fertilisers, and none says which port serves which buyer. The ports of the "
+                  "Black Sea and of the Sea of Azov ship about 3.4 Mt a year, 8.5% of the exports (Expert, 24 April 2025), and the bulk terminal of Tuapse alone moved 1.67 Mt from January to October "
+                  "2024 (Fertilizer Daily, 18 November 2024). For a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Tuapse, on the same sea; the two other ports are options",
+        "src": "atlas", "url": "https://www.fertilizerdaily.ru/20241118-gruzooborot-tbt-za-10-mesyaczev-vyros-na-122/",
     },
     {
         "id": "rus-black-sea-sulphur", "kind": "basin", "country": "RUS", "role": "load", "groups": {"sulphur"},
         "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM", "RUULU"]}, "zones": {},
-        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman, on the Black Sea, for Russian sulphur, and none gives the split: as for the fertilisers, the voyage drawn for a buyer "
-                  "on the Black Sea, and for Turkey, starts at Taman, and Ust-Luga is the option",
+        "reason": "The pages read name Ust-Luga, on the Baltic, and Taman, on the Black Sea, for Russian sulphur, and none gives the split: for a buyer on the Black Sea, and for Turkey, the "
+                  "voyage drawn starts at Taman, on the same sea, and Ust-Luga is the option",
         "src": "atlas", "url": None,
     },
-    # Ammonia keeps Ust-Luga for every buyer: the page read calls its terminal, opened in December 2024, the first of the country. The nitrogen solutions (uan) have no page: their
-    # port is not known, and for a buyer on the Black Sea the point that stands for it is on that sea.
+    # Ammonia keeps Ust-Luga for every buyer. Its terminal, the first of the country, has loaded since 30 April 2024, before its opening in December (Delovoy Peterburg, 23 May 2025), Turkish
+    # buyers are among the regular outlets of Russian ammonia (Hellenic Shipping News, 24 December 2024), and the terminal of Taman was still to open in 2026 (Interfax, 27 April 2026).
+    # The nitrogen solutions (uan) load on the two seas too: the pages name a port on each for cargoes to the United States.
     {
         "id": "rus-black-sea-uan", "kind": "basin", "country": "RUS", "role": "load", "groups": {"uan"},
-        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUTAM"]}, "zones": {},
-        "reason": "No page read names the port of Russia's nitrogen solutions: it is published as not known, and for a buyer on the Black Sea, and for Turkey, the voyage is drawn from that sea",
+        "basins": {"black-sea": {"ROU", "BGR", "UKR", "GEO", "MDA", "TUR"}}, "ports": {"black-sea": ["RUNVS", "RULED"]}, "zones": {},
+        "reason": "The pages read name Saint Petersburg, on the Baltic, and Novorossiysk, on the Black Sea, for Russia's nitrogen solutions, each for cargoes to the United States, and none gives the "
+                  "split: for a buyer on the Black Sea, and for Turkey, the voyage drawn starts at Novorossiysk, on the same sea, and Saint Petersburg is the option",
         "src": "atlas", "url": None,
     },
 ]
@@ -1721,7 +1726,8 @@ G = {
          "Bloomberg Linea, 15 April 2024: 'Los cargamentos de crudo Zapoteco se exportan actualmente desde la terminal marítima de Salina Cruz'; for the west coast of the United States, "
          "MarineLink (Reuters), 19 May 2014: '150,000 barrels to Shell Trading at Anacortes, Washington, in May from the Salina Cruz terminal' (it names no port of loading for the cargoes of the "
          "same months to California), and FreightWaves (American Shipper), 10 January 2008, on the end of the shipments 'to the U.S. West Coast': 'a shortage of storage facilities at its Salina "
-         "Cruz refinery/terminal on the Pacific Coast as a major reason for the shift'", READ),
+         "Cruz refinery/terminal on the Pacific Coast as a major reason for the shift'. For California, Argus Media, 15 November 2016, on a cargo unloaded at Martinez: 'The Panamax left from "
+         "Salina Cruz, Mexico, on 27 October'", READ),
         ("MXLZC", "mexico-pacific", ("coke",), "discharge", "public-agencies",
          "https://www.gob.mx/cms/uploads/attachment/file/903625/PAMILA00-1.pdf",
          "Secretaria de Marina, Anuario Estadistico de los Puertos de Mexico 2022, 2022: 'COQUES Y SEMICOQUES 639,857 FERTILIZANTES 438,077 AZUFRE 314,028 PRODUCTOS PRINCIPALES POR ENTIDAD DE DESTINO (TONELADAS) IMPORTACION LAZARO CARDENAS, MICH'", READ),
@@ -2114,9 +2120,21 @@ G = {
         ("RUKOZ", "russia-far-east", ("crude-oil",), "both", "eia-cab",
          "https://www.eia.gov/international/analysis/country/RUS",
          "U.S. Energy Information Administration, 2025: 'The Skovorodino-Mohe branch of the ESPO pipeline connects to Chinese-owned pipelines (Russia-China 1 and 2) in China’s northernmost county, and the main branch continues to Kozmino' (the page names the cargo at this port and gives no direction)", READ),
+        ("RUTUA", "black-sea", ("fert",), "load", "trade-press",
+         "https://www.fertilizerdaily.ru/20250408-tbt-podvel-itogi-pervogo-kvartala/",
+         "Fertilizer Daily, 8 April 2025, on the bulk terminal of Tuapse: 'через ТБТ переваливаются минеральные удобрения ведущих российских производителей, включая «Уралхим», «ФосАгро», "
+         "«Акрон» и другие'", READ),
+        ("RULED", "baltic", ("uan",), "load", "trade-press",
+         "https://www.thepoultrysite.com/news/2022/07/fertiliser-cargo-from-russia-headed-to-us",
+         "The Poultry Site (Reuters), 22 July 2022, on a tanker for New Orleans 'carrying about 39,000 tonnes of urea ammonium nitrate solution': 'The vessel loaded last month at St. Petersburg'", READ),
+        ("RUNVS", "black-sea", ("uan",), "load", "trade-press",
+         "https://eadaily.com/ru/news/2023/12/12/chto-vezut-tankery-iz-rossii-v-ssha",
+         "EADaily, 12 December 2023: 'в американский Норфолк [...] пришел танкер Avenca из Новороссийска' with '30 тыс. тонн карбамидо-аммиачной смеси (КАС)'; of a second cargo, 11,000 t for "
+         "New Orleans: 'Груз привезли из Санкт-Петербурга'", READ),
         ("RUTUA", "black-sea", ("refined-products",), "load", "wikipedia",
          "https://en.wikipedia.org/wiki/Tuapse_refinery",
          "Wikipedia, 2026: 'the attacks on April 16 had put the port out of operation, which in turn meant the refinery ceased to operate due to inability to ship its outputs'", READ),
+        # iron ore: Novorossiysk alone. The same page has the first ship of iron ore of Taman on 28 July 2025, and the trades drawn end in 2024 (as for the fertilisers: rus-black-sea-fert)
         ("RUNVS", "black-sea", ("iron-ore",), "load", "trade-press",
          "https://www.kommersant.ru/doc/7957654",
          "Kommersant, 2025: 'практически весь объем (3,57 млн тонн) пришелся на порт Новороссийск (НМТП). В первой половине года объемы перевалки ЖРС [...] рост интереса к поставкам руды на экспорт'", READ),
@@ -2141,9 +2159,6 @@ G = {
         ("RUVVO", "russia-far-east", ("coke",), "load", "wikipedia",
          "https://ru.wikipedia.org/wiki/Владивосток_(порт)",
          "Wikipedia, 2026: 'Основные грузы экспортного направления [...] слябы, заготовка, сталь в рулонах, чугун, а также металлолом, кокс, сера, зерно'", READ),
-        ("RUTAM", "black-sea", ("iron-ore",), "load", "trade-press",
-         "https://www.kommersant.ru/doc/7957654",
-         "Kommersant, 2025: '28 июля ушло первое судно класса Panamax [...] включая уголь, кокс, серу, железорудные окатыши, железорудный концентрат и минеральные удобрения'", READ),
     ],
     "SAU": [
         ("SAJED", "red-sea", ("refined-products",), "discharge", "trade-press",

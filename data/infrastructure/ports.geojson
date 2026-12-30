@@ -7552,7 +7552,8 @@
     "name": "Tuapse",
     "type": "port",
     "k": [
-     "refined-products"
+     "refined-products",
+     "npk"
     ],
     "c": "RUS",
     "locode": "RUTUA",

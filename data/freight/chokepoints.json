@@ -10825,6 +10825,28 @@
 }
 },
 {
+"k": "urea",
+"p": "uan",
+"f": {
+"v": 0.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.031 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.031,
+1.431
+],
+"hi": {
+"v": 32.4,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 1.43 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 1.4 Mt)"
+}
+},
+{
 "k": "thermal-coal",
 "p": "coal",
 "f": {
@@ -11048,21 +11070,6 @@
 "s": "eia-chokepoints",
 "estimates": [
 {
-"k": "urea",
-"p": "uan",
-"f": {
-"v": 35.0,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 1.55 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-1.547,
-1.547
-]
-},
-{
 "k": "zinc",
 "p": "zinc-ore",
 "f": {
@@ -11269,6 +11276,28 @@
 0.635,
 0.635
 ]
+},
+{
+"k": "urea",
+"p": "uan",
+"f": {
+"v": 4.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.181 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.181,
+1.581
+],
+"hi": {
+"v": 35.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 1.58 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 1.4 Mt)"
+}
 },
 {
 "k": "refined-products",
@@ -12815,8 +12844,15 @@
 },
 "mt": [
 0.201,
-0.201
-]
+1.601
+],
+"hi": {
+"v": 36.3,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 1.6 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 1.4 Mt)"
+}
 },
 {
 "k": "ferro-alloys",
@@ -13165,21 +13201,6 @@
 ]
 },
 {
-"k": "urea",
-"p": "uan",
-"f": {
-"v": 18.0,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.794 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.794,
-0.794
-]
-},
-{
 "k": "met-coal",
 "p": "coke",
 "f": {
@@ -13327,6 +13348,28 @@
 0.0206,
 0.0206
 ]
+},
+{
+"k": "urea",
+"p": "uan",
+"f": {
+"v": 11.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.491 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.491,
+0.915
+],
+"hi": {
+"v": 20.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.915 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.423 Mt)"
+}
 },
 {
 "k": "zinc",

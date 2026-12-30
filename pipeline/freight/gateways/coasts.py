@@ -288,8 +288,9 @@ G = {
     "RUS": [
         ("RUVYP", "russia-far-east", ("coal",), "load", "wikipedia", W + "Vostochny_Port",
          "Vostochny Port: the largest stevedoring firm 'specializes in coal handling with conveyor equipment'"),
-        # fert: the same page names fertilisers (and ammonia) among the terminals; a third Russian fertiliser option (L1, M-026)
-        ("RUTAM", "black-sea", ("coal", "fert"), "load", "wikipedia", W + "Port_of_Taman",
+        # No "fert" here, although the page names fertilisers among the terminals: the port has loaded them only since the summer of 2025, and the trades drawn end in 2024 (the rule
+        # rus-black-sea-fert of port_pages.py)
+        ("RUTAM", "black-sea", ("coal",), "load", "wikipedia", W + "Port_of_Taman",
          "Port of Taman: terminals for oil products, LPG, ammonia, grain, coal, fertilisers, iron ore and containers"),
         ("RUULU", "baltic", ("coal",), "load", "wikipedia", W + "Ust-Luga",
          "Ust-Luga: 'the site of an important coal and fertiliser terminal'"),

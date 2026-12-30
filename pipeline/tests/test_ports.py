@@ -623,18 +623,24 @@ class TwoCoasts(unittest.TestCase):
         self.assertNotIn("panama", _via("GTSTC", "PACTB"))
 
     def test_russian_fertilisers_and_sulphur_for_the_black_sea(self):
-        """Ust-Luga, on the Baltic, was drawn for Romania and Turkey, four passages away, although Taman is on the same sea as the buyer."""
+        """Ust-Luga, on the Baltic, was drawn for Romania and Turkey, four passages away, although Russia has ports for these cargoes on the same sea as the buyer."""
         for d in ("ROU", "BGR", "GEO", "TUR"):
             for g in self.FERTILISERS:
-                self.assertEqual(self.ends("RUS", d, g, "load"), ["RUTAM", "RUNVS", "RUULU"], (d, g))
+                self.assertEqual(self.ends("RUS", d, g, "load"), ["RUTUA", "RUNVS", "RUULU"], (d, g))
             self.assertEqual(self.ends("RUS", d, "sulphur", "load"), ["RUTAM", "RUULU"], d)
+            self.assertEqual(self.ends("RUS", d, "uan", "load"), ["RUNVS", "RULED"], d)
             self.assertEqual(ports.assign("RUS", d, "ammonia").main.load, "RUULU", d)  # the ammonia terminal of Taman is not open
         for d in ("EST", "BRA", "IND", "MAR"):
             for g in self.FERTILISERS + ("sulphur",):
                 self.assertEqual(ports.assign("RUS", d, g).main.load, "RUULU", (d, g))
-        # a port that no page names for the cargo stays "not known", whatever the sea that the voyage is drawn from
-        uan = ports.assign("RUS", "TUR", "uan").main.load
-        self.assertEqual((uan, ports.public_code(uan, ports.basis_of("RUS", "uan", "load", uan))), ("RUTAM", ports.UNKNOWN_MARK + "RUTAM"))
+            self.assertEqual(self.ends("RUS", d, "uan", "load"), ["RULED", "RUNVS"], d)
+
+    def test_taman_is_no_port_of_the_cargoes_that_it_loads_since_2025(self):
+        """Its bulk terminal shipped its first iron ore in July 2025 and waited for its first fertiliser in August of that year; the trades drawn end in 2024."""
+        for g in self.FERTILISERS + ("iron-ore",):
+            self.assertNotIn("RUTAM", [c for c, _, _ in ports.candidates("RUS", g, "load")], g)
+        for g in ("sulphur", "coal"):
+            self.assertIn("RUTAM", [c for c, _, _ in ports.candidates("RUS", g, "load")], g)
 
     def test_a_page_names_each_of_these_ports_for_the_cargo(self):
         named = [("GTM", g, "discharge", c) for g in ("corn", "rice", "refined-products", "coal") + self.FERTILISERS for c in ("GTPRQ", "GTSTC")]
@@ -642,7 +648,8 @@ class TwoCoasts(unittest.TestCase):
         named += [("GTM", "sugar", "load", c) for c in ("GTPRQ", "GTSTC", "GTPBR")] + [("GTM", g, "load", "GTSTC") for g in ("nickel-ore", "palm-oil", "crude-oil")]
         named += [("GTM", "steel", "load", "GTPRQ"), ("COL", "sugar", "load", "COBUN"), ("COL", "coffee", "load", "COBUN"), ("COL", "coffee", "load", "COCTG")]
         named += [("COL", g, "discharge", "COBUN") for g in ("corn", "soybeans", "soymeal")] + [("MEX", "crude-oil", "load", "MXSCX")]
-        named += [("ARE", g, "load", "AERUW") for g in ("urea", "ammonia")] + [("RUS", g, "load", "RUTAM") for g in self.FERTILISERS + ("sulphur",)]
+        named += [("ARE", g, "load", "AERUW") for g in ("urea", "ammonia")] + [("RUS", g, "load", "RUTUA") for g in self.FERTILISERS]
+        named += [("RUS", "sulphur", "load", "RUTAM"), ("RUS", "uan", "load", "RULED"), ("RUS", "uan", "load", "RUNVS")]
         for iso3, g, role, code in named:
             with self.subTest(iso3=iso3, g=g, code=code):
                 self.assertEqual(ports.basis_of(iso3, g, role, code), ports.BASIS_PAGE)

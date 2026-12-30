@@ -44,8 +44,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
   the slower Ultramax speeds are not stored.
 - BRS Group: the city of its head office. BRS, Gibson, MB Shipbrokers and Affinity: that they are private companies.
 - Lavera (France): whether refined products load or land there.
-- Ports: US rice for Saudi Arabia (Freeport or Houston), Russian ammonia for Turkey (Taman), US corn for Colombia (Buenaventura),
-  Mexican crude for California (Salina Cruz).
+- Ports: US rice for Saudi Arabia (Freeport or Houston), US corn for Colombia (Buenaventura).
 - Routes C10_14 and C14: the end of the old Capesize average on 24 December 2027 rests on one publisher's page, not on the Baltic Exchange's circular.
 
 **Left to do:**

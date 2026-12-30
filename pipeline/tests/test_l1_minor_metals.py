@@ -96,7 +96,7 @@ class Gateways(unittest.TestCase):
 
     def test_russian_fertiliser_options_include_the_black_sea(self):
         codes = [c for c, _, _ in P.candidates("RUS", "urea", "load")]
-        self.assertEqual(codes[:3], ["RUULU", "RUNVS", "RUTAM"])
+        self.assertEqual(codes[:3], ["RUULU", "RUNVS", "RUTUA"])
         a = P.assign("RUS", "BRA", "urea")
         self.assertEqual(a.basis, "open")
         self.assertIn("RUNVS", {o.load for o in a.options})

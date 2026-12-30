@@ -3697,13 +3697,13 @@
 "chokepoint": "bosphorus",
 "type": "tanker",
 "value": 104.6,
-"high": 196.6,
+"high": 198.0,
 "reference": 173.5,
 "best": 184.2,
 "bestYear": 2019,
 "ratio": 0.57,
 "level": "qa",
-"text": "Turkish Straits (Bosphorus and Dardanelles), tanker: at least 105 Mt and up to 197 Mt of the atlas's seaborne groups in 2024, against 173 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 184 Mt in 2019)"
+"text": "Turkish Straits (Bosphorus and Dardanelles), tanker: at least 105 Mt and up to 198 Mt of the atlas's seaborne groups in 2024, against 173 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 184 Mt in 2019)"
 },
 {
 "check": "K9",
@@ -3808,14 +3808,14 @@
 "year": 2024,
 "chokepoint": "danish-straits",
 "type": "tanker",
-"value": 94.7,
-"high": 186.7,
+"value": 93.4,
+"high": 186.8,
 "reference": 9.0,
 "best": 12.1,
 "bestYear": 2025,
-"ratio": 7.81,
+"ratio": 7.7,
 "level": "qa",
-"text": "Danish Straits, tanker: at least 94.7 Mt and up to 187 Mt of the atlas's seaborne groups in 2024, against 9.0 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 12.1 Mt in 2025); the PortWatch counter is the Oresund (PortWatch); Great Belt not covered: no comparison is valid"
+"text": "Danish Straits, tanker: at least 93.4 Mt and up to 187 Mt of the atlas's seaborne groups in 2024, against 9.0 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 12.1 Mt in 2025); the PortWatch counter is the Oresund (PortWatch); Great Belt not covered: no comparison is valid"
 },
 {
 "check": "K9",
@@ -3872,14 +3872,14 @@
 "year": 2024,
 "chokepoint": "dover",
 "type": "tanker",
-"value": 297.8,
-"high": 440.7,
+"value": 297.5,
+"high": 440.8,
 "reference": 562.8,
 "best": 576.7,
 "bestYear": 2023,
 "ratio": 0.52,
 "level": "qa",
-"text": "Dover Strait, tanker: at least 298 Mt and up to 441 Mt of the atlas's seaborne groups in 2024, against 563 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 577 Mt in 2023)"
+"text": "Dover Strait, tanker: at least 297 Mt and up to 441 Mt of the atlas's seaborne groups in 2024, against 563 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 577 Mt in 2023)"
 },
 {
 "check": "K9",
@@ -3921,13 +3921,13 @@
 "chokepoint": "gibraltar",
 "type": "tanker",
 "value": 317.9,
-"high": 532.7,
+"high": 534.1,
 "reference": 503.8,
 "best": 571.0,
 "bestYear": 2023,
 "ratio": 0.56,
 "level": "qa",
-"text": "Strait of Gibraltar, tanker: at least 318 Mt and up to 533 Mt of the atlas's seaborne groups in 2024, against 504 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 571 Mt in 2023)"
+"text": "Strait of Gibraltar, tanker: at least 318 Mt and up to 534 Mt of the atlas's seaborne groups in 2024, against 504 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 571 Mt in 2023)"
 },
 {
 "check": "K9",

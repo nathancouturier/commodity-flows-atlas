@@ -1112,7 +1112,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   keeps the one it had; the end is published as "Port not known", under a code that starts with a question mark, with no
   source and no freight zone. The lane page, the Route finder and the route page say once that no page read names the
   port, the country page puts all such ends of a cargo in one row, and the validator refuses a port that has a name and
-  no source. 420 of the 3,701 main lanes (3,653 seaborne, 48 mixed) have such an end.
+  no source. 417 of the 3,701 main lanes (3,653 seaborne, 48 mixed) have such an end.
 
   Share of 2024 pair-end tonnage as published in the pairs files (each seaborne pair counted at its
   two ends, 16,544 Mt; a port keeps the weakest basis of its uses in the file, for each role, and a
@@ -1216,12 +1216,16 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   - *Colombia*. Its sugar loads at Buenaventura, on the Pacific, for every buyer: the statistics of the port companies name it among the main cargoes of that port alone, and a press page gives it 93% of the
     country's sugar from January to November 2025. Its coffee loads there too (72% by the same page), with Cartagena, on the Caribbean, as the option. Of the corn, the soybeans and the soybean meal
     that it buys, about 30% land at Buenaventura, by the president of the poultry growers' association, who does not say from whom: an option of the sellers on the Atlantic side, which are drawn to the Caribbean.
-  - *Mexican crude oil* loads at Dos Bocas, on the Gulf, and at Salina Cruz, on the Pacific, for the west coast of the Americas: a press page of 2014 names it for a cargo to Washington, and one of 2008
-    ties the sales to the west coast of the United States to its tanks. No page that opens names the port of a cargo for California. For Asia the pages name both coasts: 68,700 barrels a day left Salina Cruz for the Far East in February 2024, a rate that would give about a quarter of what China, Japan, South Korea and Taiwan bought in the year. So these
+  - *Mexican crude oil* loads at Dos Bocas, on the Gulf, and at Salina Cruz, on the Pacific, for the west coast of the Americas: press pages name Salina Cruz for a cargo to Washington, in 2014, and
+    for one that left on 27 October 2016 and was unloaded at Martinez, in California (Argus Media, 15 November 2016). For Asia the pages name both coasts: 68,700 barrels a day left Salina Cruz for the Far East in February 2024, a rate that would give about a quarter of what China, Japan, South Korea and Taiwan bought in the year. So these
     four trades keep the port of the Gulf first, and Salina Cruz is the option.
-  - *Russian fertilisers and sulphur* load at Ust-Luga, on the Baltic, and at Taman, on the Black Sea; a page names Novorossiysk, on that sea too, for the fertilisers. No page gives the split. For the buyers on the
-    Black Sea, and for Turkey, the voyage is drawn from Taman, on the same sea; the others keep Ust-Luga, the principal port, and every port stays an option. Ammonia keeps Ust-Luga for every buyer, because no page read says that the
-    ammonia terminal of Taman is open: for Turkey (0.1 Mt in 2024) it is to check.
+  - *Russian fertilisers* load at Ust-Luga, on the Baltic, and at Tuapse and Novorossiysk, on the Black Sea. The ports of the Black Sea and of the Sea of Azov ship about 3.4 Mt of them a year, 8.5% of the exports
+    (Expert, 24 April 2025), and the bulk terminal of Tuapse alone moved 1.67 Mt of cargo from January to October 2024 (Fertilizer Daily, 18 November 2024); no page says which port serves which buyer. For the buyers on the
+    Black Sea, and for Turkey, the voyage is drawn from Tuapse, on the same sea; the others keep Ust-Luga, the principal port, and every port stays an option. Taman, on that sea too, is not one of them: its terminal
+    shipped its first iron ore in July 2025 and waited for its first fertiliser in August of that year (Kommersant, 12 August 2025), and the trades drawn end in 2024. *Sulphur* follows the same rule between Ust-Luga and
+    Taman, which loads it. The *nitrogen solutions* load at Saint Petersburg, the principal port, and at Novorossiysk, drawn for the buyers on the Black Sea and for Turkey: the pages name each for cargoes to the United
+    States, of 2022 and 2023. *Ammonia* keeps Ust-Luga for every buyer: the terminal there has loaded since 30 April 2024 (Delovoy Peterburg, 23 May 2025), Turkish buyers are among the regular outlets of
+    Russian ammonia (Hellenic Shipping News, 24 December 2024), and the terminal of Taman was still to open in 2026 (Interfax, 27 April 2026).
 
   A page names a port for a cargo and seldom for a partner, so in the twenty-third release the route of every pair of 0.4 Mt and more was compared with the
   shortest one between two known ports of the same two countries, and those at least 1.6 times as long were read one by one: a pair that a page's port would have
@@ -3220,7 +3224,7 @@ source; where the atlas converts a figure or estimates it, the figure says so.
   fertiliser berth is not an ammonia terminal (`OWN_FAMILY` in `ports.py`). Pages read in December 2026 name the ports of the largest of these
   trades: Point Lisas for the ammonia of Trinidad and Tobago; Jorf Lasfar for the ammonia that Morocco buys, Jorf Lasfar and Safi for its sulphur
   and its phosphoric acid; Jubail for the sulphur of Saudi Arabia and Ras Al-Khair for its ammonia; Ruwais for the sulphur, the ammonia and the urea of the United Arab Emirates; Ras Laffan and Mesaieed for the sulphur of Qatar; Ust-Luga and Taman for that of
-  Russia. Where no row names the group, ammonia, UAN, phosphoric acid and sulphur keep the point used before for the fertilisers of the same
+  Russia, and Saint Petersburg and Novorossiysk for its nitrogen solutions. Where no row names the group, ammonia, UAN, phosphoric acid and sulphur keep the point used before for the fertilisers of the same
   country ahead of its general port (`LEGACY_OWN_FAMILY`, for the loading end only), so that a Gulf cargo is not drawn from the Red Sea, and that end is published as
   "port not known"; the discharge port is the general port of the country (Mexican phosphoric acid for Canada lands at Montreal and not at Vancouver through Panama). For France, one page names ammonia
   (Montoir-de-Bretagne, "a berth reserved for liquid bulk lets acids, ammonia, molasses, diester and carbon dioxide transit"); no page read names UAN,
@@ -4151,9 +4155,9 @@ that follows `LANE_GROUPS` of the commodity pages. The note of a new port says w
 rewritten when its lanes change, and it leaves the atlas when no lane and no pair names it any more. The first run, on 9 December 2026, added 83 ports and 6 aliases. The run of 29 December 2026, after the
 ports of the lanes were read again on their own pages (section 3), added 23, all by the rule (21 by R1, 2 by R2), took out 5 (Helsinki, Pointe Noire, Samsun, Southampton and Thevenard) and gave 39 other commodities. The run of 30 December 2026, after the imports of the United States were given the ports of the customs record, added Marcus Hook (by R1) and gave Long Beach to the page of Los Angeles / Long Beach; when the Emirates' sulphur was given its own port the same day, it left the page of Jebel Ali for that of Ruwais, written by hand. A second run that day, after the smaller
 imports of the United States were given their ports too, added no port and two codes (the Louisiana Offshore Oil Port and Portland, in Oregon, which the atlas had pages for: a code of a page that exists holds at any
-tonnage, the threshold is for new pages), and gave other commodities to Marcus Hook, Tampa and Puerto Quetzal. 6 ports are held back,
+tonnage, the threshold is for new pages), and gave other commodities to Marcus Hook, Tampa, Puerto Quetzal and Tuapse. 6 ports are held back,
 and 19 are left undecided: 18 have no PortWatch row within 15 km that answers their code or their name (anchorages, offshore terminals, berths of one company), and the country of Gibraltar is not in `data/countries/index.json`.
-On the pairs files of 2024, the pair-end tonnage that has a page is 91.44% of 16,800,606 kt, against 70.09% without these ports, and 84 of the 146 countries that have a lane have a port asset, against 56. What a
+On the pairs files of 2024, the pair-end tonnage that has a page is 91.44% of 16,802,008 kt, against 70.09% without these ports, and 84 of the 146 countries that have a lane have a port asset, against 56. What a
 port added this way does not have, said once: no PortWatch id (the weekly job reads every port that has one, and these have none on purpose, so there is
 no series and no block "Weekly port traffic"), no limits, no output, no capacity and no status other than "not stated". 67 of the 102 have
 a World Port Index entry, and the 24 of December 2026 wait for the file, as said above.
