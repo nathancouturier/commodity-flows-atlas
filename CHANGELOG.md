@@ -87,7 +87,8 @@ releases: the About window's "What changed" lists them. What is open is in
 - Moa Nickel, in Cuba (since 30 December 2026): its page says that the mine and the plant have been stopped since the end of June 2026, and gives what they made in 2025. It lists 4,000 tonnes of cobalt
   a year, where it said 4.
 - Port pages of Los Angeles and Long Beach, New York and New Jersey, Hampton Roads and Rotterdam (since 30 December 2026): they list the largest lanes of all the ports of the place. The coal
-  of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta and Ras Lanuf, which listed no lane, now have theirs.
+  of the United States for India was missing at Hampton Roads. The pages of Lagos, Jakarta, Ras Lanuf, Roberts Bank and Maputo, which listed no lane, now have theirs.
+  A page that lists five lanes says that they are the five largest: the port can have many more.
 - Pages of commodities, lanes, passages, vessel classes, assets and events (since 30 December 2026): each opens at its top. When the page before it was of the same kind, it could open
   where the text of that page had been left, with its key figures out of sight.
 - Pages opened from the keyboard (since 30 December 2026): after Enter or Space on a row of a page, an export of a country or an exporter of a commodity for example, the focus goes to

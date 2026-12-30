@@ -52,6 +52,20 @@ test('of the data: the first lane of a page with several ports is the largest of
   for (const p of doc.ports.filter((x) => x.asset && x.lane)) assert.ok(portUses(doc, p.asset).lanes.length > 0, p.asset);
 });
 
+test('a page that lists as many lanes as the index keeps says that they are the largest, and one with fewer that they are all', () => {
+  const most = Number(/export const PORT_LANES = (\d+);/.exec(src)[1]);
+  const builder = fs.readFileSync(new URL('../../pipeline/freight/build_port_index.py', import.meta.url), 'utf8');
+  assert.equal(most, Number(/^LANES_PER_PORT = (\d+)/m.exec(builder)[1]));
+  const note = new Function('PORT_LANES', `return ${/export const portLanesNote = \(shown: number\) =>\n([\s\S]*?);\n/.exec(src)[1].replace(/^\s*/, '(shown) => ')}`)(most);
+  assert.equal(note(4), "The atlas's lanes that load or discharge here, largest first (Atlas estimate of the typical ports of each pair).");
+  assert.equal(note(5), "The five largest of the atlas's lanes that load or discharge here (Atlas estimate of the typical ports of each pair).");
+  // of the data: the lists are cut there and nowhere else, and the pages of Roberts Bank and of Maputo find the lanes of the code that the lanes give them
+  const doc = JSON.parse(fs.readFileSync(path.join(root, 'freight/ports.json'), 'utf8'));
+  assert.equal(Math.max(...doc.ports.map((p) => p.lanes?.length ?? 0)), most);
+  assert.ok(portUses(doc, 'port:roberts-bank').lanes.includes('coal:USA-JPN'));
+  assert.ok(portUses(doc, 'port:maputo', 'MZMAP').lanes.includes('alumina:AUS-MOZ'));
+});
+
 /** The errors of the check on the data with the index changed. */
 function errorsWith(mutate) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ports-'));

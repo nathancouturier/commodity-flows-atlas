@@ -1,5 +1,9 @@
 {
  "alias": {
+  "CAROB": {
+   "asset": "roberts-bank",
+   "why": "The asset is the coal terminal of Roberts Bank, Westshore Terminals, which is where the engine places the coal of the customs district of Seattle; it has no UN/LOCODE, so the engine's code is added to it."
+  },
   "IDTPP": {
    "asset": "jakarta",
    "why": "Tanjung Priok is the port of Jakarta: the asset is named Jakarta (Tanjung Priok) and holds the PortWatch row of that name, while the engine codes the two names apart."
@@ -7,6 +11,10 @@
   "LYRLA": {
    "asset": "ras-lanuf",
    "why": "The asset is the oil terminal of Ras Lanuf and has no UN/LOCODE, so the engine's code is added to it. Its own portwatchNote says that PortWatch and the World Port Index place it differently, and this entry does not settle that."
+  },
+  "MZMPM": {
+   "asset": "maputo",
+   "why": "The rows of the ports that a page names use the code that PortWatch gives Maputo; the asset of that name holds the engine's older code."
   },
   "NGAPP": {
    "asset": "lagos",

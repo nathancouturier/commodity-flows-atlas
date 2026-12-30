@@ -25,6 +25,13 @@ export function portUses(file: PortIndexFile | null | undefined, key: string, lo
   return { lanes: row ? (row.lanes ?? (row.lane ? [row.lane] : [])) : [], groups: row?.g ?? [] };
 }
 
+/** The index keeps this many lanes of a port, the largest (LANES_PER_PORT of pipeline/freight/build_port_index.py). */
+export const PORT_LANES = 5;
+
+/** The sentence under the lanes of a port page: a list that is full says that it holds the largest, since the port can have many more. */
+export const portLanesNote = (shown: number) =>
+  `${shown < PORT_LANES ? "The atlas's lanes that load or discharge here, largest first" : "The five largest of the atlas's lanes that load or discharge here"} (Atlas estimate of the typical ports of each pair).`;
+
 /** The split of the United States' exports between customs districts and terminals (data/freight/port-split/usa-load.json): asked for by the lane pages of the United States and by its country page only; null when the file is not there. */
 let portSplit: Promise<PortSplitFile | null> | null = null;
 export const loadPortSplit = () => (portSplit ??= loadOptional<PortSplitFile>('freight/port-split/usa-load.json'));

@@ -4611,6 +4611,9 @@
     ],
     "c": "MOZ",
     "locode": "MZMAP",
+    "engine": [
+     "MZMPM"
+    ],
     "portwatch": "port702",
     "status": "not-stated",
     "note": "Position from the IMF PortWatch ports database, which codes the port MZMPM; the code here is the trade engine's (MZMAP).",
@@ -5858,6 +5861,9 @@
      "met-coal"
     ],
     "c": "CAN",
+    "engine": [
+     "CAROB"
+    ],
     "status": "not-stated",
     "note": "Position from OpenStreetMap. Commodity: Wikipedia, Roberts Bank Superport (Westshore, the busiest coal export terminal of North America; some of this coal is metallurgical).",
     "coord": "site",

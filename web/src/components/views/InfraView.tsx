@@ -7,7 +7,7 @@ import { INK } from '../../lib/palette';
 import { GROUP_LABEL, loadRoutes } from '../../lib/freight';
 import { loadPriceIndex, openPrices, type PriceMeta } from '../../lib/prices';
 import { figuresOf } from '../../lib/capacity';
-import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortFile, monthYear, ownerYear, portUses, sourceText, stateAt, yearSource, yearText, type Figure } from '../../lib/infra';
+import { OUTPUT_LABEL, STATUS_LABEL, figureText, loadPortFile, monthYear, ownerYear, portLanesNote, portUses, sourceText, stateAt, yearSource, yearText, type Figure } from '../../lib/infra';
 import { flyToBounds, flyToLine } from '../../map/controller';
 import { infraColor, infraFamily, loadInfra, type InfraFeature } from '../../map/modules/infrastructure';
 import { select, year } from '../../lib/store';
@@ -155,7 +155,7 @@ function UsesSections({ uses }: { uses: Uses }) {
               <span class="grow">{laneName(id)}</span>
             </button>
           ))}
-          <p class="infra-limits-note">The atlas's lanes that load or discharge here, largest first (Atlas estimate of the typical ports of each pair).</p>
+          <p class="infra-limits-note">{portLanesNote(uses.lanes.length)}</p>
         </Section>
       )}
       {uses.prices.length > 0 && (
