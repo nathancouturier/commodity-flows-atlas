@@ -13,7 +13,7 @@ import { landFlowBefore, raiseSeaLines } from './labelRules';
 import { FlowOverlay, type FlowPath } from './flowOverlay';
 import { growLines } from './laneDrawing';
 import { load, countryName, countries } from '../lib/data';
-import { hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
+import { clickEmptySea, hovered, lineCounts, lineStamp, linkApplied, mapFailed, panelCollapsed, select, selection } from '../lib/store';
 import { distinctLines } from '../lib/announce';
 import { escapeHtml } from '../lib/format';
 import { isSheetLayout, isTabletLayout } from '../lib/layoutQueries';
@@ -209,8 +209,9 @@ function wireCountryInteraction(m: MLMap) {
     const land = m.queryRenderedFeatures(e.point, { layers: ['land'] })[0];
     const id = land?.properties?.c as string | undefined;
     if (id && id !== '-99') select({ kind: 'country', id });
-    // a click on empty sea closes the open selection (and the map zooms back out)
-    else if (selection.peek()) select(null);
+    // a click on empty sea closes the open page (and the map zooms back out), or clears the commodity; the second click of a double-click,
+    // which zooms the map, takes nothing more away
+    else if (e.originalEvent.detail < 2) clickEmptySea();
   });
 
   // reflect selected country on the map

@@ -148,6 +148,25 @@ export function select(s: Selection | null) {
   companyFilter.value = null;
 }
 
+/** A whole family (Freight, Energy, Metals, Softs or all): no commodity, no vessel-class filter, no page open. */
+export function pickFamily(f: FamilyFilter) {
+  setFamily(f);
+  commodity.value = null;
+  vesselClasses.value = new Set();
+  select(null);
+}
+
+/**
+ * A click on empty sea closes the page open. The commodity chosen goes with its own page, or by itself when no page is open, and the atlas is
+ * whole again, as with the × of the Controls. A page opened over the map of the commodity (a country, a lane, a port) goes first and alone: the
+ * visitor is back on that map, and the next click clears the commodity.
+ */
+export function clickEmptySea() {
+  const page = selection.peek()?.kind;
+  if (commodity.peek() && (!page || page === 'commodity')) pickFamily('all');
+  else if (page) select(null);
+}
+
 // ---------------------------------------------------------------- URL hash sync
 // The hash keeps the view shareable: #c=crude-oil&sel=country:SAU&m=production
 

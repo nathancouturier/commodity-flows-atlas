@@ -870,6 +870,23 @@ GROUPS.push([
       await p.waitForTimeout(2500);
       seaResult = (await state()).pages === 0 ? 'the page closed' : 'the page stayed open';
     }
+    // the commodity goes with its own page in one click on empty sea; over its map, the page of a country goes first and the next click clears it
+    const seaSteps = {};
+    const clickSea = async (step) => {
+      await settledInfo(p);
+      const at = await only('none');
+      if (at) await p.mouse.click(at.x, at.y);
+      await p.waitForTimeout(2500);
+      const st = await state();
+      seaSteps[step] = at ? { hash: st.hash, pagesOpen: st.pages } : 'no free sea point';
+    };
+    await go(s, '#f=energy&c=crude-oil&sel=commodity:crude-oil', 8000);
+    await clickSea('from the page of crude oil');
+    await go(s, '#f=energy&c=crude-oil&sel=country:SAU', 8000);
+    await clickSea('from Saudi Arabia, first click');
+    await clickSea('from Saudi Arabia, second click');
+    const [alone, over, last] = Object.values(seaSteps);
+    say('map:click', 'clicked empty sea with the page of crude oil open, then with that of Saudi Arabia over the map of crude oil, twice', seaSteps, alone.hash === '' && /c=crude-oil/.test(over.hash) && !/sel=/.test(over.hash) && last.hash === '');
     say('map:country', 'with crude oil chosen, clicked Saudi Arabia, pressed Close details, clicked it again and clicked empty sea', { lanesAndRoutesInView: { before, withTheCountry: during, afterClose: after }, hash: hCountry, clickOnEmptySea: seaResult }, /sel=country:/.test(hCountry) && during[0] < before[0] && during[1] < before[1] && JSON.stringify(after) === JSON.stringify(before) && seaResult === 'the page closed');
     await s.ctx.close();
   },

@@ -22,6 +22,7 @@ import {
   rfGroup,
   rfCommodity,
   routeFinderOpen,
+  pickFamily,
   setFamily,
   type FamilyFilter,
   type Metric,
@@ -54,14 +55,6 @@ function vesselSize(v: VesselClass): string {
   const u = v.size.u === 'cbm' ? 'm³' : v.size.u === 'teu' ? 'TEU' : 'dwt';
   const t = v.size.typical;
   return `${t >= 1000 ? `${Math.round(t / 1000)}k` : t} ${u}`;
-}
-
-/** A whole family (Freight, Energy, Metals, Softs or all): no commodity, no vessel-class filter. */
-function pickFamily(f: FamilyFilter) {
-  setFamily(f);
-  commodity.value = null;
-  vesselClasses.value = new Set();
-  select(null);
 }
 
 /** A click on the open route closes it; any other route opens. */

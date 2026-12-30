@@ -235,7 +235,7 @@ export const GUIDE: GuideSection[] = [
       {
         id: 'map:click',
         term: 'Clicking',
-        text: 'Clicking a lane, a route, an asset or a chokepoint opens its page, which replaces the page open before it.',
+        text: 'Clicking a lane, a route, an asset or a chokepoint opens its page, which replaces the page open before it. A click on empty sea closes the page open. When that page is the one of the commodity chosen, or when no page is open, the click also clears the commodity, and the map shows all of them again.',
         covers: 'map:click',
       },
       {
