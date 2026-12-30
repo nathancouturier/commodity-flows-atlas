@@ -4,7 +4,9 @@ source at fault and no other.
 The job runs in a small repository of its own: the program, the status module, the guard (web/scripts/guard-data.mjs), the finish action and
 its push script are the real files, run by the commands of the workflow; the sources, the builders and the validator are stand-ins of a few
 lines. A stand-in source copies the file its publisher serves (a list of lines "country,figure"); a stand-in builder writes the rows it
-reads. The refusal of the tests is the guard's own: a table that loses more than a tenth of its rows.
+reads. The refusal of the tests is the guard's own: a table that loses more than a tenth of its rows. The registry of the sources is typed, its
+citations follow the files that were read, and the program that writes the table of DATA_SOURCES.md from it is the real one: whatever a test
+does, the two files agree after each update step and after each finish action (Job.in_step).
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_update_one_source.py"
 """
@@ -30,6 +32,7 @@ for sub in ("", "common", "annual", "tests"):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import sources_table  # noqa: E402
 import status  # noqa: E402
 import update_annual as UA  # noqa: E402
 from test_update_jobs import ALERT_HARNESS, DISCARDED, run_block, workflow_steps  # noqa: E402
@@ -116,6 +119,16 @@ def write(path, doc):
         json.dump(doc, fh)
 
 
+def registry(**fields):
+    path = os.path.join(ROOT, "data/sources.json")
+    with open(path) as fh:
+        doc = json.load(fh)
+    for s in doc:
+        s.update({k: of[s["id"]] for k, of in fields.items() if s["id"] in of})
+    with open(path, "w") as fh:
+        json.dump(doc, fh, indent=1)
+
+
 def ran(name):
     with open(os.environ["RUN_LOG"], "a") as fh:
         fh.write(name + "\\n")
@@ -125,7 +138,8 @@ BUILDERS = {
     "commodities/build_commodities.py": """
 for page, path in (("wheat", USDA), ("copper", USGS), ("crude-oil", EIA), ("cocoa", FAO), ("uranium", WNA)):
     write(f"data/commodities/{page}.json", {"rows": rows(path)})
-write("data/sources.json", [{"id": "usda-psd", "rows": len(rows(USDA))}, {"id": "usgs-mcs", "rows": len(rows(USGS))}])
+registry(cite={sid: f"{len(rows(path))} countries, {sum(r['v'] or 0 for r in rows(path)):.0f} in all"
+               for sid, path in (("usda-psd", USDA), ("usgs-mcs", USGS), ("faostat", FAO), ("wna", WNA))})
 write("pipeline/commodities/QA.md", {"figures": sum(len(rows(p)) for p in (USDA, USGS, FAO))})
 """,
     "commodities/build_coverage.py": """
@@ -147,6 +161,7 @@ write("data/freight/lanes/iron-ore.json", {"lanes": rows(BACI)})
 """,
     "freight/build_freight.py": """
 write("data/freight/chokepoints.json", {"rows": rows(BACI)})
+registry(update={"baci": f"once a year ({len(rows(BACI))} lanes)"})
 write("pipeline/freight/QA_routes.md", {"lanes": len(rows(BACI))})
 """,
     "freight/build_alerts.py": """
@@ -169,6 +184,30 @@ for (const f of files) {
 }
 if (errors.length) { console.error(errors.join('\\n')); console.error(`\\n${errors.length} data error(s) in ${files.length} files`); process.exit(1); }
 console.log(`data OK: ${files.length} files`);
+"""
+
+# the registry as it is typed (the builders add the citations), and the document that holds the table generated from it between two texts
+# written by hand
+REGISTRY = [{"id": sid, "name": name, "publisher": publisher, "url": f"https://{sid}.example", "licence": "Free to use, with the name of the source",
+             "update": "once a year", "access": "One file", "use": use}
+            for sid, name, publisher, use in (("usda-psd", "Supply and distribution", "The department", "The pages of the grains"),
+                                              ("usgs-mcs", "Commodity summaries", "The survey", "The pages of the metals"),
+                                              ("baci", "Bilateral trade", "The centre", "The lanes"),
+                                              ("faostat", "Crops", "The organization", "The page of cocoa"),
+                                              ("wna", "Uranium production", "The association", "The page of uranium"))]
+DOCUMENT = f"# Data sources\n\nThe table is generated.\n\n{sources_table.START}\n{sources_table.END}\n\n## Sources not used\n\nNone.\n"
+
+# a digest of what changed, for the test whose newer commit holds the digest of another job: the name of the FAO's files on top of what it held
+DIGEST = """
+import json
+with open("data/sources.json") as fh:
+    name = next(s["name"] for s in json.load(fh) if s["id"] == "faostat")
+with open("data/_status/changes.json") as fh:
+    lines = [f"New: {name}", *json.load(fh)]
+with open("data/_status/changes.json", "w") as fh:
+    json.dump(lines, fh)
+with open("web/public/changes.atom", "w") as fh:
+    fh.write("\\n".join(lines))
 """
 
 # the builds that a changed source of the pages takes, then the judgement; the USGS file feeds the yearly prices too
@@ -221,6 +260,8 @@ def box():
     _write(os.path.join(repo, ".gitignore"), "raw/\n__pycache__/\n")
     _write(os.path.join(repo, "web", "public", "changes.atom"), "<feed/>\n")
     _write(os.path.join(repo, "data", "_status", "changes.json"), "{}\n")
+    _write(os.path.join(repo, "data", "sources.json"), json.dumps(REGISTRY, indent=1))
+    _write(os.path.join(repo, "DATA_SOURCES.md"), DOCUMENT)
     _write(os.path.join(repo, "pipeline", "cache", "baci_flows.csv"), served(20, 400))
     _write(os.path.join(repo, "raw", "eia", "INTL.txt"), served(20, 300))  # the last file read: nothing asks for it again
     _write(os.path.join(top, "stand-ins.py"), STAND_INS)
@@ -301,6 +342,16 @@ class Job(unittest.TestCase):
         while status._now() <= last:
             time.sleep(0.05)
         self.since = status._now()
+        self.checked_out()
+
+    def checked_out(self):
+        """The files of the last commit are dated a day back: on a runner the checkout is minutes older than the first file the job writes. git tells a
+        changed file by its size and its time. Here a run can begin in the second of the checkout, and a turn gives a file that it puts back its
+        former time: git could then miss a new text that is as long as the old one."""
+        then = time.time() - 86400
+        for path in subprocess.run(["git", "ls-files", "-z"], cwd=self.repo, capture_output=True, text=True, check=True).stdout.split("\0")[:-1]:
+            os.utime(os.path.join(self.repo, path), (then, then))
+        subprocess.run(["git", "update-index", "-q", "--refresh"], cwd=self.repo, check=True)
         self.start = self.tree()
 
     def commit(self, **files):
@@ -309,7 +360,7 @@ class Job(unittest.TestCase):
             _write(os.path.join(self.repo, path), text)
         for cmd in ("git add -A", "git commit -q -m edit", "git push -q origin HEAD:main"):
             subprocess.run(cmd.split(), cwd=self.repo, check=True, capture_output=True)
-        self.start = self.tree()
+        self.checked_out()
 
     def pend(self, name, **entry):
         """The committed status says that an earlier run left ``name`` to do."""
@@ -327,7 +378,23 @@ class Job(unittest.TestCase):
         r = subprocess.run(["bash", "-e", "-c", self.step(STEP)["run"]], cwd=self.repo, capture_output=True, text=True,
                            env=environment(self.box, PLAN=json.dumps(plan or {}), **env))
         self.assertEqual(r.returncode, exits, r.stdout + r.stderr)
+        self.in_step()
         return r.stdout + r.stderr
+
+    def in_step(self, published=False):
+        """The table of DATA_SOURCES.md is the one of data/sources.json, in the tree and, with ``published``, on the default branch of the
+        remote: the tests that a publication waits for compare the two files."""
+        places = {"in the tree": lambda path: _read(os.path.join(self.repo, path))}
+        if published:
+            places["on the default branch"] = self.on_main
+        for where, read in places.items():
+            doc = read("DATA_SOURCES.md")
+            table = doc[doc.index(sources_table.START): doc.index(sources_table.END) + len(sources_table.END)]
+            self.assertEqual(table, sources_table.render(json.loads(read("data/sources.json"))), where)
+
+    def on_main(self, path):
+        """A file of the default branch of the remote."""
+        return subprocess.run(["git", "show", f"main:{path}"], cwd=self.box["remote"], capture_output=True, text=True, check=True).stdout
 
     def started(self):
         """The update step, begun as a runner begins it (a shell on a file that holds the line of the workflow), once a builder is at work on a
@@ -402,6 +469,7 @@ class Job(unittest.TestCase):
                        GITHUB_ACTION_PATH=os.path.join(self.repo, ".github", "actions", "finish-data-update"))
         result = (re.findall(r"^result=(\w+)", _read(out), re.M) or [""])[-1] if os.path.exists(out) else ""
         self.put_back(result)
+        self.in_step(published=True)
         return result
 
     def put_back(self, result):
@@ -736,6 +804,128 @@ class BuildsLeftByAnEarlierRun(Job):
         self.assertIn(os.path.join("raw", "usda", "psd_alldata_csv.zip"), self.changed())
 
 
+class TableOfTheSources(Job):
+    """The table of DATA_SOURCES.md is generated from data/sources.json, and the tests that a publication waits for compare the two. On 30 December
+    2026 a run committed three new access dates in the registry alone, and no push to the default branch was published until the table followed."""
+
+    TABLE, TYPED = "DATA_SOURCES.md", "\n## Sources not used\n\nNone.\n"
+
+    def cite(self, sid, registry=None):
+        """The citation of a source in the registry of the tree, or in the text ``registry``."""
+        return self.entry(sid, registry)["cite"]
+
+    def entry(self, sid, registry=None):
+        return next(s for s in json.loads(registry or _read(os.path.join(self.repo, "data/sources.json"))) if s["id"] == sid)
+
+    def meanwhile(self, edit, document=lambda text: text, **files):
+        """Another commit reaches the default branch while the job is at work: ``edit`` changes the entries of the registry ({id: entry}), the
+        table is written again, as whoever edits the registry does, ``document`` changes the text of DATA_SOURCES.md after that, and ``files``
+        are written too (``path``: text). Returns what the commit holds of the registry and of DATA_SOURCES.md."""
+        other = os.path.join(self.box["top"], "other")
+        shutil.rmtree(other, ignore_errors=True)
+        subprocess.run(["git", "clone", "-q", self.box["remote"], other], check=True, capture_output=True)
+        registry, path = os.path.join(other, "data", "sources.json"), os.path.join(other, self.TABLE)
+        entries = json.loads(_read(registry))
+        edit({s["id"]: s for s in entries})
+        _write(registry, json.dumps(entries, indent=1))
+        subprocess.run([sys.executable, "pipeline/common/sources_table.py"], cwd=other, check=True, capture_output=True)
+        for rel, text in {self.TABLE: document(_read(path)), **files}.items():
+            _write(os.path.join(other, rel), text)
+        for cmd in (["add", "-A"], ["-c", "user.name=o", "-c", "user.email=o@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "by hand"],
+                    ["push", "-q", "origin", "HEAD:main"]):
+            subprocess.run(["git", *cmd], cwd=other, check=True, capture_output=True)
+        return {p: _read(os.path.join(other, p)) for p in ("data/sources.json", self.TABLE)}
+
+    def test_a_run_that_changes_a_citation_publishes_the_registry_and_its_table_together(self):
+        for sid in (FAO, WNA):
+            with self.subTest(source=sid):
+                self.month(back_to=self.box["base"])
+                before = self.cite(sid)
+                self.serve({sid: NEW[sid]})
+                self.update()
+                now, doc = self.cite(sid), _read(os.path.join(self.repo, self.TABLE))
+                self.assertNotEqual(now, before, "the citation follows the reading")
+                self.assertIn(f"Citation printed by the atlas: {now} |", doc)
+                self.assertNotIn(before, doc)
+                self.assertTrue(doc.startswith(DOCUMENT.split(sources_table.START)[0]) and doc.endswith(self.TYPED), "what is written by hand around it stays")
+                self.assertEqual(self.finish(), "pushed")
+                self.assertLessEqual({"data/sources.json", self.TABLE}, set(self.published()), "in the same commit")
+                self.assertEqual(self.cite(sid, self.on_main("data/sources.json")), now)
+                r = subprocess.run([sys.executable, "-I", "pipeline/common/sources_table.py", "--check"], cwd=self.repo, capture_output=True, text=True)
+                self.assertEqual((r.returncode, r.stdout.strip()), (0, "DATA_SOURCES.md is up to date"), "as the tests of the publication ask it")
+
+    def test_the_lanes_write_the_registry_too_and_its_table_follows(self):
+        self.commit(**{"pipeline/cache/baci_flows.csv": served(19, 400)})  # one lane fewer: the guard lets it pass
+        self.pend("build-freight")
+        self.update()
+        self.assertEqual(self.failures(), {})
+        self.assertIn("| once a year (19 lanes) |", _read(os.path.join(self.repo, self.TABLE)))
+
+    def test_a_table_left_behind_is_written_again_by_the_next_build_whatever_source_it_is_for(self):
+        doc = _read(os.path.join(self.repo, self.TABLE))
+        self.commit(**{self.TABLE: doc.replace(self.cite(FAO), "the reading before")})
+        self.serve({USDA: NEW[USDA]})
+        self.update()
+        self.assertEqual(self.finish(), "pushed")
+        self.assertIn(self.cite(FAO), self.on_main(self.TABLE))
+
+    def test_a_table_that_cannot_be_written_fails_the_step_that_wrote_the_registry_and_both_are_put_back(self):
+        # cut short by a full disk. The sources taken together have no turn: there the step puts its own files back
+        self.commit(**{"pipeline/common/sources_table.py": "open('DATA_SOURCES.md', 'w').close()\nraise OSError(28, 'No space left on device')\n"})
+        broken = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, check=True, capture_output=True, text=True).stdout.strip()
+        why = "exit 1: OSError: [Errno 28] No space left on device"
+        for together, failures in ((False, {USDA: f"build-commodities failed on the new files: {why}"}), (True, {"build-commodities": why, "build-profiles": why})):
+            with self.subTest(together=together):
+                self.month(back_to=broken)
+                self.serve({USDA: NEW[USDA]})
+                self.update({"together": together})
+                self.assertEqual(self.failures(), failures)
+                self.assertEqual([p for p in self.changed() if not p.startswith("raw")], [])
+
+    def test_a_newer_commit_that_changed_the_same_row_keeps_its_words_and_the_job_its_citation(self):
+        digest, feed = "data/_status/changes.json", "web/public/changes.atom"
+        self.commit(**{"pipeline/common/changes.py": DIGEST, digest: "[]", feed: ""})
+        self.serve({FAO: NEW[FAO]})
+        self.update()
+        now = self.cite(FAO)
+        subprocess.run([sys.executable, "pipeline/common/changes.py"], cwd=self.repo, check=True)
+        self.assertEqual(json.loads(_read(os.path.join(self.repo, digest))), ["New: Crops"])
+
+        def edit(entries):
+            entries[FAO]["name"] = "Crops and livestock"
+            entries["baci"]["use"] = "The lanes and the routes"
+        self.meanwhile(edit, lambda text: text.replace("None.", "One, since today."), **{digest: '["New: prices"]', feed: "New: prices"})
+        self.assertEqual(self.finish(), "pushed", "conflicts that the job can settle do not cost the update")
+        self.assertEqual(self.failures(), {})
+        registry, doc = self.on_main("data/sources.json"), self.on_main(self.TABLE)
+        self.assertEqual((self.entry(FAO, registry)["name"], self.cite(FAO, registry), self.entry("baci", registry)["use"]),
+                         ("Crops and livestock", now, "The lanes and the routes"))
+        row = next(ln for ln in doc.splitlines() if ln.startswith(f"| `{FAO}` |"))
+        self.assertTrue("[Crops and livestock]" in row and now in row, "a row that neither of the two commits held")
+        self.assertTrue(doc.endswith("One, since today.\n"), "the text written by hand is the newer commit's")
+        self.assertEqual((json.loads(self.on_main(digest)), self.on_main(feed)), (["New: Crops and livestock", "New: prices"], "New: Crops and livestock\nNew: prices"),
+                         "the digest, which conflicts in the same rebase, is built again on top of the newer one")
+        log = subprocess.run(["git", "log", "-2", "--format=%s", "main"], cwd=self.box["remote"], capture_output=True, text=True, check=True).stdout.splitlines()
+        self.assertEqual(log, ["data: monthly update of annual sources", "by hand"], "nothing was forced")
+
+    def test_a_conflict_in_the_registry_itself_still_drops_the_update_and_says_so(self):
+        self.serve({FAO: NEW[FAO]})
+        self.update()
+        theirs = self.meanwhile(lambda entries: entries[FAO].update(cite="Typed by hand"))
+        self.assertEqual(self.finish(), "recorded")
+        self.assertEqual(set(self.failures().values()), {"update not pushed: conflict with a newer commit in data/sources.json"})
+        self.assertEqual({p: self.on_main(p) for p in theirs}, theirs, "the newer commit stands as it is")
+
+    def test_a_table_that_cannot_be_rebuilt_on_the_newer_commit_drops_the_update(self):
+        self.serve({FAO: NEW[FAO]})
+        self.update()
+        self.in_step = lambda **_: None  # the newer commit has no place for a table
+        theirs = self.meanwhile(lambda entries: entries[FAO].update(name="Crops and livestock"), lambda text: text.replace(sources_table.END, ""))
+        self.assertEqual(self.finish(), "recorded")
+        self.assertEqual(set(self.failures().values()), {"update not pushed: conflict with a newer commit in DATA_SOURCES.md"})
+        self.assertEqual({p: self.on_main(p) for p in theirs}, theirs, "the newer commit stands as it is")
+
+
 class TimeOfARun(Job):
     def test_a_source_that_does_not_fit_in_what_is_left_keeps_its_previous_version_and_is_recorded(self):
         self.serve({USDA: NEW[USDA], USGS: NEW[USGS]})
@@ -812,6 +1002,25 @@ class TimeLimits(unittest.TestCase):
         self.assertEqual({c for cmds in UA.COMMANDS.values() for c in cmds} | {"extract", "rice-forms", "faostat", "wna"}, set(UA.STEP_MIN),
                          "each limit belongs to a build, or to the reading of a source")
         self.assertEqual(set(UA.COMMANDS), set(re.findall(r'chain\.append\(\("(build-[\w-]+)"', inspect.getsource(UA.process))))
+
+    def test_each_step_runs_the_commands_its_time_is_counted_for_and_one_that_holds_the_registry_ends_with_its_table(self):
+        ran = {}
+
+        def step(name, fn, paths):
+            ran[name] = commands, _ = [], [os.path.relpath(p, ROOT) for p in paths]
+            with mock.patch.object(UA, "run", side_effect=lambda cmd, timeout, **k: commands.append((os.path.relpath(cmd[1], ROOT), timeout))):
+                fn()
+            return True
+        with mock.patch.multiple(UA, step=step, pending=lambda name: name in UA.COMMANDS), mock.patch.object(UA.shutil, "which", return_value="node"):
+            UA.process({"baci", USGS})
+        self.assertEqual(set(ran), set(UA.COMMANDS), "the whole chain")
+        for name, (commands, paths) in ran.items():
+            with self.subTest(step=name):
+                self.assertEqual([limit for _, limit in commands], [UA.STEP_MIN[c] * 60 for c in UA.COMMANDS[name]])
+                holds = "data/sources.json" in paths
+                self.assertEqual(paths.count("DATA_SOURCES.md"), int(holds), "both are put back when the step fails, or neither is its own")
+                self.assertEqual([i for i, (c, _) in enumerate(commands, 1) if c == "pipeline/common/sources_table.py"], [len(commands)] if holds else [])
+        self.assertEqual({name for name, (_, paths) in ran.items() if "data/sources.json" in paths}, {"build-freight", "build-commodities", "build-profiles"})
 
 
 class PutBackDownloads(Job):
@@ -970,6 +1179,25 @@ class TheDocumentsSayWhatTheJobDoes(unittest.TestCase):
         for words in ("`build-coverage` and `build-monthly` apart", "failed on the new files", '"Data update failing: <source>" at once'):
             self.assertIn(words, broken)
         self.assertIn('f"{broken} failed on the new files: ', inspect.getsource(UA.take))
+
+    def test_the_guide_and_the_script_name_every_file_whose_conflict_the_push_settles(self):
+        push = _read(os.path.join(ROOT, ".github", "actions", "finish-data-update", "push.sh"))
+        rules = re.findall(r"^      ([\w./ |]+)\)$", push[push.index("settle() {"): push.index("rebase_on_tip() {")], re.M)
+        settled = [path for rule in rules for path in rule.split(" | ")]
+        self.assertEqual(settled, ["data/_status/updates.json", "data/_status/log.jsonl", "data/_status/changes.json", "web/public/changes.atom", "DATA_SOURCES.md"])
+        section = self.guide[self.guide.index("## One writer at a time"): self.guide.index("## When something fails")]
+        for path in settled:
+            self.assertIn(os.path.basename(path), section)
+            self.assertIn(os.path.basename(path), push[: push.index("set -u")])
+
+    def test_the_commands_of_a_refresh_by_hand_commit_every_path_that_its_run_writes(self):
+        added = re.search(r"^git add (.+)$", self.guide[self.guide.index("### CEPII BACI (once a year, usually January)"):], re.M).group(1).split()
+        self.assertEqual([p for p in UA.OWNED if not any(p == a or p.startswith(a + "/") for a in added)], [])
+
+    def test_the_readme_says_what_a_stale_table_costs(self):
+        readme = " ".join(_read(os.path.join(ROOT, "README.md")).split())
+        self.assertNotIn("a stale table never blocks a release", readme)
+        self.assertIn("The Python tests compare the two files, and every publication waits for them: a stale table keeps the site from being published", readme)
 
     def test_no_text_says_that_a_refusal_costs_the_whole_monthly_update(self):
         for name in ("docs/UPDATING.md", "README.md", "METHODOLOGY.md", "web/scripts/guard-data.mjs", "web/scripts/validate-coverage.mjs"):

@@ -1942,8 +1942,9 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         paths = re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1).split()
         for p in ("data/freight", "pipeline/cache", "data/sources.json", "data/_status"):
             self.assertIn(p, paths)
+        # DATA_SOURCES.md is not for this step: its table is written from data/sources.json by the builders of the job, and committed with it
         self.assertEqual(paths, ["data/commodities", "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json", "data/_status",
-                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom"])
+                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom", "DATA_SOURCES.md"])
 
     def test_the_schedule_is_the_one_it_was_and_no_workflow_and_no_input_was_added(self):
         self.assertIn('cron: "17 22 15 * *"', self.wf)

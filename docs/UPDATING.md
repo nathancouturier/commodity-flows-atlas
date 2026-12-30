@@ -43,6 +43,10 @@ rebases it on the new tip without taking either side blindly:
   attempt; every log line once, in time order. No status entry is lost;
 - the digest built from them (`data/_status/changes.json`, `web/public/changes.atom`) is taken from the new tip and
   rebuilt on top of it with `pipeline/common/changes.py`;
+- `DATA_SOURCES.md` is taken from the new tip, with the text written by hand around its table, and the table is rebuilt
+  from the merged `data/sources.json` with `pipeline/common/sources_table.py`: when the newer commit changed the words of
+  a source and the job its citation, both stay. A table that cannot be rebuilt (one of its two markers is gone) is a
+  conflict like any other;
 - any other conflict (for example the owner edited the same data file during a long run) stops the rebase: nothing is
   forced. The run's data is dropped and, on top of the newer commit, a failure "update not pushed: conflict with a
   newer commit in <file>" is recorded for each source of the job and pushed alone (the status files merge as above).
@@ -108,6 +112,10 @@ What follows from it:
   on the files already accepted, so that what they change is not laid to a source. A refusal there is recorded for those
   builds. It is the only turn of the scheduled job that rebuilds the lanes (about 16 minutes on GitHub's machine; the
   other builders take about 2 together).
+- **The table of `DATA_SOURCES.md`** is generated from `data/sources.json`, and the tests that a publication waits for
+  compare the two files. So each step that has the registry among its files (`build-freight` and `build-commodities`, whose
+  builders write it, and `build-profiles`) ends with `pipeline/common/sources_table.py`. A citation that changes, if only by
+  the day on which the FAO's files were read, reaches both files in the same commit, and both are put back together.
 - **What the checks cannot tell apart.** They compare the tree with the last commit. A loss that adds up over two sources
   is laid to the second one. A fault of the last commit, or of a change to a builder, is laid to each source that
   changed: when every source of a run is refused with the same finding, look there first.
@@ -313,14 +321,14 @@ and the Python environment of the repository (`.venv`, see below), from the repo
 .venv/bin/python pipeline/annual/update_annual.py --only baci
 node web/scripts/validate-data.mjs
 .venv/bin/python -m unittest discover -s pipeline/tests -p "test_*.py"
-git add pipeline/cache data
+git add pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md data DATA_SOURCES.md
 git commit -m "data: CEPII BACI <version>"
 git push
 ```
 
 The first command downloads the archive into `raw/baci/` (resumable), reduces it into `pipeline/cache/`, and rebuilds
-what depends on it (borders, lanes, routes and chokepoints, alert banners, commodity pages, country profiles); the
-version is recorded in `data/_status/updates.json` and the issue closes at the next monthly run. If CEPII refuses the
+what depends on it (borders, lanes, routes and chokepoints, alert banners, commodity pages, country profiles, the table
+of `DATA_SOURCES.md`); the version is recorded in `data/_status/updates.json` and the issue closes at the next monthly run. If CEPII refuses the
 download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
 a complete archive already on disk is not downloaded again.
@@ -361,7 +369,7 @@ passages cut the new tonnes by those shares.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
-when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
+when it fails; the `git add` above takes them. The `base` of the monthly files is the year of the lane files, which the new
 version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it: run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`
 by hand when the lane files changed by another route. A new year moves the band of the comparison with the
 yearly flows with it (it is derived again from the pairs of the new year); a group that then falls outside it carries the general statement in the
@@ -413,7 +421,8 @@ BACI" above), not an edit of the tables.
 ### Citations the FAO's and CEPII's terms ask for
 
 `pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`
-(field `cite`). The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
+(field `cite`), from which `pipeline/common/sources_table.py` writes `DATA_SOURCES.md`: the monthly job runs the two one after the other, and after a run of the
+builder by hand you run the second yourself. The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
 for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat` entry of `data/_status/updates.json`, replacing the earlier record
 (an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
@@ -2063,7 +2072,7 @@ job runs monthly). What that gives, step by step:
 The workflows cannot be run outside GitHub. Tested locally: the status module (failures recorded for a step that did
 not finish, the merge of two jobs' status files, the thresholds), `push.sh` in throwaway repositories (two jobs
 pushing at once, with and without the merge driver; a conflicting hand edit, whose failure record is then pushed; a
-push refused every time), the discard of the finish action (path by path, and nothing committed when the checks still
+newer commit that changed the row of `DATA_SOURCES.md` that the job changed; a push refused every time), the discard of the finish action (path by path, and nothing committed when the checks still
 fail), the issue scripts (data update alerts, "Site not republished", "Watcher failing") against a mock of the GitHub
 API, the verdict steps of `ci.yml` and `deploy.yml`, the restore of `raw-annual` with a mocked `gh`, the guard
 replayed over the published history, the validators, the staleness check and the watcher on saved pages, the turns of the

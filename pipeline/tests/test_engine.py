@@ -184,8 +184,9 @@ class AnnualJob(unittest.TestCase):
         cls.cmds = [c[0] for c in cmds]
 
     def test_borders_before_lanes_before_freight(self):
+        # and last the table of DATA_SOURCES.md, from the registry that build_freight.py has written
         self.assertEqual(self.cmds, ["pipeline/geo/adjacency.py", "pipeline/freight/build_lanes.py",
-                                     "pipeline/freight/build_freight.py"])
+                                     "pipeline/freight/build_freight.py", "pipeline/common/sources_table.py"])
 
     def test_snapshot_covers_every_output_of_the_freight_builders(self):
         snap = [os.path.relpath(p, ROOT) for p in self.chain["build-freight"]]

@@ -61,6 +61,10 @@ own try block with a backup of its outputs that is restored on failure:
   commodities/build_commodities.py (if present) ;
   commodities/build_coverage.py (after any step above ran, or when its last run failed) ;
   build_profiles.py (if present) ; prices/build_prices.py (after a new USGS edition: its annual prices)
+A step that has the registry, data/sources.json, among its files (those of build_freight.py and build_commodities.py, which write it, and of
+build_profiles.py) ends with common/sources_table.py, which writes the table of DATA_SOURCES.md from it. The tests that a publication waits for
+compare the two files, so a table left behind (a new access date in a citation is enough) would stop every publication: they change together,
+in the same commit, and when the step fails, at its table too, or its turn is not kept, both are put back.
 The coverage matrix (data/coverage.json) follows the pages and rests on two hand-typed tables: a typed reason never stops
 the update, and the floor can refuse one, through the guard. A typed reason that the data now contradict is a warning of
 the run (the data win), a failed step keeps the previous file, and the file is kept only when it has its shape
@@ -132,17 +136,17 @@ def install(src, dest):
     shutil.move(src, dest)
 
 
-# Time limit of each command, in minutes. Their sum (185) stays under the workflow step's 205 minutes, so that a command that
+# Time limit of each command, in minutes. Their sum (183) stays under the workflow step's 205 minutes, so that a command that
 # runs long is stopped here, its outputs restored by its Snapshot, before the workflow stops the whole step mid-write. A run that
 # takes one source at a time can run a builder more than once: there the time left is looked at before each turn (process).
 # Measured on the 2026 rebuild: build_lanes.py 943 s from cold caches, build_freight.py 18 s, build_commodities.py 7 s,
-# build_profiles.py 1 s.
-STEP_MIN = {"extract": 30, "rice-forms": 10, "faostat": 7, "wna": 3, "adjacency": 5, "lanes": 70, "freight": 20, "commodities": 15,
-            "profiles": 10, "alerts": 5, "prices": 5, "coverage": 2, "monthly-trade": 3}
+# build_profiles.py 1 s; sources_table.py, which follows each of the last three, takes less than a second.
+STEP_MIN = {"extract": 30, "rice-forms": 10, "faostat": 7, "wna": 3, "adjacency": 5, "lanes": 70, "freight": 19, "commodities": 14,
+            "profiles": 9, "sources-table": 1, "alerts": 5, "prices": 5, "coverage": 2, "monthly-trade": 3}
 # the commands of each build step: the sum of their limits is what the step may take
-COMMANDS = {"build-prices": ("prices",), "build-freight": ("adjacency", "lanes", "freight"), "build-alerts": ("alerts",),
-            "build-customs-monthly": ("monthly-trade",), "build-commodities": ("commodities",),
-            "build-coverage": ("coverage", "coverage"), "build-profiles": ("profiles",)}
+COMMANDS = {"build-prices": ("prices",), "build-freight": ("adjacency", "lanes", "freight", "sources-table"), "build-alerts": ("alerts",),
+            "build-customs-monthly": ("monthly-trade",), "build-commodities": ("commodities", "sources-table"),
+            "build-coverage": ("coverage", "coverage"), "build-profiles": ("profiles", "sources-table")}
 STEP_MINUTES = 205  # the limit of the workflow step that runs this program
 RESERVE_MIN = 10    # what no turn may count on: files put back, records
 
@@ -256,8 +260,8 @@ class Snapshot:
 # Every path that the builders of the job write: the `paths` of its finish action without the status folder and the feed, which other
 # steps write too. A turn that is not kept puts them all back, in this order: data/ comes last, so that a put-back that breaks off
 # half-way (a full disk) leaves data that the final check refuses.
-OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "data/commodities", "data/coverage.json",
-         "data/countries", "data/freight", "data/prices", "data/sources.json")
+OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "DATA_SOURCES.md", "data/commodities",
+         "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json")
 # The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat and wna write in
 # pipeline/cache. eia-intl is not here because nothing is downloaded for it (src_eia), and its last file could not be downloaded again:
 # no turn may touch it. The reader that follows adds its folder.
@@ -678,6 +682,16 @@ def build_commodities(script):
         status.record_success("build-monthly", note="rebuilt")
 
 
+def with_table(build):
+    """The builder ``build`` of a step that has data/sources.json among its files, followed by the program that writes the table of
+    DATA_SOURCES.md from it. A table that cannot be written fails the step like the builder itself, so that neither file is left ahead of the
+    other."""
+    def both():
+        build()
+        run([PY, os.path.join(ROOT, "pipeline", "common", "sources_table.py")], STEP_MIN["sources-table"] * 60)
+    return both
+
+
 def build_coverage(script):
     """Rebuild data/coverage.json. Its warnings (a typed reason on a block that is present, a page below its floor) are
     shown as warnings of the run and do not fail the step. A file that has not the shape the site reads fails it, so that
@@ -760,6 +774,9 @@ def process(changed, again=True, left=None):
     if profiles and (changed or again and pending("build-profiles")):
         chain.append(("build-profiles", lambda: run([PY, profiles], STEP_MIN["profiles"] * 60),
                       [os.path.join(data, "countries"), sources_json]))
+    # the registry and the table that is generated from it are written, and put back, by the same step
+    table = os.path.join(ROOT, "DATA_SOURCES.md")
+    chain = [(name, with_table(fn), [*paths, table]) if sources_json in paths else (name, fn, paths) for name, fn, paths in chain]
     need = sum(STEP_MIN[c] for name, _, _ in chain for c in COMMANDS[name]) + len(CHECKS) * CHECK_MIN
     if left is not None and chain and need > left:
         raise TimeShort(need, left)

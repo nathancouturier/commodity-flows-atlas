@@ -9,6 +9,8 @@
 #     (pipeline/common/status.py merge-driver, declared in .gitattributes), so no status entry is ever lost;
 #   - the digest built from them (data/_status/changes.json, web/public/changes.atom) is taken from the new tip and
 #     rebuilt on top of it with pipeline/common/changes.py;
+#   - DATA_SOURCES.md is taken from the new tip, with what was written in it by hand, and its table is rebuilt from the
+#     merged data/sources.json with pipeline/common/sources_table.py (a table that cannot be rebuilt is a conflict);
 #   - any other conflict stops: the rebase is aborted and nothing is forced. The run's data is then dropped, and on the
 #     newer tip a failure "update not pushed: ..." is recorded for each source of the job ($SOURCES, space-separated;
 #     status.py discard: counted apart from the source's own failures) and pushed alone (the status files merge entry
@@ -46,7 +48,7 @@ git commit -q -m "$msg"
 tmp=$(mktemp -d)
 # Settle the conflicts of a stopped rebase that this job can rebuild; return 1 on any other conflict.
 settle() {
-  local rerun=false f
+  local rerun=false table=false f
   for f in $(git diff --name-only --diff-filter=U); do
     case "$f" in
       data/_status/updates.json | data/_status/log.jsonl)
@@ -61,6 +63,11 @@ settle() {
         git checkout --ours -- "$f" || return 1
         rerun=true
         ;;
+      DATA_SOURCES.md)
+        # the tip's file here too, with what was written in it by hand; its table is written again below, from the merged registry
+        git checkout --ours -- "$f" || { conflict_file=$f; return 1; }
+        table=true
+        ;;
       *)
         echo "Conflict in $f with a newer commit: not settled automatically."
         conflict_file=$f
@@ -72,6 +79,15 @@ settle() {
   if [ "$rerun" = true ]; then
     "$py" pipeline/common/changes.py || true
     git add -A -- data/_status web/public/changes.atom
+  fi
+  if [ "$table" = true ]; then
+    # unlike the digest, a stale table is never pushed: the checks of a publication compare it with the registry
+    if ! "$py" pipeline/common/sources_table.py; then
+      echo "The table of DATA_SOURCES.md could not be rebuilt on the newer commit."
+      conflict_file=DATA_SOURCES.md
+      return 1
+    fi
+    git add -- DATA_SOURCES.md
   fi
   GIT_EDITOR=true git rebase --continue > /dev/null
 }

@@ -8,6 +8,10 @@ The table sits between the markers <!-- sources:start --> and <!-- sources:end -
 written by hand. Fields read from each registry entry: id, name, publisher, url, licence, update, access
 (how it is fetched), use (what it feeds), cite (the citation the publisher's terms ask for, built by the registry's writer from recorded facts: it ends the licence cell) and, when an account or key is needed, key. An entry whose use says "no value is stored or shown"
 is one the atlas only links to: the introduction names those entries and does not call their pages free to read.
+
+The tests that a publication waits for compare the two files. The monthly job runs this program after each builder that writes the registry
+(pipeline/annual/update_annual.py), and again when its commit meets a newer one that changed the same row or the one beside it
+(.github/actions/finish-data-update/push.sh); after a change by hand it is run by hand.
 """
 import json
 import os

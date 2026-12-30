@@ -160,8 +160,9 @@ Run a script locally from the repository root, for example `python pipeline/pric
 they keep the committed files and `eia-spot` is recorded as failed. See `DATA_SOURCES.md` for every source.
 
 After any change to `data/sources.json`, regenerate the table of `DATA_SOURCES.md` with
-`python pipeline/common/sources_table.py` (`--check` exits 1 when the file is out of date). The check is not part of
-the deploy, so a stale table never blocks a release.
+`python pipeline/common/sources_table.py` (`--check` exits 1 when the file is out of date). The Python tests compare the
+two files, and every publication waits for them: a stale table keeps the site from being published, whatever the push
+is about. The monthly job regenerates the table itself, after each builder that writes the registry.
 
 **Search engines.** The site is served under a project path (`/commodity-flows-atlas/`), where crawlers do not read a
 `robots.txt`, so none is published (everything may be indexed). The build writes one static page for each commodity,

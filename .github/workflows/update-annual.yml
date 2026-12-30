@@ -8,6 +8,8 @@
 # DATA_GUARD). When they refuse, that source alone goes back to its previous files, is recorded as refused, and is read again by the
 # next run; the others stay. The finish step runs the same checks once more on the whole and still discards the whole update when
 # they refuse. A run that finds no kept downloads takes the sources together: there the finish step alone judges.
+# A builder that writes data/sources.json is followed by pipeline/common/sources_table.py, which writes the table of DATA_SOURCES.md from
+# it: the two are kept, put back and committed together, because the checks of a publication compare them.
 # A step of its own, after the update, reads Eurostat's monthly customs statistics again and the US Census Bureau's monthly export files
 # (pipeline/trade/update_monthly_trade.py: a HEAD of each file of the window, at most four downloads) and rebuilds data/freight/lanes-monthly;
 # it exits 0 whatever happens, validates its own files, runs the before-and-after guard on them (with the same DATA_GUARD as the finish step, so
@@ -112,8 +114,9 @@ jobs:
           DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         with:
           sources: "usda-psd usgs-mcs eia-intl baci faostat wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
-          # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
-          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
+          # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit. DATA_SOURCES.md holds the table
+          # that is generated from data/sources.json: committed without it, a new citation would keep the site from being published
+          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom DATA_SOURCES.md"
           message: "data: monthly update of annual sources"
           steps: |
             ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat ?wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles
