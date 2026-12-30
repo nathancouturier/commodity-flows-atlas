@@ -908,8 +908,8 @@
     "lpg": 5074
    },
    "kept": 2203,
-   "last_modified": "Wed, 04 Nov 2026 13:32:11 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:49 GMT",
+   "read": "2026-12-30",
    "rows": 438091,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "volume": [
@@ -970,8 +970,8 @@
     "lpg": 6151
    },
    "kept": 3074,
-   "last_modified": "Wed, 04 Nov 2026 13:31:58 GMT",
-   "read": "2026-12-03",
+   "last_modified": "Tue, 08 Dec 2026 13:31:44 GMT",
+   "read": "2026-12-30",
    "rows": 635958,
    "units_sha": "d9b6d9dc4d7cbf3a",
    "vol_zero": 62,
@@ -1704,8 +1704,6 @@
   "units_sha": "cc8ea420cb991d49"
  },
  "stale": [
-  "EXDB2601.ZIP",
-  "EXDB2602.ZIP",
   "IMDB2601.ZIP",
   "IMDB2602.ZIP"
  ],
