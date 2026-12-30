@@ -10,7 +10,7 @@ one GitHub issue.
 |---|---|---|
 | `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve series, read through the EIA's programmatic interface), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (two sources, each with its own record: every 80 days, and at the next run while that record carries a failure), a check of the CEPII BACI version; each source in its turn, with the rebuilds that depend on it and the two data checks (see "The monthly job takes its sources one at a time" below); then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (two sources, each with its own record: every 80 days, and at the next run while that record carries a failure), a check of the CEPII BACI version; each source in its turn, with the rebuilds that depend on it and the two data checks (see "The monthly job takes its sources one at a time" below); then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below); last, the table of `DATA_SOURCES.md`, built again from the registry that the rebuilds write, `data/sources.json` (see "One writer at a time" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
 | `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" (the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand, see "Pages read by hand") |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
@@ -35,7 +35,13 @@ workflow"), which checks and publishes the tip. GitHub keeps one waiting deploym
 the replaced one shows as cancelled.
 
 Each job commits only the paths it writes (`paths` in the workflow; a hand edit elsewhere in `data/` is never part of
-it). When its push is refused because another commit arrived first, `.github/actions/finish-data-update/push.sh`
+it). The monthly job commits the registry too, `data/sources.json`, where its builders write the day a source was last
+read. `DATA_SOURCES.md` prints the registry, and the unit suite that runs before each publication compares the two.
+Before the finish action, the job therefore builds the table again (`pipeline/common/sources_table.py`), and the two files
+are committed, or discarded, together. `pipeline/tests/test_update_jobs.py` fails when a workflow commits the registry
+and does not build its table last.
+
+When the push of a job is refused because another commit arrived first, `.github/actions/finish-data-update/push.sh`
 rebases it on the new tip without taking either side blindly:
 
 - the status files `data/_status/updates.json` and `log.jsonl` are merged entry by entry and line by line by
@@ -43,6 +49,10 @@ rebases it on the new tip without taking either side blindly:
   attempt; every log line once, in time order. No status entry is lost;
 - the digest built from them (`data/_status/changes.json`, `web/public/changes.atom`) is taken from the new tip and
   rebuilt on top of it with `pipeline/common/changes.py`;
+- `DATA_SOURCES.md` is taken from the new tip too, with what was written by hand around its table, and the table is built
+  again from the merged registry with `pipeline/common/sources_table.py`. The registry holds one field a line and the table
+  one source a line, so two commits that change one source, or two sources that follow each other, can merge in the first
+  and conflict in the second;
 - any other conflict (for example the owner edited the same data file during a long run) stops the rebase: nothing is
   forced. The run's data is dropped and, on top of the newer commit, a failure "update not pushed: conflict with a
   newer commit in <file>" is recorded for each source of the job and pushed alone (the status files merge as above).
@@ -81,6 +91,7 @@ and files on purpose, the site never copies it, and the test that no published t
 | a step times out, crashes (an import error after a failed `pip install`) or is cancelled | the finish action records a failure for each source the step had begun and not recorded (`status.py interrupted`); when it had begun none, for each source it always runs | as above |
 | the data checks refuse the result of a job, in its finish action (`web/scripts/validate-data.mjs`, or `guard-data.mjs`: see "The before-and-after guard" below; the guard's coverage rule is one of them: a page that lost a block of `coverage_floor.json`, see "The coverage matrix") | the whole update is discarded, path by path; a failure of every source of the job, so that its builds run again, counted apart in `discards` (`status.py discard`): it does not count towards "Data update failing". The discard also puts the status file back, so a failure that a source had of its own in that run is not counted. If the checks still fail after the discard, nothing is committed, not even the failure | one "Data update discarded by the data checks" (at once when nothing could be committed). It keeps the output of the run that refused: the last lines of each check that failed, while the run log prints the whole output of both checks; a later run whose checks pass does not rewrite it, and a run whose checks still failed after the discard, which commits nothing, never closes it. It is closed once no source is still dropped (no count in `discards`, and no last error that starts "update discarded"), that is once each such source has succeeded again: the good run of another job does not close it, unless the drop was never recorded (a run that could commit or push nothing): such a drop does not hold it open, and the next good run of any job closes it when no other drop is recorded, so read the refused run's log. While no reader of the EIA's international series exists, `eia-intl` cannot succeed (the monthly job records it as not read at each run): after a monthly run that was dropped as a whole and recorded (refused by the data checks, or not pushed), `eia-intl` stays counted in `discards`, so this issue, once open (the sources dropped by a refusal open it, those of a run that was not pushed do not), stays open until a reader exists or it is closed by hand, and while it is open a later refusal opens no new one (its text is rewritten). Closed by hand after a recorded refusal of the monthly job opened it, before that job has run again, it is opened again by the next run of another job |
 | the update cannot be pushed (a conflict with a newer commit, or a refused push) | the update is dropped; a failure of every source of the job, pushed alone, counted apart in `discards` as for a refusal | one "Data update not pushed" (at once when not even the failure could be pushed) |
+| the table of `DATA_SOURCES.md` cannot be built again, by the monthly job or by `push.sh` after a conflict (its markers are gone from the file) | nothing: the data is committed and the file stays as it was | one "Site not republished: a check failed", because the unit suite compares the table with the registry |
 | the site is not republished after a data update (a check of `ci.yml`, the build or the Pages deployment failed) | nothing: the data is on `main`, the site still shows the previous data | one "Site not republished: a check failed", with the run and the failed steps; closed by the next run that publishes |
 | a watcher cannot run (`check-staleness.yml`, `watch-releases.yml`: Python, its dependency or its script failing) | nothing | one "Watcher failing: <workflow name>", closed when it runs again |
 | a source stops being updated without failing (a disabled workflow, the same old file served again) | nothing | "Data stale: <source>" from the weekly staleness check, with the same rules as the site's "Data freshness" table |
@@ -311,9 +322,10 @@ and the Python environment of the repository (`.venv`, see below), from the repo
 
 ```bash
 .venv/bin/python pipeline/annual/update_annual.py --only baci
+.venv/bin/python pipeline/common/sources_table.py
 node web/scripts/validate-data.mjs
 .venv/bin/python -m unittest discover -s pipeline/tests -p "test_*.py"
-git add pipeline/cache data
+git add pipeline/cache data DATA_SOURCES.md
 git commit -m "data: CEPII BACI <version>"
 git push
 ```
@@ -323,7 +335,8 @@ what depends on it (borders, lanes, routes and chokepoints, alert banners, commo
 version is recorded in `data/_status/updates.json` and the issue closes at the next monthly run. If CEPII refuses the
 download from your machine too, download the archive by hand from the BACI page
 (http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37), put it in `raw/baci/`, and run the same command:
-a complete archive already on disk is not downloaded again.
+a complete archive already on disk is not downloaded again. The second command builds the table of `DATA_SOURCES.md` from
+the registry, which the first one rewrites.
 
 **Before a new BACI year**, read Eurostat's port statistics again: they split the trade between two mainland countries of the European Union into sea and land
 (METHODOLOGY, section 3), and no job reads them.
@@ -1523,7 +1536,8 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
    annual revision.
 4. Nothing is scheduled for UN Comtrade: the series of India are rebuilt in step 5 from the months of the new year that the cache holds, a month the cache lacks is "no figure",
    and the next sitting by hand reads each group against the new base year (a group is replaced only when each of its codes has a value in that year).
-5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data`. The test
+5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then
+   `.venv/bin/python -I pipeline/common/sources_table.py`, then `git add pipeline/cache data DATA_SOURCES.md`. The test
    `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
    keep the old `base`.
 
@@ -2063,7 +2077,8 @@ job runs monthly). What that gives, step by step:
 The workflows cannot be run outside GitHub. Tested locally: the status module (failures recorded for a step that did
 not finish, the merge of two jobs' status files, the thresholds), `push.sh` in throwaway repositories (two jobs
 pushing at once, with and without the merge driver; a conflicting hand edit, whose failure record is then pushed; a
-push refused every time), the discard of the finish action (path by path, and nothing committed when the checks still
+newer commit on a source whose row of `DATA_SOURCES.md` the run changed too; a push refused every time), the discard of
+the finish action (path by path, and nothing committed when the checks still
 fail), the issue scripts (data update alerts, "Site not republished", "Watcher failing") against a mock of the GitHub
 API, the verdict steps of `ci.yml` and `deploy.yml`, the restore of `raw-annual` with a mocked `gh`, the guard
 replayed over the published history, the validators, the staleness check and the watcher on saved pages, the turns of the

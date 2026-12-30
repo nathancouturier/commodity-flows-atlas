@@ -893,7 +893,7 @@ class PutBackDownloads(Job):
 class SameRulesInBothPlaces(unittest.TestCase):
     def test_a_turn_puts_back_every_path_that_the_job_commits_except_those_of_the_other_steps(self):
         paths = re.search(r'^\s+paths: "([^"]+)"', Job.WF, re.M).group(1).split()
-        self.assertEqual(set(UA.OWNED) | {"data/_status", "web/public/changes.atom"}, set(paths))
+        self.assertEqual(set(UA.OWNED) | {"data/_status", "web/public/changes.atom", "DATA_SOURCES.md"}, set(paths))
         self.assertEqual(len(set(UA.OWNED)), len(UA.OWNED))
 
     def test_the_folder_of_raw_that_a_source_writes_is_the_one_its_turn_puts_back(self):

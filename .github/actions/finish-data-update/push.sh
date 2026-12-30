@@ -9,6 +9,9 @@
 #     (pipeline/common/status.py merge-driver, declared in .gitattributes), so no status entry is ever lost;
 #   - the digest built from them (data/_status/changes.json, web/public/changes.atom) is taken from the new tip and
 #     rebuilt on top of it with pipeline/common/changes.py;
+#   - DATA_SOURCES.md is taken from the new tip too, and its table is built again from the merged data/sources.json with
+#     pipeline/common/sources_table.py: the registry holds one field a line and the table one source a line, so two commits
+#     that change one source, or two sources that follow each other, can merge in the first and conflict in the second;
 #   - any other conflict stops: the rebase is aborted and nothing is forced. The run's data is then dropped, and on the
 #     newer tip a failure "update not pushed: ..." is recorded for each source of the job ($SOURCES, space-separated;
 #     status.py discard: counted apart from the source's own failures) and pushed alone (the status files merge entry
@@ -46,7 +49,7 @@ git commit -q -m "$msg"
 tmp=$(mktemp -d)
 # Settle the conflicts of a stopped rebase that this job can rebuild; return 1 on any other conflict.
 settle() {
-  local rerun=false f
+  local rerun=false table=false f
   for f in $(git diff --name-only --diff-filter=U); do
     case "$f" in
       data/_status/updates.json | data/_status/log.jsonl)
@@ -61,6 +64,11 @@ settle() {
         git checkout --ours -- "$f" || return 1
         rerun=true
         ;;
+      DATA_SOURCES.md)
+        # the tip's file, for what is written by hand around its table; the table is built again below, once the registry has merged
+        git checkout --ours -- "$f" || return 1
+        table=true
+        ;;
       *)
         echo "Conflict in $f with a newer commit: not settled automatically."
         conflict_file=$f
@@ -69,6 +77,10 @@ settle() {
     esac
     git add -- "$f"
   done
+  if [ "$table" = true ]; then
+    "$py" pipeline/common/sources_table.py || true
+    git add -- DATA_SOURCES.md
+  fi
   if [ "$rerun" = true ]; then
     "$py" pipeline/common/changes.py || true
     git add -A -- data/_status web/public/changes.atom

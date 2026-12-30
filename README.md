@@ -100,8 +100,8 @@ invalid update.
 The CEPII BACI trade database is a 2.4 GB download, reduced to `pipeline/cache/baci_flows.csv.gz` by
 `pipeline/trade/extract_baci.py` (years from 2002). The cache is tracked, so rebuilding the lanes and
 commodity pages does not need the download. A new BACI version is fetched by hand on a local machine once a year
-(`python pipeline/annual/update_annual.py --only baci`, then commit `pipeline/cache` and `data`); the monthly job only
-checks the version CEPII lists and opens an issue when a newer one exists. The steps are in
+(`python pipeline/annual/update_annual.py --only baci`, then commit `pipeline/cache`, `data` and `DATA_SOURCES.md`);
+the monthly job only checks the version CEPII lists and opens an issue when a newer one exists. The steps are in
 [`docs/UPDATING.md`](docs/UPDATING.md).
 
 The infrastructure assets (`data/infrastructure/`) and the company lists
@@ -160,8 +160,8 @@ Run a script locally from the repository root, for example `python pipeline/pric
 they keep the committed files and `eia-spot` is recorded as failed. See `DATA_SOURCES.md` for every source.
 
 After any change to `data/sources.json`, regenerate the table of `DATA_SOURCES.md` with
-`python pipeline/common/sources_table.py` (`--check` exits 1 when the file is out of date). The check is not part of
-the deploy, so a stale table never blocks a release.
+`python pipeline/common/sources_table.py` (`--check` exits 1 when the file is out of date). The Python unit suite
+compares the two before each publication, so a stale table blocks a release. The monthly job regenerates it itself.
 
 **Search engines.** The site is served under a project path (`/commodity-flows-atlas/`), where crawlers do not read a
 `robots.txt`, so none is published (everything may be indexed). The build writes one static page for each commodity,

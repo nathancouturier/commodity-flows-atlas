@@ -254,8 +254,8 @@ class Snapshot:
 
 
 # Every path that the builders of the job write: the `paths` of its finish action without the status folder and the feed, which other
-# steps write too. A turn that is not kept puts them all back, in this order: data/ comes last, so that a put-back that breaks off
-# half-way (a full disk) leaves data that the final check refuses.
+# steps write too, and without DATA_SOURCES.md, which a later step builds from the registry. A turn that is not kept puts them all back,
+# in this order: data/ comes last, so that a put-back that breaks off half-way (a full disk) leaves data that the final check refuses.
 OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "data/commodities", "data/coverage.json",
          "data/countries", "data/freight", "data/prices", "data/sources.json")
 # The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat and wna write in

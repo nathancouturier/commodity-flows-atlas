@@ -12,6 +12,8 @@
 # (pipeline/trade/update_monthly_trade.py: a HEAD of each file of the window, at most four downloads) and rebuilds data/freight/lanes-monthly;
 # it exits 0 whatever happens, validates its own files, runs the before-and-after guard on them (with the same DATA_GUARD as the finish step, so
 # that "accept large moves" reaches it) and puts the previous ones back when either refuses them.
+# The last step before the finish step builds the table of DATA_SOURCES.md again from data/sources.json, where the builders write the day
+# a source was last read: the job commits the two together, because the checks before a publication compare them.
 # Never fails because a source is down: each step is continue-on-error, invalid data is discarded, a step that did not
 # finish is recorded as failed, and the owner is alerted by one GitHub issue per source (after 2 failed monthly runs,
 # at the first failure of a build step, or of a builder on the new files of a source). docs/UPDATING.md says what GitHub e-mails and when.
@@ -105,6 +107,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python pipeline/common/changes.py
+      - name: Rebuild the table of DATA_SOURCES.md
+        # after every step that can write data/sources.json, so that the table prints the registry that is committed. No limit of its own:
+        # it reads two files of the repository and writes one, in less than a second
+        continue-on-error: true
+        run: python pipeline/common/sources_table.py
       - name: Validate, commit, alert
         id: finish
         uses: ./.github/actions/finish-data-update
@@ -113,7 +120,7 @@ jobs:
         with:
           sources: "usda-psd usgs-mcs eia-intl baci faostat wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
           # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
-          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
+          paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json DATA_SOURCES.md data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
           message: "data: monthly update of annual sources"
           steps: |
             ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat ?wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles

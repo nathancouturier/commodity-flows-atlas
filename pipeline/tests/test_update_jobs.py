@@ -1,7 +1,7 @@
 """Tests of the scheduled update machinery: the status module (a step that stopped before it recorded anything, two
 jobs that wrote the status files at the same time, the alert thresholds), the staleness check, the checks of the
 downloaded inputs (a renamed column, a decorated header, a missing commodity or series), the time limit of a source
-in update_annual.py, and the identification of the downloader.
+in update_annual.py, the identification of the downloader, and the table of DATA_SOURCES.md beside the registry it prints.
 
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_update_jobs.py"
 """
@@ -25,6 +25,7 @@ for sub in ("", "common", "annual"):
         sys.path.insert(0, p)
 
 import inputs as I  # noqa: E402
+import sources_table  # noqa: E402
 import staleness as S  # noqa: E402
 import status  # noqa: E402
 
@@ -1877,6 +1878,163 @@ class PortStepInTheJob(unittest.TestCase):
             self.assertEqual(e["last_error"], f"update not pushed: conflict with a newer commit in {rel}", source)
 
 
+class TheRegistryAndItsTable(unittest.TestCase):
+    """DATA_SOURCES.md prints data/sources.json (pipeline/common/sources_table.py), and the checks before a publication compare the two: a job that
+    commits the registry builds the table and commits it too. What the finish action does with the two files, when a newer commit changed the
+    same source or when the checks refuse the update, is run in a small repository with three made-up sources."""
+
+    REGISTRY, DOC, DIGEST = "data/sources.json", "DATA_SOURCES.md", "data/_status/changes.json"
+    BUILD = "python pipeline/common/sources_table.py"
+    FINISH = "./.github/actions/finish-data-update"
+    ANNUAL = _text(".github", "workflows", "update-annual.yml")
+    ACTION = _text(".github", "actions", "finish-data-update", "action.yml")
+
+    # ------------------------------------------------------------------------------------------ the workflows
+    def lacks(self, workflow):
+        """What the data job of ``workflow`` (the text of its file) lacks to keep the table in step with the registry, one sentence for each
+        thing; None when the job does not commit the registry."""
+        listed = re.search(r'^\s+paths: "([^"]*)"', workflow, re.M)
+        paths = [os.path.normpath(p) for p in (listed.group(1).split() if listed else ["data"])]  # "data": the default of the finish action
+        commits = lambda f: any(p in (".", f) or f.startswith(p + "/") for p in paths)  # noqa: E731
+        if self.FINISH not in workflow or not commits(self.REGISTRY):
+            return None
+        steps, _limit = workflow_steps(workflow)
+        last = steps[next(i for i, x in enumerate(steps) if x.get("uses") == self.FINISH) - 1]
+        out = [] if commits(self.DOC) else [f"{self.DOC} is not in its `paths`"]
+        if last.get("run") != self.BUILD or "if" in last:  # a step between the two could write the registry again
+            out.append(f"the step before the finish step is not `{self.BUILD}`, run in every case")
+        return out
+
+    def test_a_workflow_that_commits_the_registry_builds_its_table_and_commits_it(self):
+        lacks = {name: self.lacks(_text(".github", "workflows", name)) for name in os.listdir(os.path.join(ROOT, ".github", "workflows"))}
+        self.assertIsNotNone(lacks["update-annual.yml"], "the monthly job commits the registry: its builders write there the day a source was last read")
+        for name, missing in lacks.items():
+            self.assertFalse(missing, f"{name} commits {self.REGISTRY} and can leave the table of {self.DOC} out of date")
+        step = next(x for x in workflow_steps(self.ANNUAL)[0] if x.get("run") == self.BUILD)
+        self.assertEqual(step.get("continue-on-error"), "true", "no step can turn the job red")
+
+    def test_the_rule_finds_each_way_to_leave_the_table_behind(self):
+        found = re.search(r"^      - name: .*\n(?:        .*\n)*?        run: " + re.escape(self.BUILD) + r"\n", self.ANNUAL, re.M)
+        self.assertIsNotNone(found, "the monthly job has a step that builds the table")
+        step, update = found.group(0), "      - name: Update annual sources and rebuild dependent data\n"
+        no_step = self.ANNUAL.replace(step, "")
+        no_path = lambda text: re.sub(r'(paths: "[^"]*) DATA_SOURCES\.md', r"\1", text)  # noqa: E731
+        for what, text, n in (("the job of 30 December 2026", no_path(no_step), 2),
+                              ("the table is built and not committed", no_path(self.ANNUAL), 1),
+                              ("the file is committed and not built", no_step, 1),
+                              ("the table is compared, not built", self.ANNUAL.replace(self.BUILD, self.BUILD + " --check"), 1),
+                              ("the table is built before the registry is written", no_step.replace(update, step + update), 1),
+                              ("the table is built only after an update that succeeded",
+                               self.ANNUAL.replace(step, step + "        if: steps.update.outcome == 'success'\n"), 1),
+                              ("the whole of data/ is committed", re.sub(r'paths: "[^"]*"', 'paths: "data"', no_step), 2),
+                              ("the paths are those the action has by default", re.sub(r'\n +paths: "[^"]*"', "", no_step), 2)):
+            self.assertNotEqual(text, self.ANNUAL, what)
+            self.assertEqual(len(self.lacks(text) or []), n, what)
+        self.assertRegex(self.ACTION, r"\n  paths:\n    description: .*\n    default: data\n")
+        self.assertIsNone(self.lacks(no_step.replace(" data/sources.json ", " ")), "a job that does not commit the registry owes nothing")
+
+    # ------------------------------------------------------------------------------------------ the finish action, in a small repository
+    def setUp(self):
+        top = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, top, ignore_errors=True)
+        self.repo, self.remote, self.out = (os.path.join(top, n) for n in ("repo", "origin.git", "out.txt"))
+        for p in (".gitattributes", ".github/actions/finish-data-update/push.sh", "pipeline/common/status.py", "pipeline/common/sources_table.py"):
+            os.makedirs(os.path.dirname(os.path.join(self.repo, p)), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, p), os.path.join(self.repo, p))
+        self.base = [{"id": i, "name": f"Source {i}", "publisher": "Publisher", "url": f"https://example.invalid/{i}", "licence": "CC BY 4.0",
+                      "update": "yearly", "access": "download", "use": "one page", "cite": f"Source {i}, read on 1 June 2026"} for i in ("one", "two", "three")]
+        # beside them the feed, and two stand-ins: a data check that passes and a program that writes the digest
+        self.write({**self.files(self.base), "web/public/changes.atom": "<feed/>\n", "web/scripts/guard-data.mjs": "",
+                    "pipeline/common/changes.py": "import json\nsources = json.load(open('data/sources.json'))\n"
+                                                  "json.dump([[s['name'], s['cite']] for s in sources], open('data/_status/changes.json', 'w'))\n"})
+        os.makedirs(os.path.join(top, "bin"))
+        os.symlink(sys.executable, os.path.join(top, "bin", "python"))
+        self.env = {**{k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "DATA_GUARD")}, "LC_ALL": "C", "PYTHON": sys.executable,
+                    "PATH": os.path.join(top, "bin") + os.pathsep + os.environ["PATH"], "GIT_CONFIG_GLOBAL": os.devnull, "PUSH_RETRY_PAUSE": "0",
+                    "GITHUB_OUTPUT": self.out, "RUNNER_TEMP": top, "STATUS_JOURNAL": os.path.join(top, "journal"),
+                    "SOURCES": "faostat wna", "PATHS": re.search(r'^\s+paths: "([^"]+)"', self.ANNUAL, re.M).group(1)}
+        self.git("init", "-q", "-b", "main")
+        for k, v in (("user.email", "t@example.invalid"), ("user.name", "t"), ("commit.gpgsign", "false")):
+            self.git("config", k, v)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+        self.git("init", "-q", "--bare", "-b", "main", self.remote)
+        self.git("remote", "add", "origin", self.remote)
+        self.git("push", "-q", "origin", "main")
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.repo, env=self.env, check=True, capture_output=True, text=True).stdout
+
+    def files(self, sources, after="Written by hand, after the table.\n"):
+        """The files that hold the registry ``sources``: itself as the builders write it, its table in DATA_SOURCES.md, and a digest that names them."""
+        return {self.REGISTRY: json.dumps(sources, indent=1, ensure_ascii=False),
+                self.DOC: "Written by hand, before the table.\n\n" + sources_table.render(sources) + "\n\n" + after,
+                self.DIGEST: json.dumps([[s["name"], s["cite"]] for s in sources])}
+
+    def write(self, files):
+        for p, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(self.repo, p)), exist_ok=True)
+            with open(os.path.join(self.repo, p), "w", encoding="utf-8") as fh:
+                fh.write(text)
+
+    def two(self, **fields):
+        """The registry, the second source with other ``fields``."""
+        return [{**s, **fields} if s["id"] == "two" else s for s in self.base]
+
+    def outputs(self):
+        with open(self.out, encoding="utf-8") as fh:
+            return fh.read().split()
+
+    def published(self, *paths):
+        return {p: self.git("--git-dir", self.remote, "show", f"main:{p}") for p in paths}
+
+    def push_after(self, newer):
+        """The job reads source "two" again while a newer commit (its files: ``newer``) reaches main. Returns what push.sh printed."""
+        self.write(newer)
+        self.git("commit", "-q", "-a", "-m", "newer")
+        self.git("push", "-q", "origin", "HEAD:main")
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.write(self.files(self.two(cite="Source two, read on 30 December 2026")))
+        r = subprocess.run(["bash", ".github/actions/finish-data-update/push.sh", "data: monthly update", "main", *self.env["PATHS"].split()],
+                           cwd=self.repo, env=self.env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout + r.stderr
+
+    def test_a_conflict_on_the_table_is_settled_by_building_it_again_in_the_newer_file(self):
+        """The newer commit gives another name to the source that the run read again, and changes the text around the table."""
+        after = "Written by hand, after the table, during the run.\n"
+        said = self.push_after(self.files(self.two(name="Another name"), after))
+        self.assertIn(f"Merge conflict in {self.DOC}", said, "one row of the table was changed on both sides")
+        self.assertEqual(self.outputs(), ["deploy=false", "deploy=true", "result=pushed"], said)
+        both = self.files(self.two(name="Another name", cite="Source two, read on 30 December 2026"), after)
+        self.assertEqual(self.published(*both), both, "each file is the one that the merged registry gives, in the text of the newer commit")
+
+    def test_a_table_that_cannot_be_built_again_costs_the_run_nothing_else(self):
+        """The newer commit took the table out of the file, and the marks of its place with it: that file stays, and the data are pushed."""
+        no_table = {self.DOC: "No table any more.\n"}
+        said = self.push_after({**self.files(self.two(name="Another name")), **no_table})
+        self.assertEqual(self.outputs(), ["deploy=false", "deploy=true", "result=pushed"], said)
+        both = {**self.files(self.two(name="Another name", cite="Source two, read on 30 December 2026")), **no_table}
+        self.assertEqual(self.published(*both), both)
+
+    def test_a_conflict_in_the_registry_itself_still_drops_the_data_of_the_run(self):
+        newer = self.files(self.two(cite="Source two, read on 29 December 2026"))
+        said = self.push_after(newer)
+        self.assertEqual(self.outputs(), ["deploy=false", "result=recorded"], said)
+        self.assertNotIn("Traceback", said, "no table is built from a registry that did not merge")
+        self.assertEqual(self.published(*newer), newer, "the newer commit is kept as it is")
+        records = json.loads(self.published("data/_status/updates.json")["data/_status/updates.json"])["sources"]
+        self.assertEqual({s: e["last_error"] for s, e in records.items()},
+                         dict.fromkeys(("faostat", "wna"), f"update not pushed: conflict with a newer commit in {self.REGISTRY}"))
+
+    def test_an_update_that_the_checks_refuse_puts_the_registry_and_its_table_back_together(self):
+        self.write(self.files(self.two(cite="Source two, read on 30 December 2026")))
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", run_block(self.ACTION, "Discard invalid data")],
+                           cwd=self.repo, env=self.env, capture_output=True, text=True)
+        self.assertEqual((r.returncode, self.outputs()), (0, ["clean=true"]), r.stdout + r.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--", self.REGISTRY, self.DOC), "")
+
+
 class MonthlyCustomsStepInTheJob(unittest.TestCase):
     """The annual job has a step that reads the monthly customs statistics. Its shape is read from the workflow; what it does is tested in
     test_monthly_trade.py with a mocked downloader."""
@@ -1942,8 +2100,8 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         paths = re.search(r'^\s+paths: "([^"]+)"', self.wf, re.M).group(1).split()
         for p in ("data/freight", "pipeline/cache", "data/sources.json", "data/_status"):
             self.assertIn(p, paths)
-        self.assertEqual(paths, ["data/commodities", "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json", "data/_status",
-                                 "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom"])
+        self.assertEqual(paths, ["data/commodities", "data/coverage.json", "data/countries", "data/freight", "data/prices", "data/sources.json",
+                                 "DATA_SOURCES.md", "data/_status", "pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "web/public/changes.atom"])
 
     def test_the_schedule_is_the_one_it_was_and_no_workflow_and_no_input_was_added(self):
         self.assertIn('cron: "17 22 15 * *"', self.wf)
