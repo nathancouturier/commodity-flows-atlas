@@ -601,7 +601,8 @@ class Registry(unittest.TestCase):
     def test_no_use_of_the_entries_of_the_energy_release_looks_ahead_to_a_later_release(self):
         for i in list(SOURCES.values()) + ["gem-ggit-lng"]:
             self.assertNotRegex(REGISTRY[i]["use"], r"(?i)later release|will be|future", i)
-        self.assertEqual(REGISTRY["gem-ggit-lng"]["use"], "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material")
+        self.assertEqual(REGISTRY["gem-ggit-lng"]["use"], "Liquefaction and regasification capacity by country and status (sums of unit rows), as adapted material; "
+                         "the position of five floating terminals of the map, in Congo and Brazil, and the opening year of the one of Bahia")
 
     def test_no_public_text_about_the_gem_extract_announces_a_later_release(self):
         """Mutation: "a later release can draw them" back in pipeline/infrastructure/README.md (or in one of the other texts that describe the extract)."""

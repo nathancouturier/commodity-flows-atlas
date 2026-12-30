@@ -927,10 +927,10 @@ These are the borders of the map's default view (see "The map: boundaries and te
 that the base map draws as a shape of its own (Kosovo, Somaliland, Northern Cyprus) has neighbours of its own and so
 changes the neighbours of the countries around it.
 
-**2024 by mode** (71 lane groups, 36,072 pairs, 9,655.0 Mt): sea 8,037.7 Mt (23,707 pairs), sea via a
+**2024 by mode** (71 lane groups, 36,072 pairs, 9,655.0 Mt): sea 8,036.9 Mt (23,706 pairs), sea via a
 transit port 185.5 Mt (2,725 pairs), sea and overland with the split known 179.9 Mt (625 pairs: 48.8 Mt by sea, 131.1 Mt overland), sea and
-overland with the split not known 304.4 Mt (83 pairs), land 899.8 Mt (6,594 pairs), sea or land not known 47.8 Mt (2,338
-pairs). Seaborne: 8,271.9 Mt. (Before Eurostat's port statistics were read, in release 22: 8,297.8 Mt seaborne. In the fifth release: 42 groups, 25,847 pairs, 9,154.1 Mt and 7,923.3 Mt seaborne, before the groups of the sixth release were added:
+overland with the split not known 304.4 Mt (83 pairs), land 900.6 Mt (6,595 pairs), sea or land not known 47.8 Mt (2,338
+pairs). Seaborne: 8,271.2 Mt. (Before Eurostat's port statistics were read, in release 22: 8,297.8 Mt seaborne. In the fifth release: 42 groups, 25,847 pairs, 9,154.1 Mt and 7,923.3 Mt seaborne, before the groups of the sixth release were added:
 ten of fertilisers and sulphur, eight of grains, oilseeds and pulses, nine of metal bulks and two more fertiliser groups
 (ammonium nitrate with limestone and the two-nutrient compounds). Belarusian potash to China, 2.9 Mt, is sea via a transit port.
 Since the sixth release 1.6 Mt of Mozambique's coke is out of the 2024 frame.)
@@ -1051,9 +1051,9 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
     past year. The Route finder, the lane table, the lane counters and the country pages use the
     main set.
   - 2024: 3,653 main seaborne lanes, 48 mixed lanes and 589 history lanes over 71 groups (2,617, 35 and 271 over the 42
-    groups of the fifth release); the main lanes carry 85.1% of 2024 seaborne
+    groups of the fifth release); the main lanes carry 85.2% of 2024 seaborne
     tonnes. The share per group is the `coverage` of each lane file: 90% or more for iron ore, coal,
-    bauxite, LNG, soybeans, manganese, LPG, corn and cobalt, among others; lowest for refined products (58.1%), unwrought
+    bauxite, LNG, soybeans, manganese, LPG, corn and cobalt, among others; lowest for refined products (58.2%), unwrought
     tin (59.8%), unwrought zinc (65.3%), unwrought lead (65.6%), cocoa (66.9%), silico-manganese (68.0%), potassium
     sulphate (68.3%), dried pulses (68.4%), ferro-chromium (68.7%), aluminium (68.7%), steel (68.9%), NPK (69.2%) and
     ferro-silicon (69.8%); potash reads 82.0% (73.7% before the

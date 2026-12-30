@@ -96,7 +96,8 @@ class Gateways(unittest.TestCase):
 
     def test_russian_fertiliser_options_include_the_black_sea(self):
         codes = [c for c, _, _ in P.candidates("RUS", "urea", "load")]
-        self.assertEqual(codes[:3], ["RUULU", "RUNVS", "RUTUA"])
+        # an end shows the first three: Saint Petersburg moved more than Tuapse, which serves the buyers of the Black Sea by a rule of its own (port_pages.py)
+        self.assertEqual(codes, ["RUULU", "RUNVS", "RULED", "RUTUA"])
         a = P.assign("RUS", "BRA", "urea")
         self.assertEqual(a.basis, "open")
         self.assertIn("RUNVS", {o.load for o in a.options})
