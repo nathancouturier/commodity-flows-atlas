@@ -27,6 +27,14 @@
   "USLGB": {
    "asset": "los-angeles-long-beach",
    "why": "The asset covers the neighbouring ports of Los Angeles and Long Beach, as its name and the name of its PortWatch row say; the engine codes the two apart."
+  },
+  "USLPT": {
+   "asset": "loop",
+   "why": "The asset is the Louisiana Offshore Oil Port, the same terminal under the same name; it has no UN/LOCODE, so the engine's code is added to it."
+  },
+  "USPDX": {
+   "asset": "portland-oregon",
+   "why": "The asset is the port of Portland, in Oregon, the same port under the same name; it has no UN/LOCODE, so the engine's code is added to it."
   }
  },
  "groups": {

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Chokepoint, ChokepointLanes, Fig, FreightEvent, PassageNotices, PortwatchSeries } from '../../types';
 import { catalogueSettled, commodityMeta, countryName, load } from '../../lib/data';
 import { fig as fmtFig, fmt as fmtNum, pctText } from '../../lib/format';
-import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
+import { ESTIMATE_DEFINITION, GROUP_LABEL, chokepointName, groupTitle, loadChokepoints, loadEvents, loadLaneFile, loadPassageNotices, loadPortwatch, SHARE_LABEL } from '../../lib/freight';
 import { getMap, isTabletLayout, viewPadding } from '../../map/controller';
 import { centerForPadding, passagePadding } from '../../map/camera';
 import { select } from '../../lib/store';
@@ -117,10 +117,10 @@ function estimateMt(e: Estimate, small = false): string | null {
   return hi - lo >= 0.5 ? (noneMust(e) ? `none has to cross, up to ${mt3(hi)} Mt may` : `${mt3(lo)} to ${mt3(hi)} Mt`) : `${mt3(lo)} Mt`;
 }
 
-/** The commodity of an estimate, with its product where the commodity has several ("Phosphate · DAP"). */
-const estimateName = (e: Estimate) => `${shareLabel(e.k)}${e.p && e.p !== e.k && GROUP_LABEL[e.p] ? ` · ${GROUP_LABEL[e.p]}` : ''}`;
+/** The commodity of an estimate, with its product where the commodity has several ("Phosphate · DAP"); the coal of both coal pages has its group's name alone. */
+const estimateName = (e: Estimate) => (e.p === 'coal' ? groupTitle(e.p)! : `${shareLabel(e.k)}${e.p && e.p !== e.k && GROUP_LABEL[e.p] ? ` · ${GROUP_LABEL[e.p]}` : ''}`);
 /** The same inside a sentence: "crude oil", "LPG". */
-const inSentence = (e: Estimate) => (GROUP_LABEL[e.p ?? e.k] ?? shareLabel(e.k)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+const inSentence = (e: Estimate) => (groupTitle(e.p ?? e.k) ?? shareLabel(e.k)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 /** What the notes of a passage's estimates share, said once (lib/passageCargo.ts). */
 const factsOf = (cp: Chokepoint) => estimateFacts((cp.estimates ?? []).map((e) => ({ name: inSentence(e), n: e.f.n, hi: e.hi?.n })));
 

@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { build } from 'esbuild';
 import * as real from '../src/lib/portSplit.ts';
 import { unknownPortNote } from '../src/lib/provenance.ts';
 
@@ -306,6 +307,24 @@ test('the sentence about the gateway: one for a lane drawn through its principal
   assert.ok(!/No source says/.test(open + single), 'the old sentence is not among the new ones');
 });
 
+test('the sentence about the gateway says where a port of loading outside the United States is, and never calls it a port of the district', () => {
+  const one = real.gatewayLine('measured', ['Alpha'], false);
+  assert.equal(one, 'The lane is drawn from Alpha, a port of the first district above.');
+  const two = real.gatewayLine('measured', ['Alpha', 'Beta'], false);
+  assert.equal(two, 'No district has more than half of the shipments: the lane is drawn from Alpha, a port of the first district above, and its page also gives Beta, a port of the second.');
+  assert.equal(real.gatewayLine('measured', ['Alpha', 'Beta'], false, [null, null]), two, 'two ports of the country itself');
+  assert.equal(real.gatewayLine('measured', ['Alpha'], false, ['Testland']),
+    'The lane is drawn from Alpha, in Testland, where the cargo of the first district above loads after it crosses the border by rail.');
+  assert.equal(real.gatewayLine('measured', ['Alpha', 'Beta'], false, [null, 'Testland']),
+    'No district has more than half of the shipments: the lane is drawn from Alpha, a port of the first district above, and its page also gives Beta, in Testland, where the cargo of the second loads after it crosses the border by rail.');
+  // the real lanes: every loading port outside the United States is Roberts Bank, and the page hands its country to the sentence
+  const lanes = fs.readdirSync(path.join(here, '../../data/freight/lanes')).map((f) => JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/lanes', f), 'utf8')));
+  const abroad = lanes.flatMap((d) => d.lanes.filter((l) => l.o === 'USA' && l.portBasis === 'measured').flatMap((l) => real.endPorts(l, 'load').filter((x) => d.ports[x.id].c !== 'USA').map((x) => ({ lane: l.id, port: d.ports[x.id].name, c: d.ports[x.id].c }))));
+  assert.ok(abroad.some((x) => x.lane === 'coal:USA-KOR'), 'the coal of the United States for South Korea is one of them');
+  for (const x of abroad) assert.deepEqual([x.port, x.c, x.lane.split(':')[0]], ['Roberts Bank', 'CAN', 'coal'], `${x.lane}: the words "by rail" are true of this coal only`);
+  assert.match(fs.readFileSync(path.join(here, '../src/components/views/LaneView.tsx'), 'utf8'), /gatewayLine\(lane\.portBasis, portNames\(loads\.map\(\(x\) => x\.id\)\), mixed, loads\.map\(/);
+});
+
 test('the title and the label of the line follow the kind', () => {
   assert.equal(real.title('customs district'), 'Customs districts of export');
   assert.equal(real.title('terminal'), 'Terminals of loading');
@@ -431,6 +450,93 @@ test('the source of a port of arrival is the statistic that names it; that of a 
   assert.equal(real.arrivalSource(lane, 'load'), null, 'the other end of the lane');
   assert.equal(real.arrivalSource({ ...lane, d: 'CHN' }, 'load'), null, 'an export: the statistic names a district, the page of the port the cargo');
   assert.equal(real.arrivalSource({ ...lane, portBasis: 'open' }, 'discharge'), null, 'a lane that is not measured');
+});
+
+test('a trade that the map does not draw: its port of the customs districts has the statistic as its source, and the sentence says which port it is', () => {
+  const into = { o: 'AAA', d: 'USA', load: { unknown: true }, dis: {}, customs: { s: 'stat', y: 2024, read: '2026-12' } };
+  const from = { ...into, o: 'USA', d: 'AAA', load: {}, dis: { unknown: true } };
+  // the source of a port of arrival is the statistic; that of a loading port is the page of the port, as on a lane
+  assert.deepEqual(real.arrivalSource(real.measuredPair(into), 'discharge'), { s: 'stat', read: '2026-12' });
+  assert.equal(real.arrivalSource(real.measuredPair(into), 'load'), null);
+  assert.equal(real.arrivalSource(real.measuredPair(from), 'load'), null);
+  assert.equal(real.measuredPair({ ...into, customs: null }), undefined);
+  const lines = [
+    [into, 'The port in the United States belongs to the customs port that received the most in the customs district with the largest share of this trade (Stat, 2024).'],
+    [from, 'The port in the United States is a port in the customs district with the largest share of this trade (Stat, 2024).'],
+    [{ ...into, customs: null }, 'The port in the United States is the usual one for this cargo: the atlas has no customs record by district of this trade, or one too small to tell its port.'],
+    [{ ...from, customs: null }, 'The port in the United States is the usual one for this cargo: of the exports, the atlas reads the customs districts only for the lanes it draws.'],
+  ];
+  for (const [pair, text] of lines) {
+    assert.equal(real.smallTradeLine(pair, pair.customs ? 'Stat' : ''), text);
+    for (const sentence of sentences(text)) assert.ok(!IMPERATIVES.includes(sentence.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '')), `a sentence starts with an imperative: ${sentence}`);
+  }
+  // a port of the United States that no page names is not "the usual one": the card says once that it is not known, and nothing here (the other end, not known in the lines above, changes nothing)
+  assert.equal(real.smallTradeLine({ ...into, dis: { unknown: true }, customs: null }, ''), null);
+  assert.equal(real.smallTradeLine({ ...from, load: { unknown: true }, customs: null }, ''), null);
+  const finder = fs.readFileSync(path.join(here, '../src/components/RouteFinder.tsx'), 'utf8');
+  assert.match(finder, /const usLine = pair\.o === 'USA' \|\| pair\.d === 'USA' \? smallTradeLine\(pair, pair\.customs \? shortSource\(pair\.customs\.s\) : ''\) : null;/);
+  assert.match(finder, /\{usLine && ` \$\{usLine\}`\}/);
+  // beside a port cited to the statistic, the reason that the pairs file gives for the other trades of that port ("general port of the country") is not printed
+  assert.match(finder, /const counted = cited \? measuredSide\(cited\) : null;/);
+  assert.match(finder, /basis=\{counted === role \? undefined : pairBasis\(id\)\}/);
+  assert.equal(real.measuredSide(real.measuredPair(into)), 'discharge');
+});
+
+test('a lane whose ports nothing decides between: the sentence, the coast rule, and the year of the customs records of a lane kept for its history', () => {
+  const first = 'the first of each is the principal gateway, drawn on the map';
+  assert.equal(real.openPortsLine(false), `No source says how this trade splits between ports: ${first}.`);
+  assert.equal(real.openPortsLine(true), `No source says how this trade splits between ports: ${first}, chosen by a coast rule of the atlas.`);
+  // the atlas has the districts of one year: the page may not say that no source gives the split, and the lane is drawn for the years before
+  assert.equal(real.openPortsLine(false, 2024), `The customs records by district are of 2024. For the earlier years of this lane no source says how the trade splits between ports: ${first}.`);
+  assert.equal(real.openPortsLine(true, 2024).endsWith(`${first}, chosen by a coast rule of the atlas.`), true);
+  const view = fs.readFileSync(path.join(here, '../src/components/views/LaneView.tsx'), 'utf8');
+  assert.match(view, /const arrived = arrives \? arrivalEntry\(split, file\.group, lane\.o\) : null;/);
+  assert.match(view, /openPortsLine\(!!lane\.portRule, arrived && split \? split\.groups\[file\.group\]\.y : null\)/);
+  // the lanes of the files that the second form is for (into the United States, kept for their history, with districts in the file) were at their best before the year of the districts
+  const arrivals = JSON.parse(fs.readFileSync(path.join(here, '../../data/freight/port-split/usa-discharge.json'), 'utf8'));
+  const dir = path.join(here, '../../data/freight/lanes');
+  for (const f of fs.readdirSync(dir)) {
+    const doc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    for (const l of doc.lanes) {
+      if (l.d !== 'USA' || l.set !== 'history' || l.portBasis !== 'open' || !real.arrivalEntry(arrivals, doc.group, l.o)) continue;
+      const best = Math.max(...l.hist.map((v) => v ?? 0));
+      assert.ok(doc.years[l.hist.indexOf(best)] < arrivals.groups[doc.group].y, l.id);
+    }
+  }
+});
+
+test('the pairs tables: a trade of the United States says whether its port is that of its customs districts, and the statistic that says so', async () => {
+  const dir = path.join(here, '../../data/freight/pairs');
+  const files = fs.readdirSync(dir).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+  let into = 0;
+  for (const f of files) {
+    const [o, d, bits] = ['o', 'd', 'f'].map((c) => f.cols.indexOf(c));
+    const flagged = f.rows.filter((r) => r[bits] & 64);
+    for (const r of flagged) assert.ok(r[o] === 'USA' || r[d] === 'USA', `${f.group}: ${r[o]}-${r[d]}`);
+    into += flagged.filter((r) => r[d] === 'USA').length;
+    for (const [side, end] of [['load', o], ['discharge', d]]) assert.equal(!!f.customs?.[side], flagged.some((r) => r[end] === 'USA'), `${f.group}: the statistic of the ${side} side`);
+  }
+  assert.ok(into > 500, `${into} trades into the United States end at the port of their districts`);
+  // the module that decodes the tables for the site, bundled as the site bundles it (its imports have no extension)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'port-split-pairs-'));
+  try {
+    await build({
+      stdin: { contents: "export { decodePairs } from './lib/freight.ts';", resolveDir: path.join(here, '../src'), loader: 'ts' },
+      bundle: true, format: 'esm', platform: 'node', outfile: path.join(tmp, 'pairs.mjs'), logLevel: 'error', loader: { '.css': 'empty' },
+      nodePaths: [path.join(here, '../node_modules')],
+      define: { 'import.meta.env': '{"BASE_URL":"./","DEV":false,"MODE":"production"}' },
+      banner: { js: 'globalThis.window ??= globalThis; globalThis.document ??= { documentElement: { dataset: {} }, addEventListener() {}, querySelector() { return null; } }; globalThis.location ??= { hash: "", search: "", href: "http://localhost/" }; globalThis.addEventListener ??= () => {}; globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });' },
+    });
+    const { decodePairs } = await import(pathToFileURL(path.join(tmp, 'pairs.mjs')).href);
+    const raw = files.find((f) => f.group === 'crude-oil');
+    const crude = decodePairs(raw);
+    const of = (o, d) => crude.find((x) => x.o === o && x.d === d);
+    assert.deepEqual(of('ARE', 'USA').customs, raw.customs.discharge, 'an import: the statistic of the arrivals');
+    assert.equal(of('SAU', 'CHN').customs, null, 'a trade without the United States');
+    assert.equal(crude.filter((x) => x.customs).length, raw.rows.filter((r) => r[raw.cols.indexOf('f')] & 64).length);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('the pages take the source of a port and the share beside it from one place, and say whose share it is', () => {

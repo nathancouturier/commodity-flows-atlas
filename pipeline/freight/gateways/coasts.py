@@ -327,7 +327,8 @@ UNSOURCED = {
     "USA": "zinc, copper and lead concentrate exports: the zinc of Red Dog leaves from the DeLong Mountain Port on the Chukchi Sea (Wikipedia, Red Dog mine, read) but the page gives no coordinates of the port; no page was read for the copper and lead concentrate",
     "CAN": "potash by port: Canpotex ships the majority through Neptune Terminals, North Vancouver, and since 1997 also through Portland, Oregon (Wikipedia, Canpotex, read); Saint John's Barrack Point Potash Terminal (Wikipedia, Port of Saint John) is the one Atlantic terminal that a page names, and it was not added because the Pacific side would then lose its potash row",
     "MEX": "zinc and iron ore exports by the Gulf coast: the pages read name Manzanillo and Lazaro Cardenas, both on the Pacific (port yearbooks of the Secretaria de Marina)",
-    "COL": "steel, coffee, sugar, soybean meal and fertiliser by the Caribbean coast: the pages read name Buenaventura, on the Pacific, for these cargoes",
+    "COL": "steel, soybean meal and fertiliser by the Caribbean coast: the pages read name Buenaventura, on the Pacific, for these cargoes (the sugar and the coffee, which leave the country, "
+           "follow the rules col-sugar-port and col-coffee-ports)",
     "ZWE": "spodumene: the Reuters report cited by the lithium page (Kitco, 3 February 2026) says most of the concentrate is exported to China and names no port or corridor; no page read documents the corridor, so the transit row of Zimbabwe (Beira, a general row in gateways/energy.py) answers",
 }
 
@@ -337,7 +338,9 @@ UNSOURCED = {
 # kind "basin": a zone chosen from the basin of the other end (sets of countries)
 # kind "ocean": a zone chosen from the ocean of the other end's principal gateway (see ports.ocean_of)
 # `two_ocean`: the country has a gateway on each ocean; two such countries trading together both take their
-# Atlantic (Gulf and Caribbean) gateway.
+# Atlantic (Gulf and Caribbean) gateway, unless another rule has chosen the port of one of them: the other then
+# takes its gateway on that ocean.
+# `also` (kinds "basin" and "ocean"): ports of the other coast that are options too, by basin or by ocean of the other end (ports._also())
 
 EAST_ASIA = {"CHN", "JPN", "KOR", "TWN", "PRK", "VNM", "PHL", "THA", "MYS", "IDN", "SGP", "HKG"}
 MED_BLACK = {"TUR", "EGY", "ISR", "MAR", "GRC", "ITA", "ESP", "CYP", "LBN", "TUN", "DZA", "LBY", "BGR", "ROU", "HRV", "SVN", "SYR", "MLT", "GEO"}
@@ -573,6 +576,15 @@ COAST_RULES = [
         "zones": {"atlantic": ["mexico-gulf"], "pacific": ["mexico-pacific"]},
         "reason": "Mexico has a Gulf and a Pacific seaboard: the gateway is on the ocean of the other end",
         "src": "atlas", "url": None,
+    },
+    {
+        # before col-ocean, which answers for every other cargo: corn, soybeans and soybean meal from the Atlantic side land on both coasts
+        "id": "col-grain-ocean", "kind": "ocean", "country": "COL", "role": "discharge", "groups": {"corn", "soybeans", "soymeal"}, "two_ocean": True,
+        "zones": {"atlantic": ["caribbean"], "pacific": ["wcsa"]}, "also": {"atlantic": ["COBUN"]},
+        "reason": "The page read puts about 30% of the corn, soybeans and soybean meal that Colombia imports at Buenaventura, on the Pacific, and does not say where they come from (the president "
+                  "of the poultry growers' association, Blu Radio, 23 February 2026); the port statistics name Santa Marta, on the Caribbean, for corn and soybeans. The gateway is on the "
+                  "ocean of the other end, and Buenaventura is an option of the sellers of the Atlantic side too, whose cargo then crosses Panama",
+        "src": "atlas", "url": "https://www.bluradio.com/regiones/pacifico/buenaventura-pierde-competitividad-y-pone-en-riesgo-el-25-del-pollo-y-huevo-del-pais-rg10",
     },
     {
         "id": "col-ocean", "kind": "ocean", "country": "COL", "role": "both", "groups": None, "two_ocean": True,

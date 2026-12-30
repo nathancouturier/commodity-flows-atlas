@@ -2,7 +2,8 @@
 (data/freight/port-split/usa-discharge.json), the table of the ports of arrival (gateways/us_arrivals.py) and the lanes that end there.
 
 1  the entry of a seller, on made-up sums: the districts largest first, the customs port that received the most in each district that the lane needs, its share
-2  the builder on a made-up tree: the sellers of the main lanes only, a seller with no arrival by ship, less than half of a lane recorded, and every stop
+2  the builder on a made-up tree: the sellers of the main lanes and the smaller ones above the two floors, a seller with no arrival by ship, less than half of a lane recorded, and
+   every stop
 3  the tracked file against the tracked cache, recomputed here
 4  the table of the ports: a known port of the United States for each customs port that a lane needs
 5  the ports that the lane builder takes from the file, and the lanes of the files
@@ -47,6 +48,11 @@ def load(path):
         return json.load(f)
 
 
+def customs_port(key):
+    """The customs port of a key of ARRIVAL_PORTS: the key itself, or its first part when the point is that of one cargo."""
+    return key if isinstance(key, str) else key[0]
+
+
 class Entries(unittest.TestCase):
     NAMES = {"01": "Portland, ME", "27": "Los Angeles, CA", "53": "Houston-Galveston, TX", **{f"0{n}": f"District {n}, TX" for n in range(2, 8)}, "08": "Honolulu, HI", "09": "Anchorage, AK"}
 
@@ -80,7 +86,7 @@ class Entries(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
-    """The builder on a tree of the test's own: one group, three sellers."""
+    """The builder on a tree of the test's own: one group, three sellers with a main lane, one whose lane is of the history only, and whatever a test adds."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -101,7 +107,7 @@ class Build(unittest.TestCase):
         with open(os.path.join(self.dirs["lanes"], "coal.json"), "w", encoding="utf-8") as f:
             json.dump({"group": "coal", "y": 2024, "lanes": self.lanes}, f)
         with open(os.path.join(self.dirs["pairs"], "coal.json"), "w", encoding="utf-8") as f:
-            json.dump({"cols": ["o", "d", "kt", "m"], "rows": self.pairs}, f)
+            json.dump({"y": 2024, "cols": ["o", "d", "kt", "m"], "rows": self.pairs}, f)
         c = self.dirs["cache"]
         with open(os.path.join(c, "us_port_imports.csv.gz"), "wb") as f:
             f.write(U.cache_bytes(self.rows))
@@ -114,6 +120,48 @@ class Build(unittest.TestCase):
             json.dump({"year": self.year, "read": "2026-12-30", "groups": {"coal": {}}}, f)
         with mock.patch.dict(B.RATIO_KNOWN, clear=True):
             return B.build(self.dirs["lanes"], self.dirs["pairs"], c, TABLE)
+
+    def smaller(self, kt, recorded, mode=0):
+        """The entry and the report when a fourth country, with no main lane, sells `kt` kt, of which the Bureau recorded `recorded` tonnes at Portland, Maine."""
+        self.pairs.append(["EEE", "USA", kt, mode])
+        self.rows.append(("coal", "0005", "0101", round(recorded * 10)))
+        with mock.patch.dict(globals(), TABLE=[*TABLE, {"code": "0005", "name": "Eland", "iso3": "EEE", "note": ""}]):
+            doc, report = self.build()
+        return doc["groups"]["coal"]["from"].get("EEE"), report
+
+    def test_a_smaller_seller_is_in_the_file_when_enough_of_its_trade_was_recorded(self):
+        """The two floors, each at its edge: a hundred tonnes, and a tenth of the tonnage by sea of the pairs file."""
+        for kt, recorded, rows in ((1.0, 100, [["01", 0.1]]), (1.0, 99.9, None), (0.2, 100, [["01", 0.1]]), (5.0, 500, [["01", 0.5]]), (5.0, 499, None), (5.0, 0.4, None)):
+            with self.subTest(kt=kt, recorded=recorded):
+                self.setUp()
+                got, report = self.smaller(kt, recorded)
+                self.assertEqual(got, rows)
+                self.assertEqual((report["lanes"], report["one"], report["two"]), (3, 2, 0), "the main lanes are counted by themselves")
+                self.assertEqual((report["more"]["one"], report["more"]["two"], round(report["more"]["kt"], 1)), (1, 0, kt) if rows else (0, 0, 0))
+                self.assertEqual((report["under"], report["part"]), (0, []) if rows else (1, []) if recorded < 100 else (0, ["coal:EEE-USA (10.0% of 5.0 kt)"]))
+
+    def test_a_lane_of_the_history_is_a_seller_like_any_other_in_the_year_of_the_file(self):
+        """Its page and its line keep the usual port (Lanes below); what it still shipped in the year is a pair."""
+        self.pairs[3] = ["DDD", "USA", 9, 0]
+        self.rows.append(("coal", "0006", "5301", 80_000))
+        with mock.patch.dict(globals(), TABLE=[*TABLE, {"code": "0006", "name": "Dland", "iso3": "DDD", "note": ""}]):
+            doc, report = self.build()
+        self.assertEqual(doc["groups"]["coal"]["from"]["DDD"], [["53", 8.0]])
+        self.assertEqual((report["lanes"], report["more"]["one"]), (3, 1))
+
+    def test_a_seller_that_comes_overland_is_not_in_the_file(self):
+        self.assertEqual(self.smaller(1.0, 1000, mode=3)[0], None)
+
+    def test_a_group_with_no_main_lane_into_the_united_states_has_its_sellers_too(self):
+        self.lanes = [{**self.lane("AAA", 1.0), "d": "BBB"}]
+        doc, report = self.build()
+        # no lane, so no empty entry: the seller that the Bureau recorded nothing of is under the floor
+        self.assertEqual(doc["groups"]["coal"]["from"], {"AAA": [["01", 80.0]], "BBB": [["53", 5.0], ["20", 4.0]]})
+        self.assertEqual((report["lanes"], report["none"], report["low"], report["more"]["one"], report["under"]), (0, [], [], 2, 1))
+        # and the group is left out when none of its sellers passes
+        self.rows = [("coal", "0001", "0101", 800)]
+        self.pairs = [["AAA", "USA", 0.1, 0]]
+        self.assertEqual(self.build()[0]["groups"], {})
 
     def test_the_file_has_the_sellers_of_the_main_lanes_with_the_codes_of_a_country_added(self):
         doc, report = self.build()
@@ -150,6 +198,10 @@ class Build(unittest.TestCase):
         moved = {"groups": {**old["groups"], "corn": {"from": {"AAA": [["01", 1.0]]}}}}
         self.assertIn("added: none; taken out: none; the file has changed", B.change_line(old, moved), "a new year of the cache moves the shares")
         self.assertIn("added: coal:AAA-USA, coal:CCC-USA; taken out: none", B.change_line(None, new), "the first file")
+        many = {"groups": {"coal": {"from": {f"A{n:02d}": [] for n in range(B.NAMED + 3)}}}}
+        line = B.change_line(None, many)
+        self.assertIn(f"coal:A{B.NAMED - 1:02d}-USA and 3 more; taken out: none", line, "hundreds of names are counted")
+        self.assertNotIn(f"coal:A{B.NAMED:02d}-USA", line)
 
     def test_a_cache_after_the_lanes_stops_the_builder(self):
         self.year = 2025
@@ -207,7 +259,8 @@ class Tracked(unittest.TestCase):
                         self.assertLess(sum(by.values()), 5)
                         empty += 1
                         continue
-                    total, top = sum(dist.values()), sorted(dist.items(), key=lambda x: -x[1])
+                    # the file has whole tonnes: of two districts with the same (the ferro-manganese of France: 1,600.1 t in one, 1,600.2 t in the other) the lower code comes first
+                    total, top = sum(dist.values()), sorted(dist.items(), key=lambda x: (-((x[1] + 5) // 10), x[0]))
                     self.assertAlmostEqual(sum(v for _, v in rows), total / 10000, delta=0.02)
                     west = sum(t10 for k, t10 in dist.items() if self.names[k][-4:] in (", AK", ", CA", ", HI", ", OR", ", WA"))
                     self.assertAlmostEqual(e["pacific"][iso], west / 10000, delta=0.002)
@@ -221,6 +274,42 @@ class Tracked(unittest.TestCase):
                 seen += 1
         self.assertGreater(seen, 100)
         self.assertLess(empty, seen / 10)
+
+    def test_a_seller_is_in_the_file_if_and_only_if_it_has_a_main_lane_or_passes_the_floors(self):
+        """Every seller of every group of the cache, recomputed from the cache and the pairs: point 1 of the review of December 2026 (99% of the crude oil of the Emirates landed at
+        Richmond, and the atlas said Houston, because the file held the sellers of the main lanes only)."""
+        if any(self.lanes[g]["y"] != e["y"] for g, e in self.doc["groups"].items()):
+            return
+        main = B.main_lanes()
+        inside = outside = small = 0
+        for g in self.meta["groups"]:
+            sea = B.by_sea(g)
+            have = self.doc["groups"].get(g, {"from": {}})["from"]
+            lanes = main.get(g, {"from": {}})["from"]
+            self.assertLessEqual(set(have), set(sea) | set(lanes), g)
+            for iso in {*sea, *lanes}:
+                tonnes = sum(self.by_port(g, iso).values()) / 10
+                with self.subTest(g=g, iso=iso):
+                    if iso in lanes:
+                        self.assertIn(iso, have)
+                        continue
+                    passes = tonnes >= 100 and tonnes >= 0.1 * 1000 * sea[iso]
+                    self.assertEqual(iso in have, passes)
+                    self.assertTrue(iso not in have or have[iso], "only a main lane has an entry with no row")
+                    inside, outside, small = inside + passes, outside + (not passes and tonnes > 0), small + (passes and tonnes < 0.5 * 1000 * sea[iso])
+        self.assertGreater(inside, 300)
+        self.assertGreater(outside, 20, "a trade under the floors, of which the Bureau recorded something")
+        self.assertGreater(small, 5, "a trade above the floors with less than half of its tonnage recorded")
+        self.assertEqual((B.FLOOR_T, B.FLOOR_PART), (100, 0.1))
+
+    def test_the_ports_that_the_review_named(self):
+        """The crude oil of the Emirates at Richmond, of Libya at Newark, of Kazakhstan at Wilmington (Delaware), with the shares that the review gives."""
+        crude = self.doc["groups"]["crude-oil"]
+        for iso, code, of_the_trade in (("ARE", "USRIC", 0.99), ("LBY", "USEWR", 0.96), ("KAZ", "USILG", 0.81)):
+            rows = crude["from"][iso]
+            customs, share = crude["port"][iso][rows[0][0]]
+            self.assertEqual(P.arrival_port(customs, "crude-oil")[0], code, iso)
+            self.assertAlmostEqual(share * rows[0][1] / sum(v for _, v in rows), of_the_trade, delta=0.006, msg=iso)
 
     def test_the_rows_of_all_the_sellers_are_the_sums_of_the_cache(self):
         for g, e in self.doc["groups"].items():
@@ -257,13 +346,15 @@ class Tracked(unittest.TestCase):
 
     def test_the_command_writes_the_file_and_prints_its_report(self):
         doc = {"places": {"01": "x"}, "ports": {"0101": "x"}, "groups": {"coal": {}}}
-        report = {"ratio": {"coal": 0.4, "corn": 1.0}, "none": [], "low": [], "lanes": 1, "one": 1, "two": 0, "year": 2024}
+        report = {"ratio": {"coal": 0.4, "corn": 1.0}, "none": [], "low": [], "lanes": 1, "one": 1, "two": 0, "year": 2024, "more": {"one": 3, "two": 2, "kt": 1234.5}, "part": [], "under": 4}
         with tempfile.TemporaryDirectory() as d, mock.patch.object(B, "build", lambda: (doc, report)), mock.patch.object(B, "OUT", os.path.join(d, "a", "o.json")):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(B.main(), 0)
             self.assertEqual(load(B.OUT), doc)
-        for words in ("1 with one district, 0 with two", "keeps the ordinary port: none", "outside 0.5 to 2.0: coal 0.40", "build the lanes again"):
+        for words in ("1 with one district, 0 with two", "5 smaller trades by sea with their districts (3 with one district, 2 with two), 1,234 kt; 4 others under 100 t recorded",
+                      "less than 10% of the tonnage recorded, the smaller trade keeps the usual port: none", "keeps the ordinary port: none", "outside 0.5 to 2.0: coal 0.40",
+                      "build the lanes again"):
             self.assertIn(words, out.getvalue())
 
     def test_the_groups_with_a_known_gap_still_have_it(self):
@@ -279,8 +370,9 @@ class Tracked(unittest.TestCase):
 
 class Table(unittest.TestCase):
     def test_every_customs_port_that_a_lane_needs_is_placed_and_none_is_left_over(self):
-        needed = {p for e in load(TRACKED)["groups"].values() for d in e["port"].values() for p, _ in d.values()}
-        self.assertEqual(needed, set(UA.ARRIVAL_PORTS), "a customs port that no lane needs is a line to take out")
+        needed = {(p, g) for g, e in load(TRACKED)["groups"].items() for d in e["port"].values() for p, _ in d.values()}
+        used = {(p, g) if (p, g) in UA.ARRIVAL_PORTS else p for p, g in needed}
+        self.assertEqual(used, set(UA.ARRIVAL_PORTS), "a customs port that no trade needs, for that cargo, is a line to take out")
 
     def test_every_port_is_a_known_port_of_the_united_states_in_a_freight_zone(self):
         for customs, (code, zone) in UA.ARRIVAL_PORTS.items():
@@ -288,7 +380,24 @@ class Table(unittest.TestCase):
                 self.assertTrue(P._known(code))
                 self.assertIn(P.port(code)["c"], ("US", "USA"))  # searoute's table has two letters, the points placed by hand three
                 self.assertTrue(zone is None or zone in P.ZONES, zone)
-                self.assertRegex(customs, r"^\d{4}$")
+                self.assertRegex(customs_port(customs), r"^\d{4}$")
+
+    def test_a_point_that_serves_one_cargo_is_written_with_it(self):
+        """The customs port of Chester: its crude oil at Marcus Hook, its steel and its other cargoes at the terminal of Eddystone. The platforms of the Louisiana Offshore Oil Port and
+        Limetree Bay take oil alone: no other cargo of their customs port has a point, and the builder stops on one."""
+        self.assertEqual({k: v[0] for k, v in UA.ARRIVAL_PORTS.items() if isinstance(k, tuple)},
+                         {("1102", "crude-oil"): "USMAH", ("2001", "crude-oil"): "USLPT", ("5104", "refined-products"): "VILIB"})
+        self.assertEqual([P.arrival_port("1102", g)[0] for g in ("crude-oil", "steel", "aluminium")], ["USMAH", "USESX", "USESX"])
+        self.assertEqual([P.arrival_port(c, "steel") for c in ("2001", "5104", "9999")], [(None, None)] * 3)
+        self.assertLess(P._km(*P.port("USESX")["at"], -75.3415, 39.8501), 0.3, "the dock record of the terminal")
+        crude, steel = P.assign("NGA", "USA", "crude-oil"), P.assign("BEL", "USA", "steel")
+        self.assertEqual((crude.main.discharge, steel.main.discharge), ("USMAH", "USESX"))
+        for group, code in (("crude-oil", "USMAH"), ("steel", "USESX")):
+            self.assertIn((group, code), P.arrival_rows())
+        self.assertFalse({g for g, code in P.arrival_rows() if code == "USMAH"} - {"crude-oil"}, "no other cargo has the statistic as its source at Marcus Hook")
+        with open(os.path.join(ROOT, "web", "scripts", "validate-freight.mjs"), encoding="utf-8") as f:  # the validator lets these cargoes, and no other, have a second port at a customs port
+            said = re.search(r"export const ONE_CARGO_POINTS = \{([^}]*)\};", f.read()).group(1)
+        self.assertEqual(dict(re.findall(r"(\d{4}): '([a-z-]+)'", said)), dict(k for k in UA.ARRIVAL_PORTS if isinstance(k, tuple)))
 
     def test_the_points_placed_by_hand_are_the_ones_the_table_uses(self):
         codes = {code for code, _ in UA.ARRIVAL_PORTS.values()}
@@ -342,7 +451,7 @@ class Lanes(unittest.TestCase):
                 named = [(k, v / total) for k, v in rows if k != "*"]
                 want = {}
                 for k, w in named[:1] if named and named[0][1] >= 0.5 else named[:2]:
-                    code = UA.ARRIVAL_PORTS[e["port"][iso][k][0]][0]
+                    code = P.arrival_port(e["port"][iso][k][0], g)[0]
                     want[code] = want.get(code, 0) + w
                 with self.subTest(g=g, iso=iso):
                     got = P.measured_arrivals(iso, "USA", g)
@@ -379,11 +488,11 @@ class Lanes(unittest.TestCase):
         self.assertIsNone(P.measured_loads("SAU", "USA", "crude-oil"))
         with mock.patch.dict(P.ARRIVAL_PORTS):
             for customs, _ in self.groups["crude-oil"]["port"]["SAU"].values():
-                del P.ARRIVAL_PORTS[customs]
+                self.assertIsNotNone(P.ARRIVAL_PORTS.pop((customs, "crude-oil"), None) or P.ARRIVAL_PORTS.pop(customs, None))
             self.assertIsNone(P.measured_arrivals("SAU", "USA", "crude-oil"), "a customs port with no point leaves the choice to the ordinary rules")
 
     def test_the_lanes_of_the_files_end_where_the_file_says(self):
-        seen = 0
+        seen = past = 0
         for path in sorted(glob.glob(os.path.join(B.LANES, "*.json"))):
             doc = load(path)
             e = self.groups.get(doc["group"], {"from": {}})
@@ -391,10 +500,14 @@ class Lanes(unittest.TestCase):
                 if lane["d"] != "USA":
                     continue
                 with self.subTest(id=lane["id"]):
-                    if not e["from"].get(lane["o"]):
+                    if not e["from"].get(lane["o"]) or lane["set"] != "main":
+                        # nothing recorded, or a lane kept for its history: the file is of one year, in which that trade had all but stopped, and says nothing of the years when it
+                        # was large (the refined products of Venezuela, the aluminium of Russia): the usual port of the cargo
+                        usual = P.assign(lane["o"], "USA", doc["group"], arrivals=False)
                         self.assertNotIn("wSrc", lane)
-                        continue
-                    if lane["set"] != "main":
+                        self.assertNotEqual(lane["portBasis"], "measured")
+                        self.assertEqual([c.lstrip(P.UNKNOWN_MARK) for c in lane["discharge"]], [usual.main.discharge])
+                        past += lane["set"] == "history" and bool(e["from"].get(lane["o"]))
                         continue
                     want = P.measured_arrivals(lane["o"], "USA", doc["group"])
                     got = {lane["discharge"][0]: lane["w"], **{o["discharge"]: o["w"] for o in lane.get("opts") or [] if o["w"] is not None}}
@@ -403,6 +516,31 @@ class Lanes(unittest.TestCase):
                     self.assertEqual((lane["portBasis"], lane["wSrc"]), ("measured", {"s": "census-port-imports", "y": e["y"], "read": e["read"]}))
                     seen += 1
         self.assertGreater(seen, 100)
+        self.assertGreater(past, 5, "a lane of the history whose seller has rows in the file")
+
+    def test_every_pair_of_the_files_ends_where_the_file_says(self):
+        """The pairs tables count every trade of the year, those of no lane too: the port of the United States is that of the districts wherever the file has rows for the seller, and bit
+        6 of `f` says so (point 1 of the review of December 2026)."""
+        seen = usual = 0
+        for path in sorted(glob.glob(os.path.join(B.PAIRS, "*.json"))):
+            doc = load(path)
+            col = {k: i for i, k in enumerate(doc["cols"])}
+            e = self.groups.get(doc["group"], {"from": {}})
+            for r in doc["rows"]:
+                if r[col["d"]] != "USA" or r[col["dis"]] < 0:
+                    continue
+                o, port = r[col["o"]], doc["ports"][r[col["dis"]]][0]
+                with self.subTest(g=doc["group"], o=o):
+                    want = P.measured_arrivals(o, "USA", doc["group"])
+                    self.assertEqual(bool(r[col["f"]] & build_lanes.F_CUSTOMS), bool(want))
+                    if want:
+                        self.assertEqual(port, want[0][0])
+                        self.assertEqual(doc["customs"]["discharge"], {"s": "census-port-imports", "y": e["y"], "read": e["read"]})
+                        seen += 1
+                    else:
+                        usual += 1
+        self.assertGreater(seen, 500)
+        self.assertGreater(usual, 50)
 
     def test_the_ports_that_the_audit_asked_about(self):
         """The lanes that ended at one default port per cargo: crude oil of Saudi Arabia, LNG of Nigeria, coal of Colombia, cocoa of the Ivory Coast."""
@@ -496,10 +634,10 @@ class Coasts(unittest.TestCase):
     def plan(via=(), alt=()):
         return {"via": list(via), "viaAlt": [list(x) for x in alt]}
 
-    def parts(self, shares, opts, plans, other=None, partner="AAA", port="AAPOR"):
-        rec = ({"opts": [(port, "USXXX")] * len(other), "plans": other, "classes": ["handysize"]}, None) if other else (None, "no sea route")
+    def parts(self, shares, opts, plans, other=None, partner="AAA", port="AAPOR", rule=None):
+        rec = ({"opts": [(port, "USXXX")] * len(other), "plans": other, "classes": ["handysize"], "rule": rule}, None) if other else (None, "no sea route")
         with mock.patch.object(P, "coast_shares", lambda o, d, group: shares), mock.patch.object(build_lanes, "route_pair", return_value=rec) as rp:
-            got = build_lanes.coast_parts(partner, "USA", "corn", 1e6, "sea", opts, plans, ["supramax"])
+            got = build_lanes.coast_parts(partner, "USA", "corn", 1e6, "sea", opts, plans, ["supramax"], rule)
         self.asked = [c.kwargs["us"] for c in rp.call_args_list]
         return got
 
@@ -509,7 +647,8 @@ class Coasts(unittest.TestCase):
         self.assertEqual({n for n in names.values() if B.pacific_side(n)},
                          {"Seattle, WA", "Columbia-Snake, OR", "San Francisco, CA", "San Diego, CA", "Los Angeles, CA", "Anchorage, AK", "Honolulu, HI"})
         for customs, (code, _) in UA.ARRIVAL_PORTS.items():
-            self.assertEqual(P.ocean_of(code), "pacific" if B.pacific_side(names[customs[:2]]) else "atlantic", (names[customs[:2]], code))
+            name = names[customs_port(customs)[:2]]
+            self.assertEqual(P.ocean_of(code), "pacific" if B.pacific_side(name) else "atlantic", (name, code))
 
     def test_the_shares_of_the_two_coasts_are_the_whole_of_a_pair(self):
         entry = {"to": {"AAA": [["01", 3.0], ["*", 1.0]], "BBB": [["01", 2.0]], "CCC": [["01", 2.0]], "DDD": []}, "pacific": {"AAA": 0.8, "BBB": 0.0, "CCC": 2.0}}
@@ -542,6 +681,12 @@ class Coasts(unittest.TestCase):
         self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, set(), {"panama"})])
         got = self.parts({"atlantic": 0.9, "pacific": 0.1}, *lane, panama, partner="BRA", port="BRSSZ")
         self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, {"panama"}, set())], "a partner with one seaboard")
+        # a port that a coast rule names for the partner, whatever the other end, is the partner's own for both coasts: the sugar of Colombia leaves by Buenaventura for New York too
+        got = self.parts({"pacific": 0.9, "atlantic": 0.1}, [("COBUN", "USLAX")], [self.plan()], panama, partner="COL", port="COBUN", rule="col-sugar-port")
+        self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, {"panama"}, set())])
+        got = self.parts({"pacific": 0.9, "atlantic": 0.1}, [("COBUN", "USLAX")], [self.plan()], panama, partner="COL", port="COBUN", rule="col-ocean")
+        self.assertEqual(build_lanes.passages(got), [(0.9, set(), set()), (0.1, set(), {"panama"})], "a rule that takes the port by the ocean of the other end")
+        self.assertEqual({r["kind"] for r in P.COAST_RULES if r["id"] == "col-ocean"}, {"ocean"})
         # the largest part keeps its passages: the port of the partner is the one that the tables give for this trade
         got = self.parts({"atlantic": 0.9, "pacific": 0.1}, [("GTPRQ", "USHOU")], panama, [self.plan()], partner="GTM", port="GTPRQ")
         self.assertEqual(build_lanes.passages(got), [(0.9, {"panama"}, set()), (0.1, set(), set())])
@@ -651,6 +796,9 @@ class Coasts(unittest.TestCase):
                 if ln.get("mode") == "mixed":
                     self.assertNotIn("coasts", ln, ln["id"] + ": the passages do not count a trade whose split between sea and land is not known")
                     continue
+                if ln["set"] == "history" and ln["d"] == "USA":
+                    self.assertNotIn("coasts", ln, ln["id"] + ": it ends at the usual port, whatever the districts of the year of the file say of what is left of the trade")
+                    continue
                 self.assertEqual("coasts" in ln, bool(cut), ln["id"])
                 if cut:
                     have = defaultdict(float)
@@ -689,6 +837,34 @@ class Coasts(unittest.TestCase):
         with open(os.path.join(ROOT, "pipeline", "cache", "trade_checks.json"), encoding="utf-8") as f:
             dry = next(r for r in json.load(f)["findings"] if r["check"] == "K9" and r.get("chokepoint") == "panama" and r.get("type") == "dry")
         self.assertIn(f"probably overstate the passage (Panama, dry bulk, {dry['year']}: {dry['value']} against {dry['reference']} Mt)", text)
+
+    def test_the_method_counts_the_smaller_trades_of_the_files(self):
+        with open(os.path.join(ROOT, "METHODOLOGY.md"), encoding="utf-8") as f:
+            text = " ".join(f.read().split())
+        doc, main = load(TRACKED), B.main_lanes()
+        trades, kt, two, no_route, unread = 0, 0.0, 0, 0, defaultdict(float)
+        for path in sorted(glob.glob(os.path.join(ROOT, "data", "freight", "pairs", "*.json"))):
+            d = load(path)
+            ix, g = {c: i for i, c in enumerate(d["cols"])}, d["group"]
+            for r in d["rows"]:
+                if r[ix["d"]] != "USA" or r[ix["m"]] not in (0, 1):
+                    continue
+                if g not in doc["groups"]:
+                    unread[g, r[ix["o"]]] += r[ix["kt"]]
+                elif r[ix["o"]] not in main.get(g, {"from": {}})["from"] and doc["groups"][g]["from"].get(r[ix["o"]]):
+                    trades += 1
+                    kt += r[ix["kt"]]
+                    two += len(P.measured_arrivals(r[ix["o"]], "USA", g)) > 1
+                    no_route += r[ix["load"]] < 0
+        self.assertIn(f"at least {B.FLOOR_T} tonnes of it by ship and a tenth of the tonnage that the atlas gives it: {trades} pairs of {d['y']}, {kt / 1000:.1f} Mt, {two} of them with two ports "
+                      f"({no_route} of the {trades} have no route", text)
+        self.assertEqual(B.FLOOR_PART, 0.1)
+        self.assertIn(f"for which the file was not read ({len(unread)} pairs, {sum(unread.values()) / 1000:.1f} Mt:", text)
+        self.assertEqual(len({g for g, _ in unread}), 15, "the method says fifteen cargo groups")
+        self.assertIn(f"stands for each of the {len({customs_port(k) for k in UA.ARRIVAL_PORTS})} customs ports.", text)
+        past = [lane["hist"] for path in glob.glob(os.path.join(B.LANES, "*.json")) for lane in load(path)["lanes"] if lane["d"] == "USA" and lane["set"] == "history"]
+        left = [(h[-1] or 0) / max(v or 0 for v in h) for h in past]
+        self.assertIn(f"({sum(x < 0.055 for x in left)} of the {len(left)} were at about a twentieth of their best year or less)", text)
 
 
 class Reach(unittest.TestCase):

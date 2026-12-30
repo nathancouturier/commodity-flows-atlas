@@ -239,6 +239,17 @@ class Review(unittest.TestCase):
         self.assertNotIn("feature", e)
         self.assertEqual(r["problems"], [])
 
+    def test_an_alias_holds_below_the_threshold_which_is_for_new_pages(self):
+        feats = [asset("alpha", "Alpha", "AAA", locode="AAAAA")]
+        ports = index(("AAAAB", "Alpha North", "AAA", ["coal"]), ("BBBBB", "Beta", "BBB", ["coal"]))
+        named = review(alias={"AAAAB": {"asset": "alpha", "why": "a part"}})
+        for kt in ({"AAAAB": 1, "BBBBB": 1}, {}):  # a port that only a lane page names has no tonnage of its own
+            r = plan(ports, kt, feats=feats, rev=named)
+            self.assertEqual((classes(r), r["problems"]), ({"AAAAB": "alias"}, []), kt)
+        # an asset that already holds the code asks for nothing more
+        feats[0]["properties"]["engine"] = ["AAAAB"]
+        self.assertEqual(plan(ports, {"AAAAB": 1}, feats=feats, rev=named)["entries"], [])
+
     def test_an_alias_to_an_asset_that_does_not_exist_is_a_problem(self):
         r = plan(index(("AAAAB", "Alpha North", "AAA", ["coal"])), {"AAAAB": 500}, rev=review(alias={"AAAAB": {"asset": "nowhere", "why": "a part"}}))
         self.assertEqual(classes(r), {"AAAAB": "undecided"})

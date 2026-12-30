@@ -40,12 +40,13 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - Moatize (Mozambique): whether the State still holds 5%.
 - The gas pipeline from Myanmar to China: the partners other than its operator.
 - Boké (Guinea): 10 Mt a year of capacity for the USGS, when one of its companies alone reports 55 Mt mined in 2024.
-- Voyage calculator: the fuel of a Capesize at 13 knots in ballast and at 11 knots, read by the owner on the Baltic Exchange's page,
-  which does not open to a program; the slower Ultramax speeds are not stored.
+- Voyage calculator: the fuel of a Capesize at 13 knots in ballast and at 11 knots, read by the owner on the Baltic Exchange's page;
+  the slower Ultramax speeds are not stored.
 - BRS Group: the city of its head office. BRS, Gibson, MB Shipbrokers and Affinity: that they are private companies.
-- Lavera (France): whether refined products are loaded or landed at its berths.
-- Rice from the United States for Saudi Arabia: Freeport led its customs district in 2024 by a small margin only.
-- Routes C10_14 and C14: the end of the old Capesize average on 24 December 2027 rests on one publisher's page; the Baltic Exchange's circular does not open to a program.
+- Lavera (France): whether refined products load or land there.
+- Ports: US rice for Saudi Arabia (Freeport or Houston), Russian ammonia for Turkey (Taman), US corn for Colombia (Buenaventura),
+  Mexican crude for California (Salina Cruz).
+- Routes C10_14 and C14: the end of the old Capesize average on 24 December 2027 rests on one publisher's page, not on the Baltic Exchange's circular.
 
 **Left to do:**
 

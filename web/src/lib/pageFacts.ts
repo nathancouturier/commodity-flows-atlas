@@ -14,7 +14,7 @@ import { routeChipLabels } from './cargoChips.ts';
 import { checkedText, EVENT_KIND_LABEL, fmtEventDate } from './eventText.ts';
 import { atlasKind, fig as fmtFig, fmt, pct, FAMILY_LABEL, SEGMENT_LABEL, SHARE_LABEL } from './figureText.ts';
 import { licenceAllows, licenceShort } from './licence.ts';
-import { GROUP_LABEL, LANE_GROUPS } from './laneGroups.ts';
+import { GROUP_LABEL, LANE_GROUPS, shareOf } from './laneGroups.ts';
 import { isLinkOnly } from './linkOnly.ts';
 import { pageTables, type Table } from './commodityTables.ts';
 import { figureYear, pageDateText, pageDateToken } from './provenance.ts';
@@ -944,9 +944,9 @@ export function vesselFacts(v: VesselClass, sources: Registry, cat: Catalog = {}
 /** "uranium", "rare earths": a catalogue name inside a sentence (acronyms such as LNG keep their capitals). The same rule as `lowerName` of lib/prices.ts. */
 const lowerName = (name: string): string => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name);
 
-/** The product a corridor share names: all coal for either coal page (customs codes do not separate them), else the customs group's name, else the commodity's. The same rule as the route page of the app. */
+/** The trade that a corridor share is a share of, in a sentence: the rule of the app's route page (shareOf() of lib/laneGroups.ts). */
 function shareName(k: string, g: string | undefined, cat: Catalog): string {
-  return k === 'thermal-coal' || k === 'met-coal' ? 'coal (all types)' : lowerName((g && GROUP_LABEL[g]) || nameOf(cat.commodities, k) || k);
+  return lowerName(shareOf(k, g, nameOf(cat.commodities, k) || k));
 }
 
 /**

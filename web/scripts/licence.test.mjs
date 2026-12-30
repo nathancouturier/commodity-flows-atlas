@@ -391,21 +391,39 @@ assert.ok(/^daily rows; rhythm not stated by the publisher; read weekly by the a
 
 // The Public-Use Statement of the Census Bureau covers an estimate made from its data, not a row of its file: no table or file of the site
 // may carry a row whose own source (`s`) is census-exports. The estimate names it as an input only (the lanes' histSrc, a note; the lanes' wSrc, the statistic
-// from which the shares of the customs districts are computed, which no file offered for download carries).
+// from which the shares of the customs districts are computed, which no file offered for download carries; the `customs` of a pairs table, the same statistic behind the
+// port of a trade with no lane, named once for each side of the United States).
 const census = registry.find((s) => s.id === 'census-exports');
 assert.ok(census && /Public-Use Statement/.test(census.licence) && /citing-our-data|citation\.html/.test(census.licence) && /24 February 2026/.test(census.licence));
 assert.ok(!/public domain|no copyright is claimed/i.test(census.licence), 'the Census licence text must not say public domain or that no copyright is claimed');
 assert.equal(licenceShort(census.licence), 'U.S. Census Bureau Public-Use Statement');
+const NAMED = new Set(['s', 'y', 'read']); // the source, its year and the month it was read
+const named = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every((k) => NAMED.has(k));
+/** Whether the key `k` holds nothing but the name of a statistic that is an input of the atlas's own shares: no figure of it. */
+const inputOnly = (k, v) =>
+  (k === 'wSrc' && named(v)) || (k === 'customs' && !!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([side, x]) => (side === 'load' || side === 'discharge') && named(x)));
 const own = [];
 const walk = (v, where) => {
   if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where}[${i}]`));
   else if (v && typeof v === 'object') {
     for (const [k, x] of Object.entries(v)) {
       if (k === 's' && x === 'census-exports') own.push(where);
-      else if (k !== 'wSrc') walk(x, `${where}.${k}`);
+      else if (!inputOnly(k, x)) walk(x, `${where}.${k}`);
     }
   }
 };
+for (const [doc, found] of [
+  [{ customs: { load: { s: 'census-exports', y: 2024, read: '2026-11' } } }, []],
+  [{ customs: { load: { s: 'census-exports', y: 2024, kt: 3 } } }, ['f.customs.load']],
+  [{ customs: { rows: { s: 'census-exports', y: 2024 } } }, ['f.customs.rows']],
+  [{ customs: [{ s: 'census-exports' }] }, ['f.customs[0]']],
+  [{ wSrc: { s: 'census-exports', y: 2024, read: '2026-11' } }, []],
+  [{ wSrc: { s: 'census-exports', y: 2024, v: 3 } }, ['f.wSrc']],
+  [{ rows: [{ s: 'census-exports', y: 2024 }] }, ['f.rows[0]']],
+]) {
+  walk(doc, 'f');
+  assert.deepEqual(own.splice(0), found, `the name of the statistic alone passes, a figure beside it does not: ${JSON.stringify(doc)}`);
+}
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.json') ? [path.join(d, e.name)] : []));
 for (const f of files(root)) {
   if (f === path.join(root, 'sources.json')) continue;
@@ -413,7 +431,7 @@ for (const f of files(root)) {
 }
 assert.deepEqual(own, [], `a row of the site has the Census file as its own source: ${own.join(', ')}`);
 // The Bureau's port file of the imports, under the same Statement: it is the own source of the name of a port in a lane file, and of nothing else. That entry holds the port's
-// name, country, point and page, no quantity; the shares are the atlas's own (`s` "atlas", the file in their `inputs`; the lanes' wSrc).
+// name, country, point and page, no quantity; the shares are the atlas's own (`s` "atlas", the file in their `inputs`; the lanes' wSrc, the pairs' customs).
 const census6 = registry.find((s) => s.id === 'census-port-imports');
 assert.ok(census6 && census6.licence.startsWith('U.S. Census Bureau Public-Use Statement') && /citation\.html/.test(census6.licence) && /publishes no row of the file and offers none for download/.test(census6.licence));
 assert.ok(!/public domain|no copyright is claimed/i.test(census6.licence), 'the licence text of the port file must not say public domain or that no copyright is claimed');
@@ -425,7 +443,7 @@ const portFileRows = (doc, name) => {
     if (Array.isArray(v)) return v.forEach((x, i) => look(x, `${where}[${i}]`, false));
     if (!v || typeof v !== 'object') return undefined;
     if (v.s === 'census-port-imports' && !(port && Object.keys(v).every((k) => PORT_KEYS.has(k)))) bad.push(where);
-    for (const [k, x] of Object.entries(v)) if (k !== 'wSrc') look(x, `${where}.${k}`, /\.ports$/.test(where) || (port && k === 'as') || /\.as$/.test(where));
+    for (const [k, x] of Object.entries(v)) if (!inputOnly(k, x)) look(x, `${where}.${k}`, /\.ports$/.test(where) || (port && k === 'as') || /\.as$/.test(where));
     return undefined;
   };
   look(doc, name, false);
@@ -440,6 +458,8 @@ assert.deepEqual(portFileRows({ ports: { USHOU: madePort } }, 'f'), []);
 assert.deepEqual(portFileRows({ ports: { USHOU: { ...madePort, s: 'x', as: { discharge: { s: 'census-port-imports', url: 'https://x.example' } } } } }, 'f'), []);
 assert.deepEqual(portFileRows({ ports: { USHOU: { ...madePort, kt: 3 } } }, 'f'), ['f.ports.USHOU'], 'a quantity added to the entry of a port is found');
 assert.deepEqual(portFileRows({ rows: [{ s: 'census-port-imports', kt: 3 }] }, 'f'), ['f.rows[0]'], 'a row of the file is found');
+assert.deepEqual(portFileRows({ customs: { discharge: { s: 'census-port-imports', y: 2024, read: '2026-12' } } }, 'f'), [], 'the name of the statistic behind the port of a trade with no lane');
+assert.deepEqual(portFileRows({ customs: { discharge: { s: 'census-port-imports', y: 2024, kt: 3 } } }, 'f'), ['f.customs.discharge'], 'a quantity beside it is found');
 // The IMF's Primary Commodity Prices (uranium, cobalt, palladium, molybdenum): the IMF's terms of use for statistical data allow reuse with attribution, but the
 // same page prohibits bulk download by automated technology without permission, asks written permission for copying "in any systematic way" and leaves the rights
 // of third-party content to its owners, and the IMF's own documentation names Argus, Refinitiv, the London Metal Exchange and Nuexco among the sources. So the

@@ -5,7 +5,7 @@ import { commodityMeta, countryName, sources } from '../../lib/data';
 import { editionText, editionYear, ladenSub, pageDateText, routeLineYear, routingSub, routingTitle } from '../../lib/provenance';
 import { select } from '../../lib/store';
 import { fmt, fig as fmtFig } from '../../lib/format';
-import { GROUP_LABEL, knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR, vesselById } from '../../lib/freight';
+import { knownSegmentOf, loadRoutes, loadRouteGeo, routeCargoLabels, SEGMENT_LABEL, segmentOf, SEGMENT_COLOR, shareOf, vesselById } from '../../lib/freight';
 import { lowerName } from '../../lib/prices';
 import { flyToLine } from '../../map/controller';
 import { inkOf } from '../../lib/palette';
@@ -68,9 +68,7 @@ function Body({ r }: { r: Route }) {
       const key = `${k}:${g ?? ''}:${f.v}`;
       if (seen.has(key)) return;
       seen.add(key);
-      // customs codes do not separate thermal from metallurgical coal: both shares are computed on all coal
-      // (a generated corridor names its customs group: alumina and DAP are not bauxite and phosphate rock)
-      const name = k === 'thermal-coal' || k === 'met-coal' ? 'coal (all types)' : lowerName((g && GROUP_LABEL[g]) || (commodityMeta(k)?.name ?? k));
+      const name = lowerName(shareOf(k, g, commodityMeta(k)?.name ?? k));
       out.push({ label: `Corridor share of seaborne ${name}`, f });
     };
     if (r.shareCommodity) {

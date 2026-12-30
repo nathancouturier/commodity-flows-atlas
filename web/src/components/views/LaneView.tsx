@@ -8,7 +8,7 @@ import { drawnVoyage, otherPortsLine } from '../../lib/coasts';
 import { LANE_GROUPS, altOptions, chokepointName, corridorHas, lacksSpeed, laneChipLabels, laneEst, laneGroup, laneShare, laneVoyage, loadCaveats, loadLaneFile, loadRoutes, transitWho, vesselById } from '../../lib/freight';
 import { flyToLine } from '../../map/controller';
 import { loadPortArrivals, loadPortSplit } from '../../lib/infra';
-import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine } from '../../lib/portSplit';
+import { arrivalEntry, arrivalLine, arrivalPorts, coverage, endPorts, entryFor, gatewayLine, openPortsLine } from '../../lib/portSplit';
 import { inkOf } from '../../lib/palette';
 import { select, year } from '../../lib/store';
 import { Section, SourceLine, SourcesLine, Kpi, Skeleton, Placeholder, AlertBanners, WayBack, shortSource } from '../ui';
@@ -152,16 +152,18 @@ export default function LaneView({ id }: { id: string }) {
   const discharges = endPorts(lane, 'discharge');
   // a lane that has a split by customs district or terminal: the sentence under the shares replaces the one that says no source splits the trade
   const arrives = lane.d === 'USA';
-  const splitEntry = arrives ? arrivalEntry(split, file.group, lane.o) : entryFor(split, file.group, lane.d);
+  // a lane into the United States kept for its history ends at the usual port of its cargo: the arrivals of the file are of one year, and its page says which
+  const arrived = arrives ? arrivalEntry(split, file.group, lane.o) : null;
+  const splitEntry = !arrives ? entryFor(split, file.group, lane.d) : lane.set === 'history' ? null : arrived;
   const basisNote = split && splitEntry
     ? arrives
       ? arrivalLine(
           arrivalPorts(split, splitEntry, lane.o).slice(0, discharges.length).map((x, i) => ({ ...x, port: portNames([discharges[i].id])[0] })),
           { y: split.groups[file.group].y, country: countryName(lane.o), mixed, part: coverage(splitEntry, split.groups[file.group].y, { kt: lane.flow.u === 'Mt' ? lane.flow.v * 1000 : lane.flow.v, y: lane.flow.y }) },
         )
-      : gatewayLine(lane.portBasis, portNames(loads.map((x) => x.id)), mixed)
+      : gatewayLine(lane.portBasis, portNames(loads.map((x) => x.id)), mixed, loads.map((x) => (file.ports[x.id]?.c && file.ports[x.id].c !== lane.o ? countryName(file.ports[x.id].c) : null)))
     : lane.portBasis === 'open'
-      ? `No source says how this trade splits between ports: the first of each is the principal gateway, drawn on the map${lane.portRule ? ', chosen by a coast rule of the atlas' : ''}.`
+      ? openPortsLine(!!lane.portRule, arrived && split ? split.groups[file.group].y : null)
       : lane.portBasis === 'measured'
         ? `The port of ${arrives ? 'arrival' : 'loading'} comes from the shares of the customs districts.`
         : lane.portBasis === 'rule'

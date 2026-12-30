@@ -512,8 +512,8 @@ class F5ReleasedRoutes(unittest.TestCase):
         self.assertGreater(n, 250)
 
     def test_the_pairs_are_those_that_were_recorded(self):
-        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States
-        took the ports of arrival of its customs file): a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
+        """The ports, class, distance, passages and tonnes of every pair are those of the files recorded last (December 2026, when the main lanes into the United States, then the smaller
+        trades, took the ports of arrival of its customs file): a later change of a port rule that moves a pair is made on purpose, and recorded again (`record_pairs`)."""
         fixture = load(FIXTURES, "released_pairs_digest.json")
         now = record_pairs()
         self.assertGreater(len(fixture), 70)
@@ -530,7 +530,7 @@ class F5ReleasedRoutes(unittest.TestCase):
             moved["rows"][row][ix[column]] = value
             self.assertNotEqual(pairs_digest(moved), h, column)
         moved = json.loads(json.dumps(doc))
-        moved["coasts"]["MEX-USA"][0][0] += 0.01
+        moved["coasts"]["BRA-USA"][0][0] += 0.01
         self.assertNotEqual(pairs_digest(moved), h, "a share of a coast")
 
     def test_methodology_no_longer_says_that_no_earlier_route_moved(self):

@@ -35,7 +35,8 @@ export function entryFor(file: PortSplitFile | null | undefined, group: string, 
 
 /**
  * The entry of a group for the seller `from` (an ISO3 code) in the file of the imports, or null. A seller of a main lane that the Bureau recorded no arrival
- * by ship from has an entry with no row: the page says so. A seller with no entry has none (a lane of the history: the file is of one year).
+ * by ship from has an entry with no row: the page says so. A seller with no entry has none. The page of a lane kept for its history does not ask: the file is of one year, in which most
+ * of these trades had all but stopped, and the lane ends at the usual port of its cargo.
  */
 export function arrivalEntry(file: PortSplitFile | null | undefined, group: string, from: string): SplitEntry | null {
   const sellers = file?.groups?.[group]?.from;
@@ -196,6 +197,43 @@ export const measuredSide = (lane: Pick<MeasuredLane, 'portBasis' | 'd'>): Side 
 export const arrivalSource = (lane: Pick<MeasuredLane, 'portBasis' | 'd' | 'wSrc'>, side: Side): { s: string; read?: string } | null =>
   side === 'discharge' && measuredSide(lane) === side && lane.wSrc ? { s: lane.wSrc.s, read: lane.wSrc.read } : null;
 
+/**
+ * A trade with no lane whose port of the United States is that of its customs districts (Pair.customs), as the measured lane that it would be: arrivalSource() cites the statistic for its
+ * port of arrival. Undefined for any other trade.
+ */
+export const measuredPair = (pair: { d: string; customs: { s: string; read?: string } | null }): Pick<MeasuredLane, 'portBasis' | 'd' | 'wSrc'> | undefined =>
+  pair.customs ? { portBasis: 'measured', d: pair.d, wSrc: pair.customs } : undefined;
+
+type PairEnd = { unknown?: boolean } | null;
+
+/**
+ * What the Route finder says of the port in the United States of a trade that the map does not draw: where it comes from the customs districts of that very trade, and when it is the usual
+ * port of the cargo. `source` is the name of the statistic. Nothing when that port is not known: the card says so already, and an unknown port is not the usual one. A customs port is an
+ * area with several harbours, some under another name (Marcus Hook in that of Chester), so the port belongs to it.
+ */
+export function smallTradeLine(pair: { d: string; load: PairEnd; dis: PairEnd; customs: { y: number | string } | null }, source: string): string | null {
+  const into = pair.d === 'USA';
+  if (pair.customs)
+    return into
+      ? `The port in the United States belongs to the customs port that received the most in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`
+      : `The port in the United States is a port in the customs district with the largest share of this trade (${source}, ${pair.customs.y}).`;
+  if ((into ? pair.dis : pair.load)?.unknown) return null;
+  return `The port in the United States is the usual one for this cargo: ${
+    into ? 'the atlas has no customs record by district of this trade, or one too small to tell its port' : 'of the exports, the atlas reads the customs districts only for the lanes it draws'
+  }.`;
+}
+
+/**
+ * The sentence of a lane whose ports nothing decides between. `rule`: a coast rule chose one of them. `arrivals`: the year of the customs records by district that the atlas has of a lane into
+ * the United States kept for its history: they say where the trade landed in that year, and nothing of the years for which the lane is drawn.
+ */
+export function openPortsLine(rule: boolean, arrivals: number | string | null = null): string {
+  const drawn = `the first of each is the principal gateway, drawn on the map${rule ? ', chosen by a coast rule of the atlas' : ''}.`;
+  return arrivals == null
+    ? `No source says how this trade splits between ports: ${drawn}`
+    : `The customs records by district are of ${arrivals}. For the earlier years of this lane no source says how the trade splits between ports: ${drawn}`;
+}
+
 /** The ports of that end, each with the share of its district in the trade: the main one, then those of the other options. Empty for the other end and for any other lane. */
 export function measuredPorts(lane: MeasuredLane, side: Side): { id: string; w: number | null }[] {
   if (measuredSide(lane) !== side) return [];
@@ -221,14 +259,17 @@ const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, 
  * The sentence that says how the lane relates to the shares above it. `basis` is the lane's `portBasis`: a lane whose loading port comes from the shares
  * ("measured") says so, `names` being its loading ports, one or two; a lane whose cargo a page names at the gateway ("single") is drawn through that port;
  * every other lane is drawn through its principal gateway, the first port listed. A lane that moves overland too (`mixed`) is told that the weight is
- * the sea part only.
+ * the sea part only. `abroad`: for each of `names`, the country of a port outside the United States, or null (the coal of Montana, counted in the district of Seattle, crosses the border
+ * by rail and loads at Roberts Bank, in Canada: it is no port of the district).
  */
-export function gatewayLine(basis: string | undefined, names: string[], mixed: boolean): string {
+export function gatewayLine(basis: string | undefined, names: string[], mixed: boolean, abroad: (string | null)[] = []): string {
+  const at = (i: number, district: string) =>
+    abroad[i] ? `${names[i]}, in ${abroad[i]}, where the cargo of the ${district} loads after it crosses the border by rail` : `${names[i]}, a port of the ${district}`;
   const base =
     basis === 'measured' && names.length > 1
-      ? `No district has more than half of the shipments: the lane is drawn from ${names[0]}, a port of the first district above, and its page also gives ${names[1]}, a port of the second.`
+      ? `No district has more than half of the shipments: the lane is drawn from ${at(0, 'first district above')}, and its page also gives ${at(1, 'second')}.`
       : basis === 'measured' && names.length > 0
-        ? `The lane is drawn from ${names[0]}, a port of the first district above.`
+        ? `The lane is drawn from ${at(0, 'first district above')}.`
         : basis === 'single' && names.length > 0
           ? `The lane is drawn through ${list(names)}, the port a page names for this cargo (Atlas assumption); the shares above are a statistic of the whole country's exports.`
           : "The split above is a statistic of the whole country's exports, not of this lane's cargo; the lane is drawn through its principal gateway, the first port listed, the atlas's choice.";

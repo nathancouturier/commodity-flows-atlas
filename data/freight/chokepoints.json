@@ -980,22 +980,22 @@
 "k": "crude-oil",
 "p": "crude-oil",
 "f": {
-"v": 31.0,
+"v": 31.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 580 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Iran, Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
+"n": "at least 582 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Iran, Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
 },
 "mt": [
-580.1,
-796.7
+582.4,
+799.4
 ],
 "hi": {
-"v": 42.5,
+"v": 42.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 797 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 67.5 Mt, Brazil 48.4 Mt, Angola 33.8 Mt)"
+"n": "up to 799 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 67.5 Mt, Brazil 48.4 Mt, Angola 33.8 Mt)"
 }
 },
 {
@@ -1053,7 +1053,7 @@
 "n": "at least 9.99 Mt of 40.5 Mt of seaborne palm oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.488 Mt of seaborne palm oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-9.992,
+9.991,
 34.0
 ],
 "hi": {
@@ -1289,14 +1289,14 @@
 },
 "mt": [
 0.39,
-0.439
+0.442
 ],
 "hi": {
-"v": 17.0,
+"v": 17.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.439 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: India 0.0379 Mt)"
+"n": "up to 0.442 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: India 0.0404 Mt)"
 }
 },
 {
@@ -1347,14 +1347,14 @@
 "k": "rice",
 "p": "rice",
 "f": {
-"v": 13.9,
+"v": 14.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 6.91 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 6.93 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-6.913,
+6.93,
 12.4
 ],
 "hi": {
@@ -1362,7 +1362,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 12.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.13 Mt, Pakistan 0.833 Mt, Vietnam 0.608 Mt)"
+"n": "up to 12.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.13 Mt, Pakistan 0.806 Mt, Vietnam 0.608 Mt)"
 }
 },
 {
@@ -1399,14 +1399,14 @@
 },
 "mt": [
 126.3,
-151.9
+151.1
 ],
 "hi": {
-"v": 15.6,
+"v": 15.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 152 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 7.84 Mt, China 4.32 Mt, India 2.17 Mt)"
+"n": "up to 151 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 7.84 Mt, China 3.75 Mt, India 2.17 Mt)"
 }
 },
 {
@@ -1567,22 +1567,22 @@
 "k": "rare-earths",
 "p": "rare-earths",
 "f": {
-"v": 11.4,
+"v": 11.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 15.3 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 15.1 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0153,
-0.0228
+0.0151,
+0.0226
 ],
 "hi": {
-"v": 17.0,
+"v": 16.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 22.8 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 5.7 kt)"
+"n": "up to 22.6 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 5.7 kt)"
 }
 },
 {
@@ -1619,14 +1619,14 @@
 },
 "mt": [
 0.797,
-1.299
+1.308
 ],
 "hi": {
-"v": 18.1,
+"v": 18.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.3 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.302 Mt, Indonesia 0.168 Mt, Tanzania 0.0156 Mt)"
+"n": "up to 1.31 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.302 Mt, Indonesia 0.168 Mt, Tanzania 0.0177 Mt)"
 }
 },
 {
@@ -1641,14 +1641,14 @@
 },
 "mt": [
 0.535,
-2.756
+2.757
 ],
 "hi": {
-"v": 54.5,
+"v": 54.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.76 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0205 Mt)"
+"n": "up to 2.76 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0214 Mt)"
 }
 },
 {
@@ -1699,22 +1699,22 @@
 "k": "ferro-alloys",
 "p": "ferro-silicon",
 "f": {
-"v": 8.9,
+"v": 9.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.158 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.159 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.158,
-0.274
+0.159,
+0.275
 ],
 "hi": {
-"v": 15.5,
+"v": 15.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.274 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0973 Mt, China 0.009 Mt, Norway 0.0077 Mt)"
+"n": "up to 0.275 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0973 Mt, China 0.009 Mt, Norway 0.0077 Mt)"
 }
 },
 {
@@ -1787,22 +1787,22 @@
 "k": "tin",
 "p": "tin-metal",
 "f": {
-"v": 8.0,
+"v": 8.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 14.8 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 15.1 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0148,
-0.0356
+0.0151,
+0.0359
 ],
 "hi": {
-"v": 19.3,
+"v": 19.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 35.6 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 18.4 kt)"
+"n": "up to 35.9 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 18.4 kt)"
 }
 },
 {
@@ -1883,14 +1883,14 @@
 },
 "mt": [
 1.085,
-1.509
+1.493
 ],
 "hi": {
-"v": 9.7,
+"v": 9.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.51 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.424 Mt)"
+"n": "up to 1.49 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.409 Mt)"
 }
 },
 {
@@ -1945,18 +1945,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.397 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.401 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.397,
-0.44
+0.401,
+0.444
 ],
 "hi": {
-"v": 6.9,
+"v": 7.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.44 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.0431 Mt)"
+"n": "up to 0.444 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.0431 Mt)"
 }
 },
 {
@@ -1985,22 +1985,22 @@
 "k": "urea",
 "p": "urea",
 "f": {
-"v": 6.1,
+"v": 5.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.9 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.82 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-2.895,
-3.485
+2.818,
+3.391
 ],
 "hi": {
-"v": 7.3,
+"v": 7.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 3.49 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Qatar 0.162 Mt, China 0.15 Mt, Saudi Arabia 0.124 Mt)"
+"n": "up to 3.39 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Qatar 0.162 Mt, China 0.15 Mt, Saudi Arabia 0.124 Mt)"
 }
 },
 {
@@ -2055,18 +2055,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.44 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.46 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-2.44,
-6.263
+2.462,
+6.284
 ],
 "hi": {
 "v": 11.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 6.26 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.58 Mt, South Africa 0.165 Mt, Thailand 0.0321 Mt)"
+"n": "up to 6.28 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.58 Mt, South Africa 0.165 Mt, Thailand 0.0321 Mt)"
 }
 },
 {
@@ -2162,14 +2162,14 @@
 },
 "mt": [
 0.0195,
-0.6583
+0.6582
 ],
 "hi": {
 "v": 92.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 658.3 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
+"n": "up to 658.2 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
 }
 },
 {
@@ -2525,22 +2525,22 @@
 "k": "crude-oil",
 "p": "crude-oil",
 "f": {
-"v": 28.9,
+"v": 29.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 541 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Iran, Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
+"n": "at least 544 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Iran, Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
 },
 "mt": [
-541.4,
-752.8
+543.7,
+755.5
 ],
 "hi": {
-"v": 40.2,
+"v": 40.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 753 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 54.9 Mt, Brazil 45.2 Mt, Angola 29.9 Mt)"
+"n": "up to 756 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 54.9 Mt, Brazil 45.2 Mt, Angola 29.9 Mt)"
 }
 },
 {
@@ -2577,14 +2577,14 @@
 },
 "mt": [
 66.9,
-87.0
+87.1
 ],
 "hi": {
 "v": 31.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 87 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 10 Mt, Indonesia 4.28 Mt, Japan 1.51 Mt)"
+"n": "up to 87.1 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 10 Mt, Indonesia 4.28 Mt, Japan 1.51 Mt)"
 }
 },
 {
@@ -2613,22 +2613,22 @@
 "k": "rare-earths",
 "p": "rare-earths",
 "f": {
-"v": 23.6,
+"v": 23.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 31.7 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 31.9 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0317,
-0.0704
+0.0319,
+0.0706
 ],
 "hi": {
-"v": 52.4,
+"v": 52.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 70.4 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Australia 31.2 kt, China 5.7 kt)"
+"n": "up to 70.6 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Australia 31.2 kt, China 5.7 kt)"
 }
 },
 {
@@ -2687,14 +2687,14 @@
 },
 "mt": [
 0.55,
-0.665
+0.668
 ],
 "hi": {
-"v": 25.8,
+"v": 25.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.665 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.0626 Mt, India 0.0379 Mt)"
+"n": "up to 0.668 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.0626 Mt, India 0.0404 Mt)"
 }
 },
 {
@@ -2826,22 +2826,22 @@
 "k": "ferro-alloys",
 "p": "ferro-silicon",
 "f": {
-"v": 15.7,
+"v": 15.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.276 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.278 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.276,
-0.414
+0.278,
+0.416
 ],
 "hi": {
-"v": 23.5,
+"v": 23.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.414 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0973 Mt, Malaysia 0.0216 Mt, China 0.009 Mt)"
+"n": "up to 0.416 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.0973 Mt, Malaysia 0.0216 Mt, China 0.009 Mt)"
 }
 },
 {
@@ -2870,22 +2870,22 @@
 "k": "tin",
 "p": "tin-metal",
 "f": {
-"v": 14.8,
+"v": 15.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 27.3 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 27.8 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0273,
-0.0552
+0.0278,
+0.0557
 ],
 "hi": {
-"v": 29.9,
+"v": 30.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 55.2 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.4 kt)"
+"n": "up to 55.7 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.4 kt)"
 }
 },
 {
@@ -2922,14 +2922,14 @@
 },
 "mt": [
 136.0,
-193.5
+192.9
 ],
 "hi": {
-"v": 19.9,
+"v": 19.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 194 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 32.4 Mt, Singapore 10.9 Mt, China 4.32 Mt)"
+"n": "up to 193 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 32.4 Mt, Singapore 10.9 Mt, China 3.75 Mt)"
 }
 },
 {
@@ -3006,10 +3006,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 6.39 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 6.4 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-6.385,
+6.402,
 12.9
 ],
 "hi": {
@@ -3017,7 +3017,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 12.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.13 Mt, Myanmar 0.849 Mt, Pakistan 0.833 Mt)"
+"n": "up to 12.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.13 Mt, Myanmar 0.849 Mt, Pakistan 0.806 Mt)"
 }
 },
 {
@@ -3031,7 +3031,7 @@
 "n": "at least 4.08 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-4.08,
+4.081,
 4.106
 ],
 "hi": {
@@ -3098,14 +3098,14 @@
 },
 "mt": [
 0.82,
-1.35
+1.359
 ],
 "hi": {
-"v": 18.8,
+"v": 18.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.35 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.301 Mt, Indonesia 0.198 Mt, Tanzania 0.0156 Mt)"
+"n": "up to 1.36 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.301 Mt, Indonesia 0.198 Mt, Tanzania 0.0177 Mt)"
 }
 },
 {
@@ -3164,14 +3164,14 @@
 },
 "mt": [
 0.534,
-2.756
+2.757
 ],
 "hi": {
-"v": 54.5,
+"v": 54.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.76 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0205 Mt)"
+"n": "up to 2.76 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0214 Mt)"
 }
 },
 {
@@ -3263,6 +3263,28 @@
 }
 },
 {
+"k": "urea",
+"p": "urea",
+"f": {
+"v": 8.2,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 3.9 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+3.898,
+4.934
+],
+"hi": {
+"v": 10.4,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 4.93 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.433 Mt, Qatar 0.162 Mt, China 0.15 Mt)"
+}
+},
+{
 "k": "phosphate",
 "p": "phosphate-rock",
 "f": {
@@ -3282,28 +3304,6 @@
 "y": 2024,
 "s": "atlas",
 "n": "up to 4.94 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Jordan 1.15 Mt, South Africa 0.344 Mt, Egypt 0.221 Mt)"
-}
-},
-{
-"k": "urea",
-"p": "urea",
-"f": {
-"v": 8.0,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 3.82 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-3.821,
-4.858
-],
-"hi": {
-"v": 10.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 4.86 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.433 Mt, Qatar 0.162 Mt, China 0.15 Mt)"
 }
 },
 {
@@ -3354,22 +3354,22 @@
 "k": "phosphate",
 "p": "phosphoric-acid",
 "f": {
-"v": 6.8,
+"v": 6.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.43 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.435 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.43,
-0.474
+0.435,
+0.478
 ],
 "hi": {
 "v": 7.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.474 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.0431 Mt)"
+"n": "up to 0.478 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.0431 Mt)"
 }
 },
 {
@@ -3732,18 +3732,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.973 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.996 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.973,
-4.825
+0.996,
+4.848
 ],
 "hi": {
 "v": 8.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 4.83 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.56 Mt, South Africa 0.165 Mt, Thailand 0.0321 Mt)"
+"n": "up to 4.85 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.56 Mt, South Africa 0.165 Mt, Thailand 0.0321 Mt)"
 }
 },
 {
@@ -3802,14 +3802,14 @@
 },
 "mt": [
 0.0067,
-0.6452
+0.6453
 ],
 "hi": {
 "v": 91.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 645.2 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
+"n": "up to 645.3 kt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
 }
 },
 {
@@ -4031,14 +4031,14 @@
 },
 "mt": [
 0.472,
-2.693
+2.695
 ],
 "hi": {
 "v": 53.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.69 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0205 Mt)"
+"n": "up to 2.7 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.83 Mt, Zimbabwe 0.315 Mt, India 0.0214 Mt)"
 }
 },
 {
@@ -4207,14 +4207,14 @@
 },
 "mt": [
 0.029,
-0.595
+0.579
 ],
 "hi": {
-"v": 3.8,
+"v": 3.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.595 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.473 Mt, Australia 0.0925 Mt)"
+"n": "up to 0.579 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.457 Mt, Australia 0.0925 Mt)"
 }
 },
 {
@@ -4317,7 +4317,7 @@
 },
 "mt": [
 0.034,
-7.301
+7.3
 ],
 "hi": {
 "v": 12.8,
@@ -4493,14 +4493,14 @@
 },
 "mt": [
 0,
-0.6388
+0.6387
 ],
 "hi": {
 "v": 90.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 638.8 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
+"n": "up to 638.7 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: DR Congo 635.0 kt)"
 }
 },
 {
@@ -4515,14 +4515,14 @@
 },
 "mt": [
 0.0,
-0.533
+0.542
 ],
 "hi": {
-"v": 7.4,
+"v": 7.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.533 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.314 Mt, Indonesia 0.172 Mt, Tanzania 0.0156 Mt)"
+"n": "up to 0.542 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.314 Mt, Indonesia 0.172 Mt, Tanzania 0.0177 Mt)"
 }
 },
 {
@@ -4566,7 +4566,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 104 Mt may cross it: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (104 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (0.308 Mt), which this cargo cannot exceed; without the cap, 219 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 67.5 Mt, Brazil 48.4 Mt, Angola 33.8 Mt)"
+"n": "up to 104 Mt may cross it: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (104 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (0.308 Mt), which this cargo cannot exceed; without the cap, 220 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 67.5 Mt, Brazil 48.4 Mt, Angola 33.8 Mt)"
 }
 },
 {
@@ -4977,14 +4977,14 @@
 },
 "mt": [
 0.117,
-45.5
+45.4
 ],
 "hi": {
 "v": 4.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 45.5 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Singapore 12.5 Mt, Malaysia 7.93 Mt, Brazil 7.84 Mt)"
+"n": "up to 45.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Singapore 12.5 Mt, Malaysia 7.93 Mt, Brazil 7.84 Mt)"
 }
 },
 {
@@ -4999,14 +4999,36 @@
 },
 "mt": [
 0.001,
-5.653
+5.66
 ],
 "hi": {
 "v": 11.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 5.65 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.23 Mt, Pakistan 0.8 Mt, Vietnam 0.655 Mt)"
+"n": "up to 5.66 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 3.23 Mt, Pakistan 0.806 Mt, Vietnam 0.655 Mt)"
+}
+},
+{
+"k": "ferro-alloys",
+"p": "silico-manganese",
+"f": {
+"v": 0.0,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "no cargo has to cross it: no recorded seaborne pair of the 2.58 Mt of seaborne silico-manganese has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0,
+0.053
+],
+"hi": {
+"v": 2.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.053 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: India 0.0404 Mt)"
 }
 },
 {
@@ -5153,7 +5175,7 @@
 },
 "mt": [
 0.009,
-3.907
+3.908
 ],
 "hi": {
 "v": 9.3,
@@ -5219,14 +5241,14 @@
 },
 "mt": [
 0.004,
-1.858
+1.84
 ],
 "hi": {
 "v": 3.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.86 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.663 Mt, Malaysia 0.433 Mt, Brunei 0.226 Mt)"
+"n": "up to 1.84 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.645 Mt, Malaysia 0.433 Mt, Brunei 0.226 Mt)"
 }
 },
 {
@@ -5831,14 +5853,14 @@
 },
 "mt": [
 0,
-0.356
+0.36
 ],
 "hi": {
 "v": 5.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.356 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.275 Mt, Indonesia 0.0659 Mt, Vietnam 0.0143 Mt)"
+"n": "up to 0.36 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.275 Mt, Indonesia 0.0659 Mt, Vietnam 0.0143 Mt)"
 }
 },
 {
@@ -6547,8 +6569,8 @@
 "n": "at least 2.6 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-2.595,
-2.595
+2.599,
+2.599
 ]
 },
 {
@@ -6704,15 +6726,15 @@
 "k": "coffee",
 "p": "coffee",
 "f": {
-"v": 22.8,
+"v": 22.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.64 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.63 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.638,
-1.638
+1.629,
+1.629
 ]
 },
 {
@@ -6741,15 +6763,15 @@
 "k": "ferro-alloys",
 "p": "silico-manganese",
 "f": {
-"v": 21.3,
+"v": 21.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.55 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.547 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.55,
-0.55
+0.547,
+0.547
 ]
 },
 {
@@ -6875,37 +6897,30 @@
 },
 "mt": [
 45.5,
-45.6
+45.7
 ],
 "hi": {
 "v": 16.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 45.6 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.174 Mt)"
+"n": "up to 45.7 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.174 Mt, Australia 0.104 Mt)"
 }
 },
 {
 "k": "rice",
 "p": "rice",
 "f": {
-"v": 16.4,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 8.12 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-8.121,
-8.163
-],
-"hi": {
 "v": 16.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 8.16 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Pakistan 0.0334 Mt, the United States 0.0081 Mt)"
-}
+"n": "at least 8.17 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+8.166,
+8.174
+]
 },
 {
 "k": "urea",
@@ -6915,10 +6930,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.816 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.817 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.816,
+0.817,
 0.886
 ],
 "hi": {
@@ -6955,15 +6970,15 @@
 "k": "rare-earths",
 "p": "rare-earths",
 "f": {
-"v": 14.1,
+"v": 13.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 18.9 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 18.7 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0189,
-0.0189
+0.0187,
+0.0187
 ]
 },
 {
@@ -6993,14 +7008,14 @@
 },
 "mt": [
 126.8,
-129.1
+128.3
 ],
 "hi": {
-"v": 13.3,
+"v": 13.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 129 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.2 Mt, China 0.568 Mt, Belgium 0.192 Mt)"
+"n": "up to 128 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.2 Mt, Belgium 0.192 Mt, Brazil 0.0742 Mt)"
 }
 },
 {
@@ -7067,15 +7082,23 @@
 },
 "mt": [
 1.973,
-1.989
-],
-"hi": {
-"v": 12.8,
+1.973
+]
+},
+{
+"k": "tin",
+"p": "tin-metal",
+"f": {
+"v": 12.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.99 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.0157 Mt)"
-}
+"n": "at least 22.6 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.0226,
+0.0226
+]
 },
 {
 "k": "ferro-alloys",
@@ -7085,48 +7108,33 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.213 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.214 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.213,
-0.213
-]
-},
-{
-"k": "tin",
-"p": "tin-metal",
-"f": {
-"v": 12.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 22.3 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.0223,
-0.0223
+0.214,
+0.214
 ]
 },
 {
 "k": "urea",
 "p": "urea",
 "f": {
+"v": 11.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 5.58 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+5.577,
+5.673
+],
+"hi": {
 "v": 11.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 5.65 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-5.654,
-5.767
-],
-"hi": {
-"v": 12.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 5.77 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0958 Mt, Indonesia 0.0176 Mt)"
+"n": "up to 5.67 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0958 Mt)"
 }
 },
 {
@@ -7227,28 +7235,6 @@
 ]
 },
 {
-"k": "crude-oil",
-"p": "crude-oil",
-"f": {
-"v": 9.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 171 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
-},
-"mt": [
-171.4,
-171.6
-],
-"hi": {
-"v": 9.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 172 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Algeria 0.134 Mt)"
-}
-},
-{
 "k": "corn",
 "p": "corn",
 "f": {
@@ -7301,6 +7287,28 @@
 }
 },
 {
+"k": "crude-oil",
+"p": "crude-oil",
+"f": {
+"v": 8.5,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 159 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
+},
+"mt": [
+158.9,
+171.8
+],
+"hi": {
+"v": 9.2,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 172 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Mexico 12.8 Mt, Algeria 0.134 Mt)"
+}
+},
+{
 "k": "lead",
 "p": "lead-ore",
 "f": {
@@ -7338,11 +7346,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.383 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.382 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.383,
-0.383
+0.382,
+0.382
 ]
 },
 {
@@ -7375,12 +7383,19 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.37 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 3.39 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-3.366,
-3.372
-]
+3.394,
+3.398
+],
+"hi": {
+"v": 6.0,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 3.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: France 0.0036 Mt)"
+}
 },
 {
 "k": "lpg",
@@ -7575,11 +7590,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 15.4 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 15.5 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0154,
-0.0156
+0.0155,
+0.0155
 ]
 },
 {
@@ -7590,11 +7605,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.672 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.671 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.672,
-0.672
+0.671,
+0.671
 ]
 },
 {
@@ -7653,7 +7668,7 @@
 "tanker": {
 "name": "tanker",
 "y": 2024,
-"low": 343.7,
+"low": 331.1,
 "ref": 226.0,
 "best": 452.0,
 "bestY": 2023,
@@ -7661,17 +7676,17 @@
 "regime": "none",
 "capped": 0,
 "groups": 10,
-"line": "Tanker: 'at least' 344 Mt, above IMF PortWatch's 226 Mt for all tanker ships in 2024; the atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic.",
+"line": "Tanker: 'at least' 331 Mt, above IMF PortWatch's 226 Mt for all tanker ships in 2024; the atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic.",
 "n": "IMF PortWatch's volume is an estimate made from ship movements (226 Mt in 2024; 452 Mt in 2023, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry. The atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis). The 'up to' figures of these groups are not capped at PortWatch's volume here: they are tonnages of the normal route, and the 2024 traffic is not a ceiling for them"
 }
 },
 "detour": {
 "nm": 4679,
 "days": 15.0,
-"lanes": 143,
+"lanes": 141,
 "y": 2024,
 "s": "atlas",
-"n": "Volume-weighted median over 143 mapped lanes that use this passage, at each lane's typical laden speed"
+"n": "Volume-weighted median over 141 mapped lanes that use this passage, at each lane's typical laden speed"
 },
 "traffic": {
 "v": 43.8,
@@ -7810,15 +7825,15 @@
 "k": "phosphate",
 "p": "phosphoric-acid",
 "f": {
-"v": 50.1,
+"v": 50.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
 "n": "at least 3.18 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-3.175,
-3.175
+3.179,
+3.179
 ]
 },
 {
@@ -8003,15 +8018,15 @@
 "k": "coffee",
 "p": "coffee",
 "f": {
-"v": 23.3,
+"v": 23.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.67 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.66 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.673,
-1.673
+1.663,
+1.664
 ]
 },
 {
@@ -8040,22 +8055,22 @@
 "k": "ferro-alloys",
 "p": "silico-manganese",
 "f": {
-"v": 21.3,
+"v": 21.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.551 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.549 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.551,
-0.555
+0.549,
+0.552
 ],
 "hi": {
-"v": 21.5,
+"v": 21.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.555 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.0039 Mt)"
+"n": "up to 0.552 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.0039 Mt)"
 }
 },
 {
@@ -8128,23 +8143,16 @@
 "k": "rice",
 "p": "rice",
 "f": {
-"v": 16.4,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 8.12 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-8.121,
-8.164
-],
-"hi": {
 "v": 16.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 8.16 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Pakistan 0.0334 Mt, the United States 0.0081 Mt)"
-}
+"n": "at least 8.17 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+8.166,
+8.175
+]
 },
 {
 "k": "steel",
@@ -8158,14 +8166,14 @@
 },
 "mt": [
 44.9,
-46.1
+46.2
 ],
 "hi": {
 "v": 16.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 46.1 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.08 Mt, Indonesia 0.174 Mt)"
+"n": "up to 46.2 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.08 Mt, Indonesia 0.174 Mt, Australia 0.104 Mt)"
 }
 },
 {
@@ -8206,21 +8214,6 @@
 }
 },
 {
-"k": "rare-earths",
-"p": "rare-earths",
-"f": {
-"v": 14.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 18.9 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.0189,
-0.0189
-]
-},
-{
 "k": "wheat",
 "p": "wheat",
 "f": {
@@ -8243,6 +8236,21 @@
 }
 },
 {
+"k": "rare-earths",
+"p": "rare-earths",
+"f": {
+"v": 13.9,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 18.7 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.0187,
+0.0187
+]
+},
+{
 "k": "urea",
 "p": "ammonium-nitrate",
 "f": {
@@ -8250,18 +8258,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.696 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.697 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.696,
-0.765
+0.697,
+0.766
 ],
 "hi": {
 "v": 14.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.765 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0694 Mt)"
+"n": "up to 0.766 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0694 Mt)"
 }
 },
 {
@@ -8328,15 +8336,8 @@
 },
 "mt": [
 1.924,
-1.939
-],
-"hi": {
-"v": 12.5,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 1.94 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.0157 Mt)"
-}
+1.924
+]
 },
 {
 "k": "copper",
@@ -8357,38 +8358,16 @@
 "k": "tin",
 "p": "tin-metal",
 "f": {
-"v": 12.1,
+"v": 12.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 22.3 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 22.6 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0223,
-0.0223
+0.0226,
+0.0226
 ]
-},
-{
-"k": "urea",
-"p": "urea",
-"f": {
-"v": 11.9,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 5.65 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-5.652,
-5.765
-],
-"hi": {
-"v": 12.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 5.77 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0958 Mt, Indonesia 0.0176 Mt)"
-}
 },
 {
 "k": "ferro-alloys",
@@ -8398,12 +8377,34 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.208 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.209 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.208,
-0.208
+0.209,
+0.209
 ]
+},
+{
+"k": "urea",
+"p": "urea",
+"f": {
+"v": 11.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 5.58 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+5.575,
+5.671
+],
+"hi": {
+"v": 11.9,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 5.67 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0958 Mt)"
+}
 },
 {
 "k": "cotton",
@@ -8454,14 +8455,14 @@
 },
 "mt": [
 101.6,
-144.8
+144.0
 ],
 "hi": {
-"v": 14.9,
+"v": 14.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 145 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 32.5 Mt, Russia 3.22 Mt, the United Arab Emirates 2.53 Mt)"
+"n": "up to 144 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 32.5 Mt, Russia 3.22 Mt, the United Arab Emirates 2.53 Mt)"
 }
 },
 {
@@ -8569,28 +8570,6 @@
 ]
 },
 {
-"k": "crude-oil",
-"p": "crude-oil",
-"f": {
-"v": 8.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 163 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
-},
-"mt": [
-163.4,
-221.0
-],
-"hi": {
-"v": 11.8,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 221 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 57.5 Mt, Algeria 0.134 Mt)"
-}
-},
-{
 "k": "urea",
 "p": "ammonium-sulphate",
 "f": {
@@ -8626,6 +8605,28 @@
 0.181,
 0.182
 ]
+},
+{
+"k": "crude-oil",
+"p": "crude-oil",
+"f": {
+"v": 8.0,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 151 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
+},
+"mt": [
+150.9,
+221.3
+],
+"hi": {
+"v": 11.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 221 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 57.5 Mt, Mexico 12.8 Mt, Algeria 0.134 Mt)"
+}
 },
 {
 "k": "zinc",
@@ -8672,11 +8673,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.379 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.378 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.379,
-0.379
+0.378,
+0.378
 ]
 },
 {
@@ -8821,18 +8822,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.81 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.84 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.81,
-2.374
+1.838,
+2.401
 ],
 "hi": {
 "v": 4.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.37 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.559 Mt)"
+"n": "up to 2.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 0.559 Mt)"
 }
 },
 {
@@ -8880,11 +8881,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.766 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.765 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.766,
-0.766
+0.765,
+0.765
 ]
 },
 {
@@ -8895,11 +8896,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 15.4 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 15.5 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0154,
-0.0156
+0.0155,
+0.0155
 ]
 },
 {
@@ -8980,7 +8981,7 @@
 "tanker": {
 "name": "tanker",
 "y": 2024,
-"low": 306.0,
+"low": 293.5,
 "ref": 211.9,
 "best": 473.2,
 "bestY": 2023,
@@ -8988,7 +8989,7 @@
 "regime": "none",
 "capped": 0,
 "groups": 10,
-"line": "Tanker: 'at least' 306 Mt, above IMF PortWatch's 212 Mt for all tanker ships in 2024; the atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic.",
+"line": "Tanker: 'at least' 293 Mt, above IMF PortWatch's 212 Mt for all tanker ships in 2024; the atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic.",
 "n": "IMF PortWatch's volume is an estimate made from ship movements (212 Mt in 2024; 473 Mt in 2023, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry. The atlas routes cargo on the normal itinerary, so this is the tonnage of the normal route, not the 2024 traffic. The atlas's alert \"Red Sea diversions\" says: \"Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal\" (Wikipedia, Red Sea crisis). The 'up to' figures of these groups are not capped at PortWatch's volume here: they are tonnages of the normal route, and the 2024 traffic is not a ceiling for them"
 },
 "cargo": {
@@ -9009,10 +9010,10 @@
 "detour": {
 "nm": 4679,
 "days": 15.0,
-"lanes": 137,
+"lanes": 135,
 "y": 2024,
 "s": "atlas",
-"n": "Volume-weighted median over 137 mapped lanes that use this passage, at each lane's typical laden speed"
+"n": "Volume-weighted median over 135 mapped lanes that use this passage, at each lane's typical laden speed"
 },
 "traffic": {
 "v": 27.6,
@@ -9233,30 +9234,15 @@
 "k": "urea",
 "p": "uan",
 "f": {
-"v": 15.0,
+"v": 16.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.661 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.713 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.661,
-0.661
-]
-},
-{
-"k": "tin",
-"p": "tin-metal",
-"f": {
-"v": 12.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 22.5 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.0225,
-0.0225
+0.713,
+0.713
 ]
 },
 {
@@ -9267,26 +9253,33 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.629 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.627 Mt of 5.19 Mt of seaborne ammonium nitrate: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.0601 Mt of seaborne ammonium nitrate could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.629,
-0.629
-]
-},
-{
-"k": "copper",
-"p": "copper-refined",
-"f": {
-"v": 11.4,
+0.627,
+0.745
+],
+"hi": {
+"v": 14.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.07 Mt of 9.44 Mt of seaborne refined copper: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.238 Mt of seaborne refined copper could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "up to 0.745 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.102 Mt, the United States 0.0161 Mt)"
+}
+},
+{
+"k": "tin",
+"p": "tin-metal",
+"f": {
+"v": 11.9,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 22.0 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.072,
-1.072
+0.022,
+0.022
 ]
 },
 {
@@ -9305,21 +9298,6 @@
 ]
 },
 {
-"k": "rare-earths",
-"p": "rare-earths",
-"f": {
-"v": 11.4,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 15.3 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.0153,
-0.0153
-]
-},
-{
 "k": "soybeans",
 "p": "soybeans",
 "f": {
@@ -9331,15 +9309,45 @@
 },
 "mt": [
 18.0,
-20.2
+20.5
 ],
 "hi": {
-"v": 12.8,
+"v": 13.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 20.2 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 2.17 Mt)"
+"n": "up to 20.5 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 2.55 Mt)"
 }
+},
+{
+"k": "copper",
+"p": "copper-refined",
+"f": {
+"v": 11.3,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 1.07 Mt of 9.44 Mt of seaborne refined copper: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.238 Mt of seaborne refined copper could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+1.071,
+1.071
+]
+},
+{
+"k": "rare-earths",
+"p": "rare-earths",
+"f": {
+"v": 11.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 14.9 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.0149,
+0.0149
+]
 },
 {
 "k": "phosphate",
@@ -9360,37 +9368,44 @@
 "k": "potash",
 "p": "potassium-sulphate",
 "f": {
+"v": 9.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.127 Mt of 1.3 Mt of seaborne potassium sulphate (SOP): every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.127,
+0.128
+],
+"hi": {
 "v": 9.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.128 Mt of 1.3 Mt of seaborne potassium sulphate (SOP): every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.128,
-0.128
-]
+"n": "up to 0.128 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Belgium 0.0011 Mt)"
+}
 },
 {
 "k": "cocoa",
 "p": "cocoa",
 "f": {
-"v": 9.4,
+"v": 9.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.285 Mt of 3.04 Mt of seaborne cocoa: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.283 Mt of 3.04 Mt of seaborne cocoa: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.285,
-0.289
+0.283,
+0.287
 ],
 "hi": {
 "v": 9.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.289 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the Dominican Rep. 0.0024 Mt)"
+"n": "up to 0.287 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the Dominican Rep. 0.0024 Mt)"
 }
 },
 {
@@ -9427,22 +9442,22 @@
 "k": "coffee",
 "p": "coffee",
 "f": {
-"v": 7.9,
+"v": 7.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.57 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.509 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.57,
-0.6
+0.509,
+1.05
 ],
 "hi": {
-"v": 8.4,
+"v": 14.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.6 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Honduras 0.0235 Mt, Costa Rica 0.0066 Mt)"
+"n": "up to 1.05 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Colombia 0.512 Mt, Honduras 0.0235 Mt, Costa Rica 0.0066 Mt)"
 }
 },
 {
@@ -9453,11 +9468,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.202 Mt of 2.91 Mt of seaborne zinc metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.118 Mt of seaborne zinc metal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.201 Mt of 2.91 Mt of seaborne zinc metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.118 Mt of seaborne zinc metal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.202,
-0.202
+0.201,
+0.201
 ]
 },
 {
@@ -9468,11 +9483,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.93 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.92 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.927,
-1.927
+1.918,
+1.918
 ]
 },
 {
@@ -9546,67 +9561,52 @@
 },
 "mt": [
 6.736,
-7.287
+15.1
 ],
 "hi": {
-"v": 4.9,
+"v": 10.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.29 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 0.546 Mt)"
+"n": "up to 15.1 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 7.72 Mt, Brazil 0.591 Mt)"
 }
 },
 {
 "k": "ferro-alloys",
 "p": "ferro-manganese",
 "f": {
-"v": 4.0,
+"v": 3.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.062 Mt of 1.54 Mt of seaborne ferro-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.061 Mt of 1.54 Mt of seaborne ferro-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.062,
-0.062
+0.061,
+0.061
 ]
 },
 {
 "k": "aluminium",
 "p": "aluminium",
 "f": {
-"v": 3.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.766 Mt of 20.9 Mt of seaborne aluminium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.353 Mt of seaborne aluminium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.766,
-0.872
-],
-"hi": {
-"v": 4.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 0.872 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.0825 Mt, Indonesia 0.0163 Mt, Iceland 0.0067 Mt)"
-}
-},
-{
-"k": "urea",
-"p": "urea",
-"f": {
 "v": 3.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.71 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.754 Mt of 20.9 Mt of seaborne aluminium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.353 Mt of seaborne aluminium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.705,
-1.722
-]
+0.754,
+0.86
+],
+"hi": {
+"v": 4.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.86 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.0825 Mt, Indonesia 0.0163 Mt, Iceland 0.0067 Mt)"
+}
 },
 {
 "k": "ferro-alloys",
@@ -9624,19 +9624,48 @@
 ]
 },
 {
-"k": "npk",
-"p": "npk-two-nutrient",
+"k": "urea",
+"p": "urea",
 "f": {
-"v": 3.0,
+"v": 3.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.261 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.68 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.261,
-0.261
-]
+1.679,
+1.879
+],
+"hi": {
+"v": 4.0,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 1.88 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.194 Mt, the Netherlands 0.0064 Mt)"
+}
+},
+{
+"k": "npk",
+"p": "npk-two-nutrient",
+"f": {
+"v": 3.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.265 Mt of 8.6 Mt of seaborne two-nutrient compound fertilisers: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.167 Mt of seaborne two-nutrient compound fertilisers could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.265,
+0.33
+],
+"hi": {
+"v": 3.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.33 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0641 Mt)"
+}
 },
 {
 "k": "phosphate",
@@ -9646,77 +9675,92 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.354 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.353 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.354,
+0.353,
 0.354
 ]
-},
-{
-"k": "urea",
-"p": "ammonia",
-"f": {
-"v": 2.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.413 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.413,
-0.429
-],
-"hi": {
-"v": 2.8,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 0.429 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.0157 Mt)"
-}
-},
-{
-"k": "steel",
-"p": "steel",
-"f": {
-"v": 2.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 7.52 Mt of 274 Mt of seaborne steel: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.85 Mt of seaborne steel could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-7.515,
-8.011
-],
-"hi": {
-"v": 2.9,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 8.01 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.307 Mt, Indonesia 0.174 Mt, Australia 0.0151 Mt)"
-}
 },
 {
 "k": "refined-products",
 "p": "refined-products",
 "f": {
-"v": 2.5,
+"v": 2.7,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 24.3 Mt of 973 Mt of seaborne refined products: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 38.3 Mt of seaborne refined products could not be routed (no gateway, no sourced transit port, or one port at both ends). 3.3 Mt of refined products that moves both by sea and overland (split not known) may cross it by sea and is not counted"
+"n": "at least 26.6 Mt of 973 Mt of seaborne refined products: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 38.3 Mt of seaborne refined products could not be routed (no gateway, no sourced transit port, or one port at both ends). 3.3 Mt of refined products that moves both by sea and overland (split not known) may cross it by sea and is not counted"
 },
 "mt": [
-24.3,
-31.5
+26.6,
+30.9
 ],
 "hi": {
 "v": 3.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 31.5 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 3.98 Mt, China 0.568 Mt, Peru 0.545 Mt)"
+"n": "up to 30.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 3.98 Mt, Canada 0.145 Mt, Saudi Arabia 0.0702 Mt)"
+}
+},
+{
+"k": "soymeal",
+"p": "soymeal",
+"f": {
+"v": 2.7,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 1.65 Mt of 60.3 Mt of seaborne soybean meal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.98 Mt of seaborne soybean meal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+1.645,
+3.957
+],
+"hi": {
+"v": 6.6,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 3.96 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 2.3 Mt, Brazil 0.0106 Mt)"
+}
+},
+{
+"k": "urea",
+"p": "ammonia",
+"f": {
+"v": 2.6,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.411 Mt of 15.5 Mt of seaborne ammonia: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.411,
+0.411
+]
+},
+{
+"k": "steel",
+"p": "steel",
+"f": {
+"v": 2.6,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 7.03 Mt of 274 Mt of seaborne steel: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.85 Mt of seaborne steel could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+7.028,
+7.628
+],
+"hi": {
+"v": 2.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 7.63 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.307 Mt, Indonesia 0.174 Mt, Australia 0.119 Mt)"
 }
 },
 {
@@ -9731,14 +9775,36 @@
 },
 "mt": [
 0.777,
-1.523
+1.414
 ],
 "hi": {
-"v": 3.7,
+"v": 3.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.52 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.745 Mt)"
+"n": "up to 1.41 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.632 Mt)"
+}
+},
+{
+"k": "phosphate",
+"p": "dap",
+"f": {
+"v": 1.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.309 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.309,
+0.367
+],
+"hi": {
+"v": 2.1,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.367 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 0.0388 Mt, Morocco 0.0132 Mt, the United States 0.0057 Mt)"
 }
 },
 {
@@ -9764,25 +9830,25 @@
 }
 },
 {
-"k": "soymeal",
-"p": "soymeal",
+"k": "sugar",
+"p": "sugar",
 "f": {
-"v": 1.8,
+"v": 1.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.1 Mt of 60.3 Mt of seaborne soybean meal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.98 Mt of seaborne soybean meal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.854 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.097,
-1.967
+0.854,
+1.301
 ],
 "hi": {
-"v": 3.3,
+"v": 2.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.97 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: the United States 0.86 Mt, Brazil 0.009 Mt)"
+"n": "up to 1.3 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guatemala 0.433 Mt, Costa Rica 0.00829 Mt, Brazil 0.0063 Mt)"
 }
 },
 {
@@ -9811,22 +9877,22 @@
 "k": "wheat",
 "p": "wheat",
 "f": {
-"v": 1.0,
+"v": 1.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.69 Mt of 166 Mt of seaborne wheat: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.646 Mt of seaborne wheat could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.86 Mt of 166 Mt of seaborne wheat: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.646 Mt of seaborne wheat could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.689,
-4.997
+1.862,
+4.806
 ],
 "hi": {
-"v": 3.0,
+"v": 2.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 5 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 2.3 Mt, the United States 0.778 Mt, Brazil 0.227 Mt)"
+"n": "up to 4.81 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 1.94 Mt, the United States 0.778 Mt, Brazil 0.227 Mt)"
 }
 },
 {
@@ -9852,11 +9918,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 7.52 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 7.45 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-7.516,
-7.779
+7.453,
+7.716
 ]
 },
 {
@@ -9867,18 +9933,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.01 Mt of 2.25 Mt of seaborne rapeseed, canola and mustard oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.255 Mt of seaborne rapeseed, canola and mustard oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.012 Mt of 2.25 Mt of seaborne rapeseed, canola and mustard oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.255 Mt of seaborne rapeseed, canola and mustard oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.01,
-0.091
+0.012,
+0.093
 ],
 "hi": {
-"v": 4.0,
+"v": 4.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.091 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.0805 Mt)"
+"n": "up to 0.093 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Canada 0.0805 Mt)"
 }
 },
 {
@@ -9911,18 +9977,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 3.42 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 3.36 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-3.415,
-12.8
+3.358,
+11.6
 ],
 "hi": {
-"v": 0.7,
+"v": 0.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 12.8 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guyana 6.67 Mt, Colombia 1.61 Mt, Mexico 0.843 Mt)"
+"n": "up to 11.6 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Guyana 6.67 Mt, Colombia 1.61 Mt)"
 }
 },
 {
@@ -9952,16 +10018,16 @@
 "dry": {
 "name": "dry bulk",
 "y": 2024,
-"low": 77.3,
+"low": 78.4,
 "ref": 60.1,
 "best": 119.5,
 "bestY": 2021,
 "cmp": "above",
 "regime": "whole",
 "capped": 0,
-"groups": 22,
-"line": "Dry bulk: 'at least' 77.3 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
-"n": "IMF PortWatch's volume is an estimate made from ship movements (60.1 Mt in 2024; 120 Mt in 2021, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry, so a tonnage of the atlas above it, with no alert that explains it, means that the ports, routes or ship types the atlas assumes probably overstate the passage. The 'up to' figure of a group cannot exceed the whole of PortWatch's volume of these ships (60.1 Mt), and is not reduced by the other groups' 'at least' tonnage, because the atlas's own tonnage is above 85% of that volume and the two are too close to compare. The cap binds only where a figure is tagged 'capped at PortWatch volume': none of the 22 dry bulk groups with an estimate at this passage"
+"groups": 24,
+"line": "Dry bulk: 'at least' 78.4 Mt, above IMF PortWatch's 60.1 Mt for all dry bulk ships in 2024; the ports, routes or ship types the atlas assumes probably overstate the passage.",
+"n": "IMF PortWatch's volume is an estimate made from ship movements (60.1 Mt in 2024; 120 Mt in 2021, its best full year since 2019), and the atlas's groups are not all the cargo these ships carry, so a tonnage of the atlas above it, with no alert that explains it, means that the ports, routes or ship types the atlas assumes probably overstate the passage. The 'up to' figure of a group cannot exceed the whole of PortWatch's volume of these ships (60.1 Mt), and is not reduced by the other groups' 'at least' tonnage, because the atlas's own tonnage is above 85% of that volume and the two are too close to compare. The cap binds only where a figure is tagged 'capped at PortWatch volume': none of the 24 dry bulk groups with an estimate at this passage"
 }
 },
 "detour": {
@@ -10704,7 +10770,7 @@
 },
 "mt": [
 0.218,
-1.363
+1.362
 ],
 "hi": {
 "v": 7.8,
@@ -10726,7 +10792,7 @@
 },
 "mt": [
 0.15,
-3.112
+3.107
 ],
 "hi": {
 "v": 25.8,
@@ -10985,15 +11051,15 @@
 "k": "urea",
 "p": "uan",
 "f": {
-"v": 35.8,
+"v": 35.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.58 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.55 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.581,
-1.581
+1.547,
+1.547
 ]
 },
 {
@@ -11444,6 +11510,28 @@
 ]
 },
 {
+"k": "phosphate",
+"p": "monoammonium-phosphate",
+"f": {
+"v": 1.8,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.212 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+0.212,
+3.168
+],
+"hi": {
+"v": 26.3,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 3.17 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 2.96 Mt)"
+}
+},
+{
 "k": "npk",
 "p": "npk-two-nutrient",
 "f": {
@@ -11488,10 +11576,10 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.303 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.304 Mt of 17.4 Mt of seaborne DAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.303,
+0.304,
 1.447
 ],
 "hi": {
@@ -11500,28 +11588,6 @@
 "y": 2024,
 "s": "atlas",
 "n": "up to 1.45 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 1.14 Mt)"
-}
-},
-{
-"k": "phosphate",
-"p": "monoammonium-phosphate",
-"f": {
-"v": 1.7,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.207 Mt of 12.1 Mt of seaborne MAP: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.269 Mt of seaborne MAP could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-0.207,
-3.168
-],
-"hi": {
-"v": 26.3,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 3.17 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 2.96 Mt)"
 }
 },
 {
@@ -11697,8 +11763,8 @@
 "n": "at least 3.4 Mt of 6.33 Mt of seaborne phosphoric acid: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-3.399,
-3.399
+3.403,
+3.403
 ]
 },
 {
@@ -11765,7 +11831,7 @@
 },
 "mt": [
 5.868,
-7.012
+7.011
 ],
 "hi": {
 "v": 40.2,
@@ -11853,15 +11919,15 @@
 "k": "coffee",
 "p": "coffee",
 "f": {
-"v": 24.6,
+"v": 24.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.77 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 1.76 Mt of 7.18 Mt of seaborne coffee: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-1.766,
-1.766
+1.756,
+1.756
 ]
 },
 {
@@ -11957,15 +12023,8 @@
 },
 "mt": [
 3.136,
-3.152
-],
-"hi": {
-"v": 20.3,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 3.15 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.0157 Mt)"
-}
+3.136
+]
 },
 {
 "k": "soymeal",
@@ -12023,15 +12082,15 @@
 "k": "ferro-alloys",
 "p": "silico-manganese",
 "f": {
-"v": 17.3,
+"v": 17.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.447 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.444 Mt of 2.58 Mt of seaborne silico-manganese: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.14 Mt of seaborne silico-manganese could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.447,
-0.447
+0.444,
+0.444
 ]
 },
 {
@@ -12127,7 +12186,7 @@
 },
 "mt": [
 1.861,
-4.533
+4.528
 ],
 "hi": {
 "v": 37.6,
@@ -12193,15 +12252,30 @@
 "k": "ferro-alloys",
 "p": "ferro-silicon",
 "f": {
-"v": 14.1,
+"v": 14.2,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.249 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.25 Mt of 1.76 Mt of seaborne ferro-silicon: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.25 Mt of seaborne ferro-silicon could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.249,
-0.249
+0.25,
+0.25
+]
+},
+{
+"k": "rice",
+"p": "rice",
+"f": {
+"v": 14.2,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 7.02 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+7.019,
+7.027
 ]
 },
 {
@@ -12216,36 +12290,14 @@
 },
 "mt": [
 137.3,
-161.8
+161.0
 ],
 "hi": {
-"v": 16.6,
+"v": 16.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 162 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: France 9.85 Mt, Italy 3.07 Mt, Saudi Arabia 1.93 Mt)"
-}
-},
-{
-"k": "rice",
-"p": "rice",
-"f": {
-"v": 14.1,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 6.97 Mt of 49.6 Mt of seaborne rice: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.436 Mt of seaborne rice could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-6.973,
-7.016
-],
-"hi": {
-"v": 14.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 7.02 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Pakistan 0.0334 Mt, the United States 0.0081 Mt)"
+"n": "up to 161 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: France 9.85 Mt, Italy 3.07 Mt, Saudi Arabia 1.93 Mt)"
 }
 },
 {
@@ -12278,18 +12330,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 7.82 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 7.84 Mt of 57.1 Mt of seaborne sugar: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.875 Mt of seaborne sugar could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-7.816,
-7.88
+7.844,
+7.907
 ],
 "hi": {
-"v": 13.8,
+"v": 13.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.88 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: France 0.0292 Mt, Mauritius 0.0217 Mt)"
+"n": "up to 7.91 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: France 0.0292 Mt, Mauritius 0.0217 Mt)"
 }
 },
 {
@@ -12311,15 +12363,15 @@
 "k": "tin",
 "p": "tin-metal",
 "f": {
-"v": 12.9,
+"v": 13.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 23.9 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 24.2 kt of 184.6 kt of seaborne tin metal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.0239,
-0.0239
+0.0242,
+0.0242
 ]
 },
 {
@@ -12334,7 +12386,7 @@
 },
 "mt": [
 0.636,
-3.051
+3.052
 ],
 "hi": {
 "v": 58.8,
@@ -12370,22 +12422,22 @@
 "k": "urea",
 "p": "urea",
 "f": {
-"v": 12.0,
+"v": 11.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 5.71 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 5.63 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-5.707,
-13.5
+5.63,
+13.4
 ],
 "hi": {
-"v": 28.3,
+"v": 28.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 13.5 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 7.74 Mt, Indonesia 0.0176 Mt)"
+"n": "up to 13.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 7.74 Mt)"
 }
 },
 {
@@ -12433,18 +12485,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 29.9 Mt of 274 Mt of seaborne steel: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.85 Mt of seaborne steel could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 29.8 Mt of 274 Mt of seaborne steel: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 2.85 Mt of seaborne steel could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-29.9,
-30.0
+29.8,
+30.1
 ],
 "hi": {
 "v": 11.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 30 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.174 Mt)"
+"n": "up to 30.1 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 0.174 Mt, Australia 0.104 Mt)"
 }
 },
 {
@@ -12629,38 +12681,16 @@
 "k": "rare-earths",
 "p": "rare-earths",
 "f": {
-"v": 7.4,
+"v": 7.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 10.0 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 9.8 kt of 134.3 kt of seaborne rare earths: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.01,
-0.01
+0.0098,
+0.0098
 ]
-},
-{
-"k": "crude-oil",
-"p": "crude-oil",
-"f": {
-"v": 7.2,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 136 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
-},
-"mt": [
-135.6,
-291.5
-],
-"hi": {
-"v": 15.6,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "up to 292 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 92 Mt, the United States 10.2 Mt, Brazil 9.3 Mt)"
-}
 },
 {
 "k": "thermal-coal",
@@ -12707,6 +12737,28 @@
 }
 },
 {
+"k": "crude-oil",
+"p": "crude-oil",
+"f": {
+"v": 6.5,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 123 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends). Exports that customs data do not record for 2024, or record only in part, are missing: Venezuela (see the caveat of each origin; before the gap, the routes to their main buyers cross this passage or may cross it)"
+},
+"mt": [
+122.5,
+291.2
+],
+"hi": {
+"v": 15.5,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 291 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 92 Mt, Mexico 21.4 Mt, the United States 10.2 Mt)"
+}
+},
+{
 "k": "lead",
 "p": "lead-ore",
 "f": {
@@ -12719,21 +12771,6 @@
 "mt": [
 0.139,
 0.139
-]
-},
-{
-"k": "urea",
-"p": "uan",
-"f": {
-"v": 5.3,
-"u": "%",
-"y": 2024,
-"s": "atlas",
-"n": "at least 0.235 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
-},
-"mt": [
-0.235,
-0.235
 ]
 },
 {
@@ -12767,6 +12804,21 @@
 ]
 },
 {
+"k": "urea",
+"p": "uan",
+"f": {
+"v": 4.6,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 0.201 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+},
+"mt": [
+0.201,
+0.201
+]
+},
+{
 "k": "ferro-alloys",
 "p": "ferro-chromium",
 "f": {
@@ -12774,11 +12826,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.202 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.201 Mt of 5.05 Mt of seaborne ferro-chromium: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.687 Mt of seaborne ferro-chromium could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.202,
-0.202
+0.201,
+0.201
 ]
 },
 {
@@ -12804,11 +12856,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.833 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.832 Mt of 33.1 Mt of seaborne alumina: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.833,
-1.322
+0.832,
+1.321
 ],
 "hi": {
 "v": 4.0,
@@ -12826,11 +12878,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 16.0 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 16.1 kt of 709.4 kt of seaborne cobalt: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.016,
-0.0162
+0.0161,
+0.0161
 ]
 },
 {
@@ -13116,15 +13168,15 @@
 "k": "urea",
 "p": "uan",
 "f": {
-"v": 18.3,
+"v": 18.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.81 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
+"n": "at least 0.794 Mt of 4.41 Mt of seaborne UAN: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing)"
 },
 "mt": [
-0.81,
-0.81
+0.794,
+0.794
 ]
 },
 {
@@ -13221,14 +13273,14 @@
 },
 "mt": [
 1.569,
-7.264
+7.266
 ],
 "hi": {
 "v": 62.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.26 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 4.23 Mt, Norway 1.46 Mt)"
+"n": "up to 7.27 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 4.23 Mt, Norway 1.46 Mt)"
 }
 },
 {
@@ -13422,7 +13474,7 @@
 "k": "ferro-alloys",
 "p": "ferro-chromium",
 "f": {
-"v": 7.8,
+"v": 7.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
@@ -13924,18 +13976,18 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.11 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 1.12 Mt of 47.5 Mt of seaborne urea: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.25 Mt of seaborne urea could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-1.112,
-5.403
+1.115,
+5.406
 ],
 "hi": {
 "v": 11.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 5.4 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 4.29 Mt)"
+"n": "up to 5.41 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Russia 4.29 Mt)"
 }
 },
 {
@@ -14346,15 +14398,15 @@
 "k": "crude-oil",
 "p": "crude-oil",
 "f": {
-"v": 14.5,
+"v": 14.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 271 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 269 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-271.0,
-271.1
+268.6,
+268.7
 ]
 },
 {
@@ -14601,7 +14653,14 @@
 "mt": [
 0.141,
 0.141
-]
+],
+"hi": {
+"v": 5.5,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 0.141 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Zambia 0.000213 Mt)"
+}
 },
 {
 "k": "coffee",
@@ -15013,15 +15072,15 @@
 "k": "soyoil",
 "p": "soyoil",
 "f": {
-"v": 4.7,
+"v": 5.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 0.506 Mt of 10.7 Mt of seaborne soybean oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.333 Mt of seaborne soybean oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 0.579 Mt of 10.7 Mt of seaborne soybean oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.333 Mt of seaborne soybean oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0.506,
-0.509
+0.579,
+0.581
 ]
 },
 {
@@ -15040,6 +15099,28 @@
 ]
 },
 {
+"k": "soymeal",
+"p": "soymeal",
+"f": {
+"v": 3.3,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "at least 1.97 Mt of 60.3 Mt of seaborne soybean meal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.98 Mt of seaborne soybean meal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+},
+"mt": [
+1.969,
+2.05
+],
+"hi": {
+"v": 3.4,
+"u": "%",
+"y": 2024,
+"s": "atlas",
+"n": "up to 2.05 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Argentina 0.0724 Mt, Brazil 0.009 Mt)"
+}
+},
+{
 "k": "corn",
 "p": "corn",
 "f": {
@@ -15051,23 +15132,15 @@
 },
 "mt": [
 4.716,
-4.716
-]
-},
-{
-"k": "soymeal",
-"p": "soymeal",
-"f": {
-"v": 3.2,
+4.949
+],
+"hi": {
+"v": 3.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 1.93 Mt of 60.3 Mt of seaborne soybean meal: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.98 Mt of seaborne soybean meal could not be routed (no gateway, no sourced transit port, or one port at both ends)"
-},
-"mt": [
-1.931,
-1.94
-]
+"n": "up to 4.95 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Argentina 0.233 Mt)"
+}
 },
 {
 "k": "copper",
@@ -15092,11 +15165,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 21.2 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 21.3 Mt of 1,874 Mt of seaborne crude oil: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 0.873 Mt of seaborne crude oil could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-21.2,
-21.2
+21.3,
+21.3
 ]
 },
 {
@@ -15184,14 +15257,14 @@
 },
 "mt": [
 0,
-2.004
+2.005
 ],
 "hi": {
 "v": 6.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.07 Mt, India 0.434 Mt, Vietnam 0.214 Mt)"
+"n": "up to 2.01 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.07 Mt, India 0.435 Mt, Vietnam 0.214 Mt)"
 }
 },
 {
@@ -15250,14 +15323,14 @@
 },
 "mt": [
 0,
-0.173
+0.172
 ],
 "hi": {
 "v": 3.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.173 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 0.143 Mt, China 0.0293 Mt)"
+"n": "up to 0.172 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 0.143 Mt, China 0.0293 Mt)"
 }
 },
 {
@@ -15404,14 +15477,14 @@
 },
 "mt": [
 0,
-0.682
+0.691
 ],
 "hi": {
-"v": 9.5,
+"v": 9.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.682 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Vietnam 0.256 Mt, Brazil 0.249 Mt, Ethiopia 0.057 Mt)"
+"n": "up to 0.691 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Vietnam 0.256 Mt, Brazil 0.249 Mt, Ethiopia 0.057 Mt)"
 }
 },
 {
@@ -15521,7 +15594,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 294 Mt: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (295 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (0.381 Mt), which this cargo cannot exceed; without the cap, 645 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 175 Mt, the United Arab Emirates 104 Mt, Iraq 77.7 Mt)"
+"n": "up to 294 Mt: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (295 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (0.381 Mt), which this cargo cannot exceed; without the cap, 656 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 175 Mt, the United Arab Emirates 106 Mt, Iraq 77.7 Mt)"
 }
 },
 {
@@ -15580,14 +15653,14 @@
 },
 "mt": [
 0,
-2.628
+2.629
 ],
 "hi": {
 "v": 52.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.63 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.8 Mt, India 0.373 Mt, Zimbabwe 0.276 Mt)"
+"n": "up to 2.63 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.8 Mt, India 0.374 Mt, Zimbabwe 0.276 Mt)"
 }
 },
 {
@@ -15624,14 +15697,14 @@
 },
 "mt": [
 0,
-0.5
+0.498
 ],
 "hi": {
 "v": 28.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.5 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.197 Mt, Malaysia 0.135 Mt, Brazil 0.0956 Mt)"
+"n": "up to 0.498 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.197 Mt, Malaysia 0.135 Mt, Brazil 0.0956 Mt)"
 }
 },
 {
@@ -15976,14 +16049,14 @@
 },
 "mt": [
 0,
-0.578
+0.574
 ],
 "hi": {
 "v": 9.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.578 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.552 Mt, Taiwan 0.0094 Mt, Vietnam 0.0093 Mt)"
+"n": "up to 0.574 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.552 Mt, Taiwan 0.0094 Mt, Vietnam 0.00501 Mt)"
 }
 },
 {
@@ -16152,14 +16225,14 @@
 },
 "mt": [
 0,
-0.0566
+0.0568
 ],
 "hi": {
-"v": 42.1,
+"v": 42.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 56.6 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 18.3 kt, Malaysia 17.4 kt, Vietnam 6.4 kt)"
+"n": "up to 56.8 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 18.3 kt, Malaysia 17.6 kt, Vietnam 6.4 kt)"
 }
 },
 {
@@ -16174,14 +16247,14 @@
 },
 "mt": [
 0.128,
-163.4
+163.9
 ],
 "hi": {
 "v": 16.8,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 163 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 39 Mt, South Korea 31.2 Mt, the United Arab Emirates 16.5 Mt)"
+"n": "up to 164 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 39.3 Mt, South Korea 31.2 Mt, the United Arab Emirates 16.6 Mt)"
 }
 },
 {
@@ -16196,14 +16269,14 @@
 },
 "mt": [
 0,
-3.788
+3.743
 ],
 "hi": {
-"v": 7.6,
+"v": 7.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 3.79 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 1.48 Mt, China 1.22 Mt, Vietnam 0.373 Mt)"
+"n": "up to 3.74 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 1.48 Mt, China 1.22 Mt, Vietnam 0.355 Mt)"
 }
 },
 {
@@ -16218,14 +16291,14 @@
 },
 "mt": [
 0,
-0.437
+0.439
 ],
 "hi": {
-"v": 16.9,
+"v": 17.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.437 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.184 Mt, India 0.124 Mt, Vietnam 0.0767 Mt)"
+"n": "up to 0.439 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.184 Mt, India 0.127 Mt, Vietnam 0.0767 Mt)"
 }
 },
 {
@@ -16350,7 +16423,7 @@
 },
 "mt": [
 0,
-115.9
+116.0
 ],
 "hi": {
 "v": 42.4,
@@ -16372,14 +16445,14 @@
 },
 "mt": [
 0,
-4.518
+4.503
 ],
 "hi": {
 "v": 7.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 4.52 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.2 Mt, Thailand 0.731 Mt, South Africa 0.15 Mt)"
+"n": "up to 4.5 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.2 Mt, Thailand 0.712 Mt, South Africa 0.15 Mt)"
 }
 },
 {
@@ -16394,14 +16467,14 @@
 },
 "mt": [
 0,
-7.774
+7.775
 ],
 "hi": {
 "v": 18.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.77 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.95 Mt, the United Arab Emirates 1.7 Mt, Iran 0.666 Mt)"
+"n": "up to 7.78 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.95 Mt, the United Arab Emirates 1.7 Mt, Iran 0.666 Mt)"
 }
 },
 {
@@ -16482,14 +16555,14 @@
 },
 "mt": [
 0,
-0.0539
+0.0536
 ],
 "hi": {
-"v": 29.2,
+"v": 29.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 53.9 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.8 kt, China 10.1 kt, Malaysia 7.8 kt)"
+"n": "up to 53.6 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.8 kt, China 10.1 kt, Malaysia 7.9 kt)"
 }
 },
 {
@@ -16526,14 +16599,14 @@
 },
 "mt": [
 0,
-1.47
+1.547
 ],
 "hi": {
-"v": 3.1,
+"v": 3.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.47 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.303 Mt, Qatar 0.277 Mt, Malaysia 0.229 Mt)"
+"n": "up to 1.55 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.305 Mt, China 0.303 Mt, Qatar 0.277 Mt)"
 }
 },
 {
@@ -17658,14 +17731,14 @@
 },
 "mt": [
 0.188,
-147.2
+148.3
 ],
 "hi": {
 "v": 7.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 147 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 47.8 Mt, the United States 21.8 Mt, the United Arab Emirates 18.6 Mt)"
+"n": "up to 148 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 47.8 Mt, the United States 21.8 Mt, the United Arab Emirates 18.6 Mt)"
 }
 },
 {
@@ -18004,14 +18077,14 @@
 },
 "mt": [
 5.892,
-8.901
+8.883
 ],
 "hi": {
 "v": 0.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 8.9 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brunei 2.45 Mt, Greece 0.245 Mt, Turkey 0.105 Mt)"
+"n": "up to 8.88 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brunei 2.45 Mt, Greece 0.245 Mt, Turkey 0.105 Mt)"
 }
 },
 {
@@ -18114,14 +18187,14 @@
 },
 "mt": [
 0,
-1.382
+1.398
 ],
 "hi": {
-"v": 8.9,
+"v": 9.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.38 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.17 Mt, Australia 0.216 Mt)"
+"n": "up to 1.4 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.18 Mt, Australia 0.216 Mt)"
 }
 },
 {
@@ -18158,14 +18231,14 @@
 },
 "mt": [
 0,
-0.307
+0.311
 ],
 "hi": {
 "v": 4.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.307 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.263 Mt, Indonesia 0.0431 Mt)"
+"n": "up to 0.311 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 0.263 Mt, Indonesia 0.0431 Mt)"
 }
 },
 {
@@ -18554,14 +18627,14 @@
 },
 "mt": [
 0,
-3.377
+3.379
 ],
 "hi": {
 "v": 5.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 3.38 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.33 Mt, Indonesia 0.0457 Mt)"
+"n": "up to 3.38 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.33 Mt, Indonesia 0.0471 Mt)"
 }
 },
 {
@@ -18739,7 +18812,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 654 Mt: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (661 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (7.39 Mt), which this cargo cannot exceed; without the cap, 656 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 175 Mt, the United Arab Emirates 104 Mt, Iraq 77.7 Mt)"
+"n": "up to 654 Mt: capped at IMF PortWatch's estimate of the cargo of all tanker ships through the passage in 2024 (661 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other tanker groups (7.39 Mt), which this cargo cannot exceed; without the cap, 667 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 175 Mt, the United Arab Emirates 106 Mt, Iraq 77.7 Mt)"
 }
 },
 {
@@ -18776,14 +18849,14 @@
 },
 "mt": [
 4.632,
-159.9
+160.2
 ],
 "hi": {
-"v": 16.4,
+"v": 16.5,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 160 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 31.2 Mt, China 30.8 Mt, the United Arab Emirates 16.5 Mt)"
+"n": "up to 160 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 31.2 Mt, China 31.1 Mt, the United Arab Emirates 16.6 Mt)"
 }
 },
 {
@@ -18841,15 +18914,15 @@
 "n": "no cargo has to cross it: no recorded seaborne pair of the 33.1 Mt of seaborne alumina has an assumed route that has to cross this passage (CEPII BACI 2024, Atlas routing). 0.101 Mt of seaborne alumina could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-0,
-2.004
+0.0,
+2.005
 ],
 "hi": {
 "v": 6.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.07 Mt, India 0.434 Mt, Vietnam 0.214 Mt)"
+"n": "up to 2.01 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 1.07 Mt, India 0.435 Mt, Vietnam 0.214 Mt)"
 }
 },
 {
@@ -18908,14 +18981,14 @@
 },
 "mt": [
 0,
-0.173
+0.172
 ],
 "hi": {
 "v": 3.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.173 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 0.143 Mt, China 0.0293 Mt)"
+"n": "up to 0.172 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Korea 0.143 Mt, China 0.0293 Mt)"
 }
 },
 {
@@ -19062,14 +19135,14 @@
 },
 "mt": [
 0,
-0.682
+0.691
 ],
 "hi": {
-"v": 9.5,
+"v": 9.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.682 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Vietnam 0.256 Mt, Brazil 0.249 Mt, Ethiopia 0.057 Mt)"
+"n": "up to 0.691 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Vietnam 0.256 Mt, Brazil 0.249 Mt, Ethiopia 0.057 Mt)"
 }
 },
 {
@@ -19216,14 +19289,14 @@
 },
 "mt": [
 0,
-2.628
+2.629
 ],
 "hi": {
 "v": 52.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 2.63 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.8 Mt, India 0.373 Mt, Zimbabwe 0.276 Mt)"
+"n": "up to 2.63 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: South Africa 1.8 Mt, India 0.374 Mt, Zimbabwe 0.276 Mt)"
 }
 },
 {
@@ -19260,14 +19333,14 @@
 },
 "mt": [
 0,
-0.5
+0.498
 ],
 "hi": {
 "v": 28.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.5 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.197 Mt, Malaysia 0.135 Mt, Brazil 0.0956 Mt)"
+"n": "up to 0.498 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.197 Mt, Malaysia 0.135 Mt, Brazil 0.0956 Mt)"
 }
 },
 {
@@ -19311,7 +19384,7 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1,160 Mt: capped at IMF PortWatch's estimate of the cargo of all dry bulk ships through the passage in 2024 (1,169 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other dry bulk groups (0.14 Mt), which this cargo cannot exceed; without the cap, 1,260 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Australia 806 Mt, Brazil 285 Mt, South Africa 43.7 Mt)"
+"n": "up to 1,160 Mt: capped at IMF PortWatch's estimate of the cargo of all dry bulk ships through the passage in 2024 (1,169 Mt, IMF PortWatch, data adapted) less the 'at least' tonnage of the atlas's other dry bulk groups (0.141 Mt), which this cargo cannot exceed; without the cap, 1,260 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Australia 806 Mt, Brazil 285 Mt, South Africa 43.7 Mt)"
 }
 },
 {
@@ -19590,14 +19663,14 @@
 },
 "mt": [
 0,
-0.578
+0.574
 ],
 "hi": {
 "v": 9.1,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.578 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.552 Mt, Taiwan 0.0094 Mt, Vietnam 0.0093 Mt)"
+"n": "up to 0.574 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.552 Mt, Taiwan 0.0094 Mt, Vietnam 0.00501 Mt)"
 }
 },
 {
@@ -19744,14 +19817,14 @@
 },
 "mt": [
 0,
-0.0566
+0.0568
 ],
 "hi": {
-"v": 42.1,
+"v": 42.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 56.6 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 18.3 kt, Malaysia 17.4 kt, Vietnam 6.4 kt)"
+"n": "up to 56.8 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 18.3 kt, Malaysia 17.6 kt, Vietnam 6.4 kt)"
 }
 },
 {
@@ -19766,14 +19839,14 @@
 },
 "mt": [
 0.007,
-3.798
+3.752
 ],
 "hi": {
-"v": 7.7,
+"v": 7.6,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 3.8 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 1.48 Mt, China 1.22 Mt, Vietnam 0.373 Mt)"
+"n": "up to 3.75 Mt: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Thailand 1.48 Mt, China 1.22 Mt, Vietnam 0.355 Mt)"
 }
 },
 {
@@ -19788,14 +19861,14 @@
 },
 "mt": [
 0,
-0.437
+0.439
 ],
 "hi": {
-"v": 16.9,
+"v": 17.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 0.437 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.184 Mt, India 0.124 Mt, Vietnam 0.0767 Mt)"
+"n": "up to 0.439 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.184 Mt, India 0.127 Mt, Vietnam 0.0767 Mt)"
 }
 },
 {
@@ -19920,14 +19993,14 @@
 },
 "mt": [
 0,
-4.518
+4.503
 ],
 "hi": {
 "v": 7.9,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 4.52 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.2 Mt, Thailand 0.731 Mt, South Africa 0.15 Mt)"
+"n": "up to 4.5 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Brazil 3.2 Mt, Thailand 0.712 Mt, South Africa 0.15 Mt)"
 }
 },
 {
@@ -19942,14 +20015,14 @@
 },
 "mt": [
 0,
-7.774
+7.775
 ],
 "hi": {
 "v": 18.4,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 7.77 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.95 Mt, the United Arab Emirates 1.7 Mt, Iran 0.666 Mt)"
+"n": "up to 7.78 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Saudi Arabia 1.95 Mt, the United Arab Emirates 1.7 Mt, Iran 0.666 Mt)"
 }
 },
 {
@@ -20030,14 +20103,14 @@
 },
 "mt": [
 0,
-0.0539
+0.0536
 ],
 "hi": {
-"v": 29.2,
+"v": 29.0,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 53.9 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.8 kt, China 10.1 kt, Malaysia 7.8 kt)"
+"n": "up to 53.6 kt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Indonesia 24.8 kt, China 10.1 kt, Malaysia 7.9 kt)"
 }
 },
 {
@@ -20074,14 +20147,14 @@
 },
 "mt": [
 0,
-1.47
+1.547
 ],
 "hi": {
-"v": 3.1,
+"v": 3.3,
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "up to 1.47 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: China 0.303 Mt, Qatar 0.277 Mt, Malaysia 0.229 Mt)"
+"n": "up to 1.55 Mt may cross it: adds the pairs that may cross it or a parallel passage of similar length, or may load or discharge on another coast (largest: Malaysia 0.305 Mt, China 0.303 Mt, Qatar 0.277 Mt)"
 }
 },
 {
@@ -20365,11 +20438,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 52.7 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 52.8 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-52.7,
-52.7
+52.8,
+52.8
 ]
 },
 {
@@ -20686,7 +20759,7 @@
 },
 "mt": [
 1.529,
-1.531
+1.529
 ]
 },
 {
@@ -20844,11 +20917,11 @@
 "u": "%",
 "y": 2024,
 "s": "atlas",
-"n": "at least 2.31 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
+"n": "at least 2.25 Mt of 1,633 Mt of seaborne iron ore: every recorded seaborne pair whose assumed route has to cross this passage. Pairs that can use a parallel passage of similar length or a port on another coast, mixed sea-and-land pairs and trades that customs data do not record are not in it (CEPII BACI 2024, Atlas routing). 1.05 Mt of seaborne iron ore could not be routed (no gateway, no sourced transit port, or one port at both ends)"
 },
 "mt": [
-2.309,
-2.309
+2.246,
+2.246
 ]
 },
 {

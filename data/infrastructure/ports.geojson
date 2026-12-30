@@ -3255,6 +3255,9 @@
      "potash"
     ],
     "c": "USA",
+    "engine": [
+     "USPDX"
+    ],
     "portwatch": "port993",
     "status": "not-stated",
     "note": "Position from the IMF PortWatch ports database.",
@@ -4992,6 +4995,9 @@
      "crude-oil"
     ],
     "c": "USA",
+    "engine": [
+     "USLPT"
+    ],
     "capacity": {
      "v": 50,
      "u": "Mb",
@@ -7789,7 +7795,7 @@
     "k": [
      "npk",
      "potash",
-     "phosphate"
+     "urea"
     ],
     "c": "USA",
     "locode": "USTPA",
@@ -8081,8 +8087,8 @@
     "type": "port",
     "k": [
      "refined-products",
-     "thermal-coal",
-     "met-coal"
+     "corn",
+     "thermal-coal"
     ],
     "c": "GTM",
     "locode": "GTPRQ",

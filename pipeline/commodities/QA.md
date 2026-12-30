@@ -661,67 +661,67 @@ Findings of `pipeline/trade/checks.py`, read from `pipeline/cache/trade_checks.j
 
 | passage | type | at least (Mt) | up to (Mt) | PortWatch, latest year (Mt) | best year (Mt) | at least / best | level |
 |---|---|---|---|---|---|---|---|
-| bab-el-mandeb | cargo | 57.1 | 58.7 | 36.5 | 390.3 (2019) | 0.15 | flag |
-| bab-el-mandeb | dry | 291.9 | 298.5 | 176.9 | 381.1 (2023) | 0.77 | flag |
-| bab-el-mandeb | tanker | 306.0 | 409.0 | 211.9 | 473.2 (2023) | 0.65 | flag |
+| bab-el-mandeb | cargo | 57.1 | 58.8 | 36.5 | 390.3 (2019) | 0.15 | flag |
+| bab-el-mandeb | dry | 291.9 | 298.4 | 176.9 | 381.1 (2023) | 0.77 | flag |
+| bab-el-mandeb | tanker | 293.5 | 408.4 | 211.9 | 473.2 (2023) | 0.62 | flag |
 | bosphorus | cargo | 17.7 | 17.7 | 57.6 | 64.3 (2021) | 0.27 | qa |
 | bosphorus | dry | 172.3 | 245.2 | 203.5 | 241.4 (2021) | 0.71 | qa |
 | bosphorus | tanker | 104.6 | 196.6 | 173.5 | 184.2 (2019) | 0.57 | qa |
 | cape-good-hope | cargo | 14.8 | 14.9 | 443.2 | 479.7 (2025) | 0.03 | qa |
 | cape-good-hope | dry | 786.5 | 788.8 | 1,054 | 1,183 (2025) | 0.67 | qa |
-| cape-good-hope | tanker | 320.2 | 322.4 | 418.1 | 418.1 (2024) | 0.77 | qa |
+| cape-good-hope | tanker | 317.8 | 320.0 | 418.1 | 418.1 (2024) | 0.76 | qa |
 | danish-straits | cargo | 5.90 | 5.90 | 16.7 | 22.3 (2020) | 0.26 | qa |
 | danish-straits | dry | 52.3 | 86.4 | 8.80 | 10.7 (2025) | 4.88 | qa |
-| danish-straits | tanker | 94.8 | 186.8 | 9.00 | 12.1 (2025) | 7.82 | qa |
+| danish-straits | tanker | 94.7 | 186.7 | 9.00 | 12.1 (2025) | 7.81 | qa |
 | dover | cargo | 26.4 | 26.8 | 390.0 | 406.9 (2025) | 0.06 | qa |
 | dover | dry | 188.8 | 219.9 | 337.1 | 366.9 (2022) | 0.51 | qa |
 | dover | tanker | 297.8 | 440.7 | 562.8 | 576.7 (2023) | 0.52 | qa |
-| gibraltar | cargo | 39.8 | 40.0 | 407.5 | 419.7 (2021) | 0.09 | qa |
-| gibraltar | dry | 363.6 | 402.5 | 383.9 | 514.0 (2023) | 0.71 | qa |
-| gibraltar | tanker | 331.0 | 533.9 | 503.8 | 571.0 (2023) | 0.58 | qa |
+| gibraltar | cargo | 39.8 | 40.1 | 407.5 | 419.7 (2021) | 0.09 | qa |
+| gibraltar | dry | 363.6 | 402.4 | 383.9 | 514.0 (2023) | 0.71 | qa |
+| gibraltar | tanker | 317.9 | 532.7 | 503.8 | 571.0 (2023) | 0.56 | qa |
 | hormuz | cargo | 22.6 | 24.0 | 169.8 | 174.6 (2023) | 0.13 | qa |
 | hormuz | dry | 117.6 | 118.5 | 195.8 | 203.1 (2022) | 0.58 | qa |
 | hormuz | tanker | 761.3 | 1,061 | 915.4 | 1,056 (2022) | 0.72 | qa |
 | korea-strait | cargo | 38.3 | 48.8 | 426.2 | 426.2 (2024) | 0.09 | qa |
 | korea-strait | dry | 65.6 | 378.1 | 428.0 | 433.6 (2025) | 0.15 | qa |
-| korea-strait | tanker | 113.5 | 310.4 | 320.9 | 320.9 (2024) | 0.35 | qa |
+| korea-strait | tanker | 113.5 | 311.5 | 320.9 | 320.9 (2024) | 0.35 | qa |
 | lombok | cargo | 0.00 | 12.1 | 2.80 | 2.80 (2024) | 0.00 | qa |
 | lombok | dry | 857.2 | 1,594 | 950.3 | 1,025 (2025) | 0.84 | qa |
 | lombok | tanker | 7.80 | 179.1 | 48.4 | 53.3 (2022) | 0.15 | qa |
 | luzon | cargo | 0.10 | 134.2 | 81.3 | 84.2 (2025) | 0.00 | qa |
 | luzon | dry | 0.30 | 1,966 | 1,169 | 1,169 (2024) | 0.00 | qa |
-| luzon | tanker | 18.0 | 981.7 | 661.0 | 661.0 (2024) | 0.03 | qa |
+| luzon | tanker | 18.0 | 992.6 | 661.0 | 661.0 (2024) | 0.03 | qa |
 | makassar | cargo | 0.00 | 22.0 | 9.50 | 10.3 (2023) | 0.00 | qa |
 | makassar | dry | 1,009 | 1,601 | 1,085 | 1,124 (2023) | 0.90 | qa |
 | makassar | tanker | 11.2 | 161.1 | 21.2 | 27.5 (2022) | 0.41 | qa |
 | malacca | cargo | 69.9 | 98.2 | 670.2 | 727.1 (2025) | 0.10 | qa |
 | malacca | dry | 285.4 | 1,253 | 1,190 | 1,287 (2025) | 0.22 | qa |
-| malacca | tanker | 791.7 | 1,072 | 1,253 | 1,295 (2025) | 0.61 | qa |
+| malacca | tanker | 794.0 | 1,074 | 1,253 | 1,295 (2025) | 0.61 | qa |
 | ombai | cargo | 0.00 | 1.20 | 10.2 | 10.4 (2021) | 0.00 | qa |
-| ombai | dry | 60.4 | 73.5 | 134.2 | 260.5 (2025) | 0.23 | qa |
+| ombai | dry | 60.5 | 73.6 | 134.2 | 260.5 (2025) | 0.23 | qa |
 | ombai | tanker | 3.50 | 3.80 | 27.5 | 27.5 (2024) | 0.13 | qa |
-| panama | cargo | 11.2 | 11.9 | 105.4 | 114.8 (2025) | 0.10 | qa |
-| panama | dry | 77.3 | 89.6 | 60.1 | 119.5 (2021) | 0.65 | flag |
-| panama | tanker | 86.0 | 104.7 | 107.1 | 121.7 (2022) | 0.71 | qa |
-| suez | cargo | 57.8 | 58.0 | 79.9 | 392.4 (2021) | 0.15 | qa |
-| suez | dry | 303.4 | 309.6 | 183.9 | 379.8 (2023) | 0.80 | flag |
-| suez | tanker | 343.7 | 348.1 | 226.0 | 452.0 (2023) | 0.76 | flag |
+| panama | cargo | 10.6 | 11.9 | 105.4 | 114.8 (2025) | 0.09 | qa |
+| panama | dry | 78.4 | 100.8 | 60.1 | 119.5 (2021) | 0.66 | flag |
+| panama | tanker | 88.3 | 102.9 | 107.1 | 121.7 (2022) | 0.73 | qa |
+| suez | cargo | 57.8 | 58.1 | 79.9 | 392.4 (2021) | 0.15 | qa |
+| suez | dry | 303.4 | 309.5 | 183.9 | 379.8 (2023) | 0.80 | flag |
+| suez | tanker | 331.1 | 347.6 | 226.0 | 452.0 (2023) | 0.73 | flag |
 | sunda | cargo | 0.60 | 31.4 | 37.8 | 37.8 (2024) | 0.02 | qa |
 | sunda | dry | 13.0 | 1,024 | 300.9 | 307.1 (2025) | 0.04 | qa |
-| sunda | tanker | 0.30 | 281.1 | 104.5 | 122.7 (2025) | 0.00 | qa |
-| taiwan-strait | cargo | 0.00 | 133.6 | 707.7 | 740.6 (2025) | 0.00 | qa |
+| sunda | tanker | 0.30 | 281.4 | 104.5 | 122.7 (2025) | 0.00 | qa |
+| taiwan-strait | cargo | 0.00 | 133.7 | 707.7 | 740.6 (2025) | 0.00 | qa |
 | taiwan-strait | dry | 0.10 | 1,882 | 1,061 | 1,100 (2025) | 0.00 | qa |
-| taiwan-strait | tanker | 1.20 | 971.3 | 294.6 | 329.2 (2021) | 0.00 | qa |
+| taiwan-strait | tanker | 1.20 | 982.4 | 294.6 | 329.2 (2021) | 0.00 | qa |
 | torres | cargo | 0.50 | 4.00 | 12.9 | 13.8 (2019) | 0.04 | qa |
-| torres | dry | 26.4 | 42.8 | 42.5 | 49.0 (2025) | 0.54 | qa |
+| torres | dry | 26.3 | 42.7 | 42.5 | 49.0 (2025) | 0.54 | qa |
 | torres | tanker | 13.4 | 55.2 | 13.5 | 14.4 (2023) | 0.93 | qa |
 
 - Bab el-Mandeb, dry bulk: at least 292 Mt and up to 298 Mt of the atlas's seaborne groups in 2024, against 177 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 381 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Bab el-Mandeb, container, general cargo and ro-ro: at least 57.1 Mt and up to 58.7 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Bab el-Mandeb, tanker: at least 306 Mt and up to 409 Mt of the atlas's seaborne groups in 2024, against 212 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 473 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Panama Canal, dry bulk: at least 77.3 Mt and up to 89.6 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
-- Suez Canal, dry bulk: at least 303 Mt and up to 310 Mt of the atlas's seaborne groups in 2024, against 184 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 380 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
-- Suez Canal, tanker: at least 344 Mt and up to 348 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Bab el-Mandeb, container, general cargo and ro-ro: at least 57.1 Mt and up to 58.8 Mt of the atlas's seaborne groups in 2024, against 36.5 Mt for all container, general cargo and ro-ro ships in IMF PortWatch 2024 (best full year since 2019: 390 Mt in 2019); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Bab el-Mandeb, tanker: at least 293 Mt and up to 408 Mt of the atlas's seaborne groups in 2024, against 212 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 473 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Panama Canal, dry bulk: at least 78.4 Mt and up to 101 Mt of the atlas's seaborne groups in 2024, against 60.1 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 120 Mt in 2021); above PortWatch's 2024 volume and no alert explains it: the ports, routes or ship types the atlas assumes probably overstate it
+- Suez Canal, dry bulk: at least 303 Mt and up to 309 Mt of the atlas's seaborne groups in 2024, against 184 Mt for all dry bulk ships in IMF PortWatch 2024 (best full year since 2019: 380 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
+- Suez Canal, tanker: at least 331 Mt and up to 348 Mt of the atlas's seaborne groups in 2024, against 226 Mt for all tanker ships in IMF PortWatch 2024 (best full year since 2019: 452 Mt in 2023); above PortWatch's 2024 volume: the atlas routes cargo on the normal itinerary. The atlas's alert "Red Sea diversions" says: "Since Houthi attacks on merchant ships near Bab el-Mandeb began on 19 November 2023, hundreds of commercial vessels, container ships above all, have sailed around the Cape of Good Hope instead of through the Red Sea and the Suez Canal" (Wikipedia, Red Sea crisis)
 
 ### Parallel passages under other thresholds of the parallel rule (K9)
 
@@ -729,22 +729,22 @@ Recomputed with `routing.classify()` from the option distances cached by `build_
 
 | passage | 3% or 150 nm | 5% or 300 nm | 10% or 500 nm |
 |---|---|---|---|
-| Lombok Strait | 865.1 to 1,317 | 865.0 to 1,785 | 865.0 to 2,166 |
-| Luzon Strait | 18.3 to 2,678 | 18.3 to 3,082 | 18.3 to 3,091 |
-| Strait of Malacca | 1,241 to 2,418 | 1,147 to 2,423 | 746.0 to 2,423 |
-| Sunda Strait | 32.8 to 1,184 | 13.9 to 1,336 | 13.4 to 1,742 |
-| Taiwan Strait | 378.7 to 2,987 | 1.40 to 2,987 | 0.60 to 2,987 |
+| Lombok Strait | 865.1 to 1,317 | 865.0 to 1,785 | 865.0 to 2,168 |
+| Luzon Strait | 18.3 to 2,689 | 18.3 to 3,093 | 18.3 to 3,102 |
+| Strait of Malacca | 1,231 to 2,419 | 1,149 to 2,425 | 745.9 to 2,425 |
+| Sunda Strait | 32.8 to 1,184 | 13.9 to 1,336 | 13.4 to 1,744 |
+| Taiwan Strait | 378.7 to 2,998 | 1.40 to 2,998 | 0.60 to 2,998 |
 
 ### EIA beside the atlas (crude oil)
 
-- Bab el-Mandeb, crude oil: EIA 2.4 mb/d (1H25, eia-chokepoints) is about 119 Mt a year at 7.33 barrels per tonne; the atlas gives at least 163 Mt and up to 221 Mt in 2024 (ratio of the 'at least' figure: 1.37)
+- Bab el-Mandeb, crude oil: EIA 2.4 mb/d (1H25, eia-chokepoints) is about 119 Mt a year at 7.33 barrels per tonne; the atlas gives at least 151 Mt and up to 221 Mt in 2024 (ratio of the 'at least' figure: 1.26)
 - Turkish Straits (Bosphorus and Dardanelles), crude oil: EIA 2.1 mb/d (1H25, eia-chokepoints) is about 105 Mt a year at 7.33 barrels per tonne; the atlas gives at least 64 Mt and up to 133 Mt in 2024 (ratio of the 'at least' figure: 0.61)
-- Cape of Good Hope, crude oil: EIA 6.1 mb/d (1H25, eia-chokepoints) is about 304 Mt a year at 7.33 barrels per tonne; the atlas gives at least 271 Mt and up to 271 Mt in 2024 (ratio of the 'at least' figure: 0.89)
+- Cape of Good Hope, crude oil: EIA 6.1 mb/d (1H25, eia-chokepoints) is about 304 Mt a year at 7.33 barrels per tonne; the atlas gives at least 269 Mt and up to 269 Mt in 2024 (ratio of the 'at least' figure: 0.88)
 - Danish Straits, crude oil: EIA 2.7 mb/d (1H25, eia-chokepoints) is about 134 Mt a year at 7.33 barrels per tonne; the atlas gives at least 47 Mt and up to 139 Mt in 2024 (ratio of the 'at least' figure: 0.35)
 - Strait of Hormuz, crude oil: EIA 14.7 mb/d (1H25, eia-chokepoints) is about 732 Mt a year at 7.33 barrels per tonne; the atlas gives at least 509 Mt and up to 663 Mt in 2024 (ratio of the 'at least' figure: 0.70)
-- Strait of Malacca, crude oil: EIA 16.6 mb/d (1H25, eia-chokepoints) is about 826 Mt a year at 7.33 barrels per tonne; the atlas gives at least 580 Mt and up to 797 Mt in 2024 (ratio of the 'at least' figure: 0.70)
-- Panama Canal, crude oil: EIA 0.1 mb/d (FY2025, eia-chokepoints) is about 5.0 Mt a year at 7.33 barrels per tonne; the atlas gives at least 3.4 Mt and up to 13 Mt in 2024 (ratio of the 'at least' figure: 0.69)
-- Suez Canal, crude oil: EIA 2.8 mb/d (1H25, eia-chokepoints) is about 139 Mt a year at 7.33 barrels per tonne; the atlas gives at least 171 Mt and up to 172 Mt in 2024 (ratio of the 'at least' figure: 1.23)
+- Strait of Malacca, crude oil: EIA 16.6 mb/d (1H25, eia-chokepoints) is about 826 Mt a year at 7.33 barrels per tonne; the atlas gives at least 582 Mt and up to 799 Mt in 2024 (ratio of the 'at least' figure: 0.70)
+- Panama Canal, crude oil: EIA 0.1 mb/d (FY2025, eia-chokepoints) is about 5.0 Mt a year at 7.33 barrels per tonne; the atlas gives at least 3.4 Mt and up to 12 Mt in 2024 (ratio of the 'at least' figure: 0.67)
+- Suez Canal, crude oil: EIA 2.8 mb/d (1H25, eia-chokepoints) is about 139 Mt a year at 7.33 barrels per tonne; the atlas gives at least 159 Mt and up to 172 Mt in 2024 (ratio of the 'at least' figure: 1.14)
 
 ## Importers in transit
 

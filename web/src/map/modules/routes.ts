@@ -12,7 +12,7 @@ import { flyToBounds, setLineSet, flyToLine, type LineFeatureProps } from '../co
 import { linesGrow, routesWait } from '../laneDrawRules';
 import { allRoutes, commodity, layers, routeVia, selection, vesselClasses } from '../../lib/store';
 import { commodities, commodityMeta, sourceLabel, sources } from '../../lib/data';
-import { GROUP_LABEL, LANE_GROUPS, SEGMENT_COLOR, loadLaneFile, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, vesselClassList, vesselName } from '../../lib/freight';
+import { LANE_GROUPS, SEGMENT_COLOR, loadLaneFile, loadRoutes, loadRouteGeo, routeMatches, routeTouches, knownSegmentOf, segmentOf, shareOf, vesselClassList, vesselName } from '../../lib/freight';
 import { escapeHtml as esc, fmt, pctText } from '../../lib/format';
 import { lowerName } from '../../lib/prices';
 import { routeCarries } from '../../lib/routeCargo';
@@ -33,7 +33,7 @@ function routeLabel(r: Route): string {
   // the distance is the atlas's, routed on the SeaRoute network whoever defines the route; no registry yet or no date in it, no suffix
   const ed = sources.value['eurostat-searoute'];
   const edition = editionYear(ed) != null && !r.standIn ? ` · ${editionText(ed)}` : '';
-  const what = share ? lowerName((share.g && GROUP_LABEL[share.g]) || (commodityMeta(share.k)?.name ?? share.k)) : '';
+  const what = share ? lowerName(shareOf(share.k, share.g, commodityMeta(share.k)?.name ?? share.k)) : '';
   return (
     `<div>${r.benchmark ? `<b>${esc(r.id)}</b> ` : '<b>'}${esc(r.name)}${r.benchmark ? '' : '</b>'}</div>` +
     `<div class="muted">${esc(vesselName(r.vclass))}${r.benchmark ? '' : ' (typical)'}${r.standIn ? ' · stand-in trace, no distance of its own' : ` · ${fmt(r.distanceNm)} nm · ${fmt(r.days)} days`}</div>` +

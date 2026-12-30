@@ -3394,8 +3394,8 @@ CENSUS_PORTS_LICENCE = ("U.S. Census Bureau Public-Use Statement (own estimates 
                         "download: it prints shares of its own made from the data and the names of the customs ports, and the repository keeps a small cache of sums by cargo, "
                         "country of origin and customs port. Not endorsed or certified by the Census Bureau")
 CENSUS_PORTS_USE = ("The vessel shipping weight of the general imports of the United States by customs port of unlading and country of origin, 2024: the shares of the customs districts "
-                    "in what arrives from each seller and from all of them, and the port where each main lane into the United States ends (computed by the atlas), on the lane pages "
-                    "and the United States country page")
+                    "in what arrives from each seller and from all of them, and the port where the trade of each seller by sea ends, when the file records enough of it (computed by the "
+                    "atlas), on the lane pages, the Route finder and the United States country page")
 CENSUS_PORTS_ACCESS = ("PORTHS6MM2412.ZIP and the list of customs districts and ports (Schedule D, dist3.txt) downloaded by hand on 30 December 2026; read by "
                        "pipeline/trade/us_port_imports.py into a tracked cache of sums by cargo, country of origin and customs port (no row of the file is kept), never by a scheduled job")
 DISR_LICENCE = ("CC BY 4.0 (Creative Commons Attribution 4.0 International, as the About sheet of the workbook states); attribution as it asks: \"Department of "
