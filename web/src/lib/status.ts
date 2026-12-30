@@ -68,7 +68,7 @@ export interface StatusView {
   rebuilt: string | null;
   /** BACI release in use, e.g. "202601" */
   baciVersion: string | null;
-  /** date of the last successful FAOSTAT / WNA check (ISO) */
+  /** date of the last successful FAOSTAT check (ISO) */
   faoChecked: string | null;
   /** last successful rebuild of the disruption banners (ISO) */
   alertsBuilt: string | null;
@@ -90,7 +90,7 @@ interface Tracked {
 }
 
 // The price job runs every Wednesday evening (and Thursday morning) and the PortWatch job every Wednesday; the annual job runs on the 15th of
-// each month, and checks FAOSTAT and WNA only when their last check is 80 days old, or when their record carries a failure (.github/workflows).
+// each month, and checks FAOSTAT and WNA, each by itself, only when its last check is 80 days old, or when its record carries a failure (.github/workflows).
 const WEEKLY = 16;
 const MONTHLY = 64;
 const TRACKED: Tracked[] = [
@@ -107,7 +107,8 @@ const TRACKED: Tracked[] = [
   { key: 'usgs-mcs', sources: ['usgs-mcs'], kind: 'edition', maxAge: MONTHLY },
   { key: 'usda-psd', sources: ['usda-psd'], kind: 'marketing-year', maxAge: MONTHLY },
   { key: 'eia-intl', sources: ['eia-intl'], kind: 'publisher-update', maxAge: MONTHLY },
-  { key: 'faostat-wna', sources: ['faostat', 'wna'], kind: 'none', maxAge: 80 + MONTHLY },
+  { key: 'faostat', sources: ['faostat'], kind: 'none', maxAge: 80 + MONTHLY },
+  { key: 'wna', sources: ['wna'], kind: 'none', maxAge: 80 + MONTHLY },
   // Eurostat publishes a month about 46 days after it ends and the job reads on the 15th: month M is on the site from the run of the 15th of M+2
   // or M+3, so the row is late only from the 18th of M+4 (the 15th is the day of the reading, and the site is republished after the job's commit)
   { key: 'customs-comext', sources: ['eurostat-comext'], kind: 'month-lag4', maxAge: MONTHLY },
@@ -223,7 +224,9 @@ function releaseText(t: Tracked, e: RawEntry): string | null {
 }
 
 function clean(raw: RawStatus, now: number): StatusView {
-  const src = obj(raw.sources);
+  const all = obj(raw.sources);
+  // the FAO's files and the uranium page had one record between them: it stands for each until a job has written theirs (DIVIDED in pipeline/common/status.py)
+  const src: Record<string, unknown> = { faostat: all['faostat-wna'], wna: all['faostat-wna'], ...all };
   const rows: Freshness[] = [];
   for (const t of TRACKED) {
     const e = obj(src[t.key]) as RawEntry;
@@ -281,7 +284,7 @@ function clean(raw: RawStatus, now: number): StatusView {
     rows,
     rebuilt: rebuilt ?? null,
     baciVersion: typeof ver === 'string' ? ver.replace(/^V/, '') : null,
-    faoChecked: str(obj(src['faostat-wna']).last_success),
+    faoChecked: str(obj(src.faostat).last_success),
     alertsBuilt: str(obj(src['build-alerts']).last_success),
   };
 }

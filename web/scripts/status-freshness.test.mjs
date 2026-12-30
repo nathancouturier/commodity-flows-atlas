@@ -114,6 +114,25 @@ test('a monthly source that the job took alone: refused by the data checks it di
   assert.deepEqual([broken.health, broken.why], ['failing', 'The last scheduled check did not complete. The site keeps the last good data.']);
 });
 
+test('the files of the FAO and the uranium page have a row each; the record that they shared stands for both until a job has written theirs', async () => {
+  const view = async (sources) => {
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ updated: '2026-12-02T00:00:00Z', sources }) });
+    return (await loadFresh())(NOW);
+  };
+  const said = (st) => Object.fromEntries(st.rows.map((r) => [r.key, [r.sources.join(), r.health, r.checked]]));
+  const both = { consecutive_failures: 2, alert_after: 2, last_success: '2026-11-22T12:04:55Z', data_to: null, state: {} };
+  const read = { consecutive_failures: 0, alert_after: 2, last_success: '2026-12-01T22:20:00Z', data_to: null, state: {} };
+  const shared = await view({ 'faostat-wna': both });
+  assert.deepEqual(said(shared), { faostat: ['faostat', 'failing', both.last_success], wna: ['wna', 'failing', both.last_success] });
+  assert.equal(shared.faoChecked, both.last_success);
+  // the failure of one is not the other's, and an older version of the file that comes back beside theirs does not take their place
+  for (const former of [{}, { 'faostat-wna': both }]) {
+    const own = await view({ ...former, faostat: read, wna: both });
+    assert.deepEqual(said(own), { faostat: ['faostat', 'ok', read.last_success], wna: ['wna', 'failing', both.last_success] });
+    assert.equal(own.faoChecked, read.last_success);
+  }
+});
+
 // ---- monthly sources: the table of cases that pipeline/common/staleness.py is run over too (pipeline/tests/test_update_jobs.py)
 const { monthLate, MONTH_LAG, fmtDate } = await import(`${out}?lag`);
 const lagCases = JSON.parse(fs.readFileSync(path.join(here, '../../pipeline/tests/fixtures/month_lag_cases.json'), 'utf8')).cases;

@@ -2,7 +2,7 @@
 Monthly update of the yearly/monthly sources and of the data built from them
 (run by .github/workflows/update-annual.yml around the 15th, after the USDA WASDE).
 
-    python pipeline/annual/update_annual.py [--only usda-psd,usgs-mcs,eia-intl,baci,faostat-wna]
+    python pipeline/annual/update_annual.py [--only usda-psd,usgs-mcs,eia-intl,baci,faostat,wna]
                                             [--no-process] [--baci-check-only]
     python pipeline/annual/update_annual.py --put-back-downloads RESULT      (the job, after its finish action: see below)
 
@@ -20,8 +20,10 @@ Sources (each independent; one failure never stops the others; all recorded in d
              and downloaded (2.4 GB, resumable) ONLY when newer than the version recorded in the status file;
              it is then reduced with trade/extract_baci.py into pipeline/cache/baci_flows.csv.gz, and with
              trade/extract_hs4.py into the HS4 tables of the country profiles (pipeline/cache/hs4_*).
-  faostat-wna  pipeline/commodities/fetch_external.py (FAOSTAT cocoa and EU member-state crops, WNA uranium), at most every 80 days,
-               and at the next run while its record carries a failure (a run that did not finish, an update that was dropped).
+  faostat    the FAO's two bulk files (cocoa, EU member-state crops, fertilisers)      -> pipeline/cache/faostat_*.csv
+  wna        the World Nuclear Association's page of uranium production by country     -> pipeline/cache/wna_uranium.json
+             Both with pipeline/commodities/fetch_external.py, each by its own run of it, at most every 80 days, and at the next run while
+             their record carries a failure (a run that did not finish, an update that was dropped).
 Each download is validated (type, size, format, row count not collapsing, the columns, commodities and series the
 builders read: common/inputs.py) before it replaces the previous file; otherwise the previous good file is kept and the
 failure is recorded. Each source has its own time limit (SOURCE_MIN), so that one hung download cannot use the time of
@@ -43,7 +45,7 @@ byte for byte, the previous download with it, and the refusal is recorded for th
     (STEP_MINUTES). A source left out for that keeps its previous version and is recorded as not judged; the next run takes it.
   * SIGTERM or SIGINT puts the turn in progress back and ends the run; the finish action records the source it was working on as one
     that did not finish. A SIGKILL cannot be caught: the final check of the finish action reads the tree that it left, and
-    --put-back-downloads brings back the source's folder of raw/. What faostat-wna wrote in pipeline/cache is committed with a tree
+    --put-back-downloads brings back the source's folder of raw/. What faostat and wna wrote in pipeline/cache is committed with a tree
     that passes: git has the previous files.
 The final check stays the last defence: it reads the whole tree again after the later steps of the job, and drops the whole update
 when it refuses. A download that a turn kept can therefore still be dropped, there or when the push fails: --put-back-downloads,
@@ -135,7 +137,7 @@ def install(src, dest):
 # takes one source at a time can run a builder more than once: there the time left is looked at before each turn (process).
 # Measured on the 2026 rebuild: build_lanes.py 943 s from cold caches, build_freight.py 18 s, build_commodities.py 7 s,
 # build_profiles.py 1 s.
-STEP_MIN = {"extract": 30, "rice-forms": 10, "external": 10, "adjacency": 5, "lanes": 70, "freight": 20, "commodities": 15,
+STEP_MIN = {"extract": 30, "rice-forms": 10, "faostat": 7, "wna": 3, "adjacency": 5, "lanes": 70, "freight": 20, "commodities": 15,
             "profiles": 10, "alerts": 5, "prices": 5, "coverage": 2, "monthly-trade": 3}
 # the commands of each build step: the sum of their limits is what the step may take
 COMMANDS = {"build-prices": ("prices",), "build-freight": ("adjacency", "lanes", "freight"), "build-alerts": ("alerts",),
@@ -146,7 +148,7 @@ RESERVE_MIN = 10    # what no turn may count on: files put back, records
 
 
 # Time limit of each source (download and checks), in minutes. A BACI download (without --baci-check-only, by hand) has none.
-SOURCE_MIN = {"usda-psd": 15, "usgs-mcs": 15, "eia-intl": 15, "baci": 10, "faostat-wna": 12}
+SOURCE_MIN = {"usda-psd": 15, "usgs-mcs": 15, "eia-intl": 15, "baci": 10, "faostat": 8, "wna": 4}
 
 
 # The two data checks of the finish action, in its order, and the time limit of each, in minutes (measured together: a few seconds).
@@ -256,7 +258,7 @@ class Snapshot:
 # half-way (a full disk) leaves data that the final check refuses.
 OWNED = ("pipeline/cache", "pipeline/commodities/QA.md", "pipeline/freight/QA_routes.md", "data/commodities", "data/coverage.json",
          "data/countries", "data/freight", "data/prices", "data/sources.json")
-# The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat-wna writes in
+# The folder of raw/ that the download of a source replaces, and the file in it whose sha256 the status records. faostat and wna write in
 # pipeline/cache. eia-intl is not here because nothing is downloaded for it (src_eia), and its last file could not be downloaded again:
 # no turn may touch it. The reader that follows adds its folder.
 RAW_FOLDER = {"usda-psd": "usda", "usgs-mcs": "usgs"}
@@ -562,22 +564,21 @@ def src_baci(opts):
             "state": {"version": latest, "available": None}}
 
 
-def src_external(opts):
-    """FAOSTAT cocoa and fertiliser + WNA uranium tables used by build_commodities.py (script written by the commodities job)."""
+def external(sid, *names):
+    """Run the part ``sid`` of pipeline/commodities/fetch_external.py, which writes the files ``names`` of pipeline/cache, and give what the source
+    records with what the script printed. When it fails, those files are put back; the files of the other source are not touched."""
     script = os.path.join(ROOT, "pipeline", "commodities", "fetch_external.py")
     if not os.path.exists(script):
-        return {"changed": False, "note": "script absent", "skip": True}
-    prev = status.get("faostat-wna")
-    last = prev.get("last_success")
+        return {"changed": False, "note": "script absent", "skip": True}, ""
+    last = status.get(sid).get("last_success")
     # read less than 80 days ago: left alone, unless its record carries a failure (a run that did not finish, a dropped update), which only a reading clears
-    if last and not pending("faostat-wna") and (datetime.now(timezone.utc) - datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).days < 80:
-        return {"changed": False, "note": "checked recently", "skip": True}
-    files = [os.path.join(CACHE, "wna_uranium.json"), os.path.join(CACHE, "faostat_cocoa_production.csv"), os.path.join(CACHE, "faostat_eu_crops.csv"),
-             os.path.join(CACHE, "faostat_fertilizer_production.csv")]
+    if last and not pending(sid) and (datetime.now(timezone.utc) - datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).days < 80:
+        return {"changed": False, "note": "checked recently", "skip": True}, ""
+    files = [os.path.join(CACHE, name) for name in names]
     before = [sha256(f) if os.path.exists(f) else None for f in files]
     snap = Snapshot(files)
     try:
-        out = run([PY, script], STEP_MIN["external"] * 60)
+        out = run([PY, script, "--only", sid], STEP_MIN[sid] * 60)
         for f in files:
             if not os.path.exists(f) or os.path.getsize(f) < 200:
                 raise ValueError(f"{os.path.basename(f)} missing or empty")
@@ -586,18 +587,36 @@ def src_external(opts):
         raise
     finally:
         snap.close()
-    after = [sha256(f) for f in files]
+    changed = before != [sha256(f) for f in files]
+    return {"changed": changed, "note": "updated" if changed else "unchanged"}, out
+
+
+def src_faostat(opts):
+    """The FAO's bulk files: the cocoa, EU member-state crop and fertiliser tables of build_commodities.py."""
+    res, out = external("faostat", "faostat_cocoa_production.csv", "faostat_eu_crops.csv", "faostat_fertilizer_production.csv")
+    if res.get("skip"):
+        return res
     # the header of each FAO file the script downloaded, recorded with the download (common/cite.py reads it); it replaces the ones of the earlier download, so that no
     # citation is built from the date of a file that is no longer the one held
     got = cite.parse_record(out)
-    was = (prev.get("state") or {}).get("fao_updated")
+    was = (status.get("faostat").get("state") or {}).get("fao_updated")
     # files that did not change but whose recorded date did: the registry holds the citation of the date before, and only build-commodities rewrites it
-    moved = got != (was if isinstance(was, dict) else {})
-    note = "updated" if before != after else "files unchanged, the date of the FAO's files moved" if moved else "unchanged"
-    return {"changed": before != after or moved, "note": note, "state": {"fao_updated": got}}
+    if not res["changed"] and got != (was if isinstance(was, dict) else {}):
+        res = {"changed": True, "note": "files unchanged, the date of the FAO's files moved"}
+    return {**res, "state": {"fao_updated": got}}
 
 
-SOURCES = {"usda-psd": src_usda, "usgs-mcs": src_usgs, "eia-intl": src_eia, "baci": src_baci, "faostat-wna": src_external}
+def src_wna(opts):
+    """The World Nuclear Association's uranium production by country, for build_commodities.py. The file holds the day it was read, which the page
+    of uranium gives, so that a reading of another day is a change."""
+    res, _ = external("wna", "wna_uranium.json")
+    if not res.get("skip"):
+        with open(os.path.join(CACHE, "wna_uranium.json"), encoding="utf-8") as fh:
+            res["data_to"] = str(max(json.load(fh)["years"]))
+    return res
+
+
+SOURCES = {"usda-psd": src_usda, "usgs-mcs": src_usgs, "eia-intl": src_eia, "baci": src_baci, "faostat": src_faostat, "wna": src_wna}
 
 
 # ----------------------------------------------------------------------------- processing chain

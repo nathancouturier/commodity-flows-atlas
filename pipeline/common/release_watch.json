@@ -27,8 +27,8 @@
   "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
   "rule": "text",
   "pattern": "Updated\\s+\\w+,\\s+(\\d+ \\w+ \\d{4})",
-  "known": "23 October 2026",
-  "todo": ["Run the annual job by hand (Actions, Update annual sources) or wait for it: it reads this table about every 80 days (pipeline/commodities/fetch_external.py)",
+  "known": "8 December 2026",
+  "todo": ["Run the annual job by hand (Actions, Update annual sources) or wait for it: it reads this page and the data of its chart about every 80 days (pipeline/commodities/fetch_external.py)",
            "Set known in pipeline/common/release_watch.json to the new date once pipeline/cache/wna_uranium.json shows it"]
  },
  {

@@ -17,7 +17,7 @@ const FAMILIES: { name: string; keys: string[]; byHand?: { what: string; ids: st
   { name: 'Trade flows between countries (customs data)', keys: ['baci'], byHand: { what: 'Metallurgical coal flows', ids: ['eia-coal', 'qld-coal-sales'] } },
   { name: 'Latest months of trade, as declared', keys: ['customs-comext', 'customs-census'] },
   { name: 'Production, reserves and consumption', keys: ['usgs-mcs', 'usda-psd', 'eia-intl'] },
-  { name: 'Cocoa, uranium and fertilisers', keys: ['faostat-wna'] },
+  { name: 'Cocoa, uranium and fertilisers', keys: ['faostat', 'wna'] },
 ];
 
 /** Latest of several ISO dates ("2026-11-22T12:05:20Z"), or null. */

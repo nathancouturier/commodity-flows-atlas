@@ -258,16 +258,16 @@ class Sources(unittest.TestCase):
         self.assertEqual(items, [])  # the first run cannot tell what is new
         self.assertEqual(set(prints), {"eia-spot", "usda-psd"})  # build steps are not sources
         second = {"sources": {"eia-spot": self.entry("2026-11-17"), "usda-psd": self.entry("2027", "a"),
-                              "faostat-wna": self.entry(None, "z")}}
+                              "wna": self.entry(None, "z")}}
         second["sources"]["eia-spot"]["last_error"] = "HTTP 403 for https://secret.example/x"
         items, new_prints = C.published(second, reg, prints)
-        # faostat-wna is read for the first time here: it is stored, not reported
+        # wna is read for the first time here: it is stored, not reported
         self.assertEqual([i["id"] for i in items], ["eia-spot"])
-        self.assertIn("faostat-wna", new_prints)
+        self.assertIn("wna", new_prints)
         self.assertNotIn("secret", json.dumps(items))
-        third = {"sources": {**second["sources"], "faostat-wna": self.entry("2026", "y")}}
+        third = {"sources": {**second["sources"], "wna": self.entry("2026", "y")}}
         items, _ = C.published(third, reg, new_prints)
-        self.assertEqual([(i["id"], i["name"]) for i in items], [("faostat-wna", "FAOSTAT and WNA")])
+        self.assertEqual([(i["id"], i["name"]) for i in items], [("wna", "WNA")])
         self.assertEqual(C.published(second, reg, C.published(second, reg, None)[1])[0], [])
 
     def test_a_source_met_for_the_first_time_is_stored_and_not_reported_until_its_print_changes(self):
@@ -518,6 +518,7 @@ class Digest(unittest.TestCase):
     def test_a_source_renamed_in_the_registry_is_renamed_where_its_name_was_stored(self):
         """The digest stores the name of a source with the date it published, and a line of the feed starts with it: both follow a
         new name of the registry at the next run, a source the registry no longer holds keeps its stored name, and no other line moves."""
+        self.enterContext(mock.patch.dict(C.SOURCES_OF, {"two-in-one": ["faostat", "wna"]}))  # a status entry that feeds two sources of the registry
         with tempfile.TemporaryDirectory() as tmp:
             prices = os.path.join(tmp, "prices")
             os.makedirs(prices)
@@ -528,7 +529,7 @@ class Digest(unittest.TestCase):
                    "seen": {"weekly": "2026-11-17", "monthly": "2026-10", "passages": None, "sources": {}},
                    "sources": [{"id": "dallasfed", "name": "Index of activity", "data_to": "2026-10", "t": "2026-11-25T20:38:17Z"},
                                {"id": "gone", "name": "A source of before", "data_to": None, "t": "2026-11-25T20:38:17Z"},
-                               {"id": "faostat-wna", "name": "FAO and WNA of before", "data_to": "2024", "t": "2026-11-25T20:38:17Z"}],
+                               {"id": "two-in-one", "name": "FAO and WNA of before", "data_to": "2024", "t": "2026-11-25T20:38:17Z"}],
                    "entries": [
                        {"id": "2026-11-25-sources", "kind": "sources", "t": "2026-11-25T22:00:00Z", "title": "Sources that published new data",
                         "lines": ["Index of activity: data to Oct 2026, checked on 25 Nov 2026", "A source of before: new release, checked on 25 Nov 2026",

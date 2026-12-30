@@ -10,7 +10,7 @@ one GitHub issue.
 |---|---|---|
 | `update-prices.yml` | Wednesdays 21:43, Thursdays 09:43 | World Bank Pink Sheet, EIA daily spot prices (twelve series, read through the EIA's programmatic interface), freight indicators -> `data/prices`; euro reference rates (ECB, monthly) -> `data/price-tools` (see "Exchange rates"); then, a step of its own, the weekly export grain inspections (the listing page of the Federal Grain Inspection Service, a year's file only when its "last updated" text changed) -> `pipeline/cache/fgis_*` and `data/commodities/pace` (see "US export inspections" below); it reads no IMF series, no USGS series and no EIA coal series: those are read by hand (see "Adding a price series without rebuilding the others") |
 | `update-portwatch.yml` | Wednesdays 19:17 | IMF PortWatch chokepoint transits -> `data/freight/portwatch`; then the weekly port traffic -> `data/freight/port-traffic` (a second step of the same job, see "Port traffic" below); then the alert banners and the freight market digest (`data/freight/market-now.json`, no network, see "Freight market digest" below) |
-| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (every 80 days, and at the next run while their record carries a failure), a check of the CEPII BACI version; each source in its turn, with the rebuilds that depend on it and the two data checks (see "The monthly job takes its sources one at a time" below); then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
+| `update-annual.yml` | the 15th, 22:17 | USDA PSD, USGS MCS, EIA INTL (not read since 22 December 2026, when the EIA's site began to refuse the update jobs; the pages keep the last file read), FAOSTAT and WNA (two sources, each with its own record: every 80 days, and at the next run while that record carries a failure), a check of the CEPII BACI version; each source in its turn, with the rebuilds that depend on it and the two data checks (see "The monthly job takes its sources one at a time" below); then, a step of its own, Eurostat's monthly customs statistics and the US Census Bureau's monthly files -> `data/freight/lanes-monthly` (see "Latest months of trade" below) |
 | `check-staleness.yml` | Mondays 13:37 | compares each source with its cadence; opens "Data stale: <source>" |
 | `watch-releases.yml` | the 3rd, 14:41 | compares the yearly pages read by hand with the release recorded; opens "New release available: <id>" (the two EIA pages among them are not asked since 22 December 2026: they are looked at by hand, see "Pages read by hand") |
 | `ci.yml` | every pull request, by hand, and before each publication (called by `deploy.yml`); not on a push to a working branch | type check, node tests, data validators, Python unit suite, build and size budget |
@@ -407,10 +407,21 @@ BACI" above), not an edit of the tables.
 
 `pipeline/common/cite.py` builds each citation from recorded facts, and `update_sources()` of `pipeline/commodities/build_commodities.py` writes it into `data/sources.json`
 (field `cite`). The FAO's year of last update is the year of the `Last-Modified` header of the bulk file: `pipeline/commodities/fetch_external.py` prints the day of that header
-for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat-wna` entry of `data/_status/updates.json`, replacing the earlier record
+for each file it downloads and the yearly job records it as `state.fao_updated` of the `faostat` entry of `data/_status/updates.json`, replacing the earlier record
 (an answer with no readable header records none, and the download does not fail); when the files are unchanged but the date recorded is not the earlier one, the step still reports a change, so that `build-commodities` runs and rewrites the registry. The header read by hand on 2 December 2026, with how it was read, is in
 `pipeline/cache/source_editions.json`; it counts only for a download made between the date of the header and the day it was read, so the first download after that day is
 cited from its own header. The EIA's acknowledgment carries a date the EIA gives (a page's, or the file's own date), never the day the atlas read a file.
+The World Nuclear Association's citation of its uranium chart is made of what the reading recorded (next section).
+
+### Uranium production by country (the monthly job reads the World Nuclear Association's page)
+
+`pipeline/commodities/fetch_external.py --only wna` reads the page and the files that the page itself loads to draw its chart of production by country (the page updated on
+8 December 2026 has no table any more), and writes `pipeline/cache/wna_uranium.json`: the years from 2015, the date of the page, the day it was read, the chart and the owners of its
+data, and what the Association says of the figures of the last year. The note of the table and the citation are built from that file. If the page holds the table again in place of the chart, the table is read.
+The reading fails, with its reason in the record `wna` and in the issue "Data update failing: wna", when the page has neither, when the files of the chart have another layout, or when the figures of
+the last year lack Kazakhstan or the world total or do not add up to it within 10%. The last file then stays, and the uranium page goes on showing its year. The FAO's files
+are another source, with a record of their own (`--only faostat`): they are read, built and published all the same, and the other way round.
+The terms of the chart are quoted in `WNA_LICENCE` (`pipeline/commodities/build_commodities.py`): the atlas credits the Association and the owners that the chart names, and offers no download of these figures.
 
 ### Cited totals of the study groups (by hand, after each press release)
 
@@ -475,8 +486,8 @@ the file keeps the figures either way. The ILZSG's and ICSG's tables, Bulletins 
 
 `pipeline/common/release_watch.json` lists the yearly pages whose figures are entered by hand and the release each
 was read at: the EIA World Oil Transit Chokepoints page, the EIA Global Energy Security Data page (new with each
-Short-Term Energy Outlook), the GIIGNL annual report, the WNA uranium table. When the
-monthly watcher sees a new date or file of the GIIGNL report or of the WNA table, its issue lists the steps; set `known` to the
+Short-Term Energy Outlook), the GIIGNL annual report, and one page that the monthly job reads by itself, the WNA uranium page. When the
+monthly watcher sees a new date or file of the GIIGNL report or of the WNA page, its issue lists the steps; set `known` to the
 new value once the figures are updated, and the issue closes. The ranking of the LNG exporters is `GIIGNL_EXPORTERS` in
 `pipeline/commodities/build_commodities.py`: the ten largest exporters and the world total of the report's table of the quantities received,
 changed together with the year, the page of the PDF and the month they were read. No other row of the report is typed. The two EIA pages are no longer asked (the EIA's site refuses the
@@ -2036,7 +2047,7 @@ downloader from GitHub's machines, and how long its requests take), the upload a
 `issues: write` permission it is granted, the issue calls with the real API and permissions, the runner's Python with
 `setup-python` in the watchers, whether commits made with the workflow token keep the schedules alive, and the
 downloads from GitHub's runners with the new identification (checked from a development machine only), and the first request to the ECB for the exchange rates (the first
-weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). The weekly season step is confirmed only by a real run as well: the listing page and the file of a year, asked for from GitHub's runners (a host may turn them away; see "US export inspections"), the time a year's file takes, and whether the host rewrites the current year's file every week as its listing says. In the log of the first weekly prices run after the release, step "Read the season sources (US export inspections)": the line `GET https://fgisonline.ams.usda.gov/ExportGrainReport/ -> ok ...`, then a line `usda-fgis: unchanged ...` or `usda-fgis: updated ...` and `done`; and in `data/_status/updates.json` an entry `usda-fgis` with `consecutive_failures` 0 and `data_to` the latest Thursday. Also only confirmed by a real run, in its time: the first weekly
+weekly prices run after the step that reads them is published; the ECB's front may turn the runners away, see "Exchange rates"). So is the reading of the World Nuclear Association's page with the files of its chart (`hub.world-nuclear.info`), done on 29 December 2026 from a development machine only. The weekly season step is confirmed only by a real run as well: the listing page and the file of a year, asked for from GitHub's runners (a host may turn them away; see "US export inspections"), the time a year's file takes, and whether the host rewrites the current year's file every week as its listing says. In the log of the first weekly prices run after the release, step "Read the season sources (US export inspections)": the line `GET https://fgisonline.ams.usda.gov/ExportGrainReport/ -> ok ...`, then a line `usda-fgis: unchanged ...` or `usda-fgis: updated ...` and `done`; and in `data/_status/updates.json` an entry `usda-fgis` with `consecutive_failures` 0 and `data_to` the latest Thursday. Also only confirmed by a real run, in its time: the first weekly
 prices run after the release that added them downloaded the four additional EIA spot files (Gulf Coast gasoline and ultra-low sulphur diesel, Los Angeles RBOB gasoline and CARB diesel)
 from GitHub's runners for the first time, so that the weekly job read twelve of them; they had been downloaded once, from a development machine, on 2 December 2026. The twelve series
 are now read through the EIA's programmatic interface ("The EIA interface and its key"): a series that is refused is a failure of the source `eia-spot`, and its error is

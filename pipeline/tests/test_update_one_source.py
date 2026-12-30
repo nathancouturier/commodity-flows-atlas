@@ -34,7 +34,7 @@ import status  # noqa: E402
 import update_annual as UA  # noqa: E402
 from test_update_jobs import ALERT_HARNESS, DISCARDED, run_block, workflow_steps  # noqa: E402
 
-USDA, USGS, FAO, EIA = "usda-psd", "usgs-mcs", "faostat-wna", "eia-intl"
+USDA, USGS, FAO, WNA, EIA = "usda-psd", "usgs-mcs", "faostat", "wna", "eia-intl"
 NODE = shutil.which("node")
 STEP = "Update annual sources and rebuild dependent data"
 PUT_BACK = "Put back the downloads of an update that was dropped"
@@ -81,7 +81,8 @@ def _stand_in(sid, *held):
 SOURCES.update({
     "usda-psd": _stand_in("usda-psd", os.path.join(RAW, "usda", "psd_alldata_csv.zip"), os.path.join(RAW, "usda", "psd_csv", "psd_alldata.csv")),
     "usgs-mcs": _stand_in("usgs-mcs", os.path.join(RAW, "usgs", "MCS2026_Commodities_Data.csv"), os.path.join(RAW, "usgs", "MCS2026_Fig2.csv")),
-    "faostat-wna": _stand_in("faostat-wna", os.path.join(CACHE, "faostat_cocoa_production.csv")),
+    "faostat": _stand_in("faostat", os.path.join(CACHE, "faostat_cocoa_production.csv")),
+    "wna": _stand_in("wna", os.path.join(CACHE, "wna_uranium.json")),
     "baci": lambda opts: {"changed": False, "note": "no newer version", "state": {"version": "V202601", "available": None}},
 })
 '''
@@ -91,7 +92,7 @@ BUILDER = '''
 import json, os, sys, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 USDA, USGS, EIA = "raw/usda/psd_csv/psd_alldata.csv", "raw/usgs/MCS2026_Commodities_Data.csv", "raw/eia/INTL.txt"
-FAO, BACI = "pipeline/cache/faostat_cocoa_production.csv", "pipeline/cache/baci_flows.csv"
+FAO, WNA, BACI = "pipeline/cache/faostat_cocoa_production.csv", "pipeline/cache/wna_uranium.json", "pipeline/cache/baci_flows.csv"
 
 
 def rows(path):
@@ -122,7 +123,7 @@ def ran(name):
 HEAD = "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))\nfrom builder import *  # noqa\nran('{}')\n"
 BUILDERS = {
     "commodities/build_commodities.py": """
-for page, path in (("wheat", USDA), ("copper", USGS), ("crude-oil", EIA), ("cocoa", FAO)):
+for page, path in (("wheat", USDA), ("copper", USGS), ("crude-oil", EIA), ("cocoa", FAO), ("uranium", WNA)):
     write(f"data/commodities/{page}.json", {"rows": rows(path)})
 write("data/sources.json", [{"id": "usda-psd", "rows": len(rows(USDA))}, {"id": "usgs-mcs", "rows": len(rows(USGS))}])
 write("pipeline/commodities/QA.md", {"figures": sum(len(rows(p)) for p in (USDA, USGS, FAO))})
@@ -234,7 +235,7 @@ def box():
     for script in ("geo/adjacency", "freight/build_lanes", "freight/build_freight", "freight/build_alerts", "freight/build_lanes_monthly"):
         subprocess.run([sys.executable, f"pipeline/{script}.py"], cwd=repo, env=env, check=True)
     r = subprocess.run([sys.executable, "pipeline/annual/update_annual.py", "--baci-check-only"], cwd=repo, env=env, capture_output=True, text=True)
-    if r.returncode or "changed: ['faostat-wna', 'usda-psd', 'usgs-mcs']" not in r.stdout or "raw/ lacks" not in r.stdout:
+    if r.returncode or "changed: ['faostat', 'usda-psd', 'usgs-mcs', 'wna']" not in r.stdout or "raw/ lacks" not in r.stdout:
         raise RuntimeError(r.stdout + r.stderr)
     # the records of the first month are a month old: the times of the status file have a resolution of one second
     for name in ("updates.json", "log.jsonl"):
@@ -248,9 +249,9 @@ def box():
     return b
 
 
-BASE = {USDA: served(20), USGS: served(20, 100), FAO: served(20, 200)}
-NEW = {USDA: served(20, C03=33), USGS: served(20, 100, C03=133), FAO: served(20, 200, C03=233)}  # a figure revised
-SHORT = {USDA: served(12), USGS: served(12, 100), FAO: served(12, 200)}  # a table cut short: refused by the guard
+BASE = {USDA: served(20), USGS: served(20, 100), FAO: served(20, 200), WNA: served(20, 500)}
+NEW = {USDA: served(20, C03=33), USGS: served(20, 100, C03=133), FAO: served(20, 200, C03=233), WNA: served(20, 500, C03=533)}  # a figure revised
+SHORT = {USDA: served(12), USGS: served(12, 100), FAO: served(12, 200), WNA: served(12, 500)}  # a table cut short: refused by the guard
 
 
 def environment(b, **more):
@@ -467,6 +468,11 @@ class OneSourceRefused(Job):
     def test_a_source_that_writes_in_the_cache_is_put_back_too(self):
         self.check(USDA, FAO, os.path.join("pipeline", "cache"))
 
+    def test_the_fao_files_and_the_uranium_page_are_judged_apart(self):
+        self.check(FAO, WNA, os.path.join("pipeline", "cache", "wna"))
+        self.month(back_to=self.box["base"])
+        self.check(WNA, FAO, os.path.join("pipeline", "cache", "faostat"))
+
     def test_a_refusal_by_the_validator_is_taken_like_one_by_the_guard(self):
         self.serve({USDA: NEW[USDA], USGS: served(20, 100, C07="none")})
         self.update()
@@ -550,8 +556,8 @@ class NoneOrBothRefused(Job):
         self.assertEqual(self.tree(), together)
         self.assertEqual(self.failures(), {})
         self.assertEqual({k for k, v in self.records().items() if not v["consecutive_failures"]},
-                         {USDA, USGS, FAO, "baci", "build-prices", "build-commodities", "build-coverage", "build-profiles"})
-        self.assertTrue(out.rstrip().endswith("changed: ['faostat-wna', 'usda-psd', 'usgs-mcs']"))
+                         {USDA, USGS, FAO, WNA, "baci", "build-prices", "build-commodities", "build-coverage", "build-profiles"})
+        self.assertTrue(out.rstrip().endswith("changed: ['faostat', 'usda-psd', 'usgs-mcs', 'wna']"))
         self.assertEqual(self.finish(), "pushed")
         self.assertEqual(self.tree(), together, "nothing is put back")
 
@@ -573,11 +579,11 @@ class WorkOfARun(Job):
         out = self.update()
         self.assertEqual(self.ran(), [])
         self.assertEqual(self.changed(), [])
-        self.assertEqual({k: v["consecutive_failures"] > 0 for k, v in self.records().items()}, {USDA: False, USGS: False, FAO: False, "baci": False, EIA: True})
+        self.assertEqual({k: v["consecutive_failures"] > 0 for k, v in self.records().items()}, {USDA: False, USGS: False, FAO: False, WNA: False, "baci": False, EIA: True})
         self.assertTrue(out.rstrip().endswith("changed: nothing"))
 
     def test_a_month_with_one_changed_source_costs_one_rebuild_and_one_check(self):
-        for sid, builds in ((USDA, PAGES), (USGS, ["build_prices", *PAGES]), (FAO, PAGES)):
+        for sid, builds in ((USDA, PAGES), (USGS, ["build_prices", *PAGES]), (FAO, PAGES), (WNA, PAGES)):
             with self.subTest(source=sid):
                 self.month(back_to=self.box["base"])
                 self.serve({sid: NEW[sid]})
@@ -601,6 +607,22 @@ class WorkOfARun(Job):
         self.assertEqual({v["alert_after"] for k, v in self.records().items() if k in self.failures()}, {2}, "the usual threshold of a monthly source")
         self.assertEqual(self.ran(), PAGES + CHECKS)
         self.assertEqual([p for p in self.changed() if p.startswith("raw")], [])
+
+    def test_the_fao_files_are_read_and_published_when_the_uranium_page_fails_and_the_other_way_round(self):
+        for good, bad in ((FAO, WNA), (WNA, FAO)):
+            with self.subTest(fails=bad):
+                self.month(back_to=self.box["base"])
+                wanted = self.alone(good)
+                self.serve({good: NEW[good]})
+                os.remove(os.path.join(self.box["top"], "publisher", bad))
+                out = self.update()
+                self.assertEqual(self.tree(), wanted, "the last file of the source that failed is kept, and nothing else is held back")
+                self.assertEqual(self.failures(), {bad: "HTTP 503"})
+                self.assertEqual({k: v["consecutive_failures"] for k, v in self.records(good, bad).items()}, {good: 0, bad: 1}, "each has its own record")
+                self.assertTrue(out.rstrip().endswith(f"changed: ['{good}']"), out[-400:])
+                self.assertEqual(self.finish(), "pushed")
+                self.assertEqual(self.tree(), wanted)
+                self.assertIn(f"data/commodities/{'cocoa' if good == FAO else 'uranium'}.json", self.published())
 
     def test_a_run_without_the_previous_downloads_takes_the_sources_together_and_the_final_check_alone_judges(self):
         held = [os.path.join("raw", "usda", "psd_alldata_csv.zip"), os.path.join("raw", "usda", "psd_csv", "psd_alldata.csv")]
@@ -733,10 +755,10 @@ class TimeOfARun(Job):
 
     def test_no_download_is_begun_when_its_own_limit_does_not_fit(self):
         self.serve(NEW)
-        self.update({"minutes": {USDA: 185}})
+        self.update({"minutes": {USDA: 192}})  # 3 minutes are left after the first file: less than the shortest limit of a reading
         self.assertEqual(self.ran(), [])
         self.assertEqual(self.changed(), [])
-        self.assertEqual(sorted(self.failures()), sorted([USDA, USGS, FAO]))
+        self.assertEqual(sorted(self.failures()), sorted([USDA, USGS, FAO, WNA]))
         self.assertTrue(all(e.startswith("not judged, for lack of time: ") for e in self.failures().values()))
 
     def test_a_stopped_run_puts_the_turn_in_progress_back_and_the_finish_action_records_that_source(self):
@@ -787,7 +809,7 @@ class TimeLimits(unittest.TestCase):
     def test_the_numbers_are_those_of_the_workflow_and_of_the_steps(self):
         step = next(s for s in workflow_steps(Job.WF)[0] if s.get("id") == "update")
         self.assertEqual(int(step["timeout-minutes"]), UA.STEP_MINUTES)
-        self.assertEqual({c for cmds in UA.COMMANDS.values() for c in cmds} | {"extract", "rice-forms", "external"}, set(UA.STEP_MIN),
+        self.assertEqual({c for cmds in UA.COMMANDS.values() for c in cmds} | {"extract", "rice-forms", "faostat", "wna"}, set(UA.STEP_MIN),
                          "each limit belongs to a build, or to the reading of a source")
         self.assertEqual(set(UA.COMMANDS), set(re.findall(r'chain\.append\(\("(build-[\w-]+)"', inspect.getsource(UA.process))))
 

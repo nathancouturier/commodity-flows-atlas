@@ -2,16 +2,16 @@
  "id": "uranium",
  "summary": {
   "production": {
-   "v": 60213.0,
+   "v": 66908,
    "u": "tU",
-   "y": 2024,
+   "y": 2025,
    "s": "wna",
-   "n": "World Nuclear Association, 'World Uranium Mining Production' (page updated 23 October 2026); mine production, tonnes U; figures are liable to change; world total as published (includes 'Others')",
+   "n": "World Nuclear Association, 'World Uranium Mining Production' (page updated 8 December 2026, read 29 December 2026), chart 'Uranium production, by country' (data: World Nuclear Association, OECD-NEA and IAEA); mine production, tonnes U; WNA says: \"2025 is each country’s published output where there is one, and the Red Book’s expected figure for the rest.\"; no 2025 figure for Niger (962 tU in 2024), which the world total leaves out; figures are liable to change; world total as published",
    "alt": {
-    "v": 157,
+    "v": 174,
     "u": "Mlb U3O8",
     "s": "atlas",
-    "y": 2024,
+    "y": 2025,
     "n": "Atlas conversion: 1 t of uranium = 1.1792 t of U3O8 = 2,600 lb of U3O8, from the standard atomic weights of uranium and oxygen (CIAAW, https://www.ciaaw.org/abridged-atomic-weights.htm) and the definition of the pound; the pound of U3O8 is the unit of the uranium market"
    }
   },
@@ -20,70 +20,80 @@
    "u": "kt",
    "y": 2024,
    "s": "baci",
-   "n": "Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output, so treat as indicative."
+   "n": "Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output of 2024, so treat as indicative."
   }
  },
  "production": {
-  "y": 2024,
+  "y": 2025,
   "s": "wna",
   "u": "tU",
-  "world": 60213.0,
+  "world": 66908,
   "rows": [
    {
     "c": "KAZ",
-    "v": 23270.0
+    "v": 25839
    },
    {
     "c": "CAN",
-    "v": 14309.0
+    "v": 13155
    },
    {
     "c": "NAM",
-    "v": 7333.0
-   },
-   {
-    "c": "AUS",
-    "v": 4598.0
+    "v": 8858
    },
    {
     "c": "UZB",
-    "v": 4000.0,
-    "n": "WNA estimate"
+    "v": 7000
+   },
+   {
+    "c": "AUS",
+    "v": 5337
    },
    {
     "c": "RUS",
-    "v": 2738.0
+    "v": 2623
    },
    {
     "c": "CHN",
-    "v": 1600.0,
-    "n": "WNA estimate"
-   },
-   {
-    "c": "NER",
-    "v": 962.0
-   },
-   {
-    "c": "IND",
-    "v": 500.0,
-    "n": "WNA estimate"
-   },
-   {
-    "c": "UKR",
-    "v": 288.0,
-    "n": "WNA estimate"
+    "v": 2160,
+    "n": "marked as an estimate by WNA"
    },
    {
     "c": "USA",
-    "v": 260.0
+    "v": 816
+   },
+   {
+    "c": "IND",
+    "v": 485,
+    "n": "marked as an estimate by WNA"
+   },
+   {
+    "c": "UKR",
+    "v": 300,
+    "n": "marked as an estimate by WNA"
    },
    {
     "c": "ZAF",
-    "v": 200.0,
-    "n": "WNA estimate"
+    "v": 200,
+    "n": "marked as an estimate by WNA"
+   },
+   {
+    "c": "BRA",
+    "v": 64,
+    "n": "marked as an estimate by WNA"
+   },
+   {
+    "c": "PAK",
+    "v": 50,
+    "n": "marked as an estimate by WNA"
+   },
+   {
+    "c": "IRN",
+    "v": 21,
+    "n": "marked as an estimate by WNA"
    }
   ],
-  "n": "World Nuclear Association, 'World Uranium Mining Production' (page updated 23 October 2026); mine production, tonnes U; figures are liable to change; world total as published (includes 'Others')",
+  "n": "World Nuclear Association, 'World Uranium Mining Production' (page updated 8 December 2026, read 29 December 2026), chart 'Uranium production, by country' (data: World Nuclear Association, OECD-NEA and IAEA); mine production, tonnes U; WNA says: \"2025 is each country’s published output where there is one, and the Red Book’s expected figure for the rest.\"; no 2025 figure for Niger (962 tU in 2024), which the world total leaves out; figures are liable to change; world total as published",
   "basis": "contained uranium"
  },
  "exports": {
@@ -146,9 +156,9 @@
     "v": 0.019
    }
   ],
-  "n": "CEPII BACI HS92 uranium ores and natural uranium compounds (HS 261210, 284410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output, so treat as indicative.",
+  "n": "CEPII BACI HS92 uranium ores and natural uranium compounds (HS 261210, 284410), 2024, all transport modes, gross weight; world = sum of all reported flows in the Atlas BACI extract (flows below 1,000 t and 1 M USD omitted) · Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output of 2024, so treat as indicative.",
   "basis": "ores and compounds, gross weight",
-  "caveat": "Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output, so treat as indicative.",
+  "caveat": "Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output of 2024, so treat as indicative.",
   "caveatYears": [
    2024
   ],
@@ -596,13 +606,13 @@
   "production": {
    "top1": {
     "c": "KAZ",
-    "p": 0.3865
+    "p": 0.3862
    },
-   "top3": 0.7459,
-   "hhi": 2341,
-   "eq": 4.3,
-   "k": 12,
-   "cov": 0.9974
+   "top3": 0.7152,
+   "hhi": 2254,
+   "eq": 4.4,
+   "k": 14,
+   "cov": 1.0
   },
   "exports": {
    "top1": {

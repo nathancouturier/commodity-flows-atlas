@@ -1,4 +1,4 @@
-# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, FAOSTAT/WNA (every 80 days, and at the next run while their record carries a failure), then rebuild dependent data.
+# Monthly update (15th, after WASDE): USDA PSD, USGS MCS, FAOSTAT and WNA (each every 80 days, and at the next run while its record carries a failure), then rebuild dependent data.
 # The EIA's international file (EIA INTL) is no longer read: since 22 December 2026 the EIA's site refuses the update jobs;
 # the job records `eia-intl` as failed and keeps the last file.
 # CEPII BACI is only checked: a newer version opens a "New release available: baci" issue, and the refresh is done by
@@ -110,12 +110,12 @@ jobs:
         env:
           DATA_GUARD: ${{ inputs.accept-large-moves && 'off' || 'on' }}
         with:
-          sources: "usda-psd usgs-mcs eia-intl baci faostat-wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
+          sources: "usda-psd usgs-mcs eia-intl baci faostat wna customs-comext customs-census build-freight build-alerts build-customs-monthly build-commodities build-monthly build-coverage build-profiles build-prices build-changes"
           # only the files the job writes: a hand edit elsewhere in data/ is never part of its commit
           paths: "data/commodities data/coverage.json data/countries data/freight data/prices data/sources.json data/_status pipeline/cache pipeline/commodities/QA.md pipeline/freight/QA_routes.md web/public/changes.atom"
           message: "data: monthly update of annual sources"
           steps: |
-            ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat-wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles
+            ${{ steps.update.outcome }} usda-psd usgs-mcs eia-intl baci ?faostat ?wna ?build-prices ?build-freight ?build-alerts ?build-commodities ?build-monthly ?build-coverage ?build-profiles
             ${{ steps.monthly.outcome }} customs-comext customs-census ?build-customs-monthly
             ${{ steps.changes.outcome }} build-changes
           since: ${{ steps.start.outputs.t }}

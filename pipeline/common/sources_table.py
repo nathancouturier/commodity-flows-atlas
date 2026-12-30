@@ -57,7 +57,7 @@ def render(sources):
         pub = cell(s.get("publisher"))
         # a name that already starts with its publisher does not name it twice in a row
         src = name if pub and cell(s["name"]).startswith(pub) else f"{name}, {pub}"
-        licence = cell(s.get("licence")) + (f" Citation printed on the pages: {cell(s['cite'])}" if s.get("cite") else "")
+        licence = cell(s.get("licence")) + (f" Citation printed by the atlas: {cell(s['cite'])}" if s.get("cite") else "")
         lines.append(
             f"| `{s['id']}` | {src} | {licence} | {cell(s.get('update'))} | "
             f"{cell(s.get('access'))} | {cell(s.get('use'))} |"

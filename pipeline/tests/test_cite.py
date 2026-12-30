@@ -8,7 +8,8 @@ C5  the registry's writer: `update_sources()` reads the status file and the file
 C6  the real registry, in every state the jobs can leave it (the status file may be ahead of it): every `cite` is a text of the form of its kind for an entry the builder knows, the FAO's day accessed is not later than the status file's, and the whole text is the builder's wherever its facts are those the citation was written from
 C7  CEPII's citation: the producer, the dataset, the version, the date of last update and the licence, only for the version the date describes
 C8  the file of editions (pipeline/cache/source_editions.json): every fact has its edition, its date, the day it was read and how, and the dates agree with the header text kept beside them
-C9  the writer on today's state: from copies of the committed status file, file of editions, coal meta file and registry, `update_sources()` gives every `cite` the builder's text, and an entry that asks for one and has none says so
+C9  the writer on today's state: from copies of the committed status file, file of editions, uranium cache, coal meta file and registry, `update_sources()` gives every `cite` the builder's text, and an entry that asks for one and has none says so
+C10 the World Nuclear Association's citation: the form and the example of its Data Hub, from what a reading of the chart recorded; none for a reading of a table, and none when a part is missing
 
 Every file read is tracked, so the tests run on GitHub without the raw downloads.
 Run: .venv/bin/python -I -m unittest discover -s pipeline/tests -p "test_cite.py"
@@ -25,7 +26,7 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
-from common import cite  # noqa: E402
+from common import cite, status  # noqa: E402
 
 REGISTRY = os.path.join(ROOT, "data", "sources.json")
 
@@ -62,6 +63,21 @@ def fao_pattern():
 
 
 EDITIONS = os.path.join(ROOT, "pipeline", "cache", "source_editions.json")
+URANIUM = os.path.join(ROOT, "pipeline", "cache", "wna_uranium.json")
+
+# The citation of a chart of the World Nuclear Association, from its page "About the Data Hub", section "How to cite" (read on 29 December 2026): "The form is:" ... "For example:" ...
+WNA_FORMAT = "World Nuclear Association ([year]). [Chart title]. Nuclear Energy Data Hub. Data: [data sources]. [Chart address] (accessed [date])."
+WNA_EXAMPLE = ("World Nuclear Association (2026). World nuclear electricity generation. Nuclear Energy Data Hub. Data: World Nuclear Association and IAEA PRIS. "
+               "https://world-nuclear.org/information-library/charts/world-nuclear-generation (accessed 22 December 2026).")
+
+
+def wna_pattern():
+    """The form as a pattern: its fixed words are escaped as they are, each bracket is a group that holds the kind of fact it names."""
+    p = re.escape(WNA_FORMAT)
+    for words, group in (("[year]", r"(?P<year>\d{4})"), ("[Chart title]", r"(?P<title>.+)"), ("[data sources]", r"(?P<data>.+)"), ("[Chart address]", r"(?P<url>https://\S+)"),
+                         ("[date]", r"(?P<day>\d{1,2} (?:%s) \d{4})" % "|".join(cite.MONTHS))):
+        p = p.replace(re.escape(words), group)
+    return re.compile("^" + p + "$")
 
 # made editions: the file's own shape, with dates a test sets
 def editions(**over):
@@ -85,7 +101,7 @@ FAO_RFB.update(FAO_ACCESS["faostat-rfb"])
 def updates(**over):
     """A made status file: the jobs the citations read, with the facts a test sets."""
     base = {
-        "faostat-wna": {"last_success": "2027-03-05T12:04:55Z", "state": {}},
+        "faostat": {"last_success": "2027-03-05T12:04:55Z", "state": {}},
         "baci": {"last_success": "2027-03-05T12:04:40Z", "state": {"version": "V202701"}},
         "eia-intl": {"last_success": "2027-03-09T12:19:58Z", "state": {"sha256": "x"}},
     }
@@ -97,7 +113,7 @@ def updates(**over):
 def facts_of(fao_state=None, eds=None, **upd):
     """The facts of a made status file (with the FAO job's `state.fao_updated` when given) and of made editions (the file's, unless `eds` is given)."""
     if fao_state is not None:
-        upd.setdefault("faostat_wna", {"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": fao_state}})
+        upd.setdefault("faostat", {"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": fao_state}})
     return cite.recorded(updates(**upd), None, editions() if eds is None else eds)
 
 
@@ -132,14 +148,14 @@ class FaoFormat(unittest.TestCase):
     def test_c2_the_day_and_the_year_are_the_recorded_ones_and_not_typed(self):
         seen = set()
         for accessed, updated in (("2027-03-05", "2026-12-30"), ("2028-11-30", "2027-06-01"), ("2029-01-02", "2028-12-31")):
-            facts = cite.recorded(updates(faostat_wna={"last_success": f"{accessed}T01:02:03Z", "state": {"fao_updated": {"faostat": updated}}}))
+            facts = cite.recorded(updates(faostat={"last_success": f"{accessed}T01:02:03Z", "state": {"fao_updated": {"faostat": updated}}}))
             m = fao_pattern().match(cite.build(FAO_ENTRY, facts))
             d = datetime.date.fromisoformat(accessed)
             self.assertEqual((m["year"], m["day"]), (updated[:4], f"{d.day:02d} {cite.MONTHS[d.month - 1]} {d.year}"))
             seen.add((m["year"], m["day"]))
         self.assertEqual(len(seen), 3, "three facts, three different citations")
         # the year is the one of the header's date, whatever the day accessed
-        facts = cite.recorded(updates(faostat_wna={"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": {"faostat": "2025-12-31"}}}))
+        facts = cite.recorded(updates(faostat={"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": {"faostat": "2025-12-31"}}}))
         self.assertTrue(cite.build(FAO_ENTRY, facts).startswith("FAO. 2025. "))
         # the builder holds no date of its own
         with open(os.path.join(ROOT, "pipeline", "common", "cite.py"), encoding="utf-8") as f:
@@ -156,10 +172,10 @@ class FaoFormat(unittest.TestCase):
         # a header that is not a day is not taken for one; neither is one later than the download
         for bad in ("2026", 2026, 2026.5, True, None, "x", "2027-13-01", "2027-03-06", {"a": 1}, ["2026-01-01"]):
             for fetched in ({"faostat": bad}, bad):
-                got = cite.build(FAO_ENTRY, cite.recorded(updates(faostat_wna={"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": fetched}}), None, {}))
+                got = cite.build(FAO_ENTRY, cite.recorded(updates(faostat={"last_success": "2027-03-05T12:04:55Z", "state": {"fao_updated": fetched}}), None, {}))
                 self.assertIsNone(got, repr(fetched))
         # no day accessed either
-        self.assertIsNone(cite.build(FAO_ENTRY, cite.recorded({"faostat-wna": {"last_success": None, "state": {"fao_updated": {"faostat": "2026-12-30"}}}}, None, editions())))
+        self.assertIsNone(cite.build(FAO_ENTRY, cite.recorded({"faostat": {"last_success": None, "state": {"fao_updated": {"faostat": "2026-12-30"}}}}, None, editions())))
         self.assertIsNone(cite.build(FAO_ENTRY, cite.recorded({}, None, editions())))
         self.assertIsNone(cite.build({"id": "faostat", "name": "Something else", "url": "https://x", **FAO_ACCESS["faostat"]}, facts_of(self.FETCHED)))
 
@@ -170,25 +186,25 @@ class FaoFormat(unittest.TestCase):
         self.assertTrue(cite.build(FAO_RFB, facts).startswith("FAO. 2027. "))
         # a download before the date the file was modified is not that file
         for downloaded in ("2026-12-29T23:59:59Z",):
-            f = cite.recorded(updates(faostat_wna={"last_success": downloaded, "state": {}}), None, editions())
+            f = cite.recorded(updates(faostat={"last_success": downloaded, "state": {}}), None, editions())
             self.assertIsNone(cite.build(FAO_ENTRY, f), downloaded)
         # a download on the day of the header is that file
-        f = cite.recorded(updates(faostat_wna={"last_success": "2026-12-30T00:00:00Z", "state": {}}), None, editions())
+        f = cite.recorded(updates(faostat={"last_success": "2026-12-30T00:00:00Z", "state": {}}), None, editions())
         self.assertIn("Accessed on 30 December 2026", cite.build(FAO_ENTRY, f))
         # a download later than the day the header was read may be a newer edition: no citation from the header read, until the fetcher records its own
         for downloaded in ("2027-03-07T00:00:00Z", "2028-01-01T00:00:00Z"):
-            f = cite.recorded(updates(faostat_wna={"last_success": downloaded, "state": {}}), None, editions())
+            f = cite.recorded(updates(faostat={"last_success": downloaded, "state": {}}), None, editions())
             self.assertIsNone(cite.build(FAO_ENTRY, f), downloaded)
             self.assertIsNone(cite.build(FAO_RFB, f), downloaded)
-        f = cite.recorded(updates(faostat_wna={"last_success": "2027-03-06T23:00:00Z", "state": {}}), None, editions())
+        f = cite.recorded(updates(faostat={"last_success": "2027-03-06T23:00:00Z", "state": {}}), None, editions())
         self.assertIsNotNone(cite.build(FAO_ENTRY, f), "the day the header was read is still that edition")
         # a newer download whose header the fetcher recorded has its own citation, with the newer year
-        f = cite.recorded(updates(faostat_wna={"last_success": "2028-01-05T00:00:00Z", "state": {"fao_updated": {"faostat": "2028-01-03"}}}), None, editions())
+        f = cite.recorded(updates(faostat={"last_success": "2028-01-05T00:00:00Z", "state": {"fao_updated": {"faostat": "2028-01-03"}}}), None, editions())
         self.assertTrue(cite.build(FAO_ENTRY, f).startswith("FAO. 2028. "))
         self.assertIn("Accessed on 05 January 2028", cite.build(FAO_ENTRY, f))
         self.assertIsNone(cite.build(FAO_RFB, f), "the other file's header was not recorded and its edition read is older than the download")
         # a newer download whose answer had no header recorded none (the fetcher replaces the earlier ones): no citation
-        f = cite.recorded(updates(faostat_wna={"last_success": "2028-01-05T00:00:00Z", "state": {"fao_updated": {}}}), None, editions())
+        f = cite.recorded(updates(faostat={"last_success": "2028-01-05T00:00:00Z", "state": {"fao_updated": {}}}), None, editions())
         self.assertIsNone(cite.build(FAO_ENTRY, f))
         # the edition read is for the file the registry entry names
         other = {**FAO_ENTRY, "access": "Bulk zip Another_File_E_All_Data_(Normalized).zip"}
@@ -257,6 +273,26 @@ class OtherSources(unittest.TestCase):
         self.assertIsNone(cite.build({**BACI_ENTRY, "licence": "Open data"}, facts))
         self.assertIn("(Etalab Open Licence 2.0)", cite.build({**BACI_ENTRY, "licence": "Etalab Open Licence 2.0, as the CEPII states"}, facts))
 
+    def test_c10_the_uranium_chart_is_cited_in_the_form_of_its_publisher(self):
+        entry = {"id": "wna"}
+        example = {"read": "2026-12-22", "chart": {"title": "World nuclear electricity generation", "data": "World Nuclear Association and IAEA PRIS", "date": "2026-12-01",
+                                                   "url": "https://world-nuclear.org/information-library/charts/world-nuclear-generation"}}
+        self.assertEqual(cite.build(entry, cite.recorded({}, wna=example)), WNA_EXAMPLE, "the publisher's own example, word for word")
+        self.assertRegex(WNA_EXAMPLE, wna_pattern())
+        # the year is that of the data, and the day is that of the reading, whatever the other is
+        later = {"read": "2028-02-03", "chart": {**example["chart"], "date": "2027-11-30"}}
+        m = wna_pattern().match(cite.build(entry, cite.recorded({}, wna=later)))
+        self.assertEqual((m["year"], m["day"]), ("2027", "3 February 2028"))
+        # "Where World Nuclear Association is the only source, the citation has no “Data” part."
+        alone = cite.build(entry, cite.recorded({}, wna={**example, "chart": {**example["chart"], "data": "World Nuclear Association"}}))
+        self.assertEqual(alone, WNA_EXAMPLE.replace("Data: World Nuclear Association and IAEA PRIS. ", ""))
+        # a table that was read on the page has no chart to cite, and a part that is missing is not made up
+        self.assertIsNone(cite.build(entry, cite.recorded({}, wna={"read": "2026-12-22", "updated": "8 December 2026", "years": [2024], "rows": {}})))
+        for gone in example["chart"]:
+            self.assertIsNone(cite.build(entry, cite.recorded({}, wna={**example, "chart": {k: v for k, v in example["chart"].items() if k != gone}})), gone)
+        self.assertIsNone(cite.build(entry, cite.recorded({}, wna={"chart": example["chart"]})), "no day of the reading")
+        self.assertIsNone(cite.build(entry, cite.recorded({})), "no cache")
+
     def test_a_source_the_terms_do_not_name_has_none(self):
         facts = facts_of({"faostat": "2026-12-30"})
         for sid in ("usgs-mcs", "wikipedia", "atlas", "usda-psd", "portwatch"):
@@ -316,6 +352,10 @@ class Writer(unittest.TestCase):
         with open(os.path.join(self.tmp, "_status", "updates.json"), "w", encoding="utf-8") as f:
             json.dump({"sources": sources}, f)
 
+    def write_uranium(self, doc):
+        with open(os.path.join(self.cache, "wna_uranium.json"), "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+
     def write_editions(self, doc):
         with open(os.path.join(self.cache, "source_editions.json"), "w", encoding="utf-8") as f:
             json.dump(doc, f)
@@ -355,14 +395,14 @@ class Writer(unittest.TestCase):
         self.assertTrue(reg["baci"]["licence"].endswith(cite.NOT_PRINTED["baci"]))
         self.assertIn("cite", reg["faostat"], "the FAO's files are those of the same download")
         # a newer download of the FAO's files than the day the header was read, with no header recorded: no citation
-        self.write_status(updates(faostat_wna={"last_success": "2027-09-01T00:00:00Z", "state": {"fao_updated": {}}}))
+        self.write_status(updates(faostat={"last_success": "2027-09-01T00:00:00Z", "state": {"fao_updated": {}}}))
         self.B.update_sources()
         reg = self.read()
         for sid in ("faostat", "faostat-rfb"):
             self.assertNotIn("cite", reg[sid], sid)
             self.assertTrue(reg[sid]["licence"].endswith(cite.NOT_PRINTED[sid]), sid)
         # ... and with the header the fetcher recorded, the citation is back, with the newer year and day
-        self.write_status(updates(faostat_wna={"last_success": "2027-09-01T00:00:00Z", "state": {"fao_updated": {"faostat": "2027-08-30", "faostat-rfb": "2027-02-02"}}}))
+        self.write_status(updates(faostat={"last_success": "2027-09-01T00:00:00Z", "state": {"fao_updated": {"faostat": "2027-08-30", "faostat-rfb": "2027-02-02"}}}))
         self.B.update_sources()
         reg = self.read()
         self.assertEqual(reg["faostat"]["cite"], "FAO. 2027. FAOSTAT: Crops and livestock products. Accessed on 01 September 2027. https://www.fao.org/faostat/en/data/QCL Licence: CC-BY-4.0.")
@@ -376,6 +416,30 @@ class Writer(unittest.TestCase):
             self.assertNotIn("cite", reg[sid], sid)
             self.assertIn("is not yet printed on the pages", reg[sid]["licence"], sid)
         self.assertIn("cite", reg["eia-chokepoints"], "the page's own date is the registry's")
+
+    def test_c5_the_uranium_chart_has_its_citation_while_its_cache_comes_from_the_chart(self):
+        self.write_status(updates())
+        self.B.update_sources()
+        self.assertNotIn("cite", self.read()["wna"], "no cache, no citation")
+        chart = {"title": "A chart", "url": "https://example.org/chart", "data": "The Association and the Agency", "date": "2027-02-01"}
+        self.write_uranium({"read": "2027-03-04", "chart": chart})
+        self.B.update_sources()
+        self.assertEqual(self.read()["wna"]["cite"], "World Nuclear Association (2027). A chart. Nuclear Energy Data Hub. Data: The Association and the Agency. "
+                                                     "https://example.org/chart (accessed 4 March 2027).")
+        self.write_uranium({"read": "2027-06-04"})
+        self.B.update_sources()
+        self.assertNotIn("cite", self.read()["wna"], "the figures come from a table again")
+
+    def test_c5_the_record_that_the_two_sources_shared_still_gives_the_day_the_files_were_downloaded(self):
+        """Until the first run of the job after the record was divided, the committed status file holds its former name."""
+        both = updates()
+        both["faostat-wna"] = both.pop("faostat")
+        self.write_status(both)
+        self.write_editions(editions())
+        self.B.update_sources()
+        reg = self.read()
+        for sid in cite.FAO_IDS:
+            self.assertIn("Accessed on 05 March 2027", reg[sid]["cite"], sid)
 
     def test_c5_no_status_file_and_no_file_of_editions_is_no_failure(self):
         # the folder exists and holds no updates.json, the cache holds no source_editions.json
@@ -408,7 +472,7 @@ class WriterOnCommittedState(unittest.TestCase):
         os.makedirs(self.cache)
         shutil.copy(UPDATES, os.path.join(self.tmp, "_status", "updates.json"))
         shutil.copy(REGISTRY, os.path.join(self.tmp, "sources.json"))
-        for name in ("source_editions.json", "metcoal_meta.json", "metcoal_pairs.csv", "metcoal_ports.csv"):
+        for name in ("source_editions.json", "wna_uranium.json", "metcoal_meta.json", "metcoal_pairs.csv", "metcoal_ports.csv"):
             shutil.copy(os.path.join(ROOT, "pipeline", "cache", name), os.path.join(self.cache, name))
         for mod, name, value in ((B, "DATA", self.tmp), (B, "CACHE", self.cache), (metcoal, "CACHE", self.cache), (metcoal, "_DOC", {})):
             self.addCleanup(setattr, mod, name, getattr(mod, name))
@@ -419,8 +483,9 @@ class WriterOnCommittedState(unittest.TestCase):
         return load(os.path.join(self.tmp, "sources.json"))
 
     def check(self, reg):
-        facts = cite.recorded(load(os.path.join(self.tmp, "_status", "updates.json"))["sources"],
-                              {"eia-coal": cite.day(load(os.path.join(self.cache, "metcoal_meta.json"))["eia-coal"]["file_date"])}, cite.load_editions(os.path.join(self.cache, "source_editions.json")))
+        facts = cite.recorded(status.carried_over(load(os.path.join(self.tmp, "_status", "updates.json"))["sources"]),
+                              {"eia-coal": cite.day(load(os.path.join(self.cache, "metcoal_meta.json"))["eia-coal"]["file_date"])}, cite.load_editions(os.path.join(self.cache, "source_editions.json")),
+                              load(os.path.join(self.cache, "wna_uranium.json")))
         for s in reg:
             self.assertEqual(s.get("cite"), cite.build(s, facts), s["id"])
             if s["id"] in cite.NOT_PRINTED and "cite" not in s:
@@ -447,22 +512,22 @@ class RealRegistry(unittest.TestCase):
 
     def setUp(self):
         self.reg = load(REGISTRY)
-        self.updates = load(UPDATES)["sources"]
+        self.updates = status.carried_over(load(UPDATES)["sources"])
         self.editions = cite.load_editions(EDITIONS)
         self.metcoal_day = cite.day(load(os.path.join(ROOT, "pipeline", "cache", "metcoal_meta.json"))["eia-coal"]["file_date"])
-        self.facts = cite.recorded(self.updates, {"eia-coal": self.metcoal_day}, self.editions)
+        self.facts = cite.recorded(self.updates, {"eia-coal": self.metcoal_day}, self.editions, load(URANIUM))
 
     def test_c6_every_cite_is_one_the_builder_makes_from_what_the_repository_records(self):
         # The status file moves with the jobs and the registry only when the writer runs and its job succeeds, so the registry may be behind it (a new FAO download or a new BACI version whose
         # builders failed and were restored; a header that could not be read after a later download). This test asserts what holds in every such state: the form of each citation and the
         # entries the builder knows; the whole text, word for word, only where the builder's text rests on the facts the registry's citation was written from.
-        known = set(cite.FAO_IDS) | set(cite.EIA_IDS) | {cite.BACI_ID}
+        known = set(cite.FAO_IDS) | set(cite.EIA_IDS) | {cite.BACI_ID, cite.WNA_ID}
         fao_job = self.facts.get(cite.FAO_JOB) or {}
         seen = 0
         for s in self.reg:
             built = cite.build(s, self.facts)
             if "cite" not in s:
-                # the registry may be behind the status for the FAO's and CEPII's entries (the facts give a citation the writer has not yet written); no other entry has a citation,
+                # the registry may be behind the facts for the FAO's, CEPII's and the WNA's entries (the facts give a citation the writer has not yet written); no other entry has a citation,
                 # and no job rewrites the facts of the EIA's two entries (a date typed in the registry, the meta file of coal): an EIA entry that lost its citation is a damaged registry
                 if s["id"] not in known:
                     self.assertIsNone(built, f"{s['id']}: the facts give a citation to an entry the builder does not know")
@@ -498,6 +563,13 @@ class RealRegistry(unittest.TestCase):
                 b = re.match(form, built) if built else None
                 if b and b[1] == c[1]:
                     self.assertEqual(s["cite"], built, "the date of last update is not the one the file of editions gives for this version")
+            elif s["id"] == cite.WNA_ID:
+                w = wna_pattern().match(s["cite"])
+                self.assertIsNotNone(w, s["cite"])
+                # the text of the same reading is the same text, word for word (the registry may be a reading behind its cache)
+                b = wna_pattern().match(built) if built else None
+                if b and b["day"] == w["day"]:
+                    self.assertEqual(s["cite"], built, "the citation is not that of the reading in the cache")
             else:
                 # the EIA's page date and file date are records no job rewrites: what the builder makes from them, word for word
                 self.assertRegex(s["cite"], r"^Source: U\.S\. Energy Information Administration \((?:%s) \d{4}\)$" % "|".join(m[:3] for m in cite.MONTHS))

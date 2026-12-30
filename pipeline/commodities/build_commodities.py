@@ -144,6 +144,7 @@ from hs_map import SPLIT as HS_SPLIT, SPLIT_NOT_READ as HS_NOT_READ  # noqa: E40
 import checks as K  # noqa: E402  (labels, names and the records of pipeline/cache/trade_checks.json)
 sys.path.insert(0, os.path.join(HERE, ".."))
 from common import constants as CN  # noqa: E402  (physical and conventional constants, each with the page that gives it)
+from common import cite as CITE, status as ST  # noqa: E402  (the citations that publishers ask for; the records of the update jobs)
 sys.path.insert(0, HERE)
 import history as HI  # noqa: E402  (series by country and year, data/commodities/history)
 import metals as MET  # noqa: E402  (metals pages: apparent consumption, concentration, value, six-digit split)
@@ -1310,24 +1311,47 @@ class Baci:
 
 
 # ====================================================================== external: WNA, FAOSTAT
+def wna_cache():
+    with open(os.path.join(CACHE, "wna_uranium.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def wna_uranium():
-    j = json.load(open(os.path.join(CACHE, "wna_uranium.json"), encoding="utf-8"))
-    yi = j["years"].index(max(j["years"]))
-    y = j["years"][yi]
-    rows = []
+    """The latest year of pipeline/cache/wna_uranium.json (fetch_external.py). The note names the page with its date and the day it was read, the chart and
+    the owners of its data (the credit that the publisher asks for), what the publisher says of that year's figures, and the producers of the year before
+    that have no figure yet."""
+    j = wna_cache()
+    *_, before, y = j["years"]
+    rows, none_yet = [], []
     for name, vals in j["rows"].items():
-        if name in ("World total tU", "Others"):
-            continue
-        est = "(est.)" in name
-        clean = name.replace("(est.)", "").strip()
-        iso = iso_from_name(clean, "wna")
-        v = vals[yi]
-        if iso and v:
-            rows.append((iso, v, "WNA estimate" if est else None))
-    world = j["rows"]["World total tU"][yi]
-    n = (f"World Nuclear Association, 'World Uranium Mining Production' (page updated {j['updated']}); mine production, tonnes U; "
-         "figures are liable to change; world total as published (includes 'Others')")
+        iso = None if name in ("World total tU", "Others") else iso_from_name(name, "wna")
+        if iso and vals[-1]:
+            rows.append((iso, vals[-1], "marked as an estimate by WNA" if y in j["estimates"].get(name, []) else None))
+        elif iso and vals[-1] is None and vals[-2]:
+            none_yet.append(f"{cname(iso)} ({vals[-2]:,.0f} tU in {before})")
+    world = j["rows"]["World total tU"][-1]
+    dated = f"page updated {j['updated']}" if j["updated"] else "a page without a date"
+    n = f"World Nuclear Association, 'World Uranium Mining Production' ({dated}, read {_iso_date(j['read'])})"
+    if j.get("chart"):
+        n += f", chart '{j['chart']['title']}' (data: {j['chart']['data']})"
+    n += "; mine production, tonnes U"
+    if j.get("said"):
+        n += f"; WNA says: \"{j['said']}\""
+    if none_yet:
+        n += f"; no {y} figure for {', '.join(none_yet)}" + (", which the world total leaves out" if abs(total_of(rows) - world) <= len(rows) else "")
+    n += "; figures are liable to change; world total as published" + (" (includes 'Others')" if "Others" in j["rows"] else "")
     return ranked(rows, y, "wna", "tU", world=world, n=n)
+
+
+def uranium_caveat(exports):
+    """The caveat of the uranium exports. The customs tonnage of Namibia and of Niger is far above what their mines give: said of each one while the two
+    figures of the year of the table show it."""
+    j = wna_cache()
+    mined = {name: dict(zip(j["years"], vals)).get(exports["y"]) for name, vals in j["rows"].items()}
+    sold = {r["c"]: r["v"] * {"t": 1, "kt": 1e3, "Mt": 1e6}[exports["u"]] for r in exports["rows"]}
+    above = [name for name in map(cname, ("NAM", "NER")) if sold.get(iso_from_name(name, "wna"), 0) > (mined.get(name) or math.inf)]
+    return "Gross weight of ores and compounds, not contained uranium" + (
+        f"; {_and(above)} tonnage exceeds {'their' if above[1:] else 'its'} mine output of {exports['y']}, so treat as indicative." if above else ".")
 
 
 def faostat_cocoa():
@@ -3388,6 +3412,16 @@ BACI_LICENCE = ("Etalab Open Licence 2.0, as the CEPII states on its BACI page a
                 "The same page gives the reference document to cite: \"Gaulier, G. and Zignago, S. (2010) BACI: International Trade Database at the Product-Level. "
                 "The 1994-2007 Version. CEPII Working Paper, N\u00b02010-23.\"")
 
+# the World Nuclear Association's page "About the Data Hub", section "Using the charts and data", as read on 29 December 2026: what it allows, and what it leaves open
+WNA_LICENCE = ("Copyright World Nuclear Association; figures cited with attribution. Its Data Hub, whose chart gives the figures, says on the page \"About the Data Hub\" "
+               "(https://world-nuclear.org/information-library/facts-and-figures/data-hub/about, read on 29 December 2026): \"You can use, share and reproduce any chart from the Data "
+               "Hub, provided you give appropriate credit.\" Of the data of others it says: \"the original data remains subject to its providers’ terms of use. Check those terms before "
+               "reusing or republishing such data, and credit both the provider and World Nuclear Association.\" The others that this chart names are the OECD Nuclear Energy Agency and "
+               "the IAEA, for their Red Book, whose edition of 2026 is under CC BY 4.0. The page does not say whether the figures of a chart may be republished as a table: the atlas "
+               "gives the credit asked for and offers no download of them (terms to be confirmed)")
+WNA_ACCESS = ("Web page, read about every 80 days with the data files that it loads for its chart of production by country (hub.world-nuclear.info), public and without a key "
+              "(pipeline/commodities/fetch_external.py)")
+
 # the FAO's Statistical Database Terms of Use, as the page was saved on 1 December 2026: the sentence that licenses the datasets, and what the additional terms add
 FAOSTAT_LICENCE = ("CC BY 4.0, as the FAO states in its Statistical Database Terms of Use at https://www.fao.org/contact-us/terms/db-terms-of-use/en/ (page saved on 1 December 2026): "
                    "\"Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) "
@@ -3468,7 +3502,7 @@ def update_sources():
          "update": "quarterly", "access": "Web pages, read by hand", "use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year"},
         {"id": "wna", "name": "World Nuclear Association: World Uranium Mining Production", "publisher": "World Nuclear Association",
          "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
-         "licence": "Copyright World Nuclear Association; figures cited with attribution (see website terms of use)", "update": "annual"},
+         "licence": WNA_LICENCE, "update": "annual", "access": WNA_ACCESS, "use": "Uranium production by country"},
         {"id": "worldsteel", "name": "worldsteel: World Steel in Figures and crude steel production press releases", "publisher": "World Steel Association",
          "url": "https://worldsteel.org/data/world-steel-in-figures/world-steel-in-figures-2026/", "licence": WORLDSTEEL_LICENCE,
          "update": "annual (World Steel in Figures, June); monthly (press releases)"},
@@ -3550,6 +3584,7 @@ def update_sources():
                          "use": "Cocoa production; production of wheat, maize, rice, soya beans, rape or colza seed and sugar beet of the 27 member states of the European Union",
                          "access": "Bulk zip Production_Crops_Livestock_E_All_Data_(Normalized).zip, one download about every 80 days; the cocoa rows and the "
                                    "EU member-state crop rows are kept in pipeline/cache (pipeline/commodities/fetch_external.py --only crops)"},
+             "wna": {"licence": WNA_LICENCE, "access": WNA_ACCESS},
              # the same FAO terms govern the fertiliser dataset: FAOSTAT is one of the databases the page's Annex 1 lists
              "faostat-rfb": {"licence": FAOSTAT_LICENCE, "access": next(s["access"] for s in new if s["id"] == "faostat-rfb")},
              "icco": {"use": "World cocoa production per crop year, beside the FAOSTAT table, and the world grindings of the latest crop year",
@@ -3595,13 +3630,13 @@ def update_sources():
                 changed = True
     # the citation the terms of a source ask for, built from the facts the repository records (the status file the jobs write, the registry's own dates, the meta file of the coal
     # source, the file of editions read on publishers' pages and headers); an entry whose format needs a fact that is recorded nowhere has no `cite`, and its licence text says that the citation is not yet printed and why (common/cite.py)
-    from common import cite as CITE
     try:
         with open(os.path.join(DATA, "_status", "updates.json"), encoding="utf-8") as f:
-            updates = json.load(f).get("sources", {})
+            updates = ST.carried_over(json.load(f).get("sources", {}))
     except (OSError, ValueError):
         updates = {}
-    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])}, CITE.load_editions(os.path.join(CACHE, "source_editions.json")))
+    facts = CITE.recorded(updates, {"eia-coal": CITE.day(metcoal.meta("eia-coal")["file_date"])}, CITE.load_editions(os.path.join(CACHE, "source_editions.json")),
+                          CITE.load_editions(os.path.join(CACHE, "wna_uranium.json")))
     for s in src:
         c = CITE.build(s, facts)
         if c is None and "cite" in s:
@@ -4482,7 +4517,7 @@ def caveats(docs, eia):
                   "imports": "Customs trade, not final demand: countries that refine or trade these metals may rank high through re-exports, which the atlas does not measure."}
     out["refined-products"] = {"exports": "This ranks customs trade, not refinery output: countries that store, blend and re-export products may rank high, which the atlas does not measure.",
                                "imports": "Customs trade, not final demand: countries that store, blend and re-export products may rank high, which the atlas does not measure."}
-    out["uranium"] = {"exports": "Gross weight of ores and compounds, not contained uranium; Namibia and Niger tonnage exceeds their mine output, so treat as indicative.",
+    out["uranium"] = {"exports": uranium_caveat(docs["uranium"]["exports"]),
                       "notes": ["Trade tonnage is the gross weight of uranium ores and compounds, not uranium content."],
                       # the comparison with mine output was made for the latest year; the unit holds for every year
                       "caveatYears": {"exports": [BACI_YEAR]}, "caveatPast": {"exports": "Gross weight of ores and compounds, not contained uranium."}}

@@ -12,9 +12,9 @@ What each format needs, and where the repository records it:
 
 * the FAO (`faostat`, `faostat-rfb`). Its Statistical Database Terms of Use, section 3, "Attribution": "The citation must follow the following format: FAO. [YYYY (year of last update)].
   [Name of database: Name of dataset OR Name of database]. [Accessed on [DD Month YYYY]]. [URL] Licence: CC-BY-4.0." The names and the address are the registry entry's own `name` and `url`;
-  the day accessed is the day the job downloaded the bulk files (`last_success` of "faostat-wna" in data/_status/updates.json, which the weekly, monthly and yearly jobs rewrite); the year of last
+  the day accessed is the day the job downloaded the bulk files (`last_success` of "faostat" in data/_status/updates.json, which the weekly, monthly and yearly jobs rewrite); the year of last
   update is the year of the `Last-Modified` header of the bulk file. Two records of it: the fetcher writes the header of each file it downloads as `state.fao_updated` (`{"faostat": "2025-12-31", ...}`,
-  ISO days) in the "faostat-wna" entry, replacing the earlier ones (a download whose answer has no readable header records none); and pipeline/cache/source_editions.json holds the header of the files the
+  ISO days) in the "faostat" entry, replacing the earlier ones (a download whose answer has no readable header records none); and pipeline/cache/source_editions.json holds the header of the files the
   atlas held when it was read, which counts only for a download made on or after the header's date and not later than the day it was read (a newer download may be a newer edition: until the fetcher has
   recorded its own header there is no citation).
 * CEPII (`baci`). The Etalab licence asks for the source and the date of its last update. The version is recorded (`state.version` of "baci" in updates.json: "V202601") and the date of last update that
@@ -24,6 +24,9 @@ What each format needs, and where the repository records it:
   `Last-Modified` date of the bulk file of coal (`file_date` in the metallurgical coal meta file). Never the day the atlas read a file. `eia-intl` has none: the repository records of that file only
   the day it was read and the newest `last_updated` of its series (`data_to` of its status entry, the end of the coverage), not a date the EIA gives for the file. No other EIA entry has a citation: `eia-intl` and the three other entries whose text gives no date of the EIA's carry the
   sentence of `NOT_PRINTED`, and the entries that give such a date in their own text (an article, a brief or a report with its date) say it there.
+* the World Nuclear Association (`wna`). Its Data Hub, "How to cite": "World Nuclear Association ([year]). [Chart title]. Nuclear Energy Data Hub. Data: [data sources]. [Chart address]
+  (accessed [date])." and "Where World Nuclear Association is the only source, the citation has no “Data” part." Everything comes from pipeline/cache/wna_uranium.json, which the job writes at each reading: the chart's title, address, data sources and the date of its data (whose year is
+  the citation's, as in the citation that the publisher's own page writes) and the day it was read. No citation for a reading that did not come from the chart.
 """
 import json
 import re
@@ -33,7 +36,7 @@ from email.utils import parsedate_to_datetime
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 # the status entries each format reads: the job that downloads the files of the source
-FAO_JOB = "faostat-wna"
+FAO_JOB = "faostat"
 BACI_JOB = "baci"
 
 # the line the fetcher of the FAO's files prints for the job that ran it, followed by a JSON object {registry id: ISO day of the file's Last-Modified header}
@@ -43,6 +46,7 @@ RECORD_MARK = "fao-last-modified:"
 FAO_IDS = ("faostat", "faostat-rfb")
 EIA_IDS = ("eia-chokepoints", "eia-coal")
 BACI_ID = "baci"
+WNA_ID = "wna"
 
 
 def day(stamp):
@@ -97,9 +101,10 @@ def _edition(e):
     return {"edition": e["edition"], "updated": updated, "read": read} if updated and read else None
 
 
-def recorded(updates, meta_days=None, editions=None):
+def recorded(updates, meta_days=None, editions=None, wna=None):
     """The facts the repository records, from the `sources` of data/_status/updates.json (and, for the EIA's bulk file of coal, the day its meta file gives, and for the editions the
-    tracked file of what the publishers' pages and headers said): the day a job last downloaded or read each source. What is not there is not in the result."""
+    tracked file of what the publishers' pages and headers said, and for the World Nuclear Association its cache): the day a job last downloaded or read each source. What is not there is
+    not in the result."""
     facts = {}
     for job in (FAO_JOB, BACI_JOB):
         entry = (updates or {}).get(job) or {}
@@ -111,6 +116,7 @@ def recorded(updates, meta_days=None, editions=None):
                           "updated": {k: day(v) for k, v in got.items() if k in FAO_IDS and day(v)} if isinstance(got, dict) else {}}
     facts.update({f"file:{k}": {"day": v} for k, v in (meta_days or {}).items() if v})
     facts["editions"] = {k: e for k, e in ((k, _edition(v)) for k, v in (editions or {}).items()) if e}
+    facts[WNA_ID] = wna or {}
     return facts
 
 
@@ -157,6 +163,17 @@ def eia(published):
     return f"Source: U.S. Energy Information Administration ({MONTHS[published.month - 1][:3]} {published.year})"
 
 
+def world_nuclear(cache):
+    """The World Nuclear Association's own format for a chart of its Data Hub, from the cache of a reading of that chart. None when a part of it is missing."""
+    chart = cache.get("chart") or {}
+    dated, read = day(chart.get("date")), day(cache.get("read"))
+    if not (dated and read and all(chart.get(k) for k in ("title", "data", "url"))):
+        return None
+    data = "" if chart["data"] == "World Nuclear Association" else f"Data: {chart['data']}. "
+    return (f"World Nuclear Association ({dated.year}). {chart['title']}. Nuclear Energy Data Hub. {data}{chart['url']} "
+            f"(accessed {read.day} {MONTHS[read.month - 1]} {read.year}).")
+
+
 def build(entry, facts):
     """The `cite` of a registry entry, or None when a fact its format needs is recorded nowhere. `facts` is `recorded(...)`."""
     sid = entry.get("id")
@@ -168,6 +185,8 @@ def build(entry, facts):
         return eia(day(entry.get("pageUpdated")))
     if sid == "eia-coal":
         return eia((facts.get("file:eia-coal") or {}).get("day"))
+    if sid == WNA_ID:
+        return world_nuclear(facts.get(WNA_ID) or {})
     return None
 
 

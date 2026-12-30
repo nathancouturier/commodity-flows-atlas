@@ -352,10 +352,11 @@
   "name": "World Nuclear Association: World Uranium Mining Production",
   "publisher": "World Nuclear Association",
   "url": "https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production",
-  "licence": "Copyright World Nuclear Association; figures cited with attribution (terms to be confirmed)",
+  "licence": "Copyright World Nuclear Association; figures cited with attribution. Its Data Hub, whose chart gives the figures, says on the page \"About the Data Hub\" (https://world-nuclear.org/information-library/facts-and-figures/data-hub/about, read on 29 December 2026): \"You can use, share and reproduce any chart from the Data Hub, provided you give appropriate credit.\" Of the data of others it says: \"the original data remains subject to its providers’ terms of use. Check those terms before reusing or republishing such data, and credit both the provider and World Nuclear Association.\" The others that this chart names are the OECD Nuclear Energy Agency and the IAEA, for their Red Book, whose edition of 2026 is under CC BY 4.0. The page does not say whether the figures of a chart may be republished as a table: the atlas gives the credit asked for and offers no download of them (terms to be confirmed)",
   "update": "annual",
-  "access": "Web page, scraped, about every 80 days",
-  "use": "Uranium production by country"
+  "access": "Web page, read about every 80 days with the data files that it loads for its chart of production by country (hub.world-nuclear.info), public and without a key (pipeline/commodities/fetch_external.py)",
+  "use": "Uranium production by country",
+  "cite": "World Nuclear Association (2026). Uranium production, by country. Nuclear Energy Data Hub. Data: World Nuclear Association, OECD-NEA and IAEA. https://world-nuclear.org/information-library/charts/uranium-production-by-country (accessed 29 December 2026)."
  },
  {
   "id": "company-reports",

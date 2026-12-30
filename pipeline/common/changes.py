@@ -56,7 +56,7 @@ MIN_TRAFFIC = 3.0  # vessels a day, both for the 28 and for the 365 days before 
 MAX_RATIO = 5.0
 EPOCH = date(1970, 1, 1)
 # status keys that feed several registry sources
-SOURCES_OF = {"faostat-wna": ["faostat", "wna"], "customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
+SOURCES_OF = {"customs-comext": ["eurostat-comext"], "customs-census": ["census-trade-monthly"]}
 # the workflow (.github/workflows/<id>.yml) that reads each registry source; every other source is entered by hand
 JOBS = {
     "update-prices": ["eia-spot", "wb-pink", "bls", "dallasfed", "nyfed", "ecb-fx", "usda-fgis"],

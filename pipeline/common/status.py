@@ -55,7 +55,7 @@ ALERT_AFTER = 3
 # Sources checked once a month alert after two failed months: one refused page is not a problem (the CEPII site refused
 # a cloud runner once), two in a row are. A build step alerts at its first failure: its inputs did not change between
 # two runs, so a second run would fail the same way, a month later.
-MONTHLY_SOURCES = ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna", "customs-comext", "customs-census")
+MONTHLY_SOURCES = ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "wna", "customs-comext", "customs-census")
 BUILD_STEPS = ("build-freight", "build-alerts", "build-commodities", "build-monthly", "build-coverage", "build-profiles",
                "build-prices", "build-changes", "build-market-now", "build-customs-monthly")
 # The freight market digest is a build step that runs every week on files that change every week: a refusal because a PortWatch
@@ -63,10 +63,27 @@ BUILD_STEPS = ("build-freight", "build-alerts", "build-commodities", "build-mont
 # first (the argument above is for steps whose inputs do not change from one run to the next).
 WEEKLY_BUILD_STEPS = ("build-market-now",)
 ALERT_AFTER_SOURCE = {**{s: 2 for s in MONTHLY_SOURCES}, **{s: 1 for s in BUILD_STEPS if s not in WEEKLY_BUILD_STEPS}}
+# A record that was divided: its former name, and the sources that each have a record of their own since (see carried_over).
+DIVIDED = {"faostat-wna": ("faostat", "wna")}
 
 
 def _now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def carried_over(sources):
+    """The records of ``sources`` under the names of today: the one that a divided record left (DIVIDED) goes to each of its sources that
+    has none of its own. One of its failures is kept, so that the next run of the job reads each source again; the issue "Data update
+    failing" waits for a failure of the source itself."""
+    out = dict(sources)
+    for former, names in DIVIDED.items():
+        old = out.pop(former, None)
+        if isinstance(old, dict):
+            kept = {k: v for k, v in old.items() if k != "discards"}
+            kept["consecutive_failures"] = min(1, int(old.get("consecutive_failures") or 0))
+            for name in names:
+                out.setdefault(name, dict(kept))
+    return out
 
 
 def load():
@@ -74,6 +91,7 @@ def load():
         with open(UPDATES, encoding="utf-8") as fh:
             doc = json.load(fh)
         if isinstance(doc.get("sources"), dict):
+            doc["sources"] = carried_over(doc["sources"])
             return doc
     except (OSError, ValueError):
         pass
@@ -230,6 +248,7 @@ def merge_updates(a, b):
                 continue
             if cur is None or str(v.get("last_attempt") or "") >= str(cur.get("last_attempt") or ""):
                 out["sources"][k] = v
+    out["sources"] = carried_over(out["sources"])
     ups = [str(d.get("updated")) for d in (a, b) if d.get("updated")]
     if ups:
         out["updated"] = max(ups)

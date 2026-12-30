@@ -48,7 +48,7 @@ def load(*parts):
 def head_for(world, year, reference=None, rows=None):
     """The head sentence of the LNG caveat as caveats() builds it, for a customs table of `world` Mt in `year` and a given LNG_REFERENCE."""
     eia = types.SimpleNamespace(s={("67-2", "MT"): {}}, lpg_us=None)
-    docs = {"lpg": {"consumption": {"y": 2000}},
+    docs = {"lpg": {"consumption": {"y": 2000}}, "uranium": {"exports": {"y": 2000, "u": "kt", "rows": []}},  # the pages whose tables caveats() reads
             "lng": {"exports": {"world": world, "y": year, "rows": rows or [{"c": "AUS", "v": 70.0}, {"c": "USA", "v": 60.0}]}}}
     with mock.patch.object(B, "LNG_REFERENCE", reference if reference is not None else B.LNG_REFERENCE):
         out = B.caveats(docs, eia)["lng"]

@@ -54,8 +54,7 @@ Where another document says "listed in PROGRESS.md", the list is there.
 - The latest months of China, Brazil, Japan, Korea, Canada, Australia and Argentina: no free source.
 - Freight rates in dollars a tonne: no source read is known to let them be republished.
 - A test with a screen reader, Firefox and Safari: the browser checks use Chromium only.
-- The monthly job fails on the EIA's international file (its site refuses it) and on the uranium page of the World Nuclear Association,
-  which stops the FAO figures read after it.
+- The monthly job fails on the EIA's international file: its site refuses the job since 22 December 2026.
 
 **Waiting for the owner:** whether a job may ask the IMF for its four monthly series, which licence the documents carry, and the other
 questions of the full record.

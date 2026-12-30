@@ -8,7 +8,7 @@ hand has none, see below):
 
   last successful check   none yet, once the runs of its own that failed (those whose data were dropped left out) are as many as
                           its alert threshold (before that it is retrying), or older than 16 days for a weekly source, 64 days for a monthly one (two runs missed plus a
-                          margin), 80 + 64 days for FAOSTAT/WNA (checked every 80 days, and at the next run while their record carries a failure)
+                          margin), 80 + 64 days for FAOSTAT and for WNA (checked every 80 days, and at the next run while their record carries a failure)
   daily data (EIA spot, PortWatch, the grain inspections)   the last day is more than 21 days old
   monthly data (Pink Sheet, the BLS, Dallas Fed and New York Fed freight indicators, the ECB's monthly rates)
                                      month M is late once month M+1 should have been published and read: the 15th of M+2 is the day by which
@@ -97,7 +97,8 @@ TRACKED = {
     # a failed monthly check of the CEPII page already alerts ("Data update failing: baci"); what matters here is the
     # version in use
     "baci": ("version", None),
-    "faostat-wna": ("none", 80 + MONTHLY),
+    "faostat": ("none", 80 + MONTHLY),
+    "wna": ("none", 80 + MONTHLY),
     # the monthly customs statistics of Eurostat's Comext: read on the 15th, a month is published about 46 days after it ends
     "customs-comext": ("month-lag4", MONTHLY),
     # the monthly files of the US Census Bureau: a month is posted about 35 days after it ends

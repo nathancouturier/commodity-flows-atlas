@@ -48,7 +48,7 @@ class StatusSandbox(unittest.TestCase):
 
 
 class InterruptedStep(StatusSandbox):
-    SOURCES = ["usda-psd", "eia-intl", "baci", "?faostat-wna", "?build-freight", "?build-commodities"]
+    SOURCES = ["usda-psd", "eia-intl", "baci", "?faostat", "?wna", "?build-freight", "?build-commodities"]
 
     def test_a_step_that_crashed_before_any_source_records_every_source_it_always_runs(self):
         status.record_success("usda-psd")  # an earlier run
@@ -65,13 +65,13 @@ class InterruptedStep(StatusSandbox):
         since = self.since()
         status.begin("usda-psd")
         status.record_success("usda-psd", note="updated")
-        status.begin("faostat-wna")
-        status.end("faostat-wna")  # checked recently: skipped on purpose
+        status.begin("faostat")
+        status.end("faostat")  # checked recently: skipped on purpose
         status.begin("eia-intl")  # killed here (timeout)
         failed = status.interrupted(since, self.SOURCES, "step did not finish")
         self.assertEqual(failed, ["eia-intl"])
         self.assertEqual(status.get("usda-psd")["consecutive_failures"], 0)
-        self.assertNotIn("faostat-wna", status.load()["sources"])
+        self.assertNotIn("faostat", status.load()["sources"])
         self.assertNotIn("baci", status.load()["sources"])  # not reached: the next run does it
 
     def test_a_build_step_killed_by_the_timeout_is_recorded_and_alerts_at_once(self):
@@ -150,17 +150,62 @@ class AFailureOnRecordIsReadAgain(StatusSandbox):
         os.makedirs(cache)
         for name in ("wna_uranium.json", "faostat_cocoa_production.csv", "faostat_eu_crops.csv", "faostat_fertilizer_production.csv"):
             with open(os.path.join(cache, name), "w") as fh:
-                fh.write("x" * 300)
+                json.dump({"years": [2020], "padding": "x" * 300}, fh)
         calls = []
         with mock.patch.object(UA, "status", status), mock.patch.object(UA, "CACHE", cache), \
                 mock.patch.object(UA, "run", lambda cmd, timeout, **kw: calls.append(cmd) or ""):
-            status.record_success("faostat-wna")
-            self.assertTrue(UA.src_external(None)["skip"])
-            self.assertEqual(calls, [], "read today, with nothing on record: not asked again")
-            status.record_failure("faostat-wna", "update discarded: data validation failed: x", dropped=True)
-            res = UA.src_external(None)
-        self.assertNotIn("skip", res)
-        self.assertEqual([os.path.basename(c[-1]) for c in calls], ["fetch_external.py"])
+            for sid, read, other in (("faostat", UA.src_faostat, UA.src_wna), ("wna", UA.src_wna, UA.src_faostat)):
+                calls.clear()
+                status.record_success("faostat")
+                status.record_success("wna")
+                self.assertTrue(read(None)["skip"])
+                self.assertEqual(calls, [], "read today, with nothing on record: not asked again")
+                status.record_failure(sid, "update discarded: data validation failed: x", dropped=True)
+                self.assertNotIn("skip", read(None))
+                self.assertTrue(other(None)["skip"], "the failure of one source is not the other's")
+                self.assertEqual([[os.path.basename(c[1]), *c[2:]] for c in calls], [["fetch_external.py", "--only", sid]])
+
+
+class ARecordThatWasDivided(StatusSandbox):
+    """The FAO's files and the uranium page had one record between them, "faostat-wna": each has its own since, and starts from the one they shared."""
+
+    BOTH = {"alert_after": 2, "consecutive_failures": 3, "discards": 1, "data_to": None, "last_attempt": "2026-12-29T06:20:34Z",
+            "last_error": "exit 1: IndexError: list index out of range", "last_success": "2026-11-22T12:04:55Z", "records": None, "state": {}}
+
+    def write(self, **sources):
+        with open(status.UPDATES, "w", encoding="utf-8") as fh:
+            json.dump({"sources": {k.replace("_", "-"): v for k, v in sources.items()}, "updated": "2026-12-29T06:20:34Z"}, fh)
+
+    def test_each_source_starts_from_the_record_they_shared_with_one_failure_so_that_the_next_run_reads_it(self):
+        self.write(faostat_wna=self.BOTH, usda_psd={"last_success": "2026-12-15T22:20:00Z"})
+        got = status.load()["sources"]
+        self.assertEqual(sorted(got), ["faostat", "usda-psd", "wna"])
+        expected = {**{k: v for k, v in self.BOTH.items() if k != "discards"}, "consecutive_failures": 1}
+        self.assertEqual((got["faostat"], got["wna"]), (expected, expected), "the day of the last good reading is kept")
+        self.assertEqual(status.failing(), {}, "no issue opens for a source that has not failed by itself")
+        # a shared record without a failure gives none
+        self.write(faostat_wna={**self.BOTH, "consecutive_failures": 0})
+        self.assertEqual({s: status.get(s)["consecutive_failures"] for s in ("faostat", "wna")}, {"faostat": 0, "wna": 0})
+
+    def test_a_later_reading_of_one_source_leaves_the_record_of_the_other(self):
+        self.write(faostat_wna=self.BOTH)
+        status.record_success("faostat", state={"fao_updated": {"faostat": "2025-12-31"}})
+        status.record_failure("wna", "HTTP 503")
+        with open(status.UPDATES, encoding="utf-8") as fh:
+            self.assertEqual(sorted(json.load(fh)["sources"]), ["faostat", "wna"], "the former name leaves the file at the first record")
+        self.assertEqual(status.get("faostat")["consecutive_failures"], 0)
+        self.assertEqual((status.get("wna")["consecutive_failures"], status.get("wna")["last_success"]), (2, self.BOTH["last_success"]))
+        self.assertEqual(list(status.failing()), ["wna"], "the second failure in a row of a monthly source")
+        # a former record that comes back beside theirs (an older version of the file) does not take their place
+        self.write(faostat_wna=self.BOTH, wna={"last_success": "2027-01-15T22:20:00Z", "consecutive_failures": 0})
+        self.assertEqual((status.get("wna")["last_success"], status.get("faostat")["last_success"]), ("2027-01-15T22:20:00Z", self.BOTH["last_success"]))
+
+    def test_the_merge_of_two_versions_of_the_file_holds_the_names_of_today_only(self):
+        own = {"last_attempt": "2027-01-15T22:20:00Z", "last_success": "2027-01-15T22:20:00Z", "consecutive_failures": 0}
+        former, divided = {"sources": {"faostat-wna": self.BOTH}}, {"sources": {"faostat": own, "wna": own}}
+        for a, b in ((former, divided), (divided, former)):
+            self.assertEqual(status.merge_updates(a, b)["sources"], {"faostat": own, "wna": own})
+        self.assertEqual(sorted(status.merge_updates(former, {"sources": {"baci": own}})["sources"]), ["baci", "faostat", "wna"])
 
     def test_no_text_on_the_sources_gives_80_days_as_the_least_time_between_two_readings_and_stops_there(self):
         """With a failure on record they are read again at the next monthly run: "at most every 80 days" holds only with that said."""
@@ -1787,7 +1832,7 @@ class PortStepInTheJob(unittest.TestCase):
 
     def test_a_refusal_recorded_without_a_count_of_dropped_runs_keeps_the_discard_issue_open_too(self):
         """A record written before dropped runs were counted says it by the text of its last error alone."""
-        sources = {"faostat-wna": self.record(1, 0, 2, "update discarded: data validation failed: x"), "build-changes": self.record(0, 0, 1, None)}
+        sources = {"faostat": self.record(1, 0, 2, "update discarded: data validation failed: x"), "build-changes": self.record(0, 0, 1, None)}
         self.assertEqual(self.alert([(DISCARDED, "b")], sources), [])
 
     def test_a_source_dropped_with_its_job_is_listed_whatever_its_own_count(self):
@@ -1878,7 +1923,7 @@ class MonthlyCustomsStepInTheJob(unittest.TestCase):
         sources = re.search(r'^\s+sources: "([^"]+)"', self.wf, re.M).group(1).split()
         for s in ("customs-comext", "customs-census", "build-customs-monthly"):
             self.assertIn(s, sources)
-        for s in ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat-wna", "build-freight", "build-alerts", "build-commodities", "build-monthly",
+        for s in ("usda-psd", "usgs-mcs", "eia-intl", "baci", "faostat", "wna", "build-freight", "build-alerts", "build-commodities", "build-monthly",
                   "build-coverage", "build-profiles", "build-prices", "build-changes"):
             self.assertIn(s, sources, "the sources the job had are still there")
         self.assertEqual(len(sources), len(set(sources)))

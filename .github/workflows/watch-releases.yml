@@ -1,6 +1,6 @@
 # Monthly release watcher (3rd of the month) of the pages the atlas reads by hand once a year
 # (pipeline/common/release_watch.json: EIA World Oil Transit Chokepoints, the GIIGNL annual report, the WNA uranium
-# table, and the EIA Global Energy Security Data page, which has a new release with each Short-Term Energy Outlook).
+# page, and the EIA Global Energy Security Data page, which has a new release with each Short-Term Energy Outlook).
 # The two EIA pages are in the list but are not asked: the EIA's site refuses the update jobs' client since 22 December
 # 2026 (pipeline/common/watch_releases.py, NOT_ASKED), so the watch is of the two others, and a maintainer opens the two
 # EIA pages in a browser. One request for each page that is asked, with the downloader's plain identification; a page
