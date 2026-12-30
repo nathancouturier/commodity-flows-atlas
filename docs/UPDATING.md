@@ -1195,7 +1195,8 @@ longer, and stops at a second refusal, at a delay of more than five minutes and 
 downloader, for the other scripts, does the same for an HTTP 429 with the delay in its body and no header; look again next week); the service returned fewer rows than expected or the table ends earlier than before (the service is behind or
 changed: read the run's log, nothing was written); some ports were skipped or "history revised" (PortWatch re-estimated its history: run
 `--full` by hand for the ports it names, below); the folder would pass the size stop; the run used its twelve minutes. The files keep their
-last good version in every case. "Data update discarded by the data checks" after this step means the checks refused a file of the folder
+last good version, except when the failure comes while a port without a file is read in full: the weeks of the other ports are already written by then and stay, and the
+entry of the source gives their number and the day that they reach. "Data update discarded by the data checks" after this step means the checks refused a file of the folder
 and, with it, the chokepoint update of the same job: open the output of the checks in the issue. The entry of the source in `data/_status/updates.json` was
 written by the scheduled run that GitHub started on 26 November 2026 at 02:11 UTC (it asked for 23 requests and wrote no file). While the
 status file holds no entry of a source, neither the staleness check nor the About window says anything about it, and a first run that fails

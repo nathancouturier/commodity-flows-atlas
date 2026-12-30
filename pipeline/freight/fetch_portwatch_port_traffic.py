@@ -71,7 +71,8 @@ Status  a weekly run records its success or its failure for ``portwatch-port-tra
         printed. Once the entry exists a weekly run records every failure, whatever the ports: one port that is not read yet must
         not hide the failure of the source. A dry run, or a run with --out, --ports or --limit, records nothing.
 
-Always exits 0: a failure is recorded (weekly run) and the previous files are kept.
+Always exits 0: a failure is recorded (weekly run) and the previous files are kept. When it comes while a port without a file is read
+in full, the weeks of the other ports are already written: they stay, and the record gives their number and the day that they reach.
 """
 import argparse
 import fcntl
@@ -546,13 +547,16 @@ def _run(argv, today, held):
         if not isinstance(e, fetch.FetchError):
             traceback.print_exc()
         res["requests"] = reader.n
-        print("failed, the previous files are kept:", res["error"])
+        done = len(res["written"])
+        print(f"failed, {f'{done} files already written stay, the others are as they were' if done else 'the previous files are kept'}:", res["error"])
         if record and not by_hand:
             unread = [i for i in ids if i not in docs and i not in none]
             if unread and not prev:
                 print(f"  not recorded as a failure: the first load is not finished ({len(unread)} ports have no file yet)")
             else:
-                status.record_failure(SOURCE, res["error"])
+                # the files written before the failure stay: the entry says how many files there are and the day they reach
+                facts = {"records": len(docs), "data_to": max(d["y"] for d in docs.values())} if done else {}
+                status.record_failure(SOURCE, res["error"], previous={**status.get(SOURCE), **facts})
         return res
     res["requests"] = reader.n
     res["none"] = sorted(none)

@@ -1215,6 +1215,27 @@ class WeeklyRun(Env):
             self.assertEqual(status.get(S.SOURCE)["consecutive_failures"], n_fail + 1, name)
             self.assertIn(msg, status.get(S.SOURCE)["last_error"], name)
 
+    def test_a_refusal_at_a_port_without_a_file_keeps_the_weeks_just_written_and_the_entry_says_how_far_they_go(self):
+        os.remove(os.path.join(self.out, "port8.json"))      # an asset added since: a weekly run reads it in full, once the weeks of the others are written
+        with open(os.path.join(self.out, "index.json"), "w", encoding="utf-8") as fh:
+            fh.write('{"checked":"2026-11-12","none":[],"pending":["port8"]}')
+        self.extend(date(2026, 11, 20))
+
+        def refuse(rows, params):
+            if params["where"].startswith("portid ="):
+                raise F.FetchError("service error: API calls quota exceeded (10446 request units). Retry after 60 sec.")
+            return rows
+        self.svc.hook = refuse
+        res = self.run_script(today=date(2026, 11, 25))
+        self.assertIn("quota", res["error"])
+        self.assertEqual(sorted(res["written"]), self.ports[:7])
+        self.assertIn("failed, 7 files already written stay", self.output)
+        e = status.get(S.SOURCE)
+        self.assertEqual((e["consecutive_failures"], e["records"], e["data_to"]), (1, 7, "2026-11-20"))
+        self.assertEqual({self.read(p)["y"] for p in self.ports[:7]}, {"2026-11-20"})
+        with open(os.path.join(self.out, "index.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["pending"], ["port8"])
+
     def test_a_quota_answer_is_waited_out_once_and_the_request_is_repeated(self):
         today = date(2026, 11, 25)
         self.extend(date(2026, 11, 20))
