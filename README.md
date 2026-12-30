@@ -86,9 +86,10 @@ A change to `pipeline/freight/routing.py` or to the draught tables discards the 
 key), so the next lane build is a cold one. The methods are in [`METHODOLOGY.md`](METHODOLOGY.md).
 
 **Tests.** The pipeline has unit and data tests under `pipeline/tests/` (Python `unittest`, no extra dependency).
-Run them from the repository root with
-`python -m unittest discover -s pipeline/tests -p "test_*.py"` (21 to 27 minutes on a machine of GitHub, in the
-runs of 4 December 2026); a test that needs a file of `raw/`
+Run them from the repository root with `python pipeline/tests/run_all.py`, which runs as many test files at a time as the
+machine has processors, or in one process with
+`python -m unittest discover -s pipeline/tests -p "test_*.py"` (20 to 32 minutes on a machine of GitHub, in the
+runs of 30 December 2026); a test that needs a file of `raw/`
 or a built file that is absent is skipped. The data tests read the built files, so run them after the builders. The
 site's checks are `node web/scripts/validate-data.mjs`, its own tests `node web/scripts/validate-freight.test.mjs` and
 `node web/scripts/validate-infra.test.mjs` (all of them: `cd web && npm test`), and `cd web && npx tsc --noEmit`. The

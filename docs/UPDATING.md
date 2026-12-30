@@ -1825,7 +1825,8 @@ What a release does today, in this order:
 4. **The routes and lanes that stay.** Once the site is published, `pipeline/freight/release_ids.py` writes
    `pipeline/freight/released_ids.json` (the section "At each release" above gives the command).
 5. **The checks.** `.github/workflows/ci.yml` runs the type check, the node tests, `node web/scripts/validate-data.mjs`,
-   the Python unit suite, the production build, `npm run check-size` and `node scripts/validate-pages.mjs dist` (the static pages the
+   the Python unit suite (`pipeline/tests/run_all.py`: the test files share one checkout and run side by side, so a test writes on a copy
+   in a temporary folder and never in the working tree), the production build, `npm run check-size` and `node scripts/validate-pages.mjs dist` (the static pages the
    build wrote: "What the build also writes" below says what it requires); `deploy.yml` calls it and publishes nothing
    unless all pass. Two of the checks guard "every figure with its source and its year". `validate-data.mjs` refuses a figure
    `{v, s}` whose year is `null` or a text that names no year (`undated`, `n/a`; a quarter such as `2Q26`, a half, a fiscal year or
