@@ -442,7 +442,7 @@ export function FreightBlock({ p }: { p: CountryProfile }) {
         A port with no mention: a page read names this cargo at this port. The others say what they
         rest on: a page that names the cargo in the other direction, a page that names the plant (a steel works) and not the cargo, the general port of the country. "Port not known": no page that the atlas has read names the port of this cargo. Passages: the share of the seaborne tonnes whose assumed route has
         to cross the passage ("at least") or may cross it ("up to"), from the routes of the trade-flow engine; a passage is listed from 2% of these tonnes or
-        1 Mt. Mode by cargo family (Atlas rule).
+        1 Mt, four at most for a cargo and six for the total, the largest "at least" first. Mode by cargo family (Atlas rule).
         {capped &&
           ' "No up to": the page of the passage caps its own "up to" for this cargo at IMF PortWatch\'s count of all ships through it, below what the routes that may cross it add up to, so no country\'s share of it is given. The passages of all the groups together are not capped.'}
       </div>

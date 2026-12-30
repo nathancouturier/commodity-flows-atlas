@@ -124,7 +124,7 @@ class TrackedFiles(unittest.TestCase):
         self.assertEqual(sum(len(r) for r in rows.values()), sum(len(r) for r in self.whole["chokepoints"].values()))
 
     def test_a_pair_has_one_row_or_one_that_has_to_cross_and_one_that_may(self):
-        two = 0
+        """Two rows are rare (two in 2024) and a year may have none: ByCoast has the case."""
         for cp, rows in self.whole["chokepoints"].items():
             seen = {}
             for g, o, d, v, sure, *_ in rows:
@@ -133,8 +133,6 @@ class TrackedFiles(unittest.TestCase):
             for pair, sures in seen.items():
                 if len(sures) > 1:
                     self.assertEqual((sorted(sures), "USA" in pair), ([0, 1], True), (cp, pair))
-                    two += 1
-        self.assertGreater(two, 5)
 
     def test_a_row_that_is_a_part_of_its_pair_has_the_tonnage_of_the_pair_and_no_other_row_has_one(self):
         """The page of the passage prints "part of 9.96 Mt" beside such a row, whose link opens the page of the whole lane."""

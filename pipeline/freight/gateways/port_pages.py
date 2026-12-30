@@ -101,7 +101,8 @@ COAST_RULES = [
                   "port on its side",
         "src": "atlas", "url": None,
     },
-    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each port and not its origin, so a cargo from the Atlantic may cross Panama and does not have to.
+    # Guatemala lands fuel and coal on its two oceans: the port statistics give the tonnage of each cargo at each port and not where that cargo comes from, so a cargo from the Atlantic may
+    # cross Panama and does not have to.
     {
         "id": "gtm-fuel-ports", "kind": "basin", "country": "GTM", "role": "discharge", "groups": {"refined-products"},
         "basins": {"all": _Anyone()}, "ports": {"all": ["GTPRQ", "GTSTC", "GTPBR"]}, "zones": {},

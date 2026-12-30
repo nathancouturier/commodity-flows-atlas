@@ -1174,7 +1174,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   alumina from Ireland for Russia lands at Saint Petersburg, which a press page names for it, and the rest at Vanino, on the Pacific; iron ore of the United
   States leaves from Duluth-Superior, on the Great Lakes, and from Long Beach for Asia, where the ore of Utah is loaded; Colombian coal and Brazilian iron ore for Mexico land at Lazaro
   Cardenas, on the Pacific, the port that the pages read name for them; the fuel and the coal that Guatemala buys are drawn to Puerto Quetzal, on the Pacific, where its port statistics
-  of 2025 land 72% and 90% of them, and since these give no origin its ports on the Caribbean are options of the sellers on the Atlantic side, whose cargo may cross the Panama Canal;
+  of 2025 land 72% and 90% of them, and since these do not say where each cargo comes from, its ports on the Caribbean are options of the sellers on the Atlantic side, whose cargo may cross the Panama Canal;
   South-East Asian coal into South China; Canada by ocean (Pacific gateways for Asia, Oceania and
   the Pacific coast of the Americas, St Lawrence and Atlantic otherwise); Saudi dry-cargo imports
   (Red Sea from west of Suez, the Gulf otherwise); Mexico, Colombia and the five countries of the
@@ -1314,10 +1314,12 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   for the cargo, the smaller part may cross the Panama Canal and does not count in "at least" (`partnerCoast` of the lane file: the page of the lane says why under its table). Crude oil left Salina Cruz, on Mexico's Pacific coast, for the United States in 2021 (port plan 2022-2027,
   https://www.puertosalinacruz.com.mx/upl/sec/PMDP.2.pdf, read on 30 December 2026). A coast with less than 0.5% of the trade is left out (`COAST_MIN`). The pairs file writes the cut in `coasts` when the coasts do not cross the same
   passages: 145 pairs of 2024. Of the crude oil that Brazil sold to the United States, 87% has to go round Cape Horn, and of Nigeria's 2%. The page of a lane keeps the passages of the voyage that it names and draws, from
-  the main port to the main port, and gives, in a table under them, the share of the trade that has to cross each other passage and the share that may, then the share of each coast (`coasts` of the lane
-  file, the parts of the pairs file with the name of their coast; `web/src/lib/coasts.ts`). Where another port of the lane changes the passages, `via` and `viaAlt` are those of every port, as in the
-  pairs file, and `drawn` has those of that voyage (45 lanes of 2024): steel from Japan for the United States is drawn to New Orleans through the Panama Canal, and the 36% of it that landed on the
-  Pacific side does not cross it. The Route finder and the map read the same fields.
+  the main port to the main port, and gives, in a table under them, each passage that the whole trade does not cross as that voyage does, with the share of the trade that has to cross it and the share
+  that may, then the share of each coast (`coasts` of the lane file, the parts of the pairs file with the name of their coast; `web/src/lib/coasts.ts`). Where another port of the lane changes the
+  passages, `via` and `viaAlt` are those of every port, as in the pairs file, and `drawn` has those of that voyage (322 lanes of 2024): steel from Japan for the United States is drawn to New Orleans
+  through the Panama Canal, and the 36% of it that landed on the Pacific side does not cross it. A lane with no `coasts` has `drawn` where the voyage drawn has to cross a passage that another of its
+  ports avoids (277 of them), and its page says under the voyage what those to the other ports have to cross: Colombian coal for Guatemala is drawn to Puerto Quetzal through the canal, and to Santo
+  Tomas de Castilla it has to cross none. On the page of that passage the trade counts as "may cross". The Route finder and the map read the same fields.
 - **A cargo that crosses land between two ships.** For a Suezmax, the first class of the lane, the network goes round Cape Horn from Guyana to California. No page read shows that crude oil going
   that way: a large part of it crosses Panama by pipeline, between two ships, from Chiriqui Grande on the Caribbean coast to Charco Azul on the Pacific coast. The lane is drawn as these two
   voyages; its distance and its days are their sum, the Panama Canal is a passage that the cargo may cross, and the page says so in one sentence with three dated pages (`RELAYS` and
@@ -1328,7 +1330,7 @@ Built by `pipeline/freight/build_lanes.py` (lanes and pairs) and `pipeline/freig
   Panama, the alternative avoids Panama; when that one goes through Suez, a second one avoids Suez
   and Bab el-Mandeb too, labelled by the cape it rounds. Each carries its distance and extra laden
   days, and a Red Sea alternative carries the Red Sea status note. An alternative more than 3.0
-  times as long as the main route is not shown; the lane then says "No practical sea alternative".
+  times as long as the main route is not shown; the lane then says "No practical sea alternative", "between the main ports" where it has `drawn`.
   A route through Hormuz has no sea alternative and none is invented.
 - **Caches.** `pipeline/cache/route_cache.json` (every routed pair, no geometry) and
   `geom_cache.json` (lanes and routes with geometry) carry a version key computed from the gates,
@@ -1899,7 +1901,8 @@ hand, at the January reading of the pages (`docs/UPDATING.md`).
     its note, and names these origins once for the passage, each with its commodities.
   - **PortWatch cap**: IMF PortWatch estimates the cargo of all ships through a passage by vessel
     type. The groups are compared by type: tankers (crude, refined products, LNG, LPG, vegetable
-    oils), container, general cargo and ro-ro ships (steel, refined copper, aluminium, coffee, cocoa,
+    oils, ammonia, UAN, phosphoric acid), container, general cargo and ro-ro ships (steel, ferro-alloys, refined
+    copper, aluminium, lead, zinc, tin and its ore, lithium, cobalt, rare earths, coffee, cocoa,
     cotton), dry bulk (the rest). Where the passage has its own counter, the published "up to"
     figure of a group is capped at PortWatch's volume of its type in the same year less the "at
     least" tonnage of the other groups of that type, and never below the group's own "at least"

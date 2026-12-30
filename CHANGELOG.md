@@ -42,7 +42,9 @@ releases: the About window's "What changed" lists them. What is open is in
   Lasfar, manganese and bauxite of Ghana from Takoradi, phosphate of Peru from Bayovar, phosphate of Egypt from the Red Sea.
 - Pages of the passages (since 30 December 2026): a trade of the United States counts by the share of each of its coasts, from the customs records of its ports. At least 21.2 million tonnes of
   crude oil passed Cape Horn in 2024, where the page said 6.9, and at least 77.3 million tonnes of dry bulk the Panama Canal, where it said 84.1.
-- Country pages (since 30 December 2026): the passages of a cargo have their "up to" wherever the page of the passage gives one, and it is the same count.
+- Lanes with several ports (since 30 December 2026): the page and the Route finder name the passages of the voyage that the map draws, then what the voyages to the other ports have to cross.
+- Country pages (since 30 December 2026): the passages of a cargo have their "up to", counted as on the page of the passage. Where that page caps its own at IMF PortWatch's count of all ships,
+  the country page gives none and says why.
 - Guatemala (since 30 December 2026): the fuel and the coal it buys on the Atlantic side can also land on its Caribbean coast, at Santo Tomas de Castilla (and Puerto Barrios for the fuel),
   as its port statistics show.
 - Iron ore from Peru and Chile to China: Capesize ships, where the lanes said Supramax and Panamax.

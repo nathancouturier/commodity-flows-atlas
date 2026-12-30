@@ -1,11 +1,11 @@
 /**
- * What share of a trade of the United States crosses each passage (src/lib/coasts.ts), printed on the page of its lane and in the Route finder:
+ * What share of a trade of the United States crosses each passage (on the page of its lane and in the Route finder), and what the voyages to the other ports of a lane cross (src/lib/coasts.ts):
  * `node --test web/scripts/coasts.test.mjs`. On the data, the shares are those that the page of each passage counts.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { coastsLine, drawnVoyage, partnerCoastLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
+import { coastsLine, drawnVoyage, oneVoyage, otherPortsLine, partnerCoastLine, passageShares, sharePercent } from '../src/lib/coasts.ts';
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const data = (p) => JSON.parse(readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8'));
@@ -51,6 +51,25 @@ test('a part that only may cross because the partner has ports on that ocean too
   assert.equal(partnerCoastLine(parts, 'load', 'Colombia'), 'Colombia also has ports on the Pacific side, and no page read says on which side this part lands: it counts as "may cross".');
   assert.equal(partnerCoastLine([part('pacific', 0.9), { ...part('atlantic', 0.1, [], ['panama']), partnerCoast: true }], 'discharge', 'Mexico'), 'Mexico also has ports on the Atlantic side, and no page read says on which side this part loads: it counts as "may cross".');
   assert.equal(partnerCoastLine([part('atlantic', 0.75), part('pacific', 0.25, [], ['panama'])], 'discharge', 'Peru'), null);
+});
+
+test('the other ports of a lane that avoid a passage of the voyage drawn: a sentence says what the voyage to each has to cross', () => {
+  const say = (lane) => otherPortsLine(lane, (id) => `port ${id}`, (id) => id.toUpperCase());
+  const opt = (load, discharge, via) => ({ load, discharge, via, nm: 1, days: 1, w: null });
+  const tail = ' A passage that another port of the lane avoids counts as "may cross" on its own page.';
+  const coal = { d: 'GTM', load: ['BO'], discharge: ['Q'], via: [], viaAlt: [['panama']], drawn: { via: ['panama'], viaAlt: [] }, opts: [opt('BO', 'S', [])] };
+  assert.equal(say(coal), `To port S, the voyage has to cross no chokepoint.${tail}`);
+  // the ports that cross the same passages are one sentence, one that crosses those of the voyage drawn is not said, and both ends are named where both change
+  const many = { ...coal, drawn: { via: ['bosphorus', 'gibraltar'], viaAlt: [] }, opts: [opt('BO', 'S', []), opt('BO', 'T', []), opt('BO', 'U', ['bosphorus', 'gibraltar']), opt('CO', 'S', ['gibraltar'])] };
+  assert.equal(say(many), `To port S or to port T, the voyage has to cross no chokepoint. From port CO to port S, the voyage has to cross: GIBRALTAR.${tail}`);
+  // a trade on two coasts of the United States: its table has the shares of the coasts, and only another port of the partner is left to say
+  const fuel = { ...coal, load: ['H'], coasts: [part('atlantic', 0.88, [], ['panama']), part('pacific', 0.12)], opts: [opt('LA', 'Q', []), opt('H', 'S', [])] };
+  assert.equal(say(fuel), 'To port S, the voyage has to cross no chokepoint.');
+  assert.equal(say({ ...fuel, d: 'USA', load: ['Q'], discharge: ['H'], opts: [opt('Q', 'LA', []), opt('S', 'H', [])] }), 'From port S, the voyage has to cross no chokepoint.');
+  // nothing to say: no other port, or one that crosses the same passages
+  assert.equal(say({ ...coal, opts: undefined }), null);
+  assert.equal(say({ ...coal, drawn: undefined, via: ['panama'], viaAlt: [], opts: [opt('BO', 'S', ['panama'])] }), null);
+  assert.deepEqual([coal, { via: [], coasts: fuel.coasts }, { via: [], viaAlt: [['panama']] }].map(oneVoyage), [true, true, false]);
 });
 
 test('the passages with the same two shares are one row, the largest shares first', () => {
@@ -107,8 +126,32 @@ test('on the data: the voyage and the table under it never contradict each other
   assert.ok(drawn > 20, `${drawn} lanes whose ports do not cross the same passages`);
 });
 
+test('on the data: a lane with other ports speaks of the voyage drawn, and says what those ports avoid', () => {
+  let n = 0;
+  for (const f of readdirSync(new URL('../../data/freight/lanes/', import.meta.url)).filter((x) => x.endsWith('.json')))
+    for (const lane of data(`freight/lanes/${f}`).lanes.filter((l) => !l.coasts)) {
+      const line = otherPortsLine(lane, (id) => id, (id) => id);
+      assert.equal(line !== null, !!lane.drawn, `${lane.id}: ${line}`);
+      if (!lane.drawn) continue;
+      n++;
+      const open = new Set((lane.viaAlt ?? []).flat());
+      // the page of a passage that the voyage drawn crosses, and another port avoids, counts the trade as "may cross"
+      for (const id of lane.drawn.via) assert.ok(lane.via.includes(id) || open.has(id), `${lane.id}: ${id}`);
+      if (lane.altNote) assert.match(lane.altNote, /^No practical sea alternative between the main ports: /, lane.id);
+    }
+  assert.ok(n > 20, `${n} lanes`);
+  // the coal that Colombia sells to Guatemala is drawn through the canal, and can land on the Caribbean
+  const coal = data('freight/lanes/coal.json').lanes.find((l) => l.id === 'coal:COL-GTM');
+  assert.deepEqual([drawnVoyage(coal).via, otherPortsLine(coal, (id) => id, (id) => id)], [['panama'], 'To GTSTC, the voyage has to cross no chokepoint. A passage that another port of the lane avoids counts as "may cross" on its own page.']);
+});
+
 test('the page of a lane and the Route finder print the block', () => {
-  assert.match(src('components/views/LaneView.tsx'), /<ViaSection [^>]*\{\.\.\.drawnVoyage\(lane\)\}[^>]*lane=\{lane\}/);
+  assert.match(src('components/views/LaneView.tsx'), /<ViaSection\s[^/]*\{\.\.\.drawnVoyage\(lane\)\}[^/]*lane=\{lane\}\s+others=\{otherPortsLine\(lane, /);
+  // the card lists every other port with its passages: the sentence is not said again there
+  assert.match(src('components/RouteFinder.tsx'), /\{o\.via\.length > 0 \? <> · via \{o\.via\.map\(chokepointName\)\.join\(', '\)\}<\/> : via\.length > 0 && ' · no chokepoint'\}/);
+  assert.equal(src('components/RouteFinder.tsx').includes('otherPortsLine'), false);
+  // the card of a trade that the map does not draw has the passages of every port and names the main ones: it says what "may also cross" means
+  assert.match(src('components/RouteFinder.tsx'), /\{!shown && !pair\.lane && alsoVia\.some\(\(l\) => altOptions\(l\)\.length === 1\) && \(\s+<p class="rf-small">"May also cross": avoided from another usual port of this trade, or by a route of similar length\.<\/p>/);
   assert.match(src('components/RouteFinder.tsx'), /const \{ via, viaAlt: alsoVia \} = shown \? drawnVoyage\(shown\) : /);
   assert.equal(src('map/modules/lanes.ts').match(/lane\.via|l\.via/g), null, 'the map reads the passages of the line it draws');
   assert.match(src('map/modules/chokepoints.ts'), /const \{ via, viaAlt \} = drawnVoyage\(lane\);\s+apply\(new Set\(via\), null, /);
@@ -116,9 +159,10 @@ test('the page of a lane and the Route finder print the block', () => {
   const shared = src('components/views/shared.tsx');
   assert.match(shared, /props\.lane && <CoastShares lane=\{props\.lane\} \/>/);
   assert.match(shared, /The pages of the passages count these shares\./);
+  assert.match(shared, /\{props\.others && <p class="le-note">\{props\.others\}<\/p>\}/);
   // the count at the head of the voyage is that of the passages that every option crosses, and says so where some options cross others; where the passages are those of the main port
-  // only, the page lists options that do not cross them, and the words speak of this voyage
-  assert.match(shared, /const one = !!props\.lane\?\.drawn;/);
+  // only, or a table under them gives the shares of the trade, the words speak of this voyage
+  assert.match(shared, /const one = !!props\.lane && oneVoyage\(props\.lane\);/);
   assert.match(shared, /crossed\{alt\.length > 0 && !one && ' on every option'\}/);
   assert.match(shared, /one \? 'No chokepoint has to be crossed on this voyage\.' : 'No chokepoint is crossed on every option\.'/);
 });

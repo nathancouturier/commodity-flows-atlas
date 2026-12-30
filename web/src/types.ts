@@ -1377,7 +1377,7 @@ export interface Lane {
   via: string[];
   /** lists of passages of which one is used (parallel straits, other coasts) */
   viaAlt?: string[][];
-  /** the passages of the voyage drawn, between the main ports, on a lane with `coasts` whose other ports change them (`via` and `viaAlt` are those of every option): see lib/coasts.ts */
+  /** the passages of the voyage drawn, between the main ports, where the other ports of the lane change them (`via` and `viaAlt` are those of every option): see lib/coasts.ts */
   drawn?: { via: string[]; viaAlt: string[][] };
   /** the parts of a trade of the United States by coast, the largest first, when they do not all cross what the route drawn crosses: the pages of the passages count them, not the route */
   coasts?: CoastPart[];

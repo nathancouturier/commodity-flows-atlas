@@ -440,12 +440,14 @@ PARTIAL = {
 # A cargo that crosses land between two ships, by a way that the sea network cannot draw: (group, origin, destination, ocean of the port of the United States) -> the port
 # where the first ship discharges, the one where the second loads, and the passage that a ship which makes the whole voyage takes. The line, the distance and the days are those of
 # the two voyages; the cargo may cross the passage, and has to cross none in between.
-# Panama's pipeline runs 130 km from Chiriqui Grande, on the Caribbean, to Charco Azul near Puerto Armuelles, on the Pacific, for crude oil bound for "Asia and the west coast of
-# the American continent" (PANAMA_WAY, the operator's page). Of Guyana's crude for the United States and Asia "gran parte de ese flujo primero se detiene en Panama", where the pipeline
-# spares it the waits and the draught limits of the canal (MundoMaritimo, 2021); in 2023 the west coast of the United States took about a quarter of Guyana's crude "via re-export on the
-# Trans-Panama pipeline" (Kaieteur News). No page read shows it going round Cape Horn. Many cargoes loaded at the Pacific end are "una combinacion de cargas colombianas, ecuatorianas y
-# guyanesas" (MundoMaritimo): the lane of Colombia ends in Texas, so only the passages of its part for the Pacific coast follow (coast_parts()).
+# Panama's pipeline runs 131 km from Chiriqui Grande, on the Caribbean, to Charco Azul near Puerto Armuelles, on the Pacific (the operator's page in PANAMA_WAY), for crude oil bound for
+# "Asia and the west coast of the American continent" (its home page, https://www.petroterminal.com/en/home-en/). Of Guyana's crude for the United States and Asia "gran parte de ese flujo
+# primero se detiene en Panama", where the pipeline spares it the waits and the draught limits of the canal (MundoMaritimo, 2021); in 2023 the west coast of the United States took about a
+# quarter of Guyana's crude "via re-export on the Trans-Panama pipeline" (Kaieteur News). No page read shows it going round Cape Horn. Many cargoes loaded at the Pacific end are "una
+# combinacion de cargas colombianas, ecuatorianas y guyanesas" (MundoMaritimo): the lane of Colombia ends in Texas, so only the passages of its part for the Pacific coast follow
+# (coast_parts()).
 PANAMA_PIPELINE = ("PACHG", "PACHA", "panama")
+NO_ALTERNATIVE = "No practical sea alternative"  # how routing.py begins the note of a way that has no other
 RELAYS = {
     ("crude-oil", "GUY", "USA", "pacific"): PANAMA_PIPELINE,
     ("crude-oil", "COL", "USA", "pacific"): PANAMA_PIPELINE,
@@ -458,7 +460,7 @@ PANAMA_WAY = {
              "label": "MundoMaritimo", "published": "2021-08-13"},
             {"s": "trade-press", "url": "https://kaieteurnewsonline.com/2024/06/01/guyanas-surge-in-oil-production-shifts-global-shipping-dynamics/",
              "label": "Kaieteur News", "published": "2024-06-01"},
-            {"s": "operator-reports", "url": "https://www.petroterminal.com/en/home-en/", "label": "Petroterminal de Panama", "read": "2026-12"}],
+            {"s": "operator-reports", "url": "https://www.petroterminal.com/en/transportation-of-hydrocarbons/", "label": "Petroterminal de Panama", "read": "2026-12"}],
 }
 # and what it says when only the part of the trade on the other coast goes that way (the crude oil of Colombia, drawn to Texas): the pages that name it
 PANAMA_PART = {
@@ -615,11 +617,13 @@ def lane_coasts(rec, kind="sea", recorded=True):
             for p, (share, must, may) in zip(rec["parts"], cut)]
 
 
-def drawn_voyage(rec):
-    """`drawn` of a lane that has `coasts`: {"via", "viaAlt"} of the voyage between its main ports, the one that the page names and the map draws, where another port of the lane changes
-    them. None where the lane's own `via` and `viaAlt`, those of every option, say the same."""
+def drawn_voyage(rec, coasts=True):
+    """`drawn` of a lane: {"via", "viaAlt"} of the voyage between its main ports, the one that the page names and the map draws, where another port of the lane changes them (its own
+    `via` and `viaAlt` are those of every option). With `coasts`, a table under the voyage gives the shares of the trade: written as soon as the two differ. Any other lane has it where
+    the voyage drawn has to cross a passage that another port avoids: the line goes through it, and the page says what the other ports cross (`via` of `opts`). None elsewhere."""
     via, via_alt = combine(rec["plans"][:1])
-    return None if (via, via_alt) == (rec["via"], rec["viaAlt"]) else {"via": via, "viaAlt": via_alt}
+    same = (via, via_alt) == (rec["via"], rec["viaAlt"]) if coasts else via == rec["via"]
+    return None if same else {"via": via, "viaAlt": via_alt}
 
 
 def transit_row(iso3, group, other=None, role=None):
@@ -1047,7 +1051,7 @@ def main():
                 flow["n"] = fn
             alt_gates = {x for lst in rec["viaAlt"] for x in lst}
             coasts = lane_coasts(rec, kind, r_latest is not None)
-            drawn = drawn_voyage(rec) if coasts else None
+            drawn = drawn_voyage(rec, bool(coasts))
             lane = {
                 "id": f"{group}:{o}-{d}",
                 "k": COMMODITY.get(group, group),
@@ -1122,7 +1126,8 @@ def main():
             if alts:
                 lane["alts"] = alts
             if s.get("altNote"):
-                lane["altNote"] = s["altNote"]
+                # the note is that of the way between the main ports: where the lane has `drawn`, another port can avoid the passage
+                lane["altNote"] = s["altNote"].replace(NO_ALTERNATIVE + ":", NO_ALTERNATIVE + " between the main ports:", 1) if drawn else s["altNote"]
             if relay_of(group, o, d, *rec["opts"][0]):
                 lane["way"] = PANAMA_WAY
             elif coasts and any("legs" in x for p in rec["parts"] for x in p.plans or []):

@@ -469,8 +469,8 @@ class G09(unittest.TestCase):
         self.assertEqual(ports.zone_of(ports.assign("ARG", "GTM", "coffee").main.discharge), "cam-caribbean")
 
     def test_the_fuel_and_the_coal_of_guatemala_land_on_both_oceans(self):
-        """Its port statistics give the tonnage of each port and no origin: the largest port is drawn for every seller, those of the Caribbean are options of the sellers on the
-        Atlantic side."""
+        """Its port statistics give the tonnage of each port and not where each cargo comes from: the largest port is drawn for every seller, those of the Caribbean are options of the
+        sellers on the Atlantic side."""
         for g, caribbean in (("refined-products", ["GTSTC", "GTPBR"]), ("coal", ["GTSTC"])):
             for o, others in (("USA", caribbean), ("COL", caribbean), ("NLD", caribbean), ("KOR", []), ("ECU", [])):
                 a = ports.assign(o, "GTM", g)

@@ -1,8 +1,9 @@
 /**
  * A trade of the United States whose two coasts do not cross the same passages (the `coasts` of its lane): what share of it crosses each passage, and the sentence that says
- * on which coast it loads or lands. The page of a passage counts the same parts, so the two pages agree. Pure: scripts/coasts.test.mjs runs this file as it is.
+ * on which coast it loads or lands. The page of a passage counts the same parts, so the two pages agree. And, for any lane, what the voyages to its other ports cross.
+ * Pure: scripts/coasts.test.mjs runs this file as it is.
  */
-import type { CoastPart } from '../types';
+import type { CoastPart, Lane } from '../types';
 
 /** Passages with the same two shares (0 to 1) of a trade: what has to cross them, and what may. */
 export interface PassageShare {
@@ -29,9 +30,38 @@ export interface LanePassages {
 
 /**
  * The passages of the voyage that the page names, from the main port to the main port: what it has to cross (`via`) and what it may (`viaAlt`). They are those of the lane,
- * or its `drawn` where another port of a trade on two coasts changes them: the table under the voyage has the shares of the trade.
+ * or its `drawn` where another port changes them: the table under the voyage has the shares of a trade on two coasts, and otherPortsLine() what the other ports cross.
  */
 export const drawnVoyage = (lane: LanePassages): { via: string[]; viaAlt: string[][] } => lane.drawn ?? { via: lane.via, viaAlt: lane.viaAlt ?? [] };
+
+/** True when the page speaks of one voyage, the one it names; false when its passages are those that every port of the lane has to cross. */
+export const oneVoyage = (lane: LanePassages): boolean => !!(lane.drawn || lane.coasts);
+
+/** The ends of a lane and of its other ports, with the passages that each option has to cross. */
+export type LanePorts = LanePassages & Pick<Lane, 'd' | 'load' | 'discharge' | 'opts'>;
+
+/**
+ * What the voyages to the other ports of a lane have to cross, where they avoid a passage of the voyage drawn: "To Santo Tomas de Castilla, the voyage has to cross no
+ * chokepoint." Of a trade on two coasts of the United States only the ports of its partner are named (the table has the shares of the coasts). Null when there is nothing to say.
+ */
+export function otherPortsLine(lane: LanePorts, port: (id: string, end: 'load' | 'discharge') => string, passage: (id: string) => string): string | null {
+  const { via } = drawnVoyage(lane);
+  const us = !lane.coasts ? null : lane.d === 'USA' ? 'discharge' : 'load';
+  const groups = new Map<string, { via: string[]; at: string[] }>();
+  for (const o of lane.opts ?? []) {
+    if ((us && !lane[us].includes(o[us])) || via.every((id) => o.via.includes(id))) continue;
+    const at = [!lane.load.includes(o.load) && `from ${port(o.load, 'load')}`, !lane.discharge.includes(o.discharge) && `to ${port(o.discharge, 'discharge')}`].filter(Boolean).join(' ');
+    const g = groups.get(o.via.join()) ?? { via: o.via, at: [] };
+    if (!g.at.includes(at)) g.at.push(at);
+    groups.set(o.via.join(), g);
+  }
+  if (!groups.size) return null;
+  const said = [...groups.values()].map((g) => {
+    const at = g.at.join(' or ');
+    return `${at[0].toUpperCase()}${at.slice(1)}, the voyage has to cross${g.via.length ? `: ${g.via.map(passage).join(', ')}` : ' no chokepoint'}.`;
+  });
+  return `${said.join(' ')}${us ? '' : ' A passage that another port of the lane avoids counts as "may cross" on its own page.'}`;
+}
 
 /**
  * The passages that the whole trade does not cross as the voyage drawn does. A passage that all the parts cross in the way that voyage does is left out: the page names it

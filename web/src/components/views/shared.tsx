@@ -9,7 +9,7 @@ import { commodity, select } from '../../lib/store';
 import { PagesLine, Section, SourceLine, WayBack, shortSource } from '../ui';
 import { monthYear } from '../../lib/infra';
 import { arrivalSource } from '../../lib/portSplit';
-import { coastsLine, partnerCoastLine, passageShares, sharePercent } from '../../lib/coasts';
+import { coastsLine, oneVoyage, partnerCoastLine, passageShares, sharePercent } from '../../lib/coasts';
 import { distancesNote, portAs, portsReadLine, routingSub, unknownPortNote } from '../../lib/provenance';
 import { TimeChart, type TimeMarker } from '../charts/TimeChart';
 import '../../styles/lane-engine.css';
@@ -195,10 +195,10 @@ export function RiverNotes({ rivers }: { rivers: (PortRiver | undefined | null)[
  * the shares of a trade whose coasts do not cross the same passages; where its passages are those of the main port only
  * (`drawn`), the words speak of this voyage and not of every option of the lane.
  */
-export function ViaSection(props: { from: string; to: string; via: string[]; viaAlt?: string[][]; way?: Lane['way']; lane?: CoastLane }) {
+export function ViaSection(props: { from: string; to: string; via: string[]; viaAlt?: string[][]; way?: Lane['way']; lane?: CoastLane; others?: string | null }) {
   const n = props.via.length;
   const alt = props.viaAlt ?? [];
-  const one = !!props.lane?.drawn;
+  const one = !!props.lane && oneVoyage(props.lane);
   return (
     <Section title="Voyage" aside={n > 0 && <span class="muted strip-count">{n} chokepoint{n === 1 ? '' : 's'} crossed{alt.length > 0 && !one && ' on every option'}</span>}>
       <RouteStrip from={props.from} to={props.to} via={props.via} noneText={alt.length ? (one ? 'No chokepoint has to be crossed on this voyage.' : 'No chokepoint is crossed on every option.') : undefined} />
@@ -220,6 +220,7 @@ export function ViaSection(props: { from: string; to: string; via: string[]; via
           ))}
         </div>
       ))}
+      {props.others && <p class="le-note">{props.others}</p>}
       {props.way && <p class="le-note">{props.way.n}</p>}
       <PagesLine pages={props.way?.src} />
       {props.lane && <CoastShares lane={props.lane} />}

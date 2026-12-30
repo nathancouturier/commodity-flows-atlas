@@ -577,6 +577,22 @@ class Coasts(unittest.TestCase):
         self.assertEqual(build_lanes.drawn_voyage({"plans": [suez, panama], "via": via, "viaAlt": via_alt}), {"via": ["suez", "bab-el-mandeb"], "viaAlt": [["malacca", "sunda"]]})
         self.assertEqual(build_lanes.drawn_voyage({"plans": [self.plan(), panama], "via": [], "viaAlt": [["panama"]]}), {"via": [], "viaAlt": []})
         self.assertIsNone(build_lanes.drawn_voyage({"plans": [suez, suez], "via": suez["via"], "viaAlt": suez["viaAlt"]}))
+        # a lane with no coasts has it where the voyage drawn has to cross a passage that another port avoids, and not where only the options differ
+        self.assertEqual(build_lanes.drawn_voyage({"plans": [panama, self.plan()], "via": [], "viaAlt": [["panama"]]}, False), {"via": ["panama"], "viaAlt": []})
+        self.assertIsNone(build_lanes.drawn_voyage({"plans": [self.plan(), panama], "via": [], "viaAlt": [["panama"]]}, False))
+
+    def test_the_note_on_the_alternatives_of_a_voyage_drawn_is_that_of_its_main_ports(self):
+        """Fuel for Guatemala: no practical way from Houston to Puerto Quetzal but the canal, and none is needed for Santo Tomas de Castilla."""
+        with open(os.path.join(ROOT, "pipeline", "freight", "routing.py"), encoding="utf-8") as f:
+            self.assertIn(f'"{build_lanes.NO_ALTERNATIVE}: the route avoiding ', f.read())
+        notes = {}
+        for path in glob.glob(os.path.join(B.LANES, "*.json")):
+            for lane in load(path)["lanes"]:
+                if "altNote" in lane:
+                    notes[lane["id"]] = lane["altNote"]
+                    self.assertEqual(lane["altNote"].startswith(build_lanes.NO_ALTERNATIVE + (" between the main ports: " if "drawn" in lane else ": ")), True, lane["id"])
+        self.assertIn(" between the main ports: ", notes["refined-products:USA-GTM"])
+        self.assertIn(" between the main ports: ", notes["coal:COL-GTM"])
 
     def test_a_part_that_the_partner_can_ship_from_its_other_ocean_is_marked(self):
         plans = [self.plan(), self.plan(["panama"])]
@@ -632,6 +648,12 @@ class Coasts(unittest.TestCase):
                 horn = 1 << d["gates"].index("cape-horn")
                 crude = {o: sum(share for share, via, _ in d["coasts"][f"{o}-USA"] if via & horn) for o in ("BRA", "NGA")}
         self.assertIn(f"when the coasts do not cross the same passages: {n} pairs of {max(years)}", text)
+        lanes = {lane["id"]: lane for path in glob.glob(os.path.join(B.LANES, "*.json")) for lane in load(path)["lanes"]}
+        drawn = [lane for lane in lanes.values() if "drawn" in lane]
+        self.assertIn(f"has those of that voyage ({len(drawn)} lanes of {max(years)})", text)
+        self.assertIn(f"a passage that another of its ports avoids ({sum('coasts' not in lane for lane in drawn)} of them)", text)
+        west = next(p["w"] for p in lanes["steel:JPN-USA"]["coasts"] if p["c"] == "pacific")
+        self.assertIn(f"through the Panama Canal, and the {west:.0%} of it that landed on the Pacific side does not cross it", text)
         self.assertIn(f"Of the crude oil that Brazil sold to the United States, {crude['BRA']:.0%} has to go round Cape Horn, and of Nigeria's {crude['NGA']:.0%}.", text)
         with open(os.path.join(ROOT, "pipeline", "cache", "trade_checks.json"), encoding="utf-8") as f:
             dry = next(r for r in json.load(f)["findings"] if r["check"] == "K9" and r.get("chokepoint") == "panama" and r.get("type") == "dry")

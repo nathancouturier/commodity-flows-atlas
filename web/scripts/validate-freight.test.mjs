@@ -449,7 +449,13 @@ rejects('a voyage drawn through a passage that does not exist', drawnLane((l) =>
 rejects('a voyage drawn through a passage that no part of the trade crosses', drawnLane((l) => (l.drawn.via = ['panama', 'suez'])), 'drawn crosses suez, which no part of the trade crosses');
 rejects('a voyage drawn that leaves out what every port crosses', drawnLane((l) => { l.via = ['panama']; l.viaAlt = []; l.drawn = { via: [], viaAlt: [] }; }), 'every port of the lane crosses panama, and the voyage drawn does not');
 rejects('a voyage drawn that says what the lane says', drawnLane((l) => (l.drawn = { via: [], viaAlt: [['panama']] })), 'drawn repeats the passages of the lane');
-rejects('a voyage drawn on a lane that has no coasts', (d) => (d.lane.lanes[0].drawn = { via: ['malacca', 'suez'], viaAlt: [] }), 'drawn goes with a lane that has coasts');
+const drawnThrough = (via, mutate) => (d) => { d.lane.lanes[0].drawn = { via, viaAlt: [] }; d.lane.lanes[0].opts[0].via = ['malacca']; mutate?.(d.lane.lanes[0]); };
+test('a lane with no coasts whose voyage drawn crosses a passage that another of its ports avoids passes', () => {
+  assert.deepEqual(run(drawnThrough(['malacca', 'suez'])).errors, []);
+});
+rejects('a voyage drawn on a lane with no coasts and no other port', drawnThrough(['malacca', 'suez'], (l) => delete l.opts), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
+rejects('a voyage drawn whose passages every other port crosses', drawnThrough(['malacca', 'suez'], (l) => (l.opts[0].via = ['malacca', 'suez'])), 'drawn goes with a lane that has coasts, or another port (opts) that avoids a passage');
+rejects('a voyage drawn through a passage that no port of the lane crosses', drawnThrough(['malacca', 'suez'], (l) => (l.viaAlt = [['panama']])), 'drawn crosses suez, which no port of the lane crosses');
 rejects('parts on a lane whose customs districts are not known', laneByCoast((l) => { l.portBasis = 'single'; delete l.w; delete l.wSrc; }), 'coasts goes with a lane whose customs districts are known');
 rejects('bit 2 set for a pair that has no main lane', (d) => (d.pairs.rows[1][10] = 4), 'bit 2 of f disagrees');
 rejects('bit 2 unset for a pair that has a main lane', (d) => (d.pairs.rows[0][10] = 0), 'bit 2 of f disagrees');
