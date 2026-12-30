@@ -323,7 +323,7 @@ and the Python environment of the repository (`.venv`, see below), from the repo
 .venv/bin/python pipeline/annual/update_annual.py --only baci
 node web/scripts/validate-data.mjs
 .venv/bin/python -m unittest discover -s pipeline/tests -p "test_*.py"
-git add pipeline/cache data
+git add pipeline/cache data DATA_SOURCES.md
 git commit -m "data: CEPII BACI <version>"
 git push
 ```
@@ -371,7 +371,7 @@ passages cut the new tonnes by those shares.
 
 The first command rebuilds the monthly files of the lanes too: `update_annual.py` runs `pipeline/freight/build_lanes_monthly.py` as the step
 `build-customs-monthly`, after `build-freight` (when the lanes were rebuilt, or when its own last run failed), and puts the previous files back
-when it fails; `git add pipeline/cache data` takes them. The `base` of the monthly files is the year of the lane files, which the new
+when it fails; the `git add` above takes them. The `base` of the monthly files is the year of the lane files, which the new
 version moves, and `node web/scripts/validate-freight.mjs` fails a commit that forgets it: run `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`
 by hand when the lane files changed by another route. A new year moves the band of the comparison with the
 yearly flows with it (it is derived again from the pairs of the new year); a group that then falls outside it carries the general statement in the
@@ -1535,7 +1535,7 @@ enter or leave a scope at the same time (see "the cache of the monthly reading" 
    annual revision.
 4. Nothing is scheduled for UN Comtrade: the series of India are rebuilt in step 5 from the months of the new year that the cache holds, a month the cache lacks is "no figure",
    and the next sitting by hand reads each group against the new base year (a group is replaced only when each of its codes has a value in that year).
-5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data`. The test
+5. `.venv/bin/python -I pipeline/freight/build_lanes_monthly.py`, then `node web/scripts/validate-freight.mjs data`, then `git add pipeline/cache data DATA_SOURCES.md`. The test
    `test_a_rebuild_for_a_new_base_year_of_the_lane_files_passes_the_guard` holds that the guard lets `base` move; `validate-freight.mjs` fails a commit whose monthly files
    keep the old `base`.
 

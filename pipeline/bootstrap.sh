@@ -64,4 +64,4 @@ step "infrastructure validator" node web/scripts/validate-infra.mjs
 step "node tests" npm test --prefix web
 step "type check" npm run typecheck --prefix web
 step "Python unit suite" "$PY" -m unittest discover -s pipeline/tests -p "test_*.py"
-echo "Done. Review git diff, then commit data/ and pipeline/cache/."
+echo "Done. Review git diff, then commit data/, pipeline/cache/ and DATA_SOURCES.md."

@@ -100,7 +100,7 @@ invalid update.
 The CEPII BACI trade database is a 2.4 GB download, reduced to `pipeline/cache/baci_flows.csv.gz` by
 `pipeline/trade/extract_baci.py` (years from 2002). The cache is tracked, so rebuilding the lanes and
 commodity pages does not need the download. A new BACI version is fetched by hand on a local machine once a year
-(`python pipeline/annual/update_annual.py --only baci`, then commit `pipeline/cache` and `data`); the monthly job only
+(`python pipeline/annual/update_annual.py --only baci`, then commit `pipeline/cache`, `data` and `DATA_SOURCES.md`); the monthly job only
 checks the version CEPII lists and opens an issue when a newer one exists. The steps are in
 [`docs/UPDATING.md`](docs/UPDATING.md).
 

@@ -2259,6 +2259,11 @@ class TheListOfSourcesFollowsTheRegistry(unittest.TestCase):
         guide, readme = (" ".join(_text(*p).split()) for p in (("docs", "UPDATING.md"), ("README.md",)))
         self.assertIn("the job writes it again in the same step (`write()` of `pipeline/common/sources_table.py`) and commits it with the registry", guide)
         self.assertIn("so a stale table stops the deploy; the monthly job writes the table again itself", readme)
+        # a new version of BACI is fetched by hand: the command writes the table with the registry, so the commit takes the two
+        added = re.findall(r"git add pipeline/cache data[^`\n]*", _text("docs", "UPDATING.md"))
+        self.assertEqual(added, ["git add pipeline/cache data DATA_SOURCES.md"] * 2)
+        self.assertIn("then commit `pipeline/cache`, `data` and `DATA_SOURCES.md`", readme)
+        self.assertIn("then commit data/, pipeline/cache/ and DATA_SOURCES.md", _text("pipeline", "bootstrap.sh"))
 
 
 class MonthlyCustomsAreRegistered(unittest.TestCase):

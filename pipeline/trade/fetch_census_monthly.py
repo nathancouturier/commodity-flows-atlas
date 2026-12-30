@@ -146,6 +146,12 @@ class DownloadNotFound(FileRefused):
 
 
 # ------------------------------------------------------------------------------------------------------------------ months and addresses
+def is_refusal(e):
+    """Whether the site refuses the client (HTTP 403 or 429). fetch.download words a 429 that names a delay by its wait ("download: asks for a wait of 3600 sec, not
+    waited for") and keeps the delay in ``retry_after``: it is the same refusal."""
+    return str(e).startswith(REFUSED_STATUS) or getattr(e, "retry_after", None) is not None
+
+
 def file_name(month, flow=FLOW):
     return f"{'EXDB' if flow == 'X' else 'IMDB'}{month[2:4]}{month[5:7]}.ZIP"
 
@@ -906,7 +912,7 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                 try:
                     h = head(url, attempts=ATTEMPTS, min_interval=MIN_INTERVAL)
                 except fetch.FetchError as e:
-                    if str(e).startswith(REFUSED_STATUS):
+                    if is_refusal(e):
                         log("HEAD", url, str(e)[:12], flow=flow, again=again)
                         raise stop(f"the site refused the client ({e}): the host is stopped for the run")
                     not_found = str(e).startswith(NOT_FOUND)
@@ -940,8 +946,8 @@ def run_live(cache, *, get_text=None, head=None, download=None, workdir=None, on
                     try:
                         out["bytes"] = download(url, dest, kind="zip", resume=True, min_interval=MIN_INTERVAL, attempts=ATTEMPTS)
                     except fetch.FetchError as e:
-                        if str(e).startswith(REFUSED_STATUS):
-                            log("GET download", url, str(e)[:12], flow=flow, again=again)
+                        if is_refusal(e):
+                            log("GET download", url, str(e)[:12] if str(e).startswith(REFUSED_STATUS) else "HTTP 429", flow=flow, again=again)
                             outcomes[url] = dict(out, status="refused", why=str(e))
                             raise stop(f"the site refused the client ({e}): the host is stopped for the run")
                         not_found = str(e).startswith(NOT_FOUND)

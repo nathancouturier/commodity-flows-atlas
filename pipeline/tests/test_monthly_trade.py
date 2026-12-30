@@ -4249,6 +4249,25 @@ class TheCensusRun(unittest.TestCase):
             self.assertEqual(self.asked(host, "download"), w[:3] + [w[1]], status)
             self.assertEqual(self.ends(cm.exception.outcomes), [(w[0], "refused"), (w[1], "refused"), (w[2], "read")])
 
+    def test_a_429_that_names_a_delay_stops_the_host_like_any_other(self):
+        """fetch.download words such a refusal by the wait that it names, not by its status: the words are taken from the helper itself."""
+        def refusal(delay, seen):
+            with self.assertRaises(fetch.FetchError) as cm:
+                fetch._quota_floor(delay, seen, "download")
+            self.assertFalse(str(cm.exception).startswith("HTTP"), str(cm.exception))
+            return cm.exception
+        for refused in (refusal(3600.0, False), refusal(60.0, True)):
+            host = Hosted(self.tmp, fail={("download", CM.file_url("2025-01")): refused})
+            with self.assertRaises(CM.HostStopped) as cm:
+                self.run_live(host, limit=4)
+            self.assertIn("refused the client", str(cm.exception))
+            self.assertEqual(len([c for c in host.calls if c[0] == "download"]), 1, str(refused))
+            cache, w = self.held(lacking=3)
+            host = Hosted(self.tmp, fail=self.failing({w[0]: self.NOT_FOUND, w[1]: [self.NOT_FOUND, refused, None]}, "download"))
+            with self.assertRaises(CM.HostStopped):
+                self.run_live(host, cache=cache, limit=3)
+            self.assertEqual(self.asked(host, "download"), w[:3] + [w[1]], "a second request that is refused in this way ends the run too")
+
     def test_a_404_for_a_file_that_is_neither_named_nor_read_before_counts_as_any_other_failure(self):
         w, named = CM.window(self.listing_months[-1]), self.listing_months
         self.assertFalse(set(w[:CM.STOP_AFTER]) & set(named), "the page of the fixture names the files of the last year only")
