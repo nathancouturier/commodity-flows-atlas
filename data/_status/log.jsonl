@@ -249,3 +249,11 @@
 {"t":"2026-12-31T01:59:10Z","source":"ecb-fx","outcome":"ok","note":"up to date","records":335,"data_to":"2026-11","consecutive_failures":0}
 {"t":"2026-12-31T01:59:15Z","source":"usda-fgis","outcome":"ok","note":"updated: CY2026.csv read","records":1281,"data_to":"2026-12-24","consecutive_failures":0}
 {"t":"2026-12-31T01:59:16Z","source":"build-changes","outcome":"ok","note":"updated","records":26,"data_to":"2026-12-31","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"wb-pink","outcome":"ok","note":"updated","records":803,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"eia-spot","outcome":"ok","note":"updated","records":90879,"data_to":"2026-12-29","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"bls","outcome":"ok","note":"updated; older years still to fetch: 1988-1997, 1998-2007, 2008-2017, 2018-2023; refused: 1988-1997: asked for 1988-1997, got 2024-2026: the years were not taken into account; 1998-2007: asked for 1998-2007,","records":462,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"dallasfed","outcome":"ok","note":"updated","records":707,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"nyfed","outcome":"ok","note":"updated","records":347,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-31T17:29:55Z","source":"ecb-fx","outcome":"ok","note":"up to date","records":335,"data_to":"2026-11","consecutive_failures":0}
+{"t":"2026-12-31T17:29:56Z","source":"usda-fgis","outcome":"ok","note":"unchanged: the listing's texts are those of the last reading","records":1281,"data_to":"2026-12-24","consecutive_failures":0}
+{"t":"2026-12-31T17:29:56Z","source":"build-changes","outcome":"ok","note":"updated","records":27,"data_to":"2026-12-31","consecutive_failures":0}
