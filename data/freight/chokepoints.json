@@ -839,16 +839,16 @@
 }
 ],
 "traffic": {
-"v": 3.0,
+"v": 3.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 92.3/day; 2025 average 85.5/day"
 },
 "trafficVol": {
-"v": 0.0765,
+"v": 0.0876,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.69 Mt/day; 2025 average 3.22 Mt/day"
 },
@@ -2496,16 +2496,16 @@
 }
 ],
 "traffic": {
-"v": 219.2,
+"v": 219.0,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 220.1/day; 2025 average 234.5/day"
 },
 "trafficVol": {
-"v": 8.05,
+"v": 8.11,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 8.32 Mt/day; 2025 average 9.07 Mt/day"
 },
@@ -5348,16 +5348,16 @@
 }
 ],
 "traffic": {
-"v": 32.1,
+"v": 33.0,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 30.4/day; 2025 average 31.9/day"
 },
 "trafficVol": {
 "v": 1.3,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 1.10 Mt/day; 2025 average 1.27 Mt/day"
 },
@@ -6441,16 +6441,16 @@
 }
 },
 "traffic": {
-"v": 37.7,
+"v": 37.2,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 37.5/day; 2025 average 35.8/day"
 },
 "trafficVol": {
-"v": 2.84,
+"v": 2.87,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 2.66 Mt/day; 2025 average 2.96 Mt/day"
 },
@@ -7778,16 +7778,16 @@
 "n": "Volume-weighted median over 141 mapped lanes that use this passage, at each lane's typical laden speed"
 },
 "traffic": {
-"v": 43.8,
+"v": 44.5,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 73.7/day; 2025 average 38.5/day"
 },
 "trafficVol": {
-"v": 1.84,
+"v": 1.9,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.35 Mt/day; 2025 average 1.39 Mt/day"
 },
@@ -9140,16 +9140,16 @@
 "n": "Volume-weighted median over 135 mapped lanes that use this passage, at each lane's typical laden speed"
 },
 "traffic": {
-"v": 27.6,
+"v": 28.0,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 74.0/day; 2025 average 33.5/day"
 },
 "trafficVol": {
-"v": 0.889,
+"v": 0.932,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.37 Mt/day; 2025 average 1.20 Mt/day"
 },
@@ -10170,16 +10170,16 @@
 "n": "Volume-weighted median over 30 mapped lanes that use this passage, at each lane's typical laden speed"
 },
 "traffic": {
-"v": 27.7,
+"v": 28.3,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 30.2/day; 2025 average 31.1/day"
 },
 "trafficVol": {
-"v": 0.752,
+"v": 0.758,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.820 Mt/day; 2025 average 0.894 Mt/day"
 },
@@ -11067,16 +11067,16 @@
 }
 ],
 "traffic": {
-"v": 45.1,
+"v": 46.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 96.7/day; 2025 average 92.4/day"
 },
 "trafficVol": {
-"v": 0.58,
+"v": 0.622,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 1.14 Mt/day; 2025 average 1.16 Mt/day"
 },
@@ -11900,16 +11900,16 @@
 }
 ],
 "traffic": {
-"v": 40.8,
+"v": 41.0,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 45.3/day; 2025 average 47.1/day"
 },
 "trafficVol": {
-"v": 0.0939,
+"v": 0.102,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.0973 Mt/day; 2025 average 0.110 Mt/day"
 },
@@ -13209,14 +13209,14 @@
 "traffic": {
 "v": 128.5,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 146.4/day; 2025 average 135.4/day"
 },
 "trafficVol": {
-"v": 3.5,
+"v": 3.57,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 4.11 Mt/day; 2025 average 3.54 Mt/day"
 },
@@ -14338,16 +14338,16 @@
 }
 ],
 "traffic": {
-"v": 168.9,
+"v": 168.3,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 174.7/day; 2025 average 174.7/day"
 },
 "trafficVol": {
-"v": 3.45,
+"v": 3.46,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.55 Mt/day; 2025 average 3.57 Mt/day"
 },
@@ -15303,16 +15303,16 @@
 }
 ],
 "traffic": {
-"v": 71.3,
+"v": 70.4,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 49.1/day; 2025 average 89.5/day"
 },
 "trafficVol": {
-"v": 4.27,
+"v": 4.16,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.03 Mt/day; 2025 average 5.68 Mt/day"
 },
@@ -16968,16 +16968,16 @@
 }
 ],
 "traffic": {
-"v": 217.7,
+"v": 219.6,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 239.9/day; 2025 average 238.8/day"
 },
 "trafficVol": {
-"v": 5.52,
+"v": 5.53,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 5.61 Mt/day; 2025 average 5.94 Mt/day"
 },
@@ -18106,16 +18106,16 @@
 }
 ],
 "traffic": {
-"v": 191.9,
+"v": 192.7,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 234.1/day; 2025 average 219.4/day"
 },
 "trafficVol": {
-"v": 2.7,
+"v": 2.73,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 2.92 Mt/day; 2025 average 3.14 Mt/day"
 },
@@ -19021,16 +19021,16 @@
 }
 },
 "traffic": {
-"v": 53.7,
+"v": 54.5,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 58.4/day; 2025 average 46.4/day"
 },
 "trafficVol": {
-"v": 3.16,
+"v": 3.23,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 3.18 Mt/day; 2025 average 2.87 Mt/day"
 },
@@ -20525,16 +20525,16 @@
 }
 ],
 "traffic": {
-"v": 101.6,
+"v": 99.2,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 75.1/day; 2025 average 66.4/day"
 },
 "trafficVol": {
-"v": 6.53,
+"v": 6.26,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 4.44 Mt/day; 2025 average 4.12 Mt/day"
 },
@@ -20552,16 +20552,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 153.1,
+"v": 151.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 182.6/day; 2025 average 170.4/day"
 },
 "trafficVol": {
-"v": 5.93,
+"v": 5.76,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 5.84 Mt/day; 2025 average 6.21 Mt/day"
 },
@@ -20579,16 +20579,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 48.8,
+"v": 49.2,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 44.8/day; 2025 average 47.9/day"
 },
 "trafficVol": {
-"v": 1.07,
+"v": 1.1,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 1.06 Mt/day; 2025 average 1.17 Mt/day"
 },
@@ -20606,16 +20606,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 0.5,
+"v": 0.6,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 8.2/day; 2025 average 13.8/day"
 },
 "trafficVol": {
-"v": 0.00776,
+"v": 0.0118,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.0151 Mt/day; 2025 average 0.0681 Mt/day"
 },
@@ -20633,16 +20633,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 3.5,
+"v": 3.6,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 4.4/day; 2025 average 4.0/day"
 },
 "trafficVol": {
-"v": 0.126,
+"v": 0.127,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.136 Mt/day; 2025 average 0.138 Mt/day"
 },
@@ -20660,16 +20660,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 52.9,
+"v": 54.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 50.2/day; 2025 average 33.5/day"
 },
 "trafficVol": {
-"v": 3.25,
+"v": 3.3,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 2.66 Mt/day; 2025 average 1.87 Mt/day"
 },
@@ -20687,16 +20687,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 32.3,
+"v": 33.4,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 43.5/day; 2025 average 45.7/day"
 },
 "trafficVol": {
-"v": 0.733,
+"v": 0.752,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.903 Mt/day; 2025 average 1.01 Mt/day"
 },
@@ -20830,14 +20830,14 @@
 "traffic": {
 "v": 8.2,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 10.6/day; 2025 average 10.5/day"
 },
 "trafficVol": {
-"v": 0.783,
+"v": 0.91,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.405 Mt/day; 2025 average 0.805 Mt/day"
 },
@@ -20855,16 +20855,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 10.5,
+"v": 10.6,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 10.4/day; 2025 average 11.0/day"
 },
 "trafficVol": {
 "v": 0.313,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.247 Mt/day; 2025 average 0.287 Mt/day"
 },
@@ -20882,16 +20882,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 14.4,
+"v": 15.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 15.1/day; 2025 average 15.7/day"
 },
 "trafficVol": {
-"v": 0.272,
+"v": 0.283,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.245 Mt/day; 2025 average 0.275 Mt/day"
 },
@@ -20909,16 +20909,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 13.0,
+"v": 14.1,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 10.9/day; 2025 average 9.3/day"
 },
 "trafficVol": {
-"v": 0.333,
+"v": 0.345,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.305 Mt/day; 2025 average 0.220 Mt/day"
 },
@@ -21396,16 +21396,16 @@
 }
 },
 "traffic": {
-"v": 8.1,
+"v": 8.0,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 9.5/day; 2025 average 9.5/day"
 },
 "trafficVol": {
-"v": 0.182,
+"v": 0.172,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.190 Mt/day; 2025 average 0.201 Mt/day"
 },
@@ -21423,16 +21423,16 @@
 "summary": "One of the 28 passages counted by IMF PortWatch. Traffic only: the atlas's mapped lanes are not tagged with this passage and it holds no published flow statistics for it.",
 "s": "portwatch",
 "traffic": {
-"v": 0.5,
+"v": 0.4,
 "u": "vessels/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Tankers, dry bulk, container, general cargo and ro-ro (IMF PortWatch daily transits); 2023 average 0.7/day; 2025 average 1.0/day"
 },
 "trafficVol": {
-"v": 0.00618,
+"v": 0.00313,
 "u": "Mt/day",
-"y": "28 days to 2026-12-20",
+"y": "28 days to 2026-12-27",
 "s": "portwatch",
 "n": "Estimated trade volume of the vessels counted (IMF PortWatch estimate, not a customs statistic); 2023 average 0.00989 Mt/day; 2025 average 0.0192 Mt/day"
 },

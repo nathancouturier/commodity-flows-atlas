@@ -5,9 +5,28 @@
   <link rel="self" type="application/atom+xml" href="https://nathancouturier.github.io/commodity-flows-atlas/changes.atom"/>
   <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
   <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:feed</id>
-  <updated>2026-12-29T06:24:12Z</updated>
+  <updated>2026-12-31T00:35:14Z</updated>
   <author><name>Commodity Flows Atlas</name></author>
   <rights>Figures: see the sources and licences in the About window of the atlas.</rights>
+  <entry>
+    <title>Sources that published new data</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-31-sources</id>
+    <updated>2026-12-31T00:35:14Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">IMF PortWatch chokepoint transits (Atlas weekly averages of IMF PortWatch daily counts): data to 27 Dec 2026, checked on 31 Dec 2026
+IMF PortWatch port calls and estimated trade volumes (Daily_Ports_Data; Atlas weekly sums of IMF PortWatch daily figures): data to 25 Dec 2026, checked on 31 Dec 2026</content>
+  </entry>
+  <entry>
+    <title>Chokepoint traffic to 27 Dec 2026</title>
+    <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-31-passages</id>
+    <updated>2026-12-31T00:35:14Z</updated>
+    <link rel="alternate" type="text/html" href="https://nathancouturier.github.io/commodity-flows-atlas/"/>
+    <content type="text">Balabac Strait: 15.4 vessels a day seen on AIS in the last week, +18% on the 4 weeks before and +44% on the 365 days before (IMF PortWatch, to 27 Dec 2026)
+Tsugaru Strait: 30.3 vessels a day seen on AIS in the last week, −6% on the 4 weeks before and −35% on the 365 days before (IMF PortWatch, to 27 Dec 2026)
+Turkish Straits: 47.6 vessels a day seen on AIS in the last week, +6% on the 4 weeks before and −33% on the 365 days before (IMF PortWatch, to 27 Dec 2026)
+Cape of Good Hope: 68.0 vessels a day seen on AIS in the last week, −5% on the 4 weeks before and −23% on the 365 days before (IMF PortWatch, to 27 Dec 2026)
+Magellan Strait: 4.3 vessels a day seen on AIS in the last week, +23% on the 4 weeks before and −3% on the 365 days before (IMF PortWatch, to 27 Dec 2026)</content>
+  </entry>
   <entry>
     <title>Sources that published new data</title>
     <id>tag:nathancouturier.github.io,2026:commodity-flows-atlas:2026-12-29-sources</id>
